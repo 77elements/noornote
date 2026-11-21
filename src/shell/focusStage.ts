@@ -943,7 +943,7 @@ export class FocusStage {
           aria-label="${_('Back')}">
           <svg width="15" height="15" aria-hidden="true"><use href="#icon-back"/></svg>
         </button>
-        <button type="button" class="focus-content__scroll-top" data-focus-action="scroll-top"
+        <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
           hidden
           aria-label="${_('Scroll to top')}">
           <svg width="15" height="15" aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
@@ -1835,7 +1835,7 @@ export class FocusStage {
       tools.setAttribute('data-focus-topline-tools', '');
       const exit = document.createElement('button');
       exit.type = 'button';
-      exit.className = 'focus-topline__exit';
+      exit.className = 'btn-v2 btn-v2--circle-filled focus-topline__exit';
       exit.setAttribute('data-focus-topline-exit', '');
       exit.setAttribute('aria-label', _('Close'));
       exit.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-close"/></svg>`;
@@ -1966,10 +1966,14 @@ export class FocusStage {
    * pruning: at shell-boot time the shell root is not in the document
    * yet, so isConnected lies). */
   private loadmonBtn: HTMLElement | null = null;
-  /** The inspectors row (l-row--split): the shell's v1 switch left, the
-   * loadmon button right — one traveling element between the slide-in
-   * panel and the stack's inspectors section. */
-  private inspectorsRow: HTMLElement | null = null;
+  /** The inspectors' own row: the loadmon button behind its label —
+   * the same form__row--oneline pattern as the ui-settings rows. The
+   * shell's v1 switch joins as a guest row BEFORE it (see
+   * mountSettingsGuests). */
+  private loadmonRow: HTMLElement | null = null;
+  /** The shell's inspector guests (v1 switch) — replaced wholesale on
+   * each mountSettingsGuests call. */
+  private inspectorGuests: HTMLElement[] = [];
   private shellUiGuests: HTMLElement[] = [];
 
   private buildSettingsPieces(): HTMLElement[] {
@@ -2045,10 +2049,16 @@ export class FocusStage {
         : null;
       if (home) for (const el of els) home.appendChild(el);
     } else {
-      // The inspectors row travels as one element — its left side takes
-      // the shell's guests (v1 switch).
-      const left = this.inspectorsRow?.firstElementChild as HTMLElement;
-      for (const el of els) left.appendChild(el);
+      // Replace wholesale (same contract as the ui-settings branch) and
+      // land the guests BEFORE the loadmon row — switch row first.
+      for (const old of this.inspectorGuests) old.remove();
+      this.inspectorGuests = els;
+      const section = this.stackAside
+        ? this.stackSection(this.stackAside, 'inspectors')
+        : null;
+      if (section) {
+        for (const el of els) section.insertBefore(el, this.loadmonRow);
+      }
     }
   }
 
@@ -2058,7 +2068,7 @@ export class FocusStage {
   private buildLoadmonButton(): HTMLElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn-icon';
+    btn.className = 'btn-v2 btn-v2--outline btn-v2--circle';
     btn.dataset.settingsLoadmon = '';
     btn.setAttribute('aria-label', _('Load Resource Monitor'));
     btn.innerHTML =
@@ -2125,15 +2135,13 @@ export class FocusStage {
 
     this.settingsPieces = this.buildSettingsPieces();
     this.loadmonBtn = this.buildLoadmonButton();
-    // Split row per the layout contract: each side wrapped in its own
-    // <div> — the v1 switch (shell, left) fills the empty left side.
-    this.inspectorsRow = document.createElement('div');
-    this.inspectorsRow.className = 'l-row--split';
-    const inspectorLeft = document.createElement('div');
-    const inspectorRight = document.createElement('div');
-    inspectorRight.appendChild(this.loadmonBtn);
-    this.inspectorsRow.appendChild(inspectorLeft);
-    this.inspectorsRow.appendChild(inspectorRight);
+    // The loadmon inspector behind its own label — the same
+    // form__row--oneline row as the ui-settings rows. The shell's v1
+    // switch joins as a guest row before it (mountSettingsGuests).
+    this.loadmonRow = document.createElement('div');
+    this.loadmonRow.className = 'form__row form__row--oneline';
+    this.loadmonRow.innerHTML = `<label>${_('Activate LoadMon')}</label>`;
+    this.loadmonRow.appendChild(this.loadmonBtn);
     // Sidebar side: ONE synced preference — the stage-root class drives
     // the FV grid columns, the phone drawer edge and this panel's edge
     // via CSS. The switch lives in the aside's ui-settings section (one
@@ -2185,7 +2193,8 @@ export class FocusStage {
     // element; opens the ED-b without leaving the focus.
     const gear = document.createElement('button');
     gear.type = 'button';
-    gear.className = 'focus-sidebar__settings';
+    gear.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
     gear.setAttribute('data-focus-stack-settings', '');
     gear.setAttribute('aria-label', _('Settings'));
     gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
@@ -2200,7 +2209,7 @@ export class FocusStage {
       Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
     );
     this.stackSection(aside, 'ui-settings').appendChild(gear);
-    this.stackSection(aside, 'inspectors').appendChild(this.inspectorsRow);
+    this.stackSection(aside, 'inspectors').appendChild(this.loadmonRow);
     // Meta footer: the object-less v1 sidebar-bottom trio — download
     // action, release version, About link.
     this.metaEl = this.buildMetaEl();
@@ -2604,7 +2613,8 @@ export class FocusStage {
       if (def.createSettings) {
         const gear = document.createElement('button');
         gear.type = 'button';
-        gear.className = 'focus-sidebar__settings';
+        gear.className =
+          'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
         gear.setAttribute('data-focus-stack-settings', '');
         gear.setAttribute('aria-label', _('Settings'));
         gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
@@ -2625,7 +2635,7 @@ export class FocusStage {
       if (action) {
         const fab = document.createElement('button');
         fab.type = 'button';
-        fab.className = 'post-focus-object';
+        fab.className = 'btn-v2 btn-v2--circle-filled post-focus-object';
         fab.setAttribute('data-post-focus-object', '');
         fab.setAttribute('aria-label', action.label);
         fab.innerHTML = `<svg width="22" height="22" aria-hidden="true"><use href="#icon-plus"/></svg>`;
@@ -2651,7 +2661,8 @@ export class FocusStage {
     if (def.createSettings) {
       const gear = document.createElement('button');
       gear.type = 'button';
-      gear.className = 'focus-sidebar__settings';
+      gear.className =
+        'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
       gear.setAttribute('data-focus-stack-settings', '');
       gear.setAttribute('aria-label', _('Settings'));
       gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
@@ -2691,7 +2702,8 @@ export class FocusStage {
     // topline's tools row instead (the drawer tab owns the sidebar).
     const exit = document.createElement('button');
     exit.type = 'button';
-    exit.className = 'focus-sidebar__close';
+    exit.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__close';
     exit.setAttribute('data-focus-exit', '');
     exit.setAttribute('aria-label', _('Close'));
     exit.innerHTML = `<svg width="15" height="15" aria-hidden="true"><use href="#icon-close"/></svg>`;

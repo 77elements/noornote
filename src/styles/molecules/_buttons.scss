@@ -307,6 +307,47 @@
 }
 
 // ========================================
+// Circle Modifier (icon-only round action)
+// ========================================
+// Fixed 40x40 box (border-box): the standard tap-friendly circle.
+// padding: 0 neutralizes variant paddings (the outline's 6px/10px
+// would push the glyph against the ring). Placed after the v2 variants
+// so the radius/padding win the modifier cascade.
+.btn--circle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+// v2-flavored reuse: class="btn-v2 btn-v2--circle" — composes with
+// --outline for the outlined round action.
+.btn-v2--circle {
+  @extend .btn--circle;
+}
+
+// Filled circle variant: solid interactive color, dark glyph — the
+// magenta chip look (topline exit, scroll-to-top, write FAB). The fill
+// stays stable on hover: the hover-lift family's peach icon must not
+// break the black-on-magenta read.
+.btn-v2--circle-filled {
+  @extend .btn--circle;
+
+  border: none;
+  background: var(--color-4);
+  color: var(--color-1);
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-1);
+  }
+}
+
+// ========================================
 // Show More/Less Link
 // ========================================
 

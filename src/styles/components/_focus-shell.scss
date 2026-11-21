@@ -450,10 +450,10 @@ main.focus-content .diode {
   }
 }
 
-.focus-content__back,
-.focus-content__scroll-top {
+.focus-content__back {
   // Phone: comfortable touch targets inside the floating glass pill —
-  // border-free, the pill itself carries the contrast.
+  // border-free, the pill itself carries the contrast. (The scroll-top
+  // left this block — its filled-circle look comes from the molecule.)
   width: 36px;
   height: 36px;
   padding: 0;
@@ -477,15 +477,42 @@ main.focus-content .diode {
   }
 }
 
-// Hover lift on all 30px round action buttons: the icon goes to the
-// brightest text color (the settings-sidebar icon-action pattern,
-// applied to the whole family).
+.focus-content__scroll-top {
+  // The filled-circle look lives in the molecule (btn-v2
+  // btn-v2--circle-filled, 40px); only the desktop actions-column
+  // variant stays the shell's business.
+  cursor: pointer;
+
+  @include tablet-big {
+    // The 30px column can't host the 40px circle — the outline pill
+    // fills it instead. Scoped to the column host: one notch above the
+    // molecule (buttons load after this file, same specificity loses).
+    .focus-content__actions & {
+      width: 100%;
+      height: 30px;
+      border: 2px solid var(--color-4);
+      // 50% on the wide box renders the pill (browser-capped) — as
+      // before.
+      border-radius: 50%;
+      background: var(--color-1);
+      color: var(--color-4);
+    }
+
+    .focus-content__actions &:hover,
+    .focus-content__actions &:active,
+    .focus-content__actions &:focus {
+      color: var(--color-5);
+    }
+  }
+}
+
+// Hover lift on the round action buttons that don't own the outline
+// hover themselves: the icon goes to the brightest text color (the
+// settings-sidebar icon-action pattern, applied to the whole family).
+// The gear/exit pair rides the btn-v2--outline hover instead.
 .focus-content__move:hover,
 .focus-content__hide:hover,
 .focus-content__back:hover,
-.focus-content__scroll-top:hover,
-.focus-sidebar__settings:hover,
-.focus-sidebar__close:hover,
 .focus-content-compact__unhide:hover {
   color: var(--color-5);
 }
@@ -560,6 +587,9 @@ main.focus-content .diode {
   // optional (most domains render none) and the empty first track
   // would still collect a gap.
   > .focus-sidebar__settings {
+    // Track 1: the write action's left margin (via > .btn-v2) must not
+    // reach the gear — it would push it off the column's start edge.
+    margin-left: 0;
     margin-right: calc($gap / 2);
   }
   > .btn-v2,
@@ -579,27 +609,25 @@ main.focus-content .diode {
 
 // Phone FAB: the object's write action as a floating round plus — at
 // the content column's OUTER bottom edge (away from the drawer edge;
-// mirrored with the sidebar side). CSS guards the phone mode; the JS
-// mount runs in phone mode only (mode and media query agree — both
+// mirrored with the sidebar side). The look (40px filled circle) comes
+// from the molecule (btn-v2 btn-v2--circle-filled); the block keeps the
+// phone gating and the edge placement. CSS guards the phone mode; the
+// JS mount runs in phone mode only (mode and media query agree — both
 // read the stage's own breakpoint).
 .post-focus-object {
-  display: none;
+  // Hidden base, scoped to the object host — one notch above the
+  // molecule (buttons load after this file; a flat display: none would
+  // lose to .btn--circle's inline-grid).
+  .focus-content > & {
+    display: none;
+  }
 
   @include tablet-down {
     .focus-main-layout.is-focused main.focus-content--active & {
       display: grid;
-      place-items: center;
       position: absolute;
       bottom: 0;
       left: 0;
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      border: none;
-      border-radius: 50%;
-      background: var(--color-4);
-      color: var(--color-1);
-      cursor: pointer;
       z-index: $z-back-bar;
     }
 
@@ -883,27 +911,22 @@ aside.focus-sidebar {
     background: var(--color-1);
   }
 
-  // Scroll-to-top: the round action, sized up to the row height —
-  // opposite slot of the exit (sidebar-side preference).
+  // Scroll-to-top: the round filled circle (molecule-sized) — opposite
+  // slot of the exit (sidebar-side preference).
   .focus-content__scroll-top {
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
-    width: 42px;
-    height: 42px;
   }
 
-  // One family, one look: solid magenta chip with black content (the
-  // .btn language) — refresh pill, scroll-to-top and exit read as peers.
-  .btn--refresh-new-notes,
-  .focus-content__scroll-top,
-  .focus-topline__exit {
+  // Solid magenta chip with black content (the .btn language) — the
+  // refresh pill. The scroll-top and exit read as peers via the
+  // filled-circle molecule (btn-v2--circle-filled owns their look).
+  .btn--refresh-new-notes {
     background: var(--color-4);
     color: var(--color-1);
     border: none;
 
-    // The scroll-top sits in the hover-lift family (peach icon) — that
-    // would break the black-on-magenta look, so it keeps its color.
     &:hover {
       color: var(--color-1);
     }
@@ -957,23 +980,6 @@ aside.focus-sidebar {
       }
     }
   }
-}
-
-// The topline exit: round button, the drawer-edge slot — leaves the
-// focus back to the SV grid. (The drawer itself rides its own tab.)
-.focus-topline__exit {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-1) 88%, transparent);
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  color: var(--color-4);
-  cursor: pointer;
 }
 
 // Right twin: slides from the right edge, rounding on the left.
@@ -1131,12 +1137,14 @@ aside.focus-sidebar {
   }
 }
 
-// ui-settings rows: label left-aligned, control right-aligned — every
-// labeled row spans the full column width (the form__row--oneline
-// pattern; the stage-built workspace/sidebar-side rows and the shell's
-// theme/font-size/account rows share one system). Icon-only rows (gear,
-// reset-order) stay plain end-aligned elements.
-aside.focus-sidebar section.ui-settings {
+// ui-settings + inspectors rows: label left-aligned, control
+// right-aligned — every labeled row spans the full column width (the
+// form__row--oneline pattern; the stage-built workspace/sidebar-side/
+// loadmon rows and the shell's theme/font-size/account rows share one
+// system). Icon-only rows (gear, reset-order) stay plain end-aligned
+// elements.
+aside.focus-sidebar section.ui-settings,
+aside.focus-sidebar section.inspectors {
   > .form__row--oneline,
   > .sidebar-side-switcher,
   > .font-size-switcher {
@@ -1154,6 +1162,14 @@ aside.focus-sidebar section.ui-settings {
     color: var(--color-3);
     margin-bottom: 0;
   }
+}
+
+// The inspectors' v1 switch: its own labeled row — the switch-container
+// is a full-width block (its label grid puts the text left, the toggle
+// right); the text joins the muted label look of the other rows.
+aside.focus-sidebar section.inspectors .switch-text {
+  @extend %small;
+  color: var(--color-3);
 }
 
 // Notifiers + ui-settings mirror: with the sidebar on the left the rows
@@ -1218,20 +1234,6 @@ aside.focus-sidebar section.meta {
 // navigation of its own) + the config accesses (gear → UI settings) and
 // the stack's scroll steps, pinned ABOVE the stack items — a sticky first
 // grid row, so it stays in place while the stack scrolls.
-.focus-sidebar__settings,
-.focus-sidebar__close {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 2px solid var(--color-4);
-  border-radius: 50%;
-  background: var(--color-1);
-  color: var(--color-4);
-  cursor: pointer;
-}
-
 // FV side-stack widget slot (v2): wraps a widget's DOM — a plain item in
 // the stack flow, placement fixed (below the primary action row). Hidden
 // entirely while the widget has no content (the Live Streams widget
