@@ -330,9 +330,10 @@
 }
 
 // Filled circle variant: solid interactive color, dark glyph — the
-// magenta chip look (topline exit, scroll-to-top, write FAB). The fill
-// stays stable on hover: the hover-lift family's peach icon must not
-// break the black-on-magenta read.
+// magenta chip look (timeline header exit, fv-header close,
+// scroll-to-top, write FAB). The fill stays stable on hover: the
+// hover-lift family's peach icon must not break the black-on-magenta
+// read.
 .btn-v2--circle-filled {
   @extend .btn--circle;
 

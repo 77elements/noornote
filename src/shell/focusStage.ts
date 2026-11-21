@@ -218,18 +218,22 @@ export class FocusStage {
   /** The stack header's gear (active object's settings): opens the ED-b
    * drawer. Re-created per focus; carries the is-active drawer state. */
   private stackSettingsBtn: HTMLElement | null = null;
-  /** Phone FV top line: hamburger + the surface's refresh control + the
-   * column's scroll-to-top — three scattered floats, one row (l-spread),
-   * one height. Lives on the stage root, OUTSIDE the translated sidebar
-   * (fixed containment). */
-  private topline: HTMLElement | null = null;
-  /** Row 1 of the topline: exit + the portaled surface controls. */
-  private toplineTools: HTMLElement | null = null;
-  /** Row 2 of the topline: the object chrome (gear + feed dropdowns),
-   * filled by mountContentHeader in phone mode. */
-  private toplineObjectRow: HTMLElement | null = null;
+  /** Phone FV header variants. The timeline header (the EXCEPTION —
+   * only the social object's list state): tools row + object chrome,
+   * two rows. The generic header (the RULE — every other FV): one line,
+   * gear on the sidebar edge + close on the opposite one. Both live in
+   * the content column above the surface slot; exactly ONE exists. */
+  private timelineHeader: HTMLElement | null = null;
+  /** Row 1 of the timeline header: exit + the portaled surface controls. */
+  private timelineHeaderTools: HTMLElement | null = null;
+  /** Row 2 of the timeline header: the object chrome (gear + feed
+   * dropdowns), filled by the variant build in mountContentHeader. */
+  private timelineHeaderObjectRow: HTMLElement | null = null;
+  /** The generic one-line FV header (gear + close), built in phone mode
+   * for every FV that is not the timeline's list state. */
+  private fvHeader: HTMLElement | null = null;
   /** Portaled guests with their original DOM spots (restore contract). */
-  private toplineGuests: Array<{
+  private timelineHeaderGuests: Array<{
     el: HTMLElement;
     parent: HTMLElement;
     next: Element | null;
@@ -239,12 +243,12 @@ export class FocusStage {
    * the write action; the surfaces keep owning their machinery. */
   private dropdownRow: HTMLElement | null = null;
   /** Whether the dropdown row manages its own l-row--split/right class
-   * (the wide header's inner row, 1 vs 2 guests). The phone topline
-   * hosts both dropdowns in a FIXED flat cell — toggling there would
-   * wipe the cell's class. */
+   * (the wide header's inner row, 1 vs 2 guests). The phone timeline
+   * header hosts both dropdowns in a FIXED flat cell — toggling there
+   * would wipe the cell's class. */
   private dropdownRowTogglesSplit = false;
-  /** Phone topline cell: watches the cell for layout-driven wrap
-   * re-measures (viewport resize, rotation). */
+  /** Phone timeline-header cell: watches the cell for layout-driven
+   * wrap re-measures (viewport resize, rotation). */
   private dropdownCellRo: ResizeObserver | null = null;
   /** Pending wrap-measure frame (cancelled on teardown). */
   private dropdownWrapRaf = 0;
@@ -1013,6 +1017,15 @@ export class FocusStage {
           );
         }
       }
+      // Phone: the header variant follows the detail state — the
+      // timeline header rides only the list state; details (SNV,
+      // composer) and every other FV carry the generic header. (Wide
+      // keeps its one header row.) The surface's state is settled
+      // BEFORE the event (swap, then setBackVisible) — the variant
+      // query in mountContentHeader reads it synchronously.
+      if (this.stageMode() === 'phone' && this.activeId === def.id) {
+        this.mountContentHeader(el, def.id, 'phone');
+      }
     });
     backBtn.addEventListener('click', e => {
       e.stopPropagation();
@@ -1693,11 +1706,10 @@ export class FocusStage {
     const aside = this.stackAside;
     if (!aside) return;
     const active = this.objects.get(activeId) as HTMLElement;
-    // Phone: the topline leads the column (both rows) — mount/re-home
-    // it BEFORE the header content fills its second row.
-    if (mode === 'phone') this.mountTopline(active);
-    // The content column's chrome (dropdown guests back first — the
-    // old observer disconnects, a fresh one re-portals below).
+    // The content column's chrome — phone builds the header variant
+    // (timeline header vs generic one), wide the header row (dropdown
+    // guests back first — the old observer disconnects, a fresh one
+    // re-portals below).
     this.mountContentHeader(active, activeId, mode);
     // The active domain's trio row hides (its content is on stage);
     // all others stay navigable.
@@ -1718,7 +1730,6 @@ export class FocusStage {
     if (mode === 'phone') {
       aside.style.gridColumn = '';
       active.style.gridColumn = '';
-      this.portalToplineControls(activeId);
       // The drawer chrome rides the aside itself: overlay at the stage
       // root (the aside lives inside the grid — no sibling slot there),
       // swipe dismiss bound for the focus's lifetime.
@@ -1816,56 +1827,59 @@ export class FocusStage {
     );
   }
 
-  /** Mount the phone top line (idempotent) and home it ABOVE the
-   * surface slot — row 1 of the focused column's grid, in flow (no
+  /** Mount the phone timeline header (the .fv-header-timeline, the
+   * EXCEPTION — only the social object's list state) and home it ABOVE
+   * the surface slot — row 1 of the focused column's grid, in flow (no
    * fixed, no padding reserve anywhere). Two rows, one base gap: row 1
    * the tools (exit + refresh pill + scroll-to-top as portaled guests),
-   * row 2 the object chrome (filled by mountContentHeader). The drawer
-   * has its own riding tab (see drawerHandle). */
-  private mountTopline(active: HTMLElement): void {
-    if (!this.topline) {
+   * row 2 the object chrome (filled by the variant build in
+   * mountContentHeader). The drawer has its own riding tab (see
+   * drawerHandle). */
+  private mountTimelineHeader(active: HTMLElement): void {
+    if (!this.timelineHeader) {
       const bar = document.createElement('div');
-      bar.id = 'focus-topline';
-      bar.className = 'focus-topline';
+      bar.id = 'fv-header-timeline';
+      bar.className = 'fv-header-timeline';
       // In the column now — clicks must never reach the grid (no object
       // opens underneath).
       bar.addEventListener('click', ev => ev.stopPropagation());
       const tools = document.createElement('div');
-      tools.className = 'focus-topline__tools';
-      tools.setAttribute('data-focus-topline-tools', '');
+      tools.className = 'fv-header-timeline__tools';
+      tools.setAttribute('data-fv-header-timeline-tools', '');
       const exit = document.createElement('button');
       exit.type = 'button';
-      exit.className = 'btn-v2 btn-v2--circle-filled focus-topline__exit';
-      exit.setAttribute('data-focus-topline-exit', '');
+      exit.className = 'btn-v2 btn-v2--circle-filled fv-header-timeline__exit';
+      exit.setAttribute('data-fv-header-timeline-exit', '');
       exit.setAttribute('aria-label', _('Close'));
       exit.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-close"/></svg>`;
       exit.addEventListener('click', () => void this.close());
       tools.appendChild(exit);
       const objectRow = document.createElement('div');
       // The row IS the split (molecule): the surface's feed dropdowns in
-      // the left cell, the object gear in the right (mountContentHeader
-      // fills the cells per focus).
-      objectRow.className = 'focus-topline__object l-row--split';
-      objectRow.setAttribute('data-focus-topline-object', '');
+      // the left cell, the object gear in the right (the variant build
+      // in mountContentHeader fills the cells per focus).
+      objectRow.className = 'fv-header-timeline__object l-row--split';
+      objectRow.setAttribute('data-fv-header-timeline-object', '');
       bar.appendChild(tools);
       bar.appendChild(objectRow);
-      this.topline = bar;
-      this.toplineTools = tools;
-      this.toplineObjectRow = objectRow;
+      this.timelineHeader = bar;
+      this.timelineHeaderTools = tools;
+      this.timelineHeaderObjectRow = objectRow;
     }
     // (Re-)home above the surface slot — row 1 of the column grid.
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
-    slot?.insertAdjacentElement('beforebegin', this.topline);
+    slot?.insertAdjacentElement('beforebegin', this.timelineHeader);
   }
 
   /**
-   * Move the focused surface's scattered top controls into the top line:
-   * the scroll-to-top action and — when the surface has one — the
-   * refresh control (the timeline's new-notes pill). Element moves keep
-   * every listener wired; the originals are remembered for teardown.
+   * Move the focused surface's scattered top controls into the timeline
+   * header's tools row: the scroll-to-top action and — when the surface
+   * has one — the refresh control (the timeline's new-notes pill).
+   * Element moves keep every listener wired; the originals are
+   * remembered for teardown.
    */
-  private portalToplineControls(activeId: string): void {
-    if (!this.topline) return;
+  private portalTimelineHeaderControls(activeId: string): void {
+    if (!this.timelineHeader) return;
     const host = this.objects.get(activeId);
     if (!host) return;
     const refresh = host.querySelector(
@@ -1875,45 +1889,45 @@ export class FocusStage {
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
     for (const guest of [refresh, scrollTop]) {
-      this.portalToplineGuest(guest);
+      this.portalTimelineHeaderGuest(guest);
     }
-    this.syncToplineRefresh(host);
+    this.syncTimelineHeaderRefresh(host);
   }
 
-  /** Move one control into the top line, remembering its original spot.
-   * ONE entry per element (refreshed on re-portal) — duplicate entries
-   * with diverging anchors made the restore throw. */
-  private portalToplineGuest(guest: HTMLElement | null): void {
-    if (!guest || !guest.parentElement || !this.toplineTools) return;
-    if (guest.parentElement === this.toplineTools) return;
+  /** Move one control into the timeline header's tools row, remembering
+   * its original spot. ONE entry per element (refreshed on re-portal) —
+   * duplicate entries with diverging anchors made the restore throw. */
+  private portalTimelineHeaderGuest(guest: HTMLElement | null): void {
+    if (!guest || !guest.parentElement || !this.timelineHeaderTools) return;
+    if (guest.parentElement === this.timelineHeaderTools) return;
     const rec = {
       el: guest,
       parent: guest.parentElement,
       next: guest.nextElementSibling,
     };
-    const existing = this.toplineGuests.find(g => g.el === guest);
+    const existing = this.timelineHeaderGuests.find(g => g.el === guest);
     if (existing) Object.assign(existing, rec);
-    else this.toplineGuests.push(rec);
-    this.toplineTools.appendChild(guest);
+    else this.timelineHeaderGuests.push(rec);
+    this.timelineHeaderTools.appendChild(guest);
   }
 
-  /** The surface's refresh controls ride the top line's middle column —
-   * the look-for-notes link first, morphing into the refresh pill when
-   * new notes wait (mutually exclusive states). Portaled as soon as
-   * they exist (async timeline build); already-ported ones skip via
-   * the parent check. */
-  private syncToplineRefresh(host: HTMLElement): void {
-    if (!this.topline) return;
+  /** The surface's refresh controls ride the timeline header's middle
+   * column — the look-for-notes link first, morphing into the refresh
+   * pill when new notes wait (mutually exclusive states). Portaled as
+   * soon as they exist (async timeline build); already-ported ones skip
+   * via the parent check. */
+  private syncTimelineHeaderRefresh(host: HTMLElement): void {
+    if (!this.timelineHeader) return;
     for (const selector of [
       '.btn--refresh-new-notes',
       '.timeline-look-for-notes-link',
     ]) {
       const guest = host.querySelector(selector) as HTMLElement | null;
-      this.portalToplineGuest(guest);
+      this.portalTimelineHeaderGuest(guest);
     }
   }
 
-  /** Guests back to their original spots, top line removed. The
+  /** Guests back to their original spots, timeline header removed. The
    * anchors may be stale (the surface rebuilds its controls while the
    * guests ride — e.g. the look-for-notes link morphs into the refresh
    * pill): a dead anchor falls back to append. Like the dropdown
@@ -1924,16 +1938,81 @@ export class FocusStage {
    * the refresh pill). A throw here would kill the whole teardown —
    * half-restored mode switches are exactly the bug this guards
    * against. */
-  private unmountTopline(): void {
-    for (const { el, parent, next } of this.toplineGuests) {
+  private unmountTimelineHeader(): void {
+    for (const { el, parent, next } of this.timelineHeaderGuests) {
       if (next && next.parentElement === parent) parent.insertBefore(el, next);
       else parent.appendChild(el);
     }
-    this.toplineGuests = [];
-    this.topline?.remove();
-    this.topline = null;
-    this.toplineTools = null;
-    this.toplineObjectRow = null;
+    this.timelineHeaderGuests = [];
+    this.timelineHeader?.remove();
+    this.timelineHeader = null;
+    this.timelineHeaderTools = null;
+    this.timelineHeaderObjectRow = null;
+  }
+
+  /**
+   * The generic one-line FV header (the RULE — every focused view that
+   * is not the timeline's list state): the settings gear on the
+   * sidebar-side edge, the close X on the opposite one — mirrored with
+   * the sidebar-side preference, the same convention the timeline
+   * header's tools row follows for its exit. Homed above the surface
+   * slot like the timeline header (row 1 of the column grid, in flow).
+   */
+  private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
+    const bar = document.createElement('div');
+    bar.className = 'fv-header';
+    // In the column now — clicks must never reach the grid (no object
+    // opens underneath).
+    bar.addEventListener('click', ev => ev.stopPropagation());
+    // Settings gear (per-object settings) — same toggle contract as the
+    // timeline header's gear and the wide header's. Its own cell carries
+    // the edge placement (the shared helper's button classes stay
+    // placement-free).
+    const gear = this.createObjectGear(def);
+    if (gear) {
+      const gearCell = document.createElement('div');
+      gearCell.className = 'fv-header__gear';
+      gearCell.appendChild(gear);
+      bar.appendChild(gearCell);
+    }
+    // Close: leaves the focus back to the SV grid — the same action the
+    // timeline header's exit carries.
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
+    close.setAttribute('aria-label', _('Close'));
+    close.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-close"/></svg>`;
+    close.addEventListener('click', () => void this.close());
+    bar.appendChild(close);
+    // Home above the surface slot — row 1 of the column grid.
+    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+    slot?.insertAdjacentElement('beforebegin', bar);
+    this.fvHeader = bar;
+  }
+
+  /**
+   * The object settings gear (outline circle) — shared by the wide
+   * header row, the timeline header's object row and the generic
+   * fv-header. Null when the object has no settings panel.
+   */
+  private createObjectGear(def: FocusDomainDef): HTMLElement | null {
+    if (!def.createSettings) return null;
+    const gear = document.createElement('button');
+    gear.type = 'button';
+    gear.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
+    gear.setAttribute('data-focus-stack-settings', '');
+    gear.setAttribute('aria-label', _('Settings'));
+    gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
+    gear.addEventListener('click', ev => {
+      ev.stopPropagation();
+      void this.toggleSettings(def, gear);
+    });
+    this.stackSettingsBtn = gear;
+    this.tooltipDisposers.push(
+      Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
+    );
+    return gear;
   }
 
   /**
@@ -2260,13 +2339,13 @@ export class FocusStage {
     if (!host) return;
     const row = document.createElement('div');
     if (flatCell) {
-      // Phone topline: the cell IS the portal home — both dropdowns
-      // pack left inside it (the object row itself is the split:
-      // dropdowns left, gear right). No class toggling — the cell's
-      // class is fixed, the 1-vs-2 distribution the split/right classes
-      // handle on the wide header happens here via the cell's grid
-      // tracks.
-      row.className = 'focus-topline__dropdowns';
+      // Phone timeline header: the cell IS the portal home — both
+      // dropdowns pack left inside it (the object row itself is the
+      // split: dropdowns left, gear right). No class toggling — the
+      // cell's class is fixed, the 1-vs-2 distribution the split/right
+      // classes handle on the wide header happens here via the cell's
+      // grid tracks.
+      row.className = 'fv-header-timeline__dropdowns';
       this.dropdownRowTogglesSplit = false;
       section.appendChild(row);
       // Layout-driven wrap re-measures (resize, rotation, keyboard).
@@ -2288,7 +2367,7 @@ export class FocusStage {
       // Phone: the timeline builds its refresh controls asynchronously,
       // after the focus opened — the observer catches them whenever
       // they show up.
-      this.syncToplineRefresh(host);
+      this.syncTimelineHeaderRefresh(host);
     });
     this.dropdownMo.observe(host, { childList: true, subtree: true });
   }
@@ -2303,8 +2382,8 @@ export class FocusStage {
     // Latest FIRST in the row (insert at the start): a rebuilt surface
     // ships a fresh dropdown while the old one is already gone (the
     // timeline's destroy tears its dropdown down) — appending would
-    // park it BEHIND the tabs and flip the cell order (the topline
-    // layout expects Latest left, tabs right).
+    // park it BEHIND the tabs and flip the cell order (the timeline
+    // header layout expects Latest left, tabs right).
     if (latest && latest.parentElement !== row) {
       this.portalDropdownGuest(latest, true);
     }
@@ -2323,7 +2402,7 @@ export class FocusStage {
     // Phone flat cell: re-measure the long-value wrap after every
     // portal (a fresh tab row lands with its trigger still unbuilt —
     // retry frames cover the fit-check's async collapse).
-    if (row.classList.contains('focus-topline__dropdowns')) {
+    if (row.classList.contains('fv-header-timeline__dropdowns')) {
       this.dropdownWrapRaf = requestAnimationFrame(() =>
         this.syncDropdownWrap()
       );
@@ -2344,7 +2423,8 @@ export class FocusStage {
     else this.dropdownRow.appendChild(el);
   }
 
-  /** Phone topline cell: the long-value wrap. The fit-check sizes the
+  /** Phone timeline-header cell: the long-value wrap. The fit-check
+   * sizes the
    * collapsed trigger to the space BESIDE the Latest dropdown; when
    * that space can't hold the trigger's label, the cell wraps and the
    * tab selector drops to its own clean line (left-aligned,
@@ -2382,7 +2462,7 @@ export class FocusStage {
       // Chrome = padding + arrow + the trigger's internal gap —
       // everything the flex:1 label doesn't fill.
       const chrome = trigger.offsetWidth - label.clientWidth;
-      // =$gap/2 — the cell's flex gap (see .focus-topline__dropdowns).
+      // =$gap/2 — the cell's flex gap (see .fv-header-timeline__dropdowns).
       const GAP = 8;
       const need = latest.offsetWidth + GAP + labelW + chrome;
       cell.classList.toggle('is-wrapped', need > cell.clientWidth + 1);
@@ -2570,23 +2650,31 @@ export class FocusStage {
   /**
    * The focused column's object chrome — moved OUT of the sidebar.
    * WIDE: one header row above the surface slot (gear, the surface's
-   * two feed dropdowns, the write action, the exit X). PHONE: the same
-   * chrome minus write/exit rides the TOPLINE's second row (the topline
-   * is mounted by placeSidebar BEFORE this call) — the exit lives in
-   * the topline's tools row, the write action becomes the FAB, the
-   * drawer is operated by its riding tab. Rebuilt per focus/mode.
+   * two feed dropdowns, the write action, the exit X). PHONE: the
+   * header variant — the timeline header (tools row + object chrome)
+   * for the social list state, the generic one-line header (gear +
+   * close) for every other FV — the write action becomes the FAB, the
+   * drawer is operated by its riding tab. Rebuilt per focus/mode AND
+   * per phone detail swap (the variant follows the list ↔ detail
+   * state).
    */
   private mountContentHeader(
     active: HTMLElement,
     activeId: string,
     mode: FocusStageMode
   ): void {
-    // Re-place (mode change, hidden change): the previous row and FAB
-    // die with this call — one generation in the column at a time.
+    // Re-place (mode change, hidden change, phone detail swap): the
+    // previous generation dies with this call — one in the column at a
+    // time. This includes BOTH phone header variants (the timeline
+    // header and the generic one) — the variant choice below rebuilds
+    // the right one.
     this.contentHeader?.remove();
     this.contentHeader = null;
     this.contentFab?.remove();
     this.contentFab = null;
+    this.unmountTimelineHeader();
+    this.fvHeader?.remove();
+    this.fvHeader = null;
     // Dropdown guests back to the surface BEFORE the rebuild — the old
     // observer disconnects, a fresh one re-portals below.
     this.unmountSurfaceDropdowns();
@@ -2594,41 +2682,37 @@ export class FocusStage {
     if (!def) return;
     const action = def.primaryAction;
     if (mode === 'phone') {
-      // The topline's second row: one generation at a time. (The
-      // dropdown guests are back on the surface already — nothing
-      // portaled is lost here.)
-      const row = this.toplineObjectRow;
-      if (!row) return;
-      row.replaceChildren();
-      // The row is the split (mountTopline): the surface's two feed
-      // dropdowns take the LEFT cell, the object gear the RIGHT one.
-      // Both cells always exist — an empty gear cell keeps the
-      // dropdowns cell from also matching :last-child (the molecule
-      // would drag it to the row's end edge).
-      this.mountSurfaceDropdowns(row, activeId, true);
-      const gearCell = document.createElement('div');
-      gearCell.className = 'focus-topline__gear';
-      // Object gear (per-object settings) — same toggle contract the
-      // stack header's gear had.
-      if (def.createSettings) {
-        const gear = document.createElement('button');
-        gear.type = 'button';
-        gear.className =
-          'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
-        gear.setAttribute('data-focus-stack-settings', '');
-        gear.setAttribute('aria-label', _('Settings'));
-        gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
-        gear.addEventListener('click', ev => {
-          ev.stopPropagation();
-          void this.toggleSettings(def, gear);
-        });
-        this.stackSettingsBtn = gear;
-        this.tooltipDisposers.push(
-          Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
-        );
-        gearCell.appendChild(gear);
+      // Variant rule: the timeline header (tools row + object chrome)
+      // rides ONLY the social list state; every other FV — the social
+      // details (SNV, composer) and all other objects — carries the
+      // generic one-line header (gear + close).
+      const detailOpen =
+        this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false;
+      if (def.timelineHeader && !detailOpen) {
+        this.mountTimelineHeader(active);
+        // The timeline header's second row: one generation at a time.
+        // (The dropdown guests are back on the surface already —
+        // nothing portaled is lost here.)
+        const row = this.timelineHeaderObjectRow;
+        if (!row) return;
+        row.replaceChildren();
+        // The row is the split (mountTimelineHeader): the surface's two
+        // feed dropdowns take the LEFT cell, the object gear the RIGHT
+        // one. Both cells always exist — an empty gear cell keeps the
+        // dropdowns cell from also matching :last-child (the molecule
+        // would drag it to the row's end edge).
+        this.mountSurfaceDropdowns(row, activeId, true);
+        const gearCell = document.createElement('div');
+        gearCell.className = 'fv-header-timeline__gear';
+        const gear = this.createObjectGear(def);
+        if (gear) gearCell.appendChild(gear);
+        row.appendChild(gearCell);
+        // The timeline's scattered top controls ride the tools row
+        // (refresh pill, scroll-to-top).
+        this.portalTimelineHeaderControls(activeId);
+      } else {
+        this.mountFvHeader(active, def);
       }
-      row.appendChild(gearCell);
       // The write action as a floating round plus button at the
       // content column's outer bottom edge (mirrored with the sidebar
       // side, see .post-focus-object).
@@ -2657,25 +2741,9 @@ export class FocusStage {
     // Clicks must never reach the grid (no object opens underneath).
     header.addEventListener('click', ev => ev.stopPropagation());
     // Object gear (per-object settings) — same toggle contract the
-    // stack header's gear had.
-    if (def.createSettings) {
-      const gear = document.createElement('button');
-      gear.type = 'button';
-      gear.className =
-        'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
-      gear.setAttribute('data-focus-stack-settings', '');
-      gear.setAttribute('aria-label', _('Settings'));
-      gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
-      gear.addEventListener('click', ev => {
-        ev.stopPropagation();
-        void this.toggleSettings(def, gear);
-      });
-      this.stackSettingsBtn = gear;
-      this.tooltipDisposers.push(
-        Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
-      );
-      header.appendChild(gear);
-    }
+    // phone headers' gears have.
+    const gear = this.createObjectGear(def);
+    if (gear) header.appendChild(gear);
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', header);
     this.contentHeader = header;
@@ -2699,7 +2767,8 @@ export class FocusStage {
       header.appendChild(write);
     }
     // The exit X (back to the SV grid) — phone carries it in the
-    // topline's tools row instead (the drawer tab owns the sidebar).
+    // timeline header's tools row or the generic header's close slot
+    // (the drawer tab owns the sidebar).
     const exit = document.createElement('button');
     exit.type = 'button';
     exit.className =
@@ -2782,8 +2851,11 @@ export class FocusStage {
     this.contentHeader = null;
     this.contentFab?.remove();
     this.contentFab = null;
-    // Phone top-line guests (refresh, scroll-to-top) back to the surface.
-    this.unmountTopline();
+    // Phone header guests (refresh, scroll-to-top) back to the surface;
+    // both header variants die with the focus.
+    this.unmountTimelineHeader();
+    this.fvHeader?.remove();
+    this.fvHeader = null;
     this.stackDismiss?.();
     this.stackDismiss = null;
     this.sidebarOpen = false;

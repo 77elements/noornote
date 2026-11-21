@@ -214,6 +214,11 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     return this.config.secondary.settings();
   }
 
+  /** True while a detail (primary or secondary) replaces the list. */
+  isDetailOpen(): boolean {
+    return this.detail !== null;
+  }
+
   /** Open the configured secondary (composer) detail in the column. */
   async openSecondaryDetail(param?: string): Promise<void> {
     const secondary = this.config.secondary;

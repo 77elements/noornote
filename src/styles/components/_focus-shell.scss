@@ -527,7 +527,8 @@ main.focus-content .diode {
 // Global settings gear: start-view access only (user decision) — the ONE
 // aside hosts the button permanently, so the focused layout hides it while
 // the aside plays the FV column / phone drawer. The per-object gear in the
-// content header/topline lives OUTSIDE the aside and stays unaffected.
+// content header / phone header variants lives OUTSIDE the aside and stays
+// unaffected.
 .focus-main-layout.is-focused aside.focus-sidebar .focus-sidebar__settings {
   display: none;
 }
@@ -555,7 +556,8 @@ main.focus-content .diode {
   grid-template-rows: auto 1fr;
 
   .focus-content-header,
-  .focus-topline {
+  .fv-header,
+  .fv-header-timeline {
     grid-column: 1;
     grid-row: 1;
   }
@@ -571,15 +573,17 @@ main.focus-content .diode {
 
 // The focused column's ONE header row: object gear, the surface's two
 // feed dropdowns (portaled row) and — wide only — the write action +
-// the exit X. Phone carries the exit in the topline and the write
-// action as the FAB (see .post-focus-object).
+// the exit X. Phone carries the exit in the header variants (timeline
+// header / generic one) and the write action as the FAB (see
+// .post-focus-object).
 .focus-content-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   min-width: 0;
   // No inline padding: the stage's own 1rem padding already offsets the
-  // column — any extra here double-pads against the topline's buttons.
+  // column — any extra here double-pads against the header variants'
+  // buttons.
   padding: calc($gap * 0.5) 0 0;
   margin-bottom: calc($gap * 0.25);
 
@@ -837,7 +841,12 @@ aside.focus-sidebar {
 // scrolls (the scroller lives in row 2), and it needs no background:
 // nothing slides beneath. The drawer is operated by its riding tab
 // (see .focus-drawer-tab).
-.focus-topline {
+// The phone timeline header (the EXCEPTION — only the social object's
+// list state rides it, see FocusDomainDef.timelineHeader): row 1 the
+// tools (exit + refresh pill + scroll-to-top), row 2 the object chrome
+// (feed dropdowns + gear). Every other FV carries the generic
+// .fv-header below.
+.fv-header-timeline {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -846,7 +855,7 @@ aside.focus-sidebar {
   gap: $gap;
   // Grid item against the column: without this, the default min-width:auto
   // sizes the row to its widest nowrap content (the tabs' button row) — the
-  // topline blows out of the column, every child inside stays content-sized
+  // header blows out of the column, every child inside stays content-sized
   // (scrollWidth === clientWidth) and the Tabs fit-check can never see an
   // overflow → the timeline tabs stay expanded on a fresh phone load.
   min-width: 0;
@@ -861,7 +870,7 @@ aside.focus-sidebar {
   // center, exit right. Hidden guests (pill without new notes,
   // scroll-top at the top) leave their column empty instead of
   // shifting the row.
-  .focus-topline__tools {
+  .fv-header-timeline__tools {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -869,7 +878,7 @@ aside.focus-sidebar {
 
   // The exit sits at the drawer's edge (sidebar-side preference —
   // right by default), the scroll-top takes the opposite slot.
-  .focus-topline__exit {
+  .fv-header-timeline__exit {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
@@ -877,7 +886,7 @@ aside.focus-sidebar {
 
   // Sidebar LEFT (preference): the drawer pulls from the left edge, so
   // the exit moves there and the scroll-top takes the right slot.
-  .focus-stage.is-sidebar-left & .focus-topline__exit {
+  .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
     grid-column: 1;
     justify-self: start;
   }
@@ -939,7 +948,7 @@ aside.focus-sidebar {
   // gear (both cells always exist — an empty gear cell keeps the
   // dropdowns cell from ALSO matching :last-child, which would drag it
   // to the row's end edge).
-  .focus-topline__object {
+  .fv-header-timeline__object {
     min-width: 0;
     margin-bottom: calc($gap * 0.25);
 
@@ -951,7 +960,7 @@ aside.focus-sidebar {
     // long-value case is stage-toggled via .is-wrapped, because the
     // fit-check (collapse) and a CSS wrap (escape the constraint)
     // fight over the same element.
-    > .focus-topline__dropdowns {
+    > .fv-header-timeline__dropdowns {
       min-width: 0;
       flex: 1 1 0;
 
@@ -980,6 +989,58 @@ aside.focus-sidebar {
         }
       }
     }
+  }
+}
+
+// The generic one-line FV header (the RULE — every focused view that is
+// not the timeline's list state): the settings gear on the sidebar-side
+// edge, the close X on the opposite one — mirrored with the sidebar-side
+// preference, the same convention the timeline header's tools row
+// follows for its exit. Phone-only element (the stage mounts it in
+// phone mode; wide keeps the .focus-content-header row).
+.fv-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  // Three tracks like the timeline header's tools row: the middle stays
+  // empty, the two controls pin to the edges. Explicit tracks (not the
+  // l-row--split molecule) — the mirror flips the placement, and
+  // flipping DOM order per state would fight the JS-side cell order.
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-width: 0;
+  // The empty stretches never block touches — only controls do.
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  // Default (sidebar right): the gear sits at the sidebar edge (right),
+  // the close X takes the opposite slot.
+  .fv-header__close {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .fv-header__gear {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  // Sidebar LEFT (preference): the drawer pulls from the left edge, so
+  // the gear moves there and the close X takes the right slot.
+  .focus-stage.is-sidebar-left & .fv-header__gear {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .focus-stage.is-sidebar-left & .fv-header__close {
+    grid-column: 3;
+    justify-self: end;
   }
 }
 

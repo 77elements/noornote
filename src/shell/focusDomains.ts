@@ -103,6 +103,13 @@ export interface FocusDomainSurfaceView {
    * same-path guard makes the surface's own sync calls no-ops).
    */
   restoreState?(state: FocusUrlState): Promise<void> | void;
+  /**
+   * True while a detail (primary or secondary) replaces the surface's
+   * list. The stage's phone header variant reads it synchronously (the
+   * timeline header rides only the list state; details carry the
+   * generic header).
+   */
+  isDetailOpen?(): boolean;
 }
 
 /** A mounted domain surface, ready to attach into the focus column. */
@@ -206,6 +213,13 @@ export interface FocusDomainDef {
    */
   primaryAction?: { label: string; run: () => void };
   /**
+   * This domain's list state rides the dedicated timeline header
+   * (.fv-header-timeline — tools row + object chrome); every other FV —
+   * including this domain's own details (SNV, composer) — carries the
+   * generic one-line header (.fv-header: gear + close).
+   */
+  timelineHeader?: boolean;
+  /**
    * Addon-backed domain: the object is provided by an AddonLoader addon.
    * Marked now, rendered differently later (docs/todos/v2-focus-ui.md).
    */
@@ -222,6 +236,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Social Media'),
     icon: 'icon-home',
     route: '/timeline',
+    timelineHeader: true,
     viewTypes: ['single-note', 'new-note'],
     createSurface: socialSurface,
     createSettings: socialSettings,
