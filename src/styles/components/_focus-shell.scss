@@ -15,6 +15,7 @@
 
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
+@use '../base/typography' as *;
 
 // The sidebar's ONE width — SV slide-in, FV wide grid column and phone
 // drawer all draw from this single source (same width everywhere).
@@ -656,14 +657,6 @@ aside.focus-sidebar {
     > * {
       text-align: start;
     }
-
-    // The font-size switcher is a block-level flex row (label + −/+),
-    // no inline-level box: text-align can't move it — shrink-wrap it
-    // and let the auto margin carry it to the end edge.
-    > .font-size-switcher {
-      width: fit-content;
-      margin-inline-start: auto;
-    }
   }
 
   // Focused (FV): the aside IS the scroll container — height-bound by
@@ -1127,22 +1120,28 @@ aside.focus-sidebar {
   }
 }
 
-// Sidebar-side alignment system (preference .is-sidebar-left on the
-// stage root): the ui-settings rows hug the sidebar's outer edge — end
-// edge by default (sidebar right), start edge when it sits left. The
-// workspace dropdown and the sidebar-side switch join the edge-hug; the
-// dropdown menus open toward the panel interior.
-aside.focus-sidebar section.ui-settings > [data-settings-sets-slot],
-aside.focus-sidebar section.ui-settings > [data-settings-sidebar-side] {
-  width: fit-content;
-  margin-inline-start: auto;
-}
+// ui-settings rows: label left-aligned, control right-aligned — every
+// labeled row spans the full column width (the form__row--oneline
+// pattern; the stage-built workspace/sidebar-side rows and the shell's
+// theme/font-size/account rows share one system). Icon-only rows (gear,
+// reset-order) stay plain end-aligned elements.
+aside.focus-sidebar section.ui-settings {
+  > .form__row--oneline,
+  > .sidebar-side-switcher,
+  > .font-size-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
 
-.focus-stage.is-sidebar-left aside.focus-sidebar section.ui-settings {
-  > [data-settings-sets-slot],
-  > [data-settings-sidebar-side] {
-    margin-inline-start: 0;
-    margin-inline-end: auto;
+  // Same muted label look as the switchers' own labels — the form__row
+  // label style is the v1 pink. margin-bottom: 0 beats the form__row
+  // label rule on specificity (it would offset the centered label).
+  > .form__row--oneline > label {
+    @extend %small;
+    color: var(--color-3);
+    margin-bottom: 0;
   }
 }
 
@@ -1151,11 +1150,6 @@ aside.focus-sidebar section.ui-settings > [data-settings-sidebar-side] {
 .focus-stage.is-sidebar-left aside.focus-sidebar section.notifiers,
 .focus-stage.is-sidebar-left aside.focus-sidebar section.ui-settings {
   text-align: start;
-
-  > .font-size-switcher {
-    margin-inline-start: 0;
-    margin-inline-end: auto;
-  }
 }
 
 // Dropdown menus open toward the panel interior (default base is

@@ -1983,12 +1983,15 @@ export class FocusStage {
     resetOrderBtn.textContent = _('Restore default order');
 
     const setsSlot = document.createElement('div');
+    setsSlot.className = 'form__row form__row--oneline';
     setsSlot.dataset.settingsSetsSlot = '';
+    setsSlot.innerHTML = `<label>${_('Workspace')}</label>`;
 
     // Object-set selector: named bundles of visible objects, applied in
     // one step (everything not in the set is hidden — the same save →
-    // event → shutdown-diff path as the per-object hide button). Auto
-    // width, no label — the "Workspace" placeholder identifies it.
+    // event → shutdown-diff path as the per-object hide button). The
+    // leading label names the control; the trigger shows the active set
+    // (or "Custom" for states no set matches).
     const setOptions = FOCUS_OBJECT_SETS.map(set => ({
       value: set.id,
       label: set.label,
@@ -1996,7 +1999,7 @@ export class FocusStage {
     this.setDropdown = new NnDropdown({
       options: setOptions,
       selectedValue: matchingObjectSet(loadHiddenObjectIds())?.id ?? '',
-      placeholder: _('Workspace'),
+      placeholder: _('Custom'),
       onChange: value => {
         if (!value) {
           this.syncObjectSetDropdown();
