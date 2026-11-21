@@ -538,19 +538,32 @@ main.focus-content .diode {
 // the exit X. Phone carries the exit in the topline and the write
 // action as the FAB (see .post-focus-object).
 .focus-content-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 8px;
   min-width: 0;
   // No inline padding: the stage's own 1rem padding already offsets the
   // column — any extra here double-pads against the topline's buttons.
   padding: calc($gap * 0.5) 0 0;
   margin-bottom: calc($gap * 0.25);
 
-  // The dropdown row spreads (Latest left, tab selector right); the
-  // fixed buttons (gear, write, exit) keep their size.
-  [data-focus-dropdown-row] {
-    flex: 1;
+  // Track spacing rides on margins, not a grid gap — the gear is
+  // optional (most domains render none) and the empty first track
+  // would still collect a gap.
+  > .focus-sidebar__settings {
+    margin-right: calc($gap / 2);
+  }
+  > .btn-v2,
+  > .focus-sidebar__close {
+    margin-left: calc($gap / 2);
+  }
+
+  // The portaled feed-dropdown row always sits in track 2 (gear, write
+  // and exit keep their auto tracks) and shrinks with the column —
+  // minmax(0, 1fr) plus this floor keep the Tabs fit-check working.
+  > .l-row--split,
+  > .l-row--right {
+    grid-column: 2;
     min-width: 0;
   }
 }
@@ -784,8 +797,8 @@ aside.focus-sidebar {
   position: sticky;
   top: 0;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto auto;
   gap: $gap;
   // Grid item against the column: without this, the default min-width:auto
   // sizes the row to its widest nowrap content (the tabs' button row) — the
@@ -883,16 +896,25 @@ aside.focus-sidebar {
   // Row 2: the object chrome (gear + the surface's two feed dropdowns,
   // portaled in by mountContentHeader) — the ex-column-header layout.
   .focus-topline__object {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
     min-width: 0;
     margin-bottom: calc($gap * 0.25);
 
-    // The dropdown row spreads (Latest left, tab selector right); the
-    // fixed buttons keep their size.
-    [data-focus-dropdown-row] {
-      flex: 1;
+    // Track spacing rides on the gear's margin, not a grid gap — most
+    // domains render no gear, and the empty first track would still
+    // collect a gap and inset the row.
+    > .focus-sidebar__settings {
+      margin-right: calc($gap / 2);
+    }
+
+    // The portaled feed-dropdown row always sits in track 2 — auto
+    // placement would drop it into the content-sized first track when
+    // the gear is absent and blow the row out of the column again.
+    > .l-row--split,
+    > .l-row--right {
+      grid-column: 2;
       min-width: 0;
     }
   }

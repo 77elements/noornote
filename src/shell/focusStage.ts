@@ -2225,7 +2225,6 @@ export class FocusStage {
     const host = this.objects.get(activeId);
     if (!host) return;
     const row = document.createElement('div');
-    row.setAttribute('data-focus-dropdown-row', '');
     const write = section.querySelector('[data-focus-stack-write]');
     if (write) write.insertAdjacentElement('afterend', row);
     else section.appendChild(row);
