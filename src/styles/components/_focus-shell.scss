@@ -1328,6 +1328,29 @@ aside.focus-sidebar section.meta {
   }
 }
 
+// Mobile FV: ALL h1s in the content slot are screen-reader-only on phone —
+// chrome headings (object identity: 'Messages', 'Write new note', addon
+// titles, …) would duplicate the shell's own object chrome, and no view
+// should have to repeat the hiding locally. Real content titles opt out
+// via :not() — they are the page's heading. Inline recipe instead of
+// %visually-hidden: an @extend cannot cross the @media boundary. Desktop
+// keeps the .fv contract (visible from tablet-big).
+// (Selector on ONE line: a line break inside the :not() chain would
+// compile to descendant combinators and gut the opt-outs.)
+@include tablet-down {
+  .focus-content__content h1:not(.article-title):not(.listing-read__title):not(.listing-view__title):not(.profile-name):not(.article-editor__preview-title):not(.zapstore-app__name):not(.live-stream-detail__title) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 // Title-only headers (createFocusViewHeader without an action) render the
 // bare h1 — no split row wrapper. The heading takes over the row's
 // vertical spacing.
