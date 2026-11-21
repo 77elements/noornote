@@ -601,14 +601,12 @@ main.focus-content .diode {
       cursor: pointer;
       z-index: $z-back-bar;
     }
-  }
 
-  .focus-stage.is-sidebar-left & {
-    @include tablet-down {
-      .focus-main-layout.is-focused main.focus-content--active & {
-        left: auto;
-        right: 0;
-      }
+    // Sidebar left ⇒ the outer edge flips to the right (away from the
+    // drawer edge). Outweighs the base rule by one extra class.
+    .focus-stage.is-sidebar-left .focus-main-layout.is-focused main.focus-content--active & {
+      left: auto;
+      right: 0;
     }
   }
 }
@@ -624,6 +622,12 @@ main.focus-content .diode {
 aside.focus-sidebar {
   position: relative;
   align-self: start;
+
+  // First section breathes below the column's top edge — flush content
+  // at the top of the (FV scroll) column looks cut.
+  > section:first-child {
+    padding-top: $gap;
+  }
 
   // Free document flow: one gap between the sections; empty ones
   // collapse into their neighbors' margins (no gaps).
