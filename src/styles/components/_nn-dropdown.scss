@@ -6,6 +6,7 @@
 @use 'sass:color';
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
+@use '../abstracts/utilities' as *;
 @use '../base/typography' as *;
 
 .nn-dropdown {
@@ -194,6 +195,35 @@
     gap: calc($gap / 4);
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+// Icon-only trigger variant (NnDropdown `icon` option renders the sprite
+// symbol inside the trigger): the trigger collapses to a square icon
+// button sized like the composer's .btn-icon row (20px glyph + $gap/2
+// padding). Everything else inherits the base — the selection state
+// stays in the label span, visually hidden but alive for screen readers
+// and the setValue/setCustomLabel paths; the arrow disappears.
+.nn-dropdown--icon .nn-dropdown__trigger {
+  gap: 0;
+  width: auto;
+  // The base space-between would pin the lone icon to the start edge
+  // (label is out of flow, arrow hidden) — center it in the square.
+  justify-content: center;
+  padding: calc($gap / 2);
+
+  .nn-dropdown__icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .nn-dropdown__label {
+    @extend %visually-hidden;
+  }
+
+  .nn-dropdown__arrow {
+    display: none;
   }
 }
 

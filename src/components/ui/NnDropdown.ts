@@ -52,6 +52,15 @@ export interface NnDropdownOptions {
   /** Optional data-* attributes as key-value pairs (e.g., { "note-id": "abc123" }) */
   dataAttributes?: Record<string, string>;
   /**
+   * Sprite symbol id (e.g. 'icon-globe') → the ICON-ONLY trigger variant
+   * (.nn-dropdown--icon): the trigger collapses to a square icon button,
+   * the arrow disappears and the selection label stays in the DOM
+   * visually hidden — screen readers keep the state and the
+   * setValue/setCustomLabel paths work unchanged. Omit for the labeled
+   * pill trigger.
+   */
+  icon?: string;
+  /**
    * Lift the open menu to <body> (position: fixed, anchored to the trigger).
    * DEFAULT ON: as a direct child of <body> the menu's backdrop-filter samples
    * the whole page, so the marble glass always blurs what is behind it — inline
@@ -127,7 +136,7 @@ export class NnDropdown {
   private createElement(config: NnDropdownOptions): HTMLElement {
     const container = document.createElement('div');
     container.className =
-      `nn-dropdown ${this.searchable ? 'nn-dropdown--searchable' : ''} ${config.className || ''}`
+      `nn-dropdown ${this.searchable ? 'nn-dropdown--searchable' : ''} ${config.icon ? 'nn-dropdown--icon' : ''} ${config.className || ''}`
         .replace(/\s+/g, ' ')
         .trim();
 
@@ -158,6 +167,7 @@ export class NnDropdown {
 
     container.innerHTML = `
       <button class="nn-dropdown__trigger" type="button">
+        ${config.icon ? `<svg class="nn-dropdown__icon" aria-hidden="true"><use href="#${config.icon}"/></svg>` : ''}
         <span class="nn-dropdown__label">${selectedLabel}</span>
         <span class="nn-dropdown__arrow" aria-hidden="true"></span>
       </button>

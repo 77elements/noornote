@@ -466,6 +466,9 @@ export function createComposerRelaySelector(opts: {
     selectedRelays: opts.selectedRelays,
     isTestMode: opts.isTestMode,
     onChange: opts.onChange,
+    // Icon-only trigger: the composers maximize the typing area (the
+    // editors keep the labeled pill).
+    icon: true,
   });
 }
 
@@ -645,7 +648,11 @@ export function mountComposerExpiryDropdown(opts: {
     options,
     selectedValue: opts.expiresInSeconds ? String(opts.expiresInSeconds) : '',
     className: 'post-note-expiry__dropdown',
-    width: '180px',
+    // Icon-only trigger (clock glyph): the composers maximize the typing
+    // area — the selection text stays in the visually-hidden label.
+    // No width: the icon trigger sizes itself (the menu is
+    // width: max-content regardless).
+    icon: 'icon-clock',
     onChange: value => {
       if (value === 'custom') {
         void pickComposerCustomExpiry(dropdown, opts.onSeconds);
