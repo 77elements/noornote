@@ -183,18 +183,6 @@ html.ui--focus {
   }
 }
 
-// The object-specific header pins above the scroll content in EVERY
-// sidebar surface (FV wide column, FV drawer, SV panel): sticky top,
-// glass re-frost — the passing content slides underneath it.
-aside.focus-sidebar section.object-specific {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: color-mix(in srgb, var(--color-1) 82%, transparent);
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-}
-
 // A primary domain object: a full circle with a double ring (8px inner +
 // 8px outer, no gap — the outer ring is an outline pulled INSIDE the box,
 // hugging the border, so the whole circle fits its grid cell exactly),
@@ -495,8 +483,6 @@ main.focus-content .diode {
 .focus-content__hide:hover,
 .focus-content__back:hover,
 .focus-content__scroll-top:hover,
-.focus-sidebar__scroll-down:hover,
-.focus-sidebar__scroll-up:hover,
 .focus-sidebar__settings:hover,
 .focus-sidebar__close:hover,
 .focus-content-compact__unhide:hover {
@@ -524,6 +510,85 @@ main.focus-content .diode {
   .focus-content__move,
   .focus-content__hide {
     display: none;
+  }
+
+  // The header row takes row 1, the surface slot (and — wide — the
+  // actions column) drop to row 2. The header sits ABOVE the scroller
+  // (outside .focus-content__content), so nothing ever slides beneath
+  // it — no background, no sticky, no box-model exception.
+  grid-template-rows: auto 1fr;
+
+  .focus-content-header,
+  .focus-topline {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .focus-content__content {
+    grid-row: 2;
+  }
+
+  .focus-content__actions {
+    grid-row: 2;
+  }
+}
+
+// The focused column's ONE header row: object gear, the surface's two
+// feed dropdowns (portaled row) and — wide only — the write action +
+// the exit X. Phone carries the exit in the topline and the write
+// action as the FAB (see .post-focus-object).
+.focus-content-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  // No inline padding: the stage's own 1rem padding already offsets the
+  // column — any extra here double-pads against the topline's buttons.
+  padding: calc($gap * 0.5) 0 0;
+  margin-bottom: calc($gap * 0.25);
+
+  // The dropdown row spreads (Latest left, tab selector right); the
+  // fixed buttons (gear, write, exit) keep their size.
+  [data-focus-dropdown-row] {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Phone FAB: the object's write action as a floating round plus — at
+// the content column's OUTER bottom edge (away from the drawer edge;
+// mirrored with the sidebar side). CSS guards the phone mode; the JS
+// mount runs in phone mode only (mode and media query agree — both
+// read the stage's own breakpoint).
+.post-focus-object {
+  display: none;
+
+  @include tablet-down {
+    .focus-main-layout.is-focused main.focus-content--active & {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--color-4);
+      color: var(--color-1);
+      cursor: pointer;
+      z-index: $z-back-bar;
+    }
+  }
+
+  .focus-stage.is-sidebar-left & {
+    @include tablet-down {
+      .focus-main-layout.is-focused main.focus-content--active & {
+        left: auto;
+        right: 0;
+      }
+    }
   }
 }
 
@@ -554,12 +619,6 @@ aside.focus-sidebar {
 
   section > *:last-child {
     margin-bottom: 0;
-  }
-
-  // Padded surface: the sticky header spreads over the side padding.
-  section.object-specific {
-    margin: 0 (-$gap);
-    padding: $gap;
   }
 
   // Notifiers + UI settings: rows right-aligned — inline-level children
@@ -663,17 +722,16 @@ aside.focus-sidebar {
   &__panel {
     height: 100%;
     box-sizing: border-box;
-    // Glass panel — kin to the EdgeDrawer panels. No top padding: the
-    // sticky object-specific header carries it (spread above). No
-    // overflow: the aside inside is the ONE scroll container.
+    // Glass panel — kin to the EdgeDrawer panels. No overflow: the
+    // aside inside is the ONE scroll container.
     padding: 0 $gap $gap;
     background: color-mix(in srgb, var(--color-1) 82%, transparent);
     backdrop-filter: blur(10px) saturate(1.2);
     -webkit-backdrop-filter: blur(10px) saturate(1.2);
   }
 
-  // The single aside at home: the scroll container here too — one
-  // scroller, one sticky header, one rhythm in every surface.
+  // The single aside at home: the scroll container — one scroller, one
+  // rhythm in every surface.
   aside.focus-sidebar {
     height: 100%;
     overflow-y: auto;
@@ -712,42 +770,51 @@ aside.focus-sidebar {
   }
 }
 
-// Phone FV top line: hamburger + the surface's refresh control + the
-// column's scroll-to-top — three scattered floats gathered on one row
-// (.l-spread owns the layout), one 44px height. Fixed on the stage root,
-// OUTSIDE the translated stack aside (position:fixed inside a
-// transformed ancestor would be contained by the transform).
+// Phone FV top line: TWO rows in the focused column's flow (row 1 of
+// the column grid, the scroller below in row 2) — row 1 gathers the
+// scattered surface controls (exit + refresh pill + scroll-to-top as
+// portaled guests), row 2 the object chrome (gear + feed dropdowns,
+// filled by mountContentHeader). One base gap between the rows; the
+// column's stage padding offsets the block, so no insets of its own.
+// Sticky keeps the block pinned — a no-op while no column ancestor
+// scrolls (the scroller lives in row 2), and it needs no background:
+// nothing slides beneath. The drawer is operated by its riding tab
+// (see .focus-drawer-tab).
 .focus-topline {
-  position: fixed;
-  top: calc($gap * 0.75);
-  left: calc($gap * 0.75);
-  right: calc($gap * 0.75);
-  z-index: calc(#{$z-fullscreen-overlay} - 2);
-  // Three fixed columns: hamburger left, refresh pill center,
-  // scroll-to-top right. Fixed slots — hidden guests (pill without new
-  // notes, scroll-top at the top) leave their column empty instead of
-  // shifting the row.
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  // The bar itself never blocks touches — only its controls do.
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+  // The rows' empty stretches never block touches — only controls do.
   pointer-events: none;
 
   > * {
     pointer-events: auto;
   }
 
-  // The burger sits at the drawer's edge (sidebar-side preference —
+  // Row 1: three fixed columns — scroll-to-top left, refresh pill
+  // center, exit right. Hidden guests (pill without new notes,
+  // scroll-top at the top) leave their column empty instead of
+  // shifting the row.
+  .focus-topline__tools {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  // The exit sits at the drawer's edge (sidebar-side preference —
   // right by default), the scroll-top takes the opposite slot.
-  .focus-hamburger {
+  .focus-topline__exit {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
   }
 
   // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the burger moves there and the scroll-top takes the right slot.
-  .focus-stage.is-sidebar-left & .focus-hamburger {
+  // the exit moves there and the scroll-top takes the right slot.
+  .focus-stage.is-sidebar-left & .focus-topline__exit {
     grid-column: 1;
     justify-self: start;
   }
@@ -782,7 +849,7 @@ aside.focus-sidebar {
   }
 
   // Scroll-to-top: the round action, sized up to the row height —
-  // opposite slot of the burger (sidebar-side preference).
+  // opposite slot of the exit (sidebar-side preference).
   .focus-content__scroll-top {
     grid-column: 1;
     grid-row: 1;
@@ -792,11 +859,10 @@ aside.focus-sidebar {
   }
 
   // One family, one look: solid magenta chip with black content (the
-  // .btn language) — refresh pill, scroll-to-top and hamburger read as
-  // peers.
+  // .btn language) — refresh pill, scroll-to-top and exit read as peers.
   .btn--refresh-new-notes,
   .focus-content__scroll-top,
-  .focus-hamburger {
+  .focus-topline__exit {
     background: var(--color-4);
     color: var(--color-1);
     border: none;
@@ -807,12 +873,28 @@ aside.focus-sidebar {
       color: var(--color-1);
     }
   }
+
+  // Row 2: the object chrome (gear + the surface's two feed dropdowns,
+  // portaled in by mountContentHeader) — the ex-column-header layout.
+  .focus-topline__object {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: calc($gap * 0.25);
+
+    // The dropdown row spreads (Latest left, tab selector right); the
+    // fixed buttons keep their size.
+    [data-focus-dropdown-row] {
+      flex: 1;
+      min-width: 0;
+    }
+  }
 }
 
-// The hamburger: round glass button — the one always-visible navigation
-// anchor. Sits in the top line (see above); with the panel open, a tap
-// on it closes via overlay (it sits below the dismiss overlay).
-.focus-hamburger {
+// The topline exit: round button, the drawer-edge slot — leaves the
+// focus back to the SV grid. (The drawer itself rides its own tab.)
+.focus-topline__exit {
   display: grid;
   place-items: center;
   width: 42px;
@@ -896,8 +978,6 @@ aside.focus-sidebar {
       transition: $transition-all;
       will-change: transform;
       box-sizing: border-box;
-      // No top padding: the sticky header carries it (see its spread
-      // above) — content must not peek through above the pinned header.
       padding: 0 $gap $gap;
       border-radius: $radius-xl 0 0 $radius-xl;
       background: color-mix(in srgb, var(--color-1) 82%, transparent);
@@ -922,6 +1002,64 @@ aside.focus-sidebar {
           transform: none;
         }
       }
+    }
+  }
+}
+
+// The drawer's riding tab: a fixed stage-root control that slides WITH
+// the drawer (same transform + timing — it never desyncs from the
+// panel). Closed it parks at the screen rim, open it sits on the
+// drawer's inner rim (same trick as the SV lasche). Stage root, not the
+// aside: the aside is the scroll container, its overflow-y would clip
+// an overhanging child.
+.focus-drawer-tab {
+  display: none;
+
+  @include tablet-down {
+    .focus-stage:has(.focus-main-layout.is-focused) & {
+      display: grid;
+      place-items: center;
+      position: fixed;
+      top: 50%;
+      right: $focus-sidebar-w;
+      transform: translateY(-50%) translateX($focus-sidebar-w);
+      transition: $transition-all;
+      width: 40px;
+      height: 56px;
+      padding: 0;
+      border: none;
+      border-radius: $radius-xl 0 0 $radius-xl;
+      background: color-mix(in srgb, var(--color-1) 82%, transparent);
+      backdrop-filter: blur(10px) saturate(1.2);
+      -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      color: var(--color-4);
+      cursor: pointer;
+      // Same layer as the drawer (above the dismiss overlay — the tab
+      // stays tappable while open). No spatial overlap with the drawer
+      // (it sits just outside the rim); the DOM order decides the
+      // mid-slide tie.
+      z-index: $z-fullscreen-overlay;
+    }
+
+    // Open: the tab rides the drawer's inner rim (transform off).
+    // :has repeated — it must outrank the base rule's specificity.
+    .focus-stage.is-stack-open:has(.focus-main-layout.is-focused) & {
+      transform: translateY(-50%);
+    }
+
+    // Sidebar LEFT (preference): mirrored.
+    .focus-stage.is-sidebar-left:has(.focus-main-layout.is-focused) & {
+      right: auto;
+      left: $focus-sidebar-w;
+      transform: translateY(-50%) translateX(-$focus-sidebar-w);
+      border-radius: 0 $radius-xl $radius-xl 0;
+    }
+
+    .focus-stage.is-sidebar-left.is-stack-open:has(
+        .focus-main-layout.is-focused
+      )
+      & {
+      transform: translateY(-50%);
     }
   }
 }
@@ -1012,8 +1150,6 @@ aside.focus-sidebar section.meta {
 // navigation of its own) + the config accesses (gear → UI settings) and
 // the stack's scroll steps, pinned ABOVE the stack items — a sticky first
 // grid row, so it stays in place while the stack scrolls.
-.focus-sidebar__scroll-down,
-.focus-sidebar__scroll-up,
 .focus-sidebar__settings,
 .focus-sidebar__close {
   display: inline-grid;
@@ -1026,13 +1162,6 @@ aside.focus-sidebar section.meta {
   background: var(--color-1);
   color: var(--color-4);
   cursor: pointer;
-}
-
-// Scroll-up is removed from the row at the top ([hidden] — the header
-// re-centers); scroll-down needs no state: at the bottom end its click
-// clamps, like the wheel.
-.focus-sidebar__scroll-up[hidden] {
-  display: none;
 }
 
 // FV side-stack widget slot (v2): wraps a widget's DOM — a plain item in
