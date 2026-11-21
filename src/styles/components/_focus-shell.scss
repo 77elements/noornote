@@ -904,9 +904,10 @@ aside.focus-sidebar {
     grid-row: 1;
     justify-self: center;
     align-self: center;
-    height: 21px;
-    line-height: 21px;
-    padding: 0 calc($gap / 2);
+    // The pill sizes itself: text + 0.5rem padding (the old 21px box +
+    // line-height centering is gone — with border-box the padding would
+    // have left a 5px content box and pushed the text out of the pill).
+    padding: 0.5rem;
     border-radius: $radius-xl;
     background: var(--color-1);
   }
