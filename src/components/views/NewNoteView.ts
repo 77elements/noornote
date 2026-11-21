@@ -413,6 +413,8 @@ export class NewNoteView extends View {
       showSaveDraft: !this.highlightSource,
       isValid,
       postLabel: label,
+      // v2 surface: the action row speaks the btn-v2 system.
+      buttonVariant: 'v2',
     });
   }
 

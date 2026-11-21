@@ -524,7 +524,16 @@ export function composerActionsHtml(opts: {
   showSaveDraft: boolean;
   isValid: boolean;
   postLabel: string;
+  /**
+   * Button system for the three action buttons (save draft / cancel /
+   * post): 'v2' renders the btn-v2 molecule (v2-only contract in
+   * _buttons.scss), 'v1' the classic .btn. Default 'v1'.
+   */
+  buttonVariant?: 'v1' | 'v2';
 }): string {
+  const btnV2 = opts.buttonVariant === 'v2';
+  const btn = btnV2 ? 'btn-v2 btn-v2--outline' : 'btn';
+  const btnPassive = btnV2 ? btn : 'btn btn--passive';
   return `
       <div class="l-row l-row--split">
         <div>
@@ -534,9 +543,9 @@ export function composerActionsHtml(opts: {
           <div class="post-note-schedule-hint" id="${opts.hintId}">${opts.hintHtml}</div>
         </div>
         <div>
-          ${opts.showSaveDraft ? `<button class="btn btn--passive" data-action="save-draft">${_('Save draft')}</button>` : ''}
-          <button class="btn btn--passive" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn" data-action="post" ${opts.isValid ? '' : 'disabled'}>${opts.postLabel}</button>
+          ${opts.showSaveDraft ? `<button class="${btnPassive}" data-action="save-draft">${_('Save draft')}</button>` : ''}
+          <button class="${btnPassive}" data-action="cancel">${_('Cancel')}</button>
+          <button class="${btn}" data-action="post" ${opts.isValid ? '' : 'disabled'}>${opts.postLabel}</button>
         </div>
       </div>
     `;

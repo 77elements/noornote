@@ -327,6 +327,8 @@ export class PostNoteModal {
       showSaveDraft: !this.highlightSource,
       isValid,
       postLabel: label,
+      // v1 modal: the classic .btn system (btn-v2 is v2-only).
+      buttonVariant: 'v1',
     });
   }
 

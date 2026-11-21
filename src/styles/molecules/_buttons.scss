@@ -284,6 +284,11 @@
   &:hover {
     color: var(--color-5);
   }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 // Shared: smooth hover. Icon and label as inline-blocks on one text
