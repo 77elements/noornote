@@ -21,6 +21,8 @@ import { _ } from '../../i18n';
 import { ModuleLoader } from '../../core/ModuleLoader';
 import { UserService } from '../../services/UserService';
 import { AuthService } from '../../services/AuthService';
+import { AppState } from '../../services/AppState';
+import { RelayConfig } from '../../services/RelayConfig';
 import { InfiniteScroll } from '../ui/InfiniteScroll';
 import { NnDropdown } from '../ui/NnDropdown';
 import {
@@ -61,6 +63,11 @@ export class LastNotesPerFollow extends View {
   /** How many of allEvents are currently rendered. */
   private shownCount = 0;
   private loading = false;
+  /** A load was requested while one was in flight (fast relay switch or
+   * Refresh during a slow single-relay fetch): re-run it when the
+   * current load settles, so the LAST picked filter always wins
+   * instead of the click being silently swallowed. */
+  private pendingLoad = false;
 
   constructor(userPubkey: string) {
     super();
@@ -95,21 +102,47 @@ export class LastNotesPerFollow extends View {
   }
 
   /**
-   * Latest / Latest + Replies selector — the same preference the main timeline
-   * uses (shared StorageKeys.TIMELINE_VIEW), so the two stay in sync. Time Range
-   * and per-relay options don't apply to a per-author-latest list, so they're omitted.
+   * Feed selector: Latest / Latest + Replies (the same shared preference
+   * the main timeline uses — StorageKeys.TIMELINE_VIEW) plus the user's
+   * read relays. The relay filter is SHARED state
+   * (AppState.timeline.selectedRelay): both surfaces read AND write it,
+   * so a relay picked on the main timeline carries into this view and
+   * back. Time Range stays omitted (no window on a per-author-latest
+   * list); a relay pick implies plain Latest, mirroring the main
+   * timeline's handleViewChange.
    */
   private setupViewDropdown(): void {
+    const baseOptions = [
+      { value: 'latest', label: _('Latest') },
+      { value: 'latest-replies', label: _('Latest + Replies') },
+    ];
+    const relayOptions = RelayConfig.getInstance()
+      .getUserReadRelays()
+      .map(relayUrl => ({
+        value: `relay:${relayUrl}`,
+        label: relayUrl.replace(/^wss?:\/\//, ''),
+      }));
+
+    const selectedRelay =
+      AppState.getInstance().getState('timeline').selectedRelay;
     this.viewDropdown = new NnDropdown({
-      options: [
-        { value: 'latest', label: _('Latest') },
-        { value: 'latest-replies', label: _('Latest + Replies') },
-      ],
-      selectedValue: getSavedFeedMode(),
+      options: [...baseOptions, ...relayOptions],
+      selectedValue: selectedRelay
+        ? `relay:${selectedRelay}`
+        : getSavedFeedMode(),
       onChange: (value: string) => {
-        const mode: FeedMode =
-          value === 'latest-replies' ? 'latest-replies' : 'latest';
-        saveFeedMode(mode);
+        if (value.startsWith('relay:')) {
+          const relayUrl = value.substring(6);
+          saveFeedMode('latest'); // a relay pick implies plain Latest
+          AppState.getInstance().setState('timeline', {
+            selectedRelay: relayUrl,
+          });
+        } else {
+          const mode: FeedMode =
+            value === 'latest-replies' ? 'latest-replies' : 'latest';
+          saveFeedMode(mode);
+          AppState.getInstance().setState('timeline', { selectedRelay: null });
+        }
         void this.load();
       },
       className: 'timeline-view-dropdown',
@@ -151,7 +184,10 @@ export class LastNotesPerFollow extends View {
 
   /** Fetch (or re-fetch) the latest note per follow and render the first page. */
   private async load(): Promise<void> {
-    if (this.loading) return;
+    if (this.loading) {
+      this.pendingLoad = true;
+      return;
+    }
     this.loading = true;
     this.setRefreshDisabled(true);
 
@@ -188,10 +224,18 @@ export class LastNotesPerFollow extends View {
         return;
       }
 
+      // Read the shared relay filter at CALL time: every load path
+      // (dropdown pick, Refresh button, tab re-entry) re-fetches with
+      // the filter that's active right now — the Refresh button
+      // therefore always reloads per BOTH dropdowns' current values.
+      const selectedRelay =
+        AppState.getInstance().getState('timeline').selectedRelay ?? undefined;
+
       this.allEvents = await api.loadLatestPerAuthor(
         followingPubkeys,
-        getSavedFeedMode() === 'latest-replies', // same Latest / Latest+Replies preference as the main timeline
-        true // apply Word Filter addon when enabled (processEvents checks internally)
+        selectedRelay ? false : getSavedFeedMode() === 'latest-replies', // relay implies plain Latest; otherwise the shared Latest / Latest+Replies preference
+        true, // apply Word Filter addon when enabled (processEvents checks internally)
+        selectedRelay
       );
 
       this.uiStateHandler.hideSkeletonLoaders();
@@ -221,6 +265,10 @@ export class LastNotesPerFollow extends View {
     } finally {
       this.loading = false;
       this.setRefreshDisabled(false);
+      if (this.pendingLoad) {
+        this.pendingLoad = false;
+        void this.load();
+      }
     }
   }
 

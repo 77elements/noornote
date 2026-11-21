@@ -466,8 +466,18 @@ export class Timeline extends View {
 
     this.viewDropdown = new NnDropdown({
       options: allOptions,
-      // Reflect the actual config so the remembered feed mode (Latest / Latest + Replies) shows.
-      selectedValue: this.config.includeReplies ? 'latest-replies' : 'latest',
+      // Reflect the actual config: the remembered feed mode (Latest /
+      // Latest + Replies), or the relay filter seeded from shared
+      // AppState state (e.g. picked on the Last-notes surface before
+      // switching back to this tab).
+      selectedValue: (() => {
+        const relay = relayFilterUrl(this.config);
+        return relay
+          ? `relay:${relay}`
+          : this.config.includeReplies
+            ? 'latest-replies'
+            : 'latest';
+      })(),
       onChange: (value: string) => this.eventHandler.handleViewChange(value),
       className: 'timeline-view-dropdown',
     });
@@ -825,7 +835,13 @@ export class Timeline extends View {
       // now removes the relay-RTT wait entirely. Cold cache → null → the
       // classic skeleton-until-fetch path below runs unchanged.
       let cachePainted = false;
-      if (!dateRange) {
+      // Relay pin: skip the cache paint. The Dexie cache query is
+      // relay-blind (byAuthors ignores the subscription's relay set) —
+      // it would paint notes from ANY relay into a pinned feed, and the
+      // network merge below keeps them. Pinned feeds wait for the
+      // ONLY_RELAY network fetch (authoritative); unpinned keep the
+      // instant paint.
+      if (!dateRange && !selectedRelay) {
         try {
           const cacheResult =
             await this.timelineApi.loadInitialFeedFromCache(feedRequest);

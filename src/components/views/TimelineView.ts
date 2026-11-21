@@ -18,9 +18,11 @@ import { LastNotesPerFollow } from '../timeline/LastNotesPerFollow';
 import {
   followingTimelineConfig,
   tribeTimelineConfig,
+  type TimelineConfig,
 } from '../timeline/TimelineConfig';
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { AuthService } from '../../services/AuthService';
+import { AppState } from '../../services/AppState';
 import { SystemLogger } from '../../services/SystemLogger';
 import {
   isBookmarksUiActive,
@@ -396,7 +398,7 @@ export class TimelineView extends View {
         this.userPubkey,
         filterPubkeys
           ? tribeTimelineConfig(filterPubkeys)
-          : followingTimelineConfig()
+          : this.seedRelayFilter(followingTimelineConfig())
       );
     }
 
@@ -408,6 +410,21 @@ export class TimelineView extends View {
       timelineContainer.innerHTML = '';
       timelineContainer.appendChild(this.timeline.getElement());
     }
+  }
+
+  /** Carry the shared relay filter (AppState.timeline.selectedRelay —
+   * written by both surfaces' dropdowns) into a freshly built following
+   * timeline, so the filter survives tab switches in both directions.
+   * A relay pick implies plain Latest, mirroring the timeline's own
+   * handleViewChange. Tribe configs are deliberately NOT seeded. */
+  private seedRelayFilter(config: TimelineConfig): TimelineConfig {
+    const relay = AppState.getInstance().getState('timeline').selectedRelay;
+    if (!relay) return config;
+    return {
+      ...config,
+      relays: { kind: 'explicit', urls: [relay] },
+      includeReplies: false,
+    };
   }
 
   /**

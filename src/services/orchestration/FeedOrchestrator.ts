@@ -1466,11 +1466,16 @@ export class FeedOrchestrator extends Orchestrator {
   public async loadLatestPerAuthor(
     pubkeys: string[],
     includeReplies: boolean,
-    applyWordFilter: boolean
+    applyWordFilter: boolean,
+    specificRelay?: string
   ): Promise<NostrEvent[]> {
     if (pubkeys.length === 0) return [];
 
-    const relays = await this.getRelaysForRequest(pubkeys, undefined, 'auto');
+    const relays = await this.getRelaysForRequest(
+      pubkeys,
+      specificRelay,
+      'auto'
+    );
 
     /** Notes fetched per author — a few so reply-filtering still leaves a root note. */
     const PER_AUTHOR_LIMIT = 5;
@@ -1494,11 +1499,15 @@ export class FeedOrchestrator extends Orchestrator {
           limit: PER_AUTHOR_LIMIT,
         }));
         try {
+          // Pinned relay ⇒ ONLY_RELAY cache usage: the Dexie cache query
+          // is relay-blind (byAuthors ignores the subscription's relay
+          // set), so a cache-first answer would mix notes from ANY relay
+          // into a pinned view. Same convention as loadInitialFeed.
           const events = await this.fetchEvents(
             relays,
             filters,
             'cache-first',
-            false
+            !!specificRelay
           );
           collected.push(...events);
         } catch (err) {
