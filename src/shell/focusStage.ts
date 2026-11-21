@@ -1831,15 +1831,26 @@ export class FocusStage {
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
     for (const guest of [refresh, scrollTop]) {
-      if (!guest || !guest.parentElement) continue;
-      this.toplineGuests.push({
-        el: guest,
-        parent: guest.parentElement,
-        next: guest.nextElementSibling,
-      });
-      this.topline.appendChild(guest);
+      this.portalToplineGuest(guest);
     }
     this.syncToplineRefresh(host);
+  }
+
+  /** Move one control into the top line, remembering its original spot.
+   * ONE entry per element (refreshed on re-portal) — duplicate entries
+   * with diverging anchors made the restore throw. */
+  private portalToplineGuest(guest: HTMLElement | null): void {
+    if (!guest || !guest.parentElement || !this.topline) return;
+    if (guest.parentElement === this.topline) return;
+    const rec = {
+      el: guest,
+      parent: guest.parentElement,
+      next: guest.nextElementSibling,
+    };
+    const existing = this.toplineGuests.find(g => g.el === guest);
+    if (existing) Object.assign(existing, rec);
+    else this.toplineGuests.push(rec);
+    this.topline.appendChild(guest);
   }
 
   /** The surface's refresh controls ride the top line's middle column —
@@ -1854,26 +1865,21 @@ export class FocusStage {
       '.timeline-look-for-notes-link',
     ]) {
       const guest = host.querySelector(selector) as HTMLElement | null;
-      if (
-        !guest ||
-        !guest.parentElement ||
-        guest.parentElement === this.topline
-      ) {
-        continue;
-      }
-      this.toplineGuests.push({
-        el: guest,
-        parent: guest.parentElement,
-        next: guest.nextElementSibling,
-      });
-      this.topline.appendChild(guest);
+      this.portalToplineGuest(guest);
     }
   }
 
-  /** Guests back to their original spots, top line removed. */
+  /** Guests back to their original spots, top line removed. The
+   * anchors may be stale (the surface rebuilds its controls while the
+   * guests ride — e.g. the look-for-notes link morphs into the refresh
+   * pill): a dead anchor falls back to append, a dead host drops the
+   * guest (the surface re-creates its own controls on the next render).
+   * A throw here would kill the whole teardown — half-restored mode
+   * switches are exactly the bug this guards against. */
   private unmountTopline(): void {
     for (const { el, parent, next } of this.toplineGuests) {
-      parent.insertBefore(el, next);
+      if (next && next.parentElement === parent) parent.insertBefore(el, next);
+      else if (parent.isConnected) parent.appendChild(el);
     }
     this.toplineGuests = [];
     this.topline?.remove();
@@ -2250,12 +2256,16 @@ export class FocusStage {
     this.dropdownRow.appendChild(el);
   }
 
-  /** Dropdowns back to the surface, observer off, row gone. */
+  /** Dropdowns back to the surface, observer off, row gone. Defensive
+   * restore — the surface may have rebuilt the tabs row while the
+   * dropdowns rode the stack (stale anchors must not throw here: the
+   * resize handler would die mid-teardown, see unmountTopline). */
   private unmountSurfaceDropdowns(): void {
     this.dropdownMo?.disconnect();
     this.dropdownMo = null;
     for (const { el, parent, next } of this.dropdownGuests) {
-      parent.insertBefore(el, next);
+      if (next && next.parentElement === parent) parent.insertBefore(el, next);
+      else if (parent.isConnected) parent.appendChild(el);
     }
     this.dropdownGuests = [];
     this.dropdownRow?.remove();
