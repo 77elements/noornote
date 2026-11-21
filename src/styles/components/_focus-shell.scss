@@ -787,6 +787,12 @@ aside.focus-sidebar {
   display: flex;
   flex-direction: column;
   gap: $gap;
+  // Grid item against the column: without this, the default min-width:auto
+  // sizes the row to its widest nowrap content (the tabs' button row) — the
+  // topline blows out of the column, every child inside stays content-sized
+  // (scrollWidth === clientWidth) and the Tabs fit-check can never see an
+  // overflow → the timeline tabs stay expanded on a fresh phone load.
+  min-width: 0;
   // The rows' empty stretches never block touches — only controls do.
   pointer-events: none;
 
