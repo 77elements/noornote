@@ -18,7 +18,7 @@
 
 // The sidebar's ONE width — SV slide-in, FV wide grid column and phone
 // drawer all draw from this single source (same width everywhere).
-$focus-sidebar-w: min(320px, 86vw);
+$focus-sidebar-w: 230px;
 @use '../base/typography' as *;
 @use '../abstracts/utilities' as *;
 @use '../molecules/buttons'; // %btn-outline (stack header/primary actions)
