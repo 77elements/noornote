@@ -989,6 +989,12 @@ export class FocusStage {
     const backBtn = el.querySelector(
       "[data-focus-action='back']"
     ) as HTMLElement;
+    // Per-surface flip tracker for the wide header rebuild below: the
+    // write action lives on the list state only, so the wide header row
+    // regenerates when the detail state flips — composer or note detail
+    // open (button gone) ↔ list (button back). Null = boot, the header
+    // was just built with the correct state (no first-event rebuild).
+    let lastDetailOpen: boolean | null = null;
     el.addEventListener('focus:surface-back', e => {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
       backBtn.hidden = !detail?.visible;
@@ -1026,6 +1032,21 @@ export class FocusStage {
       if (this.stageMode() === 'phone' && this.activeId === def.id) {
         this.mountContentHeader(el, def.id, 'phone');
       }
+      // Wide: the header row is stable across detail swaps, but the
+      // write action gates on the list state — rebuild on the flip only
+      // (the event's own visibility flag IS the detail state). Domains
+      // without a write action never need this.
+      const detailOpen = !!detail?.visible;
+      if (
+        this.stageMode() === 'tablet' &&
+        this.activeId === def.id &&
+        def.primaryAction &&
+        lastDetailOpen !== null &&
+        lastDetailOpen !== detailOpen
+      ) {
+        this.mountContentHeader(el, def.id, 'tablet');
+      }
+      lastDetailOpen = detailOpen;
     });
     backBtn.addEventListener('click', e => {
       e.stopPropagation();
@@ -2681,6 +2702,14 @@ export class FocusStage {
     const def = FOCUS_DOMAINS.find(d => d.id === activeId);
     if (!def) return;
     const action = def.primaryAction;
+    // The write action lives on the object's LIST state only (its root
+    // route, e.g. /timeline): details never carry it — the button exists
+    // to enter the composer, which is pointless above an open detail and
+    // wrong on a note detail. Read synchronously (state is settled
+    // before the focus:surface-back event, see below).
+    const listState = !(
+      this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false
+    );
     if (mode === 'phone') {
       // Variant rule: the timeline header (tools row + object chrome)
       // rides ONLY the social list state; every other FV — the social
@@ -2716,7 +2745,7 @@ export class FocusStage {
       // The write action as a floating round plus button at the
       // content column's outer bottom edge (mirrored with the sidebar
       // side, see .post-focus-object).
-      if (action) {
+      if (action && listState) {
         const fab = document.createElement('button');
         fab.type = 'button';
         fab.className = 'btn-v2 btn-v2--circle-filled post-focus-object';
@@ -2751,7 +2780,7 @@ export class FocusStage {
     this.mountSurfaceDropdowns(header, activeId);
     // The write action closes the row (round icon button would waste
     // the room — the full btn-v2 label fits beside the dropdowns).
-    if (action) {
+    if (action && listState) {
       const write = document.createElement('button');
       write.type = 'button';
       write.className = 'btn-v2 btn-v2--outline';
