@@ -2071,7 +2071,7 @@ export class FocusStage {
     root.innerHTML = `
       <div class="focus-settings-sidebar__panel" data-settings-panel role="region" aria-label="${_('Settings')}"></div>
       <button type="button" class="focus-settings-sidebar__handle" data-settings-handle aria-label="${_('Open UI settings')}" aria-expanded="false">
-        <svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>
+        <svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>
       </button>`;
 
     // THE single sidebar aside — built once, hosted by this wrapper on
@@ -2098,6 +2098,7 @@ export class FocusStage {
     tab.setAttribute('data-focus-drawer-tab', '');
     tab.setAttribute('aria-label', _('Open navigation'));
     tab.setAttribute('aria-expanded', 'false');
+    tab.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>`;
     tab.addEventListener('click', () => this.toggleStackDrawer());
     this.root.appendChild(tab);
     this.drawerHandle = tab;
