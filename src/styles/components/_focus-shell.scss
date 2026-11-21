@@ -15,6 +15,10 @@
 
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
+
+// The sidebar's ONE width — SV slide-in, FV wide grid column and phone
+// drawer all draw from this single source (same width everywhere).
+$focus-sidebar-w: min(320px, 86vw);
 @use '../base/typography' as *;
 @use '../abstracts/utilities' as *;
 @use '../molecules/buttons'; // %btn-outline (stack header/primary actions)
@@ -166,12 +170,14 @@ html.ui--focus {
       // justify-content: center centers the fixed two-column group;
       // between 768 and ~908 the minmax shrinks it instead of
       // overflowing (the old third breakpoint's job, now for free).
-      grid-template-columns: minmax(0, calc(600px + $gap + 30px)) 230px;
+      grid-template-columns: minmax(0, calc(600px + $gap + 30px))
+        $focus-sidebar-w;
 
       // Sidebar LEFT (user preference, .is-sidebar-left on the stage
       // root): the aside column moves in front of the content.
       .focus-stage.is-sidebar-left & {
-        grid-template-columns: 230px minmax(0, calc(600px + $gap + 30px));
+        grid-template-columns: $focus-sidebar-w
+          minmax(0, calc(600px + $gap + 30px));
       }
     }
   }
@@ -180,8 +186,7 @@ html.ui--focus {
 // The object-specific header pins above the scroll content in EVERY
 // sidebar surface (FV wide column, FV drawer, SV panel): sticky top,
 // glass re-frost — the passing content slides underneath it.
-aside.focus-sidebar section.object-specific,
-.focus-settings-sidebar section.object-specific {
+aside.focus-sidebar section.object-specific {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -526,23 +531,35 @@ main.focus-content .diode {
 // re-parented into these two columns (focusStage.ts). Compact 230px
 // circles pinned to the row top. Focused state: the stage is viewport-
 // fixed, so each stack scrolls its own overflow (230px rhythm preserved).
+// ONE section system for the ONE sidebar element: the sections exist
+// only inside aside.focus-sidebar — FV column, phone drawer and SV
+// panel share the same DOM tree, so one selector family styles every
+// surface (no .focus-settings-sidebar twins anywhere).
 aside.focus-sidebar {
   position: relative;
   align-self: start;
-  // Free document flow: rows stack naturally, one gap between neighbors.
+
+  // Free document flow: one gap between the sections; empty ones
+  // collapse into their neighbors' margins (no gaps).
   > * {
     margin-bottom: $gap;
   }
 
-  // Same rhythm inside the fundamental sections: one gap between the
-  // children, the last child flush (the section's own margin-bottom
-  // carries the gap to the next section).
+  // Same rhythm inside the sections: one gap between the children, the
+  // last child flush (the section's own margin-bottom carries the gap
+  // to the next section).
   section > * {
     margin-bottom: $gap;
   }
 
   section > *:last-child {
     margin-bottom: 0;
+  }
+
+  // Padded surface: the sticky header spreads over the side padding.
+  section.object-specific {
+    margin: 0 (-$gap);
+    padding: $gap;
   }
 
   // Notifiers + UI settings: rows right-aligned — inline-level children
@@ -565,6 +582,10 @@ aside.focus-sidebar {
     }
   }
 
+  // Focused (FV): the aside IS the scroll container — height-bound by
+  // the focused grid row. Breathing room below the last section keeps
+  // it fully reachable; chromeless scrolling (no scrollbar beside the
+  // content).
   .focus-main-layout.is-focused & {
     height: 100%;
     overflow-y: auto;
@@ -627,7 +648,7 @@ aside.focus-sidebar {
   position: fixed;
   top: 0;
   bottom: 0;
-  width: min(320px, 86vw);
+  width: $focus-sidebar-w;
   // Overlay above ALL shell content — including the circles' diode badges
   // (same $z-back-bar level as the old top bar; the grid mounts after the
   // sidebars, so at equal z-index the badges would win the DOM-order
@@ -643,11 +664,25 @@ aside.focus-sidebar {
     height: 100%;
     box-sizing: border-box;
     // Glass panel — kin to the EdgeDrawer panels. No top padding: the
-    // sticky object-specific header carries it (spread below).
+    // sticky object-specific header carries it (spread above). No
+    // overflow: the aside inside is the ONE scroll container.
     padding: 0 $gap $gap;
     background: color-mix(in srgb, var(--color-1) 82%, transparent);
     backdrop-filter: blur(10px) saturate(1.2);
     -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  }
+
+  // The single aside at home: the scroll container here too — one
+  // scroller, one sticky header, one rhythm in every surface.
+  aside.focus-sidebar {
+    height: 100%;
+    overflow-y: auto;
+    padding-bottom: $gap;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   &__handle {
@@ -798,8 +833,8 @@ aside.focus-sidebar {
   right: 0;
   transform: translateX(100%);
 
-  // Focused: the content rides the side stack — the slide-in (and its
-  // handle) must not sit behind it as a second floating surface.
+  // Focused: the aside plays the FV column — the wrapper (and its
+  // lasche) must not sit behind it as a second floating surface.
   &.is-dormant {
     display: none;
   }
@@ -838,93 +873,54 @@ aside.focus-sidebar {
     }
   }
 
-  // Padded panel: the sticky header spreads over the side padding.
-  section.object-specific {
-    margin: 0 (-$gap);
-    padding: $gap;
-  }
-
-  // The panel hosts the FV aside's section structure — same rhythm: one
-  // gap between the children, the last child flush (the section's own
-  // margin carries the gap).
-  section > * {
-    margin-bottom: $gap;
-  }
-
-  section > *:last-child {
-    margin-bottom: 0;
-  }
-
-  // Notifiers + ui-settings: rows right-aligned — inline-level children
-  // (trio rows, dropdowns) follow the text alignment; each child resets
-  // its own inner text so labels stay start-aligned.
-  section.notifiers,
-  section.ui-settings {
-    text-align: end;
-
-    > * {
-      text-align: start;
-    }
-
-    // The font-size switcher is a block-level flex row — shrink-wrap it
-    // and let the auto margin carry it to the end edge.
-    > .font-size-switcher {
-      width: fit-content;
-      margin-inline-start: auto;
-    }
-  }
+  // Shared section rules: one block above (aside.focus-sidebar) — the
+  // sections exist only inside the aside.
 }
 
-// Phone mode switch, pure CSS: the SAME aside that is a grid column at
-// 768+ becomes the left slide-in drawer below — no wrapper, no JS
-// reparenting (focusStage toggles .is-open only). Glass panel kin to the
-// settings slide-in; scroll/height come from the shared
-// .focus-main-layout.is-focused rule (applies in both modes now).
+// Phone drawer: the SAME aside that is the wide grid column becomes
+// the slide-in drawer below 768 — while focused (it lives in the
+// focused grid then; at home in the SV wrapper it stays in flow).
+// focusStage toggles .is-open only.
 aside.focus-sidebar {
-  @include tablet-down {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    right: 0;
-    width: min(320px, 86vw);
-    // Above ALL shell content — including the circles' diode badges
-    // (same level the old nav wrapper used); below modals/toasts.
-    z-index: $z-fullscreen-overlay;
-    transform: translateX(100%);
-    transition: $transition-all;
-    will-change: transform;
-    box-sizing: border-box;
-    // No top padding: the sticky header carries it (see its spread
-    // below) — content must not peek through above the pinned header.
-    padding: 0 $gap $gap;
-    border-radius: $radius-xl 0 0 $radius-xl;
-    background: color-mix(in srgb, var(--color-1) 82%, transparent);
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-
-    &.is-open {
-      transform: none;
-    }
-  }
-
-  // Padded drawer: the sticky header spreads over the side padding so
-  // nothing peeks through beside/above it.
-  section.object-specific {
-    margin: 0 (-$gap);
-    padding: $gap;
-  }
-
-  // Sidebar LEFT (preference): the drawer slides from the left edge —
-  // handedness on mobile.
-  @include tablet-down {
-    .focus-stage.is-sidebar-left & {
-      right: auto;
-      left: 0;
-      transform: translateX(-100%);
-      border-radius: 0 $radius-xl $radius-xl 0;
+  .focus-main-layout.is-focused & {
+    @include tablet-down {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: $focus-sidebar-w;
+      // Above ALL shell content — including the circles' diode badges
+      // (same level the old nav wrapper used); below modals/toasts.
+      z-index: $z-fullscreen-overlay;
+      transform: translateX(100%);
+      transition: $transition-all;
+      will-change: transform;
+      box-sizing: border-box;
+      // No top padding: the sticky header carries it (see its spread
+      // above) — content must not peek through above the pinned header.
+      padding: 0 $gap $gap;
+      border-radius: $radius-xl 0 0 $radius-xl;
+      background: color-mix(in srgb, var(--color-1) 82%, transparent);
+      backdrop-filter: blur(10px) saturate(1.2);
+      -webkit-backdrop-filter: blur(10px) saturate(1.2);
 
       &.is-open {
         transform: none;
+      }
+    }
+
+    // Sidebar LEFT (preference): the drawer slides from the left edge —
+    // handedness on mobile.
+    @include tablet-down {
+      .focus-stage.is-sidebar-left & {
+        right: auto;
+        left: 0;
+        transform: translateX(-100%);
+        border-radius: 0 $radius-xl $radius-xl 0;
+
+        &.is-open {
+          transform: none;
+        }
       }
     }
   }
@@ -936,15 +932,12 @@ aside.focus-sidebar {
 // workspace dropdown and the sidebar-side switch join the edge-hug; the
 // dropdown menus open toward the panel interior.
 aside.focus-sidebar section.ui-settings > [data-settings-sets-slot],
-aside.focus-sidebar section.ui-settings > [data-settings-sidebar-side],
-.focus-settings-sidebar section.ui-settings > [data-settings-sets-slot],
-.focus-settings-sidebar section.ui-settings > [data-settings-sidebar-side] {
+aside.focus-sidebar section.ui-settings > [data-settings-sidebar-side] {
   width: fit-content;
   margin-inline-start: auto;
 }
 
-.focus-stage.is-sidebar-left aside.focus-sidebar section.ui-settings,
-.focus-stage.is-sidebar-left .focus-settings-sidebar section.ui-settings {
+.focus-stage.is-sidebar-left aside.focus-sidebar section.ui-settings {
   > [data-settings-sets-slot],
   > [data-settings-sidebar-side] {
     margin-inline-start: 0;
@@ -955,9 +948,7 @@ aside.focus-sidebar section.ui-settings > [data-settings-sidebar-side],
 // Notifiers + ui-settings mirror: with the sidebar on the left the rows
 // hug the left (outer) edge.
 .focus-stage.is-sidebar-left aside.focus-sidebar section.notifiers,
-.focus-stage.is-sidebar-left aside.focus-sidebar section.ui-settings,
-.focus-stage.is-sidebar-left .focus-settings-sidebar section.notifiers,
-.focus-stage.is-sidebar-left .focus-settings-sidebar section.ui-settings {
+.focus-stage.is-sidebar-left aside.focus-sidebar section.ui-settings {
   text-align: start;
 
   > .font-size-switcher {
@@ -968,8 +959,7 @@ aside.focus-sidebar section.ui-settings > [data-settings-sidebar-side],
 
 // Dropdown menus open toward the panel interior (default base is
 // right-aligned; mirrored when the sidebar sits left).
-.focus-stage.is-sidebar-left aside.focus-sidebar .nn-dropdown__menu,
-.focus-stage.is-sidebar-left .focus-settings-sidebar .nn-dropdown__menu {
+.focus-stage.is-sidebar-left aside.focus-sidebar .nn-dropdown__menu {
   right: auto;
   left: 0;
 }
@@ -978,8 +968,7 @@ aside.focus-sidebar section.ui-settings > [data-settings-sidebar-side],
 // v1 sidebar-bottom trio — download action, release version, About link
 // (no date/time). Each element sits in its own start-aligned row div;
 // the container's section > * rhythm spaces the rows.
-aside.focus-sidebar section.meta,
-.focus-settings-sidebar section.meta {
+aside.focus-sidebar section.meta {
   .focus-meta__version {
     @extend %small;
     color: var(--color-3);
