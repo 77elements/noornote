@@ -66,6 +66,13 @@ describe('parseFocusUrl', () => {
       defId: 'marketplace',
       kind: 'list',
     });
+    expect(parseFocusUrl('/timeline/new-note')).toEqual({
+      defId: 'social',
+      kind: 'secondary',
+    });
+    // Unknown two-segment paths stay unmapped (composer is the only
+    // timeline sub-route).
+    expect(parseFocusUrl('/timeline/something-else')).toBeNull();
     expect(parseFocusUrl('/marketplace/post')).toEqual({
       defId: 'marketplace',
       kind: 'secondary',
