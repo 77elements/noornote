@@ -927,10 +927,10 @@ export class FocusStage {
         ${def.icon ? `<svg class="focus-content__icon"><use href="#${def.icon}"/></svg>` : ''}
         <span class="focus-content__label">${def.label}</span>
       </button>
-      <button type="button" class="focus-content__move" data-focus-action="move" aria-label="${_('Reorder')}">
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__move" data-focus-action="move" aria-label="${_('Reorder')}">
         <svg width="15" height="15" aria-hidden="true"><use href="#icon-move"/></svg>
       </button>
-      <button type="button" class="focus-content__hide" data-focus-action="hide" aria-label="${_('Hide')}"${
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__hide" data-focus-action="hide" aria-label="${_('Hide')}"${
         canHideObject(
           def.id,
           FOCUS_DOMAINS.map(d => d.id),
@@ -942,7 +942,7 @@ export class FocusStage {
         <svg width="15" height="15" aria-hidden="true"><use href="#icon-eye-closed"/></svg>
       </button>
       <div class="focus-content__actions">
-        <button type="button" class="focus-content__back" data-focus-action="back"
+        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__back" data-focus-action="back"
           hidden
           aria-label="${_('Back')}">
           <svg width="15" height="15" aria-hidden="true"><use href="#icon-back"/></svg>
@@ -997,7 +997,12 @@ export class FocusStage {
     let lastDetailOpen: boolean | null = null;
     el.addEventListener('focus:surface-back', e => {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
-      backBtn.hidden = !detail?.visible;
+      // Every back button of this object — the wide actions column's and
+      // the fv-header's standard slot (rebuilt per phone swap, so query
+      // fresh instead of holding a reference).
+      el.querySelectorAll("[data-focus-action='back']").forEach(b => {
+        (b as HTMLElement).hidden = !detail?.visible;
+      });
       if (
         !detail?.visible &&
         this.settingsDef?.id === def.id &&
@@ -1050,12 +1055,7 @@ export class FocusStage {
     });
     backBtn.addEventListener('click', e => {
       e.stopPropagation();
-      if (this.activeId !== def.id || this.morphing) return;
-      // History back, v1-parity: the Global Back Button mechanism. The
-      // current detail can veto first (e.g. the composer's unsaved-
-      // content guard) — the history must not move past a deferred back.
-      if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
-      NavigationDispatcher.goBack();
+      this.objectBack(def);
     });
 
     // Scroll-to-top action: visible once the column's main scroller is
@@ -1979,6 +1979,19 @@ export class FocusStage {
    * header's tools row follows for its exit. Homed above the surface
    * slot like the timeline header (row 1 of the column grid, in flow).
    */
+  /**
+   * The object back action — shared by every back button (the wide
+   * actions column's and the fv-header's standard slot): history back,
+   * v1-parity. The current detail can veto first (e.g. the composer's
+   * unsaved-content guard) — the history must not move past a deferred
+   * back.
+   */
+  private objectBack(def: FocusDomainDef): void {
+    if (this.activeId !== def.id || this.morphing) return;
+    if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
+    NavigationDispatcher.goBack();
+  }
+
   private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
     const bar = document.createElement('div');
     bar.className = 'fv-header';
@@ -1997,14 +2010,36 @@ export class FocusStage {
       bar.appendChild(gearCell);
     }
     // Close: leaves the focus back to the SV grid — the same action the
-    // timeline header's exit carries.
+    // timeline header's exit carries. It shares the END cell with the
+    // back button: [back-slot][close], the slot reserved (always 40px)
+    // so the close never shifts when the back appears — this is the
+    // back button's ONE standard place app-wide.
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
     close.setAttribute('aria-label', _('Close'));
     close.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-close"/></svg>`;
     close.addEventListener('click', () => void this.close());
-    bar.appendChild(close);
+    const endCell = document.createElement('div');
+    endCell.className = 'fv-header__end';
+    const backSlot = document.createElement('div');
+    backSlot.className = 'fv-header__back-slot';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-content__back';
+    back.setAttribute('data-focus-action', 'back');
+    back.setAttribute('aria-label', _('Back'));
+    back.hidden = !(this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false);
+    back.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-back"/></svg>`;
+    back.addEventListener('click', e => {
+      e.stopPropagation();
+      this.objectBack(def);
+    });
+    backSlot.appendChild(back);
+    endCell.appendChild(backSlot);
+    endCell.appendChild(close);
+    bar.appendChild(endCell);
     // Home above the surface slot — row 1 of the column grid.
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', bar);
