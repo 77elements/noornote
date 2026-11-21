@@ -238,6 +238,16 @@ export class FocusStage {
    * collapsed .tabs row carries it) + the Latest filter — portaled under
    * the write action; the surfaces keep owning their machinery. */
   private dropdownRow: HTMLElement | null = null;
+  /** Whether the dropdown row manages its own l-row--split/right class
+   * (the wide header's inner row, 1 vs 2 guests). The phone topline
+   * hosts both dropdowns in a FIXED flat cell — toggling there would
+   * wipe the cell's class. */
+  private dropdownRowTogglesSplit = false;
+  /** Phone topline cell: watches the cell for layout-driven wrap
+   * re-measures (viewport resize, rotation). */
+  private dropdownCellRo: ResizeObserver | null = null;
+  /** Pending wrap-measure frame (cancelled on teardown). */
+  private dropdownWrapRaf = 0;
   private dropdownGuests: Array<{
     el: HTMLElement;
     parent: HTMLElement;
@@ -1832,7 +1842,10 @@ export class FocusStage {
       exit.addEventListener('click', () => void this.close());
       tools.appendChild(exit);
       const objectRow = document.createElement('div');
-      objectRow.className = 'focus-topline__object';
+      // The row IS the split (molecule): the surface's feed dropdowns in
+      // the left cell, the object gear in the right (mountContentHeader
+      // fills the cells per focus).
+      objectRow.className = 'focus-topline__object l-row--split';
       objectRow.setAttribute('data-focus-topline-object', '');
       bar.appendChild(tools);
       bar.appendChild(objectRow);
@@ -2226,13 +2239,36 @@ export class FocusStage {
    * async) and rebuilds (tribe edits): a fresh .tabs replaces the
    * portaled one (detaching the old one cleans up its Tabs wiring).
    */
-  private mountSurfaceDropdowns(section: HTMLElement, activeId: string): void {
+  private mountSurfaceDropdowns(
+    section: HTMLElement,
+    activeId: string,
+    flatCell = false
+  ): void {
     const host = this.objects.get(activeId);
     if (!host) return;
     const row = document.createElement('div');
-    const write = section.querySelector('[data-focus-stack-write]');
-    if (write) write.insertAdjacentElement('afterend', row);
-    else section.appendChild(row);
+    if (flatCell) {
+      // Phone topline: the cell IS the portal home — both dropdowns
+      // pack left inside it (the object row itself is the split:
+      // dropdowns left, gear right). No class toggling — the cell's
+      // class is fixed, the 1-vs-2 distribution the split/right classes
+      // handle on the wide header happens here via the cell's grid
+      // tracks.
+      row.className = 'focus-topline__dropdowns';
+      this.dropdownRowTogglesSplit = false;
+      section.appendChild(row);
+      // Layout-driven wrap re-measures (resize, rotation, keyboard).
+      if (typeof ResizeObserver !== 'undefined') {
+        this.dropdownCellRo?.disconnect();
+        this.dropdownCellRo = new ResizeObserver(() => this.syncDropdownWrap());
+        this.dropdownCellRo.observe(row);
+      }
+    } else {
+      const write = section.querySelector('[data-focus-stack-write]');
+      if (write) write.insertAdjacentElement('afterend', row);
+      else section.appendChild(row);
+      this.dropdownRowTogglesSplit = true;
+    }
     this.dropdownRow = row;
     this.syncSurfaceDropdowns(host);
     this.dropdownMo = new MutationObserver(() => {
@@ -2252,9 +2288,13 @@ export class FocusStage {
     const latest = host.querySelector(
       '.timeline-view-dropdown'
     ) as HTMLElement | null;
-    // Order = split placement: Latest LEFT, tab selector RIGHT.
+    // Latest FIRST in the row (insert at the start): a rebuilt surface
+    // ships a fresh dropdown while the old one is already gone (the
+    // timeline's destroy tears its dropdown down) — appending would
+    // park it BEHIND the tabs and flip the cell order (the topline
+    // layout expects Latest left, tabs right).
     if (latest && latest.parentElement !== row) {
-      this.portalDropdownGuest(latest);
+      this.portalDropdownGuest(latest, true);
     }
     const portaledTabs = row.querySelector('.tabs');
     if (tabs && tabs !== portaledTabs) {
@@ -2262,20 +2302,84 @@ export class FocusStage {
       this.portalDropdownGuest(tabs);
     }
     // Both ride the row → split (tab selector left, Latest right);
-    // Latest alone → right-aligned.
-    const wanted = row.children.length > 1 ? 'l-row--split' : 'l-row--right';
-    if (row.className !== wanted) row.className = wanted;
+    // Latest alone → right-aligned. Phone flat cell: no toggling —
+    // the cell's class is fixed (see mountSurfaceDropdowns).
+    if (this.dropdownRowTogglesSplit) {
+      const wanted = row.children.length > 1 ? 'l-row--split' : 'l-row--right';
+      if (row.className !== wanted) row.className = wanted;
+    }
+    // Phone flat cell: re-measure the long-value wrap after every
+    // portal (a fresh tab row lands with its trigger still unbuilt —
+    // retry frames cover the fit-check's async collapse).
+    if (row.classList.contains('focus-topline__dropdowns')) {
+      this.dropdownWrapRaf = requestAnimationFrame(() =>
+        this.syncDropdownWrap()
+      );
+    }
   }
 
-  /** Move one dropdown into the row, remembering its original spot. */
-  private portalDropdownGuest(el: HTMLElement): void {
+  /** Move one dropdown into the row, remembering its original spot.
+   * `atStart` pins the guest to the row's first slot (Latest must lead
+   * the order even when it arrives after the tabs were portaled). */
+  private portalDropdownGuest(el: HTMLElement, atStart = false): void {
     if (!this.dropdownRow || !el.parentElement) return;
     this.dropdownGuests.push({
       el,
       parent: el.parentElement,
       next: el.nextElementSibling,
     });
-    this.dropdownRow.appendChild(el);
+    if (atStart) this.dropdownRow.insertBefore(el, this.dropdownRow.firstChild);
+    else this.dropdownRow.appendChild(el);
+  }
+
+  /** Phone topline cell: the long-value wrap. The fit-check sizes the
+   * collapsed trigger to the space BESIDE the Latest dropdown; when
+   * that space can't hold the trigger's label, the cell wraps and the
+   * tab selector drops to its own clean line (left-aligned,
+   * content-sized) instead of the nowrap label painting out of the
+   * squeezed pill. Measured, not media-queried — the decision is the
+   * rendered widths: the label's natural text extent (a Range reads it
+   * squeezed AND stretched) + the trigger's chrome vs the cell width.
+   * Runs on cell resizes (RO) and after every portal (sync); retry
+   * frames cover the fit-check's async collapse (the trigger exists a
+   * frame or two after the fresh tab row lands). */
+  private syncDropdownWrap(retries = 4): void {
+    const cell = this.dropdownRow;
+    if (!cell) return;
+    // A fresh measurement supersedes any pending retry frame (the RO
+    // and the sync schedule can both fire — no overlapping chains).
+    cancelAnimationFrame(this.dropdownWrapRaf);
+    const tabs = cell.querySelector(':scope > .tabs') as HTMLElement | null;
+    const latest = cell.querySelector(
+      ':scope > .timeline-view-dropdown'
+    ) as HTMLElement | null;
+    const trigger = tabs?.querySelector(
+      '.nn-dropdown__trigger'
+    ) as HTMLElement | null;
+    const label = trigger?.querySelector(
+      '.nn-dropdown__label'
+    ) as HTMLElement | null;
+    if (!tabs || !latest || !trigger || !label) {
+      // Expanded tab row (trigger not built yet) or no Latest dropdown:
+      // the fit-check owns the space — no wrap.
+      cell.classList.remove('is-wrapped');
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const labelW = range.getBoundingClientRect().width;
+      // Chrome = padding + arrow + the trigger's internal gap —
+      // everything the flex:1 label doesn't fill.
+      const chrome = trigger.offsetWidth - label.clientWidth;
+      // =$gap/2 — the cell's flex gap (see .focus-topline__dropdowns).
+      const GAP = 8;
+      const need = latest.offsetWidth + GAP + labelW + chrome;
+      cell.classList.toggle('is-wrapped', need > cell.clientWidth + 1);
+    }
+    if (retries > 0) {
+      this.dropdownWrapRaf = requestAnimationFrame(() =>
+        this.syncDropdownWrap(retries - 1)
+      );
+    }
   }
 
   /** Dropdowns back to the surface, observer off, row gone. Defensive
@@ -2292,6 +2396,12 @@ export class FocusStage {
   private unmountSurfaceDropdowns(): void {
     this.dropdownMo?.disconnect();
     this.dropdownMo = null;
+    this.dropdownRowTogglesSplit = false;
+    // Wrap measurement teardown: pending retry frame off, cell RO off.
+    cancelAnimationFrame(this.dropdownWrapRaf);
+    this.dropdownWrapRaf = 0;
+    this.dropdownCellRo?.disconnect();
+    this.dropdownCellRo = null;
     for (const { el, parent, next } of this.dropdownGuests) {
       if (next && next.parentElement === parent) parent.insertBefore(el, next);
       else parent.appendChild(el);
@@ -2478,6 +2588,14 @@ export class FocusStage {
       const row = this.toplineObjectRow;
       if (!row) return;
       row.replaceChildren();
+      // The row is the split (mountTopline): the surface's two feed
+      // dropdowns take the LEFT cell, the object gear the RIGHT one.
+      // Both cells always exist — an empty gear cell keeps the
+      // dropdowns cell from also matching :last-child (the molecule
+      // would drag it to the row's end edge).
+      this.mountSurfaceDropdowns(row, activeId, true);
+      const gearCell = document.createElement('div');
+      gearCell.className = 'focus-topline__gear';
       // Object gear (per-object settings) — same toggle contract the
       // stack header's gear had.
       if (def.createSettings) {
@@ -2495,10 +2613,9 @@ export class FocusStage {
         this.tooltipDisposers.push(
           Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
         );
-        row.appendChild(gear);
+        gearCell.appendChild(gear);
       }
-      // The surface's two feed dropdowns ride the row (after the gear).
-      this.mountSurfaceDropdowns(row, activeId);
+      row.appendChild(gearCell);
       // The write action as a floating round plus button at the
       // content column's outer bottom edge (mirrored with the sidebar
       // side, see .post-focus-object).

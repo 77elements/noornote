@@ -350,9 +350,16 @@ export class TimelineView extends View {
     tabEl.textContent = tab.name;
 
     tabEl.addEventListener('click', async () => {
-      // Update active state
-      const allTabs = this.container.querySelectorAll('.tab');
-      allTabs.forEach(t => t.classList.remove('tab--active'));
+      // Update active state — within the tab ROW, not the view
+      // container: the v2 focus shell portals the .tabs row into the
+      // topline (outside this.container), so a container query leaves
+      // the previous tab's active class stale; two actives make the
+      // Tabs dropdown mirror the FIRST one and the label never
+      // switches.
+      tabEl
+        .closest('.tabs')
+        ?.querySelectorAll('.tab')
+        .forEach(t => t.classList.remove('tab--active'));
       tabEl.classList.add('tab--active');
 
       // Update current tab

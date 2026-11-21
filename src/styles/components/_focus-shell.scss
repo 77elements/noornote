@@ -901,29 +901,52 @@ aside.focus-sidebar {
     }
   }
 
-  // Row 2: the object chrome (gear + the surface's two feed dropdowns,
-  // portaled in by mountContentHeader) — the ex-column-header layout.
+  // Row 2: the object chrome — the row itself is the split (the
+  // l-row--split molecule: first child pinned left, last child right).
+  // LEFT cell: the surface's two feed dropdowns; RIGHT cell: the object
+  // gear (both cells always exist — an empty gear cell keeps the
+  // dropdowns cell from ALSO matching :last-child, which would drag it
+  // to the row's end edge).
   .focus-topline__object {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
     min-width: 0;
     margin-bottom: calc($gap * 0.25);
 
-    // Track spacing rides on the gear's margin, not a grid gap — most
-    // domains render no gear, and the empty first track would still
-    // collect a gap and inset the row.
-    > .focus-sidebar__settings {
-      margin-right: calc($gap / 2);
-    }
-
-    // The portaled feed-dropdown row always sits in track 2 — auto
-    // placement would drop it into the content-sized first track when
-    // the gear is absent and blow the row out of the column again.
-    > .l-row--split,
-    > .l-row--right {
-      grid-column: 2;
+    // The dropdowns cell grows over the remaining row (flex-basis 0 —
+    // the gear cell keeps its content size, nothing ever wraps out of
+    // the row). NO flex-wrap by default: the tab selector stays on the
+    // line beside the Latest dropdown (constrained, so the Tabs
+    // fit-check collapses it into its trigger) — the wrap for the
+    // long-value case is stage-toggled via .is-wrapped, because the
+    // fit-check (collapse) and a CSS wrap (escape the constraint)
+    // fight over the same element.
+    > .focus-topline__dropdowns {
       min-width: 0;
+      flex: 1 1 0;
+
+      // Latest: content-sized, no shrink — the label stays readable.
+      > .timeline-view-dropdown {
+        flex-shrink: 0;
+      }
+
+      // The tab selector takes the remaining line width (basis 0 —
+      // never wraps on its own) and shrinks with the cell (min-width
+      // 0), which keeps the Tabs fit-check fed with a real constraint.
+      > .tabs {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      // Stage-toggled (syncDropdownWrap): the collapsed trigger can't
+      // hold its label beside the Latest dropdown — the tab selector
+      // drops to its own clean line (left-aligned, content-sized)
+      // instead of the label painting out of the squeezed pill.
+      &.is-wrapped {
+        flex-wrap: wrap;
+
+        > .tabs {
+          flex: 0 1 auto;
+        }
+      }
     }
   }
 }

@@ -504,9 +504,11 @@ export class Timeline extends View {
   private placeViewDropdown = (): void => {
     const dropdownEl = this.viewDropdown?.getElement();
     if (!dropdownEl || !this.viewDropdownPlacementMq) return;
-    // v2 Focus UI: the dropdown rides the side stack's dropdown row —
-    // this placement machinery must not yank it back into the surface.
-    if (dropdownEl.closest('[data-focus-stack]')) return;
+    // v2 Focus UI: the dropdown rides the shell (the phone topline's
+    // dropdown cell or the wide content header) — this placement
+    // machinery must not yank it back into the surface.
+    if (dropdownEl.closest('#focus-topline, [data-focus-content-header]'))
+      return;
     // The Timeline is constructed detached (TimelineView appends it right
     // after) — wait for the attach, then anchor the header observer.
     const viewRoot = this.element.closest('.view-content--timeline');
