@@ -427,11 +427,16 @@ export function composerEditorPlaceholder(isHighlight: boolean): string {
     : _("What's on your mind?");
 }
 
-/** Tabs header (Edit/Preview/Drafts). `extrasHtml` appends header controls. */
+/**
+ * Tabs header (Edit/Preview/Drafts). `extrasHtml` appends header controls.
+ * The data-tabs-collapse flag makes the Tabs component collapse the row
+ * into its dropdown on phone widths (<768px) regardless of fit — the
+ * typing area wins over the always-fitting label row.
+ */
 export function composerTabsHtml(currentTab: TabMode, extrasHtml = ''): string {
   return `
       <div class="post-note-header">
-        <div class="tabs">
+        <div class="tabs" data-tabs-collapse="phone">
           <button
             class="tab ${currentTab === 'edit' ? 'tab--active' : ''}"
             data-tab="edit"

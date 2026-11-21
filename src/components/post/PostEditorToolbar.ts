@@ -59,7 +59,9 @@ export class PostEditorToolbar {
   public render(): string {
     const showPoll = this.config.showPoll !== false; // Default: true
     const pollButtonHtml = showPoll
-      ? `<button class="btn-icon" data-action="poll" title="${_('Create poll')}">POLL</button>`
+      ? `<button class="btn-icon" data-action="poll" title="${_('Create poll')}">
+          <svg width="20" height="20"><use href="#icon-bar-chart"/></svg>
+        </button>`
       : '';
     const scheduleButtonHtml = this.config.showSchedule
       ? this.scheduleButtonHtml()
@@ -74,7 +76,13 @@ export class PostEditorToolbar {
         <button class="btn-icon" data-action="emoji" title="${_('Insert emoji')}">
           <svg width="20" height="20"><use href="#icon-emoji"/></svg>
         </button>
-        ${this.config.onGifSelected ? `<button class="btn-icon" data-action="gif" title="${_('Add a GIF')}">GIF</button>` : ''}
+        ${
+          this.config.onGifSelected
+            ? `<button class="btn-icon" data-action="gif" title="${_('Add a GIF')}">
+          <svg width="20" height="20"><use href="#icon-image-play"/></svg>
+        </button>`
+            : ''
+        }
         ${pollButtonHtml}
         ${scheduleButtonHtml}
       </div>
