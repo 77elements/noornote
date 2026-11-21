@@ -496,6 +496,14 @@ main.focus-content .diode {
   color: var(--color-1);
 }
 
+// Global settings gear: start-view access only (user decision) — the ONE
+// aside hosts the button permanently, so the focused layout hides it while
+// the aside plays the FV column / phone drawer. The per-object gear in the
+// content header/topline lives OUTSIDE the aside and stays unaffected.
+.focus-main-layout.is-focused aside.focus-sidebar .focus-sidebar__settings {
+  display: none;
+}
+
 // Scroll-to-top reuses the back arrow rotated 90° right (left arrow → up
 // arrow with shaft).
 .focus-content__scroll-top-icon {
