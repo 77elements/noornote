@@ -1903,14 +1903,18 @@ export class FocusStage {
   /** Guests back to their original spots, top line removed. The
    * anchors may be stale (the surface rebuilds its controls while the
    * guests ride — e.g. the look-for-notes link morphs into the refresh
-   * pill): a dead anchor falls back to append, a dead host drops the
-   * guest (the surface re-creates its own controls on the next render).
-   * A throw here would kill the whole teardown — half-restored mode
-   * switches are exactly the bug this guards against. */
+   * pill): a dead anchor falls back to append. Like the dropdown
+   * restore, this runs AFTER the surface detached — the recorded
+   * parents live in the CACHED view element and are disconnected;
+   * restore into them ANYWAY so the controls ride the cache back on
+   * reopen (the cached timeline never re-creates them — dropping lost
+   * the refresh pill). A throw here would kill the whole teardown —
+   * half-restored mode switches are exactly the bug this guards
+   * against. */
   private unmountTopline(): void {
     for (const { el, parent, next } of this.toplineGuests) {
       if (next && next.parentElement === parent) parent.insertBefore(el, next);
-      else if (parent.isConnected) parent.appendChild(el);
+      else parent.appendChild(el);
     }
     this.toplineGuests = [];
     this.topline?.remove();
@@ -2275,15 +2279,22 @@ export class FocusStage {
   }
 
   /** Dropdowns back to the surface, observer off, row gone. Defensive
-   * restore — the surface may have rebuilt the tabs row while the
-   * dropdowns rode the stack (stale anchors must not throw here: the
-   * resize handler would die mid-teardown, see unmountTopline). */
+   * restore — stale anchors must not throw here (the resize handler
+   * would die mid-teardown, see unmountTopline). The restore runs AFTER
+   * the surface detached (close order: detach, then teardownStacks):
+   * the recorded parents live inside the CACHED view element and are
+   * disconnected — restore into them ANYWAY, the guests ride the cache
+   * back in on reopen. Dropping on a disconnected parent lost the
+   * dropdowns permanently (the cached timeline never rebuilds them).
+   * A truly dead parent (header rebuilt while portaled) parks the
+   * obsolete element in a garbage tree — harmless, the live element is
+   * a later guest entry or a fresh build. */
   private unmountSurfaceDropdowns(): void {
     this.dropdownMo?.disconnect();
     this.dropdownMo = null;
     for (const { el, parent, next } of this.dropdownGuests) {
       if (next && next.parentElement === parent) parent.insertBefore(el, next);
-      else if (parent.isConnected) parent.appendChild(el);
+      else parent.appendChild(el);
     }
     this.dropdownGuests = [];
     this.dropdownRow?.remove();
