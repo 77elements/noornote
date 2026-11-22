@@ -928,7 +928,7 @@ export class FocusStage {
         <span class="focus-content__label">${def.label}</span>
       </button>
       <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__move" data-focus-action="move" aria-label="${_('Reorder')}">
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-move"/></svg>
+        <svg aria-hidden="true"><use href="#icon-move"/></svg>
       </button>
       <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__hide" data-focus-action="hide" aria-label="${_('Hide')}"${
         canHideObject(
@@ -939,18 +939,18 @@ export class FocusStage {
           ? ''
           : ' hidden'
       }>
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-eye-closed"/></svg>
+        <svg aria-hidden="true"><use href="#icon-eye-closed"/></svg>
       </button>
       <div class="focus-content__actions">
         <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__back" data-focus-action="back"
           hidden
           aria-label="${_('Back')}">
-          <svg width="15" height="15" aria-hidden="true"><use href="#icon-back"/></svg>
+          <svg aria-hidden="true"><use href="#icon-back"/></svg>
         </button>
         <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
           hidden
           aria-label="${_('Scroll to top')}">
-          <svg width="15" height="15" aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
+          <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
         </button>
       </div>
       ${DIODES[def.id] ?? ''}
@@ -1872,7 +1872,7 @@ export class FocusStage {
       exit.className = 'btn-v2 btn-v2--circle-filled fv-header-timeline__exit';
       exit.setAttribute('data-fv-header-timeline-exit', '');
       exit.setAttribute('aria-label', _('Close'));
-      exit.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-close"/></svg>`;
+      exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
       exit.addEventListener('click', () => void this.close());
       tools.appendChild(exit);
       const objectRow = document.createElement('div');
@@ -2018,7 +2018,7 @@ export class FocusStage {
     close.type = 'button';
     close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
     close.setAttribute('aria-label', _('Close'));
-    close.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-close"/></svg>`;
+    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
     close.addEventListener('click', () => void this.close());
     const endCell = document.createElement('div');
     endCell.className = 'fv-header__end';
@@ -2031,7 +2031,7 @@ export class FocusStage {
     back.setAttribute('data-focus-action', 'back');
     back.setAttribute('aria-label', _('Back'));
     back.hidden = !(this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false);
-    back.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-back"/></svg>`;
+    back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
     back.addEventListener('click', e => {
       e.stopPropagation();
       this.objectBack(def);
@@ -2059,7 +2059,7 @@ export class FocusStage {
       'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
     gear.setAttribute('data-focus-stack-settings', '');
     gear.setAttribute('aria-label', _('Settings'));
-    gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
+    gear.innerHTML = `<svg aria-hidden="true"><use href="#icon-settings"/></svg>`;
     gear.addEventListener('click', ev => {
       ev.stopPropagation();
       void this.toggleSettings(def, gear);
@@ -2207,7 +2207,7 @@ export class FocusStage {
     btn.dataset.settingsLoadmon = '';
     btn.setAttribute('aria-label', _('Load Resource Monitor'));
     btn.innerHTML =
-      '<svg width="18" height="18" aria-hidden="true"><use href="#icon-trending-up"/></svg>';
+      '<svg aria-hidden="true"><use href="#icon-trending-up"/></svg>';
 
     // Same boot-path discipline as the typed trigger: dynamic import.
     btn.addEventListener('click', () => {
@@ -2332,7 +2332,7 @@ export class FocusStage {
       'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
     gear.setAttribute('data-focus-stack-settings', '');
     gear.setAttribute('aria-label', _('Settings'));
-    gear.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>`;
+    gear.innerHTML = `<svg aria-hidden="true"><use href="#icon-settings"/></svg>`;
     gear.addEventListener('click', () => {
       this.svSettingsBtn = gear;
       // The ED-b opens OVER the slide-in (lower z-index) — close it so
@@ -2568,7 +2568,7 @@ export class FocusStage {
     meta.innerHTML = `
       <div class="focus-meta__row">
         <button type="button" class="btn-v2 btn-v2--outline focus-meta__download" data-meta-download>
-          <svg width="16" height="16" aria-hidden="true"><use href="#icon-download"/></svg>
+          <svg aria-hidden="true"><use href="#icon-download"/></svg>
           ${_('Download')}
         </button>
       </div>
@@ -2786,7 +2786,7 @@ export class FocusStage {
         fab.className = 'btn-v2 btn-v2--circle-filled post-focus-object';
         fab.setAttribute('data-post-focus-object', '');
         fab.setAttribute('aria-label', action.label);
-        fab.innerHTML = `<svg width="22" height="22" aria-hidden="true"><use href="#icon-plus"/></svg>`;
+        fab.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg>`;
         fab.addEventListener('click', ev => {
           ev.stopPropagation();
           action.run();
@@ -2820,7 +2820,7 @@ export class FocusStage {
       write.type = 'button';
       write.className = 'btn-v2 btn-v2--outline';
       write.setAttribute('data-focus-stack-write', '');
-      write.innerHTML = `<svg width="20" height="20" aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
+      write.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
       write.addEventListener('click', ev => {
         ev.stopPropagation();
         action.run();
@@ -2839,7 +2839,7 @@ export class FocusStage {
       'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__close';
     exit.setAttribute('data-focus-exit', '');
     exit.setAttribute('aria-label', _('Close'));
-    exit.innerHTML = `<svg width="15" height="15" aria-hidden="true"><use href="#icon-close"/></svg>`;
+    exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
     exit.addEventListener('click', ev => {
       ev.stopPropagation();
       void this.close();
@@ -2878,7 +2878,7 @@ export class FocusStage {
       // scope query finds it.
       const diodeAttrs =
         id === 'bookmarks' ? ' data-list-unread="bookmarks"' : '';
-      row.innerHTML = `<svg width="20" height="20" aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode" data-focus-trio-diode${diodeAttrs}></span>`;
+      row.innerHTML = `<svg aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode" data-focus-trio-diode${diodeAttrs}></span>`;
       row.addEventListener('click', () => void this.onObjectClick(def));
       notifiers.appendChild(row);
       this.trioRows.set(id, row);

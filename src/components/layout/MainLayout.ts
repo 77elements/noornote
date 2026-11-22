@@ -1017,7 +1017,8 @@ export class MainLayout {
     // Create back button with direct event handler
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
-    backBtn.className = 'btn-icon search-view-primary__back';
+    backBtn.className =
+      'btn-v2 btn-v2--outline btn-v2--circle search-view-primary__back';
     backBtn.title = _('Back to timeline');
     backBtn.innerHTML = `
       <svg width="24" height="24"><use href="#icon-back"/></svg>
@@ -3305,7 +3306,8 @@ export class MainLayout {
     // Create back button with direct event handler
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
-    backBtn.className = 'btn-icon list-view-primary__back';
+    backBtn.className =
+      'btn-v2 btn-v2--outline btn-v2--circle list-view-primary__back';
     backBtn.title = _('Back to timeline');
     backBtn.innerHTML = `
       <svg width="24" height="24"><use href="#icon-back"/></svg>

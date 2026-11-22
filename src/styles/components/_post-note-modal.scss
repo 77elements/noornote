@@ -39,11 +39,22 @@
     margin: 0 0 $gap 0;
   }
 
-  &__controls {
+  // The v2 toolbar row: action icons AND the chrome trio (client tag,
+  // relay selector, expiry clock) share ONE seamless row — the flex gap
+  // replaces the template-whitespace spacing. Scoped here; the v1 modal
+  // keeps its inline-block flow.
+  .post-note-toolbar {
     display: flex;
     align-items: center;
     gap: calc($gap / 2);
     flex-wrap: wrap;
+  }
+
+  // The chrome trio drops its header margins in the row — the row's gap
+  // does the spacing.
+  .post-note-toolbar .post-note-client-tag,
+  .post-note-toolbar .post-note-relay-selector {
+    margin-inline-start: 0;
   }
 }
 
@@ -107,6 +118,10 @@
 // Per-post custom client tag control (lives in modal__header, left of relay selector).
 // The field unfolds to the LEFT of the icon on click; empty = global UI setting applies.
 .post-note-client-tag {
+  // Inline-flex: whitespace text nodes between input and toggle would
+  // widen the toolbar row's uniform gaps — flex ignores them.
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
   // Push to the right so the icon sits just left of the relay selector.
   // The relay selector keeps its own margin-left:auto, so the two stay adjacent
@@ -114,18 +129,20 @@
   margin-inline-start: auto;
 
   &__input {
-    // Collapsed by default: takes no space, only the icon shows.
+    // Collapsed by default: zero footprint (no border, no width), only
+    // the icon shows.
     width: 0;
     padding: 0;
-    border: 1px solid transparent;
+    border: 0 solid transparent;
     opacity: 0;
     overflow: hidden;
-    vertical-align: middle;
     background: var(--color-1);
     color: var(--color-5);
     border-radius: $radius-pill;
     font-family: inherit;
-    transition: width $transition-all, opacity $transition-all, padding $transition-all, border-color $transition-all;
+    // $transition-all is the full shorthand value (all 250ms …) — the
+    // per-property list form would duplicate it and invalidate.
+    transition: $transition-all;
 
     &::placeholder {
       color: var(--color-3);
@@ -146,6 +163,7 @@
   &--open &__input {
     width: min(180px, 45vw);
     padding: calc($gap / 4) calc($gap / 2);
+    border-width: 1px;
     border-color: var(--color-3);
     opacity: 1;
     margin-inline-end: calc($gap / 4);

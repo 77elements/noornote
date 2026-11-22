@@ -48,7 +48,7 @@ export class ClientTagControl {
         />
         <button
           type="button"
-          class="btn-icon post-note-client-tag__toggle"
+          class="btn-v2 btn-v2--outline btn-v2--circle post-note-client-tag__toggle"
           data-client-tag-toggle
           title="${_('Set a custom client tag for this post')}"
           aria-label="${_('Custom client tag')}"

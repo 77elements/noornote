@@ -99,7 +99,9 @@ export class ListsCountManager {
     diodes.forEach(diode => {
       if (unread > 0) {
         diode.textContent = String(unread);
-        diode.style.display = 'inline-flex';
+        // Show = clear the inline display (stylesheet default: the base
+        // pill is an inline span, --big is inline-flex via the atom).
+        diode.style.display = '';
       } else {
         diode.textContent = '';
         diode.style.display = 'none';

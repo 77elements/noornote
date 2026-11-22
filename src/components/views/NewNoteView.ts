@@ -341,10 +341,7 @@ export class NewNoteView extends View {
       },
     }));
 
-    return composerTabsHtml(
-      this.currentTab,
-      '<div class="new-note-view__controls" data-composer-controls></div>'
-    );
+    return composerTabsHtml(this.currentTab);
   }
 
   /**
@@ -445,6 +442,14 @@ export class NewNoteView extends View {
         this.expiresInSeconds = seconds;
       },
     });
+    // The clock joins the toolbar row (the chrome trio's last slot —
+    // mounted after client tag + relay). The container div stays behind,
+    // empty → display:none via its :empty rule.
+    const dropdownEl = this.controls.expiryDropdown?.getElement();
+    const row = this.container.querySelector(
+      '.post-note-toolbar'
+    ) as HTMLElement | null;
+    if (dropdownEl && row) row.appendChild(dropdownEl);
   }
 
   /**
@@ -509,25 +514,26 @@ export class NewNoteView extends View {
     ) as HTMLElement | null;
     if (!composer) return;
 
-    // Mount relay selector + client tag into the header controls row
-    // (the flat view owns its header — the modal mounted these into
-    // modal__header instead).
-    const controls = composer.querySelector(
-      '[data-composer-controls]'
+    // Mount the composer chrome trio into the TOOLBAR row (v2 maximizes
+    // the typing area — no separate header row): client tag, relay
+    // selector, then the expiry clock (mounted below) share one
+    // seamless icon row with the action buttons.
+    const toolbarRow = composer.querySelector(
+      '.post-note-toolbar'
     ) as HTMLElement | null;
-    if (controls) {
+    if (toolbarRow) {
       if (this.controls.clientTagControl) {
         const clientTagDiv = document.createElement('div');
         clientTagDiv.innerHTML = this.controls.clientTagControl.render();
         const clientTagEl = clientTagDiv.firstElementChild as HTMLElement;
-        controls.appendChild(clientTagEl);
+        toolbarRow.appendChild(clientTagEl);
         this.controls.clientTagControl.setupEventListeners(clientTagEl);
       }
       if (this.controls.relaySelector) {
         const relayDiv = document.createElement('div');
         relayDiv.innerHTML = this.controls.relaySelector.render();
         const relayEl = relayDiv.firstElementChild as HTMLElement;
-        controls.appendChild(relayEl);
+        toolbarRow.appendChild(relayEl);
         this.controls.relaySelector.setupEventListeners(relayEl);
       }
     }

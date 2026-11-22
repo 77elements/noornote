@@ -224,13 +224,13 @@ export class CalendarGridView {
     toolbar.innerHTML = `
       <div class="calendar-addon__toolbar-nav">
         <div class="nn-pager">
-          <button class="btn-icon" type="button" data-action="prev" aria-label="${_('Previous')}">
+          <button class="btn-v2 btn-v2--outline btn-v2--circle" type="button" data-action="prev" aria-label="${_('Previous')}">
             <svg width="20" height="20"><use href="#icon-caret-left"/></svg>
           </button>
           <div class="nn-pager__content">
             <button class="btn btn--passive btn--mini" type="button" data-action="today">${_('Today')}</button>
           </div>
-          <button class="btn-icon" type="button" data-action="next" aria-label="${_('Next')}">
+          <button class="btn-v2 btn-v2--outline btn-v2--circle" type="button" data-action="next" aria-label="${_('Next')}">
             <svg width="20" height="20"><use href="#icon-caret-up"/></svg>
           </button>
         </div>

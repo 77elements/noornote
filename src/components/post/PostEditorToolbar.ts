@@ -59,7 +59,7 @@ export class PostEditorToolbar {
   public render(): string {
     const showPoll = this.config.showPoll !== false; // Default: true
     const pollButtonHtml = showPoll
-      ? `<button class="btn-icon" data-action="poll" title="${_('Create poll')}">
+      ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="poll" title="${_('Create poll')}">
           <svg width="20" height="20"><use href="#icon-bar-chart"/></svg>
         </button>`
       : '';
@@ -70,15 +70,15 @@ export class PostEditorToolbar {
     return `
       <div class="post-note-toolbar">
         <input type="file" accept="image/*,video/*,audio/*" multiple style="display: none;" data-file-input />
-        <button class="btn-icon" data-action="upload" title="${_('Upload media')}">
+        <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="upload" title="${_('Upload media')}">
           <svg width="20" height="20"><use href="#icon-upload"/></svg>
         </button>
-        <button class="btn-icon" data-action="emoji" title="${_('Insert emoji')}">
+        <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="emoji" title="${_('Insert emoji')}">
           <svg width="20" height="20"><use href="#icon-emoji"/></svg>
         </button>
         ${
           this.config.onGifSelected
-            ? `<button class="btn-icon" data-action="gif" title="${_('Add a GIF')}">
+            ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
           <svg width="20" height="20"><use href="#icon-image-play"/></svg>
         </button>`
             : ''
@@ -91,7 +91,7 @@ export class PostEditorToolbar {
 
   /** The schedule button markup (render + live gate toggle share it). */
   private scheduleButtonHtml(): string {
-    return `<button class="btn-icon" data-action="schedule" title="${_('Schedule post')}">
+    return `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="schedule" title="${_('Schedule post')}">
           <svg width="20" height="20"><use href="#icon-calendar"/></svg>
         </button>`;
   }

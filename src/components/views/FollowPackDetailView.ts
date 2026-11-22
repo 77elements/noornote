@@ -109,7 +109,7 @@ export class FollowPackDetailView extends View {
               <span class="follow-packs__detail-author-mention"></span>
               ${
                 isLoggedIn
-                  ? `<button class="follow-packs__dm-btn btn-icon" title="${_('Send DM')}">
+                  ? `<button class="follow-packs__dm-btn btn-v2 btn-v2--outline btn-v2--circle" title="${_('Send DM')}">
                 <svg width="16" height="16"><use href="#icon-email"/></svg>
               </button>`
                   : ''

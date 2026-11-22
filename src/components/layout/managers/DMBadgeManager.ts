@@ -84,7 +84,7 @@ export class DMBadgeManager {
   }
 
   private show(): void {
-    if (this.badgeElement) this.badgeElement.style.display = 'inline-flex';
+    if (this.badgeElement) this.badgeElement.style.display = '';
   }
 
   private hide(): void {

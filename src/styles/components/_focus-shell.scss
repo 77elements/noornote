@@ -657,17 +657,6 @@ aside.focus-sidebar {
     }
   }
 
-  // Trio rows (the notifiers section's three diode links): tap-target
-  // padding instead of the margin rhythm — on mobile the bare text line
-  // is too low to tap reliably. The padding grows the button itself
-  // (0.5rem above/below the line); between rows the rhythm stays one
-  // gap (0.5 + 0.5), the section's margin carries the last one. A
-  // margin-bottom would sit OUTSIDE the row — dead, untappable space.
-  section.notifiers > .btn-v2 {
-    margin-bottom: 0;
-    padding: calc($gap * 0.5) 0;
-  }
-
   // Focused (FV): the aside IS the scroll container — height-bound by
   // the focused grid row. Breathing room below the last section keeps
   // it fully reachable; chromeless scrolling (no scrollbar beside the

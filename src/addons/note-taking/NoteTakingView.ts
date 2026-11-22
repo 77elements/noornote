@@ -33,7 +33,7 @@ export class NoteTakingView extends View {
     this.container.className = 'note-taking';
     this.container.innerHTML = `
       <div class="note-taking__toolbar">
-        <button type="button" class="btn-icon" data-action="sync" title="${_('Sync now')}" aria-label="${_('Sync now')}">
+        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle" data-action="sync" title="${_('Sync now')}" aria-label="${_('Sync now')}">
           <svg width="18" height="18"><use href="#icon-sync"/></svg>
         </button>
         <a href="#" data-action="backup">${_('Backup notes')}</a>

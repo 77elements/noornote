@@ -414,7 +414,7 @@ export class ArmadaInviteRenderer {
               <svg width="14" height="14"><use href="#icon-share-link"/></svg>
               <span>${_('Open in Armada')}</span>
             </a>
-            <button type="button" class="btn-icon armada-invite__copy" data-armada-copy aria-label="${_('Copy invite link')}">
+            <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle armada-invite__copy" data-armada-copy aria-label="${_('Copy invite link')}">
               <svg class="armada-invite__copy-icon" width="16" height="16"><use href="#icon-copy"/></svg>
               <svg class="armada-invite__copy-check" width="16" height="16"><use href="#icon-checkmark"/></svg>
             </button>

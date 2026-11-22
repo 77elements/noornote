@@ -253,7 +253,7 @@ export class ListingEditorView extends View {
                   (url, i) => `
                 <div class="listing-editor__image-item" data-index="${i}">
                   <img src="${escapeHtmlAttr(url)}" alt="" />
-                  <button type="button" class="btn-icon listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
+                  <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
                     <svg width="14" height="14"><use href="#icon-close"/></svg>
                   </button>
                 </div>
@@ -263,10 +263,10 @@ export class ListingEditorView extends View {
             </div>
             <div class="listing-editor__image-add">
               <input type="text" id="listing-image-url" class="input" placeholder="${_('https://... or upload')}" data-field="image-url" />
-              <button type="button" class="btn-icon" data-action="add-image-url" title="${_('Add URL')}">
+              <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle" data-action="add-image-url" title="${_('Add URL')}">
                 <svg width="18" height="18"><use href="#icon-plus"/></svg>
               </button>
-              <button type="button" class="btn-icon" data-action="upload-image" title="${_('Upload image')}">
+              <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle" data-action="upload-image" title="${_('Upload image')}">
                 <svg width="18" height="18"><use href="#icon-upload"/></svg>
               </button>
               <input type="file" accept="image/*" data-image-file style="display: none;" />
@@ -599,7 +599,7 @@ export class ListingEditorView extends View {
         (url, i) => `
       <div class="listing-editor__image-item" data-index="${i}">
         <img src="${escapeHtmlAttr(url)}" alt="" />
-        <button type="button" class="btn-icon listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
+        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
           <svg width="14" height="14"><use href="#icon-close"/></svg>
         </button>
       </div>

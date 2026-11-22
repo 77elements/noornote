@@ -105,7 +105,7 @@ export function createCarousel(
 
     if (opts.showNav) {
       prevBtn = document.createElement('button');
-      prevBtn.className = 'btn-icon';
+      prevBtn.className = 'btn-v2 btn-v2--outline btn-v2--circle';
       prevBtn.setAttribute('data-action', 'prev-slide');
       prevBtn.setAttribute('aria-label', opts.prevLabel || 'Previous');
       prevBtn.disabled = true;
@@ -122,7 +122,7 @@ export function createCarousel(
 
     if (opts.showNav) {
       nextBtn = document.createElement('button');
-      nextBtn.className = 'btn-icon';
+      nextBtn.className = 'btn-v2 btn-v2--outline btn-v2--circle';
       nextBtn.setAttribute('data-action', 'next-slide');
       nextBtn.setAttribute('aria-label', opts.nextLabel || 'Next');
       nextBtn.innerHTML =
