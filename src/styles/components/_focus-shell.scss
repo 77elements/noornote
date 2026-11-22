@@ -1354,7 +1354,7 @@ aside.focus-sidebar section.meta {
 // FV headings (helpers/focusViewHeader.ts): ONE unified style hook —
 // h1.fv.fv--<object-name>. Screen-reader-only in classic (v1) at every
 // breakpoint — the visible domain heading is a Focus-Shell feature
-// (v2 tablet/desktop); v2 phone hides it with every content h1 (the
+// (v2 tablet 768–1023); v2 phone hides it with every content h1 (the
 // tablet-down rule below). Gated on the html class, so the modes stay
 // consistent at every screen size (v1: never visible — the v1.9.14
 // contract; the ungated tablet-big unhide was the regression).
@@ -1371,6 +1371,23 @@ aside.focus-sidebar section.meta {
       overflow: visible;
       clip: auto;
       white-space: normal;
+    }
+  }
+
+  // Social timeline desktop (≥1024): the H1 returns to the sr-only
+  // recipe — the wide header's Latest + secondary dropdowns carry the
+  // identity there (user decision). Higher specificity than the unhide
+  // above; every unhidden property is re-hidden (sr-only values;
+  // @extend across media queries is not possible).
+  html.ui--focus &.fv--social-media {
+    @include desktop {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
     }
   }
 }
@@ -1678,6 +1695,10 @@ aside.focus-sidebar section.meta {
   }
 
   .focus-log-panel__time {
+    // Explicit width — with table-layout: fixed, the first row's cell
+    // widths drive the columns: no width here split the table 50/50 and
+    // left a huge dead gap between the date and the log message.
+    width: 5.5em;
     padding-right: calc($gap * 0.5);
     color: var(--color-3);
     white-space: nowrap;
