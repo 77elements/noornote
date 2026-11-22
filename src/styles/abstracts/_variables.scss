@@ -158,6 +158,15 @@ $gap: 1rem; // 16px - base spacing unit
 // object's content must clear the closed ED-b tab (bottom drawer).
 $fv-padding-bottom: calc($gap * 2);
 
+// Focus shell edge-drawer tab geometry: the visible tab ("Lasche") at the
+// screen edge, plus the 1px overlap that fuses the tab onto the panel frame
+// (folder-tab technique). Defined once here: _focus-shell.scss paints the
+// tab and panel from these, and views that must reserve flow clearance for
+// the closed ED-b tab size that reservation from $focus-tab-h.
+$focus-tab-w: 160px;
+$focus-tab-h: 30px;
+$focus-tab-overlap: 1px;
+
 // ========================================
 // Border Radius
 // ========================================

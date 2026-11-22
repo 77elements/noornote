@@ -23,11 +23,102 @@
 .new-note-view {
   max-width: 650px;
 
-  // Auto-grow textarea: JS sizes it to its content (rAF-batched) up to the
-  // bottom of the scroll surface; past that it clamps and scrolls internally.
+  // Fill the surface slot: the grid stretches the composer over the full
+  // height between the stage header and the bottom edge — the body row
+  // (textarea) takes the free space between the header and the action
+  // rows, and the action block rests on the bottom edge. minmax built on
+  // min-content: short content fills the slot, tall content (a long
+  // preview or drafts list) grows the row and the slot scrolls.
+  height: 100%;
+  display: grid;
+  gap: $gap;
+
+  // Phone: the title h1 is screen-reader-only here (out of flow, per the
+  // shell's phone h1 rule) — the composer owns the single row.
+  grid-template-rows: minmax(min-content, 1fr);
+
+  > .post-note-composer {
+    grid-row: 1;
+  }
+
+  // ED-b clearance (phone): the slot grants none on phone — the composer
+  // reserves the closed tab's height so the action rows rest exactly $gap
+  // above the tab top (the stage's own $gap padding completes the
+  // distance to the screen edge).
+  padding-bottom: $focus-tab-h;
+
+  @include tablet-big {
+    // Wide: the title joins as an auto row above the composer; the slot's
+    // own $fv-padding-bottom is the ED-b clearance here.
+    grid-template-rows: auto minmax(min-content, 1fr);
+
+    > .post-note-composer {
+      grid-row: 2;
+    }
+
+    padding-bottom: 0;
+  }
+
+  // The grid gap owns the vertical rhythm — no extra title margin.
+  &__title {
+    @extend %h1;
+
+    font-weight: 600;
+    color: var(--color-5);
+    margin: 0;
+  }
+
+  // The v2 composer as grid: the body row (textarea / preview / drafts)
+  // fills, every optional block (highlight quote, media strip, poll) and
+  // the action block auto-size below it. Overrides the shared flex rule
+  // scoped to this view; the v1 modal keeps its flex flow.
+  .post-note-composer {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr);
+    gap: $gap;
+
+    // The body row survives tab switches: switchComposerTab replaces the
+    // body element by class, and the row placement travels with the class.
+    > .textarea,
+    > .post-note-preview,
+    > .post-note-drafts {
+      grid-row: 1;
+    }
+
+    // Highlight mode: the quote takes an auto row above the body — the
+    // leading track exists only while the quote does.
+    &:has(> .post-note-highlight-quote) {
+      grid-template-rows: auto minmax(min-content, 1fr);
+
+      > .post-note-highlight-quote {
+        grid-row: 1;
+      }
+
+      > .textarea,
+      > .post-note-preview,
+      > .post-note-drafts {
+        grid-row: 2;
+      }
+    }
+
+    // Poll mode: form flow — no fill row (the shared :has rule caps the
+    // textarea while a poll is configured); every block auto-sizes and the
+    // slot scrolls the form.
+    &:has(> .post-note-poll-slot:not(:empty)) {
+      grid-template-rows: none;
+
+      > .textarea,
+      > .post-note-preview,
+      > .post-note-drafts {
+        grid-row: auto;
+      }
+    }
+  }
+
+  // CSS-driven textarea height: the body row IS the space between the
+  // stage header and the action rows — no JS auto-grow. Content past the
+  // row height scrolls inside the box.
   .textarea {
-    min-height: 200px;
-    height: auto;
     resize: none;
     // v2 chrome: the 2px color-4 ring is the box's resting state (the
     // shared molecule rests on 1px color-3; focus adds its glow on top).
@@ -39,12 +130,10 @@
     }
   }
 
-  &__title {
-    @extend %h1;
-
-    font-weight: 600;
-    color: var(--color-5);
-    margin: 0 0 $gap 0;
+  // The two action rows (toolbar row / buttons row) join the same $gap
+  // vertical rhythm — the shared molecule wraps them at $gap/2 on phone.
+  .l-row--split {
+    gap: $gap;
   }
 
   // The v2 toolbar row: action icons AND the chrome trio (client tag,
@@ -70,6 +159,11 @@
   // collapse it so no empty row eats composer height. `:has(*)` (any
   // element child) keeps the row alive while the tabs are in flow.
   .post-note-header:not(:has(*)) {
+    display: none;
+  }
+
+  // Poll slot: the empty placeholder must not claim a composer row.
+  .post-note-poll-slot:empty {
     display: none;
   }
 }

@@ -1446,10 +1446,9 @@ aside.focus-sidebar section.meta {
 // SV top bar — permanent header row above the start grid (right-aligned
 // controls; more to come later).
 // Tab geometry: visible tab height + the 1px overlap that fuses the tab
-// onto the panel frame (folder-tab technique).
-$focus-tab-w: 160px;
-$focus-tab-h: 30px;
-$focus-tab-overlap: 1px;
+// onto the panel frame (folder-tab technique). Constants live in
+// abstracts/_variables.scss so views that must reserve clearance for the
+// closed tab size their reservation from the same source.
 
 .focus-drawer {
   // Instance: ED-b = this--bottom (AGENTS.md shorthand; the DOM id #ed-b
