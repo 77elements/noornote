@@ -78,6 +78,7 @@ import {
   takePendingComposerRequest,
   type HighlightSource,
 } from '../../helpers/composerHandoff';
+import { TABS_SCOPE } from '../post/composerTabsScope';
 
 /** Scope root for all composer queries (unique per view instance). */
 const SCOPE = '.new-note-view';
@@ -134,11 +135,6 @@ export class NewNoteView extends View {
    *  save-draft dialog) so confirmBack no longer vetoes the back. */
   private closing = false;
 
-  /** Pending auto-grow frame (textarea grows with its content, see autoGrowTextarea). */
-  private autoGrowFrame = 0;
-  /** Bound resize listener so it can be removed again in destroy(). */
-  private readonly onWindowResize = (): void => this.scheduleAutoGrow();
-
   constructor(options?: NewNoteViewOptions) {
     super();
     this.onClose = options?.onClose ?? (() => {});
@@ -166,8 +162,6 @@ export class NewNoteView extends View {
     // (same deferred setup the classic modal uses).
     setTimeout(() => {
       this.setupEventHandlers();
-      this.scheduleAutoGrow();
-      window.addEventListener('resize', this.onWindowResize);
     }, 0);
 
     // Live gate reaction for the open composer (see onHiddenChanged).
@@ -179,6 +173,19 @@ export class NewNoteView extends View {
 
   getElement(): HTMLElement {
     return this.container;
+  }
+
+  /**
+   * fv-header lead (FocusDomainSurfaceView hook): the tab selector row
+   * rides the header's sidebar-edge cluster on phone — the stage moves
+   * the element there and restores it on teardown (wide portals it via
+   * the surface-dropdowns machinery instead).
+   */
+  headerLead(): HTMLElement | null {
+    const tabs = this.container.querySelector(
+      '.post-note-header .tabs'
+    ) as HTMLElement | null;
+    return tabs;
   }
 
   /**
@@ -197,8 +204,6 @@ export class NewNoteView extends View {
   }
 
   destroy(): void {
-    window.removeEventListener('resize', this.onWindowResize);
-    if (this.autoGrowFrame) cancelAnimationFrame(this.autoGrowFrame);
     this.cleanup();
     // Safety net for close paths that bypass onClose (e.g. account
     // switch): on-demand addons release here too (idempotent no-op when
@@ -206,64 +211,6 @@ export class NewNoteView extends View {
     this.releaseOnDemandAddons();
     this.controls.eventHandlerManager?.destroy();
     this.controls.eventHandlerManager = null;
-  }
-
-  /**
-   * Auto-grow the textarea with its content: it expands to fit the text so
-   * no inner scrollbar appears — until the bottom of the scroll container
-   * (the focus surface, fallback: the viewport) is reached. Past that limit
-   * the height clamps and the textarea scrolls internally. Runs rAF-batched
-   * so consecutive edits (typing, emoji insert, media insert) coalesce.
-   */
-  private scheduleAutoGrow(): void {
-    if (this.autoGrowFrame) cancelAnimationFrame(this.autoGrowFrame);
-    this.autoGrowFrame = requestAnimationFrame(() => {
-      this.autoGrowFrame = 0;
-      this.autoGrowTextarea();
-    });
-  }
-
-  private autoGrowTextarea(): void {
-    if (this.currentTab !== 'edit') return;
-    const textarea = this.container.querySelector(
-      '[data-textarea]'
-    ) as HTMLTextAreaElement | null;
-    if (!textarea) return;
-
-    // Bottom boundary: nearest scrollable ancestor (the focus surface owns
-    // scrolling in v2); viewport fallback covers detached/other contexts.
-    // Whichever ends higher wins — the textarea never passes the screen.
-    let boundaryBottom = window.innerHeight;
-    let node: HTMLElement | null = textarea.parentElement;
-    while (node && node !== document.body) {
-      const overflowY = getComputedStyle(node).overflowY;
-      if (overflowY === 'auto' || overflowY === 'scroll') {
-        boundaryBottom = Math.min(
-          boundaryBottom,
-          node.getBoundingClientRect().bottom
-        );
-        break;
-      }
-      node = node.parentElement;
-    }
-
-    // Measure natural height, then clamp to the space below the textarea
-    // (small margin keeps the composer's action row reachable).
-    const MIN_HEIGHT = 200;
-    // Stop ~170px above the bottom edge: the two action-button rows below
-    // the textarea (~94px) plus a $gap before and after them, plus the
-    // ED-b settings tab (~31px + $gap) that overlays the action row when
-    // open — otherwise the clamped composer produces double scrollbars.
-    const BOTTOM_MARGIN = 170;
-    textarea.style.height = 'auto';
-    const natural = textarea.scrollHeight;
-    const max = Math.max(
-      MIN_HEIGHT,
-      boundaryBottom - textarea.getBoundingClientRect().top - BOTTOM_MARGIN
-    );
-    const height = Math.min(natural, max);
-    textarea.style.height = `${height}px`;
-    textarea.style.overflowY = natural > max ? 'auto' : 'hidden';
   }
 
   /**
@@ -302,7 +249,7 @@ export class NewNoteView extends View {
           ${this.renderTabs()}
           ${this.renderHighlightQuote()}
           ${this.renderEditor()}
-          <div id="new-note-poll-container"></div>
+          <div class="post-note-poll-slot" id="new-note-poll-container"></div>
           ${this.renderActions()}
         </div>
       </div>
@@ -341,10 +288,7 @@ export class NewNoteView extends View {
       },
     }));
 
-    return composerTabsHtml(
-      this.currentTab,
-      '<div class="new-note-view__controls" data-composer-controls></div>'
-    );
+    return composerTabsHtml(this.currentTab);
   }
 
   /**
@@ -411,8 +355,13 @@ export class NewNoteView extends View {
       hintId: 'new-note-schedule-hint',
       hintHtml: this.renderScheduleHintHtml(),
       showSaveDraft: !this.highlightSource,
+      // No Cancel: the fv-header Back button dismisses through the same
+      // unsaved-content guard — a second affordance would duplicate it.
+      showCancel: false,
       isValid,
       postLabel: label,
+      // v2 surface: the action row speaks the btn-v2 system.
+      buttonVariant: 'v2',
     });
   }
 
@@ -443,6 +392,14 @@ export class NewNoteView extends View {
         this.expiresInSeconds = seconds;
       },
     });
+    // The clock joins the toolbar row (the chrome trio's last slot —
+    // mounted after client tag + relay). The container div stays behind,
+    // empty → display:none via its :empty rule.
+    const dropdownEl = this.controls.expiryDropdown?.getElement();
+    const row = this.container.querySelector(
+      '.post-note-toolbar'
+    ) as HTMLElement | null;
+    if (dropdownEl && row) row.appendChild(dropdownEl);
   }
 
   /**
@@ -507,25 +464,26 @@ export class NewNoteView extends View {
     ) as HTMLElement | null;
     if (!composer) return;
 
-    // Mount relay selector + client tag into the header controls row
-    // (the flat view owns its header — the modal mounted these into
-    // modal__header instead).
-    const controls = composer.querySelector(
-      '[data-composer-controls]'
+    // Mount the composer chrome trio into the TOOLBAR row (v2 maximizes
+    // the typing area — no separate header row): client tag, relay
+    // selector, then the expiry clock (mounted below) share one
+    // seamless icon row with the action buttons.
+    const toolbarRow = composer.querySelector(
+      '.post-note-toolbar'
     ) as HTMLElement | null;
-    if (controls) {
+    if (toolbarRow) {
       if (this.controls.clientTagControl) {
         const clientTagDiv = document.createElement('div');
         clientTagDiv.innerHTML = this.controls.clientTagControl.render();
         const clientTagEl = clientTagDiv.firstElementChild as HTMLElement;
-        controls.appendChild(clientTagEl);
+        toolbarRow.appendChild(clientTagEl);
         this.controls.clientTagControl.setupEventListeners(clientTagEl);
       }
       if (this.controls.relaySelector) {
         const relayDiv = document.createElement('div');
         relayDiv.innerHTML = this.controls.relaySelector.render();
         const relayEl = relayDiv.firstElementChild as HTMLElement;
-        controls.appendChild(relayEl);
+        toolbarRow.appendChild(relayEl);
         this.controls.relaySelector.setupEventListeners(relayEl);
       }
     }
@@ -556,14 +514,15 @@ export class NewNoteView extends View {
 
     this.controls.eventHandlerManager = createComposerEventHandlers({
       modalSelector: `${SCOPE} .post-note-composer`,
+      // The tab row may live outside the composer DOM (portaled into a
+      // stage header) — the full-scope selector reaches it there.
+      tabsSelector: `${TABS_SCOPE} [data-tab]`,
       currentTab: this.currentTab,
       onTabSwitch: tab => this.switchTab(tab),
       onTextInput: value => {
         this.content = value;
         this.updatePostButton();
-        this.scheduleAutoGrow();
       },
-      onCancel: () => this.handleCancel(),
       onSubmit: () => void this.handlePost(),
       onSaveDraft: () => this.handleSaveDraft(),
     });
@@ -584,7 +543,7 @@ export class NewNoteView extends View {
    */
   private switchTab(tab: TabMode): void {
     this.currentTab = tab;
-    setComposerActiveTab(SCOPE, tab);
+    setComposerActiveTab(TABS_SCOPE, tab);
 
     const rendered = switchComposerTab({
       modalSelector: `${SCOPE} .post-note-composer`,
@@ -610,7 +569,7 @@ export class NewNoteView extends View {
       },
       ...composerDraftsPanel({
         onOpen: draft => this.handleOpenDraft(draft),
-        onChanged: () => updateComposerDraftsBadge(SCOPE),
+        onChanged: () => updateComposerDraftsBadge(TABS_SCOPE),
       }),
     });
 
@@ -632,7 +591,6 @@ export class NewNoteView extends View {
             textarea,
             files => void this.controls.toolbar?.handleFileUpload(files)
           );
-        this.scheduleAutoGrow();
       }
     }
   }
@@ -655,7 +613,6 @@ export class NewNoteView extends View {
     ) as HTMLTextAreaElement | null;
     if (textarea) textarea.value = this.content;
     this.updatePostButton();
-    this.scheduleAutoGrow();
   }
 
   /**
@@ -703,7 +660,6 @@ export class NewNoteView extends View {
       },
       onShowNSFWSwitch: () => this.showNSFWSwitch(),
     });
-    this.scheduleAutoGrow();
     // NIP-68 image tagging — register URL in state + render thumbnail.
     // Skip non-image URLs (videos, audio) — NIP-68 is image-only.
     this.imageTags.registerUpload(url);
@@ -725,7 +681,6 @@ export class NewNoteView extends View {
       },
       onShowNSFWSwitch: () => this.showNSFWSwitch(),
     });
-    this.scheduleAutoGrow();
   }
 
   /**
@@ -740,7 +695,6 @@ export class NewNoteView extends View {
         this.updatePostButton();
       },
     });
-    this.scheduleAutoGrow();
   }
 
   /**
@@ -771,7 +725,6 @@ export class NewNoteView extends View {
       '#new-note-poll-container'
     );
     this.poll.toggle(pollContainer, () => this.updatePostButton());
-    this.scheduleAutoGrow();
   }
 
   /**
@@ -791,21 +744,6 @@ export class NewNoteView extends View {
     // fresh relay fetch on every composer session).
     if (!isCustomEmojisEnabled()) {
       void AddonLoader.getInstance().deactivateOnDemand('custom-emojis');
-    }
-  }
-
-  /**
-   * Handle cancel button click
-   */
-  private handleCancel(): void {
-    // Route through the same unsaved-content guard as the surface back
-    // action so every dismiss path behaves identically. When the guard
-    // defers (dirty note), askSaveDraftThenClose() owns the cleanup + close.
-    if (this.confirmBack()) {
-      this.closing = true;
-      this.cleanup();
-      this.releaseOnDemandAddons();
-      this.onClose();
     }
   }
 
@@ -892,7 +830,10 @@ export class NewNoteView extends View {
    */
   private handleSaveDraft(): void {
     saveComposerDraft({
-      modalScope: SCOPE,
+      // TABS_SCOPE: the drafts badge lives on the tab row, which may be
+      // portaled into a stage header; the textarea query's extra
+      // alternatives match nothing (it stays in the composer).
+      modalScope: TABS_SCOPE,
       draftType: 'note',
       fallbackContent: this.content,
     });
@@ -908,7 +849,7 @@ export class NewNoteView extends View {
     error?: unknown
   ): void {
     composerPostFailure({
-      modalScope: SCOPE,
+      modalScope: TABS_SCOPE,
       draftType: 'note',
       fallbackContent: this.content,
       modalContainer: null,

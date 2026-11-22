@@ -541,7 +541,7 @@ export class NoteMenu {
             />
             <button
               type="button"
-              class="btn-icon share-link-modal__copy"
+              class="btn-v2 btn-v2--outline btn-v2--circle share-link-modal__copy"
               data-share-copy
               aria-label="${_('Copy link')}"
             >

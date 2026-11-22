@@ -180,38 +180,6 @@
 }
 
 // ========================================
-// Icon Button (toolbar icons)
-// ========================================
-
-.btn-icon {
-  display: inline-block;
-  padding: calc($gap / 2);
-  border: none;
-  border-radius: 0.125rem;
-  color: var(--color-3);
-  background-color: transparent;
-  cursor: pointer;
-  vertical-align: middle;
-  transition: all 0.2s ease;
-
-  &:hover,
-  &:active,
-  &:focus {
-    color: var(--color-6);
-    background-color: color-mix(in srgb, var(--color-6) 10%, transparent);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  svg {
-    display: block;
-  }
-}
-
-// ========================================
 // Refresh Button Modifier
 // ========================================
 
@@ -259,6 +227,10 @@
 .btn-v2 {
   display: inline-block;
   color: var(--color-5);
+  // The line box carries the tap target (2rem): the icon/label line
+  // bottoms out in a 32px box — no vertical padding needed for
+  // reliably tappable label buttons.
+  line-height: 2rem;
 
   &:hover {
     color: var(--color-4);
@@ -275,34 +247,113 @@
 // surface background — inline level (button default), so the width
 // follows the label.
 .btn-v2--outline {
-  padding: 6px 10px;
+  padding: 0 10px;
   border: 2px solid var(--color-4);
   border-radius: $radius-xl;
   background-color: var(--color-1);
   color: var(--color-4);
+  // The 2px ring eats into the 2rem line box — the content line
+  // compensates so the outlined pill keeps the standard v2 rhythm.
+  line-height: calc(2rem - 4px);
 
   &:hover {
     color: var(--color-5);
   }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Filled variant: the dense primary action — solid interactive color,
+// dark text (the magenta chip look, same as --circle-filled), same
+// geometry as --outline. The fill stays stable on hover: the hover
+// family's peach text must not break the black-on-magenta read.
+.btn-v2--filled {
+  padding: 0 10px;
+  // Same 2px ring as --outline — in the fill's own color (no visible
+  // seam) — so both variants share the exact geometry.
+  border: 2px solid var(--color-4);
+  border-radius: $radius-xl;
+  background: var(--color-4);
+  color: var(--color-1);
+  // Same compensation as --outline: the ring eats into the 2rem line
+  // box, the content line gives it back — identical total height.
+  line-height: calc(2rem - 4px);
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-1);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 // Shared: smooth hover. Icon and label as inline-blocks on one text
-// line — 20px line-height everywhere (the row's diode atom is 20px; one
-// uniform line keeps icon, label and diode on the same line box).
+// line.
 .btn-v2,
-.btn-v2--outline {
+.btn-v2--outline,
+.btn-v2--filled {
   transition: $transition-colors;
 
   svg {
     display: inline-block;
-    vertical-align: bottom;
-    line-height: 20px;
+    vertical-align: text-bottom;
+    // The ONE source of glyph size — the markup carries no width/height
+    // attributes (an unstyled inline svg would render 100%/100%).
+    width: 20px;
+    height: 20px;
   }
 
   span {
     display: inline-block;
-    vertical-align: bottom;
-    line-height: 20px;
+  }
+}
+
+// ========================================
+// Circle Modifier (icon-only round action)
+// ========================================
+// Fixed 2rem box (border-box): the standard circle.
+// padding: 0 neutralizes variant paddings (the outline's 10px horizontal
+// would push the glyph against the ring). Placed after the v2 variants
+// so the radius/padding win the modifier cascade.
+.btn--circle {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+// v2-flavored reuse: class="btn-v2 btn-v2--circle" — composes with
+// --outline for the outlined round action.
+.btn-v2--circle {
+  @extend .btn--circle;
+}
+
+// Filled circle variant: solid interactive color, dark glyph — the
+// magenta chip look (timeline header exit, fv-header close,
+// scroll-to-top, write FAB). The fill stays stable on hover: the
+// hover-lift family's peach icon must not break the black-on-magenta
+// read.
+.btn-v2--circle-filled {
+  @extend .btn--circle;
+
+  border: none;
+  background: var(--color-4);
+  color: var(--color-1);
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-1);
   }
 }
 

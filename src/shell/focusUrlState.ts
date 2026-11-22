@@ -96,6 +96,13 @@ export function parseFocusUrl(
         return null;
       case 'messages':
         return { defId: 'messages', kind: 'detail', param: tail };
+      case 'timeline':
+        // '/timeline/new-note' is the note composer (secondary detail);
+        // every other second segment is unknown.
+        if (tail === 'new-note') {
+          return { defId: 'social', kind: 'secondary' };
+        }
+        return null;
       case 'profile':
         // '/profile/edit' is the composer-style edit view; every other
         // second segment is a profile param (npub).

@@ -83,7 +83,7 @@ export class HiddenFeaturesPanel implements FocusSettingsView {
       chip.dataset.domainId = def.id;
       chip.innerHTML = `
         <span class="focus-content-compact__label">${def.label}</span>
-        <button type="button" class="focus-content-compact__unhide" aria-label="${_('Unhide')}">
+        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content-compact__unhide" aria-label="${_('Unhide')}">
           <svg width="15" height="15" aria-hidden="true"><use href="#icon-eye-open"/></svg>
         </button>
       `;

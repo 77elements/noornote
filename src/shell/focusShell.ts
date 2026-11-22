@@ -265,13 +265,22 @@ function mountSwitchBar(place: (els: HTMLElement[]) => void): {
         Router.getInstance().navigate('/login');
       },
     });
-    // The three dropdowns sit side by side and wrap naturally when the
-    // width runs out.
-    placed = [
-      themeSwitcher.getElement(),
-      fontSizeSwitcher.getElement(),
-      accountSwitcher.getElement(),
-    ];
+    // Theme + account as label + element rows — the same
+    // form__row--oneline pattern as the other ui-settings rows (label
+    // left-aligned, control right-aligned). The font-size switcher
+    // carries its own label; the rows wrap naturally when the width
+    // runs out.
+    const themeRow = document.createElement('div');
+    themeRow.className = 'form__row form__row--oneline';
+    themeRow.innerHTML = `<label>${_('Theme')}</label>`;
+    themeRow.appendChild(themeSwitcher.getElement());
+
+    const accountRow = document.createElement('div');
+    accountRow.className = 'form__row form__row--oneline';
+    accountRow.innerHTML = `<label>${_('Account')}</label>`;
+    accountRow.appendChild(accountSwitcher.getElement());
+
+    placed = [themeRow, fontSizeSwitcher.getElement(), accountRow];
     place(placed);
   };
 

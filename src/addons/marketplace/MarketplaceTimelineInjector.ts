@@ -215,10 +215,10 @@ export class MarketplaceTimelineInjector {
         <div class="timeline-listing-card__price">${escapeHtml(priceDisplay)}</div>
         ${meta.summary ? `<p class="timeline-listing-card__summary">${escapeHtml(meta.summary.slice(0, 120))}${meta.summary.length > 120 ? '...' : ''}</p>` : ''}
         <div class="timeline-listing-card__actions">
-          <button class="btn-icon" data-listing-action="repost" title="${_('Repost')}">
+          <button class="btn-v2 btn-v2--outline btn-v2--circle" data-listing-action="repost" title="${_('Repost')}">
             <svg width="16" height="16"><use href="#icon-repost"/></svg>
           </button>
-          <button class="btn-icon" data-listing-action="quote" title="${_('Quote')}">
+          <button class="btn-v2 btn-v2--outline btn-v2--circle" data-listing-action="quote" title="${_('Quote')}">
             <span class="quote-glyph">❝</span>
           </button>
         </div>

@@ -327,6 +327,15 @@
       <circle cx="9" cy="9" r="2" />
       <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
   </symbol>
+  <symbol id="icon-image-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Lucide `image-play` — image frame with a play cue at the bottom
+         right: an animated picture. Use for the composer's GIF picker
+         (NOT for plain media upload — that is #icon-image / upload). -->
+    <path d="M15 15.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z" />
+    <path d="M21 12.17V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6" />
+    <path d="m6 21 5-5" />
+    <circle cx="9" cy="9" r="2" />
+  </symbol>
   <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     
       <circle cx="12" cy="12" r="10" />
@@ -717,6 +726,16 @@
   <symbol id="icon-badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="8" r="6" />
       <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+  </symbol>
+  <symbol id="icon-bar-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Lucide `chart-no-axes-column` — three free-standing vertical bars
+         of different heights: the classic poll-result glyph. Use for the
+         composer's NIP-88 poll button (matches the poll option bars the
+         results view draws). NOT for generic stats — that is
+         #icon-trending-up. -->
+    <path d="M5 21v-6" />
+    <path d="M12 21V3" />
+    <path d="M19 21V9" />
   </symbol>
   <symbol id="icon-trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <!-- Lucide `trending-up` — line rising to the right with an arrowhead.

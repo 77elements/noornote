@@ -6,6 +6,7 @@
 @use 'sass:color';
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
+@use '../abstracts/utilities' as *;
 @use '../base/typography' as *;
 
 .nn-dropdown {
@@ -21,26 +22,27 @@
     gap: calc($gap / 2);
     width: 100%; // Fill parent container
 
-    // Same glass recipe as .btn--secondary: solid surface with the accent
-    // sheen sweeping across, opaque on hover.
-    background-color: var(--color-2);
-    background-image: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-3) 28%, transparent),
-      transparent 55%
-    );
-    color: var(--color-5);
-    border: none;
+    // The v2 outline aesthetic (btn-v2--outline family): solid surface,
+    // 2px accent ring, magenta content — the glass/marble recipe is gone.
+    // The height comes from the line box (28px) + the ring (2x2px) —
+    // the 2rem v2 rhythm, no vertical padding.
+    background-color: var(--color-1);
+    color: var(--color-4);
+    border: 2px solid var(--color-4);
     border-radius: $radius-pill;
-    padding: 12px;
+    padding: 0 12px;
+    line-height: calc(2rem - 4px);
     font-weight: 500;
     cursor: pointer;
     outline: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
     white-space: nowrap;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--color-2) 94%, white);
+      color: var(--color-5);
     }
 
     &:focus {
@@ -57,7 +59,9 @@
   // Arrow icon (font chevron)
   &__arrow {
     @extend %chevron-up-down;
-    color: var(--color-3);
+    // Magenta like the trigger's content (the pseudos inherit it) —
+    // matching the outline family's color-4.
+    color: var(--color-4);
     margin-inline-start: calc($gap / 2);
     flex-shrink: 0;
   }
@@ -69,10 +73,10 @@
     right: 0;
     min-width: 100%; // Ensure menu is at least as wide as trigger
     width: max-content;
-    background: $marble-gradient;
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    border: none;
+    // Solid surface + accent ring (the outline family) — no marble
+    // gradient, no backdrop blur.
+    background-color: var(--color-1);
+    border: 2px solid var(--color-4);
     border-radius: $radius-xl;
     list-style: none;
     margin: 0;
@@ -138,17 +142,17 @@
     white-space: nowrap;
 
     &:hover {
-      background: color-mix(in srgb, var(--color-2) 90%, white);
+      background: color-mix(in srgb, var(--color-4) 12%, transparent);
     }
 
     &--selected {
-      background: color-mix(in srgb, var(--color-2) 84%, white);
+      background: color-mix(in srgb, var(--color-4) 18%, transparent);
       font-weight: 500;
       color: var(--color-4);
     }
 
     &--selected:hover {
-      background: color-mix(in srgb, var(--color-2) 80%, white);
+      background: color-mix(in srgb, var(--color-4) 24%, transparent);
     }
   }
 
@@ -163,7 +167,7 @@
     position: sticky;
     top: 0;
     padding: calc($gap / 4) calc($gap * 0.75) calc($gap / 2);
-    background: var(--color-2);
+    background: var(--color-1);
   }
 
   &__search-input {
@@ -197,11 +201,47 @@
   }
 }
 
+// Icon-only trigger variant (NnDropdown `icon` option renders the sprite
+// symbol inside the trigger): the trigger collapses to a square icon
+// button sized like the composer's .btn-icon row (20px glyph + $gap/2
+// padding). Everything else inherits the base — the selection state
+// stays in the label span, visually hidden but alive for screen readers
+// and the setValue/setCustomLabel paths; the arrow disappears.
+.nn-dropdown--icon .nn-dropdown__trigger {
+  gap: 0;
+  width: auto;
+  // The base space-between would pin the lone icon to the start edge
+  // (label is out of flow, arrow hidden) — center it in the square.
+  justify-content: center;
+  // 2rem square with the ring: the icon fills the content box, no
+  // padding.
+  padding: 0;
+  width: 2rem;
+  height: 2rem;
+  // A perfect circle, not a rounded square — the icon trigger is the
+  // one round chrome element of the dropdown family.
+  border-radius: 50%;
+
+  .nn-dropdown__icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .nn-dropdown__label {
+    @extend %visually-hidden;
+  }
+
+  .nn-dropdown__arrow {
+    display: none;
+  }
+}
+
 // Responsive adjustments
 @include tablet-down {
   .nn-dropdown {
     &__trigger {
-      padding: 12px;
+      padding: 0 12px;
     }
 
     &__item {
@@ -213,7 +253,7 @@
 @include mobile-down {
   .nn-dropdown {
     &__trigger {
-      padding: 12px;
+      padding: 0 12px;
     }
 
     &__item {

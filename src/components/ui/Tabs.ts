@@ -24,6 +24,17 @@ const OVERFLOW_TOLERANCE_PX = 1;
 const COLLAPSED_CLASS = 'tabs--collapsed';
 const DROPDOWN_CLASS = 'tabs__dropdown';
 
+/**
+ * Forced-collapse flag (data-tabs-collapse="phone" on the container):
+ * under 768px ($breakpoint-md — read via html::after, CSS-as-truth) the
+ * dropdown shows REGARDLESS of fit. Short labels (Edit/Preview/Drafts)
+ * always fit their row, so the fit-check alone would never collapse
+ * them; the composer wants the typing area instead.
+ */
+const FORCED_COLLAPSE_ATTR = 'data-tabs-collapse';
+/** The html::after value (with quotes) that forces the collapse. */
+const PHONE_MEDIA_CONTENT = '"phone"';
+
 export class Tabs {
   /** The document-level installer (mount watcher). */
   private static watcher: MutationObserver | null = null;
@@ -150,11 +161,21 @@ export class Tabs {
       return width;
     };
 
+    /** Forced mode (see FORCED_COLLAPSE_ATTR): phone widths collapse the
+     * row no matter what fits. */
+    const forcedByMedia = (): boolean =>
+      container.getAttribute(FORCED_COLLAPSE_ATTR) === 'phone' &&
+      getComputedStyle(document.documentElement, '::after').content ===
+        PHONE_MEDIA_CONTENT;
+
     const check = (): void => {
       if (!container.isConnected) {
         // Self-cleanup: the row left the DOM (view re-render, teardown).
         ro.disconnect();
         mo.disconnect();
+        if (onWindowResize) {
+          window.removeEventListener('resize', onWindowResize);
+        }
         Tabs.wired.delete(container);
         measurer?.remove();
         measurer = null;
@@ -166,10 +187,10 @@ export class Tabs {
       if (!dropdown) {
         const overflows =
           container.scrollWidth > container.clientWidth + OVERFLOW_TOLERANCE_PX;
-        if (overflows) buildDropdown();
+        if (overflows || forcedByMedia()) buildDropdown();
       } else if (
-        naturalRowWidth() <=
-        container.clientWidth + OVERFLOW_TOLERANCE_PX
+        !forcedByMedia() &&
+        naturalRowWidth() <= container.clientWidth + OVERFLOW_TOLERANCE_PX
       ) {
         // Room came back — restore the plain button row.
         teardownDropdown();
@@ -180,6 +201,14 @@ export class Tabs {
 
     const ro = new ResizeObserver(schedule);
     ro.observe(container);
+    // Breakpoint crossings don't resize every container — forced rows
+    // re-check on window resizes too (plain rows keep the fit-check
+    // alone; a resize that matters always resizes the container).
+    let onWindowResize: (() => void) | null = null;
+    if (container.getAttribute(FORCED_COLLAPSE_ATTR) === 'phone') {
+      onWindowResize = (): void => schedule();
+      window.addEventListener('resize', onWindowResize);
+    }
     // Active tab switches are class changes; rebuilds add/remove tabs.
     const mo = new MutationObserver(schedule);
     mo.observe(container, {
@@ -193,6 +222,9 @@ export class Tabs {
     return () => {
       ro.disconnect();
       mo.disconnect();
+      if (onWindowResize) {
+        window.removeEventListener('resize', onWindowResize);
+      }
       Tabs.wired.delete(container);
       measurer?.remove();
       measurer = null;

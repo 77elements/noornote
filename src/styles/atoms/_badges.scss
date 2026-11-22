@@ -57,22 +57,24 @@
 // count (inline styles), the consumers only place it.
 .diode {
   box-sizing: border-box;
-  min-width: 20px;
+  width: 20px;
   height: 20px;
-  padding: 0 6px;
+  line-height: 20px;
+  padding: 0;
   border-radius: $radius-full;
   background-color: var(--color-6);
   color: var(--color-1);
   @extend %small;
   font-weight: 600;
-  line-height: 20px;
   text-align: center;
   pointer-events: none; // never block the carrier's click
 }
 
 // Large variant: the circle diodes (nn-wheel parity) — 30px, the count
-// centers via flex (the managers set display: inline-flex).
+// centers via flex (inline-flex comes from the atom; the managers only
+// toggle visibility).
 .diode--big {
+  display: inline-flex;
   min-width: 30px;
   height: 30px;
   padding: 0;

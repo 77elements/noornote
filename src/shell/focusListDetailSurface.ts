@@ -214,6 +214,23 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     return this.config.secondary.settings();
   }
 
+  /** True while a detail (primary or secondary) replaces the list. */
+  isDetailOpen(): boolean {
+    return this.detail !== null;
+  }
+
+  /**
+   * The current detail's fv-header lead (e.g. the composer's tab
+   * selector pill); null while the list state is shown or the detail
+   * offers none. Structural cast — the hook is optional on views.
+   */
+  headerLead(): HTMLElement | null {
+    const detail = this.detail as {
+      headerLead?: () => HTMLElement | null;
+    } | null;
+    return detail?.headerLead?.() ?? null;
+  }
+
   /** Open the configured secondary (composer) detail in the column. */
   async openSecondaryDetail(param?: string): Promise<void> {
     const secondary = this.config.secondary;

@@ -11,6 +11,13 @@ export type TabMode = 'edit' | 'preview' | 'drafts';
 export interface ModalEventHandlerConfig {
   /** Modal container selector (e.g., '.post-note-modal') */
   modalSelector: string;
+  /**
+   * Optional full selector for the tab buttons, overriding the
+   * modal-scoped default ('[data-tab]' within the modal). Needed when
+   * the tab row lives OUTSIDE the modal DOM — the v2 focus shell
+   * portals the composer tabs into the stage headers.
+   */
+  tabsSelector?: string | undefined;
   /** Textarea selector (e.g., '[data-textarea]') */
   textareaSelector: string;
   /** Active tab CSS class (e.g., 'post-note-tab--active') */
@@ -21,8 +28,12 @@ export interface ModalEventHandlerConfig {
   onTabSwitch: (tab: TabMode) => void;
   /** Callback when textarea content changes */
   onTextInput: (value: string) => void;
-  /** Callback when cancel button is clicked */
-  onCancel: () => void;
+  /**
+   * Callback when the cancel button is clicked. Optional: callers
+   * without a Cancel button (the v2 flat composer dismisses via its
+   * header Back) omit it — the wiring skips the absent button.
+   */
+  onCancel?: (() => void) | undefined;
   /** Callback when submit button is clicked */
   onSubmit: () => void;
   /** Callback when the "Save draft" button is clicked (optional) */
@@ -55,7 +66,11 @@ export class ModalEventHandlerManager {
   private setupTabSwitching(): void {
     if (!this.modal) return;
 
-    const tabs = this.modal.querySelectorAll('[data-tab]');
+    // Custom selector: the buttons may sit outside the modal DOM
+    // (portaled into a stage header) — query document-wide then.
+    const tabs = this.config.tabsSelector
+      ? document.querySelectorAll(this.config.tabsSelector)
+      : this.modal.querySelectorAll('[data-tab]');
     tabs.forEach(tab => {
       tab.addEventListener('click', e => {
         const target = e.currentTarget as HTMLElement;
@@ -91,8 +106,8 @@ export class ModalEventHandlerManager {
     const submitBtn = this.modal.querySelector('[data-action="post"]');
     const saveDraftBtn = this.modal.querySelector('[data-action="save-draft"]');
 
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', () => this.config.onCancel());
+    if (cancelBtn && this.config.onCancel) {
+      cancelBtn.addEventListener('click', () => this.config.onCancel!());
     }
 
     if (submitBtn) {

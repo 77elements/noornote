@@ -362,15 +362,18 @@ export function composerDraftsPanel(handlers: {
 /** Build the shared modal event handlers (tabs, textarea, action buttons). */
 export function createComposerEventHandlers(config: {
   modalSelector: string;
+  /** Optional full selector for the tab buttons (see ModalEventHandlerConfig). */
+  tabsSelector?: string | undefined;
   currentTab: TabMode;
   onTabSwitch: (tab: TabMode) => void;
   onTextInput: (value: string) => void;
-  onCancel: () => void;
+  onCancel?: (() => void) | undefined;
   onSubmit: () => void;
   onSaveDraft: () => void;
 }): ModalEventHandlerManager {
   const manager = new ModalEventHandlerManager({
     modalSelector: config.modalSelector,
+    tabsSelector: config.tabsSelector,
     textareaSelector: '[data-textarea]',
     activeTabClass: 'tab--active',
     currentTab: config.currentTab,
@@ -427,11 +430,16 @@ export function composerEditorPlaceholder(isHighlight: boolean): string {
     : _("What's on your mind?");
 }
 
-/** Tabs header (Edit/Preview/Drafts). `extrasHtml` appends header controls. */
+/**
+ * Tabs header (Edit/Preview/Drafts). `extrasHtml` appends header controls.
+ * The data-tabs-collapse flag makes the Tabs component collapse the row
+ * into its dropdown on phone widths (<768px) regardless of fit — the
+ * typing area wins over the always-fitting label row.
+ */
 export function composerTabsHtml(currentTab: TabMode, extrasHtml = ''): string {
   return `
       <div class="post-note-header">
-        <div class="tabs">
+        <div class="tabs" data-tabs-collapse="phone">
           <button
             class="tab ${currentTab === 'edit' ? 'tab--active' : ''}"
             data-tab="edit"
@@ -466,6 +474,9 @@ export function createComposerRelaySelector(opts: {
     selectedRelays: opts.selectedRelays,
     isTestMode: opts.isTestMode,
     onChange: opts.onChange,
+    // Icon-only trigger: the composers maximize the typing area (the
+    // editors keep the labeled pill).
+    icon: true,
   });
 }
 
@@ -514,9 +525,27 @@ export function composerActionsHtml(opts: {
   hintId: string;
   hintHtml: string;
   showSaveDraft: boolean;
+  /**
+   * Render the Cancel button (default true). The v2 flat composer
+   * omits it — its fv-header Back button routes through the same
+   * unsaved-content guard, so a second Cancel would be a duplicate
+   * dismiss affordance.
+   */
+  showCancel?: boolean | undefined;
   isValid: boolean;
   postLabel: string;
+  /**
+   * Button system for the three action buttons (save draft / cancel /
+   * post): 'v2' renders the btn-v2 molecule (v2-only contract in
+   * _buttons.scss), 'v1' the classic .btn. Default 'v1'.
+   */
+  buttonVariant?: 'v1' | 'v2';
 }): string {
+  const btnV2 = opts.buttonVariant === 'v2';
+  // v2: the primary action speaks the dense filled chip, the passive
+  // actions (save draft / cancel) stay outlined. v1: classic .btn family.
+  const btn = btnV2 ? 'btn-v2 btn-v2--filled' : 'btn';
+  const btnPassive = btnV2 ? 'btn-v2 btn-v2--outline' : 'btn btn--passive';
   return `
       <div class="l-row l-row--split">
         <div>
@@ -526,9 +555,9 @@ export function composerActionsHtml(opts: {
           <div class="post-note-schedule-hint" id="${opts.hintId}">${opts.hintHtml}</div>
         </div>
         <div>
-          ${opts.showSaveDraft ? `<button class="btn btn--passive" data-action="save-draft">${_('Save draft')}</button>` : ''}
-          <button class="btn btn--passive" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn" data-action="post" ${opts.isValid ? '' : 'disabled'}>${opts.postLabel}</button>
+          ${opts.showSaveDraft ? `<button class="${btnPassive}" data-action="save-draft">${_('Save draft')}</button>` : ''}
+          ${opts.showCancel === false ? '' : `<button class="${btnPassive}" data-action="cancel">${_('Cancel')}</button>`}
+          <button class="${btn}" data-action="post" ${opts.isValid ? '' : 'disabled'}>${opts.postLabel}</button>
         </div>
       </div>
     `;
@@ -645,7 +674,11 @@ export function mountComposerExpiryDropdown(opts: {
     options,
     selectedValue: opts.expiresInSeconds ? String(opts.expiresInSeconds) : '',
     className: 'post-note-expiry__dropdown',
-    width: '180px',
+    // Icon-only trigger (clock glyph): the composers maximize the typing
+    // area — the selection text stays in the visually-hidden label.
+    // No width: the icon trigger sizes itself (the menu is
+    // width: max-content regardless).
+    icon: 'icon-clock',
     onChange: value => {
       if (value === 'custom') {
         void pickComposerCustomExpiry(dropdown, opts.onSeconds);

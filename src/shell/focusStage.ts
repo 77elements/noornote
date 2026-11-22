@@ -133,8 +133,8 @@ interface FocusHandoff {
 /**
  * The always-on trio: the three domains the user must see in every
  * object (unread diodes = passive badges, content loads on open — RAM
- * principle). They ride the side stack as compact rows; everything
- * else lives on the start view.
+ * principle). They live in the sidebar's notifiers section — one DOM
+ * for every surface; everything else lives on the start view.
  */
 const TRIO_DOMAIN_IDS = ['notifications', 'messages', 'bookmarks'] as const;
 
@@ -159,11 +159,7 @@ export class FocusStage {
    * the side-stack distribution (see reparentSideStacks).
    */
   private order: string[] = [];
-  /** Side stacks while a domain is focused (see reparentSideStacks).
-   * Tablet/phone single-stack mode stores the SAME element in both slots —
-   * every [left, right] consumer degrades gracefully (drop targets, widget
-   * placement); dual-only affordances guard on the two slots being equal. */
-  /** Widget hosts currently mounted in the side stacks (see placeWidgets). */
+  /** Widget hosts mounted in the sidebar's widgets section. */
   private widgetHosts = new Map<
     string,
     { widget: FocusWidgetLike; host: HTMLElement }
@@ -197,29 +193,55 @@ export class FocusStage {
    * contract) — one per slide-in sidebar, re-created on remount. */
   private stackDismiss: (() => void) | null = null;
   private settingsPanelGestures: (() => void) | null = null;
-  private sideStacks: [HTMLElement, HTMLElement] | null = null;
   private activeId: string | null = null;
   private morphing = false;
   /** FV mode the stacks were built for (stageMode); re-built on change. */
   private lastStageMode: FocusStageMode = 'phone';
-  /** The stack drawer (phone): the aside itself IS the slide-in — CSS
-   * turns the permanent grid child into a fixed panel under 768px; JS
-   * only toggles .is-open. */
+  /** THE single sidebar element — one DOM tree for the FV aside AND
+   * the SV panel. Lives in the SV wrapper while unfocused, moves into
+   * the focused grid as the FV column; CSS turns it into the phone
+   * drawer under 768px (JS toggles .is-open only). */
   private stackAside: HTMLElement | null = null;
   private sidebarOpen = false;
   /** The floating hamburger (phone): toggles the stack drawer; lives on
    * the stage root, OUTSIDE the translated aside (fixed containment). */
-  private hamburgerBtn: HTMLElement | null = null;
+  /** The drawer's riding tab (phone): glued to the aside edge, closed it
+   * pokes back in at the screen rim, open it sits on the drawer's inner
+   * rim — always reachable, opens AND closes the drawer. */
+  private drawerHandle: HTMLElement | null = null;
+  /** The focused column's ONE header row (object gear, feed dropdowns,
+   * wide: write action + exit). Lives in the content column — the sidebar
+   * carries NO object-specific content anymore. */
+  private contentHeader: HTMLElement | null = null;
+  /** The phone FAB (the object's write action as a round plus button). */
+  private contentFab: HTMLElement | null = null;
   /** The stack header's gear (active object's settings): opens the ED-b
    * drawer. Re-created per focus; carries the is-active drawer state. */
   private stackSettingsBtn: HTMLElement | null = null;
-  /** Phone FV top line: hamburger + the surface's refresh control + the
-   * column's scroll-to-top — three scattered floats, one row (l-spread),
-   * one height. Lives on the stage root, OUTSIDE the translated sidebar
-   * (fixed containment). */
-  private topline: HTMLElement | null = null;
+  /** Phone FV header variants. The timeline header (the EXCEPTION —
+   * only the social object's list state): tools row + object chrome,
+   * two rows. The generic header (the RULE — every other FV): one line,
+   * gear on the sidebar edge + close on the opposite one. Both live in
+   * the content column above the surface slot; exactly ONE exists. */
+  private timelineHeader: HTMLElement | null = null;
+  /** Row 1 of the timeline header: exit + the portaled surface controls. */
+  private timelineHeaderTools: HTMLElement | null = null;
+  /** Row 2 of the timeline header: the object chrome (gear + feed
+   * dropdowns), filled by the variant build in mountContentHeader. */
+  private timelineHeaderObjectRow: HTMLElement | null = null;
+  /** The generic one-line FV header (gear + close), built in phone mode
+   * for every FV that is not the timeline's list state. */
+  private fvHeader: HTMLElement | null = null;
+  /** fv-header lead guests (e.g. the composer's tab selector riding the
+   * sidebar-edge cluster): recorded original DOM spots, restored on
+   * header teardown — the same contract as the dropdown guests. */
+  private fvHeaderLeadGuests: Array<{
+    el: HTMLElement;
+    parent: HTMLElement;
+    next: Element | null;
+  }> = [];
   /** Portaled guests with their original DOM spots (restore contract). */
-  private toplineGuests: Array<{
+  private timelineHeaderGuests: Array<{
     el: HTMLElement;
     parent: HTMLElement;
     next: Element | null;
@@ -228,13 +250,24 @@ export class FocusStage {
    * collapsed .tabs row carries it) + the Latest filter — portaled under
    * the write action; the surfaces keep owning their machinery. */
   private dropdownRow: HTMLElement | null = null;
+  /** Whether the dropdown row manages its own l-row--split/right class
+   * (the wide header's inner row, 1 vs 2 guests). The phone timeline
+   * header hosts both dropdowns in a FIXED flat cell — toggling there
+   * would wipe the cell's class. */
+  private dropdownRowTogglesSplit = false;
+  /** Phone timeline-header cell: watches the cell for layout-driven
+   * wrap re-measures (viewport resize, rotation). */
+  private dropdownCellRo: ResizeObserver | null = null;
+  /** Pending wrap-measure frame (cancelled on teardown). */
+  private dropdownWrapRaf = 0;
   private dropdownGuests: Array<{
     el: HTMLElement;
     parent: HTMLElement;
     next: Element | null;
   }> = [];
   private dropdownMo: MutationObserver | null = null;
-  /** Right settings sidebar (absorbed the top bar + the ED-t drawer). */
+  /** The SV slide-in wrapper (glass panel + lasche) hosting the single
+   * sidebar aside while unfocused; dormant while it plays the FV column. */
   private settingsSidebar: HTMLElement | null = null;
   private settingsOpen = false;
   /** Per-object scroll-to-top action state (button + last scroll source). */
@@ -260,11 +293,12 @@ export class FocusStage {
   /** Top-bar object-set selector (destroy contract: NnDropdown portals
    * its menu to <body> — must be torn down with the stage). */
   private setDropdown: NnDropdown | null = null;
-  /** The sidebar-side switch (rides ui-settings, SV panel ↔ FV aside). */
+  /** The sidebar-side switch (lives in the aside's ui-settings section). */
   private sideSwitchEl: HTMLElement | null = null;
   /** The SV panel's gear (opens the global settings in the ED-b). */
   private svSettingsBtn: HTMLElement | null = null;
-  /** The meta footer (download, version, About) — rides SV ↔ FV. */
+  /** The meta footer (download, version, About) — one element, both
+   * surfaces (it never moves: the aside does). */
   private metaEl: HTMLElement | null = null;
   /** Which side the sidebar occupies — one synced preference (see
    * StorageKeys.FOCUS_UI_STACK_SIDE); the .is-sidebar-left class on the
@@ -293,11 +327,11 @@ export class FocusStage {
     // Height-only resizes (devtools docked bottom, window grow) must keep
     // the focused column — only WIDTH changes matter for the layout mode.
     if (!this.activeId || this.morphing) return;
-    // Mode change (CSS pseudo-element is the truth): rebuild the stack
-    // arrangement — phone drawer ↔ wide sidebar beside the object —
-    // without losing the focus. teardownStacks also rides the shared
-    // content home; reparentSideStacks re-mounts for the new mode (and
-    // re-sets the columns).
+    // Mode change (CSS pseudo-element is the truth): re-place the ONE
+    // sidebar — phone drawer ↔ wide column beside the object — without
+    // losing the focus. teardownStacks moves it home (SV wrapper);
+    // reparentSideStacks re-places it for the new mode (and re-sets
+    // the columns).
     const mode = this.stageMode();
     if (mode === this.lastStageMode) return;
     const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
@@ -537,8 +571,8 @@ export class FocusStage {
       const circle = this.createObject(def);
       this.objects.set(id, circle);
       // Insert at the stored order position — but only against anchors
-      // that are live grid children: in the FOCUSED layout the mounted
-      // circles live inside the side stacks (reparentSideStacks), so a
+      // that are live grid children: in the FOCUSED layout the sidebar
+      // aside lives in the grid too (placeSidebar), so a
       // blind insertBefore threw NotFoundError on the first mass-apply
       // from the top bar. The post-loop applyOrderToGrid / stack rebuild
       // normalizes the order either way.
@@ -572,11 +606,9 @@ export class FocusStage {
 
     if (!membershipChanged) return;
 
-    if (this.sideStacks && this.activeId) {
-      // Focused: rebuild the stacks fresh (reparentSideStacks re-runs the
-      // distribution + widget placement — widgetFor skips hidden domains).
-      for (const stack of this.sideStacks) stack.remove();
-      this.sideStacks = null;
+    if (this.activeId) {
+      // Focused: re-place the sidebar (reparentSideStacks re-sets the
+      // columns; widgetFor skips hidden domains).
       this.reparentSideStacks(this.activeId);
     } else {
       this.applyOrderToGrid();
@@ -658,10 +690,9 @@ export class FocusStage {
     this.scrollTopState.clear();
     for (const mgr of this.badgeManagers) mgr.destroy();
     this.badgeManagers = [];
-    for (const mgr of this.focusBadgeManagers) mgr.destroy();
-    this.focusBadgeManagers = [];
-    for (const mgr of this.svBadgeManagers) mgr.destroy();
-    this.svBadgeManagers = [];
+    for (const mgr of this.trioBadgeManagers) mgr.destroy();
+    this.trioBadgeManagers = [];
+    this.trioRows.clear();
     for (const dispose of this.tooltipDisposers) dispose();
     this.tooltipDisposers = [];
     this.stackDismiss?.();
@@ -904,10 +935,10 @@ export class FocusStage {
         ${def.icon ? `<svg class="focus-content__icon"><use href="#${def.icon}"/></svg>` : ''}
         <span class="focus-content__label">${def.label}</span>
       </button>
-      <button type="button" class="focus-content__move" data-focus-action="move" aria-label="${_('Reorder')}">
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-move"/></svg>
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__move" data-focus-action="move" aria-label="${_('Reorder')}">
+        <svg aria-hidden="true"><use href="#icon-move"/></svg>
       </button>
-      <button type="button" class="focus-content__hide" data-focus-action="hide" aria-label="${_('Hide')}"${
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__hide" data-focus-action="hide" aria-label="${_('Hide')}"${
         canHideObject(
           def.id,
           FOCUS_DOMAINS.map(d => d.id),
@@ -916,18 +947,18 @@ export class FocusStage {
           ? ''
           : ' hidden'
       }>
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-eye-closed"/></svg>
+        <svg aria-hidden="true"><use href="#icon-eye-closed"/></svg>
       </button>
       <div class="focus-content__actions">
-        <button type="button" class="focus-content__back" data-focus-action="back"
+        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__back" data-focus-action="back"
           hidden
           aria-label="${_('Back')}">
-          <svg width="15" height="15" aria-hidden="true"><use href="#icon-back"/></svg>
+          <svg aria-hidden="true"><use href="#icon-back"/></svg>
         </button>
-        <button type="button" class="focus-content__scroll-top" data-focus-action="scroll-top"
+        <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
           hidden
           aria-label="${_('Scroll to top')}">
-          <svg width="15" height="15" aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
+          <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
         </button>
       </div>
       ${DIODES[def.id] ?? ''}
@@ -966,9 +997,20 @@ export class FocusStage {
     const backBtn = el.querySelector(
       "[data-focus-action='back']"
     ) as HTMLElement;
+    // Per-surface flip tracker for the wide header rebuild below: the
+    // write action lives on the list state only, so the wide header row
+    // regenerates when the detail state flips — composer or note detail
+    // open (button gone) ↔ list (button back). Null = boot, the header
+    // was just built with the correct state (no first-event rebuild).
+    let lastDetailOpen: boolean | null = null;
     el.addEventListener('focus:surface-back', e => {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
-      backBtn.hidden = !detail?.visible;
+      // Every back button of this object — the wide actions column's and
+      // the fv-header's standard slot (rebuilt per phone swap, so query
+      // fresh instead of holding a reference).
+      el.querySelectorAll("[data-focus-action='back']").forEach(b => {
+        (b as HTMLElement).hidden = !detail?.visible;
+      });
       if (
         !detail?.visible &&
         this.settingsDef?.id === def.id &&
@@ -994,15 +1036,34 @@ export class FocusStage {
           );
         }
       }
+      // Phone: the header variant follows the detail state — the
+      // timeline header rides only the list state; details (SNV,
+      // composer) and every other FV carry the generic header. (Wide
+      // keeps its one header row.) The surface's state is settled
+      // BEFORE the event (swap, then setBackVisible) — the variant
+      // query in mountContentHeader reads it synchronously.
+      if (this.stageMode() === 'phone' && this.activeId === def.id) {
+        this.mountContentHeader(el, def.id, 'phone');
+      }
+      // Wide: the header row is stable across detail swaps, but the
+      // write action gates on the list state — rebuild on the flip only
+      // (the event's own visibility flag IS the detail state). Domains
+      // without a write action never need this.
+      const detailOpen = !!detail?.visible;
+      if (
+        this.stageMode() === 'tablet' &&
+        this.activeId === def.id &&
+        def.primaryAction &&
+        lastDetailOpen !== null &&
+        lastDetailOpen !== detailOpen
+      ) {
+        this.mountContentHeader(el, def.id, 'tablet');
+      }
+      lastDetailOpen = detailOpen;
     });
     backBtn.addEventListener('click', e => {
       e.stopPropagation();
-      if (this.activeId !== def.id || this.morphing) return;
-      // History back, v1-parity: the Global Back Button mechanism. The
-      // current detail can veto first (e.g. the composer's unsaved-
-      // content guard) — the history must not move past a deferred back.
-      if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
-      NavigationDispatcher.goBack();
+      this.objectBack(def);
     });
 
     // Scroll-to-top action: visible once the column's main scroller is
@@ -1238,12 +1299,11 @@ export class FocusStage {
     surface.view?.resume?.();
     el.classList.add('focus-content--active');
     this.grid.classList.add('is-focused');
-    // The side circles re-parent into their stacks so their rows stay
-    // compact while the active column's content height stretches (in
-    // flow → the page scrolls the column). FLIP in every mode; the mode
-    // decides the column placement (desktop/tablet = beside the single
-    // stack, set inside reparentSingleStack; phone = the stack lives in
-    // the nav sidebar, the object owns the only column).
+    // The ONE sidebar places itself beside the object (the same element
+    // that hosts the SV panel). FLIP in every mode; the mode decides
+    // the column placement (desktop/tablet = beside the object, set
+    // inside placeSidebar; phone = the aside is the slide-in drawer,
+    // the object owns the only column).
     this.reparentSideStacks(def.id);
     // A reopened (cached) surface may already be scrolled — sync the
     // scroll-to-top action to the restored state.
@@ -1463,8 +1523,7 @@ export class FocusStage {
    */
   private setWidgetAvailable(id: string, available: boolean): void {
     if (available) {
-      const home = this.widgetsHome();
-      if (home) this.placeWidgets(home);
+      this.placeWidgets();
       return;
     }
     const entry = this.widgetHosts.get(id);
@@ -1544,15 +1603,18 @@ export class FocusStage {
   }
 
   /**
-   * Mount the activated widgets into the side stack, at the default
-   * spot (below the object's primary action row).
+   * Mount the activated widgets into the sidebar's widgets section —
+   * their PERMANENT home (the single aside; below the object's primary
+   * action row).
    */
-  private placeWidgets(section: HTMLElement): void {
+  private placeWidgets(): void {
+    const home = this.widgetsHome();
+    if (!home) return;
     for (const id of WIDGET_IDS) {
       const widget = this.widgetFor(id);
       if (!widget || this.widgetHosts.has(id)) continue;
       const host = this.createWidgetHost(id);
-      section.appendChild(host);
+      home.appendChild(host);
       this.widgetHosts.set(id, { widget, host });
       widget.setFocusHost(host);
     }
@@ -1568,16 +1630,14 @@ export class FocusStage {
     // Mount widgets that became available in the meantime (widgetFor
     // fires ensureLoaded on the first miss; its guard skips ids that
     // already have a host).
-    this.placeWidgets(home);
+    this.placeWidgets();
   }
 
-  /** Where widget hosts currently live: the FV stack's widgets section
-   * while focused, the SV slide-in's otherwise. */
+  /** Where the widget hosts live: the single aside's widgets section —
+   * the same nodes in every surface/mode. */
   private widgetsHome(): HTMLElement | null {
-    const stack = this.sideStacks?.[1];
-    if (stack) return this.stackSection(stack, 'widgets');
-    return this.settingsSidebar
-      ? this.stackSection(this.settingsSidebar, 'widgets')
+    return this.stackAside
+      ? this.stackSection(this.stackAside, 'widgets')
       : null;
   }
 
@@ -1647,32 +1707,83 @@ export class FocusStage {
   }
 
   /**
-   * ONE stack in every mode, holding all non-active circles + widgets —
-   * ONE aside element, permanently a grid child: wide (768+) places it
-   * right of the focused object (fixed layout), phone leaves it in
-   * place and CSS alone turns it into the slide-in drawer. Navigation
-   * lives on the start view, the FV carries one widget column only.
+   * ONE sidebar element in every mode (built once at boot, never
+   * rebuilt): wide (768+) places it beside the focused object, phone
+   * leaves placement to CSS (the same element becomes the slide-in
+   * drawer). Navigation lives on the start view, the FV carries one
+   * widget column only.
    */
   private reparentSideStacks(activeId: string): void {
     const mode = this.stageMode();
     this.lastStageMode = mode;
-    this.reparentSingleStack(activeId, mode);
+    this.placeSidebar(activeId, mode);
   }
 
   /**
-   * Single-stack mode (every mode): ONE side stack — header (Start link),
-   * the object's primary action, widgets, the trio rows (compact rows
-   * with their unread diodes, the active domain's row skipped), then the
-   * settings content riding in. All other circles stay in the grid,
-   * hidden by CSS while focused — navigation lives on the start view
-   * (X → grid → circle). Wide places the stack RIGHT of the focused
-   * object (fixed layout); phone turns the same aside into the
-   * left-edge slide-in drawer via CSS.
+   * Place the ONE sidebar for a focus: the element moves into the grid
+   * beside the object — its sections are ALL shared (widgets, trio,
+   * ui-settings, inspectors, meta), the same nodes the SV panel just
+   * showed. The per-object chrome (gear, feed dropdowns, write action,
+   * exit) lives in the CONTENT column's header row instead — the
+   * sidebar has no object-specific section at all. All other circles
+   * stay in the grid, hidden by CSS while focused — navigation lives
+   * on the start view (X → grid → circle). Wide places the sidebar
+   * RIGHT of the focused object (fixed layout); phone turns the same
+   * aside into the slide-in drawer via CSS.
    */
-  /** The stack's fundamental sections, in fixed order. */
+  private placeSidebar(activeId: string, mode: FocusStageMode): void {
+    const aside = this.stackAside;
+    if (!aside) return;
+    const active = this.objects.get(activeId) as HTMLElement;
+    // The content column's chrome — phone builds the header variant
+    // (timeline header vs generic one), wide the header row (dropdown
+    // guests back first — the old observer disconnects, a fresh one
+    // re-portals below).
+    this.mountContentHeader(active, activeId, mode);
+    // The active domain's trio row hides (its content is on stage);
+    // all others stay navigable.
+    for (const [id, row] of this.trioRows) {
+      row.hidden = id === activeId;
+    }
+    // Wide placement follows the sidebar-side preference (content first,
+    // sidebar right of it by default). On phone it is cleared again
+    // below — the aside is out of flow there (fixed drawer) and stale
+    // inline columns would leak into the single-column grid.
+    aside.style.gridColumn = this.sidebarSide === 'right' ? '2' : '1';
+    active.style.gridColumn = this.sidebarSide === 'right' ? '1' : '2';
+    if (this.sidebarSide === 'right') {
+      this.grid.insertBefore(aside, active.nextSibling);
+    } else {
+      this.grid.insertBefore(aside, active);
+    }
+    if (mode === 'phone') {
+      aside.style.gridColumn = '';
+      active.style.gridColumn = '';
+      // The drawer chrome rides the aside itself: overlay at the stage
+      // root (the aside lives inside the grid — no sibling slot there),
+      // swipe dismiss bound for the focus's lifetime.
+      this.stackDismiss?.();
+      this.sidebarOpen = false;
+      this.stackDismiss = this.attachSidebarDismiss(
+        aside,
+        () => this.sidebarSide,
+        () => this.sidebarOpen,
+        () => {
+          if (this.sidebarOpen) this.toggleStackDrawer();
+        },
+        this.root
+      );
+    }
+    // The SV wrapper dormants while its aside plays the FV column.
+    this.settingsSidebar?.classList.add('is-dormant');
+    aside.scrollTop = 0;
+  }
+
+  /** The sidebar's fundamental sections, in fixed order — ALL shared
+   * (no object-specific section: the per-object chrome lives in the
+   * focused column's header row, see mountContentHeader). */
   private mountStackSections(stack: HTMLElement): void {
     for (const name of [
-      'object-specific',
       'widgets',
       'notifiers',
       'ui-settings',
@@ -1686,67 +1797,9 @@ export class FocusStage {
     }
   }
 
-  /** A fundamental section of the stack by name. */
+  /** A fundamental section of the sidebar by name. */
   private stackSection(stack: HTMLElement, name: string): HTMLElement {
     return stack.querySelector(`[data-stack-section="${name}"]`) as HTMLElement;
-  }
-
-  private reparentSingleStack(activeId: string, mode: FocusStageMode): void {
-    const stack = document.createElement('aside');
-    stack.className = 'focus-sidebar';
-    stack.dataset.focusStack = '';
-    // The stack's fundamental sections, in fixed order — free flow:
-    // empty ones collapse into their neighbors' margins (no gaps).
-    this.mountStackSections(stack);
-    const objectSection = this.stackSection(stack, 'object-specific');
-    // The header (Start + gear/scroll) is the object-specific section's
-    // first row — above the write action.
-    objectSection.innerHTML = this.stackHeaderHtml(activeId);
-    this.wireStackHeader(stack, activeId);
-    this.appendPrimaryAction(objectSection, activeId);
-    this.mountSurfaceDropdowns(objectSection, activeId);
-    this.placeWidgets(this.stackSection(stack, 'widgets'));
-    this.mountTrioRows(
-      this.stackSection(stack, 'notifiers'),
-      activeId,
-      this.focusBadgeManagers
-    );
-    this.rideSettingsIntoStack(stack);
-    const active = this.objects.get(activeId) as HTMLElement;
-    // Wide placement follows the sidebar-side preference (content first,
-    // sidebar right of it by default). On phone it is cleared again
-    // below — the aside is out of flow there (fixed drawer) and stale
-    // inline columns would leak into the single-column grid.
-    stack.style.gridColumn = this.sidebarSide === 'right' ? '2' : '1';
-    active.style.gridColumn = this.sidebarSide === 'right' ? '1' : '2';
-    if (this.sidebarSide === 'right') {
-      this.grid.insertBefore(stack, active.nextSibling);
-    } else {
-      this.grid.insertBefore(stack, active);
-    }
-    if (mode === 'phone') {
-      stack.style.gridColumn = '';
-      active.style.gridColumn = '';
-      this.mountTopline();
-      this.portalToplineControls(activeId);
-      // The drawer chrome rides the aside itself: overlay at the stage
-      // root (the aside lives inside the grid — no sibling slot there),
-      // swipe dismiss bound for this stack's lifetime.
-      this.stackDismiss?.();
-      this.sidebarOpen = false;
-      this.stackDismiss = this.attachSidebarDismiss(
-        stack,
-        () => this.sidebarSide,
-        () => this.sidebarOpen,
-        () => {
-          if (this.sidebarOpen) this.toggleStackDrawer();
-        },
-        this.root
-      );
-      this.stackAside = stack;
-    }
-    this.sideStacks = [stack, stack];
-    this.syncStackScrollButtons();
   }
 
   /**
@@ -1769,7 +1822,7 @@ export class FocusStage {
   private applySidebarSide(side: 'left' | 'right'): void {
     this.sidebarSide = side;
     this.root.classList.toggle('is-sidebar-left', side === 'left');
-    const stack = this.sideStacks?.[1];
+    const stack = this.stackAside;
     if (!stack || this.stageMode() !== 'tablet' || !this.activeId) return;
     const active = this.objects.get(this.activeId) as HTMLElement;
     stack.style.gridColumn = side === 'right' ? '2' : '1';
@@ -1787,47 +1840,75 @@ export class FocusStage {
    * die with the element (same lifecycle as the stack tools).
    */
   /** Phone drawer: the aside IS the slide-in (CSS mode switch, see
-   * aside.focus-sidebar tablet-down) — the hamburger only toggles the
-   * state class. */
+   * aside.focus-sidebar tablet-down) — the riding tab (and the swipe
+   * dismiss) only toggle the state class. */
   private toggleStackDrawer(): void {
     if (!this.stackAside) return;
     this.sidebarOpen = !this.sidebarOpen;
     this.stackAside.classList.toggle('is-open', this.sidebarOpen);
-    this.hamburgerBtn?.setAttribute('aria-expanded', String(this.sidebarOpen));
-    this.hamburgerBtn?.setAttribute(
+    // The stage-root class moves the riding tab with the drawer (pure
+    // CSS, same transition — the tab never desyncs from the panel).
+    this.root.classList.toggle('is-stack-open', this.sidebarOpen);
+    this.drawerHandle?.setAttribute('aria-expanded', String(this.sidebarOpen));
+    this.drawerHandle?.setAttribute(
       'aria-label',
       this.sidebarOpen ? _('Close navigation') : _('Open navigation')
     );
   }
 
-  /** Mount the phone top line (idempotent): the hamburger lives here. */
-  private mountTopline(): void {
-    if (this.topline) return;
-    const bar = document.createElement('div');
-    bar.id = 'focus-topline';
-    bar.className = 'focus-topline';
-    const burger = document.createElement('button');
-    burger.type = 'button';
-    burger.className = 'focus-hamburger';
-    burger.setAttribute('data-nav-hamburger', '');
-    burger.setAttribute('aria-label', _('Open navigation'));
-    burger.setAttribute('aria-expanded', 'false');
-    burger.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>`;
-    burger.addEventListener('click', () => this.toggleStackDrawer());
-    bar.appendChild(burger);
-    this.hamburgerBtn = burger;
-    this.root.appendChild(bar);
-    this.topline = bar;
+  /** Mount the phone timeline header (the .fv-header-timeline, the
+   * EXCEPTION — only the social object's list state) and home it ABOVE
+   * the surface slot — row 1 of the focused column's grid, in flow (no
+   * fixed, no padding reserve anywhere). Two rows, one base gap: row 1
+   * the tools (exit + refresh pill + scroll-to-top as portaled guests),
+   * row 2 the object chrome (filled by the variant build in
+   * mountContentHeader). The drawer has its own riding tab (see
+   * drawerHandle). */
+  private mountTimelineHeader(active: HTMLElement): void {
+    if (!this.timelineHeader) {
+      const bar = document.createElement('div');
+      bar.id = 'fv-header-timeline';
+      bar.className = 'fv-header-timeline';
+      // In the column now — clicks must never reach the grid (no object
+      // opens underneath).
+      bar.addEventListener('click', ev => ev.stopPropagation());
+      const tools = document.createElement('div');
+      tools.className = 'fv-header-timeline__tools';
+      tools.setAttribute('data-fv-header-timeline-tools', '');
+      const exit = document.createElement('button');
+      exit.type = 'button';
+      exit.className = 'btn-v2 btn-v2--circle-filled fv-header-timeline__exit';
+      exit.setAttribute('data-fv-header-timeline-exit', '');
+      exit.setAttribute('aria-label', _('Close'));
+      exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
+      exit.addEventListener('click', () => void this.close());
+      tools.appendChild(exit);
+      const objectRow = document.createElement('div');
+      // The row IS the split (molecule): the surface's feed dropdowns in
+      // the left cell, the object gear in the right (the variant build
+      // in mountContentHeader fills the cells per focus).
+      objectRow.className = 'fv-header-timeline__object l-row--split';
+      objectRow.setAttribute('data-fv-header-timeline-object', '');
+      bar.appendChild(tools);
+      bar.appendChild(objectRow);
+      this.timelineHeader = bar;
+      this.timelineHeaderTools = tools;
+      this.timelineHeaderObjectRow = objectRow;
+    }
+    // (Re-)home above the surface slot — row 1 of the column grid.
+    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+    slot?.insertAdjacentElement('beforebegin', this.timelineHeader);
   }
 
   /**
-   * Move the focused surface's scattered top controls into the top line:
-   * the scroll-to-top action and — when the surface has one — the
-   * refresh control (the timeline's new-notes pill). Element moves keep
-   * every listener wired; the originals are remembered for teardown.
+   * Move the focused surface's scattered top controls into the timeline
+   * header's tools row: the scroll-to-top action and — when the surface
+   * has one — the refresh control (the timeline's new-notes pill).
+   * Element moves keep every listener wired; the originals are
+   * remembered for teardown.
    */
-  private portalToplineControls(activeId: string): void {
-    if (!this.topline) return;
+  private portalTimelineHeaderControls(activeId: string): void {
+    if (!this.timelineHeader) return;
     const host = this.objects.get(activeId);
     if (!host) return;
     const refresh = host.querySelector(
@@ -1837,91 +1918,238 @@ export class FocusStage {
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
     for (const guest of [refresh, scrollTop]) {
-      if (!guest || !guest.parentElement) continue;
-      this.toplineGuests.push({
-        el: guest,
-        parent: guest.parentElement,
-        next: guest.nextElementSibling,
-      });
-      this.topline.appendChild(guest);
+      this.portalTimelineHeaderGuest(guest);
     }
-    this.syncToplineRefresh(host);
+    this.syncTimelineHeaderRefresh(host);
   }
 
-  /** The surface's refresh controls ride the top line's middle column —
-   * the look-for-notes link first, morphing into the refresh pill when
-   * new notes wait (mutually exclusive states). Portaled as soon as
-   * they exist (async timeline build); already-ported ones skip via
-   * the parent check. */
-  private syncToplineRefresh(host: HTMLElement): void {
-    if (!this.topline) return;
+  /** Move one control into the timeline header's tools row, remembering
+   * its original spot. ONE entry per element (refreshed on re-portal) —
+   * duplicate entries with diverging anchors made the restore throw. */
+  private portalTimelineHeaderGuest(guest: HTMLElement | null): void {
+    if (!guest || !guest.parentElement || !this.timelineHeaderTools) return;
+    if (guest.parentElement === this.timelineHeaderTools) return;
+    const rec = {
+      el: guest,
+      parent: guest.parentElement,
+      next: guest.nextElementSibling,
+    };
+    const existing = this.timelineHeaderGuests.find(g => g.el === guest);
+    if (existing) Object.assign(existing, rec);
+    else this.timelineHeaderGuests.push(rec);
+    this.timelineHeaderTools.appendChild(guest);
+  }
+
+  /** The surface's refresh controls ride the timeline header's middle
+   * column — the look-for-notes link first, morphing into the refresh
+   * pill when new notes wait (mutually exclusive states). Portaled as
+   * soon as they exist (async timeline build); already-ported ones skip
+   * via the parent check. */
+  private syncTimelineHeaderRefresh(host: HTMLElement): void {
+    if (!this.timelineHeader) return;
     for (const selector of [
       '.btn--refresh-new-notes',
       '.timeline-look-for-notes-link',
     ]) {
       const guest = host.querySelector(selector) as HTMLElement | null;
-      if (
-        !guest ||
-        !guest.parentElement ||
-        guest.parentElement === this.topline
-      ) {
-        continue;
-      }
-      this.toplineGuests.push({
-        el: guest,
-        parent: guest.parentElement,
-        next: guest.nextElementSibling,
-      });
-      this.topline.appendChild(guest);
+      this.portalTimelineHeaderGuest(guest);
     }
   }
 
-  /** Guests back to their original spots, top line removed. */
-  private unmountTopline(): void {
-    for (const { el, parent, next } of this.toplineGuests) {
-      parent.insertBefore(el, next);
+  /** Guests back to their original spots, timeline header removed. The
+   * anchors may be stale (the surface rebuilds its controls while the
+   * guests ride — e.g. the look-for-notes link morphs into the refresh
+   * pill): a dead anchor falls back to append. Like the dropdown
+   * restore, this runs AFTER the surface detached — the recorded
+   * parents live in the CACHED view element and are disconnected;
+   * restore into them ANYWAY so the controls ride the cache back on
+   * reopen (the cached timeline never re-creates them — dropping lost
+   * the refresh pill). A throw here would kill the whole teardown —
+   * half-restored mode switches are exactly the bug this guards
+   * against. */
+  private unmountTimelineHeader(): void {
+    for (const { el, parent, next } of this.timelineHeaderGuests) {
+      if (next && next.parentElement === parent) parent.insertBefore(el, next);
+      else parent.appendChild(el);
     }
-    this.toplineGuests = [];
-    this.topline?.remove();
-    this.topline = null;
-    this.hamburgerBtn = null;
+    this.timelineHeaderGuests = [];
+    this.timelineHeader?.remove();
+    this.timelineHeader = null;
+    this.timelineHeaderTools = null;
+    this.timelineHeaderObjectRow = null;
+  }
+
+  /**
+   * The generic one-line FV header (the RULE — every focused view that
+   * is not the timeline's list state): the settings gear on the
+   * sidebar-side edge, the close X on the opposite one — mirrored with
+   * the sidebar-side preference, the same convention the timeline
+   * header's tools row follows for its exit. Homed above the surface
+   * slot like the timeline header (row 1 of the column grid, in flow).
+   */
+  /**
+   * The object back action — shared by every back button (the wide
+   * actions column's and the fv-header's standard slot): history back,
+   * v1-parity. The current detail can veto first (e.g. the composer's
+   * unsaved-content guard) — the history must not move past a deferred
+   * back.
+   */
+  private objectBack(def: FocusDomainDef): void {
+    if (this.activeId !== def.id || this.morphing) return;
+    if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
+    NavigationDispatcher.goBack();
+  }
+
+  private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
+    const bar = document.createElement('div');
+    bar.className = 'fv-header';
+    // In the column now — clicks must never reach the grid (no object
+    // opens underneath).
+    bar.addEventListener('click', ev => ev.stopPropagation());
+    // Sidebar-edge cluster: the settings gear (per-object settings) —
+    // same toggle contract as the timeline header's gear and the
+    // wide header's — plus the view's optional lead (e.g. the
+    // composer's tab selector pill). The cell mirrors with the sidebar
+    // side like every fv-header control; the lead exists ONLY while
+    // the current detail provides one (no reservation otherwise).
+    const gear = this.createObjectGear(def);
+    const lead = this.surfaces.get(def.id)?.view?.headerLead?.() ?? null;
+    if (gear || lead) {
+      const sideCell = document.createElement('div');
+      sideCell.className = 'fv-header__side';
+      if (lead) {
+        // Portal the guest, remembering its original spot (ONE entry
+        // per element — refreshed on re-portal, the same dedup the
+        // dropdown guests use).
+        if (lead.parentElement) {
+          const rec = {
+            el: lead,
+            parent: lead.parentElement,
+            next: lead.nextElementSibling,
+          };
+          const existing = this.fvHeaderLeadGuests.find(g => g.el === lead);
+          if (existing) Object.assign(existing, rec);
+          else this.fvHeaderLeadGuests.push(rec);
+        }
+        sideCell.appendChild(lead);
+      }
+      if (gear) sideCell.appendChild(gear);
+      bar.appendChild(sideCell);
+    }
+    // Close: leaves the focus back to the SV grid — the same action the
+    // timeline header's exit carries. It shares the END cell with the
+    // back button: [back-slot][close], the slot reserved (always 40px)
+    // so the close never shifts when the back appears — this is the
+    // back button's ONE standard place app-wide.
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
+    close.setAttribute('aria-label', _('Close'));
+    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
+    close.addEventListener('click', () => void this.close());
+    const endCell = document.createElement('div');
+    endCell.className = 'fv-header__end';
+    const backSlot = document.createElement('div');
+    backSlot.className = 'fv-header__back-slot';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-content__back';
+    back.setAttribute('data-focus-action', 'back');
+    back.setAttribute('aria-label', _('Back'));
+    back.hidden = !(this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false);
+    back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
+    back.addEventListener('click', e => {
+      e.stopPropagation();
+      this.objectBack(def);
+    });
+    backSlot.appendChild(back);
+    endCell.appendChild(backSlot);
+    endCell.appendChild(close);
+    bar.appendChild(endCell);
+    // Home above the surface slot — row 1 of the column grid.
+    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+    slot?.insertAdjacentElement('beforebegin', bar);
+    this.fvHeader = bar;
+  }
+
+  /** Teardown of the generic fv-header: lead guests back to their
+   * recorded spots FIRST (defensively — the recorded parents may live
+   * in a cached, disconnected view element; restore into them ANYWAY,
+   * the guests ride the cache back on reopen), then the bar itself. */
+  private unmountFvHeader(): void {
+    for (const { el, parent, next } of this.fvHeaderLeadGuests) {
+      if (next && next.parentElement === parent) parent.insertBefore(el, next);
+      else parent.appendChild(el);
+    }
+    this.fvHeaderLeadGuests = [];
+    this.fvHeader?.remove();
+    this.fvHeader = null;
+  }
+
+  /**
+   * The object settings gear (outline circle) — shared by the wide
+   * header row, the timeline header's object row and the generic
+   * fv-header. Null when the object has no settings panel.
+   */
+  private createObjectGear(def: FocusDomainDef): HTMLElement | null {
+    if (!def.createSettings) return null;
+    const gear = document.createElement('button');
+    gear.type = 'button';
+    gear.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
+    gear.setAttribute('data-focus-stack-settings', '');
+    gear.setAttribute('aria-label', _('Settings'));
+    gear.innerHTML = `<svg aria-hidden="true"><use href="#icon-settings"/></svg>`;
+    gear.addEventListener('click', ev => {
+      ev.stopPropagation();
+      void this.toggleSettings(def, gear);
+    });
+    this.stackSettingsBtn = gear;
+    this.tooltipDisposers.push(
+      Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
+    );
+    return gear;
   }
 
   /**
    * The right settings slide-in (mirrored twin of the nav sidebar): full
    * height, glass, its lasche at the right screen rim — closed the
    * lasche pokes out at the screen edge, open it sits on the panel's
-   * inner rim. Start-view host of the persistent settings content (the
-   * FV carries ONE panel — while focused the content rides the side
-   * stack and this sidebar goes dormant, see rideSettingsIntoStack).
-   * Listeners die with the element (stage destroy removes the root).
+   * inner rim. Start-view host of the ONE sidebar aside (while focused
+   * the aside itself moves into the focused grid and this wrapper goes
+   * dormant, see placeSidebar). Listeners die with the element (stage
+   * destroy removes the root).
    */
   /**
    * The persistent settings content (Interface / Workspace / Appearance
    * & account / Diagnostics). Built ONCE — the shell injects the v1
    * switch + switcher bar into its slots right after stage mount, so
    * re-creating the DOM per panel build would orphan those injections.
-   * While an object is focused the element re-parents INTO the side
-   * stack (the user's one system panel); on close it moves back into
-   * the settings slide-in that hosts it on the start view.
+   * Permanent residents of the single aside's sections — the same nodes
+   * serve the SV panel and the FV column (the aside moves, they don't).
    */
   /** The persistent settings pieces (no wrapper element): restore-order
    * link + Workspace slot — plain document flow, permanent residents of
-   * the slide-in panel (SV-only controls; re-creating per panel build
-   * would orphan the Workspace dropdown injection). */
+   * the aside's ui-settings section (re-creating per panel build would
+   * orphan the Workspace dropdown injection). */
   private settingsPieces: HTMLElement[] = [];
-  /** The guests riding the stack's two settings sections between the
-   * slide-in panel (start view) and their sections (focused). Two
-   * lifecycles: the stage's own inspector button (boot, permanent) and
-   * the shell's elements — replaced wholesale via mountSettingsGuests
+  /** The guests in the aside's two settings sections — one home for
+   * both surfaces. Two lifecycles: the stage's own inspector button
+   * (boot, permanent) and the shell's elements — replaced wholesale via
+   * mountSettingsGuests
    * (the shell mounts on login, clears on logout; no isConnected
    * pruning: at shell-boot time the shell root is not in the document
    * yet, so isConnected lies). */
   private loadmonBtn: HTMLElement | null = null;
-  /** The inspectors row (l-row--split): the shell's v1 switch left, the
-   * loadmon button right — one traveling element between the slide-in
-   * panel and the stack's inspectors section. */
-  private inspectorsRow: HTMLElement | null = null;
+  /** The inspectors' own row: the loadmon button behind its label —
+   * the same form__row--oneline pattern as the ui-settings rows. The
+   * shell's v1 switch joins as a guest row BEFORE it (see
+   * mountSettingsGuests). */
+  private loadmonRow: HTMLElement | null = null;
+  /** The shell's inspector guests (v1 switch) — replaced wholesale on
+   * each mountSettingsGuests call. */
+  private inspectorGuests: HTMLElement[] = [];
   private shellUiGuests: HTMLElement[] = [];
 
   private buildSettingsPieces(): HTMLElement[] {
@@ -1935,12 +2163,15 @@ export class FocusStage {
     resetOrderBtn.textContent = _('Restore default order');
 
     const setsSlot = document.createElement('div');
+    setsSlot.className = 'form__row form__row--oneline';
     setsSlot.dataset.settingsSetsSlot = '';
+    setsSlot.innerHTML = `<label>${_('Workspace')}</label>`;
 
     // Object-set selector: named bundles of visible objects, applied in
     // one step (everything not in the set is hidden — the same save →
-    // event → shutdown-diff path as the per-object hide button). Auto
-    // width, no label — the "Workspace" placeholder identifies it.
+    // event → shutdown-diff path as the per-object hide button). The
+    // leading label names the control; the trigger shows the active set
+    // (or "Custom" for states no set matches).
     const setOptions = FOCUS_OBJECT_SETS.map(set => ({
       value: set.id,
       label: set.label,
@@ -1948,7 +2179,7 @@ export class FocusStage {
     this.setDropdown = new NnDropdown({
       options: setOptions,
       selectedValue: matchingObjectSet(loadHiddenObjectIds())?.id ?? '',
-      placeholder: _('Workspace'),
+      placeholder: _('Custom'),
       onChange: value => {
         if (!value) {
           this.syncObjectSetDropdown();
@@ -1983,32 +2214,41 @@ export class FocusStage {
     els: HTMLElement[]
   ): void {
     if (section === 'ui-settings') {
+      // Replace wholesale: the previous guests leave the aside with
+      // this call (one generation in the DOM at a time).
+      for (const old of this.shellUiGuests) old.remove();
       this.shellUiGuests = els;
-      const home = this.sideStacks
-        ? this.stackSection(this.sideStacks[1], 'ui-settings')
-        : (this.settingsSidebar?.querySelector(
-            '[data-settings-panel]'
-          ) as HTMLElement | null);
+      // ONE home: the aside's ui-settings section — the same element
+      // hosts it in the SV wrapper and in the FV grid.
+      const home = this.stackAside
+        ? this.stackSection(this.stackAside, 'ui-settings')
+        : null;
       if (home) for (const el of els) home.appendChild(el);
     } else {
-      // The inspectors row travels as one element — its left side takes
-      // the shell's guests (v1 switch).
-      const left = this.inspectorsRow?.firstElementChild as HTMLElement;
-      for (const el of els) left.appendChild(el);
+      // Replace wholesale (same contract as the ui-settings branch) and
+      // land the guests BEFORE the loadmon row — switch row first.
+      for (const old of this.inspectorGuests) old.remove();
+      this.inspectorGuests = els;
+      const section = this.stackAside
+        ? this.stackSection(this.stackAside, 'inspectors')
+        : null;
+      if (section) {
+        for (const el of els) section.insertBefore(el, this.loadmonRow);
+      }
     }
   }
 
   /** The inspector: tooling that watches the app itself — the loadmon
-   * button rides the stack's inspectors section (a guest, like the
+   * button lives in the sidebar's inspectors section (a guest, like the
    * shell's v1 switch beside it). */
   private buildLoadmonButton(): HTMLElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn-icon';
+    btn.className = 'btn-v2 btn-v2--outline btn-v2--circle';
     btn.dataset.settingsLoadmon = '';
     btn.setAttribute('aria-label', _('Load Resource Monitor'));
     btn.innerHTML =
-      '<svg width="18" height="18" aria-hidden="true"><use href="#icon-trending-up"/></svg>';
+      '<svg aria-hidden="true"><use href="#icon-trending-up"/></svg>';
 
     // Same boot-path discipline as the typed trigger: dynamic import.
     btn.addEventListener('click', () => {
@@ -2024,11 +2264,11 @@ export class FocusStage {
   }
 
   /**
-   * The right settings slide-in: hosts the persistent settings content
-   * on the start view (grid state lives here — object sets, order, v1
-   * switch). While an object is focused the content rides the side
-   * stack instead and the slide-in goes dormant (no floating lasche —
-   * the FV carries ONE panel).
+   * The right settings slide-in: the start-view home of the ONE sidebar
+   * aside (grid state lives in it — object sets, order, v1 switch).
+   * While an object is focused the aside plays the FV column instead
+   * and this wrapper goes dormant (no floating lasche — the FV carries
+   * ONE panel).
    */
   private mountSettingsSidebar(): void {
     const root = document.createElement('div');
@@ -2037,107 +2277,59 @@ export class FocusStage {
     root.innerHTML = `
       <div class="focus-settings-sidebar__panel" data-settings-panel role="region" aria-label="${_('Settings')}"></div>
       <button type="button" class="focus-settings-sidebar__handle" data-settings-handle aria-label="${_('Open UI settings')}" aria-expanded="false">
-        <svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>
+        <svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>
       </button>`;
 
-    // The SV panel mirrors the FV aside's section structure. Its
-    // object-specific section carries the SV header tools (gear toggles
-    // this slide-in, scroll steps drive the panel) — a close button
-    // would duplicate the lasche.
+    // THE single sidebar aside — built once, hosted by this wrapper on
+    // the start view, moved into the focused grid as the FV column.
+    // ONE DOM tree for both surfaces: nothing mirrors, nothing rides.
     const panel = root.querySelector('[data-settings-panel]') as HTMLElement;
-    for (const name of [
-      'object-specific',
-      'widgets',
-      'notifiers',
-      'ui-settings',
-      'inspectors',
-      'meta',
-    ]) {
-      const section = document.createElement('section');
-      section.className = name;
-      section.dataset.stackSection = name;
-      panel.appendChild(section);
-    }
-    const objectSection = this.stackSection(root, 'object-specific');
-    objectSection.innerHTML = `<div class="l-row--right" data-focus-stack-header>
-      <button type="button" class="focus-sidebar__settings" data-focus-stack-settings aria-label="${_('Settings')}">
-        <svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>
-      </button>
-      <button type="button" class="focus-sidebar__scroll-down" data-focus-stack-scroll-down aria-label="${_('Scroll down')}">
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-chevron-down"/></svg>
-      </button>
-      <button type="button" class="focus-sidebar__scroll-up" data-focus-stack-scroll-up aria-label="${_('Scroll up')}" hidden>
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-chevron-up"/></svg>
-      </button>
-    </div>`;
-    const header = objectSection.querySelector(
-      '[data-focus-stack-header]'
-    ) as HTMLElement;
-    header.addEventListener('click', ev => ev.stopPropagation());
-    const gear = header.querySelector(
-      '[data-focus-stack-settings]'
-    ) as HTMLElement | null;
-    if (gear) {
-      gear.addEventListener('click', () => {
-        this.svSettingsBtn = gear;
-        // The ED-b opens OVER the slide-in (lower z-index) — close it so
-        // the drawer is reachable and the two surfaces don't stack.
-        if (this.settingsOpen) this.toggleSettingsSidebar();
-        this.toggleGlobalSettings(gear);
-      });
-      this.tooltipDisposers.push(
-        Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
-      );
-    }
-    const down = header.querySelector(
-      '[data-focus-stack-scroll-down]'
-    ) as HTMLElement | null;
-    down?.addEventListener('click', () =>
-      panel.scrollBy({ top: panel.clientHeight, behavior: 'smooth' })
-    );
-    const up = header.querySelector(
-      '[data-focus-stack-scroll-up]'
-    ) as HTMLElement | null;
-    up?.addEventListener('click', () =>
-      panel.scrollBy({ top: -panel.clientHeight, behavior: 'smooth' })
-    );
-    if (down) {
-      this.tooltipDisposers.push(
-        Tooltip.attach(down, _('Scroll down'), { placement: 'bottom' })
-      );
-    }
-    if (up) {
-      this.tooltipDisposers.push(
-        Tooltip.attach(up, _('Scroll up'), { placement: 'bottom' })
-      );
-    }
-    panel.addEventListener('scroll', () => this.syncStackScrollButtons(), {
-      passive: true,
-    });
+    const aside = document.createElement('aside');
+    aside.className = 'focus-sidebar';
+    aside.dataset.focusStack = '';
+    // The fundamental sections, in fixed order — free flow: empty ones
+    // collapse into their neighbors' margins (no gaps).
+    this.mountStackSections(aside);
+    panel.appendChild(aside);
+    this.stackAside = aside;
+    // The drawer's riding tab: a stage-root fixed control that slides
+    // WITH the drawer (same transform timing) — closed it parks at the
+    // screen rim, open it sits on the drawer's inner rim (same trick as
+    // the SV lasche). Stage root, NOT the aside: the aside is the scroll
+    // container, its overflow would clip an overhanging tab. Visible
+    // ONLY while the aside plays the phone drawer (CSS scopes it).
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'focus-drawer-tab';
+    tab.setAttribute('data-focus-drawer-tab', '');
+    tab.setAttribute('aria-label', _('Open navigation'));
+    tab.setAttribute('aria-expanded', 'false');
+    tab.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>`;
+    tab.addEventListener('click', () => this.toggleStackDrawer());
+    this.root.appendChild(tab);
+    this.drawerHandle = tab;
+
     this.settingsPieces = this.buildSettingsPieces();
     this.loadmonBtn = this.buildLoadmonButton();
-    // Split row per the layout contract: each side wrapped in its own
-    // <div> — the v1 switch (shell, left) fills the empty left side.
-    this.inspectorsRow = document.createElement('div');
-    this.inspectorsRow.className = 'l-row--split';
-    const inspectorLeft = document.createElement('div');
-    const inspectorRight = document.createElement('div');
-    inspectorRight.appendChild(this.loadmonBtn);
-    this.inspectorsRow.appendChild(inspectorLeft);
-    this.inspectorsRow.appendChild(inspectorRight);
+    // The loadmon inspector behind its own label — the same
+    // form__row--oneline row as the ui-settings rows. The shell's v1
+    // switch joins as a guest row before it (mountSettingsGuests).
+    this.loadmonRow = document.createElement('div');
+    this.loadmonRow.className = 'form__row form__row--oneline';
+    this.loadmonRow.innerHTML = `<label>${_('Activate LoadMon')}</label>`;
+    this.loadmonRow.appendChild(this.loadmonBtn);
     // Sidebar side: ONE synced preference — the stage-root class drives
     // the FV grid columns, the phone drawer edge and this panel's edge
-    // via CSS. The switch rides ui-settings (SV panel ↔ FV aside).
+    // via CSS. The switch lives in the aside's ui-settings section (one
+    // element, both surfaces).
     this.sidebarSide = PerAccountLocalStorage.getInstance().get<
       'left' | 'right'
     >(StorageKeys.FOCUS_UI_STACK_SIDE, 'right');
     this.root.classList.toggle('is-sidebar-left', this.sidebarSide === 'left');
 
-    // Grid tools above the switcher guests: workspace, sidebar-side
-    // switch, then the restore-order button (only shows with a custom
-    // order). The restore-order button stays in the panel (SV-only).
-    const ui = this.stackSection(root, 'ui-settings');
-    const [resetOrderBtn, setsSlot] = this.settingsPieces;
+    // Grid tools: workspace, sidebar-side switch, restore-order button
+    // (only shows with a custom order) — permanent residents of the
+    // aside's ui-settings section.
     const sideDropdown = new NnDropdown({
       options: [
         { value: 'right', label: _('Right') },
@@ -2165,23 +2357,41 @@ export class FocusStage {
     sideWrap.innerHTML = `<span class="sidebar-side-switcher__label">${_('Sidebar side')}</span>`;
     sideWrap.appendChild(sideEl);
     this.sideSwitchEl = sideWrap;
+    // Everything finds its PERMANENT home in the aside's sections —
+    // placed once, nothing ever moves between surfaces again.
+    const ui = this.stackSection(aside, 'ui-settings');
+    const [resetOrderBtn, setsSlot] = this.settingsPieces;
     if (setsSlot) ui.appendChild(setsSlot);
     ui.appendChild(this.sideSwitchEl);
     if (resetOrderBtn) ui.appendChild(resetOrderBtn);
-    this.stackSection(root, 'inspectors').appendChild(this.inspectorsRow);
-    // SV navigation: the trio rows for ALL domains (no activeId to
-    // skip) — permanent diode managers, they die with the stage.
-    this.mountTrioRows(
-      this.stackSection(root, 'notifiers'),
-      null,
-      this.svBadgeManagers
+    // Global settings gear: a plain row in ui-settings — reachable in
+    // BOTH surfaces (SV panel and FV aside) since the aside is one
+    // element; opens the ED-b without leaving the focus.
+    const gear = document.createElement('button');
+    gear.type = 'button';
+    gear.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
+    gear.setAttribute('data-focus-stack-settings', '');
+    gear.setAttribute('aria-label', _('Settings'));
+    gear.innerHTML = `<svg aria-hidden="true"><use href="#icon-settings"/></svg>`;
+    gear.addEventListener('click', () => {
+      this.svSettingsBtn = gear;
+      // The ED-b opens OVER the slide-in (lower z-index) — close it so
+      // the drawer is reachable and the two surfaces don't stack.
+      if (this.settingsOpen) this.toggleSettingsSidebar();
+      this.toggleGlobalSettings(gear);
+    });
+    this.tooltipDisposers.push(
+      Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
     );
-    // Widgets live in the SV panel when not riding the FV stack.
-    this.placeWidgets(this.stackSection(root, 'widgets'));
+    this.stackSection(aside, 'ui-settings').appendChild(gear);
+    this.stackSection(aside, 'inspectors').appendChild(this.loadmonRow);
     // Meta footer: the object-less v1 sidebar-bottom trio — download
-    // action, release version, About link. Built once, rides SV ↔ FV.
+    // action, release version, About link.
     this.metaEl = this.buildMetaEl();
-    this.stackSection(root, 'meta').appendChild(this.metaEl);
+    this.mountTrioRows();
+    this.placeWidgets();
+    this.stackSection(aside, 'meta').appendChild(this.metaEl);
 
     const handle = root.querySelector('[data-settings-handle]') as HTMLElement;
     handle.addEventListener('click', () => this.toggleSettingsSidebar());
@@ -2208,7 +2418,6 @@ export class FocusStage {
     this.syncSettingsState();
   }
 
-  /** Move the settings content into the given stack (focus opened). */
   /**
    * The surface's two feed dropdowns ride the stack: the tab selector
    * (the .tabs row itself — its collapsed state IS the dropdown, the
@@ -2218,14 +2427,36 @@ export class FocusStage {
    * async) and rebuilds (tribe edits): a fresh .tabs replaces the
    * portaled one (detaching the old one cleans up its Tabs wiring).
    */
-  private mountSurfaceDropdowns(section: HTMLElement, activeId: string): void {
+  private mountSurfaceDropdowns(
+    section: HTMLElement,
+    activeId: string,
+    flatCell = false
+  ): void {
     const host = this.objects.get(activeId);
     if (!host) return;
     const row = document.createElement('div');
-    row.setAttribute('data-focus-dropdown-row', '');
-    const write = section.querySelector('[data-focus-stack-write]');
-    if (write) write.insertAdjacentElement('afterend', row);
-    else section.appendChild(row);
+    if (flatCell) {
+      // Phone timeline header: the cell IS the portal home — both
+      // dropdowns pack left inside it (the object row itself is the
+      // split: dropdowns left, gear right). No class toggling — the
+      // cell's class is fixed, the 1-vs-2 distribution the split/right
+      // classes handle on the wide header happens here via the cell's
+      // grid tracks.
+      row.className = 'fv-header-timeline__dropdowns';
+      this.dropdownRowTogglesSplit = false;
+      section.appendChild(row);
+      // Layout-driven wrap re-measures (resize, rotation, keyboard).
+      if (typeof ResizeObserver !== 'undefined') {
+        this.dropdownCellRo?.disconnect();
+        this.dropdownCellRo = new ResizeObserver(() => this.syncDropdownWrap());
+        this.dropdownCellRo.observe(row);
+      }
+    } else {
+      const write = section.querySelector('[data-focus-stack-write]');
+      if (write) write.insertAdjacentElement('afterend', row);
+      else section.appendChild(row);
+      this.dropdownRowTogglesSplit = true;
+    }
     this.dropdownRow = row;
     this.syncSurfaceDropdowns(host);
     this.dropdownMo = new MutationObserver(() => {
@@ -2233,7 +2464,7 @@ export class FocusStage {
       // Phone: the timeline builds its refresh controls asynchronously,
       // after the focus opened — the observer catches them whenever
       // they show up.
-      this.syncToplineRefresh(host);
+      this.syncTimelineHeaderRefresh(host);
     });
     this.dropdownMo.observe(host, { childList: true, subtree: true });
   }
@@ -2245,9 +2476,13 @@ export class FocusStage {
     const latest = host.querySelector(
       '.timeline-view-dropdown'
     ) as HTMLElement | null;
-    // Order = split placement: Latest LEFT, tab selector RIGHT.
+    // Latest FIRST in the row (insert at the start): a rebuilt surface
+    // ships a fresh dropdown while the old one is already gone (the
+    // timeline's destroy tears its dropdown down) — appending would
+    // park it BEHIND the tabs and flip the cell order (the timeline
+    // header layout expects Latest left, tabs right).
     if (latest && latest.parentElement !== row) {
-      this.portalDropdownGuest(latest);
+      this.portalDropdownGuest(latest, true);
     }
     const portaledTabs = row.querySelector('.tabs');
     if (tabs && tabs !== portaledTabs) {
@@ -2255,94 +2490,114 @@ export class FocusStage {
       this.portalDropdownGuest(tabs);
     }
     // Both ride the row → split (tab selector left, Latest right);
-    // Latest alone → right-aligned.
-    const wanted = row.children.length > 1 ? 'l-row--split' : 'l-row--right';
-    if (row.className !== wanted) row.className = wanted;
+    // Latest alone → right-aligned. Phone flat cell: no toggling —
+    // the cell's class is fixed (see mountSurfaceDropdowns).
+    if (this.dropdownRowTogglesSplit) {
+      const wanted = row.children.length > 1 ? 'l-row--split' : 'l-row--right';
+      if (row.className !== wanted) row.className = wanted;
+    }
+    // Phone flat cell: re-measure the long-value wrap after every
+    // portal (a fresh tab row lands with its trigger still unbuilt —
+    // retry frames cover the fit-check's async collapse).
+    if (row.classList.contains('fv-header-timeline__dropdowns')) {
+      this.dropdownWrapRaf = requestAnimationFrame(() =>
+        this.syncDropdownWrap()
+      );
+    }
   }
 
-  /** Move one dropdown into the row, remembering its original spot. */
-  private portalDropdownGuest(el: HTMLElement): void {
+  /** Move one dropdown into the row, remembering its original spot.
+   * `atStart` pins the guest to the row's first slot (Latest must lead
+   * the order even when it arrives after the tabs were portaled). */
+  private portalDropdownGuest(el: HTMLElement, atStart = false): void {
     if (!this.dropdownRow || !el.parentElement) return;
     this.dropdownGuests.push({
       el,
       parent: el.parentElement,
       next: el.nextElementSibling,
     });
-    this.dropdownRow.appendChild(el);
+    if (atStart) this.dropdownRow.insertBefore(el, this.dropdownRow.firstChild);
+    else this.dropdownRow.appendChild(el);
   }
 
-  /** Dropdowns back to the surface, observer off, row gone. */
+  /** Phone timeline-header cell: the long-value wrap. The fit-check
+   * sizes the
+   * collapsed trigger to the space BESIDE the Latest dropdown; when
+   * that space can't hold the trigger's label, the cell wraps and the
+   * tab selector drops to its own clean line (left-aligned,
+   * content-sized) instead of the nowrap label painting out of the
+   * squeezed pill. Measured, not media-queried — the decision is the
+   * rendered widths: the label's natural text extent (a Range reads it
+   * squeezed AND stretched) + the trigger's chrome vs the cell width.
+   * Runs on cell resizes (RO) and after every portal (sync); retry
+   * frames cover the fit-check's async collapse (the trigger exists a
+   * frame or two after the fresh tab row lands). */
+  private syncDropdownWrap(retries = 4): void {
+    const cell = this.dropdownRow;
+    if (!cell) return;
+    // A fresh measurement supersedes any pending retry frame (the RO
+    // and the sync schedule can both fire — no overlapping chains).
+    cancelAnimationFrame(this.dropdownWrapRaf);
+    const tabs = cell.querySelector(':scope > .tabs') as HTMLElement | null;
+    const latest = cell.querySelector(
+      ':scope > .timeline-view-dropdown'
+    ) as HTMLElement | null;
+    const trigger = tabs?.querySelector(
+      '.nn-dropdown__trigger'
+    ) as HTMLElement | null;
+    const label = trigger?.querySelector(
+      '.nn-dropdown__label'
+    ) as HTMLElement | null;
+    if (!tabs || !latest || !trigger || !label) {
+      // Expanded tab row (trigger not built yet) or no Latest dropdown:
+      // the fit-check owns the space — no wrap.
+      cell.classList.remove('is-wrapped');
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const labelW = range.getBoundingClientRect().width;
+      // Chrome = padding + arrow + the trigger's internal gap —
+      // everything the flex:1 label doesn't fill.
+      const chrome = trigger.offsetWidth - label.clientWidth;
+      // =$gap/2 — the cell's flex gap (see .fv-header-timeline__dropdowns).
+      const GAP = 8;
+      const need = latest.offsetWidth + GAP + labelW + chrome;
+      cell.classList.toggle('is-wrapped', need > cell.clientWidth + 1);
+    }
+    if (retries > 0) {
+      this.dropdownWrapRaf = requestAnimationFrame(() =>
+        this.syncDropdownWrap(retries - 1)
+      );
+    }
+  }
+
+  /** Dropdowns back to the surface, observer off, row gone. Defensive
+   * restore — stale anchors must not throw here (the resize handler
+   * would die mid-teardown, see unmountTopline). The restore runs AFTER
+   * the surface detached (close order: detach, then teardownStacks):
+   * the recorded parents live inside the CACHED view element and are
+   * disconnected — restore into them ANYWAY, the guests ride the cache
+   * back in on reopen. Dropping on a disconnected parent lost the
+   * dropdowns permanently (the cached timeline never rebuilds them).
+   * A truly dead parent (header rebuilt while portaled) parks the
+   * obsolete element in a garbage tree — harmless, the live element is
+   * a later guest entry or a fresh build. */
   private unmountSurfaceDropdowns(): void {
     this.dropdownMo?.disconnect();
     this.dropdownMo = null;
+    this.dropdownRowTogglesSplit = false;
+    // Wrap measurement teardown: pending retry frame off, cell RO off.
+    cancelAnimationFrame(this.dropdownWrapRaf);
+    this.dropdownWrapRaf = 0;
+    this.dropdownCellRo?.disconnect();
+    this.dropdownCellRo = null;
     for (const { el, parent, next } of this.dropdownGuests) {
-      parent.insertBefore(el, next);
+      if (next && next.parentElement === parent) parent.insertBefore(el, next);
+      else parent.appendChild(el);
     }
     this.dropdownGuests = [];
     this.dropdownRow?.remove();
     this.dropdownRow = null;
-  }
-
-  private rideSettingsIntoStack(stack: HTMLElement): void {
-    if (!this.settingsSidebar) return;
-    const settingsSection = this.stackSection(stack, 'ui-settings');
-    // The workspace dropdown and the sidebar-side switch ride first —
-    // above the switcher guests (workspace, sidebar switch, then the
-    // switchers). Insertion order: the side switch first, the workspace
-    // in front of it.
-    if (this.sideSwitchEl) {
-      settingsSection.insertBefore(
-        this.sideSwitchEl,
-        settingsSection.firstChild
-      );
-    }
-    const setsSlot = this.settingsPiece('[data-settings-sets-slot]');
-    if (setsSlot) {
-      settingsSection.insertBefore(setsSlot, settingsSection.firstChild);
-    }
-    for (const guest of this.shellUiGuests) {
-      settingsSection.appendChild(guest);
-    }
-    if (this.inspectorsRow) {
-      this.stackSection(stack, 'inspectors').appendChild(this.inspectorsRow);
-    }
-    if (this.metaEl) {
-      this.stackSection(stack, 'meta').appendChild(this.metaEl);
-    }
-    // Widget hosts ride with their widget (one host per widget, moves
-    // keep every listener wired).
-    const widgetSection = this.stackSection(stack, 'widgets');
-    for (const [, entry] of this.widgetHosts) {
-      widgetSection.appendChild(entry.host);
-    }
-    this.settingsSidebar.classList.add('is-dormant');
-  }
-
-  /** Move the riding elements back into the slide-in (focus closed). */
-  private restoreSettingsContent(): void {
-    if (!this.settingsSidebar) return;
-    const panel = this.settingsSidebar.querySelector(
-      '[data-settings-panel]'
-    ) as HTMLElement;
-    const ui = this.stackSection(panel, 'ui-settings');
-    const resetAnchor = ui.querySelector('[data-settings-reset-order]');
-    // Panel order: workspace, sidebar-side switch, restore-order button,
-    // switcher guests — both riders back in front of the anchor.
-    const setsSlot = this.settingsPiece('[data-settings-sets-slot]');
-    if (setsSlot) ui.insertBefore(setsSlot, resetAnchor);
-    if (this.sideSwitchEl) ui.insertBefore(this.sideSwitchEl, resetAnchor);
-    for (const guest of this.shellUiGuests) ui.appendChild(guest);
-    if (this.inspectorsRow) {
-      this.stackSection(panel, 'inspectors').appendChild(this.inspectorsRow);
-    }
-    if (this.metaEl) {
-      this.stackSection(panel, 'meta').appendChild(this.metaEl);
-    }
-    const widgetSection = this.stackSection(panel, 'widgets');
-    for (const [, entry] of this.widgetHosts) {
-      widgetSection.appendChild(entry.host);
-    }
-    this.settingsSidebar.classList.remove('is-dormant');
   }
 
   /** The meta footer content — v1 sidebar-bottom parity, minus the
@@ -2354,7 +2609,7 @@ export class FocusStage {
     meta.innerHTML = `
       <div class="focus-meta__row">
         <button type="button" class="btn-v2 btn-v2--outline focus-meta__download" data-meta-download>
-          <svg width="16" height="16" aria-hidden="true"><use href="#icon-download"/></svg>
+          <svg aria-hidden="true"><use href="#icon-download"/></svg>
           ${_('Download')}
         </button>
       </div>
@@ -2490,156 +2745,168 @@ export class FocusStage {
   }
 
   /**
-   * Sync the stack scroll buttons with each stack's scroll position:
-   * scroll-up exists only while scrolled away from the top (appears to
-   * the right of scroll-down). Driven by the stacks' scroll events (the
-   * only way scrollTop leaves 0 — wheel, drag or these buttons), after
-   * mount and after the compact morph (which clamps scrollTop without a
-   * user gesture). Scroll-down needs no state: at the bottom end its
-   * click simply clamps, like the wheel.
+   * The focused column's object chrome — moved OUT of the sidebar.
+   * WIDE: one header row above the surface slot (gear, the surface's
+   * two feed dropdowns, the write action, the exit X). PHONE: the
+   * header variant — the timeline header (tools row + object chrome)
+   * for the social list state, the generic one-line header (gear +
+   * close) for every other FV — the write action becomes the FAB, the
+   * drawer is operated by its riding tab. Rebuilt per focus/mode AND
+   * per phone detail swap (the variant follows the list ↔ detail
+   * state).
    */
-  private syncStackScrollButtons(): void {
-    for (const stack of this.sideStacks ?? []) {
-      const up = stack.querySelector(
-        '[data-focus-stack-scroll-up]'
-      ) as HTMLElement | null;
-      if (!up) continue;
-      up.hidden = stack.scrollTop <= 1;
-    }
-    // The SV panel carries the same header tools — its scroll-up lives
-    // by the panel's own scroll position.
-    const panel = this.settingsSidebar?.querySelector(
-      '[data-settings-panel]'
-    ) as HTMLElement | null;
-    const up = panel?.querySelector(
-      '[data-focus-stack-scroll-up]'
-    ) as HTMLElement | null;
-    if (panel && up) up.hidden = panel.scrollTop <= 1;
-  }
-
-  /** The stack's header: the Start link (back to the SV grid — the FV
-   * carries no navigation of its own) + the stack's scroll steps
-   * (PageDown/PageUp). Scroll-up only exists while scrolled. The object
-   * settings live further down the stack (the persistent settings
-   * content rides in) — no gear here anymore. */
-  private stackHeaderHtml(activeId: string): string {
+  private mountContentHeader(
+    active: HTMLElement,
+    activeId: string,
+    mode: FocusStageMode
+  ): void {
+    // Re-place (mode change, hidden change, phone detail swap): the
+    // previous generation dies with this call — one in the column at a
+    // time. This includes BOTH phone header variants (the timeline
+    // header and the generic one) — the variant choice below rebuilds
+    // the right one.
+    this.contentHeader?.remove();
+    this.contentHeader = null;
+    this.contentFab?.remove();
+    this.contentFab = null;
+    this.unmountTimelineHeader();
+    this.unmountFvHeader();
+    // Dropdown guests back to the surface BEFORE the rebuild — the old
+    // observer disconnects, a fresh one re-portals below.
+    this.unmountSurfaceDropdowns();
     const def = FOCUS_DOMAINS.find(d => d.id === activeId);
-    const gear = def?.createSettings
-      ? `<button type="button" class="focus-sidebar__settings" data-focus-stack-settings aria-label="${_('Settings')}">
-          <svg width="18" height="18" aria-hidden="true"><use href="#icon-settings"/></svg>
-        </button>`
-      : '';
-    // l-row--right (molecules/_layouts.scss): the icon tools right-aligned
-    // — gear, scroll steps, and the X as the far-right close (Start's
-    // replacement: same effect, one less button).
-    return `<div class="l-row--right" data-focus-stack-header>
-      ${gear}
-      <button type="button" class="focus-sidebar__scroll-down" data-focus-stack-scroll-down aria-label="${_('Scroll down')}">
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-chevron-down"/></svg>
-      </button>
-      <button type="button" class="focus-sidebar__scroll-up" data-focus-stack-scroll-up aria-label="${_('Scroll up')}" hidden>
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-chevron-up"/></svg>
-      </button>
-      <button type="button" class="focus-sidebar__close" data-focus-stack-close aria-label="${_('Close')}">
-        <svg width="15" height="15" aria-hidden="true"><use href="#icon-close"/></svg>
-      </button>
-    </div>`;
-  }
-
-  /** Header wiring: Start closes the focus (back to the SV grid), the
-   * scroll steps page the stack. Clicks must never reach the grid (no
-   * object opens underneath). */
-  private wireStackHeader(stack: HTMLElement, activeId: string): void {
-    const header = stack.querySelector(
-      '[data-focus-stack-header]'
-    ) as HTMLElement;
-    header.addEventListener('click', ev => ev.stopPropagation());
-    header
-      .querySelector('[data-focus-stack-close]')
-      ?.addEventListener('click', () => this.close());
-    const gear = stack.querySelector(
-      '[data-focus-stack-settings]'
-    ) as HTMLElement | null;
-    if (gear) {
-      const def = FOCUS_DOMAINS.find(d => d.id === activeId)!;
-      gear.addEventListener('click', () => {
-        void this.toggleSettings(def, gear);
-      });
-      this.stackSettingsBtn = gear;
-      this.tooltipDisposers.push(
-        Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
-      );
-    }
-    const down = header.querySelector(
-      '[data-focus-stack-scroll-down]'
-    ) as HTMLElement | null;
-    down?.addEventListener('click', () =>
-      stack.scrollBy({ top: stack.clientHeight, behavior: 'smooth' })
-    );
-    const up = header.querySelector(
-      '[data-focus-stack-scroll-up]'
-    ) as HTMLElement | null;
-    up?.addEventListener('click', () =>
-      stack.scrollBy({ top: -stack.clientHeight, behavior: 'smooth' })
-    );
-    if (down) {
-      this.tooltipDisposers.push(
-        Tooltip.attach(down, _('Scroll down'), { placement: 'bottom' })
-      );
-    }
-    if (up) {
-      this.tooltipDisposers.push(
-        Tooltip.attach(up, _('Scroll up'), { placement: 'bottom' })
-      );
-    }
-    stack.addEventListener('scroll', () => this.syncStackScrollButtons(), {
-      passive: true,
-    });
-  }
-
-  /**
-   * The active object's primary action (Write Note / Write Article) as
-   * the stack's first row — the object's own write action belongs to
-   * the object's panel. No def action (e.g. Messages) → no row.
-   */
-  private appendPrimaryAction(stack: HTMLElement, activeId: string): void {
-    const def = FOCUS_DOMAINS.find(d => d.id === activeId);
-    if (!def?.primaryAction) return;
+    if (!def) return;
     const action = def.primaryAction;
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'btn-v2 btn-v2--outline';
-    row.setAttribute('data-focus-stack-write', '');
-    row.innerHTML = `<svg width="20" height="20" aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
-    row.addEventListener('click', ev => {
+    // The write action lives on the object's LIST state only (its root
+    // route, e.g. /timeline): details never carry it — the button exists
+    // to enter the composer, which is pointless above an open detail and
+    // wrong on a note detail. Read synchronously (state is settled
+    // before the focus:surface-back event, see below).
+    const listState = !(
+      this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false
+    );
+    if (mode === 'phone') {
+      // Variant rule: the timeline header (tools row + object chrome)
+      // rides ONLY the social list state; every other FV — the social
+      // details (SNV, composer) and all other objects — carries the
+      // generic one-line header (gear + close).
+      const detailOpen =
+        this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false;
+      if (def.timelineHeader && !detailOpen) {
+        this.mountTimelineHeader(active);
+        // The timeline header's second row: one generation at a time.
+        // (The dropdown guests are back on the surface already —
+        // nothing portaled is lost here.)
+        const row = this.timelineHeaderObjectRow;
+        if (!row) return;
+        row.replaceChildren();
+        // The row is the split (mountTimelineHeader): the surface's two
+        // feed dropdowns take the LEFT cell, the object gear the RIGHT
+        // one. Both cells always exist — an empty gear cell keeps the
+        // dropdowns cell from also matching :last-child (the molecule
+        // would drag it to the row's end edge).
+        this.mountSurfaceDropdowns(row, activeId, true);
+        const gearCell = document.createElement('div');
+        gearCell.className = 'fv-header-timeline__gear';
+        const gear = this.createObjectGear(def);
+        if (gear) gearCell.appendChild(gear);
+        row.appendChild(gearCell);
+        // The timeline's scattered top controls ride the tools row
+        // (refresh pill, scroll-to-top).
+        this.portalTimelineHeaderControls(activeId);
+      } else {
+        this.mountFvHeader(active, def);
+      }
+      // The write action as a floating round plus button at the
+      // content column's outer bottom edge (mirrored with the sidebar
+      // side, see .post-focus-object).
+      if (action && listState) {
+        const fab = document.createElement('button');
+        fab.type = 'button';
+        fab.className = 'btn-v2 btn-v2--circle-filled post-focus-object';
+        fab.setAttribute('data-post-focus-object', '');
+        fab.setAttribute('aria-label', action.label);
+        fab.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg>`;
+        fab.addEventListener('click', ev => {
+          ev.stopPropagation();
+          action.run();
+        });
+        active.appendChild(fab);
+        this.contentFab = fab;
+      }
+      return;
+    }
+    // Wide: the column's ONE header row — the row sits above the
+    // surface slot, so nothing scrolls beneath it (no background, no
+    // sticky, no box-model exception anywhere).
+    const header = document.createElement('div');
+    header.className = 'focus-content-header';
+    header.setAttribute('data-focus-content-header', '');
+    // Clicks must never reach the grid (no object opens underneath).
+    header.addEventListener('click', ev => ev.stopPropagation());
+    // Object gear (per-object settings) — same toggle contract the
+    // phone headers' gears have.
+    const gear = this.createObjectGear(def);
+    if (gear) header.appendChild(gear);
+    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+    slot?.insertAdjacentElement('beforebegin', header);
+    this.contentHeader = header;
+    // The surface's two feed dropdowns ride the row (after the gear).
+    this.mountSurfaceDropdowns(header, activeId);
+    // The write action closes the row (round icon button would waste
+    // the room — the full btn-v2 label fits beside the dropdowns).
+    if (action && listState) {
+      const write = document.createElement('button');
+      write.type = 'button';
+      write.className = 'btn-v2 btn-v2--outline';
+      write.setAttribute('data-focus-stack-write', '');
+      write.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
+      write.addEventListener('click', ev => {
+        ev.stopPropagation();
+        action.run();
+      });
+      this.tooltipDisposers.push(
+        Tooltip.attach(write, action.label, { placement: 'bottom' })
+      );
+      header.appendChild(write);
+    }
+    // The exit X (back to the SV grid) — phone carries it in the
+    // timeline header's tools row or the generic header's close slot
+    // (the drawer tab owns the sidebar).
+    const exit = document.createElement('button');
+    exit.type = 'button';
+    exit.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__close';
+    exit.setAttribute('data-focus-exit', '');
+    exit.setAttribute('aria-label', _('Close'));
+    exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
+    exit.addEventListener('click', ev => {
       ev.stopPropagation();
-      action.run();
+      void this.close();
     });
-    stack.appendChild(row);
+    header.appendChild(exit);
   }
 
-  /** Per-focus diode drivers: the trio rows carry their OWN diode
-   * instances (the circles' never move); these managers bind to the
-   * rows' diodes and die with the stacks on teardown. */
-  private focusBadgeManagers: Array<{ destroy(): void }> = [];
-  /** The SV panel's trio rows: permanent managers (not per-focus). */
-  private svBadgeManagers: Array<{ destroy(): void }> = [];
+  /** The trio rows: built ONCE into the sidebar's notifiers section —
+   * permanent residents of the single aside (a focus HIDES the active
+   * domain's row instead of rebuilding it). Keyed by domain id. */
+  private trioRows = new Map<string, HTMLElement>();
+  /** One permanent diode-driver set for the trio rows — dies with the
+   * stage, never per focus. */
+  private trioBadgeManagers: Array<{ destroy(): void }> = [];
 
   /**
    * The always-on trio (notifications / DMs / bookmarks) as .btn-v2
-   * rows in the stack — REAL buttons, not restyled circles. Each row
-   * carries its OWN diode instance (atomic design: the diode exists
-   * context-independently — the circles' diodes never move), driven by
-   * a fresh manager bound at mount and destroyed at teardown. The
-   * active domain shows its content — no row for it; trio order fixed.
+   * rows — REAL buttons, not restyled circles. Each row carries its
+   * OWN diode instance (atomic design: the diode exists context-
+   * independently — the circles' diodes never move), driven by one
+   * permanent manager. Built once into the aside; they never move.
    */
-  private mountTrioRows(
-    stack: HTMLElement,
-    activeId: string | null,
-    managers: Array<{ destroy(): void }>
-  ): void {
+  private mountTrioRows(): void {
+    const aside = this.stackAside;
+    if (!aside) return;
+    const notifiers = this.stackSection(aside, 'notifiers');
     for (const id of TRIO_DOMAIN_IDS) {
-      if (activeId !== null && id === activeId) continue;
       const def = FOCUS_DOMAINS.find(d => d.id === id);
       if (!def) continue;
       const row = document.createElement('button');
@@ -2651,49 +2918,70 @@ export class FocusStage {
       // scope query finds it.
       const diodeAttrs =
         id === 'bookmarks' ? ' data-list-unread="bookmarks"' : '';
-      row.innerHTML = `<svg width="20" height="20" aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode"${diodeAttrs}></span>`;
+      row.innerHTML = `<svg aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode" data-focus-trio-diode${diodeAttrs}></span>`;
       row.addEventListener('click', () => void this.onObjectClick(def));
-      stack.appendChild(row);
-      // Fresh driver for the row's diode — paints the current state
-      // immediately, dies with the stacks (no global-manager reuse).
-      const diode = row.querySelector('.diode') as HTMLElement;
+      // Block-level wrapper: the section spacing (margin-bottom) lives
+      // HERE, and the block box forces one row per button — inline-level
+      // siblings could share a text line.
+      const rowWrap = document.createElement('div');
+      rowWrap.className = 'focus-sidebar__trio-row';
+      rowWrap.appendChild(row);
+      notifiers.appendChild(rowWrap);
+      // The WRAPPER is the mapped row: the hide/show toggles must kill
+      // the whole row incl. its margin (a hidden button would leave a
+      // phantom gap behind).
+      this.trioRows.set(id, rowWrap);
+      // One driver per row — paints the current state immediately,
+      // dies with the stage (no per-focus rebuild, no global reuse).
+      const diode = row.querySelector('[data-focus-trio-diode]') as HTMLElement;
       if (id === 'notifications') {
-        managers.push(
+        this.trioBadgeManagers.push(
           new NotificationsBadgeManager(diode, {
             high: 'diode--prio-high',
             low: 'diode--prio-low',
           })
         );
       } else if (id === 'messages') {
-        managers.push(new DMBadgeManager(diode, 'diode--spam'));
+        this.trioBadgeManagers.push(new DMBadgeManager(diode, 'diode--spam'));
       } else {
-        managers.push(new ListsCountManager(row));
+        this.trioBadgeManagers.push(new ListsCountManager(row));
       }
     }
   }
 
-  /** Tear the focused layout down: diode spans + portaled controls back
-   * to their origins, widgets unmounted, stacks + panels removed. */
+  /** Tear the focus down: portaled controls back to their origins, the
+   * content column's header row + FAB die, the ONE sidebar moves home
+   * into the SV wrapper. Nothing is rebuilt: every shared section keeps
+   * its DOM nodes (the sidebar has no object-specific section at all). */
   private teardownStacks(): void {
-    if (!this.sideStacks) return;
+    const aside = this.stackAside;
+    const wrapper = this.settingsSidebar;
+    if (!aside || !wrapper) return;
     // The surface's dropdowns back into the timeline (restore contract).
     this.unmountSurfaceDropdowns();
-    // The trio rows die with the stacks — their diode drivers with them.
-    for (const mgr of this.focusBadgeManagers) mgr.destroy();
-    this.focusBadgeManagers = [];
-    // Phone top-line guests (refresh, scroll-to-top) back to the surface.
-    this.unmountTopline();
-    // Widget hosts ride home with the settings content (restore below) —
-    // they are permanent SV-panel residents now, only re-created when a
-    // widget becomes available/unavailable.
+    // The column's header row + FAB are per-focus — they die here.
+    this.contentHeader?.remove();
+    this.contentHeader = null;
+    this.contentFab?.remove();
+    this.contentFab = null;
+    // Phone header guests (refresh, scroll-to-top) back to the surface;
+    // both header variants die with the focus.
+    this.unmountTimelineHeader();
+    this.unmountFvHeader();
     this.stackDismiss?.();
     this.stackDismiss = null;
-    this.stackAside = null;
     this.sidebarOpen = false;
-    this.restoreSettingsContent();
-    for (const stack of this.sideStacks) stack.remove();
-    this.sideStacks = null;
+    this.root.classList.remove('is-stack-open');
     this.stackSettingsBtn = null;
+    // Home: back into the SV panel, drawer state cleared.
+    const panel = wrapper.querySelector('[data-settings-panel]') as HTMLElement;
+    panel.appendChild(aside);
+    aside.style.gridColumn = '';
+    aside.classList.remove('is-open');
+    wrapper.classList.remove('is-dormant');
+    // All trio rows visible again (the SV shows every domain).
+    for (const row of this.trioRows.values()) row.hidden = false;
+    aside.scrollTop = 0;
   }
 
   /**

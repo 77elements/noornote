@@ -15,6 +15,14 @@ export interface RelaySelectorConfig {
   selectedRelays: Set<string>;
   isTestMode: boolean;
   onChange: (selectedRelays: Set<string>) => void;
+  /**
+   * Icon-only trigger (.nn-dropdown--icon, globe glyph): the note
+   * composers collapse the labeled "Post to" control to an icon (typing
+   * area maximization); the editors keep the labeled pill. The selection
+   * text stays in the visually-hidden label span (screen readers) and
+   * the trigger's aria-label.
+   */
+  icon?: boolean;
 }
 
 export class RelaySelector {
@@ -51,9 +59,10 @@ export class RelaySelector {
 
     return `
       <div class="post-note-relay-selector">
-        <label class="relay-selector-label">${_('Post to:')}</label>
-        <div class="nn-dropdown nn-dropdown--multi">
-          <button class="nn-dropdown__trigger" type="button" ${this.config.isTestMode ? 'disabled' : ''}>
+        ${this.config.icon ? '' : `<label class="relay-selector-label">${_('Post to:')}</label>`}
+        <div class="nn-dropdown nn-dropdown--multi${this.config.icon ? ' nn-dropdown--icon' : ''}">
+          <button class="nn-dropdown__trigger" type="button" aria-label="${_('Post to:')} ${this.getSelectionText()}" ${this.config.isTestMode ? 'disabled' : ''}>
+            ${this.config.icon ? '<svg class="nn-dropdown__icon" aria-hidden="true"><use href="#icon-globe"/></svg>' : ''}
             <span class="nn-dropdown__label">${this.getSelectionText()}</span>
             <span class="nn-dropdown__arrow" aria-hidden="true"></span>
           </button>
@@ -116,6 +125,15 @@ export class RelaySelector {
     const label = this.container.querySelector('.nn-dropdown__label');
     if (label) {
       label.textContent = this.getSelectionText();
+    }
+    // The icon-only trigger carries its state in the aria-label (the
+    // visible label text is visually hidden there).
+    const trigger = this.container.querySelector('.nn-dropdown__trigger');
+    if (trigger) {
+      trigger.setAttribute(
+        'aria-label',
+        `${_('Post to:')} ${this.getSelectionText()}`
+      );
     }
   }
 

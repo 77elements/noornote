@@ -24,11 +24,13 @@ export interface TimelineModuleApi {
   loadMore(
     request: FeedLoadRequest & { until: number }
   ): Promise<FeedLoadResult>;
-  /** "Last notes per follow": the newest qualifying kind-1 note of each author, newest-author-first. */
+  /** "Last notes per follow": the newest qualifying kind-1 note of each author, newest-author-first.
+   * `specificRelay` pins every per-author batch REQ to that single relay (shared relay filter). */
   loadLatestPerAuthor(
     pubkeys: string[],
     includeReplies: boolean,
-    applyWordFilter: boolean
+    applyWordFilter: boolean,
+    specificRelay?: string
   ): Promise<NostrEvent[]>;
   getLoadedNote(eventId: string): NostrEvent | null;
   hasLoadedNote(eventId: string): boolean;

@@ -95,7 +95,7 @@ export class LiveStreamDetailView extends View {
 
     const title = event.tags.find(t => t[0] === 'title')?.[1];
     mount.innerHTML = `
-      ${title ? `<h1>${escapeHtml(title)}</h1>` : ''}
+      ${title ? `<h1 class="live-stream-detail__title">${escapeHtml(title)}</h1>` : ''}
       <div class="live-stream-detail__stream" data-stream-mount></div>
       <div class="live-stream-detail__pin-mount" data-pin-mount></div>
     `;
