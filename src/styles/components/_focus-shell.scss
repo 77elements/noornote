@@ -1260,10 +1260,14 @@ aside.focus-sidebar section.inspectors .switch-text {
 }
 
 // Meta section (both sidebar surfaces, always last): the object-less
-// v1 sidebar-bottom trio — download action, release version, About link
-// (no date/time). Each element sits in its own start-aligned row div;
-// the container's section > * rhythm spaces the rows.
+// v1 sidebar-bottom duo of rows — the centered download action, then
+// version + About sharing one split row (version left, About right).
+// The section's `section > *` rhythm spaces the rows directly.
 aside.focus-sidebar section.meta {
+  .focus-meta__row {
+    text-align: center;
+  }
+
   .focus-meta__version {
     @extend %small;
     color: var(--color-3);

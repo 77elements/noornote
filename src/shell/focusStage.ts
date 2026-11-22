@@ -299,7 +299,7 @@ export class FocusStage {
   private svSettingsBtn: HTMLElement | null = null;
   /** The meta footer (download, version, About) — one element, both
    * surfaces (it never moves: the aside does). */
-  private metaEl: HTMLElement | null = null;
+  private metaEl: DocumentFragment | null = null;
   /** Which side the sidebar occupies — one synced preference (see
    * StorageKeys.FOCUS_UI_STACK_SIDE); the .is-sidebar-left class on the
    * stage root drives every surface via CSS. */
@@ -2602,31 +2602,32 @@ export class FocusStage {
 
   /** The meta footer content — v1 sidebar-bottom parity, minus the
    * date/time display: the download action (system browser on desktop,
-   * store-app route on web), the release version and the About link. */
-  private buildMetaEl(): HTMLElement {
-    const meta = document.createElement('div');
-    meta.className = 'focus-meta';
-    meta.innerHTML = `
+   * store-app route on web), the release version and the About link.
+   * The rows are appended DIRECTLY into the section — no wrapper div —
+   * so the section's `section > *` rhythm spaces each row itself. */
+  private buildMetaEl(): DocumentFragment {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = `
       <div class="focus-meta__row">
         <button type="button" class="btn-v2 btn-v2--outline focus-meta__download" data-meta-download>
           <svg aria-hidden="true"><use href="#icon-download"/></svg>
-          ${_('Download')}
+          ${_('Download NoorNote')}
         </button>
       </div>
-      <div class="focus-meta__row">
+      <div class="form__row l-row--split">
         <span class="focus-meta__version">v${__APP_VERSION__}</span>
-      </div>
-      <div class="focus-meta__row">
         <a href="/about" class="focus-meta__about" data-meta-about>${_('About')}</a>
       </div>`;
-    meta
+    tpl.content
       .querySelector('[data-meta-download]')
       ?.addEventListener('click', () => void this.openDownloadPage());
-    meta.querySelector('[data-meta-about]')?.addEventListener('click', e => {
-      e.preventDefault();
-      Router.getInstance().navigate('/about');
-    });
-    return meta;
+    tpl.content
+      .querySelector('[data-meta-about]')
+      ?.addEventListener('click', e => {
+        e.preventDefault();
+        Router.getInstance().navigate('/about');
+      });
+    return tpl.content;
   }
 
   /** v1 download parity: system browser on desktop, new tab on Android,

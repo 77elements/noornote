@@ -54,12 +54,8 @@ export default defineConfig({
     port: 3000,
     host: '127.0.0.1', // Explicit IPv4 localhost instead of 'true'
     open: false, // Don't auto-open browser (Tauri app will open instead)
-    hmr: {
-      protocol: 'ws',
-      host: '127.0.0.1',
-      port: 3000,
-      clientPort: 3000,
-    },
+    // TEMP: hot reload off — manual reload while working on the UI
+    hmr: false,
     // Prevent browser caching of assets in dev mode
     headers: {
       'Cache-Control':
