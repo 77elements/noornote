@@ -542,8 +542,10 @@ export function composerActionsHtml(opts: {
   buttonVariant?: 'v1' | 'v2';
 }): string {
   const btnV2 = opts.buttonVariant === 'v2';
-  const btn = btnV2 ? 'btn-v2 btn-v2--outline' : 'btn';
-  const btnPassive = btnV2 ? btn : 'btn btn--passive';
+  // v2: the primary action speaks the dense filled chip, the passive
+  // actions (save draft / cancel) stay outlined. v1: classic .btn family.
+  const btn = btnV2 ? 'btn-v2 btn-v2--filled' : 'btn';
+  const btnPassive = btnV2 ? 'btn-v2 btn-v2--outline' : 'btn btn--passive';
   return `
       <div class="l-row l-row--split">
         <div>

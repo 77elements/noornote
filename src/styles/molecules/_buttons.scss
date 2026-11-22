@@ -266,10 +266,39 @@
   }
 }
 
+// Filled variant: the dense primary action — solid interactive color,
+// dark text (the magenta chip look, same as --circle-filled), same
+// geometry as --outline. The fill stays stable on hover: the hover
+// family's peach text must not break the black-on-magenta read.
+.btn-v2--filled {
+  padding: 0 10px;
+  // Same 2px ring as --outline — in the fill's own color (no visible
+  // seam) — so both variants share the exact geometry.
+  border: 2px solid var(--color-4);
+  border-radius: $radius-xl;
+  background: var(--color-4);
+  color: var(--color-1);
+  // Same compensation as --outline: the ring eats into the 2rem line
+  // box, the content line gives it back — identical total height.
+  line-height: calc(2rem - 4px);
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-1);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
 // Shared: smooth hover. Icon and label as inline-blocks on one text
 // line.
 .btn-v2,
-.btn-v2--outline {
+.btn-v2--outline,
+.btn-v2--filled {
   transition: $transition-colors;
 
   svg {

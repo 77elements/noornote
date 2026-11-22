@@ -1188,6 +1188,16 @@ aside.focus-sidebar {
       & {
       transform: translateY(-50%);
     }
+
+    // Typing dim: over long composer text the fixed mid-rim tab sits ON
+    // the textarea's characters and makes them unreadable. While the
+    // composer textarea holds focus the tab drops to 10% opacity; blur
+    // (tap anywhere outside the box) restores it. Pure CSS via :has —
+    // no listeners, no teardown; the base rule's $transition-all
+    // smooths the flip.
+    html:has(.new-note-view .textarea:focus) & {
+      opacity: 0.1;
+    }
   }
 }
 
