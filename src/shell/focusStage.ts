@@ -2920,8 +2920,17 @@ export class FocusStage {
         id === 'bookmarks' ? ' data-list-unread="bookmarks"' : '';
       row.innerHTML = `<svg aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode" data-focus-trio-diode${diodeAttrs}></span>`;
       row.addEventListener('click', () => void this.onObjectClick(def));
-      notifiers.appendChild(row);
-      this.trioRows.set(id, row);
+      // Block-level wrapper: the section spacing (margin-bottom) lives
+      // HERE, and the block box forces one row per button — inline-level
+      // siblings could share a text line.
+      const rowWrap = document.createElement('div');
+      rowWrap.className = 'focus-sidebar__trio-row';
+      rowWrap.appendChild(row);
+      notifiers.appendChild(rowWrap);
+      // The WRAPPER is the mapped row: the hide/show toggles must kill
+      // the whole row incl. its margin (a hidden button would leave a
+      // phantom gap behind).
+      this.trioRows.set(id, rowWrap);
       // One driver per row — paints the current state immediately,
       // dies with the stage (no per-focus rebuild, no global reuse).
       const diode = row.querySelector('[data-focus-trio-diode]') as HTMLElement;

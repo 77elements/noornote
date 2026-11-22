@@ -646,15 +646,24 @@ aside.focus-sidebar {
   }
 
   // Notifiers + UI settings: rows right-aligned — inline-level children
-  // (btn-v2 trio rows, switcher dropdowns) follow the text alignment;
-  // each child resets its own inner text so labels stay start-aligned.
+  // (btn-v2 trio rows, switcher dropdowns) follow the text alignment.
   section.notifiers,
   section.ui-settings {
     text-align: end;
+  }
 
-    > * {
-      text-align: start;
-    }
+  // Full-width controls (dropdowns, switchers) reset their own inner
+  // text so labels stay start-aligned.
+  section.ui-settings > * {
+    text-align: start;
+  }
+
+  // The trio WRAPPER keeps the section's end alignment (it positions
+  // the inline-block button at the sidebar edge); the button itself
+  // carries the start reset for its inner text — same split as before
+  // the wrapper existed (section positioned, button text reset).
+  section.notifiers > * > .btn-v2 {
+    text-align: start;
   }
 
   // Focused (FV): the aside IS the scroll container — height-bound by

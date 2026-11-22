@@ -303,7 +303,7 @@
 
   svg {
     display: inline-block;
-    vertical-align: bottom;
+    vertical-align: text-bottom;
     // The ONE source of glyph size — the markup carries no width/height
     // attributes (an unstyled inline svg would render 100%/100%).
     width: 20px;
