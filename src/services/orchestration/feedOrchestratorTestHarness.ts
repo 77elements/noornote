@@ -90,8 +90,22 @@ export function makeOrchestrator(
     success: vi.fn(),
   };
   orch.relayDiscovery = { getProfileRelays: () => [RELAY] };
-  orch.pollLimit = 50;
+  pinField(orch, 'pollLimit', 50);
   return orch;
+}
+
+/**
+ * Pin a Data-Saver-derived limit getter (pollLimit, fetchLimit, …) to a
+ * fixed value for deterministic assertions. These are prototype getters
+ * since the live Data Saver read — plain assignment would throw; an own
+ * data property shadows the getter instead.
+ */
+export function pinField(orch: object, field: string, value: number): void {
+  Object.defineProperty(orch, field, {
+    value,
+    configurable: true,
+    writable: true,
+  });
 }
 
 export interface CapturedFilter {

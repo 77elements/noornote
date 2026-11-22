@@ -46,16 +46,16 @@ beforeAll(async () => {
 }, 120_000);
 
 describe('v2 dropdown exception for reaction pulldowns (compiled cascade)', () => {
-  it('scopes the v2 trigger ring to non-reaction dropdowns via :not(.reaction-menu)', () => {
+  it('scopes the v2 trigger ring to non-reaction, non-ISL dropdowns via the chained exclusions', () => {
     const v2Ring = rules().find(
       r =>
         r.selector ===
-          'html.ui--focus .nn-dropdown:not(.reaction-menu) .nn-dropdown__trigger' &&
+          'html.ui--focus .nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) .nn-dropdown__trigger' &&
         r.body.includes('border: 2px solid var(--color-4)')
     );
     expect(
       v2Ring,
-      'the v2 outline block lost its .reaction-menu exclusion'
+      'the v2 outline block lost its exclusions (reaction menus + the ISL repost menu keep the v1 recipe)'
     ).toBeTruthy();
   });
 

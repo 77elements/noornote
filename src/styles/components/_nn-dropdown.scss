@@ -211,7 +211,10 @@
 // the same pulldown also renders in the analytics modal — a container
 // exception (.likes-list) would leak the ring there. Icon dropdowns
 // (--icon variant) never carry the class and keep the full v2 look.
-html.ui--focus .nn-dropdown:not(.reaction-menu) {
+// Same family: the ISL's merged repost/quote menu (.isl-repost-menu,
+// phone tier) rides the plain-icon v1 action strip — the ring would be
+// the only one on the row.
+html.ui--focus .nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) {
   // Solid surface, 2px accent ring, magenta content. The height comes
   // from the line box (28px) + the ring (2x2px) — the 2rem v2 rhythm, no
   // vertical padding. (Child selectors spelled out — a &__trigger BEM

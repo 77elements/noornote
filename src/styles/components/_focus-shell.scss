@@ -1208,6 +1208,23 @@ aside.focus-sidebar section.inspectors .switch-text {
   color: var(--color-3);
 }
 
+// The Data Saver row (Android-only mount in focusShell) reads as the same
+// muted labeled row — it is a bare .switch-container like the v1 switch.
+aside.focus-sidebar section.ui-settings .v2-data-saver-row .switch-text {
+  @extend %small;
+  color: var(--color-3);
+}
+
+// Data Saver is a phone-tier affordance: from the tablet breakpoint on the
+// mode is effectively OFF (DataSaverService gates on the screen tier), so
+// the switch disappears — same parity as the v1 .data-saver-toggle rule in
+// _sidebar.scss. No JS tier listener needed: the media query IS the tier.
+@media (min-width: 768px) {
+  aside.focus-sidebar .v2-data-saver-row {
+    display: none;
+  }
+}
+
 // Notifiers + ui-settings mirror: with the sidebar on the left the rows
 // hug the left (outer) edge.
 .focus-stage.is-sidebar-left aside.focus-sidebar section.notifiers,

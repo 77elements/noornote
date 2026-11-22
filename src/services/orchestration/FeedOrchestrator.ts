@@ -28,6 +28,7 @@ import { NoteService } from '../NoteService';
 import { SystemLogger } from '../SystemLogger';
 import { AppState } from '../AppState';
 import { AuthService } from '../AuthService';
+import { TypedEventBus } from '../../core/TypedEventBus';
 import { diagLog } from '../DiagnosticLogger';
 import { isDataSaverEnabled } from '../DataSaverService';
 import { webCommentsIncludeViewer } from '../../helpers/webCommentsIncludeViewer';
@@ -127,14 +128,24 @@ export class FeedOrchestrator extends Orchestrator {
   /** Registered callbacks for event updates */
   private callbacks: Set<FeedCallback> = new Set();
 
-  /** New notes polling */
-  private pollingInterval: number = isDataSaverEnabled() ? 180000 : 60000;
-  private readonly fetchLimit = isDataSaverEnabled() ? 20 : 50;
+  // Data Saver trades polling cadence + fetch volume — read LIVE via these
+  // getters: a flip (switch or tier crossing) must affect the next poll the
+  // way a reload at the new state would, not stay frozen at build time.
+  private get pollingInterval(): number {
+    return isDataSaverEnabled() ? 180000 : 60000;
+  }
+  private get fetchLimit(): number {
+    return isDataSaverEnabled() ? 20 : 50;
+  }
   // ProfileView (single author) uses a larger page so each request reaches deep
   // enough that multi-relay pages stay contiguous (Jumble uses 200). Paired with
   // pure `until` pagination and the raw direct fetch.
-  private readonly profileFetchLimit = isDataSaverEnabled() ? 100 : 200;
-  private readonly pollLimit = isDataSaverEnabled() ? 30 : 100;
+  private get profileFetchLimit(): number {
+    return isDataSaverEnabled() ? 100 : 200;
+  }
+  private get pollLimit(): number {
+    return isDataSaverEnabled() ? 30 : 100;
+  }
   private pollingIntervalId: number | null = null;
   private pollingTimeoutId: number | null = null; // Track setTimeout for cancellation
   private pollingScheduled: boolean = false; // Track if polling is scheduled (before interval starts)
@@ -163,6 +174,17 @@ export class FeedOrchestrator extends Orchestrator {
       'FeedOrchestrator',
       'Feed Orchestrator at your service'
     );
+    // Data Saver flip with active polling: re-arm the interval so the live
+    // cadence matches a reload at the new state (the next poll reads the
+    // fresh limits via the getters anyway).
+    TypedEventBus.getInstance().on('data-saver:changed', () => {
+      if (this.pollingIntervalId === null) return;
+      clearInterval(this.pollingIntervalId);
+      this.pollingIntervalId = window.setInterval(
+        () => this.poll(),
+        this.pollingInterval
+      );
+    });
     void this.loadMutedUsers();
   }
 

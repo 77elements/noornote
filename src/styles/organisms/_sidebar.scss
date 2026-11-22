@@ -152,6 +152,16 @@ html.classic-nav .sidebar-header {
 
 // ============================================================
 // Collapsed sidebar — icon-only rail (not on phone, which uses a drawer).
+// Data Saver switch (v1 sidebar, Android): a phone-tier affordance. From
+// the tablet breakpoint the mode is effectively OFF (DataSaverService gates
+// on the screen tier) — the switch disappears, matching the v2 row rule in
+// _focus-shell.scss. No JS tier listener needed: the media query IS the tier.
+@media (min-width: 768px) {
+  .data-saver-toggle {
+    display: none;
+  }
+}
+
 // ============================================================
 html.sidebar-collapsed:not(.layout--phone) {
   // Hide text labels, sub-items and wide widgets.

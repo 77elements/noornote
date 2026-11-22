@@ -81,9 +81,11 @@ export class AutoSyncService {
 
   // Periodic sync interval (5 minutes)
   private periodicSyncInterval: ReturnType<typeof setInterval> | null = null;
-  private readonly PERIODIC_SYNC_INTERVAL = isDataSaverEnabled()
-    ? 15 * 60 * 1000
-    : 5 * 60 * 1000;
+  // Data Saver trades sync cadence — read live: a flip (switch or tier
+  // crossing) restarts a running periodic sync to the reload value.
+  private get periodicSyncIntervalMs(): number {
+    return isDataSaverEnabled() ? 15 * 60 * 1000 : 5 * 60 * 1000;
+  }
 
   // Startup sync delay (10 seconds after login)
   private startupSyncTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -98,6 +100,13 @@ export class AutoSyncService {
   private constructor() {
     this.eventBus = TypedEventBus.getInstance();
     this.authService = AuthService.getInstance();
+    // Data Saver flip: restart a running periodic sync so the live cadence
+    // matches a reload at the new state (start() re-checks its own guards).
+    this.eventBus.on('data-saver:changed', () => {
+      if (!this.periodicSyncInterval) return;
+      this.stopPeriodicSync();
+      this.startPeriodicSync();
+    });
     this.connectivityService = ConnectivityService.getInstance();
     this.systemLogger = SystemLogger.getInstance();
     // UserProfileService no longer needed (no modal in Easy Mode)
@@ -479,7 +488,7 @@ export class AutoSyncService {
 
     this.periodicSyncInterval = setInterval(() => {
       void this.syncFromRelaysAll();
-    }, this.PERIODIC_SYNC_INTERVAL);
+    }, this.periodicSyncIntervalMs);
   }
 
   /**

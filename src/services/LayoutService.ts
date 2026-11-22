@@ -26,7 +26,12 @@ import { TypedEventBus } from '../core/TypedEventBus';
 import { isFocusUiEnabled } from '../helpers/focusUiSetting';
 import { PlatformService } from './PlatformService';
 
-type ScreenSize = 'desktop' | 'tablet' | 'phone';
+/** The breakpoint tiers of the html::after sentinel (CSS-as-truth):
+ *  phone <768 | tablet <1024 | desktop ≥1024 — type + raw read live in
+ *  helpers/screenSize.ts (re-exported here for the established import
+ *  paths); this service caches the tier and broadcasts changes. */
+export type { ScreenSize } from '../helpers/screenSize';
+import { readScreenSizeSentinel, type ScreenSize } from '../helpers/screenSize';
 
 export class LayoutService {
   private static instance: LayoutService;
@@ -184,24 +189,14 @@ export class LayoutService {
   }
 
   /**
-   * Detect screen size from CSS pseudo-element
-   * Reads html::after { content: 'desktop' | 'tablet' | 'phone' }
+   * Detect screen size from the CSS pseudo-element sentinel — the shared
+   * read lives in helpers/screenSize.ts. An unreadable sentinel keeps the
+   * previous tier (no phantom crossings during the early-boot window); at
+   * init there is no previous yet, so the historical 'desktop' fallback
+   * applies.
    */
   private detectScreenSize(): ScreenSize {
-    try {
-      const content = getComputedStyle(
-        document.documentElement,
-        '::after'
-      ).content;
-      // CSS content comes with quotes: '"desktop"' or "'desktop'"
-      const size = content.replace(/['"]/g, '') as ScreenSize;
-      if (size === 'desktop' || size === 'tablet' || size === 'phone') {
-        return size;
-      }
-    } catch {
-      // Fallback to desktop
-    }
-    return 'desktop';
+    return readScreenSizeSentinel() ?? this.currentScreenSize ?? 'desktop';
   }
 
   /**
@@ -283,6 +278,7 @@ export class LayoutService {
     const newScreenSize = this.detectScreenSize();
     if (newScreenSize === this.currentScreenSize) return;
 
+    const previousScreenSize = this.currentScreenSize;
     const previousMode = this.effectiveMode;
     this.currentScreenSize = newScreenSize;
     this.effectiveMode = this.calculateEffectiveMode();
@@ -298,6 +294,18 @@ export class LayoutService {
         forced: this.isForced(),
       });
     }
+
+    // Tier crossings are their OWN contract: components that render
+    // mobile/desktop DOM variants re-evaluate here — even when the
+    // effective layout mode stayed the same (the tier is the CSS
+    // sentinel truth, the mode is a layout decision). Without this
+    // event, a platform-static variant decision would survive the
+    // breakpoint (e.g. an orientation change dragging a phone-merged
+    // control into the tablet/desktop tiers).
+    this.eventBus.emit('layout:screen-size', {
+      screenSize: newScreenSize,
+      previousScreenSize,
+    });
   }
 
   /**

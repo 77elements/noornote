@@ -128,9 +128,11 @@ export class NotificationsOrchestrator extends Orchestrator {
   /** Refresh timer for periodic re-subscription (browser WebSocket connections go stale) */
   private refreshTimer: number | null = null;
   private isRefreshing: boolean = false;
-  private static readonly REFRESH_INTERVAL = isDataSaverEnabled()
-    ? 60 * 60 * 1000
-    : 30 * 60 * 1000;
+  // Data Saver trades refresh cadence — read live: a flip (switch or tier
+  // crossing) re-arms a running timer to the reload-at-new-state value.
+  private get refreshInterval(): number {
+    return isDataSaverEnabled() ? 60 * 60 * 1000 : 30 * 60 * 1000;
+  }
   private readonly MAX_NOTIFICATIONS = getCacheSize(500, 300, 200);
 
   private constructor() {
@@ -140,6 +142,11 @@ export class NotificationsOrchestrator extends Orchestrator {
     this.systemLogger = SystemLogger.getInstance();
     this.authService = AuthService.getInstance();
     this.eventBus = TypedEventBus.getInstance();
+    // Data Saver flip: re-arm a running refresh timer so the live cadence
+    // matches a reload at the new state.
+    this.eventBus.on('data-saver:changed', () => {
+      if (this.refreshTimer !== null) this.startRefreshTimer();
+    });
     this.perAccountStorage = PerAccountLocalStorage.getInstance();
     this.noteService = NoteService.getInstance();
 
@@ -447,7 +454,7 @@ export class NotificationsOrchestrator extends Orchestrator {
     this.clearRefreshTimer();
     this.refreshTimer = window.setInterval(() => {
       void this.refreshSubscriptions();
-    }, NotificationsOrchestrator.REFRESH_INTERVAL);
+    }, this.refreshInterval);
   }
 
   /** Clear periodic refresh timer */

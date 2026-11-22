@@ -121,10 +121,17 @@ export class App {
         m.initImageTaglineTooltips();
         m.initEpubCardHandler();
         m.initBlossomMediaHandler();
+        m.initDataSaverMediaSync();
       })
       .catch(err =>
         console.debug('[App] renderMediaContent init failed:', err)
       );
+
+    // Data Saver: breakpoint tier crossings re-emit the effective state, so
+    // timers + media re-apply without a reload (reload parity on tier flips).
+    import('./services/DataSaverService')
+      .then(m => m.initDataSaverTierSync())
+      .catch(err => console.debug('[App] DataSaver tier sync failed:', err));
 
     // Global delegated click for .note-image--clickable (lightbox) +
     // global MutationObserver for video.note-video (download button + auto-pause).

@@ -32,11 +32,13 @@ import { escapeHtmlAttr } from './escapeHtml';
  * @param opts.extraClasses  Additional classes appended after the two
  *                  required classes (`note-image note-image--clickable`).
  *                  Used by callers that add `note-image--nsfw-blur` etc.
+ * @param opts.extraAttrs  Raw attribute string appended to the <img> tag
+ *                  (e.g. ` data-ds-media="1"`), unescaped — caller owns it.
  */
 export function lightboxImageHtml(
   url: string,
   index: number,
-  opts?: { alt?: string; extraClasses?: string[] }
+  opts?: { alt?: string; extraClasses?: string[]; extraAttrs?: string }
 ): string {
   const classes = [
     'note-image',
@@ -44,7 +46,7 @@ export function lightboxImageHtml(
     ...(opts?.extraClasses ?? []),
   ].join(' ');
   const alt = escapeHtmlAttr(opts?.alt ?? '');
-  return `<img src="${escapeHtmlAttr(url)}" alt="${alt}" loading="lazy" class="${classes}" data-image-index="${index}" />`;
+  return `<img src="${escapeHtmlAttr(url)}" alt="${alt}" loading="lazy" class="${classes}" data-image-index="${index}"${opts?.extraAttrs ?? ''} />`;
 }
 
 /**

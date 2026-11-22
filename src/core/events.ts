@@ -146,6 +146,24 @@ export interface LayoutChangedPayload {
   forced?: boolean;
 }
 
+/** Data Saver EFFECTIVE state flipped — payload: { enabled }. Fired by the
+ *  switch toggle AND by breakpoint tier crossings (the tier gate in
+ *  DataSaverService vetoes the stored flag above the phone tier). Consumers
+ *  re-apply: media placeholder ↔ media swap, poll/refresh timers. */
+export interface DataSaverChangedPayload {
+  enabled: boolean;
+}
+
+/** Breakpoint tier crossing (the html::after sentinel truth): fired on
+ * EVERY screen-size tier change — even when the effective layout mode
+ * stayed the same. Components that render mobile/desktop DOM variants
+ * re-evaluate here (a platform-static decision must never survive a
+ * breakpoint crossing). */
+export interface ScreenSizeChangedPayload {
+  screenSize: 'phone' | 'tablet' | 'desktop';
+  previousScreenSize: 'phone' | 'tablet' | 'desktop';
+}
+
 export interface FontSizeChangedPayload {
   scale: string;
 }
@@ -458,6 +476,8 @@ export interface AppEvents {
 
   // ── Layout / Settings ──────────────────────
   'layout:changed': LayoutChangedPayload;
+  /** Breakpoint tier crossing (phone <768 | tablet <1024 | desktop) — fired on EVERY tier change, see ScreenSizeChangedPayload. */
+  'layout:screen-size': ScreenSizeChangedPayload;
   'font-size:changed': FontSizeChangedPayload;
   'settings:calendar-system-changed': CalendarSystemChangedPayload;
   'settings:language-changed': LanguageChangedPayload;
@@ -468,6 +488,8 @@ export interface AppEvents {
   'settings:hide-highlights-changed': HideHighlightsChangedPayload;
   /** Show-reactions setting flipped (global switch or per-user PV checkbox) — payload: { shown: boolean; pubkey?: string }. */
   'settings:show-reactions-changed': { shown: boolean; pubkey?: string };
+  /** Data Saver effective state flipped (switch toggle or tier crossing) — payload: { enabled } (effective, tier-gated). */
+  'data-saver:changed': DataSaverChangedPayload;
   /** Classic-Menu switch flipped — payload: { classic: boolean }. */
   'settings:nav-mode-changed': { classic: boolean };
   /** Back-Bar switch flipped — payload: { enabled: boolean }. */

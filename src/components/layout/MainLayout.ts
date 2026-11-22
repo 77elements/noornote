@@ -2472,48 +2472,23 @@ export class MainLayout {
       secondaryUser.appendChild(this.userStatus.getElement());
     }
 
-    // Mount sidebar extras (Data Saver toggle on Android)
-    // Data Saver toggle (Android only)
+    // Data Saver toggle (Android, phone tier only — from the tablet
+    // breakpoint the mode is effectively OFF and CSS hides the row, see
+    // _sidebar.scss; the stored flag stays untouched for reload parity).
     const dataSaverMount = this.element.querySelector('.data-saver-toggle');
-    if (dataSaverMount && PlatformService.getInstance().isAndroid) {
+    if (
+      dataSaverMount &&
+      PlatformService.getInstance().isAndroid &&
+      this.layoutService.getScreenSize() === 'phone'
+    ) {
       const sw = new Switch({
         label: _('Data Saver'),
         checked: isDataSaverEnabled(),
-        onChange: checked => {
-          setDataSaverEnabled(checked);
-          if (!checked) {
-            document.querySelectorAll('.media-placeholder').forEach(ph => {
-              const el = ph as HTMLElement;
-              const src = el.dataset.src;
-              const type = el.dataset.type;
-              if (!src || !type) return;
-              if (type === 'image') {
-                const img = document.createElement('img');
-                img.src = src;
-                img.alt = el.dataset.alt || '';
-                img.className = 'note-image note-image--clickable';
-                img.loading = 'lazy';
-                img.dataset.imageIndex = el.dataset.index || '0';
-                el.replaceWith(img);
-              } else if (type === 'video') {
-                const video = document.createElement('video');
-                video.src = src;
-                video.controls = true;
-                video.className = 'note-video';
-                video.preload = 'metadata';
-                if (el.dataset.poster) video.poster = el.dataset.poster;
-                el.replaceWith(video);
-              } else if (type === 'audio') {
-                const audio = document.createElement('audio');
-                audio.src = src;
-                audio.controls = true;
-                audio.preload = 'metadata';
-                audio.className = 'note-audio';
-                el.replaceWith(audio);
-              }
-            });
-          }
-        },
+        // The DOM half (placeholder ↔ media swap) is centralized: the
+        // 'data-saver:changed' listener in renderMediaContent applies the
+        // state in BOTH directions — reload parity for the toggle and for
+        // tier crossings alike.
+        onChange: checked => setDataSaverEnabled(checked),
       });
       dataSaverMount.innerHTML = sw.render();
       sw.setupEventListeners(dataSaverMount as HTMLElement);
