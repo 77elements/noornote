@@ -144,6 +144,11 @@
   @include mobile-down {
     margin-bottom: calc($gap / 2);
   }
+
+  // v2: full-side padding — the focus column has no side gutter of its own.
+  html.ui--focus & {
+    padding: $gap;
+  }
 }
 
 .follows-stats {

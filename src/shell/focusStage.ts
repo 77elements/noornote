@@ -990,7 +990,8 @@ export class FocusStage {
     // mount, phone keeps them in place (the scroll-top floats top-right
     // via CSS). The surface reports detail state via the frame
     // (focusSurfaceFrame.setBackVisible bubbles 'focus:surface-back') —
-    // the back action shows only while a detail replaces the list.
+    // the back follows the uniform rule (backCanAct): visible while a
+    // detail replaces the list, or while the stack offers a step back.
     const backBtn = el.querySelector(
       "[data-focus-action='back']"
     ) as HTMLElement;
@@ -1004,9 +1005,14 @@ export class FocusStage {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
       // Every back button of this object — the header row's instance
       // and the fv-header's standard slot (rebuilt per phone swap, so
-      // query fresh instead of holding a reference).
+      // query fresh instead of holding a reference). The uniform back
+      // rule decides: a detail open always shows it; a list shows it
+      // while the session stack offers a step back.
       el.querySelectorAll("[data-focus-action='back']").forEach(b => {
-        (b as HTMLElement).hidden = !detail?.visible;
+        (b as HTMLElement).hidden = !(
+          (detail?.visible ?? false) ||
+          Router.getInstance().canGoBack()
+        );
       });
       if (
         !detail?.visible &&
@@ -1224,7 +1230,9 @@ export class FocusStage {
         const backBtn = el.querySelector(
           "[data-focus-action='back']"
         ) as HTMLElement;
-        if (backBtn) backBtn.hidden = restore.kind === 'list';
+        if (backBtn)
+          backBtn.hidden =
+            restore.kind === 'list' && !Router.getInstance().canGoBack();
       } catch {
         surface.view?.syncUrl?.();
       }
@@ -1997,6 +2005,19 @@ export class FocusStage {
     NavigationDispatcher.goBack();
   }
 
+  /**
+   * The uniform back rule: every view carries the back button in its
+   * reserved slot — visible whenever it can act: a detail is open (its
+   * own history step; the logical-parent fallback covers an empty
+   * stack), or the session stack offers a step back (list → previous
+   * object, e.g. Follows → Notifications). The timeline header is the
+   * one exception (its own button set).
+   */
+  private backCanAct(def: FocusDomainDef): boolean {
+    if (this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false) return true;
+    return Router.getInstance().canGoBack();
+  }
+
   private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
     const bar = document.createElement('div');
     // The layout system carries the two-cluster spread (l-spread on the
@@ -2009,8 +2030,10 @@ export class FocusStage {
     // opens underneath).
     bar.addEventListener('click', ev => ev.stopPropagation());
     // The END cluster first: close X + the two reserved slots (the back
-    // and the scroll-to-top) — the close pins the OUTER edge in every
-    // mirror state, the slots sit inward.
+    // and the scroll-to-top, the back LEFT of the scroll button — the
+    // same relative order as the wide header's action cluster) — the
+    // close pins the OUTER edge in every mirror state, the slots sit
+    // inward.
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
@@ -2027,14 +2050,13 @@ export class FocusStage {
       'btn-v2 btn-v2--outline btn-v2--circle focus-content__back';
     back.setAttribute('data-focus-action', 'back');
     back.setAttribute('aria-label', _('Back'));
-    back.hidden = !(this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false);
+    back.hidden = !this.backCanAct(def);
     back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
     back.addEventListener('click', e => {
       e.stopPropagation();
       this.objectBack(def);
     });
     backSlot.appendChild(back);
-    endCell.appendChild(backSlot);
     // The scroll-to-top action: the object's PERMANENT instance re-parents
     // into its own RESERVED slot — the floating satellite (headerless v1
     // affordance, absolute top-right of the column) would land exactly on
@@ -2049,7 +2071,11 @@ export class FocusStage {
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
     if (scrollTop) scrollSlot.appendChild(scrollTop);
+    // Reserved order: the back lands LEFT of the scroll-to-top (the
+    // row-reverse flip reads the appends inner-to-outer; sidebar left
+    // runs the natural order — the close stays outermost in both).
     endCell.appendChild(scrollSlot);
+    endCell.appendChild(backSlot);
     endCell.appendChild(close);
     bar.appendChild(endCell);
     // Sidebar-edge cluster: the settings gear (per-object settings) —
@@ -2951,8 +2977,9 @@ export class FocusStage {
       actions.appendChild(write);
     }
     // The RESERVED back slot follows: right of the write button, the
-    // space is ALWAYS held (2rem circle footprint) — the detail state
-    // re-parents its button into it, the list state keeps the space.
+    // space is ALWAYS held (2rem circle footprint) — the back shows per
+    // the uniform rule (detail open, or the stack offers a step back)
+    // and the list state keeps the space either way.
     // The old shared grid track (write + back in one column) wrapped
     // the back to a second row when both actions rode the header.
     const backSlot = document.createElement('span');

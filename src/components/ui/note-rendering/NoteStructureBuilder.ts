@@ -356,7 +356,14 @@ export class NoteStructureBuilder {
         !!target.closest('.timeline-listing-card') ||
         !!target.closest('.reply-indicator') ||
         !!target.closest('.thread-context-indicator') ||
-        !!target.closest('.nn-dropdown');
+        !!target.closest('.nn-dropdown') ||
+        // Inviolable media-click rule (same exclusions as every other card
+        // renderer): tap-to-load placeholders and resolved blossom media are
+        // bare divs/spans — without this the click re-opens the SNV, whose
+        // re-render erases the just-swapped-in media.
+        !!target.closest('.media-placeholder') ||
+        !!target.closest('.blossom-media') ||
+        !!target.closest('.note-video-wrap');
 
       const navigateToSnv = (e: MouseEvent): void => {
         // Navigate to Single Note View. Encode WITH NIP-19 hints (author +

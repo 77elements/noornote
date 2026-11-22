@@ -939,9 +939,11 @@ aside.focus-sidebar {
   }
 
   // The END cluster: the close pins the OUTER edge in every mirror
-  // state, the reserved slots sit inward. DOM order is [back-slot,
-  // scroll-slot, close]; the default (sidebar right) cell rests at the
-  // flex start (left edge), so the row reverses (close outermost).
+  // state, the reserved slots sit inward. DOM order is [scroll-slot,
+  // back-slot, close]; the default (sidebar right) cell rests at the
+  // flex start (left edge), so the row reverses (close outermost, the
+  // back lands LEFT of the scroll-to-top — same relative order as the
+  // wide header's action cluster).
   // Sidebar left moves the cell to the right edge and the natural
   // order puts the close at the outer right.
   .fv-header__end {

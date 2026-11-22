@@ -511,28 +511,38 @@ function buildMediaElement(
 
 /**
  * Global tap-to-load handler for Data Saver placeholders.
- * Uses capture phase to fire BEFORE note-card click handlers (prevents SNV navigation).
+ * Runs in the CAPTURE phase and stops the event: the placeholder is a bare
+ * div, so the click would otherwise bubble into the note-card navigation
+ * (NoteStructureBuilder) and re-open the SNV — which re-renders the note and
+ * erases the swap ("tap → flicker → placeholder again"). Same contract as the
+ * blossom handler below.
  * Call once at app startup.
  */
 export function initMediaPlaceholderHandler(): void {
-  document.body.addEventListener('click', e => {
-    const placeholder = (e.target as HTMLElement).closest(
-      '.media-placeholder'
-    ) as HTMLElement;
-    if (!placeholder) return;
+  document.body.addEventListener(
+    'click',
+    e => {
+      const placeholder = (e.target as HTMLElement).closest(
+        '.media-placeholder'
+      ) as HTMLElement;
+      if (!placeholder) return;
+      e.preventDefault();
+      e.stopPropagation();
 
-    const src = placeholder.dataset.src;
-    const type = placeholder.dataset.type;
-    if (!src || !type) return;
+      const src = placeholder.dataset.src;
+      const type = placeholder.dataset.type;
+      if (!src || !type) return;
 
-    const el = buildMediaElement(src, type, {
-      alt: placeholder.dataset.alt,
-      index: placeholder.dataset.index,
-      poster: placeholder.dataset.poster,
-    });
-    if (!el) return;
-    placeholder.replaceWith(el);
-  });
+      const el = buildMediaElement(src, type, {
+        alt: placeholder.dataset.alt,
+        index: placeholder.dataset.index,
+        poster: placeholder.dataset.poster,
+      });
+      if (!el) return;
+      placeholder.replaceWith(el);
+    },
+    true
+  );
 }
 
 /**

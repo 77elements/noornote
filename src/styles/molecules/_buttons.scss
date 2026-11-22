@@ -316,6 +316,44 @@
 }
 
 // ========================================
+// v2 Follow Buttons — outline / filled by state
+// ========================================
+// Every follow/unfollow button renders as a v2 pill while the Focus UI is
+// active: outline for the "Follow" action, filled in the Unfollow state.
+// The markup keeps its v1 classes (the .btn-v2 name contract: v2 classes
+// never appear in shared markup) — the v2 scope restyles the dedicated
+// `follow-action-btn` hook (FollowManager: profile, hover card, dropdown
+// trigger) plus the list buttons' own classes. The v1 glass hover
+// background is re-asserted per state so the outline keeps its flat
+// surface, and the dropdown chevron keeps its 12px glyph against the
+// shared v2 svg sizing.
+html.ui--focus {
+  .follow-action-btn:not(.follow-action-btn--unfollow),
+  .external-follow-item__follow-btn {
+    @extend .btn-v2--outline;
+
+    &:hover {
+      background-color: var(--color-1);
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  .follow-action-btn--unfollow,
+  .follow-item__unfollow-btn,
+  .external-follow-item__unfollow-btn {
+    @extend .btn-v2--filled;
+
+    &:hover {
+      background-color: var(--color-4);
+    }
+  }
+}
+
+// ========================================
 // Circle Modifier (icon-only round action)
 // ========================================
 // Fixed 2rem box (border-box): the standard circle.
