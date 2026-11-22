@@ -921,13 +921,11 @@ aside.focus-sidebar {
   position: sticky;
   top: 0;
   z-index: 1;
-  display: grid;
-  // Three tracks like the timeline header's tools row: the middle stays
-  // empty, the two controls pin to the edges. Explicit tracks (not the
-  // l-row--split molecule) — the mirror flips the placement, and
-  // flipping DOM order per state would fight the JS-side cell order.
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  // The layout molecule carries the two-cluster spread (l-spread on the
+  // element): the end cluster (back, scroll, close) leads, the gear
+  // cluster rides the opposite end. The sidebar MIRROR is one container
+  // flip below — the molecule can't know the stage state; DOM order
+  // stays static (end first, side second), no per-state reordering.
   min-width: 0;
   // The empty stretches never block touches — only controls do.
   pointer-events: none;
@@ -936,22 +934,21 @@ aside.focus-sidebar {
     pointer-events: auto;
   }
 
-  // Default (sidebar right): the gear sits at the sidebar edge (right),
-  // the end cell (back slot + close) takes the opposite slot.
+  .focus-stage.is-sidebar-left & {
+    flex-direction: row-reverse;
+  }
+
+  // The END cluster: the close pins the OUTER edge in every mirror
+  // state, the reserved slots sit inward. DOM order is [back-slot,
+  // scroll-slot, close]; the default (sidebar right) cell rests at the
+  // flex start (left edge), so the row reverses (close outermost).
+  // Sidebar left moves the cell to the right edge and the natural
+  // order puts the close at the outer right.
   .fv-header__end {
     display: flex;
     align-items: center;
     gap: calc($gap / 2);
-    // The close pins to the outer edge, the back sits inward — the pair
-    // mirrors with the sidebar side like every fv-header control. DOM
-    // order is [back, close]; the default cell rests at the LEFT edge,
-    // so the row reverses (close outermost). Sidebar left moves the cell
-    // to the right edge and the natural order puts the back left of the
-    // close.
     flex-direction: row-reverse;
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: start;
   }
 
   // Sidebar-edge cluster: the object gear plus the current detail's
@@ -966,9 +963,6 @@ aside.focus-sidebar {
     grid-template-columns: minmax(0, auto) auto;
     align-items: center;
     gap: calc($gap / 2);
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
 
     // The portaled tab selector: content-sized pill, never stretches
     // into the cluster (the timeline header's dropdowns cell owns its
@@ -990,14 +984,22 @@ aside.focus-sidebar {
   }
 
   .focus-stage.is-sidebar-left & .fv-header__end {
-    grid-column: 3;
-    justify-self: end;
     flex-direction: row;
   }
 
   // The reserved standard back slot: always 40px wide — the close never
   // shifts when the back appears or hides.
   .fv-header__back-slot {
+    display: grid;
+    place-items: center;
+    width: 40px;
+  }
+
+  // The reserved scroll-to-top slot: same 40px contract — the re-parented
+  // permanent button rides here instead of floating over the cluster (the
+  // float would land exactly on the close), so every visibility flip
+  // (appears on scroll / hides at the top) keeps the cluster geometry.
+  .fv-header__scroll-slot {
     display: grid;
     place-items: center;
     width: 40px;

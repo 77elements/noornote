@@ -1999,10 +1999,59 @@ export class FocusStage {
 
   private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
     const bar = document.createElement('div');
-    bar.className = 'fv-header';
+    // The layout system carries the two-cluster spread (l-spread on the
+    // element): the end cluster (back, scroll, close) leads, the gear
+    // cluster rides the opposite end. DOM order is static — the sidebar
+    // mirror is ONE container flip in the CSS (the state gate), no
+    // per-state cell reordering.
+    bar.className = 'fv-header l-spread';
     // In the column now — clicks must never reach the grid (no object
     // opens underneath).
     bar.addEventListener('click', ev => ev.stopPropagation());
+    // The END cluster first: close X + the two reserved slots (the back
+    // and the scroll-to-top) — the close pins the OUTER edge in every
+    // mirror state, the slots sit inward.
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
+    close.setAttribute('aria-label', _('Close'));
+    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
+    close.addEventListener('click', () => void this.close());
+    const endCell = document.createElement('div');
+    endCell.className = 'fv-header__end';
+    const backSlot = document.createElement('div');
+    backSlot.className = 'fv-header__back-slot';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-content__back';
+    back.setAttribute('data-focus-action', 'back');
+    back.setAttribute('aria-label', _('Back'));
+    back.hidden = !(this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false);
+    back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
+    back.addEventListener('click', e => {
+      e.stopPropagation();
+      this.objectBack(def);
+    });
+    backSlot.appendChild(back);
+    endCell.appendChild(backSlot);
+    // The scroll-to-top action: the object's PERMANENT instance re-parents
+    // into its own RESERVED slot — the floating satellite (headerless v1
+    // affordance, absolute top-right of the column) would land exactly on
+    // this cluster and cover the close. The slot is always 40px, so the
+    // close never shifts when the button appears on scroll or hides again.
+    // unmountFvHeader returns it to the object root — the same element
+    // identity the wide header's rescue and the timeline header's guests
+    // keep.
+    const scrollSlot = document.createElement('div');
+    scrollSlot.className = 'fv-header__scroll-slot';
+    const scrollTop = active.querySelector(
+      "[data-focus-action='scroll-top']"
+    ) as HTMLElement | null;
+    if (scrollTop) scrollSlot.appendChild(scrollTop);
+    endCell.appendChild(scrollSlot);
+    endCell.appendChild(close);
+    bar.appendChild(endCell);
     // Sidebar-edge cluster: the settings gear (per-object settings) —
     // same toggle contract as the timeline header's gear and the
     // wide header's — plus the view's optional lead (e.g. the
@@ -2033,37 +2082,6 @@ export class FocusStage {
       if (gear) sideCell.appendChild(gear);
       bar.appendChild(sideCell);
     }
-    // Close: leaves the focus back to the SV grid — the same action the
-    // timeline header's exit carries. It shares the END cell with the
-    // back button: [back-slot][close], the slot reserved (always 40px)
-    // so the close never shifts when the back appears — this is the
-    // back button's ONE standard place app-wide.
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
-    close.setAttribute('aria-label', _('Close'));
-    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
-    close.addEventListener('click', () => void this.close());
-    const endCell = document.createElement('div');
-    endCell.className = 'fv-header__end';
-    const backSlot = document.createElement('div');
-    backSlot.className = 'fv-header__back-slot';
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className =
-      'btn-v2 btn-v2--outline btn-v2--circle focus-content__back';
-    back.setAttribute('data-focus-action', 'back');
-    back.setAttribute('aria-label', _('Back'));
-    back.hidden = !(this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false);
-    back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
-    back.addEventListener('click', e => {
-      e.stopPropagation();
-      this.objectBack(def);
-    });
-    backSlot.appendChild(back);
-    endCell.appendChild(backSlot);
-    endCell.appendChild(close);
-    bar.appendChild(endCell);
     // Home above the surface slot — row 1 of the column grid.
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', bar);
@@ -2073,13 +2091,19 @@ export class FocusStage {
   /** Teardown of the generic fv-header: lead guests back to their
    * recorded spots FIRST (defensively — the recorded parents may live
    * in a cached, disconnected view element; restore into them ANYWAY,
-   * the guests ride the cache back on reopen), then the bar itself. */
+   * the guests ride the cache back on reopen), then the bar itself.
+   * The re-parented scroll-top is the object's PERMANENT resident —
+   * it leaves the bar before the bar dies (same identity contract the
+   * wide header's rescue and the timeline header's guests keep). */
   private unmountFvHeader(): void {
     for (const { el, parent, next } of this.fvHeaderLeadGuests) {
       if (next && next.parentElement === parent) parent.insertBefore(el, next);
       else parent.appendChild(el);
     }
     this.fvHeaderLeadGuests = [];
+    this.fvHeader
+      ?.querySelectorAll("[data-focus-action='scroll-top']")
+      .forEach(b => b.closest('main.focus-content')?.appendChild(b));
     this.fvHeader?.remove();
     this.fvHeader = null;
   }
