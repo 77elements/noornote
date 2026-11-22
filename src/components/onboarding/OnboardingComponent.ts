@@ -35,7 +35,7 @@ export class OnboardingComponent {
       <div class="view-content view-content--onboarding">
         <!-- HERO SECTION (Banner 02 - Benefits) -->
         <section class="welcome-hero">
-          <span class="welcome-hero__brand" role="img" aria-label="NoorNote" title="NoorNote">
+          <span class="welcome-hero__brand" role="img" aria-label="NoorNote" title="NoorNote"> <!-- i18n-ok brand -->
             <svg class="welcome-hero__logo" aria-hidden="true"><use href="#nn-logo"/></svg>
             <span class="welcome-hero__wordmark" aria-hidden="true">oorNote</span> <!-- i18n-ok brand -->
           </span>
