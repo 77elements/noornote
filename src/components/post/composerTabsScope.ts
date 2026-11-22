@@ -1,10 +1,13 @@
 /**
  * Tab-button scope for the v2 composer. The row has THREE homes: the
- * composer flow (non-focus mounts and wide in-flow) and the two stage
- * headers the focus shell portals it into (phone fv-header sidebar
- * cluster, wide content header row). Every tab query composes against
- * ALL homes so wiring, active-class sync and the drafts badge reach
- * the buttons wherever they currently live.
+ * composer flow (non-focus mounts and wide in-flow) and the stage
+ * headers the focus shell portals it into — phone: the fv-header
+ * sidebar cluster (the lead). The wide content-header home is dormant
+ * since tab rows stopped portaling on wide (v2 desktop keeps tab rows
+ * on their surfaces) — the entry stays so the scope covers the home if
+ * it returns. Every tab query composes against ALL homes so wiring,
+ * active-class sync and the drafts badge reach the buttons wherever
+ * they currently live.
  *
  * MUST stay an :is()-wrapped list: every consumer appends a descendant
  * (`${TABS_SCOPE} [data-tab]`, `[data-tab="drafts"]`, `[data-textarea]`),

@@ -20,6 +20,7 @@ import { SystemLogger } from '../../services/SystemLogger';
 import { ModuleLoader } from '../../core/ModuleLoader';
 import type { NotificationsModuleApi } from '../../modules/notifications/contracts';
 import { setupTabClickHandlers, switchTab } from '../../helpers/TabsHelper';
+import { createFocusViewHeader } from '../../helpers/focusViewHeader';
 
 type TabType = 'all' | 'mentions' | 'reactions' | 'zaps' | 'replies';
 
@@ -108,10 +109,7 @@ export class NotificationsView extends View {
    */
   private render(): void {
     this.container.innerHTML = `
-      <div class="notifications-view__header">
-        <h1>${_('Notifications')}</h1>
-      </div>
-      <div id="notifications-tabs" class="tabs">
+      <div id="notifications-tabs" class="tabs tabs--scrollable">
         <button class="tab tab--active" data-tab="all">${_('All')}</button>
         <button class="tab" data-tab="mentions">${_('Mentions')}</button>
         <button class="tab" data-tab="reactions">${_('Reactions')}</button>
@@ -122,6 +120,16 @@ export class NotificationsView extends View {
         <div class="notifications-view__list"></div>
       </div>
     `;
+
+    // Shared heading hook: h1.fv.fv--notifications — screen-reader-only
+    // in classic (v1), the focus shell's domain heading on v2
+    // tablet/desktop (same pattern as the timeline's "Social Media").
+    this.container.prepend(
+      createFocusViewHeader({
+        title: _('Notifications'),
+        object: 'notifications',
+      })
+    );
 
     // Setup tab click handlers
     setupTabClickHandlers(this.container, tabId =>

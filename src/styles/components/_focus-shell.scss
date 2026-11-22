@@ -84,6 +84,14 @@ html.ui--focus {
 // the object column flexes, there is no fixed-width third tier).
 // KEEP IN SYNC with .focus-main-layout.is-focused and
 // main.focus-content--active below.
+// NOTE: no html::after sentinel here — src/styles/base/_screensize.scss
+// already owns html::after ('desktop' | 'tablet' | 'phone', 3 tiers) and
+// LayoutService.detectScreenSize() READS it to apply the layout mode; a
+// second rule on the same pseudo-element would win the cascade and lie
+// to it (desktop misread as tablet → "Layout Mode: default" forced to
+// wide). The FV mode maps onto the same tiers: phone <768 / wide ≥768
+// (= tablet + desktop), so consumers just compare against '"phone"'.
+
 .focus-stage::after {
   display: none;
   content: 'phone';
@@ -245,7 +253,8 @@ main.focus-content {
     border-radius: $radius-xl;
     background: none;
     // Single column on phones: the action buttons float over the header
-    // row (see .focus-content__actions) — the surface gets the full width.
+    // row (the scroll-top via its own absolute placement) — the surface
+    // gets the full width.
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: 100%;
@@ -372,74 +381,42 @@ main.focus-content .diode {
   z-index: $z-back-bar;
 }
 
-// Object action buttons' home: on PHONE a bare positioning wrapper at
-// the active object's top-right — the buttons carry their own circle
-// chrome (the outlined back, the filled scroll-top). The old WIDE grid
-// column (600px surface + base gap + 30px controls) is gone: wide
-// re-parents the buttons into .focus-content-header. Back is hidden
-// until a detail view is open (focusStage listens to the surface's
-// 'focus:surface-back' event); scroll-to-top is hidden until the column
-// is scrolled.
-.focus-content__actions {
+// Object action buttons (back + scroll-to-top): permanent residents of
+// their object root. Wide re-parents them into .focus-content-header
+// per header mount (rescueActionButtons() returns them on rebuilds and
+// teardown); phone keeps them in place. Their object-root residency
+// renders NOTHING (the retired overlay wrapper's display:none base) —
+// the SV grid and teardown transitions must never see them inline.
+// Back is hidden until a detail view is open (focusStage listens to
+// the surface's 'focus:surface-back' event); scroll-to-top until the
+// column is scrolled.
+.focus-content > .focus-content__back,
+.focus-content > .focus-content__scroll-top {
   display: none;
-  // Phone: a bare positioning wrapper at the top-right — the buttons
-  // carry their own circle chrome (the outlined back, the filled
-  // scroll-top); the old glass pill is gone (double chrome around the
-  // ringed back). The view's own header actions ("Write Note" & co.)
-  // render on the header's second line, below this cluster — no
-  // overlap.
-  position: absolute;
-  top: 0;
-  right: 0;
-  flex-direction: row;
-  gap: 4px;
-  z-index: $z-back-bar;
-
-  main.focus-content--active & {
-    display: flex;
-  }
-
-  // Phone: scroll-to-top lives in the top line (portaled) — an empty
-  // glass pill must not linger; only render while a visible button
-  // remains (the back action of an open detail view).
-  @include tablet-down {
-    &:not(:has(> button:not([hidden]))) {
-      display: none;
-    }
-
-    .focus-content__scroll-top {
-      order: -1;
-    }
-  }
-
-  @include tablet-big {
-    // Wide: no overlay — the buttons live in the content header row
-    // (re-parented per header mount, focusStage.ts). The div would
-    // otherwise claim a grid row (+ its gap) as an empty phantom.
-    main.focus-content--active & {
-      display: none;
-    }
-  }
-}
-
-.focus-content__back {
-  // The molecule family (btn-v2 btn-v2--outline btn-v2--circle) carries
-  // the look on every breakpoint. Phone: ONLY the fv-header's standard
-  // slot instance exists (the reserved slot left of the close) — the
-  // overlay's instance stays display:none there. Wide: the header row's
-  // instance (same button, re-parented).
-  @include tablet-down {
-    .focus-content__actions & {
-      display: none;
-    }
-  }
 }
 
 .focus-content__scroll-top {
-  // The filled-circle look lives in the molecule (btn-v2
-  // btn-v2--circle-filled, 40px) — on phone in the overlay, wide in the
-  // content header row.
   cursor: pointer;
+}
+
+// Phone: the scroll-top floats at the active object's top-right — the
+// retired overlay wrapper's spot, same geometry. The display override
+// must re-assert the molecule's [hidden] trap (author display beats
+// the UA's [hidden]; the nested rule restores it).
+@include tablet-down {
+  .focus-main-layout.is-focused main.focus-content--active {
+    > .focus-content__scroll-top {
+      display: inline-block;
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: $z-back-bar;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+  }
 }
 
 // The stack header's gear is a toggle: active while the object's ED-b
@@ -492,17 +469,20 @@ main.focus-content .diode {
   }
 }
 
-// The focused column's ONE header row: object gear, the surface's two
-// feed dropdowns (portaled row) and — wide only — the write action +
-// the exit X. Phone carries the exit in the header variants (timeline
-// header / generic one) and the write action as the FAB (see
-// .post-focus-object).
+// The focused column's ONE header row: the surface's two feed dropdowns
+// lead left, a flexible gap, then the right cluster — write action,
+// back/scroll-to-top circles, object gear, exit X. Phone carries the
+// exit in the header variants (timeline header / generic one) and the
+// write action as the FAB (see .post-focus-object); this row is
+// wide-only.
 .focus-content-header {
   display: grid;
-  // Gear, the dropdowns' fill track, then the round controls cluster
-  // (write label button, the re-parented back + scroll-top circles, the
-  // exit X) — each control its own auto track.
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+  // Dropdowns (auto), flexible gap track, then the right cluster —
+  // write and back SHARE one track (mutually exclusive states, see
+  // mountContentHeader), scroll-top, gear and exit X follow. Explicit
+  // placement: hidden buttons drop out of auto placement and would
+  // shuffle the row.
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   min-width: 0;
   // No inline padding: the stage's own 1rem padding already offsets the
@@ -511,26 +491,47 @@ main.focus-content .diode {
   padding: calc($gap * 0.5) 0 0;
   margin-bottom: calc($gap * 0.25);
 
-  // Track spacing rides on margins, not a grid gap — the gear is
-  // optional (most domains render none) and the empty first track
-  // would still collect a gap.
-  > .focus-sidebar__settings {
-    // Track 1: the write action's left margin (via > .btn-v2) must not
-    // reach the gear — it would push it off the column's start edge.
-    margin-left: 0;
-    margin-right: calc($gap / 2);
+  > .focus-content-header__dropdowns {
+    grid-column: 1;
+    min-width: 0;
   }
+  > .focus-content-header__write,
+  > .focus-content__back {
+    grid-column: 3;
+  }
+  > .focus-content__scroll-top {
+    grid-column: 4;
+  }
+  > .focus-sidebar__settings {
+    grid-column: 5;
+  }
+  > .focus-sidebar__close {
+    grid-column: 6;
+  }
+
+  // Cluster rhythm rides on margins, not a grid gap — the gap TRACK is
+  // the spacer; a grid gap would also pad the optional dropdowns track.
   > .btn-v2,
   > .focus-sidebar__close {
     margin-left: calc($gap / 2);
   }
+}
 
-  // The portaled feed-dropdown row always sits in track 2 (gear, write
-  // and exit keep their auto tracks) and shrinks with the column —
-  // minmax(0, 1fr) plus this floor keep the Tabs fit-check working.
-  > .l-row--split,
-  > .l-row--right {
-    grid-column: 2;
+// The wide header's portaled feed-dropdown row: both dropdowns pack
+// LEFT (Latest first, the tabs beside it) — the old split/right
+// toggles died with the fill-track placement.
+.focus-content-header__dropdowns {
+  display: flex;
+  align-items: center;
+  gap: calc($gap * 0.5);
+  min-width: 0;
+
+  // Both feed dropdowns content-sized but shrinkable — the header's gap
+  // track absorbs the slack; a squeezed cluster narrows the pills
+  // instead of painting over the right controls.
+  > .timeline-primary-dropdown,
+  > .timeline-secondary-dropdown {
+    flex: 0 1 auto;
     min-width: 0;
   }
 }
@@ -887,7 +888,7 @@ aside.focus-sidebar {
       flex: 1 1 0;
 
       // Latest: content-sized, no shrink — the label stays readable.
-      > .timeline-view-dropdown {
+      > .timeline-primary-dropdown {
         flex-shrink: 0;
       }
 
@@ -1351,20 +1352,26 @@ aside.focus-sidebar section.meta {
 }
 
 // FV headings (helpers/focusViewHeader.ts): ONE unified style hook —
-// h1.fv.fv--<object-name>. Screen-reader-only by default (v1 + v2
-// phone); tablet/desktop shows the heading.
+// h1.fv.fv--<object-name>. Screen-reader-only in classic (v1) at every
+// breakpoint — the visible domain heading is a Focus-Shell feature
+// (v2 tablet/desktop); v2 phone hides it with every content h1 (the
+// tablet-down rule below). Gated on the html class, so the modes stay
+// consistent at every screen size (v1: never visible — the v1.9.14
+// contract; the ungated tablet-big unhide was the regression).
 .fv {
   @extend %visually-hidden;
 
   @include tablet-big {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0 0 $gap 0;
-    padding: 0;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
+    html.ui--focus & {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0 0 $gap 0;
+      padding: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+    }
   }
 }
 

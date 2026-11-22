@@ -247,14 +247,10 @@ export class FocusStage {
     next: Element | null;
   }> = [];
   /** The object-specific dropdown row: the surface's tab selector (the
-   * collapsed .tabs row carries it) + the Latest filter — portaled under
-   * the write action; the surfaces keep owning their machinery. */
+   * collapsed .tabs row carries it) + the Latest filter — portaled into
+   * the header row's lead (wide) / flat cell (phone); the surfaces keep
+   * owning their machinery. */
   private dropdownRow: HTMLElement | null = null;
-  /** Whether the dropdown row manages its own l-row--split/right class
-   * (the wide header's inner row, 1 vs 2 guests). The phone timeline
-   * header hosts both dropdowns in a FIXED flat cell — toggling there
-   * would wipe the cell's class. */
-  private dropdownRowTogglesSplit = false;
   /** Phone timeline-header cell: watches the cell for layout-driven
    * wrap re-measures (viewport resize, rotation). */
   private dropdownCellRo: ResizeObserver | null = null;
@@ -949,18 +945,16 @@ export class FocusStage {
       }>
         <svg aria-hidden="true"><use href="#icon-eye-closed"/></svg>
       </button>
-      <div class="focus-content__actions">
-        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__back" data-focus-action="back"
-          hidden
-          aria-label="${_('Back')}">
-          <svg aria-hidden="true"><use href="#icon-back"/></svg>
-        </button>
-        <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
-          hidden
-          aria-label="${_('Scroll to top')}">
-          <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
-        </button>
-      </div>
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__back" data-focus-action="back"
+        hidden
+        aria-label="${_('Back')}">
+        <svg aria-hidden="true"><use href="#icon-back"/></svg>
+      </button>
+      <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
+        hidden
+        aria-label="${_('Scroll to top')}">
+        <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
+      </button>
       ${DIODES[def.id] ?? ''}
       <div class="focus-content__content focus-content__content--${def.id}" data-focus-slot></div>
     `;
@@ -991,7 +985,10 @@ export class FocusStage {
       if (this.morphing || def.id === this.activeId) return;
       hideObject(def.id);
     });
-    // Action-button stack: the surface reports detail state via the frame
+    // Action buttons (back + scroll-to-top): permanent residents of the
+    // object root — wide re-parents them into the header row per header
+    // mount, phone keeps them in place (the scroll-top floats top-right
+    // via CSS). The surface reports detail state via the frame
     // (focusSurfaceFrame.setBackVisible bubbles 'focus:surface-back') —
     // the back action shows only while a detail replaces the list.
     const backBtn = el.querySelector(
@@ -1005,9 +1002,9 @@ export class FocusStage {
     let lastDetailOpen: boolean | null = null;
     el.addEventListener('focus:surface-back', e => {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
-      // Every back button of this object — the wide actions column's and
-      // the fv-header's standard slot (rebuilt per phone swap, so query
-      // fresh instead of holding a reference).
+      // Every back button of this object — the header row's instance
+      // and the fv-header's standard slot (rebuilt per phone swap, so
+      // query fresh instead of holding a reference).
       el.querySelectorAll("[data-focus-action='back']").forEach(b => {
         (b as HTMLElement).hidden = !detail?.visible;
       });
@@ -2419,13 +2416,14 @@ export class FocusStage {
   }
 
   /**
-   * The surface's two feed dropdowns ride the stack: the tab selector
-   * (the .tabs row itself — its collapsed state IS the dropdown, the
-   * Tabs component keeps managing it in place) and the Latest filter.
-   * Portaled with a restore contract; the row sits one line below the
-   * write action. The observer catches late surfaces (buildTabs is
-   * async) and rebuilds (tribe edits): a fresh .tabs replaces the
-   * portaled one (detaching the old one cleans up its Tabs wiring).
+   * The surface's feed dropdowns ride the header: phone (timeline) gets
+   * the .tabs row itself portaled (its collapsed state IS the tab
+   * selector, the Tabs component keeps managing it in place) plus the
+   * Latest filter; wide gets the Latest filter and the timeline's NATIVE
+   * secondary selector — tab rows never portal on wide (v2 desktop
+   * carries the v1 tab rows; the row stays on its surface, the observer
+   * just catches rebuilds to purge stale leftovers). Portaled with a
+   * restore contract; the row sits one line below the write action.
    */
   private mountSurfaceDropdowns(
     section: HTMLElement,
@@ -2438,12 +2436,9 @@ export class FocusStage {
     if (flatCell) {
       // Phone timeline header: the cell IS the portal home — both
       // dropdowns pack left inside it (the object row itself is the
-      // split: dropdowns left, gear right). No class toggling — the
-      // cell's class is fixed, the 1-vs-2 distribution the split/right
-      // classes handle on the wide header happens here via the cell's
-      // grid tracks.
+      // split: dropdowns left, gear right). Fixed class — the cell's
+      // styling never toggles.
       row.className = 'fv-header-timeline__dropdowns';
-      this.dropdownRowTogglesSplit = false;
       section.appendChild(row);
       // Layout-driven wrap re-measures (resize, rotation, keyboard).
       if (typeof ResizeObserver !== 'undefined') {
@@ -2452,10 +2447,12 @@ export class FocusStage {
         this.dropdownCellRo.observe(row);
       }
     } else {
-      const write = section.querySelector('[data-focus-stack-write]');
-      if (write) write.insertAdjacentElement('afterend', row);
-      else section.appendChild(row);
-      this.dropdownRowTogglesSplit = true;
+      // Wide content header: the row LEADS the grid (track 1) — both
+      // dropdowns pack left, the header's gap track follows. Fixed
+      // class, no split/right toggling (the old fill-track placement
+      // is gone).
+      row.className = 'focus-content-header__dropdowns';
+      section.appendChild(row);
     }
     this.dropdownRow = row;
     this.syncSurfaceDropdowns(host);
@@ -2472,34 +2469,74 @@ export class FocusStage {
   private syncSurfaceDropdowns(host: HTMLElement): void {
     const row = this.dropdownRow;
     if (!row) return;
+    const phoneCell = row.classList.contains('fv-header-timeline__dropdowns');
     const tabs = host.querySelector('.tabs') as HTMLElement | null;
     const latest = host.querySelector(
-      '.timeline-view-dropdown'
+      '.timeline-primary-dropdown'
     ) as HTMLElement | null;
     // Latest FIRST in the row (insert at the start): a rebuilt surface
     // ships a fresh dropdown while the old one is already gone (the
     // timeline's destroy tears its dropdown down) — appending would
-    // park it BEHIND the tabs and flip the cell order (the timeline
-    // header layout expects Latest left, tabs right).
+    // park it BEHIND the secondary and flip the cell order (the timeline
+    // header layout expects Latest left, the tab selector right).
     if (latest && latest.parentElement !== row) {
       this.portalDropdownGuest(latest, true);
     }
+    // The native secondary (the wide header's tab selector — TimelineView
+    // builds it as a real NnDropdown): WIDE only, second in the row. The
+    // phone flat cell keeps the collapsed-tabs dropdown (it rides inside
+    // the portaled .tabs row); the native one stays hidden at its
+    // surface home there.
+    if (!phoneCell) {
+      // Direct-child scope: the collapsed-tabs artifact carries the same
+      // identity class (the phone Latest parks beside it via the marker
+      // transfer) — only the NATIVE selector is a direct child of the
+      // tabs container, so a wide collapse must never get portaled here.
+      const secondary = host.querySelector(
+        '.timeline-view__tabs-container > .timeline-secondary-dropdown'
+      ) as HTMLElement | null;
+      const portaledSecondary = row.querySelector(
+        ':scope > .timeline-secondary-dropdown'
+      );
+      // NOTE: no "secondary gone" purge here — once portaled, the native
+      // lives OUTSIDE host, so a host lookup can never see it again; a
+      // purge keyed on that lookup would kill the live guest on the next
+      // observer tick. Replacement (surface rebuilt its header) is
+      // handled by the branch above: the fresh native removes the old
+      // portaled one on arrival.
+      if (secondary && secondary !== portaledSecondary) {
+        portaledSecondary?.remove();
+        this.portalDropdownGuest(secondary);
+      }
+    }
     const portaledTabs = row.querySelector('.tabs');
-    if (tabs && tabs !== portaledTabs) {
-      portaledTabs?.remove();
-      this.portalDropdownGuest(tabs);
+    if (phoneCell) {
+      // Phone flat cell: the collapsed-tabs dropdown IS the tab selector
+      // — the row portals (timeline phone header), the Tabs component
+      // keeps managing it in place. The collapse-to-dropdown transform
+      // stays the mobile tab mechanism everywhere (user contract).
+      if (tabs && tabs !== portaledTabs) {
+        portaledTabs?.remove();
+        this.portalDropdownGuest(tabs);
+      }
+    } else if (portaledTabs && portaledTabs !== tabs) {
+      // Wide: tab rows NEVER portal — every surface keeps its own tab
+      // row (the collapsed-in-header "All" dropdown regression; v2
+      // desktop carries the v1 tab rows, dropdowns there are native
+      // NnDropdowns only). A portaled leftover here is a replaced row
+      // (the surface rebuilt its header while the old row sat portaled)
+      // — detach it: the Tabs wiring self-cleans on its isConnected
+      // check, the guest purge below drops the dead entry.
+      portaledTabs.remove();
     }
-    // Both ride the row → split (tab selector left, Latest right);
-    // Latest alone → right-aligned. Phone flat cell: no toggling —
-    // the cell's class is fixed (see mountSurfaceDropdowns).
-    if (this.dropdownRowTogglesSplit) {
-      const wanted = row.children.length > 1 ? 'l-row--split' : 'l-row--right';
-      if (row.className !== wanted) row.className = wanted;
-    }
+    // Replacement purge: guest entries whose element left the DOM (the
+    // replaced portaled guest was removed) would re-insert a detached
+    // zombie on teardown — prune them.
+    this.dropdownGuests = this.dropdownGuests.filter(g => g.el.isConnected);
     // Phone flat cell: re-measure the long-value wrap after every
     // portal (a fresh tab row lands with its trigger still unbuilt —
     // retry frames cover the fit-check's async collapse).
-    if (row.classList.contains('fv-header-timeline__dropdowns')) {
+    if (phoneCell) {
       this.dropdownWrapRaf = requestAnimationFrame(() =>
         this.syncDropdownWrap()
       );
@@ -2540,7 +2577,7 @@ export class FocusStage {
     cancelAnimationFrame(this.dropdownWrapRaf);
     const tabs = cell.querySelector(':scope > .tabs') as HTMLElement | null;
     const latest = cell.querySelector(
-      ':scope > .timeline-view-dropdown'
+      ':scope > .timeline-primary-dropdown'
     ) as HTMLElement | null;
     const trigger = tabs?.querySelector(
       '.nn-dropdown__trigger'
@@ -2585,7 +2622,6 @@ export class FocusStage {
   private unmountSurfaceDropdowns(): void {
     this.dropdownMo?.disconnect();
     this.dropdownMo = null;
-    this.dropdownRowTogglesSplit = false;
     // Wrap measurement teardown: pending retry frame off, cell RO off.
     cancelAnimationFrame(this.dropdownWrapRaf);
     this.dropdownWrapRaf = 0;
@@ -2756,6 +2792,20 @@ export class FocusStage {
    * per phone detail swap (the variant follows the list ↔ detail
    * state).
    */
+  /** Rescue the per-object back/scroll-top buttons out of the dying
+   * header back into their owner's object root — the buttons are
+   * permanent residents of the object (listeners, tooltip and the
+   * scroll state ride the elements), the header is disposable. Runs
+   * before EVERY header removal: rebuilds AND the focus teardown (a
+   * header removal must never destroy them). */
+  private rescueActionButtons(): void {
+    this.contentHeader
+      ?.querySelectorAll(
+        "[data-focus-action='back'], [data-focus-action='scroll-top']"
+      )
+      .forEach(b => b.closest('main.focus-content')?.appendChild(b));
+  }
+
   private mountContentHeader(
     active: HTMLElement,
     activeId: string,
@@ -2766,20 +2816,7 @@ export class FocusStage {
     // time. This includes BOTH phone header variants (the timeline
     // header and the generic one) — the variant choice below rebuilds
     // the right one.
-    // First: rescue the per-object back/scroll-top buttons out of the
-    // dying header (they may have been re-parented into it on wide)
-    // back into their owner's actions overlay — the buttons are
-    // permanent residents of the object, the header is disposable.
-    this.contentHeader
-      ?.querySelectorAll(
-        "[data-focus-action='back'], [data-focus-action='scroll-top']"
-      )
-      .forEach(b => {
-        const home = b
-          .closest('main.focus-content')
-          ?.querySelector('.focus-content__actions');
-        if (home) home.appendChild(b);
-      });
+    this.rescueActionButtons();
     this.contentHeader?.remove();
     this.contentHeader = null;
     this.contentFab?.remove();
@@ -2859,22 +2896,17 @@ export class FocusStage {
     header.setAttribute('data-focus-content-header', '');
     // Clicks must never reach the grid (no object opens underneath).
     header.addEventListener('click', ev => ev.stopPropagation());
-    // Object gear (per-object settings) — same toggle contract the
-    // phone headers' gears have.
-    const gear = this.createObjectGear(def);
-    if (gear) header.appendChild(gear);
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', header);
     this.contentHeader = header;
-    // The surface's two feed dropdowns ride the row (after the gear).
+    // The surface's two feed dropdowns LEAD the row (leftmost cluster).
     this.mountSurfaceDropdowns(header, activeId);
-    // The write action closes the row (round icon button would waste
-    // the room — the full btn-v2 label fits beside the dropdowns).
+    // The write action opens the right cluster (the full btn-v2 label
+    // fits beside the circles).
     if (action && listState) {
       const write = document.createElement('button');
       write.type = 'button';
-      write.className = 'btn-v2 btn-v2--outline';
-      write.setAttribute('data-focus-stack-write', '');
+      write.className = 'btn-v2 btn-v2--outline focus-content-header__write';
       write.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
       write.addEventListener('click', ev => {
         ev.stopPropagation();
@@ -2885,23 +2917,25 @@ export class FocusStage {
       );
       header.appendChild(write);
     }
-    // The back + scroll-top circles join the row: their old home (the
-    // narrow actions column next to the surface) is gone — the freed
-    // gap + 30px went to the surface width. They are the object's
-    // PERMANENT instances (listeners and tooltip live on the element,
-    // re-parenting keeps them); rescue() returns them to the overlay on
-    // phone mounts. Provisional placement (write left, exit right) —
-    // final ordering TBD.
-    const actionsHome = active.querySelector('.focus-content__actions');
-    const backBtn = actionsHome?.querySelector("[data-focus-action='back']");
+    // The back + scroll-top circles follow: the object's PERMANENT
+    // instances (listeners and tooltip live on the element, re-parenting
+    // keeps them); rescueActionButtons() returns them to the object root
+    // on rebuilds/teardown. Back shares the write button's grid slot —
+    // the two are mutually exclusive (write rides the list state, back
+    // the detail state; the header rebuilds on the flip).
+    const backBtn = active.querySelector("[data-focus-action='back']");
     if (backBtn) header.appendChild(backBtn);
-    const scrollTopBtn = actionsHome?.querySelector(
+    const scrollTopBtn = active.querySelector(
       "[data-focus-action='scroll-top']"
     );
     if (scrollTopBtn) header.appendChild(scrollTopBtn);
-    // The exit X (back to the SV grid) — phone carries it in the
-    // timeline header's tools row or the generic header's close slot
-    // (the drawer tab owns the sidebar).
+    // The object gear (per-object settings) — same toggle contract the
+    // phone headers' gears have.
+    const gear = this.createObjectGear(def);
+    if (gear) header.appendChild(gear);
+    // The exit X (back to the SV grid) closes the row — phone carries
+    // it in the timeline header's tools row or the generic header's
+    // close slot (the drawer tab owns the sidebar).
     const exit = document.createElement('button');
     exit.type = 'button';
     exit.className =
@@ -2988,6 +3022,10 @@ export class FocusStage {
     if (!aside || !wrapper) return;
     // The surface's dropdowns back into the timeline (restore contract).
     this.unmountSurfaceDropdowns();
+    // The per-object back/scroll-top buttons out of the header first —
+    // they are permanent residents of the object root, the header is
+    // per-focus and dies here.
+    this.rescueActionButtons();
     // The column's header row + FAB are per-focus — they die here.
     this.contentHeader?.remove();
     this.contentHeader = null;
