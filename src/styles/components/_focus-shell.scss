@@ -1002,11 +1002,13 @@ aside.focus-sidebar {
   // Sidebar-edge cluster: the object gear plus the current detail's
   // optional lead (the composer's tab selector pill). DOM order is
   // [lead, gear]; the default (sidebar right) row puts the gear at the
-  // outer edge and the lead inward — sidebar LEFT mirrors via
-  // row-reverse (gear outermost), the exact inverse of the end cell's
-  // mirror.
+  // outer edge and the lead inward.
   .fv-header__side {
-    display: flex;
+    display: grid;
+    // Lead column can shrink (min 0) so a long tab pill squeezes instead
+    // of overflowing — the Tabs collapse logic measures the pill's real
+    // width; the gear column stays content-sized.
+    grid-template-columns: minmax(0, auto) auto;
     align-items: center;
     gap: calc($gap / 2);
     grid-column: 3;
@@ -1017,17 +1019,19 @@ aside.focus-sidebar {
     // into the cluster (the timeline header's dropdowns cell owns its
     // own fill rules — this cluster only packs).
     > .tabs {
-      flex: 0 1 auto;
       min-width: 0;
     }
   }
 
   // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the cluster moves there — gear outermost, lead inward.
-  .focus-stage.is-sidebar-left & .fv-header__side {
+  // the cluster moves there — gear outermost, lead inward. Explicit
+  // column placement mirrors the cluster (DOM order stays [lead, gear]).
+  .focus-stage.is-sidebar-left & .fv-header__side > :first-child {
+    grid-column: 2;
+  }
+
+  .focus-stage.is-sidebar-left & .fv-header__side > :last-child {
     grid-column: 1;
-    justify-self: start;
-    flex-direction: row-reverse;
   }
 
   .focus-stage.is-sidebar-left & .fv-header__end {
@@ -1201,10 +1205,12 @@ aside.focus-sidebar {
     // Typing dim: over long composer text the fixed mid-rim tab sits ON
     // the textarea's characters and makes them unreadable. While the
     // composer textarea holds focus the tab drops to 10% opacity; blur
-    // (tap anywhere outside the box) restores it. Pure CSS via :has —
-    // no listeners, no teardown; the base rule's $transition-all
-    // smooths the flip.
-    html:has(.new-note-view .textarea:focus) & {
+    // (tap anywhere outside the box) restores it. Pure CSS via :has,
+    // scoped to the stage — the recalc never leaves the stage subtree
+    // (a root-level :has would invalidate the whole document on every
+    // focus flip). No listeners, no teardown; the base rule's
+    // $transition-all smooths the flip.
+    .focus-stage:has(.new-note-view .textarea:focus) & {
       opacity: 0.1;
     }
   }
