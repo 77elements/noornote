@@ -164,10 +164,12 @@ html.ui--focus {
 
     @include tablet-big {
       // Wide (768+): content column FIRST, the aside column right of it
-      // (fixed layout, no mirror). The object keeps its internal
-      // surface+actions split (see main.focus-content--active).
-      // The content column caps at the surface width (600px surface +
-      // base gap + 30px actions strip): with room to spare the inherited
+      // (fixed layout, no mirror). The object is ONE column now — the
+      // former surface+actions split is gone, the surface fills the
+      // whole cap.
+      // The content column caps at the old split's total width (600px
+      // surface + base gap + 30px actions strip = what the surface owns
+      // since the strip died): with room to spare the inherited
       // justify-content: center centers the fixed two-column group;
       // between 768 and ~908 the minmax shrinks it instead of
       // overflowing (the old third breakpoint's job, now for free).
@@ -248,12 +250,6 @@ main.focus-content {
     grid-template-columns: 1fr;
     grid-template-rows: 100%;
     gap: $gap;
-
-    @include tablet-big {
-      // Wide (768+): the actions return to their own narrow column next
-      // to the surface — there is room for it here.
-      grid-template-columns: minmax(0, 1fr) 30px;
-    }
   }
 }
 
@@ -376,13 +372,14 @@ main.focus-content .diode {
   z-index: $z-back-bar;
 }
 
-// Object action buttons: the second column of the active object's grid
-// body (600px surface + base gap + 30px controls, see main.focus-content) —
-// every button fills the column width. Back is hidden until a detail view
-// is open (focusStage listens to the surface's 'focus:surface-back' event);
-// scroll-to-top is hidden until the column is scrolled. Settings opens
-// the ED-b drawer with the object's own settings panel (per-object
-// settings, dissolves the v1 UI settings step by step).
+// Object action buttons' home: on PHONE a bare positioning wrapper at
+// the active object's top-right — the buttons carry their own circle
+// chrome (the outlined back, the filled scroll-top). The old WIDE grid
+// column (600px surface + base gap + 30px controls) is gone: wide
+// re-parents the buttons into .focus-content-header. Back is hidden
+// until a detail view is open (focusStage listens to the surface's
+// 'focus:surface-back' event); scroll-to-top is hidden until the column
+// is scrolled.
 .focus-content__actions {
   display: none;
   // Phone: a bare positioning wrapper at the top-right — the buttons
@@ -416,20 +413,12 @@ main.focus-content .diode {
   }
 
   @include tablet-big {
-    // Tablet/desktop: back in the narrow column next to the surface —
-    // there is room for it on these widths.
-    position: static;
-    flex-direction: column;
-    gap: 10px;
-    padding: 0;
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    // Explicit cell: column 2, row 1. DOM order (actions before surface)
-    // would otherwise push the surface to an auto-placed second row via the
-    // sparse packing cursor.
-    grid-column: 2;
-    grid-row: 1;
+    // Wide: no overlay — the buttons live in the content header row
+    // (re-parented per header mount, focusStage.ts). The div would
+    // otherwise claim a grid row (+ its gap) as an empty phantom.
+    main.focus-content--active & {
+      display: none;
+    }
   }
 }
 
@@ -437,50 +426,20 @@ main.focus-content .diode {
   // The molecule family (btn-v2 btn-v2--outline btn-v2--circle) carries
   // the look on every breakpoint. Phone: ONLY the fv-header's standard
   // slot instance exists (the reserved slot left of the close) — the
-  // wide actions column's instance stays display:none there. Wide: the
-  // outline pill fills the 30px column — scoped one notch above the
-  // molecule (same specificity loses, buttons load after this file).
+  // overlay's instance stays display:none there. Wide: the header row's
+  // instance (same button, re-parented).
   @include tablet-down {
     .focus-content__actions & {
       display: none;
-    }
-  }
-
-  @include tablet-big {
-    .focus-content__actions & {
-      width: 100%;
-      height: 30px;
     }
   }
 }
 
 .focus-content__scroll-top {
   // The filled-circle look lives in the molecule (btn-v2
-  // btn-v2--circle-filled, 40px); only the desktop actions-column
-  // variant stays the shell's business.
+  // btn-v2--circle-filled, 40px) — on phone in the overlay, wide in the
+  // content header row.
   cursor: pointer;
-
-  @include tablet-big {
-    // The 30px column can't host the 40px circle — the outline pill
-    // fills it instead. Scoped to the column host: one notch above the
-    // molecule (buttons load after this file, same specificity loses).
-    .focus-content__actions & {
-      width: 100%;
-      height: 30px;
-      border: 2px solid var(--color-4);
-      // 50% on the wide box renders the pill (browser-capped) — as
-      // before.
-      border-radius: 50%;
-      background: var(--color-1);
-      color: var(--color-4);
-    }
-
-    .focus-content__actions &:hover,
-    .focus-content__actions &:active,
-    .focus-content__actions &:focus {
-      color: var(--color-5);
-    }
-  }
 }
 
 // The stack header's gear is a toggle: active while the object's ED-b
@@ -515,10 +474,10 @@ main.focus-content .diode {
     display: none;
   }
 
-  // The header row takes row 1, the surface slot (and — wide — the
-  // actions column) drop to row 2. The header sits ABOVE the scroller
-  // (outside .focus-content__content), so nothing ever slides beneath
-  // it — no background, no sticky, no box-model exception.
+  // The header row takes row 1, the surface slot drops to row 2. The
+  // header sits ABOVE the scroller (outside .focus-content__content), so
+  // nothing ever slides beneath it — no background, no sticky, no
+  // box-model exception.
   grid-template-rows: auto 1fr;
 
   .focus-content-header,
@@ -531,10 +490,6 @@ main.focus-content .diode {
   .focus-content__content {
     grid-row: 2;
   }
-
-  .focus-content__actions {
-    grid-row: 2;
-  }
 }
 
 // The focused column's ONE header row: object gear, the surface's two
@@ -544,7 +499,10 @@ main.focus-content .diode {
 // .post-focus-object).
 .focus-content-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  // Gear, the dropdowns' fill track, then the round controls cluster
+  // (write label button, the re-parented back + scroll-top circles, the
+  // exit X) — each control its own auto track.
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   min-width: 0;
   // No inline padding: the stage's own 1rem padding already offsets the
@@ -1335,8 +1293,8 @@ aside.focus-sidebar section.meta {
 // The only sanctioned override on .view-content is the focus-scoped top
 // spacing below (clears the ED-t overlay).
 .focus-content__content {
-  grid-column: 1; // first column of the active object's grid body
-  grid-row: 1; // pinned — see .focus-content__actions
+  grid-column: 1; // the object's single column
+  grid-row: 1; // focused state moves it to row 2 (header above)
   height: 100%;
   // ED-b clearance, uniform for EVERY focus view: the slot's content box
   // ends $fv-padding-bottom above the bottom edge, so height:100% view

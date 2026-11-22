@@ -1,7 +1,8 @@
 /**
  * Focus Stage (v2) — builds the FS grid of primary domain circles inside
  * #focus-stage and owns the unified morph logic: clicking a circle grows
- * it into the center column (600px surface + actions rail), the other
+ * it into the center column (one 646px column: the old 600px surface
+ * grew by the retired actions rail's gap + 30px), the other
  * circles shift aside, the
  * domain surface mounts BEFORE the morph — document flow: the column
  * height is its content height, so the FLIP animates to the laid-out
@@ -9,8 +10,7 @@
  * grid.
  *
  * Morph technique: FLIP on the real elements via the Web Animations API.
- * The grid switches to `1fr calc(600px + $gap + 30px) 1fr` and every object animates from its
- * previous geometry to the new one — top-left-anchored translate for the
+ * The grid switches to `1fr calc(600px + $gap + 30px) 1fr` and every object animates from its * previous geometry to the new one — top-left-anchored translate for the
  * position delta, px-animated width/height for size changes (no scale, so
  * the 2px border stays 2px; animated height is capped at the viewport
  * bottom — the beyond-fold rest snaps invisibly after the animation), and
@@ -2766,6 +2766,20 @@ export class FocusStage {
     // time. This includes BOTH phone header variants (the timeline
     // header and the generic one) — the variant choice below rebuilds
     // the right one.
+    // First: rescue the per-object back/scroll-top buttons out of the
+    // dying header (they may have been re-parented into it on wide)
+    // back into their owner's actions overlay — the buttons are
+    // permanent residents of the object, the header is disposable.
+    this.contentHeader
+      ?.querySelectorAll(
+        "[data-focus-action='back'], [data-focus-action='scroll-top']"
+      )
+      .forEach(b => {
+        const home = b
+          .closest('main.focus-content')
+          ?.querySelector('.focus-content__actions');
+        if (home) home.appendChild(b);
+      });
     this.contentHeader?.remove();
     this.contentHeader = null;
     this.contentFab?.remove();
@@ -2871,6 +2885,20 @@ export class FocusStage {
       );
       header.appendChild(write);
     }
+    // The back + scroll-top circles join the row: their old home (the
+    // narrow actions column next to the surface) is gone — the freed
+    // gap + 30px went to the surface width. They are the object's
+    // PERMANENT instances (listeners and tooltip live on the element,
+    // re-parenting keeps them); rescue() returns them to the overlay on
+    // phone mounts. Provisional placement (write left, exit right) —
+    // final ordering TBD.
+    const actionsHome = active.querySelector('.focus-content__actions');
+    const backBtn = actionsHome?.querySelector("[data-focus-action='back']");
+    if (backBtn) header.appendChild(backBtn);
+    const scrollTopBtn = actionsHome?.querySelector(
+      "[data-focus-action='scroll-top']"
+    );
+    if (scrollTopBtn) header.appendChild(scrollTopBtn);
     // The exit X (back to the SV grid) — phone carries it in the
     // timeline header's tools row or the generic header's close slot
     // (the drawer tab owns the sidebar).
