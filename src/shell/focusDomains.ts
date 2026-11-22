@@ -110,6 +110,15 @@ export interface FocusDomainSurfaceView {
    * generic header).
    */
   isDetailOpen?(): boolean;
+  /**
+   * An element the surface's current detail wants mounted in the
+   * fv-header's sidebar-edge cluster (phone), beside the settings gear
+   * — e.g. the composer's tab selector pill. The stage MOVES the
+   * element out of the detail's DOM (portal) and restores it to its
+   * original spot on header teardown. Null = no reservation: the
+   * cluster stays gear-only.
+   */
+  headerLead?(): HTMLElement | null;
 }
 
 /** A mounted domain surface, ready to attach into the focus column. */

@@ -990,17 +990,35 @@ aside.focus-sidebar {
     justify-self: start;
   }
 
-  .fv-header__gear {
+  // Sidebar-edge cluster: the object gear plus the current detail's
+  // optional lead (the composer's tab selector pill). DOM order is
+  // [lead, gear]; the default (sidebar right) row puts the gear at the
+  // outer edge and the lead inward — sidebar LEFT mirrors via
+  // row-reverse (gear outermost), the exact inverse of the end cell's
+  // mirror.
+  .fv-header__side {
+    display: flex;
+    align-items: center;
+    gap: calc($gap / 2);
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
+
+    // The portaled tab selector: content-sized pill, never stretches
+    // into the cluster (the timeline header's dropdowns cell owns its
+    // own fill rules — this cluster only packs).
+    > .tabs {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
   }
 
   // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the gear moves there and the end cell takes the right slot.
-  .focus-stage.is-sidebar-left & .fv-header__gear {
+  // the cluster moves there — gear outermost, lead inward.
+  .focus-stage.is-sidebar-left & .fv-header__side {
     grid-column: 1;
     justify-self: start;
+    flex-direction: row-reverse;
   }
 
   .focus-stage.is-sidebar-left & .fv-header__end {

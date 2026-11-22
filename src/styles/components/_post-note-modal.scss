@@ -29,6 +29,14 @@
     min-height: 200px;
     height: auto;
     resize: none;
+    // v2 chrome: the 2px color-4 ring is the box's resting state (the
+    // shared molecule rests on 1px color-3; focus adds its glow on top).
+    border: 2px solid var(--color-4);
+
+    // Typing focus: the box sinks to the solid surface color.
+    &:focus {
+      background: var(--color-1);
+    }
   }
 
   &__title {
@@ -55,6 +63,14 @@
   .post-note-toolbar .post-note-client-tag,
   .post-note-toolbar .post-note-relay-selector {
     margin-inline-start: 0;
+  }
+
+  // Tab row portaled into a stage header (phone fv-header cluster, wide
+  // content header row): the leftover wrapper holds only whitespace —
+  // collapse it so no empty row eats composer height. `:has(*)` (any
+  // element child) keeps the row alive while the tabs are in flow.
+  .post-note-header:not(:has(*)) {
+    display: none;
   }
 }
 

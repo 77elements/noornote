@@ -232,6 +232,14 @@ export class FocusStage {
   /** The generic one-line FV header (gear + close), built in phone mode
    * for every FV that is not the timeline's list state. */
   private fvHeader: HTMLElement | null = null;
+  /** fv-header lead guests (e.g. the composer's tab selector riding the
+   * sidebar-edge cluster): recorded original DOM spots, restored on
+   * header teardown — the same contract as the dropdown guests. */
+  private fvHeaderLeadGuests: Array<{
+    el: HTMLElement;
+    parent: HTMLElement;
+    next: Element | null;
+  }> = [];
   /** Portaled guests with their original DOM spots (restore contract). */
   private timelineHeaderGuests: Array<{
     el: HTMLElement;
@@ -1998,16 +2006,35 @@ export class FocusStage {
     // In the column now — clicks must never reach the grid (no object
     // opens underneath).
     bar.addEventListener('click', ev => ev.stopPropagation());
-    // Settings gear (per-object settings) — same toggle contract as the
-    // timeline header's gear and the wide header's. Its own cell carries
-    // the edge placement (the shared helper's button classes stay
-    // placement-free).
+    // Sidebar-edge cluster: the settings gear (per-object settings) —
+    // same toggle contract as the timeline header's gear and the
+    // wide header's — plus the view's optional lead (e.g. the
+    // composer's tab selector pill). The cell mirrors with the sidebar
+    // side like every fv-header control; the lead exists ONLY while
+    // the current detail provides one (no reservation otherwise).
     const gear = this.createObjectGear(def);
-    if (gear) {
-      const gearCell = document.createElement('div');
-      gearCell.className = 'fv-header__gear';
-      gearCell.appendChild(gear);
-      bar.appendChild(gearCell);
+    const lead = this.surfaces.get(def.id)?.view?.headerLead?.() ?? null;
+    if (gear || lead) {
+      const sideCell = document.createElement('div');
+      sideCell.className = 'fv-header__side';
+      if (lead) {
+        // Portal the guest, remembering its original spot (ONE entry
+        // per element — refreshed on re-portal, the same dedup the
+        // dropdown guests use).
+        if (lead.parentElement) {
+          const rec = {
+            el: lead,
+            parent: lead.parentElement,
+            next: lead.nextElementSibling,
+          };
+          const existing = this.fvHeaderLeadGuests.find(g => g.el === lead);
+          if (existing) Object.assign(existing, rec);
+          else this.fvHeaderLeadGuests.push(rec);
+        }
+        sideCell.appendChild(lead);
+      }
+      if (gear) sideCell.appendChild(gear);
+      bar.appendChild(sideCell);
     }
     // Close: leaves the focus back to the SV grid — the same action the
     // timeline header's exit carries. It shares the END cell with the
@@ -2044,6 +2071,20 @@ export class FocusStage {
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', bar);
     this.fvHeader = bar;
+  }
+
+  /** Teardown of the generic fv-header: lead guests back to their
+   * recorded spots FIRST (defensively — the recorded parents may live
+   * in a cached, disconnected view element; restore into them ANYWAY,
+   * the guests ride the cache back on reopen), then the bar itself. */
+  private unmountFvHeader(): void {
+    for (const { el, parent, next } of this.fvHeaderLeadGuests) {
+      if (next && next.parentElement === parent) parent.insertBefore(el, next);
+      else parent.appendChild(el);
+    }
+    this.fvHeaderLeadGuests = [];
+    this.fvHeader?.remove();
+    this.fvHeader = null;
   }
 
   /**
@@ -2729,8 +2770,7 @@ export class FocusStage {
     this.contentFab?.remove();
     this.contentFab = null;
     this.unmountTimelineHeader();
-    this.fvHeader?.remove();
-    this.fvHeader = null;
+    this.unmountFvHeader();
     // Dropdown guests back to the surface BEFORE the rebuild — the old
     // observer disconnects, a fresh one re-portals below.
     this.unmountSurfaceDropdowns();
@@ -2918,8 +2958,7 @@ export class FocusStage {
     // Phone header guests (refresh, scroll-to-top) back to the surface;
     // both header variants die with the focus.
     this.unmountTimelineHeader();
-    this.fvHeader?.remove();
-    this.fvHeader = null;
+    this.unmountFvHeader();
     this.stackDismiss?.();
     this.stackDismiss = null;
     this.sidebarOpen = false;

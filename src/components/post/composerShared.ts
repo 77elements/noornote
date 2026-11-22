@@ -362,15 +362,18 @@ export function composerDraftsPanel(handlers: {
 /** Build the shared modal event handlers (tabs, textarea, action buttons). */
 export function createComposerEventHandlers(config: {
   modalSelector: string;
+  /** Optional full selector for the tab buttons (see ModalEventHandlerConfig). */
+  tabsSelector?: string | undefined;
   currentTab: TabMode;
   onTabSwitch: (tab: TabMode) => void;
   onTextInput: (value: string) => void;
-  onCancel: () => void;
+  onCancel?: (() => void) | undefined;
   onSubmit: () => void;
   onSaveDraft: () => void;
 }): ModalEventHandlerManager {
   const manager = new ModalEventHandlerManager({
     modalSelector: config.modalSelector,
+    tabsSelector: config.tabsSelector,
     textareaSelector: '[data-textarea]',
     activeTabClass: 'tab--active',
     currentTab: config.currentTab,
@@ -522,6 +525,13 @@ export function composerActionsHtml(opts: {
   hintId: string;
   hintHtml: string;
   showSaveDraft: boolean;
+  /**
+   * Render the Cancel button (default true). The v2 flat composer
+   * omits it — its fv-header Back button routes through the same
+   * unsaved-content guard, so a second Cancel would be a duplicate
+   * dismiss affordance.
+   */
+  showCancel?: boolean | undefined;
   isValid: boolean;
   postLabel: string;
   /**
@@ -544,7 +554,7 @@ export function composerActionsHtml(opts: {
         </div>
         <div>
           ${opts.showSaveDraft ? `<button class="${btnPassive}" data-action="save-draft">${_('Save draft')}</button>` : ''}
-          <button class="${btnPassive}" data-action="cancel">${_('Cancel')}</button>
+          ${opts.showCancel === false ? '' : `<button class="${btnPassive}" data-action="cancel">${_('Cancel')}</button>`}
           <button class="${btn}" data-action="post" ${opts.isValid ? '' : 'disabled'}>${opts.postLabel}</button>
         </div>
       </div>

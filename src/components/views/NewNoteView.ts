@@ -78,6 +78,7 @@ import {
   takePendingComposerRequest,
   type HighlightSource,
 } from '../../helpers/composerHandoff';
+import { TABS_SCOPE } from '../post/composerTabsScope';
 
 /** Scope root for all composer queries (unique per view instance). */
 const SCOPE = '.new-note-view';
@@ -179,6 +180,19 @@ export class NewNoteView extends View {
 
   getElement(): HTMLElement {
     return this.container;
+  }
+
+  /**
+   * fv-header lead (FocusDomainSurfaceView hook): the tab selector row
+   * rides the header's sidebar-edge cluster on phone — the stage moves
+   * the element there and restores it on teardown (wide portals it via
+   * the surface-dropdowns machinery instead).
+   */
+  headerLead(): HTMLElement | null {
+    const tabs = this.container.querySelector(
+      '.post-note-header .tabs'
+    ) as HTMLElement | null;
+    return tabs;
   }
 
   /**
@@ -408,6 +422,9 @@ export class NewNoteView extends View {
       hintId: 'new-note-schedule-hint',
       hintHtml: this.renderScheduleHintHtml(),
       showSaveDraft: !this.highlightSource,
+      // No Cancel: the fv-header Back button dismisses through the same
+      // unsaved-content guard — a second affordance would duplicate it.
+      showCancel: false,
       isValid,
       postLabel: label,
       // v2 surface: the action row speaks the btn-v2 system.
@@ -564,6 +581,9 @@ export class NewNoteView extends View {
 
     this.controls.eventHandlerManager = createComposerEventHandlers({
       modalSelector: `${SCOPE} .post-note-composer`,
+      // The tab row may live outside the composer DOM (portaled into a
+      // stage header) — the full-scope selector reaches it there.
+      tabsSelector: `${TABS_SCOPE} [data-tab]`,
       currentTab: this.currentTab,
       onTabSwitch: tab => this.switchTab(tab),
       onTextInput: value => {
@@ -571,7 +591,6 @@ export class NewNoteView extends View {
         this.updatePostButton();
         this.scheduleAutoGrow();
       },
-      onCancel: () => this.handleCancel(),
       onSubmit: () => void this.handlePost(),
       onSaveDraft: () => this.handleSaveDraft(),
     });
@@ -592,7 +611,7 @@ export class NewNoteView extends View {
    */
   private switchTab(tab: TabMode): void {
     this.currentTab = tab;
-    setComposerActiveTab(SCOPE, tab);
+    setComposerActiveTab(TABS_SCOPE, tab);
 
     const rendered = switchComposerTab({
       modalSelector: `${SCOPE} .post-note-composer`,
@@ -618,7 +637,7 @@ export class NewNoteView extends View {
       },
       ...composerDraftsPanel({
         onOpen: draft => this.handleOpenDraft(draft),
-        onChanged: () => updateComposerDraftsBadge(SCOPE),
+        onChanged: () => updateComposerDraftsBadge(TABS_SCOPE),
       }),
     });
 
@@ -803,21 +822,6 @@ export class NewNoteView extends View {
   }
 
   /**
-   * Handle cancel button click
-   */
-  private handleCancel(): void {
-    // Route through the same unsaved-content guard as the surface back
-    // action so every dismiss path behaves identically. When the guard
-    // defers (dirty note), askSaveDraftThenClose() owns the cleanup + close.
-    if (this.confirmBack()) {
-      this.closing = true;
-      this.cleanup();
-      this.releaseOnDemandAddons();
-      this.onClose();
-    }
-  }
-
-  /**
    * Ask whether to keep the unsent note as a draft, then close.
    * Yes → persist via NoteDraftService; No (incl. ESC on the dialog) → discard.
    */
@@ -900,7 +904,10 @@ export class NewNoteView extends View {
    */
   private handleSaveDraft(): void {
     saveComposerDraft({
-      modalScope: SCOPE,
+      // TABS_SCOPE: the drafts badge lives on the tab row, which may be
+      // portaled into a stage header; the textarea query's extra
+      // alternatives match nothing (it stays in the composer).
+      modalScope: TABS_SCOPE,
       draftType: 'note',
       fallbackContent: this.content,
     });
@@ -916,7 +923,7 @@ export class NewNoteView extends View {
     error?: unknown
   ): void {
     composerPostFailure({
-      modalScope: SCOPE,
+      modalScope: TABS_SCOPE,
       draftType: 'note',
       fallbackContent: this.content,
       modalContainer: null,
