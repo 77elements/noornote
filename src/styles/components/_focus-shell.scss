@@ -476,14 +476,12 @@ main.focus-content .diode {
 // write action as the FAB (see .post-focus-object); this row is
 // wide-only.
 .focus-content-header {
-  display: grid;
-  // Dropdowns (auto), flexible gap track, then the right cluster —
-  // write and back SHARE one track (mutually exclusive states, see
-  // mountContentHeader), scroll-top, gear and exit X follow. Explicit
-  // placement: hidden buttons drop out of auto placement and would
-  // shuffle the row.
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto auto auto auto;
-  align-items: center;
+  // The layout system carries the two-group split (l-row--split on the
+  // element): the dropdowns cell leads left (left-aligned group), the
+  // action cluster rides right (last child, margin-inline-start: auto).
+  // Override: NO wrap — the split's wrap re-broke the row into a second
+  // line (the SNV back-button case); the dropdowns cell shrinks instead.
+  flex-wrap: nowrap;
   min-width: 0;
   // No inline padding: the stage's own 1rem padding already offsets the
   // column — any extra here double-pads against the header variants'
@@ -492,28 +490,26 @@ main.focus-content .diode {
   margin-bottom: calc($gap * 0.25);
 
   > .focus-content-header__dropdowns {
-    grid-column: 1;
     min-width: 0;
   }
-  > .focus-content-header__write,
-  > .focus-content__back {
-    grid-column: 3;
-  }
-  > .focus-content__scroll-top {
-    grid-column: 4;
-  }
-  > .focus-sidebar__settings {
-    grid-column: 5;
-  }
-  > .focus-sidebar__close {
-    grid-column: 6;
+
+  // The right cluster never shrinks — buttons keep their footprint, the
+  // squeeze goes to the dropdowns cell.
+  > .focus-content-header__actions {
+    flex-shrink: 0;
   }
 
-  // Cluster rhythm rides on margins, not a grid gap — the gap TRACK is
-  // the spacer; a grid gap would also pad the optional dropdowns track.
-  > .btn-v2,
-  > .focus-sidebar__close {
-    margin-left: calc($gap / 2);
+  // RESERVED back slot right of the write button: the space is held in
+  // BOTH states (the detail state re-parents its button into it, the
+  // list state keeps the space) — the cluster never reflows across the
+  // flip. 2rem = the .btn--circle footprint.
+  .focus-content-header__back-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
   }
 }
 

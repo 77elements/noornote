@@ -2890,19 +2890,28 @@ export class FocusStage {
     }
     // Wide: the column's ONE header row — the row sits above the
     // surface slot, so nothing scrolls beneath it (no background, no
-    // sticky, no box-model exception anywhere).
+    // sticky, no box-model exception anywhere). The layout system
+    // carries the two-group split (l-row--split): the dropdowns cell
+    // leads left, the action cluster rides right.
     const header = document.createElement('div');
-    header.className = 'focus-content-header';
+    header.className = 'focus-content-header l-row--split';
     header.setAttribute('data-focus-content-header', '');
     // Clicks must never reach the grid (no object opens underneath).
     header.addEventListener('click', ev => ev.stopPropagation());
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', header);
     this.contentHeader = header;
-    // The surface's two feed dropdowns LEAD the row (leftmost cluster).
+    // The surface's two feed dropdowns LEAD the row (left cluster).
     this.mountSurfaceDropdowns(header, activeId);
-    // The write action opens the right cluster (the full btn-v2 label
-    // fits beside the circles).
+    // The right cluster cell (l-row--split's last child — pinned right).
+    // New action buttons (future share/co.) mount INTO this cell,
+    // inserted BEFORE the scroll-top anchor: they appear right of the
+    // reserved back slot, left of the chrome circles.
+    const actions = document.createElement('div');
+    actions.className = 'focus-content-header__actions';
+    header.appendChild(actions);
+    // The write action opens the cluster (the full btn-v2 label fits
+    // beside the circles).
     if (action && listState) {
       const write = document.createElement('button');
       write.type = 'button';
@@ -2915,24 +2924,30 @@ export class FocusStage {
       this.tooltipDisposers.push(
         Tooltip.attach(write, action.label, { placement: 'bottom' })
       );
-      header.appendChild(write);
+      actions.appendChild(write);
     }
+    // The RESERVED back slot follows: right of the write button, the
+    // space is ALWAYS held (2rem circle footprint) — the detail state
+    // re-parents its button into it, the list state keeps the space.
+    // The old shared grid track (write + back in one column) wrapped
+    // the back to a second row when both actions rode the header.
+    const backSlot = document.createElement('span');
+    backSlot.className = 'focus-content-header__back-slot';
+    const backBtn = active.querySelector("[data-focus-action='back']");
+    if (backBtn) backSlot.appendChild(backBtn);
+    actions.appendChild(backSlot);
     // The back + scroll-top circles follow: the object's PERMANENT
     // instances (listeners and tooltip live on the element, re-parenting
     // keeps them); rescueActionButtons() returns them to the object root
-    // on rebuilds/teardown. Back shares the write button's grid slot —
-    // the two are mutually exclusive (write rides the list state, back
-    // the detail state; the header rebuilds on the flip).
-    const backBtn = active.querySelector("[data-focus-action='back']");
-    if (backBtn) header.appendChild(backBtn);
+    // on rebuilds/teardown.
     const scrollTopBtn = active.querySelector(
       "[data-focus-action='scroll-top']"
     );
-    if (scrollTopBtn) header.appendChild(scrollTopBtn);
+    if (scrollTopBtn) actions.appendChild(scrollTopBtn);
     // The object gear (per-object settings) — same toggle contract the
     // phone headers' gears have.
     const gear = this.createObjectGear(def);
-    if (gear) header.appendChild(gear);
+    if (gear) actions.appendChild(gear);
     // The exit X (back to the SV grid) closes the row — phone carries
     // it in the timeline header's tools row or the generic header's
     // close slot (the drawer tab owns the sidebar).
@@ -2947,7 +2962,7 @@ export class FocusStage {
       ev.stopPropagation();
       void this.close();
     });
-    header.appendChild(exit);
+    actions.appendChild(exit);
   }
 
   /** The trio rows: built ONCE into the sidebar's notifiers section —
