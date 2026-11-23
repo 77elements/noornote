@@ -59,6 +59,7 @@ import {
   type FocusSettingsView,
 } from './focusDomains';
 import { loadHiddenObjectIds, hideObject } from './hiddenObjectsStore';
+import { flyHideToEdb } from './focusHideFlight';
 import { NnDropdown } from '../components/ui/NnDropdown';
 import {
   FOCUS_OBJECT_SETS,
@@ -286,6 +287,8 @@ export class FocusStage {
   };
   /** ED-b bottom drawer (object settings), injected by the shell. */
   private drawer: FocusSettingsDrawer | null = null;
+  /** True while the ED-b sits open (any panel) — the hide flight reads it. */
+  private drawerOpen = false;
   private settingsView: FocusSettingsView | null = null;
   private settingsDef: FocusDomainDef | null = null;
   private settingsHost: HTMLElement | null = null;
@@ -804,6 +807,33 @@ export class FocusStage {
   }
 
   /**
+   * v2 eye candy (2026-11-24): the hidden circle's ride into the ED-b.
+   * Opens the drawer when closed (tab-open → Hidden Features panel),
+   * then focusHideFlight clones the circle and flies it into the fresh
+   * compact chip. Fire-and-forget overlay — if the drawer instead shows
+   * a gear settings panel, no chip appears and the flight times out to
+   * the plain instant hide.
+   */
+  private flyHideToEdb(domainId: string, circle: HTMLElement): void {
+    const drawer = this.drawer;
+    if (!drawer) return;
+    flyHideToEdb(
+      circle,
+      () => {
+        if (!this.drawerOpen) {
+          drawer.open();
+          return true; // had to open — the slide needs to settle first
+        }
+        return false;
+      },
+      () =>
+        drawer.panel.querySelector<HTMLElement>(
+          `[data-hidden-grid] [data-domain-id="${domainId}"]`
+        ) ?? null
+    );
+  }
+
+  /**
    * Wire the ED-b bottom drawer (the shell owns it; the stage mounts the
    * per-object settings panel into its panel on the gear action).
    */
@@ -811,11 +841,17 @@ export class FocusStage {
     this.drawer = drawer;
     // Any close path (tab click, drag snap, programmatic close) tears the
     // mounted panel down and clears the gear's active state.
-    drawer.setOnClosed(() => this.onSettingsClosed());
+    drawer.setOnClosed(() => {
+      this.drawerOpen = false;
+      this.onSettingsClosed();
+    });
     // Tab-open (no gear): the drawer opens onto the Hidden Features
     // panel (SV) or an empty panel (FV — future home of the system
     // logs with their diag-log export buttons).
-    drawer.setOnOpened(() => this.onDrawerOpened());
+    drawer.setOnOpened(() => {
+      this.drawerOpen = true;
+      this.onDrawerOpened();
+    });
   }
 
   /**
@@ -1061,6 +1097,10 @@ export class FocusStage {
     hideBtn?.addEventListener('click', e => {
       e.stopPropagation();
       if (this.morphing || def.id === this.activeId) return;
+      // v2 eye candy (focusHideFlight.ts): the ED-b opens first, then a
+      // clone of the circle flies into its compact chip. Pure overlay —
+      // the hide itself below stays optimistic and unanimated.
+      this.flyHideToEdb(def.id, el);
       hideObject(def.id);
     });
     // Action buttons (back + scroll-to-top): permanent residents of the

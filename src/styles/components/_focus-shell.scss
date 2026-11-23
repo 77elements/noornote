@@ -1897,6 +1897,76 @@ html.ui--focus .video-editor .post-note-relay-selector {
   }
 }
 
+// Hide flight (v2, 2026-11-24, focusHideFlight.ts): the fixed-position
+// clone carries the SV circle from the grid down into the ED-b. Geometry
+// (left/top/width/height) is set inline by the module — here only the
+// overlay contract. SPECIFICITY: the clone is a main.focus-content whose
+// stylesheet position: relative (0,1,1) beats a bare .focus-fly-v2
+// (0,1,0) — with the bare class the ball stays in page flow at body end
+// (off-screen, invisible flight). The compound selector outranks it.
+// Impact squash-and-stretch (the Flummi) plays on the REAL compact chip
+// at handover; transform-origin bottom = it strikes the slot from above.
+main.focus-content.focus-fly-v2 {
+  position: fixed;
+  margin: 0;
+  pointer-events: none;
+  z-index: $z-hide-flight;
+}
+
+.focus-content-compact--landing-v2 {
+  transform-origin: 50% 100%;
+  animation: focus-fly-land-v2 650ms cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+
+// During the hide flight the fresh compact chip stays invisible — the
+// flying ball takes its place until the arrival handover (added/removed
+// by focusHideFlight.ts). visibility keeps the slot laid out, so the
+// flight target geometry stays correct.
+.focus-content-compact--flight-pending-v2 {
+  visibility: hidden;
+}
+
+// Comet trail along the flight arc (focusHideFlight.ts): the container
+// spans the viewport but carries nothing itself (pointer-events none);
+// each dot is placed inline by the module, lingers, shrinks, fades.
+.focus-fly-trail-v2 {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: $z-hide-flight - 1; // dots behind the flying ball
+}
+
+.focus-fly-trail-dot-v2 {
+  position: absolute;
+  border-radius: $radius-full;
+  background: var(--color-3); // light purple — visible on every theme
+  box-shadow: $text-glow;
+}
+
+@keyframes focus-fly-land-v2 {
+  0% {
+    transform: scale(1.3, 0.5); // first impact
+  }
+  16% {
+    transform: scale(0.9, 1.14); // rebound stretch
+  }
+  30% {
+    transform: translateY(-9px) scale(0.98, 1.02); // hop 1 apex
+  }
+  46% {
+    transform: scale(1.14, 0.78); // second impact, smaller
+  }
+  62% {
+    transform: translateY(-3px); // hop 2 apex
+  }
+  78% {
+    transform: scale(1.05, 0.93); // settling
+  }
+  100% {
+    transform: none;
+  }
+}
+
 .focus-drawer__tab {
   position: absolute;
   // Centered WITHOUT transform (kept for safety; the marble lives on the
