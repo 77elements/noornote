@@ -52,6 +52,7 @@ export const articlesSurface = async (): Promise<FocusDomainSurface> => {
           '../components/views/ArticleEditorView'
         );
         return new ArticleEditorView(undefined, {
+          chrome: 'v2',
           onClose: naddr => {
             if (naddr) void surface.openDetail(naddr);
             else surface.back();

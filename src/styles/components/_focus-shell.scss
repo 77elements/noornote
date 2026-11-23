@@ -1515,6 +1515,22 @@ aside.focus-sidebar section.meta {
   }
 }
 
+// Article composer (v2): the form rows speak the note-composer voice —
+// placeholders carry the field names, the labels stay for screen
+// readers only (the a11y association stays intact). The Published-at
+// row keeps its state span visible (data-published-at-label); the slug
+// input's title attribute carries the identifier warning.
+html.ui--focus .article-editor .form__row > label {
+  @extend %visually-hidden;
+}
+
+// The relay globe sits in the footer's split row — the row's gap does
+// the spacing; the base margin (modal-header spacing next to the
+// client-tag icon) would double it. v1 keeps the margin.
+html.ui--focus .article-editor .post-note-relay-selector {
+  margin-inline-start: 0;
+}
+
 // TEMP: the Focus-UI switch inside ED-t, until settings get their place in
 // the shell. Covers the ED-t panel area (not the tab) and centers the
 // switch vertically, left-aligned.

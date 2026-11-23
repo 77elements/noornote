@@ -44,6 +44,14 @@ export interface PostEditorToolbarConfig {
    * btn-v2 is a v2-only atom and must never leak into classic surfaces).
    */
   chrome?: 'v1' | 'v2';
+  /**
+   * Rootless render: NO .post-note-toolbar wrapper — the hidden file
+   * input and the icon buttons land flat in the caller's container
+   * (v2 article composer: the footer IS the one l-row--split row, the
+   * icons are its left cluster). Wiring needs the host element passed
+   * to setupEventListeners; setScheduleVisible works on the same host.
+   */
+  bare?: boolean;
 }
 
 export class PostEditorToolbar {
@@ -81,28 +89,34 @@ export class PostEditorToolbar {
       ? this.scheduleButtonHtml()
       : '';
 
-    return `
-      <div class="post-note-toolbar">
-        <input type="file" accept="image/*,video/*,audio/*" multiple style="display: none;" data-file-input />
-        <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="upload" title="${_('Upload media')}">
-          <svg width="20" height="20"><use href="#icon-upload"/></svg>
-        </button>
-        <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="emoji" title="${_('Insert emoji')}">
-          <svg width="20" height="20"><use href="#icon-emoji"/></svg>
-        </button>
-        ${
-          this.config.onGifSelected
-            ? v2
-              ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
+    const inner = `
+      <input type="file" accept="image/*,video/*,audio/*" multiple style="display: none;" data-file-input />
+      <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="upload" title="${_('Upload media')}">
+        <svg width="20" height="20"><use href="#icon-upload"/></svg>
+      </button>
+      <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="emoji" title="${_('Insert emoji')}">
+        <svg width="20" height="20"><use href="#icon-emoji"/></svg>
+      </button>
+      ${
+        this.config.onGifSelected
+          ? v2
+            ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
           <svg width="20" height="20"><use href="#icon-image-play"/></svg>
         </button>`
-              : `<button class="btn-icon" data-action="gif" title="${_('Add a GIF')}">GIF</button>`
-            : ''
-        }
-        ${pollButtonHtml}
-        ${scheduleButtonHtml}
-      </div>
+            : `<button class="btn-icon" data-action="gif" title="${_('Add a GIF')}">GIF</button>`
+          : ''
+      }
+      ${pollButtonHtml}
+      ${scheduleButtonHtml}
     `;
+
+    // bare: no .post-note-toolbar root — the markup lands flat in the
+    // caller's container (the v2 footer row). The hidden file input keeps
+    // its inline display:none, so the l-row--split > :first-child flex
+    // rule cannot make it visible.
+    if (this.config.bare) return inner;
+
+    return `<div class="post-note-toolbar">${inner}</div>`;
   }
 
   /** The schedule button markup (render + live gate toggle share it). */
@@ -127,15 +141,18 @@ export class PostEditorToolbar {
     const row = this.container?.classList.contains('post-note-toolbar')
       ? this.container
       : this.container?.querySelector('.post-note-toolbar');
-    if (!row) return;
-    const btn = row.querySelector(
+    // bare mode: no toolbar row exists — the container itself hosts the
+    // buttons (the v2 footer's left cluster).
+    const host = row ?? (this.config.bare ? this.container : null);
+    if (!host) return;
+    const btn = host.querySelector(
       '[data-action="schedule"]'
     ) as HTMLElement | null;
     if (visible && !btn) {
       const wrap = document.createElement('div');
       wrap.innerHTML = this.scheduleButtonHtml();
       const fresh = wrap.firstElementChild as HTMLElement;
-      row.appendChild(fresh);
+      host.appendChild(fresh);
       if (this.config.onScheduleClick) {
         fresh.addEventListener('click', () => {
           this.config.onScheduleClick?.();

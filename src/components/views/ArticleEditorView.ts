@@ -26,6 +26,13 @@ export interface ArticleEditorViewOptions {
    * opens the published article as its detail).
    */
   onClose?: (naddr?: string) => void;
+  /**
+   * Button chrome ('v1' classic .btn system default | 'v2' btn-v2
+   * molecule — composerShared parity: outline passive, filled primary).
+   * The v2 focus surface passes 'v2'; classic mounts keep the glass
+   * buttons.
+   */
+  chrome?: 'v1' | 'v2';
 }
 import { NavigationDispatcher } from '../../services/NavigationDispatcher';
 // ArticleService accessed via articles module API
@@ -172,7 +179,10 @@ export class ArticleEditorView extends View {
 
   private readonly onClose: ((naddr?: string) => void) | null;
 
-  constructor(editNaddr?: string, options?: ArticleEditorViewOptions) {
+  constructor(
+    editNaddr?: string,
+    private options?: ArticleEditorViewOptions
+  ) {
     super();
     this.onClose = options?.onClose ?? null;
     this.container = document.createElement('div');
@@ -312,9 +322,28 @@ export class ArticleEditorView extends View {
   /**
    * Render the editor view
    */
+  /**
+   * Button classes by role and chrome: v2 surfaces speak the btn-v2
+   * molecule (composerShared parity — outline passive, filled primary);
+   * classic mounts keep the v1 glass .btn system. Sizes are each
+   * system's own (btn--medium is v1-only).
+   */
+  private btnClasses(kind: 'passive' | 'primary' | 'danger'): string {
+    if (this.options?.chrome === 'v2') {
+      return kind === 'primary'
+        ? 'btn-v2 btn-v2--filled'
+        : 'btn-v2 btn-v2--outline';
+    }
+    if (kind === 'danger') return 'btn btn--danger btn--medium';
+    if (kind === 'primary') return 'btn';
+    return 'btn btn--passive btn--medium';
+  }
+
   private render(): void {
     // Create relay selector
     this.relaySelector = createEditorRelaySelector({
+      // v2: the note-composer globe icon instead of the labeled pill.
+      icon: this.options?.chrome === 'v2',
       availableRelays: this.availableRelays,
       selectedRelays: this.selectedRelays,
       isTestMode: this.isTestMode,
@@ -324,47 +353,104 @@ export class ArticleEditorView extends View {
       },
     });
 
-    // Create toolbar (no poll button for articles)
+    // Create toolbar (no poll button for articles). v2: bare render (the
+    // footer row hosts the icons directly — no .post-note-toolbar
+    // wrapper) + the note-composer circle molecule + the schedule icon
+    // joins the row. The schedule click keeps the editor's own handler.
     this.toolbar = new PostEditorToolbar({
       onMediaUploaded: url => this.handleMediaUploaded(url),
       onEmojiSelected: emoji => this.handleEmojiSelected(emoji),
       textareaSelector: '.article-editor-content',
       showPoll: false,
+      ...(this.options?.chrome === 'v2'
+        ? {
+            chrome: 'v2' as const,
+            bare: true,
+            showSchedule: isScheduledPostsEnabled(),
+            onScheduleClick: () => this.handleSchedulePublish(),
+          }
+        : {}),
     });
 
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
       <div class="article-editor">
+        ${
+          this.options?.chrome === 'v2'
+            ? // v2: no in-content header — the fv-header carries the title
+              // and the Back action (with the confirmBack veto); the h1 +
+              // Back pill would be v1 chrome duplication.
+              ''
+            : `
         <header class="l-spread">
           <h1>${this.isEditMode ? _('Edit Article') : _('Write Article')}</h1>
-          <button class="btn btn--passive btn--medium" data-action="back">${_('Back')}</button>
+          <button class="${this.btnClasses('passive')}" data-action="back">${_('Back')}</button>
         </header>
+        `
+        }
 
         <div class="article-editor__toolbar">
           <div class="tabs">
             <button class="tab tab--active" data-tab="edit">${_('Edit')}</button>
             <button class="tab" data-tab="preview">${_('Preview')}</button>
           </div>
-          <button class="btn btn--passive btn--medium" data-action="enter-focus" title="${_('Distraction-free writing (Esc to exit)')}">${_('Focus mode')}</button>
-          ${this.relaySelector.render()}
+          <button class="${this.btnClasses('passive')}" data-action="enter-focus" title="${_('Distraction-free writing (Esc to exit)')}">${_('Focus mode')}</button>
+          ${this.options?.chrome === 'v2' ? '' : this.relaySelector.render()}
         </div>
 
-        <div class="article-editor__body section">
-          ${this.renderEditMode()}
-        </div>
+        ${
+          this.options?.chrome === 'v2'
+            ? // v2: the v1 glass section box is gone — the content sits
+              // directly on the column slot; the bare data hook keeps the
+              // tab switch working.
+              `<div data-article-editor-body>${this.renderEditMode()}</div>`
+            : `<div class="article-editor__body section">${this.renderEditMode()}</div>`
+        }
 
-        <footer class="article-editor__footer">
+        ${
+          this.options?.chrome === 'v2'
+            ? // v2: ONE split footer row — the icon row (toolbar root,
+              // still the component's JS anchor) groups left, the action
+              // buttons group right in a bare div (l-row--split
+              // contract: exactly one element per side).
+              `<footer class="article-editor__footer l-row--split">
+          <div data-editor-toolbar-host>${this.toolbar.render()}</div>
+          <div data-article-editor-actions>
+            ${this.isDraftMode ? `<button class="${this.btnClasses('danger')}" data-action="delete-draft">${_('Delete Draft')}</button>` : ''}
+            <button class="${this.btnClasses('passive')}" data-action="save-draft">${_('Save Draft')}</button>
+            <button class="${this.btnClasses('primary')}" data-action="publish">${this.isEditMode ? _('Update') : _('Publish')}</button>
+          </div>
+        </footer>`
+            : `<footer class="article-editor__footer">
           ${this.toolbar.render()}
           <div class="article-editor__actions">
-            ${this.isDraftMode ? `<button class="btn btn--danger btn--medium" data-action="delete-draft">${_('Delete Draft')}</button>` : ''}
-            <button class="btn btn--passive" data-action="save-draft">${_('Save Draft')} <span class="form__note">(${_('beta')})</span></button>
-            ${isScheduledPostsEnabled() ? `<button class="btn btn--passive" data-action="schedule-publish">${_('Schedule Publish')}</button>` : ''}
-            <button class="btn" data-action="publish">${this.isEditMode ? _('Update') : _('Publish')}</button>
+            ${this.isDraftMode ? `<button class="${this.btnClasses('danger')}" data-action="delete-draft">${_('Delete Draft')}</button>` : ''}
+            <button class="${this.btnClasses('passive')}" data-action="save-draft">${_('Save Draft')}</button>
+            ${isScheduledPostsEnabled() ? `<button class="${this.btnClasses('passive')}" data-action="schedule-publish">${_('Schedule Publish')}</button>` : ''}
+            <button class="${this.btnClasses('primary')}" data-action="publish">${this.isEditMode ? _('Update') : _('Publish')}</button>
           </div>
-        </footer>
+        </footer>`
+        }
       </div>
       </div>
     `;
+
+    // v2: the relay globe joins the toolbar icon row as its 4th icon
+    // (note-composer parity — NewNoteView mounts the same way). The
+    // host is the bare toolbar cluster (data hook — no
+    // .post-note-toolbar wrapper exists in v2). setupEditorChrome below
+    // wires everything via the same hook.
+    if (this.options?.chrome === 'v2') {
+      const toolbarRow = this.container.querySelector(
+        '.post-note-toolbar, [data-editor-toolbar-host]'
+      ) as HTMLElement | null;
+      if (toolbarRow && this.relaySelector) {
+        const relayDiv = document.createElement('div');
+        relayDiv.innerHTML = this.relaySelector.render();
+        const relayEl = relayDiv.firstElementChild as HTMLElement;
+        toolbarRow.appendChild(relayEl);
+      }
+    }
 
     this.setupEventListeners();
     this.saveSnapshot();
@@ -378,8 +464,7 @@ export class ArticleEditorView extends View {
    */
   private renderEditMode(): string {
     return `
-      <div class="article-editor__form">
-        <div class="form__row">
+      <div class="form__row">
           <label for="article-title">${_('Title')}</label>
           <input
             type="text"
@@ -457,16 +542,16 @@ export class ArticleEditorView extends View {
               <p class="form__note">
                 ${_('Publish as a recipe: adds the <code>zapcooking</code> tag so recipe clients list this article. Content should follow the recipe template (Details / Ingredients / Directions).')}
               </p>
-              <div class="l-row--right">
+              <p class="l-row--right">
                 <button
                   type="button"
-                  class="btn btn--passive btn--mini"
+                  class="${this.btnClasses('passive')}"
                   data-action="insert-recipe-template"
                   disabled
                 >
                   ${_('Insert recipe template')}
                 </button>
-              </div>
+              </p>
               <div class="article-editor__recipe-tags" data-recipe-tags hidden>
                 <span class="article-editor__recipe-tags-label">
                   ${_('Discovery tags')}
@@ -489,8 +574,8 @@ export class ArticleEditorView extends View {
               <div class="l-spread">
                 <span data-published-at-label>${this.renderPublishedAtLabel()}</span>
                 <div>
-                  <button type="button" class="btn btn--passive btn--medium" data-action="pick-published-at">${_('Pick date')}</button>
-                  ${this.publishedAt ? `<button type="button" class="btn btn--passive btn--medium" data-action="clear-published-at">${_('Reset')}</button>` : ''}
+                  <button type="button" class="${this.btnClasses('passive')}" data-action="pick-published-at">${_('Pick date')}</button>
+                  ${this.publishedAt ? `<button type="button" class="${this.btnClasses('passive')}" data-action="clear-published-at">${_('Reset')}</button>` : ''}
                 </div>
               </div>
             </div>
@@ -512,7 +597,6 @@ export class ArticleEditorView extends View {
             </div>
           </div>
         </section>
-      </div>
     `;
   }
 
@@ -540,7 +624,7 @@ export class ArticleEditorView extends View {
       if (this.publishedAt && !hasReset) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn btn--passive btn--medium';
+        btn.className = this.btnClasses('passive');
         btn.dataset.action = 'clear-published-at';
         btn.textContent = _('Reset');
         btn.addEventListener('click', () => this.handleClearPublishedAt());
@@ -968,8 +1052,9 @@ export class ArticleEditorView extends View {
     // Update tab buttons
     switchTab(this.container, tab);
 
-    // Update body content
-    const body = this.container.querySelector('.article-editor__body');
+    // Update body content (the v2 bare hook renders without the v1
+    // section wrapper — see render()).
+    const body = this.container.querySelector('[data-article-editor-body]');
     if (body) {
       if (tab === 'edit') {
         body.innerHTML = this.renderEditMode();
