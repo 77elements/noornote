@@ -49,6 +49,7 @@ import {
 } from '../services/PerAccountLocalStorage';
 import { NotificationsBadgeManager } from '../components/layout/managers/NotificationsBadgeManager';
 import { DMBadgeManager } from '../components/layout/managers/DMBadgeManager';
+import { HamburgerBadgeManager } from '../components/layout/managers/HamburgerBadgeManager';
 import { ListsCountManager } from '../components/layout/managers/ListsCountManager';
 import {
   FOCUS_DOMAINS,
@@ -473,6 +474,16 @@ export class FocusStage {
       );
     }
     if (dm) this.badgeManagers.push(new DMBadgeManager(dm, 'diode--spam'));
+    // The drawer tab's dot: same hamburger semantics, but known-DMs-only
+    // (spam is the circle diode's "SP" case — see the tab markup).
+    const tabDiode = this.root.querySelector(
+      '[data-drawer-tab-diode]'
+    ) as HTMLElement | null;
+    if (tabDiode) {
+      this.badgeManagers.push(
+        new HamburgerBadgeManager(tabDiode, { knownDmsOnly: true })
+      );
+    }
     this.badgeManagers.push(new ListsCountManager(this.root));
   }
 
@@ -2466,6 +2477,15 @@ export class FocusStage {
     tab.setAttribute('aria-label', _('Open navigation'));
     tab.setAttribute('aria-expanded', 'false');
     tab.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>`;
+    // Unread diode (v1 hamburger parity): green, NO number — lights when
+    // a notification or a KNOWN unread DM waits; spam-only unread stays
+    // dark (that's the DM circle diode's "SP" case), bookmarks never
+    // drive this diode (their circle diode already carries them).
+    const tabDiode = document.createElement('span');
+    tabDiode.className = 'diode focus-drawer-tab__diode';
+    tabDiode.setAttribute('data-drawer-tab-diode', '');
+    tabDiode.style.display = 'none';
+    tab.appendChild(tabDiode);
     tab.addEventListener('click', () => this.toggleStackDrawer());
     this.root.appendChild(tab);
     this.drawerHandle = tab;

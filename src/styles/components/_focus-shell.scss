@@ -1142,6 +1142,15 @@ aside.focus-sidebar {
 .focus-drawer-tab {
   display: none;
 
+  // Unread diode (v1 hamburger parity): pinned bottom-right, rides the
+  // tab. The .diode atom supplies the green look; empty content = pure
+  // dot, the manager owns visibility only.
+  .focus-drawer-tab__diode {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+  }
+
   @include tablet-down {
     .focus-stage:has(.focus-main-layout.is-focused) & {
       display: grid;

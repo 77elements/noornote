@@ -19,7 +19,16 @@ export class HamburgerBadgeManager {
   private dotElement: HTMLElement | null = null;
   private subscriptionIds: string[] = [];
 
-  constructor(dotElement: HTMLElement) {
+  /**
+   * @param opts.knownDmsOnly Count only KNOWN unread DMs — unknown-only
+   * unread (the spam wave) must not light the dot; the v1 hamburger
+   * counts everything, carriers that pair with a numeric/SP badge (v2
+   * drawer tab) pass true.
+   */
+  constructor(
+    dotElement: HTMLElement,
+    private opts: { knownDmsOnly?: boolean } = {}
+  ) {
     this.dotElement = dotElement;
     this.eventBus = TypedEventBus.getInstance();
     this.authService = AuthService.getInstance();
@@ -62,7 +71,15 @@ export class HamburgerBadgeManager {
 
     let unreadDMs = 0;
     try {
-      unreadDMs = await (dmsApi?.getUnreadCount() ?? Promise.resolve(0));
+      if (this.opts.knownDmsOnly) {
+        // Known-only: unknown (spam) unread is the DM badge's "SP" case,
+        // never the dot's.
+        const counts = await (dmsApi?.getUnreadCountsSplit() ??
+          Promise.resolve({ known: 0, unknown: 0, total: 0 }));
+        unreadDMs = counts.known;
+      } else {
+        unreadDMs = await (dmsApi?.getUnreadCount() ?? Promise.resolve(0));
+      }
     } catch {
       // Silently fail
     }
