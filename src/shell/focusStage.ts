@@ -495,9 +495,14 @@ export class FocusStage {
     if (scrollTop) scrollTop.btn.hidden = true;
     if (backBtn) backBtn.hidden = false;
     // History follows the owner's detail route — back unwinds via
-    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes.
+    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes;
+    // the ownerless meta page keeps its plain classic route.
     const route =
-      viewType === 'article' ? `/article/${param}` : `/note/${param}`;
+      viewType === 'article'
+        ? `/article/${param}`
+        : viewType === 'about'
+          ? '/about'
+          : `/note/${param}`;
     pushFocusUrl(route);
   }
 
@@ -904,17 +909,36 @@ export class FocusStage {
     );
     if (!def) {
       // No visible owner: a hidden owner's detail renders DETACHED in the
-      // active column (Phase 5 feature — not a dependency error); only a
-      // miss with NO active host falls through to the tripwire (the
-      // classic layer below the shell would render it invisibly).
+      // active column (Phase 5 feature — not a dependency error), and so
+      // do the OWNERLESS meta pages (About …) — the classic layer is
+      // display:none under the shell, an unclaimed type would mount
+      // invisibly. Only a miss with NO active host and no detached
+      // factory falls through to the tripwire.
       const owner = FOCUS_DOMAINS.find(d => d.viewTypes?.includes(viewType));
-      if (owner && this.hiddenIds.includes(owner.id)) {
-        if (this.activeId && DETACHED_DETAILS[viewType]) {
+      const detachedEligible =
+        !!DETACHED_DETAILS[viewType] &&
+        (!owner || this.hiddenIds.includes(owner.id));
+      if (detachedEligible) {
+        if (this.activeId) {
           // Fire-and-forget: the seam contract is sync; the component
           // factory imports lazily and swaps into the column when ready.
           void this.openDetachedDetail(viewType, param);
           return true;
         }
+        // The start view has no focused column: the first visible object
+        // takes the focus and hosts the detached page (the About link
+        // rides the sidebar there too).
+        const fallback = FOCUS_DOMAINS.find(
+          d => !this.hiddenIds.includes(d.id) && d.createSurface
+        );
+        if (fallback) {
+          void this.switchTo(fallback).then(() =>
+            this.openDetachedDetail(viewType, param)
+          );
+          return true;
+        }
+      }
+      if (owner && this.hiddenIds.includes(owner.id)) {
         reportDependencyError(
           'focus-stage:handleFocusNav',
           owner.id,
@@ -2172,7 +2196,6 @@ export class FocusStage {
     slot?.insertAdjacentElement('beforebegin', bar);
     this.fvHeader = bar;
   }
-
   /** Teardown of the generic fv-header: lead guests back to their
    * recorded spots FIRST (defensively — the recorded parents may live
    * in a cached, disconnected view element; restore into them ANYWAY,
@@ -2786,7 +2809,9 @@ export class FocusStage {
       .querySelector('[data-meta-about]')
       ?.addEventListener('click', e => {
         e.preventDefault();
-        Router.getInstance().navigate('/about');
+        // The shell hosts the classic About view itself (detached in the
+        // focused column) — a Router navigate would mount it invisibly.
+        this.handleFocusNav('about');
       });
     return tpl.content;
   }
