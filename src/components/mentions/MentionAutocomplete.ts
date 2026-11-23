@@ -9,7 +9,7 @@
  * - Keyboard navigation (ArrowUp/Down, Enter, Escape)
  * - Inserts nostr:npub mention on selection
  *
- * Used by: PostNoteModal, ReplyModal
+ * Used by: PostNoteModal, the reply composer
  */
 
 import { AppState } from '../../services/AppState';

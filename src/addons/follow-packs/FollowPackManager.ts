@@ -315,7 +315,7 @@ export class FollowPackManager {
         <div class="follow-packs__detail-meta">
           <span class="follow-packs__detail-author-label">by </span>
           <span class="follow-packs__detail-author-mention"></span>
-          <button class="follow-packs__dm-btn btn-v2 btn-v2--outline btn-v2--circle" title="${escapeHtmlAttr(_('Send DM'))}">
+          <button class="follow-packs__dm-btn btn-icon" title="${escapeHtmlAttr(_('Send DM'))}">
             <svg width="16" height="16"><use href="#icon-email"/></svg>
           </button>
           <span>${pack.userPubkeys.length} people</span>

@@ -219,6 +219,40 @@
 }
 
 // ========================================
+// Icon Button (toolbar icons)
+// ========================================
+// v1 molecule (classic interface). The v2 flat composer uses the
+// btn-v2 circle molecule instead — this class stays out of v2 markup.
+
+.btn-icon {
+  display: inline-block;
+  padding: calc($gap / 2);
+  border: none;
+  border-radius: 0.125rem;
+  color: var(--color-3);
+  background-color: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: all 0.2s ease;
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-6);
+    background-color: color-mix(in srgb, var(--color-6) 10%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+// ========================================
 // v2 Button (icon + label)
 // ========================================
 // v2-only — NEVER in v1 (the name is the contract). The quiet

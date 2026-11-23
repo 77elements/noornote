@@ -559,21 +559,19 @@ export class InteractionStatusLine {
     if (this.config.onReply) {
       this.config.onReply();
     } else {
-      // Open ReplyModal with parent note context
-      await this.openReplyModal();
+      // Open the reply composer with parent note context
+      await this.openReplyComposer();
     }
   }
 
   /**
-   * Open Reply Modal
+   * Open the flat reply composer for this note (the reply modal is gone).
+   * The event reference passes through the composer handoff — canonical
+   * URL ref derived from the event when it is at hand.
    */
-  private async openReplyModal(): Promise<void> {
-    const { ReplyModal } = await import('../reply/ReplyModal');
-    // Pass originalEvent if available (avoids cache lookup/relay fetch = instant!)
-    void ReplyModal.getInstance().show(
-      this.config.noteId,
-      this.config.originalEvent
-    );
+  private async openReplyComposer(): Promise<void> {
+    const { openReplyComposer } = await import('../../helpers/composerHandoff');
+    openReplyComposer(this.config.noteId, this.config.originalEvent);
   }
 
   /**

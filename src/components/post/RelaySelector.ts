@@ -9,6 +9,12 @@
  */
 
 import { _ } from '../../i18n';
+import { flipMenuToFreeSpace } from '../../helpers/dropdownPositioning';
+import {
+  claimPopup,
+  nextPopupId,
+  releasePopup,
+} from '../../helpers/popupExclusion';
 
 export interface RelaySelectorConfig {
   availableRelays: string[];
@@ -29,6 +35,8 @@ export class RelaySelector {
   private config: RelaySelectorConfig;
   private container: HTMLElement | null = null;
   private documentClickHandler: ((e: MouseEvent) => void) | null = null;
+  /** App-wide popup slot id (popupExclusion) — one popup open at a time. */
+  private readonly popupId = nextPopupId('relay-selector');
 
   constructor(config: RelaySelectorConfig) {
     this.config = config;
@@ -80,16 +88,28 @@ export class RelaySelector {
   public setupEventListeners(container: HTMLElement): void {
     this.container = container;
 
-    const wrapper = container.querySelector('.nn-dropdown');
+    const wrapper = container.querySelector('.nn-dropdown') as HTMLElement;
     const trigger = container.querySelector('.nn-dropdown__trigger');
     const menu = container.querySelector('.nn-dropdown__menu') as HTMLElement;
 
     if (!wrapper || !trigger || !menu || this.config.isTestMode) return;
 
-    // Toggle dropdown on trigger click
+    // Toggle dropdown on trigger click. Opening claims the app-wide popup
+    // slot — any other open popup (emoji/GIF picker, another dropdown)
+    // closes in the same tap (popupExclusion).
     trigger.addEventListener('click', e => {
       e.stopPropagation();
-      wrapper.classList.toggle('nn-dropdown--open');
+      if (wrapper.classList.contains('nn-dropdown--open')) {
+        this.closeDropdown(wrapper);
+        return;
+      }
+      claimPopup(this.popupId, () => this.closeDropdown(wrapper), wrapper);
+      wrapper.classList.add('nn-dropdown--open');
+      // Position-sensitive open: flip the menu toward the free space —
+      // the toolbar-row icon trigger sits at the screen's bottom edge,
+      // so the menu must drop up there (same logic as the NnDropdown
+      // component; measured after the menu becomes visible).
+      flipMenuToFreeSpace(wrapper, menu);
     });
 
     // Handle checkbox changes
@@ -107,10 +127,14 @@ export class RelaySelector {
       });
     });
 
-    // Close dropdown when clicking outside
+    // Close dropdown when clicking outside (only while actually open —
+    // the claim's close path runs through closeDropdown as well).
     this.documentClickHandler = (e: MouseEvent) => {
-      if (!wrapper.contains(e.target as Node)) {
-        wrapper.classList.remove('nn-dropdown--open');
+      if (
+        wrapper.classList.contains('nn-dropdown--open') &&
+        !wrapper.contains(e.target as Node)
+      ) {
+        this.closeDropdown(wrapper);
       }
     };
     document.addEventListener('click', this.documentClickHandler);
@@ -152,9 +176,18 @@ export class RelaySelector {
   }
 
   /**
+   * Close the relay menu and drop its app-wide popup claim.
+   */
+  private closeDropdown(wrapper: HTMLElement): void {
+    wrapper.classList.remove('nn-dropdown--open');
+    releasePopup(this.popupId);
+  }
+
+  /**
    * Cleanup event listeners
    */
   public destroy(): void {
+    releasePopup(this.popupId);
     if (this.documentClickHandler) {
       document.removeEventListener('click', this.documentClickHandler);
       this.documentClickHandler = null;

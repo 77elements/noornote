@@ -5,6 +5,7 @@
  */
 
 import { escapeHtml } from '../helpers/escapeHtml';
+import { flipMenuToFreeSpace } from '../helpers/dropdownPositioning';
 import { _ } from '../i18n';
 
 export interface DropdownItem {
@@ -82,12 +83,21 @@ export function bindHeaderDropdown(
   container: HTMLElement,
   closeHandler: { current: ((e: Event) => void) | null }
 ): void {
-  const dropdown = container.querySelector('[data-list-header-dropdown]');
+  const dropdown = container.querySelector(
+    '[data-list-header-dropdown]'
+  ) as HTMLElement | null;
   const trigger = dropdown?.querySelector('.nn-dropdown__trigger');
 
   trigger?.addEventListener('click', e => {
     e.stopPropagation();
     dropdown?.classList.toggle('nn-dropdown--open');
+    // Position-sensitive open: flip the menu toward the free space
+    // (same shared logic as the NnDropdown component) — measured after
+    // the menu becomes visible.
+    if (dropdown?.classList.contains('nn-dropdown--open')) {
+      const menu = dropdown.querySelector('.nn-dropdown__menu') as HTMLElement;
+      flipMenuToFreeSpace(dropdown, menu);
+    }
   });
 
   if (closeHandler.current) {

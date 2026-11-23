@@ -1,0 +1,108 @@
+/**
+ * Shared collision logic for the inline nn-dropdown pattern (markup +
+ * own toggle, no NnDropdown instance — RelaySelector, list headers).
+ *
+ * The menu is CSS-positioned (drop-down, right-anchored by default);
+ * this helper flips it toward the free space on open: `--align-left`
+ * when right-anchoring would overflow the left edge, `--drop-up` when
+ * dropping down would clip the bottom and there is room above. The
+ * boundary is the nearest clipping ancestor (e.g. the scrollable
+ * content column), not the raw viewport — a menu inside a column is
+ * cut at the column edge, which sits well inside the window.
+ *
+ * The NnDropdown component calls the same helpers (positionMenu),
+ * so every .nn-dropdown menu in the app resolves collisions the same
+ * way. Fixed-viewport menus (NnDropdown menuPortal / AccountSwitcher)
+ * position themselves with explicit coordinates instead.
+ */
+
+/** The rectangle the menu must stay inside, from the nearest clip ancestor. */
+export interface DropdownClipRect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+const EDGE_MARGIN = 8;
+
+/**
+ * The rectangle the menu must stay inside: the nearest ancestor of
+ * `startNode` that actually clips (any non-visible overflow, or paint
+ * containment), else the viewport.
+ */
+export function getMenuClipRect(startNode: Element | null): DropdownClipRect {
+  let node = startNode?.parentElement ?? null;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const s = getComputedStyle(node);
+    if (
+      s.overflowX !== 'visible' ||
+      s.overflowY !== 'visible' ||
+      s.contain.includes('paint')
+    ) {
+      const r = node.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    }
+    node = node.parentElement;
+  }
+  return {
+    left: 0,
+    right: window.innerWidth,
+    top: 0,
+    bottom: window.innerHeight,
+  };
+}
+
+/**
+ * Flip an inline dropdown menu toward the free space: right-anchored /
+ * drop-down by default (see _nn-dropdown.scss); flip when that would
+ * overflow. Clears both flip classes first, so repeated opens re-measure.
+ * Must run AFTER the menu became visible (display: block) — the flip is
+ * measured from the menu's own box.
+ */
+export function flipMenuToFreeSpace(
+  wrapper: HTMLElement,
+  menu: HTMLElement
+): void {
+  wrapper.classList.remove('nn-dropdown--align-left', 'nn-dropdown--drop-up');
+  // Clear a previous inside-the-column shift (set below when neither
+  // anchor fits) so every open re-measures from the CSS default.
+  menu.style.removeProperty('left');
+  menu.style.removeProperty('right');
+
+  const trigger = wrapper.querySelector('.nn-dropdown__trigger');
+  if (!trigger) return;
+
+  const t = trigger.getBoundingClientRect();
+  const clip = getMenuClipRect(wrapper);
+  const menuW = menu.offsetWidth;
+  const menuH = menu.offsetHeight;
+  const m = EDGE_MARGIN;
+
+  // Horizontal: the menu extends left from the trigger's right edge by
+  // default (spans [t.right - menuW, t.right]). Compare the overflow of
+  // BOTH anchors and flip to left-anchoring when it is the better fit —
+  // also when neither anchor fits cleanly (trigger near an edge, menu
+  // wider than the remaining column), so the smaller cut wins.
+  const rightAnchoredOverflow = clip.left + m - (t.right - menuW); // >0: cut on the left
+  const leftAnchoredOverflow = t.left + menuW - (clip.right - m); // >0: cut on the right
+  const leftAnchorWins = leftAnchoredOverflow < rightAnchoredOverflow;
+  if (rightAnchoredOverflow > 0 && leftAnchorWins) {
+    wrapper.classList.add('nn-dropdown--align-left');
+  }
+
+  // Neither anchor fits inside the clip rect: slide the menu back inside
+  // with an explicit offset past the wrapper's edge (the absolute
+  // position is trigger-relative, so a negative left/right shifts it).
+  if (leftAnchorWins && leftAnchoredOverflow > 0) {
+    menu.style.left = `${Math.round(clip.left + m - t.left)}px`;
+  } else if (!leftAnchorWins && rightAnchoredOverflow > 0) {
+    menu.style.right = `${Math.round(t.right - (clip.right - m))}px`;
+  }
+
+  // Vertical: drop up when the menu would clip the bottom and there's
+  // room above the trigger.
+  if (t.bottom + menuH > clip.bottom - m && t.top - menuH > clip.top + m) {
+    wrapper.classList.add('nn-dropdown--drop-up');
+  }
+}

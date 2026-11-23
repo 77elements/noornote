@@ -1,6 +1,6 @@
 /**
  * DraftsListUI - shared renderer + event wiring for the composer "Drafts" tab.
- * Used by both PostNoteModal and ReplyModal so the list looks and behaves
+ * Used by both PostNoteModal and the reply composer so the list looks and behaves
  * identically wherever it is shown.
  */
 
@@ -45,7 +45,7 @@ export function renderDraftsList(): string {
           <div class="note-draft__text">${text || `<em>${_('(empty)')}</em>`}</div>
           ${d.failed && d.failureReason ? `<div class="note-draft__reason">${escapeHtml(d.failureReason)}</div>` : ''}
         </div>
-        <button class="btn-v2 btn-v2--outline btn-v2--circle note-draft__delete" data-draft-delete aria-label="${_('Delete draft')}">
+        <button class="btn-icon note-draft__delete" data-draft-delete aria-label="${_('Delete draft')}">
           <svg width="18" height="18"><use href="#icon-trash"/></svg>
         </button>
       </div>

@@ -21,11 +21,20 @@
   display: none;
   align-items: center;
   justify-content: center;
+  // Click-through backdrop: outside taps must REACH the element beneath —
+  // a second composer button opens its own popup in one tap (the
+  // document-level outside-close still runs via the bubbling click, and
+  // popupExclusion closes this picker with it). The picker container
+  // keeps its own hit target.
+  pointer-events: none;
 }
 
 // Emoji picker container
 .emoji-picker-custom {
   position: fixed;
+  // Hit target stays live even though its transparent backdrop passes
+  // clicks through (see .emoji-picker-overlay).
+  pointer-events: auto;
   width: 300px;
   height: 450px;
   display: flex;
@@ -116,6 +125,10 @@
 }
 
 .emoji-picker-emoji {
+  // Let tracks shrink below any item's min-content: one wide entry (a
+  // mangled frequently-used string) must never stretch ALL fr tracks to
+  // its width — the whole section would space out.
+  min-width: 0;
   background: transparent;
   border: none;
   padding: 0;

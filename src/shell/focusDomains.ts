@@ -14,7 +14,7 @@
 
 import { _ } from '../i18n';
 import { delegateToFocusUi } from '../helpers/focusUiNavigation';
-import type { FocusUrlState } from './focusUrlState';
+import type { FocusDetailVariant, FocusUrlState } from './focusUrlState';
 import { articlesSurface } from './focusArticlesSurface';
 import { socialSurface } from './focusSocialSurface';
 import { messagesSurface } from './focusMessagesSurface';
@@ -64,7 +64,7 @@ export interface FocusDomainSurfaceView {
    * the final content instead of an intermediate list. Param-less calls
    * route to the surface's secondary detail when one is configured.
    */
-  openDetail?(param?: string): Promise<void>;
+  openDetail?(param?: string, variant?: FocusDetailVariant): Promise<void>;
   /**
    * Return to the surface's root list state: destroy any in-column
    * detail and re-attach the list. Called when the surface is detached
@@ -246,7 +246,10 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     icon: 'icon-home',
     route: '/timeline',
     timelineHeader: true,
-    viewTypes: ['single-note', 'new-note'],
+    // 'note-reply' = the reply composer as the note detail's variant —
+    // this object is the fallback owner when no surface is active (the
+    // active surface answers first via the stage's seam dispatch).
+    viewTypes: ['single-note', 'new-note', 'note-reply'],
     createSurface: socialSurface,
     createSettings: socialSettings,
     primaryAction: {

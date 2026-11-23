@@ -154,10 +154,10 @@ export class ListingView extends View {
           }
 
           <div class="listing-view__share">
-            <button class="btn-v2 btn-v2--outline btn-v2--circle" data-listing-action="repost" title="${_('Repost')}">
+            <button class="btn-icon" data-listing-action="repost" title="${_('Repost')}">
               <svg width="18" height="18"><use href="#icon-repost"/></svg> ${_('Repost')}
             </button>
-            <button class="btn-v2 btn-v2--outline btn-v2--circle" data-listing-action="quote" title="${_('Quote')}">
+            <button class="btn-icon" data-listing-action="quote" title="${_('Quote')}">
               <span class="quote-glyph">❝</span> ${_('Quote')}
             </button>
           </div>

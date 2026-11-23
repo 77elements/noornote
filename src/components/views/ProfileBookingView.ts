@@ -223,7 +223,7 @@ export class ProfileBookingView extends View {
 
     const nav = `
       <div class="nn-pager">
-        <button class="btn-v2 btn-v2--outline btn-v2--circle" type="button" data-week-prev ${
+        <button class="btn-icon" type="button" data-week-prev ${
           this.weekIndex === 0 ? 'disabled' : ''
         } aria-label="${_('Previous week')}">
           <svg width="18" height="18"><use href="#icon-caret-left"/></svg>
@@ -231,7 +231,7 @@ export class ProfileBookingView extends View {
         <div class="nn-pager__content">
           ${weekStarts.length > 0 ? escapeHtml(this.weekRangeLabel(weekStarts[this.weekIndex]!)) : ''}
         </div>
-        <button class="btn-v2 btn-v2--outline btn-v2--circle" type="button" data-week-next ${
+        <button class="btn-icon" type="button" data-week-next ${
           this.weekIndex >= weekStarts.length - 1 ? 'disabled' : ''
         } aria-label="${_('Next week')}">
           <svg width="18" height="18"><use href="#icon-caret-right"/></svg>

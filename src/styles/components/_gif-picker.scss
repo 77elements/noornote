@@ -23,11 +23,18 @@
   display: none;
   align-items: center;
   justify-content: center;
+  // Click-through backdrop: outside taps must REACH the element beneath
+  // (see .emoji-picker-overlay — one tap opens the next popup and closes
+  // this one). The picker container keeps its own hit target.
+  pointer-events: none;
 }
 
 // GIF picker container
 .gif-picker-custom {
   position: fixed;
+  // Hit target stays live even though its transparent backdrop passes
+  // clicks through (see .gif-picker-overlay).
+  pointer-events: auto;
   width: 360px;
   height: 480px;
   display: grid;

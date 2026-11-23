@@ -379,11 +379,20 @@ export class App {
     requiresAuth: boolean = false,
     paramHandler?: (
       params: Record<string, string | undefined>
-    ) => string | undefined
+    ) => string | undefined,
+    /** v2-only view: classic navigates home (the flat composers never
+     * mount in classic — the classic composers are the modals). */
+    focusUiOnly: boolean = false
   ): void {
     this.router.register(
       path,
       params => {
+        // Same gate shape as /search: the APPLIED flag decides (boot
+        // strips ?focusui, so the stored flag answers for deep links).
+        if (focusUiOnly && !isFocusUiActive()) {
+          this.router.navigate('/');
+          return;
+        }
         const state: Record<string, unknown> = { currentView: viewName };
 
         let param: string | undefined;
@@ -440,6 +449,28 @@ export class App {
       'snv',
       false,
       params => params.noteId ?? ''
+    );
+    // Flat reply composer (no modal): /note/:ref/reply — also the deep
+    // link for the focus UI's reply variant. Write path → authenticated.
+    // focusUiOnly: classic replies through the ReplyModal.
+    this.registerRoute(
+      '/note/:noteId/reply',
+      'note-reply',
+      'note-reply',
+      'snv',
+      true,
+      params => params.noteId ?? '',
+      true
+    );
+    // Reply on an addressable parent (article/listing, naddr ref).
+    this.registerRoute(
+      '/article/:naddr/reply',
+      'note-reply',
+      'note-reply',
+      'av',
+      true,
+      params => params.naddr ?? '',
+      true
     );
     // Profile object routes (v2 focus UI). BOTH must register BEFORE
     // '/profile/:npub' — the param pattern `[^/]+` would otherwise
@@ -579,6 +610,8 @@ export class App {
       'new-note',
       'new-note',
       'nnv',
+      true,
+      undefined,
       true
     );
     this.registerRoute(

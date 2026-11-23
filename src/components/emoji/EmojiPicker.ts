@@ -11,12 +11,57 @@ import {
 } from '../../services/PerAccountLocalStorage';
 import { escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { positionPickerNearTrigger } from '../../helpers/pickerPositioning';
+import {
+  claimPopup,
+  nextPopupId,
+  releasePopup,
+} from '../../helpers/popupExclusion';
 import { _ } from '../../i18n';
 
 // Handle both default and named export patterns
 const emojilib: Record<string, string[]> =
   (emojilibData as { default?: Record<string, string[]> }).default ||
   (emojilibData as Record<string, string[]>);
+
+/**
+ * A plausible emoji entry for the frequently-used list: bounded length
+ * (a full sequence with ZWJ/skin-tone modifiers stays far under this)
+ * and EVERY code point must belong to an emoji sequence — base glyph,
+ * ZWJ, variation selectors, skin-tone modifiers, regional indicators
+ * (flags), flag-tag letters, or keycap base + Combining Enclosing
+ * Keycap. Storage-corrupted entries fail this: mangled astral emojis
+ * degrade to bare surrogates or CJK/Hangul-range filler (observed:
+ * U+BD3F), and even partially destroyed sequences (real base glyph +
+ * replaced variation selector) carry the filler code point. Rendered
+ * as text, such entries blow the picker grid's fr tracks apart
+ * (min-content width) and read as stray "Chinese characters".
+ */
+function isPlausibleEmojiEntry(entry: string): boolean {
+  if (!entry || entry.length > 16) return false;
+  let hasBase = false;
+  for (const ch of entry) {
+    const cp = ch.codePointAt(0)!;
+    if (cp >= 0xd800 && cp <= 0xdfff) return false;
+    const isBase = /\p{Extended_Pictographic}/u.test(ch);
+    const legit =
+      isBase ||
+      (cp >= 0x1f1e6 && cp <= 0x1f1ff) || // regional indicators (flags)
+      (cp >= 0x1f3fb && cp <= 0x1f3ff) || // skin-tone modifiers
+      (cp >= 0xe0020 && cp <= 0xe007f) || // flag tag sequence
+      cp === 0x200d || // ZWJ
+      cp === 0xfe0f ||
+      cp === 0xfe0e || // variation selectors
+      cp === 0x20e3 || // Combining Enclosing Keycap
+      (cp >= 0x30 && cp <= 0x39) ||
+      cp === 0x23 ||
+      cp === 0x2a; // keycap base digits/#/*
+    if (!legit) return false;
+    if (isBase || (cp >= 0x1f1e6 && cp <= 0x1f1ff) || cp === 0x20e3) {
+      hasBase = true;
+    }
+  }
+  return hasBase;
+}
 
 export interface CustomEmojiEntry {
   shortcode: string;
@@ -314,6 +359,8 @@ export class EmojiPicker {
   private currentCategory: CategoryId = 0;
   private frequentlyUsed: string[] = [];
   private clickOutsideHandler: ((e: MouseEvent) => void) | null = null;
+  /** App-wide popup slot id (popupExclusion) — one popup open at a time. */
+  private readonly popupId = nextPopupId('emoji-picker');
 
   constructor(options: EmojiPickerOptions) {
     this.options = options;
@@ -332,10 +379,17 @@ export class EmojiPicker {
    */
   private loadFrequentlyUsed(): void {
     try {
-      this.frequentlyUsed = PerAccountLocalStorage.getInstance().get<string[]>(
+      const stored = PerAccountLocalStorage.getInstance().get<string[]>(
         StorageKeys.EMOJI_FREQUENTLY_USED,
         []
       );
+      // Corruption guard: a profile's stored list can carry mangled
+      // entries (lone surrogates — astral emojis destroyed in storage).
+      // Rendered as text they blow every grid track up to their
+      // min-content width (huge gaps across the section). Keep only
+      // plausible emoji entries; the next save writes the cleaned list
+      // back, so the section self-heals.
+      this.frequentlyUsed = stored.filter(isPlausibleEmojiEntry);
     } catch (error) {
       console.debug('Failed to load frequently used emojis:', error);
     }
@@ -345,6 +399,7 @@ export class EmojiPicker {
    * Save emoji to frequently used
    */
   private saveToFrequentlyUsed(emoji: string): void {
+    if (!isPlausibleEmojiEntry(emoji)) return;
     // Remove if already exists
     this.frequentlyUsed = this.frequentlyUsed.filter(e => e !== emoji);
     // Add to beginning
@@ -624,6 +679,8 @@ export class EmojiPicker {
    * Show emoji picker
    */
   public show(): void {
+    // Claim the app-wide popup slot — closes any other open popup.
+    claimPopup(this.popupId, () => this.hide(), this.overlay);
     // Add to DOM if not already there
     if (!this.overlay.parentElement) {
       document.body.appendChild(this.overlay);
@@ -661,6 +718,7 @@ export class EmojiPicker {
    * Hide emoji picker
    */
   public hide(): void {
+    releasePopup(this.popupId);
     this.overlay.style.display = 'none';
 
     // Remove click-outside handler
@@ -668,6 +726,14 @@ export class EmojiPicker {
       document.removeEventListener('click', this.clickOutsideHandler);
       this.clickOutsideHandler = null;
     }
+  }
+
+  /** Whether the picker is currently visible (overlay mounted and shown). */
+  public isOpen(): boolean {
+    return (
+      this.overlay.parentElement !== null &&
+      this.overlay.style.display !== 'none'
+    );
   }
 
   /**

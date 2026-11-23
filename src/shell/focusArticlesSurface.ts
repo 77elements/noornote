@@ -10,14 +10,17 @@
 
 import type { FocusDomainSurface } from './focusDomains';
 import { FocusListDetailSurface } from './focusListDetailSurface';
+import { NavigationDispatcher } from '../services/NavigationDispatcher';
 
 export const articlesSurface = async (): Promise<FocusDomainSurface> => {
   const surface = new FocusListDetailSurface({
     navViewType: 'article',
     listRoute: '/articles',
-    detailRoute: naddr => `/article/${naddr}`,
-    // The articles list routes clicks locally via onOpenArticle;
-    // handleFocusNav covers article links coming from other surfaces.
+    detailRoute: (naddr, variant) =>
+      `/article/${naddr}${variant?.reply ? '/reply' : ''}`,
+    // Comment on the open article (seam type 'note-reply') — the reply
+    // composer (NIP-22 comment mode) replaces the article view.
+    replyNavViewType: 'note-reply',
     createList: async () => {
       const { ArticleTimelineView } = await import(
         '../components/views/ArticleTimelineView'
@@ -26,7 +29,14 @@ export const articlesSurface = async (): Promise<FocusDomainSurface> => {
         onOpenArticle: naddr => void surface.openDetail(naddr),
       });
     },
-    createDetail: async naddr => {
+    createDetail: async (naddr, variant) => {
+      if (variant?.reply) {
+        const { NewNoteView } = await import('../components/views/NewNoteView');
+        return new NewNoteView({
+          reply: { ref: naddr },
+          onClose: () => NavigationDispatcher.goBack(),
+        });
+      }
       const { ArticleView } = await import('../components/views/ArticleView');
       return new ArticleView(naddr);
     },

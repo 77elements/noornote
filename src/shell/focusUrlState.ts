@@ -22,6 +22,21 @@ export interface FocusUrlState {
   kind: 'list' | 'detail' | 'secondary';
   /** Detail param (npub / nevent / naddr / pubkey) — detail states only. */
   param?: string;
+  /**
+   * Detail variant: the reply composer replaces the detail view (the
+   * /reply suffix on the detail URL, e.g. /note/:ref/reply — the parent
+   * shows in a window above the composer field).
+   */
+  reply?: boolean;
+}
+
+/**
+ * Detail variant flags passed through the navigation seam into the
+ * surface's detail factory (the same shape FocusUrlState.reply carries —
+ * the URL state is its source).
+ */
+export interface FocusDetailVariant {
+  reply?: boolean;
 }
 
 /** Detail routes shared by more than one domain — resolve via activeId. */
@@ -147,6 +162,20 @@ export function parseFocusUrl(
   // Three-segment param routes (composer edit flows + stream detail).
   if (segments.length === 3) {
     const [head, tail, param] = segments as [string, string, string];
+    // '/note/:ref/reply' opens the reply composer as the note detail's
+    // variant — a shared route, resolved like the detail itself.
+    if (head === 'note' && param === 'reply') {
+      return {
+        defId: resolveShared('note', activeDefId),
+        kind: 'detail',
+        param: tail,
+        reply: true,
+      };
+    }
+    // '/article/:naddr/reply' — the reply composer on the Articles object.
+    if (head === 'article' && param === 'reply') {
+      return { defId: 'articles', kind: 'detail', param: tail, reply: true };
+    }
     if (head === 'marketplace' && tail === 'edit') {
       return { defId: 'marketplace', kind: 'secondary', param };
     }

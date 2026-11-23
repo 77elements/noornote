@@ -956,13 +956,11 @@ aside.focus-sidebar {
   // Sidebar-edge cluster: the object gear plus the current detail's
   // optional lead (the composer's tab selector pill). DOM order is
   // [lead, gear]; the default (sidebar right) row puts the gear at the
-  // outer edge and the lead inward.
+  // outer edge and the lead inward. Flex, not grid — explicit column
+  // placement would push the second item into a second row (sparse
+  // auto-flow never rewinds its cursor).
   .fv-header__side {
-    display: grid;
-    // Lead column can shrink (min 0) so a long tab pill squeezes instead
-    // of overflowing — the Tabs collapse logic measures the pill's real
-    // width; the gear column stays content-sized.
-    grid-template-columns: minmax(0, auto) auto;
+    display: flex;
     align-items: center;
     gap: calc($gap / 2);
 
@@ -975,14 +973,10 @@ aside.focus-sidebar {
   }
 
   // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the cluster moves there — gear outermost, lead inward. Explicit
-  // column placement mirrors the cluster (DOM order stays [lead, gear]).
-  .focus-stage.is-sidebar-left & .fv-header__side > :first-child {
-    grid-column: 2;
-  }
-
-  .focus-stage.is-sidebar-left & .fv-header__side > :last-child {
-    grid-column: 1;
+  // the cluster moves there — gear outermost, lead inward. ONE container
+  // flip mirrors the cluster (DOM order stays [lead, gear]).
+  .focus-stage.is-sidebar-left & .fv-header__side {
+    flex-direction: row-reverse;
   }
 
   .focus-stage.is-sidebar-left & .fv-header__end {
@@ -1171,6 +1165,16 @@ aside.focus-sidebar {
     // $transition-all smooths the flip.
     .focus-stage:has(.new-note-view .textarea:focus) & {
       opacity: 0.1;
+    }
+
+    // Overlap guard (focusStage.syncDrawerTabOcclusion): while an .isl
+    // action row sits under the fixed mid-rim tab, the tab drops out —
+    // same 10% dim as the typing rule, plus click-through, so the row's
+    // buttons stay tappable and the gesture scrolls instead of being
+    // eaten. Scrolled away, the tab returns.
+    &.is-occluded {
+      opacity: 0.1;
+      pointer-events: none;
     }
   }
 }

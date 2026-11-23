@@ -14,6 +14,22 @@
   display: inline-block;
   width: auto; // Default width, can be overridden via inline style
 
+  // Image labels (the Tabs collapsed-row image tabs — the emoji picker's
+  // custom-emoji tab): the menu entry and the mirrored trigger show the
+  // emoji image instead of the text a button tab contributes. Sized to
+  // the surrounding glyph metrics so the line heights stay even. Scoped
+  // by ROLE at top level — a portaled menu lives under <body>, outside
+  // any .nn-dropdown root; a descendant selector would miss it and the
+  // raw image would run at natural size.
+  &__item .custom-emoji,
+  &__label .custom-emoji {
+    display: inline-block;
+    height: 1.2em;
+    width: auto;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+
   // Trigger button
   &__trigger {
     display: flex;
@@ -281,6 +297,19 @@ html.ui--focus .nn-dropdown--icon .nn-dropdown__trigger {
   // A perfect circle, not a rounded square — the icon trigger is the
   // one round chrome element of the dropdown family.
   border-radius: 50%;
+}
+
+// The pill rule above carries the :not exclusions, which lift it to a
+// specificity the plain icon-circle rule cannot match — its `padding:
+// 0 12px` squeezed the 20px glyph into a 4px content box (32 − border
+// − padding). Re-assert the circle padding at an EQUAL specificity;
+// source order (this rule is later) wins the tie. The exclusions are
+// inert here (icon variants never carry those classes) — they exist
+// only to tie the score.
+html.ui--focus
+  .nn-dropdown--icon:not(.reaction-menu):not(.isl-repost-menu)
+  .nn-dropdown__trigger {
+  padding: 0;
 }
 
 // Icon-only trigger variant (NnDropdown `icon` option renders the sprite

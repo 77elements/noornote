@@ -19,6 +19,7 @@ import { GifPicker } from '../gif/GifPicker';
 import type { GifItem } from '../../services/GifSearchService';
 import { isCustomEmojisEnabled } from '../../addons/custom-emojis/index';
 import { isFocusDomainHidden } from '../../helpers/focusUiSetting';
+import { Tooltip } from '../ui/Tooltip';
 
 export interface PostEditorToolbarConfig {
   onMediaUploaded: (url: string) => void;
@@ -36,6 +37,13 @@ export interface PostEditorToolbarConfig {
    * preference — the preference stays untouched and keeps gating v1.
    */
   onDemandCustomEmojis?: boolean;
+  /**
+   * Button chrome: 'v1' (default) renders the classic .btn-icon row with
+   * the GIF/POLL text labels — the classic interface look. 'v2' renders
+   * the btn-v2 circle molecule with sprite glyphs (flat composer only —
+   * btn-v2 is a v2-only atom and must never leak into classic surfaces).
+   */
+  chrome?: 'v1' | 'v2';
 }
 
 export class PostEditorToolbar {
@@ -46,6 +54,8 @@ export class PostEditorToolbar {
   private emojiPicker: EmojiPicker | null = null;
   private gifPicker: GifPicker | null = null;
   private container: HTMLElement | null = null;
+  /** nn-tooltip disposers (one per icon control) — torn down in destroy(). */
+  private tooltipDisposers: Array<() => void> = [];
 
   constructor(config: PostEditorToolbarConfig) {
     this.config = config;
@@ -57,11 +67,15 @@ export class PostEditorToolbar {
    * Render toolbar HTML
    */
   public render(): string {
+    const v2 = this.config.chrome === 'v2';
+    const icon = (cls: string): string => (v2 ? cls : 'btn-icon');
     const showPoll = this.config.showPoll !== false; // Default: true
     const pollButtonHtml = showPoll
-      ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="poll" title="${_('Create poll')}">
+      ? v2
+        ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="poll" title="${_('Create poll')}">
           <svg width="20" height="20"><use href="#icon-bar-chart"/></svg>
         </button>`
+        : `<button class="btn-icon" data-action="poll" title="${_('Create poll')}">POLL</button>`
       : '';
     const scheduleButtonHtml = this.config.showSchedule
       ? this.scheduleButtonHtml()
@@ -70,17 +84,19 @@ export class PostEditorToolbar {
     return `
       <div class="post-note-toolbar">
         <input type="file" accept="image/*,video/*,audio/*" multiple style="display: none;" data-file-input />
-        <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="upload" title="${_('Upload media')}">
+        <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="upload" title="${_('Upload media')}">
           <svg width="20" height="20"><use href="#icon-upload"/></svg>
         </button>
-        <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="emoji" title="${_('Insert emoji')}">
+        <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="emoji" title="${_('Insert emoji')}">
           <svg width="20" height="20"><use href="#icon-emoji"/></svg>
         </button>
         ${
           this.config.onGifSelected
-            ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
+            ? v2
+              ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
           <svg width="20" height="20"><use href="#icon-image-play"/></svg>
         </button>`
+              : `<button class="btn-icon" data-action="gif" title="${_('Add a GIF')}">GIF</button>`
             : ''
         }
         ${pollButtonHtml}
@@ -91,7 +107,11 @@ export class PostEditorToolbar {
 
   /** The schedule button markup (render + live gate toggle share it). */
   private scheduleButtonHtml(): string {
-    return `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="schedule" title="${_('Schedule post')}">
+    const cls =
+      this.config.chrome === 'v2'
+        ? 'btn-v2 btn-v2--outline btn-v2--circle'
+        : 'btn-icon';
+    return `<button class="${cls}" data-action="schedule" title="${_('Schedule post')}">
           <svg width="20" height="20"><use href="#icon-calendar"/></svg>
         </button>`;
   }
@@ -121,6 +141,7 @@ export class PostEditorToolbar {
           this.config.onScheduleClick?.();
         });
       }
+      this.attachButtonTooltip(fresh);
     } else if (!visible && btn) {
       btn.remove();
     }
@@ -182,6 +203,46 @@ export class PostEditorToolbar {
         this.config.onScheduleClick?.();
       });
     }
+
+    // nn-tooltips on every icon control of the row — the same toolbar
+    // serves both flat editors (new note, reply) and the v1 modal.
+    this.attachRowTooltips(container);
+  }
+
+  /**
+   * Attach nn-tooltips to every icon control inside the toolbar row.
+   * The action buttons carry their label as the render-time `title` —
+   * it becomes the accessible name plus the tooltip content, and the
+   * native title goes away (it would double with the nn-tooltip). The
+   * icon dropdown triggers riding the row (relay selector, expiry)
+   * speak through their aria-label — as a getter, so the live label
+   * (e.g. the relay count) stays in sync.
+   */
+  private attachRowTooltips(row: HTMLElement): void {
+    row
+      .querySelectorAll<HTMLElement>('button[data-action]')
+      .forEach(btn => this.attachButtonTooltip(btn));
+    row
+      .querySelectorAll<HTMLElement>('.nn-dropdown__trigger')
+      .forEach(trigger => {
+        const label = trigger.getAttribute('aria-label');
+        if (!label) return;
+        this.tooltipDisposers.push(
+          Tooltip.attach(
+            trigger,
+            () => trigger.getAttribute('aria-label') ?? label
+          )
+        );
+      });
+  }
+
+  /** One action button's tooltip: title → aria-label + nn-tooltip. */
+  private attachButtonTooltip(btn: HTMLElement): void {
+    const label = btn.getAttribute('title');
+    if (!label) return;
+    btn.removeAttribute('title');
+    if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', label);
+    this.tooltipDisposers.push(Tooltip.attach(btn, label));
   }
 
   /**
@@ -330,6 +391,14 @@ export class PostEditorToolbar {
     ) as HTMLElement;
     if (!textarea || !emojiBtn) return;
 
+    // Toggle: a second tap on the emoji button closes the open picker
+    // (destroy + recreate would just blink it open again).
+    if (this.emojiPicker?.isOpen()) {
+      this.emojiPicker.destroy();
+      this.emojiPicker = null;
+      return;
+    }
+
     // Always destroy old picker and create fresh one to ensure correct positioning
     if (this.emojiPicker) {
       this.emojiPicker.destroy();
@@ -389,6 +458,13 @@ export class PostEditorToolbar {
     ) as HTMLElement | null;
     if (!gifBtn || !this.config.onGifSelected) return;
 
+    // Toggle: a second tap on the GIF button closes the open picker.
+    if (this.gifPicker?.isOpen()) {
+      this.gifPicker.destroy();
+      this.gifPicker = null;
+      return;
+    }
+
     this.gifPicker?.destroy();
     this.gifPicker = new GifPicker({
       triggerElement: gifBtn,
@@ -416,6 +492,8 @@ export class PostEditorToolbar {
    * Cleanup resources
    */
   public destroy(): void {
+    this.tooltipDisposers.forEach(dispose => dispose());
+    this.tooltipDisposers = [];
     if (this.emojiPicker) {
       this.emojiPicker.destroy();
       this.emojiPicker = null;

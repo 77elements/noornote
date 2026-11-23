@@ -29,6 +29,7 @@
  */
 
 import { NnDropdown } from './NnDropdown';
+import { escapeHtmlAttr } from '../../helpers/escapeHtml';
 
 const OVERFLOW_TOLERANCE_PX = 1;
 const COLLAPSED_CLASS = 'tabs--collapsed';
@@ -138,6 +139,24 @@ export class Tabs {
       });
     };
 
+    /**
+     * Dropdown label of one tab. Text tabs answer with their text; a tab
+     * whose visible content is an image (the emoji picker's custom-emoji
+     * tab) has none — its label would collapse to '' and both the menu
+     * entry and the mirrored trigger render empty. There the label IS
+     * the image (innerHTML — NnDropdown renders labels as HTML), so the
+     * collapsed row still shows the emoji it stands for.
+     */
+    const tabLabel = (t: HTMLElement): string => {
+      const img = t.querySelector('img');
+      if (img) {
+        const src = img.getAttribute('src') ?? '';
+        const alt = img.getAttribute('alt') ?? '';
+        return `<img class="custom-emoji" src="${escapeHtmlAttr(src)}" alt="${escapeHtmlAttr(alt)}" />`;
+      }
+      return (t.textContent || '').trim();
+    };
+
     const buildDropdown = (): void => {
       const list = tabs();
       if (!list.length) return;
@@ -153,7 +172,7 @@ export class Tabs {
       dropdown = new NnDropdown({
         options: list.map((t, i) => ({
           value: String(i),
-          label: (t.textContent || '').trim(),
+          label: tabLabel(t),
         })),
         selectedValue: String(Math.max(0, activeIndex)),
         width: '100%',

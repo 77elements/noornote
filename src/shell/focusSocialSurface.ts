@@ -11,17 +11,29 @@
 
 import type { FocusDomainSurface } from './focusDomains';
 import { FocusListDetailSurface } from './focusListDetailSurface';
+import { NavigationDispatcher } from '../services/NavigationDispatcher';
 
 export const socialSurface = async (): Promise<FocusDomainSurface> => {
   const surface = new FocusListDetailSurface({
     navViewType: 'single-note',
     listRoute: '/timeline',
-    detailRoute: nevent => `/note/${nevent}`,
+    detailRoute: (nevent, variant) =>
+      `/note/${nevent}${variant?.reply ? '/reply' : ''}`,
+    // The reply composer on the open note (seam type 'note-reply') —
+    // the composer replaces the detail; close returns via history.
+    replyNavViewType: 'note-reply',
     createList: async () => {
       const { TimelineView } = await import('../components/views/TimelineView');
       return new TimelineView();
     },
-    createDetail: async nevent => {
+    createDetail: async (nevent, variant) => {
+      if (variant?.reply) {
+        const { NewNoteView } = await import('../components/views/NewNoteView');
+        return new NewNoteView({
+          reply: { ref: nevent },
+          onClose: () => NavigationDispatcher.goBack(),
+        });
+      }
       const { SingleNoteView } = await import(
         '../components/views/SingleNoteView'
       );

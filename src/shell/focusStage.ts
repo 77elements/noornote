@@ -209,6 +209,10 @@ export class FocusStage {
    * pokes back in at the screen rim, open it sits on the drawer's inner
    * rim — always reachable, opens AND closes the drawer. */
   private drawerHandle: HTMLElement | null = null;
+  /** rAF handle of the pending drawer-tab occlusion re-check. */
+  private drawerTabOcclusionRaf = 0;
+  /** Window listeners of the occlusion re-check — torn down in destroy(). */
+  private drawerTabOcclusionTeardown: (() => void) | null = null;
   /** The focused column's ONE header row (object gear, feed dropdowns,
    * wide: write action + exit). Lives in the content column — the sidebar
    * carries NO object-specific content anymore. */
@@ -643,6 +647,8 @@ export class FocusStage {
 
   /** Full teardown (shell unmount): destroy every cached surface. */
   destroy(): void {
+    this.drawerTabOcclusionTeardown?.();
+    this.drawerTabOcclusionTeardown = null;
     window.removeEventListener('resize', this.onResize);
     this.setDropdown?.destroy();
     this.setDropdown = null;
@@ -1210,6 +1216,7 @@ export class FocusStage {
     this.morphing = true;
     this.activeId = def.id;
     this.syncSettingsState();
+    this.scheduleDrawerTabOcclusion();
 
     // Surface mounts BEFORE the morph: in document flow the column height
     // is its content height — the FLIP needs the laid-out final geometry.
@@ -1387,6 +1394,7 @@ export class FocusStage {
     el.style.gridColumn = '';
     this.activeId = null;
     this.syncSettingsState();
+    this.scheduleDrawerTabOcclusion();
     // Back to the home grid URL (no-op when already there). PUSH: the
     // grid is a state of its own — back from it returns to the object.
     pushFocusUrl(HOME_ROUTE);
@@ -1859,6 +1867,59 @@ export class FocusStage {
       'aria-label',
       this.sidebarOpen ? _('Close navigation') : _('Open navigation')
     );
+    // Re-evaluate the overlap guard: open, the tab rides the panel rim
+    // (never occluded); closed, content may sit under the rim again.
+    this.scheduleDrawerTabOcclusion();
+  }
+
+  /**
+   * Occlusion guard for the drawer tab: the fixed mid-rim tab must never
+   * sit on an .isl action row — it would eat the row's taps AND block
+   * scrolling exactly there (long note, reply button under the tab).
+   * While an .isl button/link intersects the tab rect the tab drops out
+   * (same 10% dim as the composer typing rule, plus click-through);
+   * scrolled away, it returns. The composer textarea keeps its own
+   * :focus dim (pure CSS). Hit-tested via elementsFromPoint — no
+   * per-frame rect walks over the whole feed.
+   */
+  private syncDrawerTabOcclusion(): void {
+    const tab = this.drawerHandle;
+    if (!tab) return;
+    let occluded = false;
+    if (!this.sidebarOpen) {
+      const t = tab.getBoundingClientRect();
+      if (t.width > 0 && t.height > 0) {
+        const ys = [
+          t.top + t.height * 0.25,
+          t.top + t.height * 0.5,
+          t.top + t.height * 0.75,
+        ];
+        outer: for (const y of ys) {
+          for (const x of [t.left + 4, t.right - 4]) {
+            for (const el of document.elementsFromPoint(x, y)) {
+              if (
+                el.matches('button, a[href]') &&
+                el.closest('.isl') &&
+                !el.closest('[data-focus-drawer-tab]')
+              ) {
+                occluded = true;
+                break outer;
+              }
+            }
+          }
+        }
+      }
+    }
+    tab.classList.toggle('is-occluded', occluded);
+  }
+
+  /** rAF-coalesced occlusion re-check (scroll fires per frame). */
+  private scheduleDrawerTabOcclusion(): void {
+    if (this.drawerTabOcclusionRaf) return;
+    this.drawerTabOcclusionRaf = requestAnimationFrame(() => {
+      this.drawerTabOcclusionRaf = 0;
+      this.syncDrawerTabOcclusion();
+    });
   }
 
   /** Mount the phone timeline header (the .fv-header-timeline, the
@@ -2355,6 +2416,22 @@ export class FocusStage {
     tab.addEventListener('click', () => this.toggleStackDrawer());
     this.root.appendChild(tab);
     this.drawerHandle = tab;
+    // Occlusion guard listeners: window-capture scroll catches every
+    // inner scroller; torn down in destroy() (window outlives the tab).
+    const onTabReflow = (): void => this.scheduleDrawerTabOcclusion();
+    window.addEventListener('scroll', onTabReflow, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener('resize', onTabReflow);
+    this.drawerTabOcclusionTeardown = () => {
+      window.removeEventListener('scroll', onTabReflow, { capture: true });
+      window.removeEventListener('resize', onTabReflow);
+      if (this.drawerTabOcclusionRaf) {
+        cancelAnimationFrame(this.drawerTabOcclusionRaf);
+        this.drawerTabOcclusionRaf = 0;
+      }
+    };
 
     this.settingsPieces = this.buildSettingsPieces();
     this.loadmonBtn = this.buildLoadmonButton();
