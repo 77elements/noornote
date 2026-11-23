@@ -159,6 +159,9 @@ export class FocusStage {
    * the side-stack distribution (see reparentSideStacks).
    */
   private order: string[] = [];
+  /** SV header row (order reset link) + the link element itself. */
+  private svHeader: HTMLElement | null = null;
+  private svResetOrderBtn: HTMLElement | null = null;
   /** Widget hosts mounted in the sidebar's widgets section. */
   private widgetHosts = new Map<
     string,
@@ -370,6 +373,24 @@ export class FocusStage {
     // one entry point per concern: circles left (FV), settings right.
     this.mountSettingsSidebar();
 
+    // SV header row (unfocused only): utility controls right-aligned
+    // (the order reset lives here too, one shared reset method with the
+    // settings slide-in's button); the left side stays empty for now
+    // (future SV title/guests). Focused state hides the row entirely
+    // (CSS :has on the grid's is-focused state).
+    const svHeader = document.createElement('div');
+    svHeader.className = 'sv-header';
+    svHeader.setAttribute('data-sv-header', '');
+    const svResetOrder = document.createElement('button');
+    svResetOrder.type = 'button';
+    svResetOrder.className = 'sv-header__reset-order';
+    svResetOrder.dataset.settingsResetOrder = '';
+    svResetOrder.textContent = _('Restore default order');
+    svResetOrder.addEventListener('click', () => this.resetCircleOrder());
+    svHeader.appendChild(svResetOrder);
+    this.svHeader = svHeader;
+    this.svResetOrderBtn = svResetOrder;
+
     this.grid = document.createElement('div');
     this.grid.className = 'focus-main-layout';
     this.order = this.loadOrder();
@@ -382,6 +403,7 @@ export class FocusStage {
       const def = FOCUS_DOMAINS.find(d => d.id === id);
       if (def) this.grid.appendChild(this.createObject(def));
     }
+    this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
     window.addEventListener('resize', this.onResize);
     // Hidden set changed (a circle was hidden via its hide button or
@@ -707,6 +729,9 @@ export class FocusStage {
     this.stackAside = null;
     this.sidebarOpen = false;
     this.removeSettingsSidebar();
+    this.svHeader?.remove();
+    this.svHeader = null;
+    this.svResetOrderBtn = null;
     this.grid?.remove();
   }
 
@@ -1724,14 +1749,27 @@ export class FocusStage {
   }
 
   private syncResetOrderVisibility(): void {
-    const btn = this.settingsPiece('[data-settings-reset-order]');
-    if (!btn) return;
-    // SV-only link: the circle order is grid state — hidden while an
-    // object is focused (the FV panel carries no restore-order link),
-    // the function stays available in the SV's settings slide-in.
-    btn.hidden =
+    const hidden =
       this.activeId !== null ||
       this.order.join(',') === FOCUS_DOMAINS.map(d => d.id).join(',');
+    const btn = this.settingsPiece('[data-settings-reset-order]');
+    if (btn) btn.hidden = hidden;
+    // The SV header's link carries the same gate (SV-only, order must
+    // deviate — otherwise the link would be a no-op).
+    if (this.svResetOrderBtn) this.svResetOrderBtn.hidden = hidden;
+  }
+
+  /** "Restore default order": drop the persisted circle order — the next
+   * loadOrder() falls back to the registry order — and mirror it into
+   * the grid (no-op while an object is active or morphing, same guard
+   * as swapOrder). Shared by the settings slide-in button and the SV
+   * header link. */
+  private resetCircleOrder(): void {
+    PerAccountLocalStorage.getInstance().remove(StorageKeys.FOCUS_UI_ORDER);
+    this.order = this.loadOrder();
+    this.applyOrderToGrid();
+    // Default order restored — both controls hide themselves.
+    this.syncResetOrderVisibility();
   }
 
   /** Mirror the stored order into the grid DOM (grid state only). */
@@ -2323,13 +2361,7 @@ export class FocusStage {
     // loadOrder() falls back to the registry order — and mirror it into
     // the grid (no-op while an object is active or morphing, same guard
     // as swapOrder).
-    resetOrderBtn.addEventListener('click', () => {
-      PerAccountLocalStorage.getInstance().remove(StorageKeys.FOCUS_UI_ORDER);
-      this.order = this.loadOrder();
-      this.applyOrderToGrid();
-      // Default order restored — the button hides itself.
-      this.syncResetOrderVisibility();
-    });
+    resetOrderBtn.addEventListener('click', () => this.resetCircleOrder());
 
     return [resetOrderBtn, setsSlot];
   }

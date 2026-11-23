@@ -32,7 +32,6 @@ export interface ScheduleArticleOptions {
   scheduledAt: number;
 }
 
-const MIN_DELAY_S = 60;
 const MAX_DELAY_S = 30 * 24 * 60 * 60;
 
 export async function scheduleArticle(
@@ -76,7 +75,11 @@ export async function scheduleArticle(
   }
 
   const now = Math.floor(Date.now() / 1000);
-  if (scheduledAt <= now + MIN_DELAY_S) {
+  // Submit-time guard: the event must not land in the past. The 1-minute
+  // minimum lives in the date picker (min = now + 60s at PICK time) —
+  // re-enforcing it here would block picks the user made a minute ago
+  // (e.g. "+2 minutes" chosen, submitted late), a false rejection.
+  if (scheduledAt <= now) {
     ToastService.show(
       _('Scheduled time must be at least 1 minute in the future'),
       'error'

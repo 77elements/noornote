@@ -123,6 +123,34 @@ html.ui--focus {
     // how far the column scrolled.
     display: flex;
     flex-direction: column;
+
+    // Focused state hides the SV chrome above the grid entirely — the
+    // focused column takes the full stage.
+    > .sv-header {
+      display: none;
+    }
+  }
+}
+
+// SV header row (unfocused only): utility controls right-aligned — the
+// circle-order reset as a plain text link (same voice as the meta
+// footer's About link); the left side stays empty for now (future SV
+// title/guests).
+.sv-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 2rem;
+  margin-bottom: $gap;
+
+  .sv-header__reset-order {
+    @extend %small;
+    color: var(--color-4);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
