@@ -69,3 +69,59 @@ export function findScrollableAncestor(el: HTMLElement | null): Element {
   }
   return document.scrollingElement ?? document.documentElement;
 }
+
+/**
+ * Scroll snapshots for kept-alive list views (v2 focus surfaces): a list
+ * whose element is detached on a detail swap loses every scroll offset —
+ * the column slot resets, internal scrollers (timeline, media feed)
+ * reset with it. One mechanism covers both shapes: capture the offsets
+ * of the slot-independent scrollers BEFORE the swap (the element is
+ * still attached — a detached scroller reads 0), re-collect the same
+ * elements after re-attach and write them back. Element identity makes
+ * the mapping exact: kept-alive views keep their DOM.
+ *
+ * Collect is cheap despite large lists: `scrollHeight > clientHeight`
+ * pre-filters in one layout pass (reads are cached after the first
+ * reflow), getComputedStyle runs only on the actually-overflowing
+ * subset — a few scrollers, never the whole card tree.
+ */
+
+export interface ScrollSnapshot {
+  /** Captured scrollers with their offsets, document order. */
+  entries: Array<{ el: HTMLElement; top: number }>;
+}
+
+/** Every vertically scrollable element within `root` (inclusive). */
+function collectScrollables(root: HTMLElement): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const candidates: HTMLElement[] = [
+    root,
+    ...root.querySelectorAll<HTMLElement>('*'),
+  ];
+  for (const el of candidates) {
+    if (el.scrollHeight <= el.clientHeight) continue;
+    const style = getComputedStyle(el);
+    if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+      out.push(el);
+    }
+  }
+  return out;
+}
+
+/** Capture the current offsets of all scrollers under `root`. */
+export function captureScrollState(root: HTMLElement | null): ScrollSnapshot {
+  const entries: ScrollSnapshot['entries'] = [];
+  if (root && root.isConnected) {
+    for (const el of collectScrollables(root)) {
+      entries.push({ el, top: el.scrollTop });
+    }
+  }
+  return { entries };
+}
+
+/** Write a snapshot back — detached elements are skipped (stale target). */
+export function applyScrollState(snapshot: ScrollSnapshot): void {
+  for (const { el, top } of snapshot.entries) {
+    if (el.isConnected) el.scrollTop = top;
+  }
+}

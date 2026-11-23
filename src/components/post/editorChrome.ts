@@ -37,7 +37,12 @@ export function setupEditorChrome(options: {
   }
 
   // Footer toolbar (emoji, media)
-  const toolbarContainer = container.querySelector('.post-note-toolbar');
+  // Footer toolbar: classic editors host it in .post-note-toolbar; the
+  // v2 article composer renders the buttons bare into the footer's left
+  // cluster (data hook — no wrapper element).
+  const toolbarContainer =
+    (container.querySelector('.post-note-toolbar') as HTMLElement | null) ??
+    container.querySelector('[data-editor-toolbar-host]');
   if (toolbar && toolbarContainer) {
     toolbar.setupEventListeners(toolbarContainer as HTMLElement);
   }
@@ -49,11 +54,15 @@ export function createEditorRelaySelector(options: {
   selectedRelays: Set<string>;
   isTestMode: boolean;
   onChange: (selectedRelays: Set<string>) => void;
+  /** Icon-only globe trigger (composer parity) — the labeled "Post to"
+   * pill stays the editors' default. */
+  icon?: boolean;
 }): RelaySelector {
   return new RelaySelector({
     availableRelays: options.availableRelays,
     selectedRelays: options.selectedRelays,
     isTestMode: options.isTestMode,
     onChange: options.onChange,
+    icon: options.icon ?? false,
   });
 }

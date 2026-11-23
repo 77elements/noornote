@@ -28,6 +28,7 @@ import { focusSearchSurface } from './focusSearchSurface';
 import { focusRecipesSurface } from './focusRecipesSurface';
 import { mediaSurface } from './focusMediaSurface';
 import { mutesSurface } from './focusMutesSurface';
+import { aboutSurface } from './focusAboutSurface';
 import { profileSurface } from './focusProfileSurface';
 import { tribesSurface } from './focusTribesSurface';
 import { notificationsSurface } from './focusNotificationsSurface';
@@ -726,5 +727,17 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
         return new WordFilterAddonView();
       },
     }),
+  },
+  {
+    id: 'about',
+    label: _('About'),
+    icon: 'icon-info',
+    route: '/about',
+    // The ownerless classic AboutView as its own object (the LAST
+    // circle): the classic layer is display:none under the shell, so the
+    // v1 Router route can never render it visibly — the shell hosts the
+    // static page itself. No seam views, no settings, no edges.
+    viewTypes: ['about'],
+    createSurface: aboutSurface,
   },
 ];

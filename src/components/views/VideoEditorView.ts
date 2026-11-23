@@ -21,6 +21,14 @@ import { Router } from '../../services/Router';
 export interface VideoEditorViewOptions {
   /** Called on publish success (instead of router.navigate('/')). */
   onClose?: () => void;
+  /**
+   * Button chrome ('v1' classic .btn system default | 'v2' btn-v2
+   * molecule). The v2 focus surface passes 'v2'; classic mounts keep
+   * the classic look. v2 also swaps the labeled "Post to" relay pill
+   * for the note-composer globe icon, mounted into the footer's
+   * toolbar row.
+   */
+  chrome?: 'v1' | 'v2';
 }
 import {
   type VideoOptions,
@@ -52,6 +60,7 @@ export class VideoEditorView extends View {
   private container: HTMLElement;
   private router: Router;
   private readonly onClose: (() => void) | null;
+  private readonly options: VideoEditorViewOptions | null;
   private relayConfig: RelayConfig;
   private systemLogger: SystemLogger;
   private mediaApi = new LazyModuleApi<MediaModuleApi>('media');
@@ -81,6 +90,7 @@ export class VideoEditorView extends View {
   constructor(options?: VideoEditorViewOptions) {
     super();
     this.onClose = options?.onClose ?? null;
+    this.options = options ?? null;
     this.container = document.createElement('div');
     this.container.className = 'view-content view-content--video-editor';
     this.router = Router.getInstance();
@@ -100,6 +110,8 @@ export class VideoEditorView extends View {
 
   private render(): void {
     this.relaySelector = createEditorRelaySelector({
+      // v2: the note-composer globe icon instead of the labeled pill.
+      icon: this.options?.chrome === 'v2',
       availableRelays: this.availableRelays,
       selectedRelays: this.selectedRelays,
       isTestMode: this.isTestMode,
@@ -116,6 +128,12 @@ export class VideoEditorView extends View {
       onEmojiSelected: emoji => this.insertAtCursor(emoji),
       textareaSelector: '.video-editor-description',
       showPoll: false,
+      ...(this.options?.chrome === 'v2'
+        ? {
+            chrome: 'v2' as const,
+            bare: true,
+          }
+        : {}),
     });
 
     this.container.innerHTML = `
@@ -125,24 +143,59 @@ export class VideoEditorView extends View {
             <h1 class="video-editor__title">${_('Post Media')}</h1>
           </header>
 
-          <div class="video-editor__toolbar">
+          ${
+            this.options?.chrome === 'v2'
+              ? // v2: no labeled relay pill row — the globe joins the
+                // footer's toolbar icon row instead (mount below).
+                ''
+              : `<div class="video-editor__toolbar">
             ${this.relaySelector.render()}
-          </div>
+          </div>`
+          }
 
           <div class="video-editor__body">
             ${this.renderForm()}
           </div>
 
-          <footer class="video-editor__footer">
+          ${
+            this.options?.chrome === 'v2'
+              ? // v2: ONE split footer row — the icon row (bare toolbar
+                // render, no .post-note-toolbar wrapper) groups left, the
+                // Publish button groups right in a bare div (l-row--split
+                // contract: exactly one element per side).
+                `<footer class="video-editor__footer l-row--split">
+              <div data-editor-toolbar-host>${this.toolbar.render()}</div>
+              <div data-video-editor-actions>
+                <button class="btn-v2 btn-v2--filled" data-action="publish" disabled>${_('Publish')}</button>
+              </div>
+            </footer>`
+              : `<footer class="video-editor__footer">
             ${this.toolbar.render()}
             <div class="video-editor__actions l-row--right">
               <button class="btn" data-action="publish" disabled>${_('Publish')}</button>
             </div>
-          </footer>
+          </footer>`
+          }
         </div>
     
         </div>
     `;
+
+    // v2: the relay globe joins the footer's toolbar icon cluster, right
+    // next to upload + emoji (note-composer parity). The host is the bare
+    // toolbar cluster (data hook — no .post-note-toolbar wrapper exists
+    // in v2). setupEditorChrome below wires it via the same hook.
+    if (this.options?.chrome === 'v2') {
+      const toolbarRow = this.container.querySelector(
+        '.post-note-toolbar, [data-editor-toolbar-host]'
+      ) as HTMLElement | null;
+      if (toolbarRow && this.relaySelector) {
+        const relayDiv = document.createElement('div');
+        relayDiv.innerHTML = this.relaySelector.render();
+        const relayEl = relayDiv.firstElementChild as HTMLElement;
+        toolbarRow.appendChild(relayEl);
+      }
+    }
 
     this.setupEventListeners();
   }

@@ -52,6 +52,13 @@ export interface FocusListTabSurfaceConfig {
     /** Inner markup of the fallback root (paragraph(s), wrapper divs). */
     innerHTML: string;
   };
+  /**
+   * List type for the on-open pull (`AutoSyncService.syncListOnOpen`) —
+   * the Focus UI pauses startup/periodic list sync, so the surface open
+   * is the v1→v2 pull trigger. Omitted by surfaces without relay-sync
+   * semantics (bookmarks: fetched on profile mount).
+   */
+  syncListType?: 'follows' | 'mutes' | 'tribes';
 }
 
 export const createListTabSurface = (
@@ -77,8 +84,21 @@ export const createListTabSurface = (
   };
 
   return config.loadManager().then(Ctor => {
+    const syncListType = config.syncListType;
     return {
       attach(slot: HTMLElement): void {
+        // On-open pull — the v2 replacement for the paused startup/
+        // periodic sync (no timer, no background machinery): fires on
+        // EVERY attach, including cached re-attaches (re-open = re-pull).
+        // Fire-and-forget: the apply emits the list's *:updated event and
+        // the mounted manager refreshes in place.
+        if (syncListType) {
+          void import('../services/AutoSyncService').then(
+            ({ AutoSyncService }) => {
+              AutoSyncService.getInstance().syncListOnOpen(syncListType);
+            }
+          );
+        }
         // Re-attach of the cached surface — hang the existing nodes back.
         if (header || content) {
           if (header) slot.appendChild(header);

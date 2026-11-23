@@ -247,10 +247,10 @@ export class UISettingsSection extends SettingsSection {
 
         <section class="section">
           <div class="setting">
-            <span class="setting__label">${_('Disable post truncation')}</span>
+            <span class="setting__label">${_('Enable post truncation')}</span>
             <div class="setting__control" id="post-truncation-switch-container"></div>
             <p class="setting__desc">
-              ${_('Long posts are always displayed in full, without "Show More" buttons.')}
+              ${_('Long posts are collapsed behind a "Show More" button.')}
             </p>
           </div>
         </section>
@@ -438,26 +438,23 @@ export class UISettingsSection extends SettingsSection {
       '#post-truncation-switch-container'
     );
     if (postTruncationContainer) {
-      const isDisabled = this.storage.get<boolean>(
-        StorageKeys.DISABLE_POST_TRUNCATION,
-        false
-      );
+      const isEnabled = this.storage.getPostTruncationEnabled();
 
       this.postTruncationSwitch = new Switch({
         label: '',
-        checked: isDisabled,
+        checked: isEnabled,
         onChange: checked => {
-          this.storage.set(StorageKeys.DISABLE_POST_TRUNCATION, checked);
+          this.storage.setPostTruncationEnabled(checked);
 
           // Emit event for immediate effect
           this.eventBus.emit('settings:post-truncation-changed', {
-            disabled: checked,
+            enabled: checked,
           });
 
           ToastService.show(
             checked
-              ? _('Post truncation disabled - all posts will be shown in full')
-              : _('Post truncation enabled'),
+              ? _('Post truncation enabled')
+              : _('Post truncation disabled - all posts will be shown in full'),
             'success'
           );
         },

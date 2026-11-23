@@ -11,6 +11,7 @@ import {
   encodeNevent,
 } from '../../services/NostrToolsAdapter';
 import { ModuleLoader } from '../../core/ModuleLoader';
+import { getMenuClipRect } from '../../helpers/dropdownPositioning';
 import { canonicalShareUrl } from '../../helpers/canonicalShareUrl';
 import { _ } from '../../i18n';
 import type { TimelineModuleApi } from '../../modules/timeline/contracts';
@@ -70,13 +71,23 @@ export class NoteMenu {
   private menuElement: HTMLElement;
   private options: NoteMenuOptions;
   private isOpen: boolean = false;
-  private outsideClickHandler: () => void;
+  private outsideClickHandler: (e: MouseEvent) => void;
 
   constructor(options: NoteMenuOptions) {
     this.options = options;
     this.triggerElement = this.createTrigger();
     this.menuElement = document.createElement('div'); // Placeholder, will be built on open
-    this.outsideClickHandler = () => this.closeMenu();
+    // Capture phase: the shell's surfaces/headers stopPropagation clicks
+    // in the BUBBLE phase — a bubble listener on document would never see
+    // them and the menu would stay open. Own trigger/menu clicks are
+    // ignored (the trigger's own handler owns the toggle).
+    this.outsideClickHandler = (e: MouseEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (this.menuElement.contains(target)) return;
+      if (this.triggerElement.contains(target)) return;
+      this.closeMenu();
+    };
     this.setupEventListeners();
   }
 
@@ -367,9 +378,9 @@ export class NoteMenu {
     // Position menu relative to trigger
     this.positionMenu();
 
-    // Add outside click listener
+    // Add outside click listener (capture — see the handler comment).
     setTimeout(() => {
-      document.addEventListener('click', this.outsideClickHandler);
+      document.addEventListener('click', this.outsideClickHandler, true);
     }, 0);
   }
 
@@ -380,30 +391,47 @@ export class NoteMenu {
     this.menuElement.style.display = 'none';
     this.isOpen = false;
 
-    // Remove outside click listener
-    document.removeEventListener('click', this.outsideClickHandler);
+    // Remove outside click listener (capture — see the handler comment).
+    document.removeEventListener('click', this.outsideClickHandler, true);
   }
 
   /**
-   * Position menu near trigger
+   * Position menu near trigger — collision-aware like every other
+   * dropdown (helpers/dropdownPositioning): prefer dropping down, flip
+   * up ONLY when the space below clips AND the space above is actually
+   * larger, otherwise clamp inside the clip rect (a tall menu near the
+   * viewport top must never paint above the top edge). The boundary is
+   * the same clip rect the nn-dropdowns use.
    */
   private positionMenu(): void {
     const triggerRect = this.triggerElement.getBoundingClientRect();
     const menuRect = this.menuElement.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
+    const clip = getMenuClipRect(this.menuElement);
+    const MARGIN = 8;
 
     // Default: position below and to the right of trigger
     let top = triggerRect.bottom + 4;
     let left = triggerRect.right - menuRect.width;
 
-    // If menu would overflow viewport bottom, position above trigger
-    if (top + menuRect.height > viewportHeight) {
-      top = triggerRect.top - menuRect.height - 4;
+    if (top + menuRect.height > clip.bottom) {
+      const aboveTop = triggerRect.top - menuRect.height - 4;
+      const aboveFree = triggerRect.top - clip.top;
+      const belowFree = clip.bottom - triggerRect.bottom;
+      if (aboveFree > belowFree) {
+        // Roomier above: flip up, but never past the top edge.
+        top = Math.max(aboveTop, clip.top + MARGIN);
+      } else {
+        // Stay below, clamped to the bottom edge.
+        top = Math.min(top, clip.bottom - menuRect.height - MARGIN);
+      }
     }
 
     // If menu would overflow viewport left, align to left of trigger
-    if (left < 0) {
-      left = triggerRect.left;
+    if (left < clip.left) {
+      left = Math.max(triggerRect.left, clip.left);
+    }
+    if (left + menuRect.width > clip.right) {
+      left = clip.right - menuRect.width;
     }
 
     this.menuElement.style.position = 'fixed';
@@ -905,7 +933,7 @@ export class NoteMenu {
    */
   public destroy(): void {
     this.closeMenu();
-    document.removeEventListener('click', this.outsideClickHandler);
+    document.removeEventListener('click', this.outsideClickHandler, true);
     this.triggerElement.remove();
     this.menuElement.remove();
   }

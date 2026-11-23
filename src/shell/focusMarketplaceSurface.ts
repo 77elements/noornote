@@ -68,6 +68,7 @@ export const marketplaceSurface = async (): Promise<FocusDomainSurface> => {
           '../addons/marketplace/ListingEditorView'
         );
         return new ListingEditorView(param, {
+          chrome: 'v2',
           onClose: naddr => {
             if (naddr) void surface.openDetail(naddr);
             else surface.back();
@@ -75,9 +76,6 @@ export const marketplaceSurface = async (): Promise<FocusDomainSurface> => {
         });
       },
     },
-    // The timeline has no internal scroll — the column scrolls, so the
-    // feed position survives the list ↔ detail swap.
-    preserveListScroll: true,
   });
   return surface.asSurface();
 };

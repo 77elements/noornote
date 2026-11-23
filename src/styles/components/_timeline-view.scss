@@ -86,7 +86,7 @@
 
 // v2: the native secondary selector's surface home (TimelineView builds
 // it next to the tabs row) — hidden here; it renders ONLY portaled into
-// the wide focus-content-header (the phone header keeps the
+// the wide fv-header row (the phone header keeps the
 // collapsed-tabs dropdown in its flat cell). Direct-child scope: the
 // collapsed artifact inside .tabs (narrow-surface fallback) is
 // unaffected.

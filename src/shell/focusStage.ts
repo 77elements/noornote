@@ -49,6 +49,7 @@ import {
 } from '../services/PerAccountLocalStorage';
 import { NotificationsBadgeManager } from '../components/layout/managers/NotificationsBadgeManager';
 import { DMBadgeManager } from '../components/layout/managers/DMBadgeManager';
+import { HamburgerBadgeManager } from '../components/layout/managers/HamburgerBadgeManager';
 import { ListsCountManager } from '../components/layout/managers/ListsCountManager';
 import {
   FOCUS_DOMAINS,
@@ -159,6 +160,9 @@ export class FocusStage {
    * the side-stack distribution (see reparentSideStacks).
    */
   private order: string[] = [];
+  /** SV header row (order reset link) + the link element itself. */
+  private svHeader: HTMLElement | null = null;
+  private svResetOrderBtn: HTMLElement | null = null;
   /** Widget hosts mounted in the sidebar's widgets section. */
   private widgetHosts = new Map<
     string,
@@ -365,10 +369,32 @@ export class FocusStage {
 
   /** Build the FS grid into the stage element. */
   mount(): void {
+    // Hidden set first: both the settings sidebar (trio rows mirror the
+    // object visibility at build time) and the grid (hidden circles are
+    // not created) read it during mount.
+    this.hiddenIds = loadHiddenObjectIds();
     // The right settings sidebar: absorbed the SV top bar AND the ED-t
     // drawer (both removed). The lasche handles are the only triggers —
     // one entry point per concern: circles left (FV), settings right.
     this.mountSettingsSidebar();
+
+    // SV header row (unfocused only): utility controls right-aligned
+    // (the order reset lives here too, one shared reset method with the
+    // settings slide-in's button); the left side stays empty for now
+    // (future SV title/guests). Focused state hides the row entirely
+    // (CSS :has on the grid's is-focused state).
+    const svHeader = document.createElement('div');
+    svHeader.className = 'sv-header';
+    svHeader.setAttribute('data-sv-header', '');
+    const svResetOrder = document.createElement('button');
+    svResetOrder.type = 'button';
+    svResetOrder.className = 'sv-header__reset-order';
+    svResetOrder.dataset.settingsResetOrder = '';
+    svResetOrder.textContent = _('Restore default order');
+    svResetOrder.addEventListener('click', () => this.resetCircleOrder());
+    svHeader.appendChild(svResetOrder);
+    this.svHeader = svHeader;
+    this.svResetOrderBtn = svResetOrder;
 
     this.grid = document.createElement('div');
     this.grid.className = 'focus-main-layout';
@@ -376,12 +402,12 @@ export class FocusStage {
     // The settings sidebar mounted before the order existed (it is built
     // first) — now that the order is known, gate the reset button.
     this.syncResetOrderVisibility();
-    this.hiddenIds = loadHiddenObjectIds();
     for (const id of this.order) {
       if (this.hiddenIds.includes(id)) continue;
       const def = FOCUS_DOMAINS.find(d => d.id === id);
       if (def) this.grid.appendChild(this.createObject(def));
     }
+    this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
     window.addEventListener('resize', this.onResize);
     // Hidden set changed (a circle was hidden via its hide button or
@@ -451,6 +477,16 @@ export class FocusStage {
       );
     }
     if (dm) this.badgeManagers.push(new DMBadgeManager(dm, 'diode--spam'));
+    // The drawer tab's dot: same hamburger semantics, but known-DMs-only
+    // (spam is the circle diode's "SP" case — see the tab markup).
+    const tabDiode = this.root.querySelector(
+      '[data-drawer-tab-diode]'
+    ) as HTMLElement | null;
+    if (tabDiode) {
+      this.badgeManagers.push(
+        new HamburgerBadgeManager(tabDiode, { knownDmsOnly: true })
+      );
+    }
     this.badgeManagers.push(new ListsCountManager(this.root));
   }
 
@@ -495,9 +531,14 @@ export class FocusStage {
     if (scrollTop) scrollTop.btn.hidden = true;
     if (backBtn) backBtn.hidden = false;
     // History follows the owner's detail route — back unwinds via
-    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes.
+    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes;
+    // the ownerless meta page keeps its plain classic route.
     const route =
-      viewType === 'article' ? `/article/${param}` : `/note/${param}`;
+      viewType === 'article'
+        ? `/article/${param}`
+        : viewType === 'about'
+          ? '/about'
+          : `/note/${param}`;
     pushFocusUrl(route);
   }
 
@@ -544,6 +585,15 @@ export class FocusStage {
     // code path as the classic settings toggle.
     applyDomainShutdown(previous, hidden);
     this.syncObjectSetDropdown();
+    // The trio rows follow the object visibility: a hidden domain's
+    // sidebar row (label + diode) disappears, unhide restores it. The
+    // rows live in every layout (SV grid aside + FV side stacks), so
+    // this toggle is the single live-update point — the placeSidebar /
+    // teardownStacks visibility loops consult hiddenIds too (focus
+    // navigation and the return to SV must not resurrect a hidden row).
+    for (const [id, row] of this.trioRows) {
+      row.hidden = hidden.includes(id);
+    }
     let membershipChanged = false;
 
     for (const id of hidden) {
@@ -702,6 +752,9 @@ export class FocusStage {
     this.stackAside = null;
     this.sidebarOpen = false;
     this.removeSettingsSidebar();
+    this.svHeader?.remove();
+    this.svHeader = null;
+    this.svResetOrderBtn = null;
     this.grid?.remove();
   }
 
@@ -904,17 +957,36 @@ export class FocusStage {
     );
     if (!def) {
       // No visible owner: a hidden owner's detail renders DETACHED in the
-      // active column (Phase 5 feature — not a dependency error); only a
-      // miss with NO active host falls through to the tripwire (the
-      // classic layer below the shell would render it invisibly).
+      // active column (Phase 5 feature — not a dependency error), and so
+      // do the OWNERLESS meta pages (About …) — the classic layer is
+      // display:none under the shell, an unclaimed type would mount
+      // invisibly. Only a miss with NO active host and no detached
+      // factory falls through to the tripwire.
       const owner = FOCUS_DOMAINS.find(d => d.viewTypes?.includes(viewType));
-      if (owner && this.hiddenIds.includes(owner.id)) {
-        if (this.activeId && DETACHED_DETAILS[viewType]) {
+      const detachedEligible =
+        !!DETACHED_DETAILS[viewType] &&
+        (!owner || this.hiddenIds.includes(owner.id));
+      if (detachedEligible) {
+        if (this.activeId) {
           // Fire-and-forget: the seam contract is sync; the component
           // factory imports lazily and swaps into the column when ready.
           void this.openDetachedDetail(viewType, param);
           return true;
         }
+        // The start view has no focused column: the first visible object
+        // takes the focus and hosts the detached page (the About link
+        // rides the sidebar there too).
+        const fallback = FOCUS_DOMAINS.find(
+          d => !this.hiddenIds.includes(d.id) && d.createSurface
+        );
+        if (fallback) {
+          void this.switchTo(fallback).then(() =>
+            this.openDetachedDetail(viewType, param)
+          );
+          return true;
+        }
+      }
+      if (owner && this.hiddenIds.includes(owner.id)) {
         reportDependencyError(
           'focus-stage:handleFocusNav',
           owner.id,
@@ -956,7 +1028,7 @@ export class FocusStage {
         aria-label="${_('Back')}">
         <svg aria-hidden="true"><use href="#icon-back"/></svg>
       </button>
-      <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__scroll-top" data-focus-action="scroll-top"
         hidden
         aria-label="${_('Scroll to top')}">
         <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
@@ -1700,14 +1772,27 @@ export class FocusStage {
   }
 
   private syncResetOrderVisibility(): void {
-    const btn = this.settingsPiece('[data-settings-reset-order]');
-    if (!btn) return;
-    // SV-only link: the circle order is grid state — hidden while an
-    // object is focused (the FV panel carries no restore-order link),
-    // the function stays available in the SV's settings slide-in.
-    btn.hidden =
+    const hidden =
       this.activeId !== null ||
       this.order.join(',') === FOCUS_DOMAINS.map(d => d.id).join(',');
+    const btn = this.settingsPiece('[data-settings-reset-order]');
+    if (btn) btn.hidden = hidden;
+    // The SV header's link carries the same gate (SV-only, order must
+    // deviate — otherwise the link would be a no-op).
+    if (this.svResetOrderBtn) this.svResetOrderBtn.hidden = hidden;
+  }
+
+  /** "Restore default order": drop the persisted circle order — the next
+   * loadOrder() falls back to the registry order — and mirror it into
+   * the grid (no-op while an object is active or morphing, same guard
+   * as swapOrder). Shared by the settings slide-in button and the SV
+   * header link. */
+  private resetCircleOrder(): void {
+    PerAccountLocalStorage.getInstance().remove(StorageKeys.FOCUS_UI_ORDER);
+    this.order = this.loadOrder();
+    this.applyOrderToGrid();
+    // Default order restored — both controls hide themselves.
+    this.syncResetOrderVisibility();
   }
 
   /** Mirror the stored order into the grid DOM (grid state only). */
@@ -1754,9 +1839,10 @@ export class FocusStage {
     // re-portals below).
     this.mountContentHeader(active, activeId, mode);
     // The active domain's trio row hides (its content is on stage);
-    // all others stay navigable.
+    // all others stay navigable — except HIDDEN domains: their rows
+    // stay gone in every layout (hidden objects stilllegung).
     for (const [id, row] of this.trioRows) {
-      row.hidden = id === activeId;
+      row.hidden = id === activeId || this.hiddenIds.includes(id);
     }
     // Wide placement follows the sidebar-side preference (content first,
     // sidebar right of it by default). On phone it is cleared again
@@ -1943,7 +2029,8 @@ export class FocusStage {
       tools.setAttribute('data-fv-header-timeline-tools', '');
       const exit = document.createElement('button');
       exit.type = 'button';
-      exit.className = 'btn-v2 btn-v2--circle-filled fv-header-timeline__exit';
+      exit.className =
+        'btn-v2 btn-v2--outline btn-v2--circle fv-header-timeline__exit';
       exit.setAttribute('data-fv-header-timeline-exit', '');
       exit.setAttribute('aria-label', _('Close'));
       exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
@@ -2081,30 +2168,26 @@ export class FocusStage {
 
   private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
     const bar = document.createElement('div');
-    // The layout system carries the two-cluster spread (l-spread on the
-    // element): the end cluster (back, scroll, close) leads, the gear
-    // cluster rides the opposite end. DOM order is static — the sidebar
+    // The layout molecule carries the two-cluster spread (l-spread on the
+    // element): ONE control cluster (gear, scroll-top, back, close) plus
+    // the lead-only cell (the composer's tab selector) on the opposite
+    // end — empty whenever the current detail has no lead. The sidebar
     // mirror is ONE container flip in the CSS (the state gate), no
     // per-state cell reordering.
     bar.className = 'fv-header l-spread';
     // In the column now — clicks must never reach the grid (no object
     // opens underneath).
     bar.addEventListener('click', ev => ev.stopPropagation());
-    // The END cluster first: close X + the two reserved slots (the back
-    // and the scroll-to-top, the back LEFT of the scroll button — the
-    // same relative order as the wide header's action cluster) — the
-    // close pins the OUTER edge in every mirror state, the slots sit
-    // inward.
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
-    close.setAttribute('aria-label', _('Close'));
-    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
-    close.addEventListener('click', () => void this.close());
+    // The object gear (per-object settings) — same toggle contract as
+    // the timeline header's gear and the wide header's. INNERMOST of the
+    // cluster: the common header rule keeps the settings closest to the
+    // content, the close always outermost.
+    const gear = this.createObjectGear(def);
     const endCell = document.createElement('div');
     endCell.className = 'fv-header__end';
+    if (gear) endCell.appendChild(gear);
     const backSlot = document.createElement('div');
-    backSlot.className = 'fv-header__back-slot';
+    backSlot.className = 'fv-header__slot fv-header__slot--back';
     const back = document.createElement('button');
     back.type = 'button';
     back.className =
@@ -2127,46 +2210,47 @@ export class FocusStage {
     // identity the wide header's rescue and the timeline header's guests
     // keep.
     const scrollSlot = document.createElement('div');
-    scrollSlot.className = 'fv-header__scroll-slot';
+    scrollSlot.className = 'fv-header__slot fv-header__slot--scroll';
     const scrollTop = active.querySelector(
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
     if (scrollTop) scrollSlot.appendChild(scrollTop);
-    // Reserved order: the back lands LEFT of the scroll-to-top (the
-    // row-reverse flip reads the appends inner-to-outer; sidebar left
-    // runs the natural order — the close stays outermost in both).
+    // The close X: pins the OUTER edge in every mirror state (the common
+    // header rule — the settings stay innermost).
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
+    close.setAttribute('aria-label', _('Close'));
+    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
+    close.addEventListener('click', () => void this.close());
+    // Reserved order: the cluster reads gear (innermost) → scroll-top →
+    // back → close (outermost). The row-reverse flip mirrors it with the
+    // sidebar side — the close stays outermost in both states.
     endCell.appendChild(scrollSlot);
     endCell.appendChild(backSlot);
     endCell.appendChild(close);
     bar.appendChild(endCell);
-    // Sidebar-edge cluster: the settings gear (per-object settings) —
-    // same toggle contract as the timeline header's gear and the
-    // wide header's — plus the view's optional lead (e.g. the
-    // composer's tab selector pill). The cell mirrors with the sidebar
-    // side like every fv-header control; the lead exists ONLY while
-    // the current detail provides one (no reservation otherwise).
-    const gear = this.createObjectGear(def);
+    // Sidebar-edge cell: the current detail's optional lead (e.g. the
+    // composer's tab selector pill) — empty for every other view. The
+    // cell mirrors with the sidebar side like every fv-header control.
     const lead = this.surfaces.get(def.id)?.view?.headerLead?.() ?? null;
-    if (gear || lead) {
+    if (lead) {
       const sideCell = document.createElement('div');
       sideCell.className = 'fv-header__side';
-      if (lead) {
-        // Portal the guest, remembering its original spot (ONE entry
-        // per element — refreshed on re-portal, the same dedup the
-        // dropdown guests use).
-        if (lead.parentElement) {
-          const rec = {
-            el: lead,
-            parent: lead.parentElement,
-            next: lead.nextElementSibling,
-          };
-          const existing = this.fvHeaderLeadGuests.find(g => g.el === lead);
-          if (existing) Object.assign(existing, rec);
-          else this.fvHeaderLeadGuests.push(rec);
-        }
-        sideCell.appendChild(lead);
+      // Portal the guest, remembering its original spot (ONE entry
+      // per element — refreshed on re-portal, the same dedup the
+      // dropdown guests use).
+      if (lead.parentElement) {
+        const rec = {
+          el: lead,
+          parent: lead.parentElement,
+          next: lead.nextElementSibling,
+        };
+        const existing = this.fvHeaderLeadGuests.find(g => g.el === lead);
+        if (existing) Object.assign(existing, rec);
+        else this.fvHeaderLeadGuests.push(rec);
       }
-      if (gear) sideCell.appendChild(gear);
+      sideCell.appendChild(lead);
       bar.appendChild(sideCell);
     }
     // Home above the surface slot — row 1 of the column grid.
@@ -2174,7 +2258,6 @@ export class FocusStage {
     slot?.insertAdjacentElement('beforebegin', bar);
     this.fvHeader = bar;
   }
-
   /** Teardown of the generic fv-header: lead guests back to their
    * recorded spots FIRST (defensively — the recorded parents may live
    * in a cached, disconnected view element; restore into them ANYWAY,
@@ -2302,13 +2385,7 @@ export class FocusStage {
     // loadOrder() falls back to the registry order — and mirror it into
     // the grid (no-op while an object is active or morphing, same guard
     // as swapOrder).
-    resetOrderBtn.addEventListener('click', () => {
-      PerAccountLocalStorage.getInstance().remove(StorageKeys.FOCUS_UI_ORDER);
-      this.order = this.loadOrder();
-      this.applyOrderToGrid();
-      // Default order restored — the button hides itself.
-      this.syncResetOrderVisibility();
-    });
+    resetOrderBtn.addEventListener('click', () => this.resetCircleOrder());
 
     return [resetOrderBtn, setsSlot];
   }
@@ -2413,6 +2490,15 @@ export class FocusStage {
     tab.setAttribute('aria-label', _('Open navigation'));
     tab.setAttribute('aria-expanded', 'false');
     tab.innerHTML = `<svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>`;
+    // Unread diode (v1 hamburger parity): green, NO number — lights when
+    // a notification or a KNOWN unread DM waits; spam-only unread stays
+    // dark (that's the DM circle diode's "SP" case), bookmarks never
+    // drive this diode (their circle diode already carries them).
+    const tabDiode = document.createElement('span');
+    tabDiode.className = 'diode focus-drawer-tab__diode';
+    tabDiode.setAttribute('data-drawer-tab-diode', '');
+    tabDiode.style.display = 'none';
+    tab.appendChild(tabDiode);
     tab.addEventListener('click', () => this.toggleStackDrawer());
     this.root.appendChild(tab);
     this.drawerHandle = tab;
@@ -2578,7 +2664,7 @@ export class FocusStage {
       // dropdowns pack left, the header's gap track follows. Fixed
       // class, no split/right toggling (the old fill-track placement
       // is gone).
-      row.className = 'focus-content-header__dropdowns';
+      row.className = 'fv-header__dropdowns';
       section.appendChild(row);
     }
     this.dropdownRow = row;
@@ -2788,7 +2874,9 @@ export class FocusStage {
       .querySelector('[data-meta-about]')
       ?.addEventListener('click', e => {
         e.preventDefault();
-        Router.getInstance().navigate('/about');
+        // The shell hosts the classic About view itself (detached in the
+        // focused column) — a Router navigate would mount it invisibly.
+        this.handleFocusNav('about');
       });
     return tpl.content;
   }
@@ -3021,8 +3109,8 @@ export class FocusStage {
     // carries the two-group split (l-row--split): the dropdowns cell
     // leads left, the action cluster rides right.
     const header = document.createElement('div');
-    header.className = 'focus-content-header l-row--split';
-    header.setAttribute('data-focus-content-header', '');
+    header.className = 'fv-header l-row--split';
+    header.setAttribute('data-fv-header', '');
     // Clicks must never reach the grid (no object opens underneath).
     header.addEventListener('click', ev => ev.stopPropagation());
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
@@ -3031,18 +3119,19 @@ export class FocusStage {
     // The surface's two feed dropdowns LEAD the row (left cluster).
     this.mountSurfaceDropdowns(header, activeId);
     // The right cluster cell (l-row--split's last child — pinned right).
-    // New action buttons (future share/co.) mount INTO this cell,
-    // inserted BEFORE the scroll-top anchor: they appear right of the
-    // reserved back slot, left of the chrome circles.
+    // Cluster order (the common header rule): new action buttons mount
+    // INTO this cell inserted BEFORE the scroll-top anchor — they appear
+    // left of the scroll-top, among the circles; then the chrome order
+    // runs gear (innermost) → scroll-top → back → exit (outermost).
     const actions = document.createElement('div');
-    actions.className = 'focus-content-header__actions';
+    actions.className = 'fv-header__actions';
     header.appendChild(actions);
     // The write action opens the cluster (the full btn-v2 label fits
     // beside the circles).
     if (action && listState) {
       const write = document.createElement('button');
       write.type = 'button';
-      write.className = 'btn-v2 btn-v2--outline focus-content-header__write';
+      write.className = 'btn-v2 btn-v2--outline fv-header__write';
       write.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
       write.addEventListener('click', ev => {
         ev.stopPropagation();
@@ -3053,29 +3142,31 @@ export class FocusStage {
       );
       actions.appendChild(write);
     }
-    // The RESERVED back slot follows: right of the write button, the
-    // space is ALWAYS held (2rem circle footprint) — the back shows per
-    // the uniform rule (detail open, or the stack offers a step back)
-    // and the list state keeps the space either way.
-    // The old shared grid track (write + back in one column) wrapped
-    // the back to a second row when both actions rode the header.
-    const backSlot = document.createElement('span');
-    backSlot.className = 'focus-content-header__back-slot';
-    const backBtn = active.querySelector("[data-focus-action='back']");
-    if (backBtn) backSlot.appendChild(backBtn);
-    actions.appendChild(backSlot);
-    // The back + scroll-top circles follow: the object's PERMANENT
-    // instances (listeners and tooltip live on the element, re-parenting
-    // keeps them); rescueActionButtons() returns them to the object root
-    // on rebuilds/teardown.
+    // The object gear (per-object settings) — same toggle contract the
+    // phone headers' gears have. INNERMOST circle of the cluster: the
+    // common header rule keeps the settings closest to the content,
+    // the close always outermost.
+    const gear = this.createObjectGear(def);
+    if (gear) actions.appendChild(gear);
+    // The scroll-top circle: the object's PERMANENT instance (listeners
+    // and tooltip live on the element, re-parenting keeps them);
+    // rescueActionButtons() returns it to the object root on rebuilds
+    // and teardown. Sits between the gear and the reserved back slot.
     const scrollTopBtn = active.querySelector(
       "[data-focus-action='scroll-top']"
     );
     if (scrollTopBtn) actions.appendChild(scrollTopBtn);
-    // The object gear (per-object settings) — same toggle contract the
-    // phone headers' gears have.
-    const gear = this.createObjectGear(def);
-    if (gear) actions.appendChild(gear);
+    // The RESERVED back slot follows: left of the exit, the space is
+    // ALWAYS held (2rem circle footprint) — the back shows per the
+    // uniform rule (detail open, or the stack offers a step back) and
+    // the list state keeps the space either way. The old shared grid
+    // track (write + back in one column) wrapped the back to a second
+    // row when both actions rode the header.
+    const backSlot = document.createElement('span');
+    backSlot.className = 'fv-header__slot fv-header__slot--back';
+    const backBtn = active.querySelector("[data-focus-action='back']");
+    if (backBtn) backSlot.appendChild(backBtn);
+    actions.appendChild(backSlot);
     // The exit X (back to the SV grid) closes the row — phone carries
     // it in the timeline header's tools row or the generic header's
     // close slot (the drawer tab owns the sidebar).
@@ -3132,6 +3223,10 @@ export class FocusStage {
       const rowWrap = document.createElement('div');
       rowWrap.className = 'focus-sidebar__trio-row';
       rowWrap.appendChild(row);
+      // A domain hidden at build time (first mount after a hide) starts
+      // with its row gone — the sidebar mirrors the object visibility
+      // from the start; onObjectsHiddenChanged keeps it in sync live.
+      rowWrap.hidden = this.hiddenIds.includes(id);
       notifiers.appendChild(rowWrap);
       // The WRAPPER is the mapped row: the hide/show toggles must kill
       // the whole row incl. its margin (a hidden button would leave a
@@ -3189,8 +3284,11 @@ export class FocusStage {
     aside.style.gridColumn = '';
     aside.classList.remove('is-open');
     wrapper.classList.remove('is-dormant');
-    // All trio rows visible again (the SV shows every domain).
-    for (const row of this.trioRows.values()) row.hidden = false;
+    // All trio rows visible again (the SV shows every domain) — except
+    // hidden ones: their rows stay gone (hidden objects stilllegung).
+    for (const [id, row] of this.trioRows) {
+      row.hidden = this.hiddenIds.includes(id);
+    }
     aside.scrollTop = 0;
   }
 

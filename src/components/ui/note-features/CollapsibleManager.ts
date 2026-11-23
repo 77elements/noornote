@@ -11,10 +11,7 @@
  */
 
 import { _ } from '../../../i18n';
-import {
-  PerAccountLocalStorage,
-  StorageKeys,
-} from '../../../services/PerAccountLocalStorage';
+import { PerAccountLocalStorage } from '../../../services/PerAccountLocalStorage';
 import { TypedEventBus } from '../../../core/TypedEventBus';
 
 export interface CollapsibleOptions {
@@ -170,8 +167,9 @@ export class CollapsibleManager {
    * settings changes (post-truncation toggle) re-run it across all wrappers.
    */
   static checkAndCollapse(wrapperEl: HTMLElement, btnEl: HTMLElement): void {
-    const storage = PerAccountLocalStorage.getInstance();
-    if (storage.get<boolean>(StorageKeys.DISABLE_POST_TRUNCATION, false)) {
+    // Truncation is opt-in: OFF (the default) shows every post in full —
+    // the wrapper stays unclamped and the Show More button stays hidden.
+    if (!PerAccountLocalStorage.getInstance().getPostTruncationEnabled()) {
       btnEl.style.display = 'none';
       wrapperEl.classList.remove('is-collapsed', 'is-expanded');
       return;

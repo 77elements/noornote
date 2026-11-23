@@ -221,6 +221,23 @@ export class NotificationsView extends View {
   }
 
   /**
+   * v2 focus resume (surface re-attach / back from a detail): v1 mounts
+   * a FRESH NotificationsView per navigation — its constructor runs the
+   * updateLastSeen + badge-clear + cache/fetch flow. The cached v2
+   * surface re-uses this instance, so resume repeats that sequence;
+   * without it the user returns to a stale snapshot while the sidebar
+   * badge already counts the new notifications.
+   */
+  public override resume(): void {
+    this.notificationsApi?.updateLastSeen();
+    // Viewing again: clear the badge, then repaint from the orchestrator
+    // (it already holds what the badge counted) and pull anything newer.
+    this.eventBus.emit('notifications:badge-update');
+    this.resetAndReload();
+    void this.loadFromCacheAndFetch();
+  }
+
+  /**
    * Load a batch of notifications with pre-loaded profiles
    */
   private async loadNotificationsBatch(): Promise<void> {

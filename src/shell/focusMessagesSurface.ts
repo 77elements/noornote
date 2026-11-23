@@ -28,9 +28,6 @@ export const messagesSurface = async (): Promise<FocusDomainSurface> => {
       );
       return new ConversationView(pubkey, { onExit: () => surface.back() });
     },
-    // The list has no internal scroll — the column scrolls, so the list
-    // position survives the list ↔ conversation swap.
-    preserveListScroll: true,
   });
   return surface.asSurface();
 };

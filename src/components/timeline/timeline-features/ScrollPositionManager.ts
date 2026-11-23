@@ -11,6 +11,9 @@ export class ScrollPositionManager {
   private container: HTMLElement;
   /** This view's last scroll offset (0 = top / not yet saved). */
   private savedPosition = 0;
+  /** Pending restore frames (the double rAF) — cancelled via
+   * cancelScheduledRestore() when a new cycle supersedes them. */
+  private restoreFrames: number[] = [];
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -46,16 +49,35 @@ export class ScrollPositionManager {
    * Restore saved scroll position (called when returning to this view).
    * Restores across two animation frames so the (re-attached) content is laid
    * out before we set scrollTop — a single setTimeout(0) lands before reflow.
+   * A pending restore is cancelled first: a stale frame write must never
+   * land after a fast navigate-away has already saved the new offset.
    */
   restore(): void {
+    this.cancelScheduledRestore();
     const scrollContainer = this.getScrollContainer();
     if (scrollContainer && this.savedPosition > 0) {
       const target = this.savedPosition;
-      requestAnimationFrame(() => {
+      this.restoreFrames = [
         requestAnimationFrame(() => {
-          scrollContainer.scrollTop = target;
-        });
-      });
+          this.restoreFrames = [
+            requestAnimationFrame(() => {
+              this.restoreFrames = [];
+              scrollContainer.scrollTop = target;
+            }),
+          ];
+        }),
+      ];
     }
+  }
+
+  /**
+   * Cancel a scheduled (double-rAF) restore. Additive — callers that
+   * detach the list on their own schedule (the v2 focus surface saves
+   * around fast detail swaps) must not have a stale frame write land
+   * after their save.
+   */
+  cancelScheduledRestore(): void {
+    for (const id of this.restoreFrames) cancelAnimationFrame(id);
+    this.restoreFrames = [];
   }
 }

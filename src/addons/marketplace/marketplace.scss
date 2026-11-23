@@ -567,6 +567,31 @@
   display: flex;
   gap: calc($gap / 4);
   align-items: center;
+
+  // The 100%-width input must not squeeze the row buttons (flex-shrink
+  // would eat the circle's 2rem box) — the buttons hold their size, the
+  // input takes the remaining space.
+  > .input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > button {
+    flex-shrink: 0;
+  }
+
+  // Glyph size lives here — the markup carries no width/height
+  // attributes (btn-v2 svg convention: CSS is the ONE source). The
+  // v2 circle buttons speak the toolbar circles' 20px glyph.
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .btn-v2--circle svg {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 // ─── My Listings (Seller Dashboard) ─────────────────────────────

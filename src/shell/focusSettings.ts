@@ -177,10 +177,10 @@ export class FocusSocialSettings extends FocusSettingsPanel {
 
       <section class="section">
         <div class="setting">
-          <span class="setting__label">${_('Disable post truncation')}</span>
+          <span class="setting__label">${_('Enable post truncation')}</span>
           <div class="setting__control" data-focus-setting="post-truncation"></div>
           <p class="setting__desc">
-            ${_('Long posts are always displayed in full, without "Show More" buttons.')}
+            ${_('Long posts are collapsed behind a "Show More" button.')}
           </p>
         </div>
       </section>
@@ -279,19 +279,20 @@ export class FocusSocialSettings extends FocusSettingsPanel {
       }
     );
 
-    // Disable post truncation (long posts always in full).
+    // Post truncation (long posts collapsed behind "Show More") — opt-in,
+    // the default shows every post in full.
     this.mountSwitch(
       el.querySelector('[data-focus-setting="post-truncation"]'),
-      this.storage.get<boolean>(StorageKeys.DISABLE_POST_TRUNCATION, false),
+      this.storage.getPostTruncationEnabled(),
       checked => {
-        this.storage.set(StorageKeys.DISABLE_POST_TRUNCATION, checked);
+        this.storage.setPostTruncationEnabled(checked);
         this.bus.emit('settings:post-truncation-changed', {
-          disabled: checked,
+          enabled: checked,
         });
         ToastService.show(
           checked
-            ? _('Post truncation disabled - all posts will be shown in full')
-            : _('Post truncation enabled'),
+            ? _('Post truncation enabled')
+            : _('Post truncation disabled - all posts will be shown in full'),
           'success'
         );
       }

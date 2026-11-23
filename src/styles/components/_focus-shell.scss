@@ -123,6 +123,34 @@ html.ui--focus {
     // how far the column scrolled.
     display: flex;
     flex-direction: column;
+
+    // Focused state hides the SV chrome above the grid entirely — the
+    // focused column takes the full stage.
+    > .sv-header {
+      display: none;
+    }
+  }
+}
+
+// SV header row (unfocused only): utility controls right-aligned — the
+// circle-order reset as a plain text link (same voice as the meta
+// footer's About link); the left side stays empty for now (future SV
+// title/guests).
+.sv-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 2rem;
+  margin-bottom: $gap;
+
+  .sv-header__reset-order {
+    @extend %small;
+    color: var(--color-4);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
@@ -382,8 +410,8 @@ main.focus-content .diode {
 }
 
 // Object action buttons (back + scroll-to-top): permanent residents of
-// their object root. Wide re-parents them into .focus-content-header
-// per header mount (rescueActionButtons() returns them on rebuilds and
+// their object root. Wide re-parents them into the .fv-header row per
+// header mount (rescueActionButtons() returns them on rebuilds and
 // teardown); phone keeps them in place. Their object-root residency
 // renders NOTHING (the retired overlay wrapper's display:none base) —
 // the SV grid and teardown transitions must never see them inline.
@@ -457,7 +485,6 @@ main.focus-content .diode {
   // box-model exception.
   grid-template-rows: auto 1fr;
 
-  .focus-content-header,
   .fv-header,
   .fv-header-timeline {
     grid-column: 1;
@@ -469,13 +496,14 @@ main.focus-content .diode {
   }
 }
 
-// The focused column's ONE header row: the surface's two feed dropdowns
-// lead left, a flexible gap, then the right cluster — write action,
-// back/scroll-to-top circles, object gear, exit X. Phone carries the
-// exit in the header variants (timeline header / generic one) and the
-// write action as the FAB (see .post-focus-object); this row is
-// wide-only.
-.focus-content-header {
+// The focused column's ONE header row (wide): the surface's two feed
+// dropdowns lead left, a flexible gap, then the right cluster — write
+// action, then the chrome circles in the common rule order: gear
+// (innermost), scroll-to-top, reserved back slot, exit X (outermost).
+// Phone carries the exit in the header variants (timeline header /
+// generic one) and the write action as the FAB (see .post-focus-object);
+// this row is wide-only.
+.fv-header {
   // The layout system carries the two-group split (l-row--split on the
   // element): the dropdowns cell leads left (left-aligned group), the
   // action cluster rides right (last child, margin-inline-start: auto).
@@ -483,27 +511,23 @@ main.focus-content .diode {
   // line (the SNV back-button case); the dropdowns cell shrinks instead.
   flex-wrap: nowrap;
   min-width: 0;
-  // No inline padding: the stage's own 1rem padding already offsets the
-  // column — any extra here double-pads against the header variants'
-  // buttons.
-  padding: calc($gap * 0.5) 0 0;
-  margin-bottom: calc($gap * 0.25);
 
-  > .focus-content-header__dropdowns {
+  > .fv-header__dropdowns {
     min-width: 0;
   }
 
   // The right cluster never shrinks — buttons keep their footprint, the
   // squeeze goes to the dropdowns cell.
-  > .focus-content-header__actions {
+  > .fv-header__actions {
     flex-shrink: 0;
   }
 
-  // RESERVED back slot right of the write button: the space is held in
-  // BOTH states (the detail state re-parents its button into it, the
-  // list state keeps the space) — the cluster never reflows across the
-  // flip. 2rem = the .btn--circle footprint.
-  .focus-content-header__back-slot {
+  // RESERVED back slot between the scroll-top and the exit: the space
+  // is held in BOTH states (the detail state re-parents its button into
+  // it, the list state keeps the space) — the cluster never reflows
+  // across the flip. 2rem = the .btn--circle footprint. Wide-only: the
+  // phone slots drop out when empty (see the fv-header phone rules).
+  .fv-header__slot--back {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -516,7 +540,7 @@ main.focus-content .diode {
 // The wide header's portaled feed-dropdown row: both dropdowns pack
 // LEFT (Latest first, the tabs beside it) — the old split/right
 // toggles died with the fill-track placement.
-.focus-content-header__dropdowns {
+.fv-header__dropdowns {
   display: flex;
   align-items: center;
   gap: calc($gap * 0.5);
@@ -785,34 +809,37 @@ aside.focus-sidebar {
     pointer-events: auto;
   }
 
-  // Row 1: three fixed columns — scroll-to-top left, refresh pill
-  // center, exit right. Hidden guests (pill without new notes,
-  // scroll-top at the top) leave their column empty instead of
-  // shifting the row.
+  // Row 1: three fixed columns — exit on the non-drawer edge, refresh
+  // pill center, scroll-to-top on the drawer edge. Hidden guests (pill
+  // without new notes, scroll-top at the top) leave their column empty
+  // instead of shifting the row.
   .fv-header-timeline__tools {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
   }
 
-  // The exit sits at the drawer's edge (sidebar-side preference —
-  // right by default), the scroll-top takes the opposite slot.
+  // The exit sits on the edge AWAY from the sidebar drawer (left by
+  // default — sidebar-side preference mirrored), the scroll-top takes
+  // the drawer-side slot. Common rule: the close is always the
+  // outermost control of the row.
   .fv-header-timeline__exit {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the exit moves there and the scroll-top takes the right slot.
-  .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
     grid-column: 1;
+    grid-row: 1;
     justify-self: start;
   }
 
-  .focus-stage.is-sidebar-left & .focus-content__scroll-top {
+  // Sidebar LEFT (preference): the drawer pulls from the left edge, so
+  // the exit moves to the opposite (right) edge and the scroll-top
+  // takes the left slot.
+  .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
     grid-column: 3;
     justify-self: end;
+  }
+
+  .focus-stage.is-sidebar-left & .focus-content__scroll-top {
+    grid-column: 1;
+    justify-self: start;
   }
 
   // Middle slot: the look-for-notes link (shown first, morphs into the
@@ -840,17 +867,18 @@ aside.focus-sidebar {
     background: var(--color-1);
   }
 
-  // Scroll-to-top: the round filled circle (molecule-sized) — opposite
-  // slot of the exit (sidebar-side preference).
+  // Scroll-to-top: the round circle — the drawer-side slot (the exit
+  // takes the opposite one, sidebar-side preference).
   .focus-content__scroll-top {
-    grid-column: 1;
+    grid-column: 3;
     grid-row: 1;
-    justify-self: start;
+    justify-self: end;
   }
 
   // Solid magenta chip with black content (the .btn language) — the
   // refresh pill. The scroll-top and exit read as peers via the
-  // filled-circle molecule (btn-v2--circle-filled owns their look).
+  // outlined circle molecule (btn-v2--outline btn-v2--circle owns
+  // their look; the refresh pill stays the one filled element).
   .btn--refresh-new-notes {
     background: var(--color-4);
     color: var(--color-1);
@@ -912,40 +940,59 @@ aside.focus-sidebar {
 }
 
 // The generic one-line FV header (the RULE — every focused view that is
-// not the timeline's list state): the settings gear on the sidebar-side
-// edge, the close X on the opposite one — mirrored with the sidebar-side
-// preference, the same convention the timeline header's tools row
-// follows for its exit. Phone-only element (the stage mounts it in
-// phone mode; wide keeps the .focus-content-header row).
+// not the timeline's list state): ONE control cluster — gear innermost,
+// then the reserved scroll-top/back slots, the close X outermost —
+// mirrored with the sidebar-side preference as a whole (the cluster
+// rides the edge away from the drawer in both states). The SAME class
+// serves the wide header row (the stage mounts one or the other per
+// breakpoint) — the phone-only behavior is scoped to tablet-down below;
+// the wide-specific split/cluster rules live in the wide block above.
 .fv-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  // The layout molecule carries the two-cluster spread (l-spread on the
-  // element): the end cluster (back, scroll, close) leads, the gear
-  // cluster rides the opposite end. The sidebar MIRROR is one container
-  // flip below — the molecule can't know the stage state; DOM order
-  // stays static (end first, side second), no per-state reordering.
+  // The layout molecules carry the row: phone the two-cluster spread
+  // (l-spread on the element) — the control cluster (gear, scroll, back,
+  // close) leads, the lead-only cell rides the opposite end. The sidebar
+  // MIRROR is one container flip below — the molecule can't know the
+  // stage state; DOM order stays static (end first, side second), no
+  // per-state reordering. Wide: l-row--split (dropdowns lead, actions
+  // ride right).
   min-width: 0;
-  // The empty stretches never block touches — only controls do.
-  pointer-events: none;
 
-  > * {
-    pointer-events: auto;
+  @include tablet-down {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    // The empty stretches never block touches — only controls do. Phone
+    // only: the wide row is the click guard for the WHOLE bar (no object
+    // may open underneath).
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+
+    .focus-stage.is-sidebar-left & {
+      flex-direction: row-reverse;
+    }
+
+    // A slot costs a flex gap even when nothing rides in it — the
+    // scroll-top's [hidden] flips and the composer's never-filled back
+    // slot must not buy whitespace between the visible cluster buttons.
+    // A slot without a visible child drops out entirely (reappears with
+    // its button). Wide keeps its reserved back slot (see the wide
+    // block's --back rule).
+    .fv-header__slot:not(:has(> :not([hidden]))) {
+      display: none;
+    }
   }
 
-  .focus-stage.is-sidebar-left & {
-    flex-direction: row-reverse;
-  }
-
-  // The END cluster: the close pins the OUTER edge in every mirror
-  // state, the reserved slots sit inward. DOM order is [scroll-slot,
-  // back-slot, close]; the default (sidebar right) cell rests at the
-  // flex start (left edge), so the row reverses (close outermost, the
-  // back lands LEFT of the scroll-to-top — same relative order as the
-  // wide header's action cluster).
+  // The CONTROL cluster: the gear sits innermost, the close pins the
+  // OUTER edge in every mirror state, the reserved slots sit between.
+  // DOM order is [gear, scroll slot, back slot, close]; the default
+  // (sidebar right) cell rests at the flex start (left edge), so the
+  // row reverses (close outermost at the left edge, the gear innermost
+  // — the mirror of the sidebar-left reading).
   // Sidebar left moves the cell to the right edge and the natural
-  // order puts the close at the outer right.
+  // order reads Settings - Top - Back - Close.
   .fv-header__end {
     display: flex;
     align-items: center;
@@ -953,11 +1000,11 @@ aside.focus-sidebar {
     flex-direction: row-reverse;
   }
 
-  // Sidebar-edge cluster: the object gear plus the current detail's
-  // optional lead (the composer's tab selector pill). DOM order is
-  // [lead, gear]; the default (sidebar right) row puts the gear at the
-  // outer edge and the lead inward. Flex, not grid — explicit column
-  // placement would push the second item into a second row (sparse
+  // Sidebar-edge cell: ONLY the current detail's optional lead (the
+  // composer's tab selector pill) — the gear moved into the control
+  // cluster. DOM order stays [lead]; the default (sidebar right) row
+  // puts the lead at the outer edge. Flex, not grid — explicit column
+  // placement would push a second item into a second row (sparse
   // auto-flow never rewinds its cursor).
   .fv-header__side {
     display: flex;
@@ -973,32 +1020,14 @@ aside.focus-sidebar {
   }
 
   // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the cluster moves there — gear outermost, lead inward. ONE container
-  // flip mirrors the cluster (DOM order stays [lead, gear]).
+  // the lead cell moves there — ONE container flip mirrors it (DOM
+  // order stays [lead]).
   .focus-stage.is-sidebar-left & .fv-header__side {
     flex-direction: row-reverse;
   }
 
   .focus-stage.is-sidebar-left & .fv-header__end {
     flex-direction: row;
-  }
-
-  // The reserved standard back slot: always 40px wide — the close never
-  // shifts when the back appears or hides.
-  .fv-header__back-slot {
-    display: grid;
-    place-items: center;
-    width: 40px;
-  }
-
-  // The reserved scroll-to-top slot: same 40px contract — the re-parented
-  // permanent button rides here instead of floating over the cluster (the
-  // float would land exactly on the close), so every visibility flip
-  // (appears on scroll / hides at the top) keeps the cluster geometry.
-  .fv-header__scroll-slot {
-    display: grid;
-    place-items: center;
-    width: 40px;
   }
 }
 
@@ -1108,6 +1137,15 @@ aside.focus-sidebar {
 .focus-drawer-tab {
   display: none;
 
+  // Unread diode (v1 hamburger parity): pinned bottom-right, rides the
+  // tab. The .diode atom supplies the green look; empty content = pure
+  // dot, the manager owns visibility only.
+  .focus-drawer-tab__diode {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+  }
+
   @include tablet-down {
     .focus-stage:has(.focus-main-layout.is-focused) & {
       display: grid;
@@ -1156,14 +1194,25 @@ aside.focus-sidebar {
     }
 
     // Typing dim: over long composer text the fixed mid-rim tab sits ON
-    // the textarea's characters and makes them unreadable. While the
-    // composer textarea holds focus the tab drops to 10% opacity; blur
-    // (tap anywhere outside the box) restores it. Pure CSS via :has,
-    // scoped to the stage — the recalc never leaves the stage subtree
-    // (a root-level :has would invalidate the whole document on every
-    // focus flip). No listeners, no teardown; the base rule's
+    // the characters and makes them unreadable. While any field holds
+    // focus the tab drops to 10% opacity; blur (tap anywhere outside the
+    // box) restores it. Covered: the note composer's textarea, the
+    // article composer's fields (title, body, summary, tags, cover,
+    // published-at) and the media composer's fields (title, description,
+    // thumbnail, tags); on phone the fixed tab can overlap any of them
+    // mid-scroll, so every field dims it. Pure CSS
+    // via :has, scoped to the stage — the recalc never leaves the stage
+    // subtree (a root-level :has would invalidate the whole document on
+    // every focus flip). No listeners, no teardown; the base rule's
     // $transition-all smooths the flip.
-    .focus-stage:has(.new-note-view .textarea:focus) & {
+    .focus-stage:has(
+        .new-note-view .textarea:focus,
+        .article-editor input:focus,
+        .article-editor textarea:focus,
+        .video-editor input:focus,
+        .video-editor textarea:focus
+      )
+      & {
       opacity: 0.1;
     }
 
@@ -1344,8 +1393,10 @@ aside.focus-sidebar section.meta {
 
 // Focus-scoped overrides: the embedded views keep their classic structure,
 // but the classic pcc spacing (right padding) is v1-only — the focus column
-// manages its own spacing.
-.ui--focus .view-content {
+// manages its own spacing. html-prefixed to outrank the phone padding rule
+// in _view-content.scss (same specificity, later source order wins) — the
+// focus column's spacing must hold on phone too.
+html.ui--focus .view-content {
   padding: 0;
 }
 
@@ -1470,6 +1521,23 @@ aside.focus-sidebar section.meta {
     height: auto;
     min-height: 0;
   }
+}
+
+// Article composer (v2): the form rows speak the note-composer voice —
+// placeholders carry the field names, the labels stay for screen
+// readers only (the a11y association stays intact). The Published-at
+// row keeps its state span visible (data-published-at-label); the slug
+// input's title attribute carries the identifier warning.
+html.ui--focus .article-editor .form__row > label {
+  @extend %visually-hidden;
+}
+
+// The relay globe sits in the footer's split row — the row's gap does
+// the spacing; the base margin (modal-header spacing next to the
+// client-tag icon) would double it. v1 keeps the margin.
+html.ui--focus .article-editor .post-note-relay-selector,
+html.ui--focus .video-editor .post-note-relay-selector {
+  margin-inline-start: 0;
 }
 
 // TEMP: the Focus-UI switch inside ED-t, until settings get their place in

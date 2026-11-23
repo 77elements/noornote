@@ -67,7 +67,10 @@ export const mediaSurface = async (): Promise<FocusDomainSurface> => {
         const { VideoEditorView } = await import(
           '../components/views/VideoEditorView'
         );
-        return new VideoEditorView({ onClose: () => surface.back() });
+        return new VideoEditorView({
+          onClose: () => surface.back(),
+          chrome: 'v2',
+        });
       },
     },
   });

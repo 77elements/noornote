@@ -58,6 +58,14 @@ export interface ListingEditorViewOptions {
    * navigation to /listing/:naddr.
    */
   onClose?: (naddr?: string) => void;
+  /**
+   * Button chrome ('v1' classic .btn system default | 'v2' btn-v2
+   * molecule). The v2 focus surface passes 'v2'; classic mounts keep
+   * the classic look. v2 also swaps the labeled "Post to" relay pill
+   * for the note-composer globe icon, mounted into the footer's
+   * toolbar row.
+   */
+  chrome?: 'v1' | 'v2';
 }
 
 export class ListingEditorView extends View {
@@ -98,11 +106,13 @@ export class ListingEditorView extends View {
   private editNaddr: string | null;
   private isEditMode: boolean = false;
   private readonly onClose: ((naddr?: string) => void) | null;
+  private readonly options: ListingEditorViewOptions | null;
 
   constructor(naddr?: string, options?: ListingEditorViewOptions) {
     super();
     this.editNaddr = naddr || null;
     this.onClose = options?.onClose ?? null;
+    this.options = options ?? null;
     this.container = document.createElement('div');
     this.container.className = 'view-content view-content--listing-editor';
     this.router = Router.getInstance();
@@ -171,6 +181,8 @@ export class ListingEditorView extends View {
 
   private render(): void {
     this.relaySelector = createEditorRelaySelector({
+      // v2: the note-composer globe icon instead of the labeled pill.
+      icon: this.options?.chrome === 'v2',
       availableRelays: this.availableRelays,
       selectedRelays: this.selectedRelays,
       isTestMode: this.isTestMode,
@@ -185,6 +197,12 @@ export class ListingEditorView extends View {
       onEmojiSelected: emoji => this.insertAtCursor(emoji),
       textareaSelector: '.listing-editor-content',
       showPoll: false,
+      ...(this.options?.chrome === 'v2'
+        ? {
+            chrome: 'v2' as const,
+            bare: true,
+          }
+        : {}),
     });
 
     this.container.innerHTML = `
@@ -195,27 +213,59 @@ export class ListingEditorView extends View {
           </header>
 
           <div class="article-editor__toolbar">
-            <div class="tabs">
+            <!-- data-tabs-collapse: short labels always fit the fit-check,
+                 the forced collapse buys the typing area on phone (composer
+                 parity, composerShared.composerTabsHtml). -->
+            <div class="tabs" data-tabs-collapse="phone">
               <button class="tab tab--active" data-tab="edit">${_('Edit')}</button>
               <button class="tab" data-tab="preview">${_('Preview')}</button>
             </div>
-            ${this.relaySelector.render()}
+            ${this.options?.chrome === 'v2' ? '' : this.relaySelector.render()}
           </div>
 
           <div class="article-editor__body">
             ${this.renderEditMode()}
           </div>
 
-          <footer class="article-editor__footer">
+          ${
+            this.options?.chrome === 'v2'
+              ? // v2: ONE split footer row — the icon row (bare toolbar
+                // render, no .post-note-toolbar wrapper) groups left, the
+                // publish button groups right in a bare div (l-row--split
+                // contract: exactly one element per side).
+                `<footer class="article-editor__footer l-row--split">
+              <div data-editor-toolbar-host>${this.toolbar.render()}</div>
+              <div data-listing-editor-actions>
+                <button class="btn-v2 btn-v2--filled" data-action="publish">${this.isEditMode ? _('Update Listing') : _('Publish Listing')}</button>
+              </div>
+            </footer>`
+              : `<footer class="article-editor__footer">
             ${this.toolbar.render()}
             <div class="article-editor__actions l-row--right">
               <button class="btn" data-action="publish">${this.isEditMode ? _('Update Listing') : _('Publish Listing')}</button>
             </div>
-          </footer>
+          </footer>`
+          }
         </div>
     
         </div>
     `;
+
+    // v2: the relay globe joins the footer's toolbar icon cluster, right
+    // next to upload + emoji (note-composer parity). The host is the bare
+    // toolbar cluster (data hook — no .post-note-toolbar wrapper exists
+    // in v2). setupEditorChrome below wires it via the same hook.
+    if (this.options?.chrome === 'v2') {
+      const toolbarRow = this.container.querySelector(
+        '.post-note-toolbar, [data-editor-toolbar-host]'
+      ) as HTMLElement | null;
+      if (toolbarRow && this.relaySelector) {
+        const relayDiv = document.createElement('div');
+        relayDiv.innerHTML = this.relaySelector.render();
+        const relayEl = relayDiv.firstElementChild as HTMLElement;
+        toolbarRow.appendChild(relayEl);
+      }
+    }
 
     this.setupEventListeners();
   }
@@ -263,11 +313,11 @@ export class ListingEditorView extends View {
             </div>
             <div class="listing-editor__image-add">
               <input type="text" id="listing-image-url" class="input" placeholder="${_('https://... or upload')}" data-field="image-url" />
-              <button type="button" class="btn-icon" data-action="add-image-url" title="${_('Add URL')}">
-                <svg width="18" height="18"><use href="#icon-plus"/></svg>
+              <button type="button" class="${this.options?.chrome === 'v2' ? 'btn-v2 btn-v2--outline btn-v2--circle' : 'btn-icon'}" data-action="add-image-url" title="${_('Add URL')}">
+                <svg><use href="#icon-plus"/></svg>
               </button>
-              <button type="button" class="btn-icon" data-action="upload-image" title="${_('Upload image')}">
-                <svg width="18" height="18"><use href="#icon-upload"/></svg>
+              <button type="button" class="${this.options?.chrome === 'v2' ? 'btn-v2 btn-v2--outline btn-v2--circle' : 'btn-icon'}" data-action="upload-image" title="${_('Upload image')}">
+                <svg><use href="#icon-upload"/></svg>
               </button>
               <input type="file" accept="image/*" data-image-file style="display: none;" />
             </div>
@@ -296,7 +346,7 @@ export class ListingEditorView extends View {
 
             <div class="form__row">
               <label for="listing-location">${_('Location')}</label>
-              <input type="text" id="listing-location" class="input" placeholder="Berlin, DE" <!-- i18n-ok example value --> value="${escapeHtml(this.location)}" data-field="location" />
+              <input type="text" id="listing-location" class="input" placeholder="Berlin, DE" value="${escapeHtml(this.location)}" data-field="location" /><!-- i18n-ok: the placeholder is an example value, not UI copy -->
             </div>
 
             <div class="form__row">

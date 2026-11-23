@@ -13,6 +13,7 @@ import { SystemLogger } from './SystemLogger';
 import { ErrorService } from './ErrorService';
 import { ToastService } from './ToastService';
 import { RelayConfig } from './RelayConfig';
+import { UserProfileService, type UserProfile } from './UserProfileService';
 import { _ } from '../i18n';
 
 /**
@@ -196,6 +197,25 @@ export class ProfileEditorService {
 
       // Show success toast
       ToastService.show(_('Profile updated successfully!'), 'success');
+
+      // Local echo: the profile read path (LRU → 7-day ProfileStore →
+      // network) short-circuits before any relay fetch, so the
+      // just-published profile must be written INTO the cache chain —
+      // otherwise the own profile view keeps rendering the pre-edit
+      // snapshot until the persisted entry expires. setCachedProfile
+      // updates the LRU, persists the display-bearing entry and notifies
+      // subscribers (an open profile view re-renders live).
+      try {
+        const published = JSON.parse(signedEvent.content) as UserProfile;
+        UserProfileService.getInstance().setCachedProfile(signedEvent.pubkey, {
+          ...published,
+          pubkey: signedEvent.pubkey,
+          lastUpdated: Date.now(),
+        });
+      } catch {
+        // content is this file's own JSON.stringify output — a parse
+        // failure here is impossible by construction.
+      }
 
       return signedEvent;
     } catch (error) {

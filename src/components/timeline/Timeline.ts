@@ -517,8 +517,7 @@ export class Timeline extends View {
     // v2 Focus UI: the dropdown rides the shell (the phone timeline
     // header's dropdown cell or the wide content header) — this
     // placement machinery must not yank it back into the surface.
-    if (dropdownEl.closest('#fv-header-timeline, [data-focus-content-header]'))
-      return;
+    if (dropdownEl.closest('#fv-header-timeline, [data-fv-header]')) return;
     // The Timeline is constructed detached (TimelineView appends it right
     // after) — wait for the attach, then anchor the header observer.
     const viewRoot = this.element.closest('.view-content--timeline');

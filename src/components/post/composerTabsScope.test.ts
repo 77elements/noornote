@@ -14,7 +14,7 @@ import { describe, it, expect } from 'vitest';
 
 import { TABS_SCOPE } from './composerTabsScope';
 
-const THREE_HOMES_FIXTURE = `
+const TWO_HOMES_FIXTURE = `
   <div class="new-note-view">
     <div class="post-note-composer">
       <div class="post-note-header">
@@ -33,22 +33,15 @@ const THREE_HOMES_FIXTURE = `
       <button class="tab" data-tab="drafts">Drafts</button>
     </div>
   </div>
-  <div class="focus-content-header">
-    <div class="tabs">
-      <button class="tab" data-tab="edit">Edit</button>
-      <button class="tab" data-tab="preview">Preview</button>
-      <button class="tab" data-tab="drafts">Drafts</button>
-    </div>
-  </div>
 `;
 
 describe('TABS_SCOPE composition', () => {
-  it('descendant queries reach the tab buttons in all three homes', () => {
-    document.body.innerHTML = THREE_HOMES_FIXTURE;
+  it('descendant queries reach the tab buttons in both homes', () => {
+    document.body.innerHTML = TWO_HOMES_FIXTURE;
 
     // Event-handler wiring + setComposerActiveTab composition.
     expect(document.querySelectorAll(`${TABS_SCOPE} [data-tab]`).length).toBe(
-      9
+      6
     );
     // saveComposerDraft composition (textarea stays in the composer).
     expect(
@@ -57,7 +50,7 @@ describe('TABS_SCOPE composition', () => {
   });
 
   it('never matches the containers themselves (bare-list regression)', () => {
-    document.body.innerHTML = THREE_HOMES_FIXTURE;
+    document.body.innerHTML = TWO_HOMES_FIXTURE;
 
     const matched = [...document.querySelectorAll(`${TABS_SCOPE} [data-tab]`)];
     const composer = document.querySelector(
@@ -71,7 +64,7 @@ describe('TABS_SCOPE composition', () => {
   });
 
   it('resolves the drafts badge button (updateComposerDraftsBadge path)', () => {
-    document.body.innerHTML = THREE_HOMES_FIXTURE;
+    document.body.innerHTML = TWO_HOMES_FIXTURE;
 
     const badge = document.querySelector(`${TABS_SCOPE} [data-tab="drafts"]`);
     expect(badge?.getAttribute('data-tab')).toBe('drafts');

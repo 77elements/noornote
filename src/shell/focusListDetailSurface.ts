@@ -26,6 +26,11 @@ import {
   type FocusSurfaceFrame,
 } from './focusSurfaceFrame';
 import { pushFocusUrl, replaceFocusUrl } from './focusHistorySync';
+import {
+  applyScrollState,
+  captureScrollState,
+  type ScrollSnapshot,
+} from '../helpers/scrollMemory';
 
 /** Minimal shape every surface view already fulfills. */
 export interface SurfaceViewHandle {
@@ -92,12 +97,6 @@ export interface FocusListDetailSurfaceConfig {
      */
     settings?: () => Promise<FocusSettingsView>;
   };
-  /**
-   * Save/restore the column scroll around detail swaps — for list views
-   * that do NOT manage their own internal scrolling (the column scrolls).
-   * Views with internal scroll (social timeline) leave this off.
-   */
-  preserveListScroll?: boolean;
 }
 
 export class FocusListDetailSurface implements FocusDomainSurfaceView {
@@ -114,11 +113,47 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
   private detailIsReply = false;
   /** The param of the composer (edit mode), null = param-less open. */
   private secondaryParam: string | null = null;
-  private savedListScroll = 0;
+  /**
+   * The list's scroll state at the moment the detail opened (column slot
+   * + every internal scroller) — restored on back / list return. One
+   * mechanism for every list shape: column-scrolled views and
+   * internal-scroller views alike (helpers/scrollMemory).
+   */
+  private listScrollSnapshot: ScrollSnapshot = { entries: [] };
 
   /** The focus column's scroll container (the stage's surface slot). */
   protected get scrollSlot(): HTMLElement | null {
     return this.frame.slot;
+  }
+
+  /**
+   * Snapshot the list's scroll state BEFORE the swap detaches the list
+   * (a detached scroller reads 0). Only while the list is actually
+   * showing — a detail opened on top of an open detail must not
+   * overwrite the snapshot with the detached offsets; the list hasn't
+   * been seen since its last capture.
+   */
+  private captureListScroll(): void {
+    if (!this.detail) {
+      this.listScrollSnapshot = captureScrollState(this.scrollSlot);
+    }
+  }
+
+  /**
+  /**
+   * Pause/resume the list's background work around the detail swap —
+   * the same contract the classic Router runs via ViewLifecycleManager
+   * (unmount → save + pause, mount → restore + resume). Without the
+   * pause the timeline's poller keeps inserting new notes into the
+   * DETACHED list element (no IO compensation there) — every back would
+   * land off by whatever arrived while reading the detail.
+   */
+  private pauseList(): void {
+    (this.list as { pause?: () => void } | null)?.pause?.();
+  }
+
+  private resumeList(): void {
+    (this.list as { resume?: () => void } | null)?.resume?.();
   }
 
   constructor(private readonly config: FocusListDetailSurfaceConfig) {
@@ -202,11 +237,12 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     // the detail swap below.
     if (this.listPromise) await this.listPromise;
     if (!this.list) this.list = await this.config.createList();
-    // Save the list's column scroll before the swap collapses the
-    // scrollable area (restored on back / list return).
-    if (this.config.preserveListScroll) {
-      this.savedListScroll = this.scrollSlot?.scrollTop ?? 0;
-    }
+    // v1 unmount order: save → pause. The snapshot covers the column
+    // scroll AND the list's internal scrollers (one mechanism, see
+    // captureListScroll); the pause stops polling (new notes go to the
+    // refresh pill instead of shifting the detached list's content).
+    this.captureListScroll();
+    this.pauseList();
     this.detail?.destroy();
     // Set the detail URL BEFORE creating the detail view: a view like the
     // SNV canonicalizes the address (/note/<hex> → /note/<nevent>) after
@@ -222,9 +258,8 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.detailIsSecondary = false;
     this.detailIsReply = !!variant?.reply;
     this.frame.swapToDetail(this.detail.getElement());
-    if (this.config.preserveListScroll && this.scrollSlot) {
-      this.scrollSlot.scrollTop = 0;
-    }
+    // The detail starts at the top of the column.
+    if (this.scrollSlot) this.scrollSlot.scrollTop = 0;
     this.frame.setBackVisible(true);
   }
 
@@ -264,18 +299,17 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     // Same list-creation guarantee as openDetail (see above).
     if (this.listPromise) await this.listPromise;
     if (!this.list) this.list = await this.config.createList();
-    if (this.config.preserveListScroll) {
-      this.savedListScroll = this.scrollSlot?.scrollTop ?? 0;
-    }
+    // Same save → pause order as openDetail (see there).
+    this.captureListScroll();
+    this.pauseList();
     this.detail?.destroy();
     this.detail = await secondary.createDetail(param);
     this.detailIsSecondary = true;
     this.detailIsReply = false;
     this.secondaryParam = param ?? null;
     this.frame.swapToDetail(this.detail.getElement());
-    if (this.config.preserveListScroll && this.scrollSlot) {
-      this.scrollSlot.scrollTop = 0;
-    }
+    // The composer starts at the top of the column.
+    if (this.scrollSlot) this.scrollSlot.scrollTop = 0;
     this.frame.setBackVisible(true);
     pushFocusUrl(
       param && secondary.paramRoute
@@ -293,9 +327,9 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.detailIsReply = false;
     this.secondaryParam = null;
     this.frame.swapToList(this.list.getElement());
-    if (this.config.preserveListScroll && this.scrollSlot) {
-      this.scrollSlot.scrollTop = this.savedListScroll;
-    }
+    // v1 mount order: restore → resume.
+    applyScrollState(this.listScrollSnapshot);
+    this.resumeList();
     this.frame.setBackVisible(false);
     replaceFocusUrl(this.config.listRoute);
   }
@@ -311,9 +345,8 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.secondaryParam = null;
     if (this.list) {
       this.frame.swapToList(this.list.getElement());
-      if (this.config.preserveListScroll && this.scrollSlot) {
-        this.scrollSlot.scrollTop = this.savedListScroll;
-      }
+      applyScrollState(this.listScrollSnapshot);
+      this.resumeList();
     }
     this.frame.setBackVisible(false);
   }

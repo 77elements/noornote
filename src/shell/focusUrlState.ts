@@ -249,6 +249,9 @@ export function parseFocusUrl(
       case 'recipes':
         // The Recipes object (v2): the scc recipes tab as its own circle.
         return { defId: 'recipes', kind: 'list' };
+      case 'about':
+        // The About object (v2): the classic AboutView hosted by the shell.
+        return { defId: 'about', kind: 'list' };
       case 'my-listings':
         // '/my-listings' is the marketplace dashboard (detail of the
         // marketplace object — the surface swaps the manager view in).
