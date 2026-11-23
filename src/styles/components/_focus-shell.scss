@@ -1527,7 +1527,8 @@ html.ui--focus .article-editor .form__row > label {
 // The relay globe sits in the footer's split row — the row's gap does
 // the spacing; the base margin (modal-header spacing next to the
 // client-tag icon) would double it. v1 keeps the margin.
-html.ui--focus .article-editor .post-note-relay-selector {
+html.ui--focus .article-editor .post-note-relay-selector,
+html.ui--focus .video-editor .post-note-relay-selector {
   margin-inline-start: 0;
 }
 
