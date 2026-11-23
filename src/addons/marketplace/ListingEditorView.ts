@@ -346,8 +346,7 @@ export class ListingEditorView extends View {
 
             <div class="form__row">
               <label for="listing-location">${_('Location')}</label>
-              <!-- i18n-ok: the placeholder is an example value, not UI copy -->
-              <input type="text" id="listing-location" class="input" placeholder="Berlin, DE" value="${escapeHtml(this.location)}" data-field="location" />
+              <input type="text" id="listing-location" class="input" placeholder="Berlin, DE" value="${escapeHtml(this.location)}" data-field="location" /><!-- i18n-ok: the placeholder is an example value, not UI copy -->
             </div>
 
             <div class="form__row">
