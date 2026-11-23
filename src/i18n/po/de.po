@@ -12878,11 +12878,11 @@ msgstr "Position der Seitenleiste"
 
 #: src/shell/focusShell.ts:285
 msgid "Account"
-msgstr ""
+msgstr "Konto"
 
 #: src/shell/focusStage.ts:2366
 msgid "Activate LoadMon"
-msgstr ""
+msgstr "LoadMon aktivieren"
 
 #: src/shell/focusStage.ts:2700
 msgid "Download NoorNote"

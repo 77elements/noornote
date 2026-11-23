@@ -12304,7 +12304,7 @@ msgstr ""
 
 #: src/shell/focusStage.ts:2366
 msgid "Activate LoadMon"
-msgstr ""
+msgstr "Activer LoadMon"
 
 #: src/shell/focusStage.ts:2700
 msgid "Download NoorNote"
