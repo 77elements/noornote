@@ -37,7 +37,15 @@ const emojilib: Record<string, string[]> =
  * (min-content width) and read as stray "Chinese characters".
  */
 function isPlausibleEmojiEntry(entry: string): boolean {
-  if (!entry || entry.length > 16) return false;
+  if (!entry || entry.length > 80) return false;
+  // NIP-30 custom emoji shortcode form (`:name:`, recorded by custom-emoji
+  // picks). Name characters only, bounded length — a stale or corrupted
+  // shortcode is skipped at render time (unknown = not in the loaded pack),
+  // so it can never widen the grid.
+  if (entry.length > 2 && entry.startsWith(':') && entry.endsWith(':')) {
+    return /^:[a-z0-9_-]{1,62}:$/.test(entry);
+  }
+  if (entry.length > 16) return false;
   let hasBase = false;
   for (const ch of entry) {
     const cp = ch.codePointAt(0)!;
@@ -358,6 +366,44 @@ export class EmojiPicker {
   private options: EmojiPickerOptions;
   private currentCategory: CategoryId = 0;
   private frequentlyUsed: string[] = [];
+
+  /** A custom emoji pack is loaded (the tab exists). */
+  private get hasCustomPack(): boolean {
+    return !!(
+      this.options.customEmojis && this.options.customEmojis.length > 0
+    );
+  }
+
+  /**
+   * Frequently Used leads the FIRST tab — the custom tab when a pack is
+   * loaded, otherwise the first native category — so it is on screen the
+   * moment the picker opens. Never duplicated in later tabs. Entries in
+   * `:shortcode:` form render as the pack's image (unknown shortcodes —
+   * pack changed or gone — are skipped, never rendered as literal text).
+   */
+  private prependFrequentlyUsedIfFirstTab(
+    gridContainer: Element,
+    category: CategoryId
+  ): void {
+    const firstTab: CategoryId = this.hasCustomPack ? 'custom' : 0;
+    if (this.frequentlyUsed.length > 0 && category === firstTab) {
+      gridContainer.appendChild(
+        this.createEmojiSection('Frequently Used', this.frequentlyUsed, emoji =>
+          this.createFrequentlyUsedButton(emoji)
+        )
+      );
+    }
+  }
+
+  /** Per-entry FU dispatcher: native emoji vs NIP-30 shortcode. */
+  private createFrequentlyUsedButton(emoji: string): HTMLButtonElement | null {
+    const shortcode = /^:([a-z0-9_-]+):$/.exec(emoji);
+    if (!shortcode) return this.createEmojiButton(emoji);
+    const entry = this.options.customEmojis?.find(
+      e => e.shortcode === shortcode[1]
+    );
+    return entry ? this.createCustomEmojiButton(entry) : null;
+  }
   private clickOutsideHandler: ((e: MouseEvent) => void) | null = null;
   /** App-wide popup slot id (popupExclusion) — one popup open at a time. */
   private readonly popupId = nextPopupId('emoji-picker');
@@ -434,9 +480,7 @@ export class EmojiPicker {
     tabs.className = 'tabs';
 
     // Custom emojis tab — only when the picker is given a non-empty custom pack
-    const hasCustom = !!(
-      this.options.customEmojis && this.options.customEmojis.length > 0
-    );
+    const hasCustom = this.hasCustomPack;
     if (hasCustom) {
       const firstCustom = this.options.customEmojis![0]!;
       const customTab = document.createElement('button');
@@ -464,15 +508,12 @@ export class EmojiPicker {
 
     // Initial grid render based on current category
     if (this.currentCategory === 'custom' && hasCustom) {
+      this.prependFrequentlyUsedIfFirstTab(gridContainer, 'custom');
       gridContainer.appendChild(
         this.createCustomEmojiSection(this.options.customEmojis!)
       );
     } else if (typeof this.currentCategory === 'number') {
-      if (this.frequentlyUsed.length > 0 && this.currentCategory === 0) {
-        gridContainer.appendChild(
-          this.createEmojiSection('Frequently Used', this.frequentlyUsed)
-        );
-      }
+      this.prependFrequentlyUsedIfFirstTab(gridContainer, this.currentCategory);
       const cat = CATEGORY_DEFINITIONS[this.currentCategory];
       if (cat) {
         const emojis = getEmojisForCategory(cat.name);
@@ -488,9 +529,16 @@ export class EmojiPicker {
   }
 
   /**
-   * Create emoji section with title and grid
+   * Create emoji section with title and grid. The optional button factory
+   * lets mixed-content sections (Frequently Used: native emojis + custom
+   * shortcodes) build per-entry buttons; returning null SKIPS the entry.
    */
-  private createEmojiSection(title: string, emojis: string[]): HTMLElement {
+  private createEmojiSection(
+    title: string,
+    emojis: string[],
+    createButton: (emoji: string) => HTMLButtonElement | null = emoji =>
+      this.createEmojiButton(emoji)
+  ): HTMLElement {
     const section = document.createElement('div');
     section.className = 'emoji-picker-category';
 
@@ -503,7 +551,8 @@ export class EmojiPicker {
     grid.className = 'emoji-picker-grid';
 
     emojis.forEach(emoji => {
-      grid.appendChild(this.createEmojiButton(emoji));
+      const btn = createButton(emoji);
+      if (btn) grid.appendChild(btn);
     });
 
     section.appendChild(grid);
@@ -528,22 +577,33 @@ export class EmojiPicker {
     grid.className = 'emoji-picker-grid';
 
     customEmojis.forEach(entry => {
-      const btn = document.createElement('button');
-      btn.className = 'emoji-picker-emoji emoji-picker-emoji--custom';
-      btn.title = `:${entry.shortcode}:`;
-      btn.innerHTML = `<img class="custom-emoji" src="${escapeHtmlAttr(entry.url)}" alt=":${escapeHtmlAttr(entry.shortcode)}:" loading="lazy" />`;
-      btn.addEventListener('click', () => {
-        if (this.options.onCustomSelect) {
-          this.options.onCustomSelect(entry);
-        } else {
-          this.options.onSelect(`:${entry.shortcode}:`);
-        }
-      });
-      grid.appendChild(btn);
+      grid.appendChild(this.createCustomEmojiButton(entry));
     });
 
     section.appendChild(grid);
     return section;
+  }
+
+  /**
+   * Create a button for one NIP-30 custom emoji (image cell + select
+   * dispatch). Shared by the Custom section and the Frequently Used row.
+   */
+  private createCustomEmojiButton(entry: CustomEmojiEntry): HTMLButtonElement {
+    const btn = document.createElement('button');
+    btn.className = 'emoji-picker-emoji emoji-picker-emoji--custom';
+    btn.title = `:${entry.shortcode}:`;
+    btn.innerHTML = `<img class="custom-emoji" src="${escapeHtmlAttr(entry.url)}" alt=":${escapeHtmlAttr(entry.shortcode)}:" loading="lazy" />`;
+    btn.addEventListener('click', () => {
+      // Custom picks join the frequently-used ranking (stored as their
+      // NIP-30 shortcode, rendered back as an image in the FU row).
+      this.saveToFrequentlyUsed(`:${entry.shortcode}:`);
+      if (this.options.onCustomSelect) {
+        this.options.onCustomSelect(entry);
+      } else {
+        this.options.onSelect(`:${entry.shortcode}:`);
+      }
+    });
+    return btn;
   }
 
   /**
@@ -601,20 +661,16 @@ export class EmojiPicker {
     gridContainer.innerHTML = '';
 
     if (category === 'custom') {
-      if (this.options.customEmojis && this.options.customEmojis.length > 0) {
+      if (this.hasCustomPack) {
+        this.prependFrequentlyUsedIfFirstTab(gridContainer, 'custom');
         gridContainer.appendChild(
-          this.createCustomEmojiSection(this.options.customEmojis)
+          this.createCustomEmojiSection(this.options.customEmojis!)
         );
       }
       return;
     }
 
-    // Add frequently used if on first native category
-    if (this.frequentlyUsed.length > 0 && category === 0) {
-      gridContainer.appendChild(
-        this.createEmojiSection('Frequently Used', this.frequentlyUsed)
-      );
-    }
+    this.prependFrequentlyUsedIfFirstTab(gridContainer, category);
 
     const def = CATEGORY_DEFINITIONS[category];
     if (def) {
