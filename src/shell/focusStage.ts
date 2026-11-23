@@ -956,7 +956,7 @@ export class FocusStage {
         aria-label="${_('Back')}">
         <svg aria-hidden="true"><use href="#icon-back"/></svg>
       </button>
-      <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__scroll-top" data-focus-action="scroll-top"
         hidden
         aria-label="${_('Scroll to top')}">
         <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
@@ -1943,7 +1943,8 @@ export class FocusStage {
       tools.setAttribute('data-fv-header-timeline-tools', '');
       const exit = document.createElement('button');
       exit.type = 'button';
-      exit.className = 'btn-v2 btn-v2--circle-filled fv-header-timeline__exit';
+      exit.className =
+        'btn-v2 btn-v2--outline btn-v2--circle fv-header-timeline__exit';
       exit.setAttribute('data-fv-header-timeline-exit', '');
       exit.setAttribute('aria-label', _('Close'));
       exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
@@ -2081,28 +2082,24 @@ export class FocusStage {
 
   private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
     const bar = document.createElement('div');
-    // The layout system carries the two-cluster spread (l-spread on the
-    // element): the end cluster (back, scroll, close) leads, the gear
-    // cluster rides the opposite end. DOM order is static — the sidebar
+    // The layout molecule carries the two-cluster spread (l-spread on the
+    // element): ONE control cluster (gear, scroll-top, back, close) plus
+    // the lead-only cell (the composer's tab selector) on the opposite
+    // end — empty whenever the current detail has no lead. The sidebar
     // mirror is ONE container flip in the CSS (the state gate), no
     // per-state cell reordering.
     bar.className = 'fv-header l-spread';
     // In the column now — clicks must never reach the grid (no object
     // opens underneath).
     bar.addEventListener('click', ev => ev.stopPropagation());
-    // The END cluster first: close X + the two reserved slots (the back
-    // and the scroll-to-top, the back LEFT of the scroll button — the
-    // same relative order as the wide header's action cluster) — the
-    // close pins the OUTER edge in every mirror state, the slots sit
-    // inward.
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
-    close.setAttribute('aria-label', _('Close'));
-    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
-    close.addEventListener('click', () => void this.close());
+    // The object gear (per-object settings) — same toggle contract as
+    // the timeline header's gear and the wide header's. INNERMOST of the
+    // cluster: the common header rule keeps the settings closest to the
+    // content, the close always outermost.
+    const gear = this.createObjectGear(def);
     const endCell = document.createElement('div');
     endCell.className = 'fv-header__end';
+    if (gear) endCell.appendChild(gear);
     const backSlot = document.createElement('div');
     backSlot.className = 'fv-header__back-slot';
     const back = document.createElement('button');
@@ -2132,41 +2129,42 @@ export class FocusStage {
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
     if (scrollTop) scrollSlot.appendChild(scrollTop);
-    // Reserved order: the back lands LEFT of the scroll-to-top (the
-    // row-reverse flip reads the appends inner-to-outer; sidebar left
-    // runs the natural order — the close stays outermost in both).
+    // The close X: pins the OUTER edge in every mirror state (the common
+    // header rule — the settings stay innermost).
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
+    close.setAttribute('aria-label', _('Close'));
+    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
+    close.addEventListener('click', () => void this.close());
+    // Reserved order: the cluster reads gear (innermost) → scroll-top →
+    // back → close (outermost). The row-reverse flip mirrors it with the
+    // sidebar side — the close stays outermost in both states.
     endCell.appendChild(scrollSlot);
     endCell.appendChild(backSlot);
     endCell.appendChild(close);
     bar.appendChild(endCell);
-    // Sidebar-edge cluster: the settings gear (per-object settings) —
-    // same toggle contract as the timeline header's gear and the
-    // wide header's — plus the view's optional lead (e.g. the
-    // composer's tab selector pill). The cell mirrors with the sidebar
-    // side like every fv-header control; the lead exists ONLY while
-    // the current detail provides one (no reservation otherwise).
-    const gear = this.createObjectGear(def);
+    // Sidebar-edge cell: the current detail's optional lead (e.g. the
+    // composer's tab selector pill) — empty for every other view. The
+    // cell mirrors with the sidebar side like every fv-header control.
     const lead = this.surfaces.get(def.id)?.view?.headerLead?.() ?? null;
-    if (gear || lead) {
+    if (lead) {
       const sideCell = document.createElement('div');
       sideCell.className = 'fv-header__side';
-      if (lead) {
-        // Portal the guest, remembering its original spot (ONE entry
-        // per element — refreshed on re-portal, the same dedup the
-        // dropdown guests use).
-        if (lead.parentElement) {
-          const rec = {
-            el: lead,
-            parent: lead.parentElement,
-            next: lead.nextElementSibling,
-          };
-          const existing = this.fvHeaderLeadGuests.find(g => g.el === lead);
-          if (existing) Object.assign(existing, rec);
-          else this.fvHeaderLeadGuests.push(rec);
-        }
-        sideCell.appendChild(lead);
+      // Portal the guest, remembering its original spot (ONE entry
+      // per element — refreshed on re-portal, the same dedup the
+      // dropdown guests use).
+      if (lead.parentElement) {
+        const rec = {
+          el: lead,
+          parent: lead.parentElement,
+          next: lead.nextElementSibling,
+        };
+        const existing = this.fvHeaderLeadGuests.find(g => g.el === lead);
+        if (existing) Object.assign(existing, rec);
+        else this.fvHeaderLeadGuests.push(rec);
       }
-      if (gear) sideCell.appendChild(gear);
+      sideCell.appendChild(lead);
       bar.appendChild(sideCell);
     }
     // Home above the surface slot — row 1 of the column grid.
@@ -3031,9 +3029,10 @@ export class FocusStage {
     // The surface's two feed dropdowns LEAD the row (left cluster).
     this.mountSurfaceDropdowns(header, activeId);
     // The right cluster cell (l-row--split's last child — pinned right).
-    // New action buttons (future share/co.) mount INTO this cell,
-    // inserted BEFORE the scroll-top anchor: they appear right of the
-    // reserved back slot, left of the chrome circles.
+    // Cluster order (the common header rule): new action buttons mount
+    // INTO this cell inserted BEFORE the scroll-top anchor — they appear
+    // left of the scroll-top, among the circles; then the chrome order
+    // runs gear (innermost) → scroll-top → back → exit (outermost).
     const actions = document.createElement('div');
     actions.className = 'focus-content-header__actions';
     header.appendChild(actions);
@@ -3053,29 +3052,31 @@ export class FocusStage {
       );
       actions.appendChild(write);
     }
-    // The RESERVED back slot follows: right of the write button, the
-    // space is ALWAYS held (2rem circle footprint) — the back shows per
-    // the uniform rule (detail open, or the stack offers a step back)
-    // and the list state keeps the space either way.
-    // The old shared grid track (write + back in one column) wrapped
-    // the back to a second row when both actions rode the header.
+    // The object gear (per-object settings) — same toggle contract the
+    // phone headers' gears have. INNERMOST circle of the cluster: the
+    // common header rule keeps the settings closest to the content,
+    // the close always outermost.
+    const gear = this.createObjectGear(def);
+    if (gear) actions.appendChild(gear);
+    // The scroll-top circle: the object's PERMANENT instance (listeners
+    // and tooltip live on the element, re-parenting keeps them);
+    // rescueActionButtons() returns it to the object root on rebuilds
+    // and teardown. Sits between the gear and the reserved back slot.
+    const scrollTopBtn = active.querySelector(
+      "[data-focus-action='scroll-top']"
+    );
+    if (scrollTopBtn) actions.appendChild(scrollTopBtn);
+    // The RESERVED back slot follows: left of the exit, the space is
+    // ALWAYS held (2rem circle footprint) — the back shows per the
+    // uniform rule (detail open, or the stack offers a step back) and
+    // the list state keeps the space either way. The old shared grid
+    // track (write + back in one column) wrapped the back to a second
+    // row when both actions rode the header.
     const backSlot = document.createElement('span');
     backSlot.className = 'focus-content-header__back-slot';
     const backBtn = active.querySelector("[data-focus-action='back']");
     if (backBtn) backSlot.appendChild(backBtn);
     actions.appendChild(backSlot);
-    // The back + scroll-top circles follow: the object's PERMANENT
-    // instances (listeners and tooltip live on the element, re-parenting
-    // keeps them); rescueActionButtons() returns them to the object root
-    // on rebuilds/teardown.
-    const scrollTopBtn = active.querySelector(
-      "[data-focus-action='scroll-top']"
-    );
-    if (scrollTopBtn) actions.appendChild(scrollTopBtn);
-    // The object gear (per-object settings) — same toggle contract the
-    // phone headers' gears have.
-    const gear = this.createObjectGear(def);
-    if (gear) actions.appendChild(gear);
     // The exit X (back to the SV grid) closes the row — phone carries
     // it in the timeline header's tools row or the generic header's
     // close slot (the drawer tab owns the sidebar).

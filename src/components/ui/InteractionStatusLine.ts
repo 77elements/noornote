@@ -14,8 +14,12 @@ import { AuthService } from '../../services/AuthService';
 import { ToastService } from '../../services/ToastService';
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { LayoutService, type ScreenSize } from '../../services/LayoutService';
-import { isBookmarksUiActive } from '../../helpers/focusUiSetting';
+import {
+  isBookmarksUiActive,
+  isFocusUiActive,
+} from '../../helpers/focusUiSetting';
 import { formatCount } from '../../helpers/formatCount';
+import { PlatformService } from '../../services/PlatformService';
 import { NnDropdown } from './NnDropdown';
 import { ZapManager } from './interaction-managers/ZapManager';
 import { LikeManager } from './interaction-managers/LikeManager';
@@ -76,7 +80,12 @@ export class InteractionStatusLine {
   // Phone tier only: merged Repost+Quote action menu (saves ISL horizontal
   // space). Re-evaluated on breakpoint crossings — see the tier registry.
   private repostMenu: NnDropdown | null = null;
-  /** The tier the repost/quote section was built for (phone = merged). */
+  /**
+   * The merge gate the repost/quote section was built for (true = merged
+   * dropdown). Focus UI: the screen tier, re-evaluated on breakpoint
+   * crossings via the tier registry. Classic: the static
+   * `PlatformService.isMobile` (1.9.15 parity — no live rebuild).
+   */
   private builtPhoneTier: boolean;
 
   // ── Breakpoint tier rebuild registry ────────────────────────────────
@@ -101,9 +110,17 @@ export class InteractionStatusLine {
 
   constructor(config: ISLConfig) {
     this.config = config;
-    this.builtPhoneTier =
-      LayoutService.getInstance().getScreenSize() === 'phone';
-    InteractionStatusLine.registerTierInstance(this);
+    // The tier registry is a v2-only construct: under the focus UI the
+    // merge gate is the screen tier and must follow breakpoint crossings
+    // live. Classic stays on the static platform gate (release parity) —
+    // no registry entry, no bus-listener footprint.
+    if (isFocusUiActive()) {
+      this.builtPhoneTier =
+        LayoutService.getInstance().getScreenSize() === 'phone';
+      InteractionStatusLine.registerTierInstance(this);
+    } else {
+      this.builtPhoneTier = PlatformService.getInstance().isMobile;
+    }
 
     // Initialize stats: use provided stats, or check cache (Timeline shows cached SNV stats)
     if (config.stats) {
@@ -323,12 +340,11 @@ export class InteractionStatusLine {
          </button>`
       : '';
 
-    // Phone tier: Repost + Quote are merged into one icon that opens a
-    // dropdown (see attachRepostMenu); from the tablet tier on the two
-    // separate pill buttons return. The gate is the screen tier (the
-    // html::after sentinel truth), NOT the platform — a static decision
-    // would survive breakpoint crossings (the tier registry rebuilds this
-    // section on 'layout:screen-size').
+    // Repost + Quote shape: v2 merges them into one dropdown on the phone
+    // tier (screen-tier gate, live rebuild on breakpoint crossings — see
+    // the tier registry); from the tablet tier on the two separate pill
+    // buttons return. Classic keeps the 1.9.15 static platform gate (the
+    // constructor stored it into builtPhoneTier when the focus UI is off).
     const isPhoneTier = this.builtPhoneTier;
     const repostQuoteHtml = isPhoneTier
       ? ''
