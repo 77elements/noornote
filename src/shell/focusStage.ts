@@ -369,6 +369,10 @@ export class FocusStage {
 
   /** Build the FS grid into the stage element. */
   mount(): void {
+    // Hidden set first: both the settings sidebar (trio rows mirror the
+    // object visibility at build time) and the grid (hidden circles are
+    // not created) read it during mount.
+    this.hiddenIds = loadHiddenObjectIds();
     // The right settings sidebar: absorbed the SV top bar AND the ED-t
     // drawer (both removed). The lasche handles are the only triggers —
     // one entry point per concern: circles left (FV), settings right.
@@ -398,7 +402,6 @@ export class FocusStage {
     // The settings sidebar mounted before the order existed (it is built
     // first) — now that the order is known, gate the reset button.
     this.syncResetOrderVisibility();
-    this.hiddenIds = loadHiddenObjectIds();
     for (const id of this.order) {
       if (this.hiddenIds.includes(id)) continue;
       const def = FOCUS_DOMAINS.find(d => d.id === id);
@@ -582,6 +585,15 @@ export class FocusStage {
     // code path as the classic settings toggle.
     applyDomainShutdown(previous, hidden);
     this.syncObjectSetDropdown();
+    // The trio rows follow the object visibility: a hidden domain's
+    // sidebar row (label + diode) disappears, unhide restores it. The
+    // rows live in every layout (SV grid aside + FV side stacks), so
+    // this toggle is the single live-update point — the placeSidebar /
+    // teardownStacks visibility loops consult hiddenIds too (focus
+    // navigation and the return to SV must not resurrect a hidden row).
+    for (const [id, row] of this.trioRows) {
+      row.hidden = hidden.includes(id);
+    }
     let membershipChanged = false;
 
     for (const id of hidden) {
@@ -1827,9 +1839,10 @@ export class FocusStage {
     // re-portals below).
     this.mountContentHeader(active, activeId, mode);
     // The active domain's trio row hides (its content is on stage);
-    // all others stay navigable.
+    // all others stay navigable — except HIDDEN domains: their rows
+    // stay gone in every layout (hidden objects stilllegung).
     for (const [id, row] of this.trioRows) {
-      row.hidden = id === activeId;
+      row.hidden = id === activeId || this.hiddenIds.includes(id);
     }
     // Wide placement follows the sidebar-side preference (content first,
     // sidebar right of it by default). On phone it is cleared again
@@ -3210,6 +3223,10 @@ export class FocusStage {
       const rowWrap = document.createElement('div');
       rowWrap.className = 'focus-sidebar__trio-row';
       rowWrap.appendChild(row);
+      // A domain hidden at build time (first mount after a hide) starts
+      // with its row gone — the sidebar mirrors the object visibility
+      // from the start; onObjectsHiddenChanged keeps it in sync live.
+      rowWrap.hidden = this.hiddenIds.includes(id);
       notifiers.appendChild(rowWrap);
       // The WRAPPER is the mapped row: the hide/show toggles must kill
       // the whole row incl. its margin (a hidden button would leave a
@@ -3267,8 +3284,11 @@ export class FocusStage {
     aside.style.gridColumn = '';
     aside.classList.remove('is-open');
     wrapper.classList.remove('is-dormant');
-    // All trio rows visible again (the SV shows every domain).
-    for (const row of this.trioRows.values()) row.hidden = false;
+    // All trio rows visible again (the SV shows every domain) — except
+    // hidden ones: their rows stay gone (hidden objects stilllegung).
+    for (const [id, row] of this.trioRows) {
+      row.hidden = this.hiddenIds.includes(id);
+    }
     aside.scrollTop = 0;
   }
 

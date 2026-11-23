@@ -77,10 +77,12 @@ vi.mock('./DataSaverService', () => ({
 vi.mock('../addons/bookmarks/index', () => ({
   isBookmarksEnabled: () => addonState.bookmarks,
   isReadSyncEnabled: () => false,
+  setBookmarksEnabled: () => {},
 }));
 
 vi.mock('../addons/tribes/index', () => ({
   isTribesEnabled: () => addonState.tribes,
+  setTribesEnabled: () => {},
 }));
 
 vi.mock('../lists/relays', () => ({

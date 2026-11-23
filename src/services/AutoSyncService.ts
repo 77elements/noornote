@@ -521,6 +521,23 @@ export class AutoSyncService {
   }
 
   /**
+   * On-demand pull for the v2 list surfaces: the Focus UI pauses the
+   * startup/periodic/event-push machinery (pauseForFocusUi), so opening
+   * a list surface IS its sync trigger — an explicit user action running
+   * the SAME Easy-Mode path as the periodic sync (timestamp semantics:
+   * relay newer → apply, local newer/equal → push; isSyncing dedup,
+   * offline skip, empty-relay safety and the applyOverwrite sanity-check
+   * all apply unchanged). Manual Mode is a no-op — sync stays
+   * button-driven there (docs/features/lists.md). Deliberately NO
+   * focusUiPaused check: this IS the v2 path, not background machinery.
+   */
+  public syncListOnOpen(listType: ListType): void {
+    if (!isEasyMode()) return;
+    if (!this.authService.getCurrentUser()) return;
+    void this.syncFromRelays(listType);
+  }
+
+  /**
    * Sync all lists from relays
    */
   private async syncFromRelaysAll(): Promise<void> {

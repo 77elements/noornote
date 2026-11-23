@@ -27,4 +27,5 @@ export const followsSurface = (): Promise<FocusDomainSurface> =>
     tabId: 'list-follows',
     loadManager: async () =>
       (await import('../lists/follows')).FollowListManager,
+    syncListType: 'follows',
   });

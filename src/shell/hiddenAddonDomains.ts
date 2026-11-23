@@ -10,15 +10,19 @@
  *   files → classic components → src/lists, which breaks the node test
  *   env).
  * - domainShutdown.ts (browser): the same keys with the setter functions.
- *   focusDomainShutdown.test.ts asserts both maps agree.
+ *   The DEV consistency guard in domainShutdown.ts fails loud on drift.
  *
- * List-backed domains (muted, bookmarks, tribes) are absent — no addon
- * toggle (docs/features/lists.md field test).
+ * bookmarks + tribes joined 2026-11-23 (user decision): Hide = the SAME
+ * semantics as every addon domain — the master enabled flag flips (v1
+ * addon switch reads the same flag), the runtime unloads. mutes stays
+ * absent: no addon exists (no flag), and `social` requires `muted` so
+ * the object is practically locked anyway.
  */
 export const HIDDEN_ADDON_DOMAINS: Readonly<Record<string, string>> =
   Object.freeze({
     analytics: 'analytics',
     badges: 'badges',
+    bookmarks: 'bookmarks',
     'bulk-delete': 'bulk-delete',
     calendar: 'calendar',
     'word-filter': 'wordfilter',
@@ -33,6 +37,7 @@ export const HIDDEN_ADDON_DOMAINS: Readonly<Record<string, string>> =
     majlis: 'nostr-majlis',
     'note-taking': 'note-taking',
     'scheduled-posts': 'scheduled-posts',
+    tribes: 'tribes',
     'wallet-balance': 'wallet-balance',
     'btc-price': 'btc-price',
   });

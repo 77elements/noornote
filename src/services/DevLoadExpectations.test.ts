@@ -336,7 +336,8 @@ describe('resolveExpectationsForHiddenState (Phase 6, hidden objects)', () => {
     expect(resolved.hiddenAddonIds).toEqual(['bulk-delete']);
   });
 
-  it('zeroes the group-chats caps and ignores list-backed domains', () => {
+  it('zeroes the group-chats caps, sheds the bookmarks read-state timer, ignores muted', () => {
+    const base = DEV_LOAD_EXPECTATIONS;
     const resolved = resolveExpectationsForHiddenState([
       'group-chats',
       'bookmarks',
@@ -351,7 +352,22 @@ describe('resolveExpectationsForHiddenState (Phase 6, hidden objects)', () => {
         k => k.pattern === 'GroupChatsGroupClient'
       )?.max
     ).toBe(0);
-    expect(resolved.hiddenAddonIds).toEqual(['group-chats']);
+    // bookmarks: the read-state interval exists only to feed the diode —
+    // hidden object = no diode row = a lingering interval is a violation.
+    expect(
+      resolved.knownIntervalOrigins.find(
+        k => k.pattern === 'BookmarkReadStateService'
+      )?.max
+    ).toBe(0);
+    expect(
+      base.knownIntervalOrigins.find(
+        k => k.pattern === 'BookmarkReadStateService'
+      )?.max
+    ).toBe(1); // pure — base untouched
+    // bookmarks is now the ADDON path (flag sync 2026-11-23): runtime off
+    // → explicit enforcement like every hidden addon.
+    expect(resolved.hiddenAddonIds).toEqual(['group-chats', 'bookmarks']);
+    // muted: no addon, graph-locked (social requires it) — nothing to shed.
   });
 
   it('fails the guard when a hidden addon is loaded anyway', () => {

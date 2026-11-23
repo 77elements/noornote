@@ -10,9 +10,10 @@
  * is re-enabled and reloads lazily.
  *
  * Domain → addon mapping (ids where they differ): majlis → nostr-majlis,
- * word-filter → wordfilter. List-backed domains (muted, bookmarks,
- * tribes) have no addon toggle — their sync machinery is user-triggered
- * only and stays untouched (src/lists field test, docs/features/lists.md).
+ * word-filter → wordfilter. bookmarks + tribes joined 2026-11-23: their
+ * hide flips the master flag like every addon domain (v1 addon switch
+ * reads the same flag — user-verified sync). mutes has no addon (no
+ * flag) and is practically locked (`social` requires it).
  */
 
 import { TypedEventBus } from '../core/TypedEventBus';
@@ -24,6 +25,7 @@ import type { DMsModuleApi } from '../modules/dms/contracts';
 import type { NotificationsModuleApi } from '../modules/notifications/contracts';
 import { setAnalyticsEnabled } from '../addons/analytics/index';
 import { setBadgesEnabled } from '../addons/badges/index';
+import { setBookmarksEnabled } from '../addons/bookmarks/index';
 import { setBulkDeleteEnabled } from '../addons/bulk-delete/index';
 import { setCalendarEnabled } from '../addons/calendar/index';
 import { setContentWordFilterEnabled } from '../addons/content-word-filter/index';
@@ -38,6 +40,7 @@ import { setMarketplaceEnabled } from '../addons/marketplace/index';
 import { setNostrMajlisEnabled } from '../addons/nostr-majlis/index';
 import { setNoteTakingEnabled } from '../addons/note-taking/index';
 import { setScheduledPostsEnabled } from '../addons/scheduled-posts/index';
+import { setTribesEnabled } from '../addons/tribes/index';
 import { setWalletBalanceEnabled } from '../addons/wallet-balance/index';
 import { setBtcPriceEnabled } from '../addons/btc-price/index';
 
@@ -48,10 +51,11 @@ interface DomainAddon {
   setEnabled(enabled: boolean): void;
 }
 
-/** Addon-backed focus domains. List-backed domains are absent (see header). */
+/** Addon-backed focus domains. mutes is absent (no addon — see header). */
 const DOMAIN_ADDONS: Record<string, DomainAddon> = {
   analytics: { addonId: 'analytics', setEnabled: setAnalyticsEnabled },
   badges: { addonId: 'badges', setEnabled: setBadgesEnabled },
+  bookmarks: { addonId: 'bookmarks', setEnabled: setBookmarksEnabled },
   'bulk-delete': { addonId: 'bulk-delete', setEnabled: setBulkDeleteEnabled },
   calendar: { addonId: 'calendar', setEnabled: setCalendarEnabled },
   'word-filter': {
@@ -90,6 +94,7 @@ const DOMAIN_ADDONS: Record<string, DomainAddon> = {
     addonId: 'scheduled-posts',
     setEnabled: setScheduledPostsEnabled,
   },
+  tribes: { addonId: 'tribes', setEnabled: setTribesEnabled },
   'wallet-balance': {
     addonId: 'wallet-balance',
     setEnabled: setWalletBalanceEnabled,

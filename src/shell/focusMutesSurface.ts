@@ -25,4 +25,5 @@ export const mutesSurface = (): Promise<FocusDomainSurface> =>
     headerTitle: _('Muted'),
     headerObject: 'muted',
     loadManager: async () => (await import('../lists/mutes')).MuteListManager,
+    syncListType: 'mutes',
   });

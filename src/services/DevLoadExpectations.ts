@@ -402,6 +402,12 @@ function checkRelaySubscriptions(
  *   part of the boot baseline.
  * - GroupChatsService.tick cap → 0 when group-chats is hidden (the addon
  *   poller stops with the runtime; a lingering tick = violation).
+ * - BookmarkReadStateService cap → 0 when bookmarks is hidden (2026-11-23
+ *   flag sync): the read-marker sync exists only to feed the bookmarks
+ *   diode. The service is login-started CORE machinery, not runtime-
+ *   scoped — the addon shutdown alone would leave its interval running;
+ *   the service's focus:objects-hidden-changed stop() kills it and this
+ *   cap proves it (lingering interval = violation).
  * - hiddenAddonIds → evaluateLoadGuard reports a loaded hidden addon as
  *   VIOLATION (not just a lower budget — explicit enforcement).
  *
@@ -445,7 +451,7 @@ export function resolveExpectationsForHiddenState(
           s => !subs.includes(s)
         );
       }
-      continue; // list-backed / non-addon domain
+      continue; // non-addon domain (mutes/follows: no addon, graph-locked)
     }
     e.hiddenAddonIds?.push(addonId);
     const onDemand = e.onDemandAddonIds.includes(addonId);
@@ -461,6 +467,16 @@ export function resolveExpectationsForHiddenState(
         k => k.pattern === 'GroupChatsGroupClient'
       );
       if (client) client.max = 0;
+    }
+    if (addonId === 'bookmarks') {
+      // Flag sync (2026-11-23): the read-marker interval is login-started
+      // CORE machinery feeding only the bookmarks diode — hidden = no
+      // diode row, the service's focus:objects-hidden-changed stop() must
+      // have killed the timer (lingering interval = violation).
+      const read = e.knownIntervalOrigins.find(
+        k => k.pattern === 'BookmarkReadStateService'
+      );
+      if (read) read.max = 0;
     }
   }
   // The boot budget derives from the LIVE registry (registered − on-demand

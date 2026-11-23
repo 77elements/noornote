@@ -2072,8 +2072,14 @@ export class ProfileView extends View {
     const anchor = this.container.querySelector('.profile-nip01');
     if (!anchor) return;
 
-    const { isBookmarksEnabled } = await import('../../addons/bookmarks/index');
-    if (!isBookmarksEnabled()) return;
+    // Sanctioned gate helper (focusUiSetting): addon flag AND — v2 only —
+    // the bookmarks object not hidden. A hidden bookmarks object must not
+    // keep the Portfolio alive: it fetches bookmarks from relays on mount
+    // (fetchBookmarksFromRelays), which would sync a hidden feature.
+    const { isBookmarksUiActive } = await import(
+      '../../helpers/focusUiSetting'
+    );
+    if (!isBookmarksUiActive()) return;
 
     if (this.profileListsComponent) {
       this.profileListsComponent.destroy();

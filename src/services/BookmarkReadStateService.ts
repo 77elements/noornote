@@ -5,9 +5,11 @@
  * Nip78EncryptedListService pattern (petnames, soft mutes) — no contact
  * with the list-sync machinery (AutoSyncService / overwrite paths).
  *
- * Gated by two flags: the Bookmarks addon being enabled AND the
+ * Gated by three flags: the Bookmarks addon being enabled AND the
  * "Gelesen-Sync über Relays" toggle in the addon settings (default OFF —
- * see docs/todos/unread-bookmarks.md).
+ * see docs/todos/unread-bookmarks.md) AND — v2 only — the bookmarks
+ * object not being hidden (hidden objects stilllegung: no diode, no
+ * sync machinery; unhide restarts via focus:objects-hidden-changed).
  *
  * Cadence: sync on start + interval per frequency setting + debounced
  * publish after local writes. Merge: union, newest readAt per id wins,
@@ -68,6 +70,15 @@ export class BookmarkReadStateService extends Nip78EncryptedListService {
     // Account switch: re-sync immediately for the freshly active account.
     TypedEventBus.getInstance().on('user:login', () => {
       if (this.running) void this.runSync();
+    });
+    // Hidden objects (v2): hiding the bookmarks circle stilllegts the
+    // whole diode machinery (no row, no unread fetch); unhiding restarts
+    // it fresh. start() is idempotent and re-checks every gate; stop()
+    // kills timers + in-flight publish debounce. In v1 the hide probe
+    // is always false, so the branch is a no-op there.
+    TypedEventBus.getInstance().on('focus:objects-hidden-changed', data => {
+      if (data.hidden.includes('bookmarks')) this.stop();
+      else void this.start();
     });
   }
 
@@ -201,12 +212,16 @@ export class BookmarkReadStateService extends Nip78EncryptedListService {
   }
 
   /**
-   * Sync gate: Bookmarks addon enabled AND the read-sync toggle on.
-   * Dynamic imports — addon flags are lightweight, but the service must not
-   * statically depend on addon modules.
+   * Sync gate: Bookmarks addon enabled AND the read-sync toggle on AND —
+   * v2 only — the bookmarks object not hidden (hidden = stilllegung, the
+   * diode this service feeds does not exist then). Dynamic imports —
+   * addon flags are lightweight, but the service must not statically
+   * depend on addon modules.
    */
   private async isSyncEnabled(): Promise<boolean> {
     try {
+      const { isFocusDomainHidden } = await import('../helpers/focusUiSetting');
+      if (isFocusDomainHidden('bookmarks')) return false;
       const { isBookmarksEnabled, isReadSyncEnabled } = await import(
         '../addons/bookmarks/index'
       );
