@@ -2651,7 +2651,7 @@ export class FocusStage {
       // dropdowns pack left, the header's gap track follows. Fixed
       // class, no split/right toggling (the old fill-track placement
       // is gone).
-      row.className = 'focus-content-header__dropdowns';
+      row.className = 'fv-header__dropdowns';
       section.appendChild(row);
     }
     this.dropdownRow = row;
@@ -3096,8 +3096,8 @@ export class FocusStage {
     // carries the two-group split (l-row--split): the dropdowns cell
     // leads left, the action cluster rides right.
     const header = document.createElement('div');
-    header.className = 'focus-content-header l-row--split';
-    header.setAttribute('data-focus-content-header', '');
+    header.className = 'fv-header l-row--split';
+    header.setAttribute('data-fv-header', '');
     // Clicks must never reach the grid (no object opens underneath).
     header.addEventListener('click', ev => ev.stopPropagation());
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
@@ -3111,14 +3111,14 @@ export class FocusStage {
     // left of the scroll-top, among the circles; then the chrome order
     // runs gear (innermost) → scroll-top → back → exit (outermost).
     const actions = document.createElement('div');
-    actions.className = 'focus-content-header__actions';
+    actions.className = 'fv-header__actions';
     header.appendChild(actions);
     // The write action opens the cluster (the full btn-v2 label fits
     // beside the circles).
     if (action && listState) {
       const write = document.createElement('button');
       write.type = 'button';
-      write.className = 'btn-v2 btn-v2--outline focus-content-header__write';
+      write.className = 'btn-v2 btn-v2--outline fv-header__write';
       write.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
       write.addEventListener('click', ev => {
         ev.stopPropagation();
@@ -3150,7 +3150,7 @@ export class FocusStage {
     // track (write + back in one column) wrapped the back to a second
     // row when both actions rode the header.
     const backSlot = document.createElement('span');
-    backSlot.className = 'focus-content-header__back-slot';
+    backSlot.className = 'fv-header__slot fv-header__slot--back';
     const backBtn = active.querySelector("[data-focus-action='back']");
     if (backBtn) backSlot.appendChild(backBtn);
     actions.appendChild(backSlot);

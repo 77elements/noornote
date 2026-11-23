@@ -282,7 +282,7 @@ export class TimelineView extends View {
     // dropdown, built as a real NnDropdown from the start (NOT the
     // collapsed-tabs artifact: the surface keeps its plain tab row on
     // wide, the focus stage no longer portals this row). Hidden at this
-    // surface home (CSS), portaled into the wide focus-content-header;
+    // surface home (CSS), portaled into the wide fv-header row;
     // the phone header keeps the collapsed-tabs dropdown in its flat
     // cell.
     if (isFocusUiActive()) {
