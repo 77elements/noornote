@@ -132,11 +132,41 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
    * column-scroll preservation below stays responsible for them.
    */
   private saveListState(): void {
+    // Cancel first: a pending restore's frame write must never land
+    // after this save (fast navigate-away — see cancelListScrollRestore).
+    this.cancelListScrollRestore();
     (this.list as { saveState?: () => void } | null)?.saveState?.();
   }
 
   private restoreListState(): void {
     (this.list as { restoreState?: () => void } | null)?.restoreState?.();
+  }
+
+  /**
+   * Pause/resume the list's background work around the detail swap —
+   * the same contract the classic Router runs via ViewLifecycleManager
+   * (unmount → save + pause, mount → restore + resume). Without the
+   * pause the timeline's poller keeps inserting new notes into the
+   * DETACHED list element (no IO compensation there) — every back would
+   * land off by whatever arrived while reading the detail.
+   */
+  private pauseList(): void {
+    (this.list as { pause?: () => void } | null)?.pause?.();
+  }
+
+  private resumeList(): void {
+    (this.list as { resume?: () => void } | null)?.resume?.();
+  }
+
+  /**
+   * Kill a pending scheduled restore before the next save: the restore
+   * writes via double rAF — a stale frame write must never land after a
+   * fast navigate-away has already saved the (new) offset.
+   */
+  private cancelListScrollRestore(): void {
+    (
+      this.list as { cancelScheduledRestore?: () => void } | null
+    )?.cancelScheduledRestore?.();
   }
 
   constructor(private readonly config: FocusListDetailSurfaceConfig) {
@@ -227,6 +257,9 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     }
     // Internal-scroll lists (social timeline) save their own offset.
     this.saveListState();
+    // v1 unmount order: save → pause. Polling stops (new notes go to the
+    // refresh pill instead of shifting the detached list's content).
+    this.pauseList();
     this.detail?.destroy();
     // Set the detail URL BEFORE creating the detail view: a view like the
     // SNV canonicalizes the address (/note/<hex> → /note/<nevent>) after
@@ -288,6 +321,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
       this.savedListScroll = this.scrollSlot?.scrollTop ?? 0;
     }
     this.saveListState();
+    this.pauseList();
     this.detail?.destroy();
     this.detail = await secondary.createDetail(param);
     this.detailIsSecondary = true;
@@ -317,7 +351,9 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     if (this.config.preserveListScroll && this.scrollSlot) {
       this.scrollSlot.scrollTop = this.savedListScroll;
     }
+    // v1 mount order: restore → resume.
     this.restoreListState();
+    this.resumeList();
     this.frame.setBackVisible(false);
     replaceFocusUrl(this.config.listRoute);
   }
@@ -337,6 +373,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
         this.scrollSlot.scrollTop = this.savedListScroll;
       }
       this.restoreListState();
+      this.resumeList();
     }
     this.frame.setBackVisible(false);
   }
