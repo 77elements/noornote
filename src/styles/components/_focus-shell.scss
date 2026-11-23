@@ -974,7 +974,7 @@ aside.focus-sidebar {
 
   // The CONTROL cluster: the gear sits innermost, the close pins the
   // OUTER edge in every mirror state, the reserved slots sit between.
-  // DOM order is [gear, scroll-slot, back-slot, close]; the default
+  // DOM order is [gear, scroll slot, back slot, close]; the default
   // (sidebar right) cell rests at the flex start (left edge), so the
   // row reverses (close outermost at the left edge, the gear innermost
   // — the mirror of the sidebar-left reading).
@@ -1017,23 +1017,15 @@ aside.focus-sidebar {
     flex-direction: row;
   }
 
-  // The reserved standard back slot: always 40px wide — the close never
-  // shifts when the back appears or hides.
-  .fv-header__back-slot {
-    display: grid;
-    place-items: center;
-    width: 40px;
+  // A slot costs a flex gap even when nothing rides in it — the
+  // scroll-top's [hidden] flips and the composer's never-filled back slot
+  // must not buy whitespace between the visible cluster buttons. A slot
+  // without a visible child drops out entirely (reappears with its
+  // button).
+  .fv-header__slot:not(:has(> :not([hidden]))) {
+    display: none;
   }
 
-  // The reserved scroll-to-top slot: same 40px contract — the re-parented
-  // permanent button rides here instead of floating over the cluster (the
-  // float would land exactly on the close), so every visibility flip
-  // (appears on scroll / hides at the top) keeps the cluster geometry.
-  .fv-header__scroll-slot {
-    display: grid;
-    place-items: center;
-    width: 40px;
-  }
 }
 
 // Right twin: slides from the right edge, rounding on the left.

@@ -2174,7 +2174,7 @@ export class FocusStage {
     endCell.className = 'fv-header__end';
     if (gear) endCell.appendChild(gear);
     const backSlot = document.createElement('div');
-    backSlot.className = 'fv-header__back-slot';
+    backSlot.className = 'fv-header__slot fv-header__slot--back';
     const back = document.createElement('button');
     back.type = 'button';
     back.className =
@@ -2197,7 +2197,7 @@ export class FocusStage {
     // identity the wide header's rescue and the timeline header's guests
     // keep.
     const scrollSlot = document.createElement('div');
-    scrollSlot.className = 'fv-header__scroll-slot';
+    scrollSlot.className = 'fv-header__slot fv-header__slot--scroll';
     const scrollTop = active.querySelector(
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
