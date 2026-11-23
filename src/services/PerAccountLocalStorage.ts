@@ -71,7 +71,10 @@ export const StorageKeys = {
   LANGUAGE: 'noornote_language_map',
 
   // UI preferences (per-account)
+  // LEGACY (inverted): old semantics true = truncation OFF. Migration
+  // source only — see getPostTruncationEnabled().
   DISABLE_POST_TRUNCATION: 'noornote_disable_post_truncation_map',
+  ENABLE_POST_TRUNCATION: 'noornote_enable_post_truncation', // boolean: truncate long posts behind a "Show More" button (default off — posts always in full)
   HIDE_SELF_REPOSTS: 'noornote_hide_self_reposts_map', // boolean: drop kind:6/16 reposts where the reposter is the original author
   HIDE_SELF_REPOSTS_GAP: 'noornote_hide_self_reposts_gap_map', // SelfRepostGap: hide a self-repost when repost↔original gap is below this ('all' = always)
   // Storage key STRINGS keep the legacy "ext_quotes" slug — renaming them
@@ -494,6 +497,48 @@ export class PerAccountLocalStorage {
    */
   public setLayoutMode(mode: LayoutMode): void {
     this.set(StorageKeys.LAYOUT_MODE, mode);
+  }
+
+  /**
+   * Get the post truncation preference (true = truncate long posts behind
+   * a "Show More" button, false = always show posts in full) with
+   * automatic migration from the legacy inverted DISABLE_POST_TRUNCATION
+   * key: legacy true (truncation off) maps to false, legacy false
+   * (truncation on) maps to true. Only the DEFAULT flipped — legacy unset
+   * reads false (posts in full), the intended default change.
+   */
+  public getPostTruncationEnabled(): boolean {
+    const pubkey = this.getCurrentPubkey();
+    if (!pubkey) return false;
+
+    const stored = this.getForPubkey<boolean | null>(
+      StorageKeys.ENABLE_POST_TRUNCATION,
+      pubkey,
+      null
+    );
+    if (stored !== null) return stored;
+
+    // Legacy read + one-time migrate: invert the stored disable flag,
+    // then drop the legacy key. Unset stays unmigrated — the default
+    // (false) reads identically either way.
+    const legacyDisabled = this.getForPubkey<boolean | null>(
+      StorageKeys.DISABLE_POST_TRUNCATION,
+      pubkey,
+      null
+    );
+    if (legacyDisabled === null) return false;
+
+    const migrated = !legacyDisabled;
+    this.setForPubkey(StorageKeys.ENABLE_POST_TRUNCATION, pubkey, migrated);
+    this.removeForPubkey(StorageKeys.DISABLE_POST_TRUNCATION, pubkey);
+    return migrated;
+  }
+
+  /**
+   * Set the post truncation preference for the current user.
+   */
+  public setPostTruncationEnabled(enabled: boolean): void {
+    this.set(StorageKeys.ENABLE_POST_TRUNCATION, enabled);
   }
 
   /**

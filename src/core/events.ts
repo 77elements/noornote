@@ -335,7 +335,7 @@ export interface LanguageChangedPayload {
 }
 
 export interface PostTruncationChangedPayload {
-  disabled: boolean;
+  enabled: boolean;
 }
 
 export interface SccExcerptLimitChangedPayload {
