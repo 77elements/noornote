@@ -121,6 +121,24 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     return this.frame.slot;
   }
 
+  /**
+   * View-lifecycle hooks around the element swaps: the classic Router
+   * calls saveState/restoreState via the ViewLifecycleManager — this
+   * surface swaps the DOM itself, so it owns the calls here. The list's
+   * scroll position (e.g. the social timeline's ScrollPositionManager)
+   * must be saved BEFORE the swap detaches the list element (a detached
+   * element's scrollTop resets to 0) and restored when the list comes
+   * back. Views without an override (View base) are no-ops — the
+   * column-scroll preservation below stays responsible for them.
+   */
+  private saveListState(): void {
+    (this.list as { saveState?: () => void } | null)?.saveState?.();
+  }
+
+  private restoreListState(): void {
+    (this.list as { restoreState?: () => void } | null)?.restoreState?.();
+  }
+
   constructor(private readonly config: FocusListDetailSurfaceConfig) {
     this.frame = createFocusSurfaceFrame();
     // List mounts immediately — the surface IS the domain's content.
@@ -207,6 +225,8 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     if (this.config.preserveListScroll) {
       this.savedListScroll = this.scrollSlot?.scrollTop ?? 0;
     }
+    // Internal-scroll lists (social timeline) save their own offset.
+    this.saveListState();
     this.detail?.destroy();
     // Set the detail URL BEFORE creating the detail view: a view like the
     // SNV canonicalizes the address (/note/<hex> → /note/<nevent>) after
@@ -267,6 +287,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     if (this.config.preserveListScroll) {
       this.savedListScroll = this.scrollSlot?.scrollTop ?? 0;
     }
+    this.saveListState();
     this.detail?.destroy();
     this.detail = await secondary.createDetail(param);
     this.detailIsSecondary = true;
@@ -296,6 +317,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     if (this.config.preserveListScroll && this.scrollSlot) {
       this.scrollSlot.scrollTop = this.savedListScroll;
     }
+    this.restoreListState();
     this.frame.setBackVisible(false);
     replaceFocusUrl(this.config.listRoute);
   }
@@ -314,6 +336,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
       if (this.config.preserveListScroll && this.scrollSlot) {
         this.scrollSlot.scrollTop = this.savedListScroll;
       }
+      this.restoreListState();
     }
     this.frame.setBackVisible(false);
   }

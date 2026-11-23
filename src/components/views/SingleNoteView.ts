@@ -525,6 +525,15 @@ export class SingleNoteView extends View {
     if (this.scrollSaveTimer !== undefined) {
       clearTimeout(this.scrollSaveTimer);
       this.scrollSaveTimer = undefined;
+      // Flush the pending debounced save instead of dropping it — a
+      // navigation immediately after a scroll would otherwise lose the
+      // last offset (e.g. deep thread scroll → open a reply at once).
+      if (this.currentNoteId && this.container.isConnected) {
+        saveScrollPosition(
+          this.currentNoteId,
+          findScrollableAncestor(this.container).scrollTop
+        );
+      }
     }
 
     this._zapsListController?.destroy();
