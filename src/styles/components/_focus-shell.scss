@@ -1199,14 +1199,22 @@ aside.focus-sidebar {
     }
 
     // Typing dim: over long composer text the fixed mid-rim tab sits ON
-    // the textarea's characters and makes them unreadable. While the
-    // composer textarea holds focus the tab drops to 10% opacity; blur
-    // (tap anywhere outside the box) restores it. Pure CSS via :has,
-    // scoped to the stage — the recalc never leaves the stage subtree
-    // (a root-level :has would invalidate the whole document on every
-    // focus flip). No listeners, no teardown; the base rule's
+    // the characters and makes them unreadable. While any field holds
+    // focus the tab drops to 10% opacity; blur (tap anywhere outside the
+    // box) restores it. Covered: the note composer's textarea and the
+    // article composer's fields — inputs AND textareas (title, body,
+    // summary, tags, cover, published-at); on phone the fixed tab can
+    // overlap any of them mid-scroll, so every field dims it. Pure CSS
+    // via :has, scoped to the stage — the recalc never leaves the stage
+    // subtree (a root-level :has would invalidate the whole document on
+    // every focus flip). No listeners, no teardown; the base rule's
     // $transition-all smooths the flip.
-    .focus-stage:has(.new-note-view .textarea:focus) & {
+    .focus-stage:has(
+        .new-note-view .textarea:focus,
+        .article-editor input:focus,
+        .article-editor textarea:focus
+      )
+      & {
       opacity: 0.1;
     }
 
