@@ -59,9 +59,6 @@ export const articlesSurface = async (): Promise<FocusDomainSurface> => {
         });
       },
     },
-    // The list view has no internal scroll — the column scrolls, so the
-    // feed position survives the list ↔ detail swap.
-    preserveListScroll: true,
   });
   return surface.asSurface();
 };

@@ -65,8 +65,6 @@ export const socialSurface = async (): Promise<FocusDomainSurface> => {
         ]);
       },
     },
-    // The timeline manages its own internal scroll — no column-scroll
-    // preservation needed around the swap.
   });
   return surface.asSurface();
 };

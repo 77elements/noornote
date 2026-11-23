@@ -75,9 +75,6 @@ export const marketplaceSurface = async (): Promise<FocusDomainSurface> => {
         });
       },
     },
-    // The timeline has no internal scroll — the column scrolls, so the
-    // feed position survives the list ↔ detail swap.
-    preserveListScroll: true,
   });
   return surface.asSurface();
 };
