@@ -481,7 +481,7 @@ export class ArticleEditorView extends View {
           ${this.mdToolbar.render()}
           <textarea
             id="article-content"
-            class="textarea textarea--code textarea--large article-editor-content"
+            class="textarea textarea--large article-editor-content"
             placeholder="${_('Write your article in Markdown...')}"
             data-field="content"
           >${escapeHtml(this.content)}</textarea>
@@ -1453,19 +1453,23 @@ export class ArticleEditorView extends View {
       onImageUpload: file => this.uploadContentImage(file),
     });
 
-    body.innerHTML = `
-      <section class="section">
-        <div class="form__row">
-          <label for="focus-title">${_('Title')}</label>
-          <input type="text" id="focus-title" class="input input--title" placeholder="${_('Article title...')}" data-focus-field="title" />
-        </div>
-        <div class="form__row">
-          <label for="focus-content">${_('Content (Markdown)')}</label>
-          ${this.focusMdToolbar.render()}
-          <textarea id="focus-content" class="textarea textarea--code textarea--large" placeholder="${_('Write your article in Markdown...')}" data-focus-field="content"></textarea>
-        </div>
-      </section>
+    // The fields are identical in both chromes; v2 drops the v1 glass
+    // section box — the content sits directly on the overlay body.
+    const fields = `
+      <div class="form__row">
+        <label for="focus-title">${_('Title')}</label>
+        <input type="text" id="focus-title" class="input input--title" placeholder="${_('Article title...')}" data-focus-field="title" />
+      </div>
+      <div class="form__row">
+        <label for="focus-content">${_('Content (Markdown)')}</label>
+        ${this.focusMdToolbar.render()}
+        <textarea id="focus-content" class="textarea textarea--large" placeholder="${_('Write your article in Markdown...')}" data-focus-field="content"></textarea>
+      </div>
     `;
+    body.innerHTML =
+      this.options?.chrome === 'v2'
+        ? fields
+        : `<section class="section">${fields}</section>`;
 
     const titleInput = body.querySelector(
       '[data-focus-field="title"]'
