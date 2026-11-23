@@ -390,7 +390,10 @@ export class ArticleEditorView extends View {
         }
 
         <div class="article-editor__toolbar">
-          <div class="tabs">
+          <!-- data-tabs-collapse: short labels always fit the fit-check,
+               the forced collapse buys the typing area on phone (composer
+               parity, composerShared.composerTabsHtml). -->
+          <div class="tabs" data-tabs-collapse="phone">
             <button class="tab tab--active" data-tab="edit">${_('Edit')}</button>
             <button class="tab" data-tab="preview">${_('Preview')}</button>
           </div>

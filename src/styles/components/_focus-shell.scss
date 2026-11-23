@@ -1390,8 +1390,10 @@ aside.focus-sidebar section.meta {
 
 // Focus-scoped overrides: the embedded views keep their classic structure,
 // but the classic pcc spacing (right padding) is v1-only — the focus column
-// manages its own spacing.
-.ui--focus .view-content {
+// manages its own spacing. html-prefixed to outrank the phone padding rule
+// in _view-content.scss (same specificity, later source order wins) — the
+// focus column's spacing must hold on phone too.
+html.ui--focus .view-content {
   padding: 0;
 }
 
