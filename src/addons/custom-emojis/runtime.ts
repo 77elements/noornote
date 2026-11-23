@@ -3,7 +3,7 @@
  *
  * The heavy modules (EmojiService, CustomEmojiAutocomplete) are already
  * dynamically imported at every call site (PostService, PostNoteModal,
- * PostEditorToolbar, ReplyModal, LikeManager) — they are never part of the
+ * PostEditorToolbar, the reply composer, LikeManager) — they are never part of the
  * static bundle graph. This runtime exists to:
  *   1. Participate in the uniform AddonLoader lifecycle (diagLog, toggle
  *      events, account-switch handling).

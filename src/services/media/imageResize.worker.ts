@@ -66,6 +66,8 @@ ctx.onmessage = (e: MessageEvent<ResizeRequest>): void => {
     } catch (err) {
       ctx.postMessage({
         ok: false,
+        // Inline by design (redundancy guard would suggest errMessage) —
+        // this worker is self-contained (no imports), see file header.
         error: err instanceof Error ? err.message : String(err),
       });
     }

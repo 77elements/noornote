@@ -145,7 +145,7 @@ export class LastNotesPerFollow extends View {
         }
         void this.load();
       },
-      className: 'timeline-view-dropdown',
+      className: 'timeline-primary-dropdown',
     });
     const mount = this.element.querySelector('.timeline-view-selector');
     if (mount) mount.appendChild(this.viewDropdown.getElement());

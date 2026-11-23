@@ -8,7 +8,7 @@
  * - Post button state updates
  * - Preview rendering
  *
- * Used by: PostNoteModal, ReplyModal (and future editor modals)
+ * Used by: PostNoteModal, the reply composer (and future editor modals)
  */
 
 import { renderPostPreview } from '../../helpers/renderPostPreview';

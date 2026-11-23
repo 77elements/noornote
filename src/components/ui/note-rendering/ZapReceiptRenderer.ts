@@ -66,7 +66,7 @@ export class ZapReceiptRenderer {
     // receipt is a wallet-signed technical event, the zapped note is the
     // interesting target. Media/mention/button clicks keep their own behavior
     // (click-propagation guard, /build-validate Step 15b). Inert previews
-    // (ReplyModal parent context) opt out via zapReceiptClickable: false.
+    // (reply composer parent window) opt out via zapReceiptClickable: false.
     if (zapData.targetEventId && opts.zapReceiptClickable !== false) {
       element.classList.add('note-card--zap-receipt--clickable');
       element.addEventListener('click', e => {

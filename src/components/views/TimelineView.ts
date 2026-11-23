@@ -15,6 +15,7 @@ import { View } from './View';
 import { _ } from '../../i18n';
 import { Timeline } from '../timeline/Timeline';
 import { LastNotesPerFollow } from '../timeline/LastNotesPerFollow';
+import { NnDropdown } from '../ui/NnDropdown';
 import {
   followingTimelineConfig,
   tribeTimelineConfig,
@@ -68,6 +69,11 @@ export class TimelineView extends View {
    * notes (the tab row alone isn't enough). */
   private bookmarksGateAtRender: boolean = false;
   private hiddenSubId: string | null = null;
+  /** v2: the native secondary selector (`.timeline-secondary-dropdown`)
+   * — the wide focus header's tab dropdown. Hidden at its surface home
+   * next to the tabs row, portaled by the focus stage; rebuilt with the
+   * header (tribe edits), destroyed with the view. */
+  private secondaryDropdown: NnDropdown | null = null;
 
   constructor() {
     super();
@@ -223,9 +229,16 @@ export class TimelineView extends View {
     const tabsContainer = document.createElement('div');
     tabsContainer.className = 'timeline-view__tabs-container';
 
-    // Tabs wrapper for horizontal scroll
+    // Tabs wrapper for horizontal scroll. Identity marker: the Tabs
+    // component tags THIS row's collapsed dropdown with the
+    // timeline-secondary-dropdown class — the stable JS identification
+    // hook (v1 placement + v2 portal), v1 and v2, every breakpoint.
     const tabsWrapper = document.createElement('div');
-    tabsWrapper.className = 'tabs';
+    tabsWrapper.className = 'tabs tabs--scrollable';
+    tabsWrapper.setAttribute(
+      'data-dropdown-identity',
+      'timeline-secondary-dropdown'
+    );
 
     // Create all tabs
     this.tabs.forEach(tab => {
@@ -236,30 +249,59 @@ export class TimelineView extends View {
 
     tabsContainer.appendChild(tabsWrapper);
 
-    // Edit link — only meaningful when the Tribes addon is on. Classic
-    // UI only: under the Focus UI the Tribes object is one grid circle
-    // away, the link is redundant there.
-    if (isTribesUiActive() && !isFocusUiActive()) {
-      const editLink = document.createElement('button');
-      editLink.className =
-        'timeline-view__edit-link btn btn--mini btn--passive';
-      editLink.textContent = _('Edit tribes');
+    // Edit tribes action — split by interface: classic shows the link
+    // beside the row (at every breakpoint — no dropdown carries the
+    // action there); the Focus UI skips the link (the Tribes object is
+    // one grid circle away) and rides the action as the LAST option of
+    // the tabs dropdown instead.
+    if (isTribesUiActive()) {
       const openTribes = (): void => {
         this.eventBus.emit('list:open', { listType: 'tribes' });
       };
-      editLink.addEventListener('click', openTribes);
-      tabsContainer.appendChild(editLink);
+      if (!isFocusUiActive()) {
+        const editLink = document.createElement('button');
+        editLink.className =
+          'timeline-view__edit-link btn btn--mini btn--passive';
+        editLink.textContent = _('Edit tribes');
+        editLink.addEventListener('click', openTribes);
+        tabsContainer.appendChild(editLink);
+      } else {
+        // A dropdown-only .tab: hidden in expanded rows (CSS), the Tabs
+        // component lists it after the real tabs while collapsed. Built
+        // at every v2 breakpoint so the option survives tab-row rebuilds
+        // no matter when they run.
+        const editTab = document.createElement('button');
+        editTab.className = 'tab tab--dropdown-only';
+        editTab.textContent = _('Edit tribes');
+        editTab.addEventListener('click', openTribes);
+        tabsWrapper.appendChild(editTab);
+      }
+    }
 
-      // Phone: the button is hidden (the Latest filter takes its spot) and
-      // its action rides as the LAST option of the tabs dropdown — a
-      // dropdown-only .tab, the Tabs component lists it after the real
-      // tabs. Present at every breakpoint (hidden in expanded rows), so
-      // the option survives tab-row rebuilds no matter when they run.
-      const editTab = document.createElement('button');
-      editTab.className = 'tab tab--dropdown-only';
-      editTab.textContent = _('Edit tribes');
-      editTab.addEventListener('click', openTribes);
-      tabsWrapper.appendChild(editTab);
+    // v2: the native secondary selector — the wide focus header's tab
+    // dropdown, built as a real NnDropdown from the start (NOT the
+    // collapsed-tabs artifact: the surface keeps its plain tab row on
+    // wide, the focus stage no longer portals this row). Hidden at this
+    // surface home (CSS), portaled into the wide focus-content-header;
+    // the phone header keeps the collapsed-tabs dropdown in its flat
+    // cell.
+    if (isFocusUiActive()) {
+      this.secondaryDropdown?.destroy();
+      this.secondaryDropdown = new NnDropdown({
+        options: this.tabs.map(tab => ({ value: tab.id, label: tab.name })),
+        selectedValue: this.currentTabId,
+        onChange: value => {
+          // Selecting an option clicks the real tab — the caller's own
+          // listener does the switching, the dropdown only mirrors
+          // (same contract as the Tabs component's collapsed dropdown).
+          const btn = [...tabsWrapper.children].find(
+            el => (el as HTMLElement).dataset.tabId === value
+          ) as HTMLElement | undefined;
+          btn?.click();
+        },
+        className: 'timeline-secondary-dropdown',
+      });
+      tabsContainer.appendChild(this.secondaryDropdown.getElement());
     }
 
     header.appendChild(tabsContainer);
@@ -274,6 +316,12 @@ export class TimelineView extends View {
    * stay untouched. The v2 Tribes surface edits run through this too.
    */
   private async refreshTabRow(): Promise<void> {
+    // The initial render builds its own tabs (buildTabs in flight) — a
+    // concurrent second build would duplicate the tribe pushes (both
+    // resumes append after the other's reset). Drop the event: the
+    // in-flight buildTabs reads the tribes source AFTER its await, so it
+    // already picks up whatever fired here.
+    if (this.isRendering) return;
     // Serialize: late events coalesce into one more run instead of
     // interleaving with a running rebuild.
     if (this.tabRowRefreshing) {
@@ -290,6 +338,11 @@ export class TimelineView extends View {
       const timelineContainer = this.container.querySelector(
         '.timeline-view__timeline'
       );
+      // The native secondary dropdown dies with the header (it lives in
+      // it) — destroy FIRST: its document listeners must detach before
+      // the element goes, portaled or not.
+      this.secondaryDropdown?.destroy();
+      this.secondaryDropdown = null;
       this.container.querySelector('.timeline-view__header')?.remove();
       if (this.tabs.length > 1 && timelineContainer) {
         this.container.insertBefore(this.buildHeader(), timelineContainer);
@@ -366,6 +419,16 @@ export class TimelineView extends View {
 
       // Update current tab
       this.currentTabId = tab.id;
+
+      // Mirror into the v2 native secondary selector — the wide focus
+      // header's tab dropdown follows every switch (setValue only
+      // rewrites the label, it does not re-fire onChange).
+      if (
+        this.secondaryDropdown &&
+        this.secondaryDropdown.getValue() !== tab.id
+      ) {
+        this.secondaryDropdown.setValue(tab.id);
+      }
 
       // Reload timeline
       await this.updateTimeline();
@@ -452,6 +515,10 @@ export class TimelineView extends View {
       this.timeline.destroy();
       this.timeline = null;
     }
+    // The native secondary dropdown carries document listeners — detach
+    // them with the view.
+    this.secondaryDropdown?.destroy();
+    this.secondaryDropdown = null;
     this.container.innerHTML = '';
   }
 

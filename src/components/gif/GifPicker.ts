@@ -19,6 +19,11 @@ import {
 import { escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { gifFormatToMime, type GifMeta } from '../../helpers/gifImeta';
 import { positionPickerNearTrigger } from '../../helpers/pickerPositioning';
+import {
+  claimPopup,
+  nextPopupId,
+  releasePopup,
+} from '../../helpers/popupExclusion';
 import { _ } from '../../i18n';
 
 export interface GifPickerOptions {
@@ -62,6 +67,8 @@ export class GifPicker {
   private suggestAbort: AbortController | null = null;
   private clickOutsideHandler: ((e: MouseEvent) => void) | null = null;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+  /** App-wide popup slot id (popupExclusion) — one popup open at a time. */
+  private readonly popupId = nextPopupId('gif-picker');
   private observer: IntersectionObserver | null = null;
   private prefersReducedMotion: boolean;
 
@@ -132,6 +139,8 @@ export class GifPicker {
   // ── Show / hide / positioning (mirrors EmojiPicker) ────────────────
 
   public show(): void {
+    // Claim the app-wide popup slot — closes any other open popup.
+    claimPopup(this.popupId, () => this.hide(), this.overlay);
     if (!this.overlay.parentElement) {
       document.body.appendChild(this.overlay);
     }
@@ -163,6 +172,7 @@ export class GifPicker {
   }
 
   public hide(): void {
+    releasePopup(this.popupId);
     this.overlay.style.display = 'none';
     this.teardownListeners();
   }
@@ -177,6 +187,14 @@ export class GifPicker {
   public destroy(): void {
     this.hide();
     this.overlay.remove();
+  }
+
+  /** Whether the picker is currently visible (overlay mounted and shown). */
+  public isOpen(): boolean {
+    return (
+      this.overlay.parentElement !== null &&
+      this.overlay.style.display !== 'none'
+    );
   }
 
   public getElement(): HTMLElement {

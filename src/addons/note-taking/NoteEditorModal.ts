@@ -70,19 +70,19 @@ export class NoteEditorModal {
       <div class="note-taking-editor__reminder-hint" data-reminder-hint></div>
       <div class="note-taking-editor__actions l-row--split">
         <div>
-          <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle note-taking-editor__pin${this.pinned ? ' is-active' : ''}" title="${_('Pin to top')}" aria-label="${_('Pin to top')}">
+          <button type="button" class="btn-icon note-taking-editor__pin${this.pinned ? ' is-active' : ''}" title="${_('Pin to top')}" aria-label="${_('Pin to top')}">
             <svg width="18" height="18"><use href="#icon-bookmark"/></svg>
           </button>
-          <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle note-taking-editor__reminder${this.reminderAt ? ' is-active' : ''}" title="${_('Set reminder')}" aria-label="${_('Set reminder')}">
+          <button type="button" class="btn-icon note-taking-editor__reminder${this.reminderAt ? ' is-active' : ''}" title="${_('Set reminder')}" aria-label="${_('Set reminder')}">
             <svg width="18" height="18"><use href="#icon-calendar"/></svg>
           </button>
           ${
             note
               ? `
-          <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle note-taking-editor__archive${this.archived ? ' is-active' : ''}" title="${this.archived ? _('Unarchive') : _('Archive')}" aria-label="${this.archived ? _('Unarchive') : _('Archive')}">
+          <button type="button" class="btn-icon note-taking-editor__archive${this.archived ? ' is-active' : ''}" title="${this.archived ? _('Unarchive') : _('Archive')}" aria-label="${this.archived ? _('Unarchive') : _('Archive')}">
             <svg width="18" height="18"><use href="#icon-folder"/></svg>
           </button>
-          <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle note-taking-editor__delete" title="${tp('note-taking', 'Delete note')}" aria-label="${tp('note-taking', 'Delete note')}">
+          <button type="button" class="btn-icon note-taking-editor__delete" title="${tp('note-taking', 'Delete note')}" aria-label="${tp('note-taking', 'Delete note')}">
             <svg width="18" height="18"><use href="#icon-trash"/></svg>
           </button>`
               : ''
@@ -114,7 +114,7 @@ export class NoteEditorModal {
     pinBtn.addEventListener('click', () => {
       this.pinned = !this.pinned;
       pinBtn.classList.toggle('is-active', this.pinned);
-      pinBtn.blur(); // drop focus so .btn-v2 btn-v2--outline btn-v2--circle:focus green doesn't mask the toggle state
+      pinBtn.blur(); // drop focus so .btn-icon:focus green doesn't mask the toggle state
     });
 
     const archiveBtn = content.querySelector(
@@ -223,7 +223,7 @@ export class NoteEditorModal {
     row.innerHTML = `
       <input type="checkbox" class="note-taking-checklist-row__check"${item.checked ? ' checked' : ''} />
       <input type="text" class="input note-taking-checklist-row__text" placeholder="${_('List item')}" value="${escapeHtmlAttr(item.text)}" />
-      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle note-taking-checklist-row__remove" aria-label="${_('Remove item')}">
+      <button type="button" class="btn-icon note-taking-checklist-row__remove" aria-label="${_('Remove item')}">
         <svg width="14" height="14"><use href="#icon-close"/></svg>
       </button>
     `;

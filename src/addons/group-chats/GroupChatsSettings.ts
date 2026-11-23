@@ -254,7 +254,7 @@ export class GroupChatsSettings extends SettingsSection {
                   <span class="armada-community-row__name">${escapeHtml(c.name)}</span>
                   <span class="armada-community-row__meta">${status}</span>
                 </div>
-                <button class="btn-v2 btn-v2--outline btn-v2--circle armada-community-row__remove" data-armada-remove aria-label="${escapeHtmlAttr(_('Remove community'))}">
+                <button class="btn-icon armada-community-row__remove" data-armada-remove aria-label="${escapeHtmlAttr(_('Remove community'))}">
                   <svg width="16" height="16"><use href="#icon-close"/></svg>
                 </button>
               </div>

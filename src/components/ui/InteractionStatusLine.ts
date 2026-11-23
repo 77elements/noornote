@@ -13,9 +13,9 @@ import { AuthGuard } from '../../services/AuthGuard';
 import { AuthService } from '../../services/AuthService';
 import { ToastService } from '../../services/ToastService';
 import { TypedEventBus } from '../../core/TypedEventBus';
+import { LayoutService, type ScreenSize } from '../../services/LayoutService';
 import { isBookmarksUiActive } from '../../helpers/focusUiSetting';
 import { formatCount } from '../../helpers/formatCount';
-import { PlatformService } from '../../services/PlatformService';
 import { NnDropdown } from './NnDropdown';
 import { ZapManager } from './interaction-managers/ZapManager';
 import { LikeManager } from './interaction-managers/LikeManager';
@@ -73,11 +73,37 @@ export class InteractionStatusLine {
   private zapManager: ZapManager | null = null;
   private likeManager: LikeManager | null = null;
   private repostManager: RepostManager | null = null;
-  // Mobile only: merged Repost+Quote action menu (saves ISL horizontal space).
+  // Phone tier only: merged Repost+Quote action menu (saves ISL horizontal
+  // space). Re-evaluated on breakpoint crossings — see the tier registry.
   private repostMenu: NnDropdown | null = null;
+  /** The tier the repost/quote section was built for (phone = merged). */
+  private builtPhoneTier: boolean;
+
+  // ── Breakpoint tier rebuild registry ────────────────────────────────
+  // ONE bus listener for every live ISL: the merge gate is a screen-tier
+  // decision, and a decision made at build time must not survive a
+  // breakpoint crossing (an orientation change dragged the phone-merged
+  // dropdown into the tablet/desktop tiers — and its v2 ring with it).
+  // Registered instances rebuild JUST their repost/quote section.
+  private static tierInstances = new Set<InteractionStatusLine>();
+  private static tierListenerInstalled = false;
+
+  private static registerTierInstance(instance: InteractionStatusLine): void {
+    InteractionStatusLine.tierInstances.add(instance);
+    if (InteractionStatusLine.tierListenerInstalled) return;
+    InteractionStatusLine.tierListenerInstalled = true;
+    TypedEventBus.getInstance().on('layout:screen-size', payload => {
+      for (const instance of InteractionStatusLine.tierInstances) {
+        instance.onTierChange(payload.screenSize);
+      }
+    });
+  }
 
   constructor(config: ISLConfig) {
     this.config = config;
+    this.builtPhoneTier =
+      LayoutService.getInstance().getScreenSize() === 'phone';
+    InteractionStatusLine.registerTierInstance(this);
 
     // Initialize stats: use provided stats, or check cache (Timeline shows cached SNV stats)
     if (config.stats) {
@@ -297,10 +323,14 @@ export class InteractionStatusLine {
          </button>`
       : '';
 
-    // Mobile: Repost + Quote are merged into one icon that opens a dropdown
-    // (see attachRepostMenu). Desktop keeps the two separate pill buttons.
-    const isMobile = PlatformService.getInstance().isMobile;
-    const repostQuoteHtml = isMobile
+    // Phone tier: Repost + Quote are merged into one icon that opens a
+    // dropdown (see attachRepostMenu); from the tablet tier on the two
+    // separate pill buttons return. The gate is the screen tier (the
+    // html::after sentinel truth), NOT the platform — a static decision
+    // would survive breakpoint crossings (the tier registry rebuilds this
+    // section on 'layout:screen-size').
+    const isPhoneTier = this.builtPhoneTier;
+    const repostQuoteHtml = isPhoneTier
       ? ''
       : `
       <button class="isl-action isl-repost" type="button" data-action="repost" title="${_('Repost')}">
@@ -336,13 +366,68 @@ export class InteractionStatusLine {
       ${bookmarkHtml}
     `;
 
-    if (isMobile) {
+    if (isPhoneTier) {
       this.attachRepostMenu(container);
     }
 
     this.attachEventListeners(container);
 
     return container;
+  }
+
+  /**
+   * Breakpoint tier crossing: re-evaluate the Repost/Quote merge. The
+   * phone-merged dropdown and the separate pill buttons are mutually
+   * exclusive shapes — the section rebuilds IN PLACE (everything else
+   * on the ISL stays untouched: managers, listeners, state). Returns
+   * silently when the tier didn't flip.
+   */
+  private onTierChange(screenSize: ScreenSize): void {
+    const compact = screenSize === 'phone';
+    if (compact === this.builtPhoneTier) return;
+    this.builtPhoneTier = compact;
+    this.rebuildRepostQuoteArea();
+  }
+
+  /**
+   * Swap the repost/quote section between the two shapes. Removal first
+   * (the merged menu's element leaves with its destroy — document
+   * listeners included), then the new shape takes the slot before the
+   * Like button. The reposted-state reflection rides the managers'
+   * setButtonElement (the element changes with the shape).
+   */
+  private rebuildRepostQuoteArea(): void {
+    const likeBtn = this.element.querySelector('.isl-like');
+    if (!likeBtn) return;
+
+    if (this.repostMenu) {
+      this.repostMenu.destroy();
+      this.repostMenu = null;
+    }
+    this.element
+      .querySelectorAll('[data-action="repost"], [data-action="quote"]')
+      .forEach(el => el.remove());
+
+    if (this.builtPhoneTier) {
+      this.attachRepostMenu(this.element);
+    } else if (this.repostManager) {
+      const repost = document.createElement('button');
+      repost.type = 'button';
+      repost.className = 'isl-action isl-repost';
+      repost.setAttribute('data-action', 'repost');
+      repost.setAttribute('title', _('Repost'));
+      repost.innerHTML = `<span class="isl-icon"><svg width="18" height="18"><use href="#icon-repost"/></svg></span><span class="isl-count">${formatCount(this.stats.reposts)}</span>`;
+      const quote = document.createElement('button');
+      quote.type = 'button';
+      quote.className = 'isl-action isl-quote';
+      quote.setAttribute('data-action', 'quote');
+      quote.setAttribute('title', _('Quoted Repost'));
+      quote.innerHTML = `<span class="isl-icon">❝</span><span class="isl-count">${formatCount(this.stats.quotedReposts)}</span>`;
+      likeBtn.insertAdjacentElement('beforebegin', repost);
+      likeBtn.insertAdjacentElement('beforebegin', quote);
+      this.repostManager.attachRepostListener(repost);
+      this.repostManager.attachQuoteListener(quote);
+    }
   }
 
   /**
@@ -354,10 +439,11 @@ export class InteractionStatusLine {
   }
 
   /**
-   * Mobile only: build the merged Repost/Quote dropdown and insert it where the
-   * separate repost+quote buttons would otherwise sit (before the Like button).
-   * The trigger shows just the repost icon; the counts live next to the two
-   * menu items ("Repost (n)" / "Quote (n)").
+   * Phone tier only: build the merged Repost/Quote dropdown and insert it
+   * where the separate repost+quote buttons would otherwise sit (before
+   * the Like button). Re-runnable — the tier rebuild calls it after
+   * removing the previous shape. The trigger shows just the repost icon;
+   * the counts live next to the two menu items ("Repost (n)" / "Quote (n)").
    */
   private attachRepostMenu(container: HTMLElement): void {
     if (!this.repostManager) return;
@@ -473,21 +559,19 @@ export class InteractionStatusLine {
     if (this.config.onReply) {
       this.config.onReply();
     } else {
-      // Open ReplyModal with parent note context
-      await this.openReplyModal();
+      // Open the reply composer with parent note context
+      await this.openReplyComposer();
     }
   }
 
   /**
-   * Open Reply Modal
+   * Open the flat reply composer for this note (the reply modal is gone).
+   * The event reference passes through the composer handoff — canonical
+   * URL ref derived from the event when it is at hand.
    */
-  private async openReplyModal(): Promise<void> {
-    const { ReplyModal } = await import('../reply/ReplyModal');
-    // Pass originalEvent if available (avoids cache lookup/relay fetch = instant!)
-    void ReplyModal.getInstance().show(
-      this.config.noteId,
-      this.config.originalEvent
-    );
+  private async openReplyComposer(): Promise<void> {
+    const { openReplyComposer } = await import('../../helpers/composerHandoff');
+    openReplyComposer(this.config.noteId, this.config.originalEvent);
   }
 
   /**
@@ -588,7 +672,7 @@ export class InteractionStatusLine {
     if (quotedRepostsCount && stats.quotedReposts !== undefined) {
       quotedRepostsCount.textContent = formatCount(stats.quotedReposts);
     }
-    // Mobile: counts live inside the merged Repost/Quote dropdown items.
+    // Phone tier: counts live inside the merged Repost/Quote dropdown items.
     if (this.repostMenu) {
       const menuEl = this.repostMenu.getElement();
       const menuRepostCount = menuEl.querySelector(
@@ -650,6 +734,8 @@ export class InteractionStatusLine {
    * Destroy component
    */
   public destroy(): void {
+    // Leave the tier registry (the shared listener filters it out).
+    InteractionStatusLine.tierInstances.delete(this);
     // Unsubscribe the bookmark-sync listener
     if (this.bookmarkSubId) {
       TypedEventBus.getInstance().off(this.bookmarkSubId);

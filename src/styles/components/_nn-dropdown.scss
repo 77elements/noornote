@@ -14,6 +14,22 @@
   display: inline-block;
   width: auto; // Default width, can be overridden via inline style
 
+  // Image labels (the Tabs collapsed-row image tabs — the emoji picker's
+  // custom-emoji tab): the menu entry and the mirrored trigger show the
+  // emoji image instead of the text a button tab contributes. Sized to
+  // the surrounding glyph metrics so the line heights stay even. Scoped
+  // by ROLE at top level — a portaled menu lives under <body>, outside
+  // any .nn-dropdown root; a descendant selector would miss it and the
+  // raw image would run at natural size.
+  &__item .custom-emoji,
+  &__label .custom-emoji {
+    display: inline-block;
+    height: 1.2em;
+    width: auto;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+
   // Trigger button
   &__trigger {
     display: flex;
@@ -22,27 +38,26 @@
     gap: calc($gap / 2);
     width: 100%; // Fill parent container
 
-    // The v2 outline aesthetic (btn-v2--outline family): solid surface,
-    // 2px accent ring, magenta content — the glass/marble recipe is gone.
-    // The height comes from the line box (28px) + the ring (2x2px) —
-    // the 2rem v2 rhythm, no vertical padding.
-    background-color: var(--color-1);
-    color: var(--color-4);
-    border: 2px solid var(--color-4);
+    // Same glass recipe as .btn--secondary: solid surface with the accent
+    // sheen sweeping across, opaque on hover.
+    background-color: var(--color-2);
+    background-image: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-3) 28%, transparent),
+      transparent 55%
+    );
+    color: var(--color-5);
+    border: none;
     border-radius: $radius-pill;
-    padding: 0 12px;
-    line-height: calc(2rem - 4px);
+    padding: 12px;
     font-weight: 500;
     cursor: pointer;
     outline: none;
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
     white-space: nowrap;
 
     &:hover {
-      color: var(--color-5);
+      background-color: color-mix(in srgb, var(--color-2) 94%, white);
     }
 
     &:focus {
@@ -59,9 +74,7 @@
   // Arrow icon (font chevron)
   &__arrow {
     @extend %chevron-up-down;
-    // Magenta like the trigger's content (the pseudos inherit it) —
-    // matching the outline family's color-4.
-    color: var(--color-4);
+    color: var(--color-3);
     margin-inline-start: calc($gap / 2);
     flex-shrink: 0;
   }
@@ -73,10 +86,10 @@
     right: 0;
     min-width: 100%; // Ensure menu is at least as wide as trigger
     width: max-content;
-    // Solid surface + accent ring (the outline family) — no marble
-    // gradient, no backdrop blur.
-    background-color: var(--color-1);
-    border: 2px solid var(--color-4);
+    background: $marble-gradient;
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    border: none;
     border-radius: $radius-xl;
     list-style: none;
     margin: 0;
@@ -142,17 +155,17 @@
     white-space: nowrap;
 
     &:hover {
-      background: color-mix(in srgb, var(--color-4) 12%, transparent);
+      background: color-mix(in srgb, var(--color-2) 90%, white);
     }
 
     &--selected {
-      background: color-mix(in srgb, var(--color-4) 18%, transparent);
+      background: color-mix(in srgb, var(--color-2) 84%, white);
       font-weight: 500;
       color: var(--color-4);
     }
 
     &--selected:hover {
-      background: color-mix(in srgb, var(--color-4) 24%, transparent);
+      background: color-mix(in srgb, var(--color-2) 80%, white);
     }
   }
 
@@ -167,7 +180,7 @@
     position: sticky;
     top: 0;
     padding: calc($gap / 4) calc($gap * 0.75) calc($gap / 2);
-    background: var(--color-1);
+    background: var(--color-2);
   }
 
   &__search-input {
@@ -201,6 +214,104 @@
   }
 }
 
+// The v2 outline aesthetic (btn-v2--outline family) — scoped to the Focus
+// Shell (html.ui--focus, the mode gate focusUiSetting documents): v1 keeps
+// the glass/marble recipe above untouched, v2 gets the solid-surface ring
+// look. Scoping via the html class flips live on the interface toggle —
+// no rebuilds, no stale modifier classes.
+// Exception: reaction menus (.reaction-menu — the emoji pulldown pills on
+// notes and every reaction-tree row) keep the FULL v1 recipe — the v2
+// trigger ring doubles the badge-row's own hover border (the pills are a
+// v1 feed affordance, the v1 look stays). Keyed to the COMPONENT class,
+// NOT a host container: buildEmojiMenu() is the single creation site and
+// the same pulldown also renders in the analytics modal — a container
+// exception (.likes-list) would leak the ring there. Icon dropdowns
+// (--icon variant) never carry the class and keep the full v2 look.
+// Same family: the ISL's merged repost/quote menu (.isl-repost-menu,
+// phone tier) rides the plain-icon v1 action strip — the ring would be
+// the only one on the row.
+html.ui--focus .nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) {
+  // Solid surface, 2px accent ring, magenta content. The height comes
+  // from the line box (28px) + the ring (2x2px) — the 2rem v2 rhythm, no
+  // vertical padding. (Child selectors spelled out — a &__trigger BEM
+  // suffix can't glue onto a :not() compound.)
+  .nn-dropdown__trigger {
+    background-color: var(--color-1);
+    background-image: none;
+    color: var(--color-4);
+    border: 2px solid var(--color-4);
+    padding: 0 12px;
+    line-height: calc(2rem - 4px);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    &:hover {
+      background-color: var(--color-1);
+      color: var(--color-5);
+    }
+  }
+
+  // Magenta like the trigger's content (the pseudos inherit it) —
+  // matching the outline family's color-4.
+  .nn-dropdown__arrow {
+    color: var(--color-4);
+  }
+
+  // Solid surface + accent ring (the outline family) — no marble
+  // gradient, no backdrop blur.
+  .nn-dropdown__menu {
+    background: var(--color-1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 2px solid var(--color-4);
+  }
+
+  .nn-dropdown__item {
+    &:hover {
+      background: color-mix(in srgb, var(--color-4) 12%, transparent);
+    }
+
+    &--selected {
+      background: color-mix(in srgb, var(--color-4) 18%, transparent);
+    }
+
+    &--selected:hover {
+      background: color-mix(in srgb, var(--color-4) 24%, transparent);
+    }
+  }
+
+  .nn-dropdown__search {
+    background: var(--color-1);
+  }
+}
+
+// v2 icon-trigger shape (composer icon dropdowns): the 2rem square with
+// the ring — the scoped base rule above out-specifies the shared variant
+// rule below, so the geometry is re-asserted here.
+html.ui--focus .nn-dropdown--icon .nn-dropdown__trigger {
+  padding: 0;
+  width: 2rem;
+  height: 2rem;
+  // A perfect circle, not a rounded square — the icon trigger is the
+  // one round chrome element of the dropdown family.
+  border-radius: 50%;
+}
+
+// The pill rule above carries the :not exclusions, which lift it to a
+// specificity the plain icon-circle rule cannot match — its `padding:
+// 0 12px` squeezed the 20px glyph into a 4px content box (32 − border
+// − padding). Re-assert the circle padding at an EQUAL specificity;
+// source order (this rule is later) wins the tie. The exclusions are
+// inert here (icon variants never carry those classes) — they exist
+// only to tie the score.
+html.ui--focus
+  .nn-dropdown--icon:not(.reaction-menu):not(.isl-repost-menu)
+  .nn-dropdown__trigger {
+  padding: 0;
+}
+
 // Icon-only trigger variant (NnDropdown `icon` option renders the sprite
 // symbol inside the trigger): the trigger collapses to a square icon
 // button sized like the composer's .btn-icon row (20px glyph + $gap/2
@@ -213,14 +324,7 @@
   // The base space-between would pin the lone icon to the start edge
   // (label is out of flow, arrow hidden) — center it in the square.
   justify-content: center;
-  // 2rem square with the ring: the icon fills the content box, no
-  // padding.
-  padding: 0;
-  width: 2rem;
-  height: 2rem;
-  // A perfect circle, not a rounded square — the icon trigger is the
-  // one round chrome element of the dropdown family.
-  border-radius: 50%;
+  padding: calc($gap / 2);
 
   .nn-dropdown__icon {
     display: block;
@@ -241,7 +345,7 @@
 @include tablet-down {
   .nn-dropdown {
     &__trigger {
-      padding: 0 12px;
+      padding: 12px;
     }
 
     &__item {
@@ -253,7 +357,7 @@
 @include mobile-down {
   .nn-dropdown {
     &__trigger {
-      padding: 0 12px;
+      padding: 12px;
     }
 
     &__item {

@@ -13,6 +13,7 @@
 import type { View } from '../components/views/View';
 import type { MainLayout } from '../components/layout/MainLayout';
 import { Router } from './Router';
+import { NavigationDispatcher } from './NavigationDispatcher';
 import { ViewLifecycleManager } from './ViewLifecycleManager';
 import { SystemLogger } from './SystemLogger';
 import { isFocusUiEnabled } from '../helpers/focusUiSetting';
@@ -32,6 +33,14 @@ const FOCUS_UI_ALLOWED_VIEWS = new Set([
   'create-account-view',
   'setup-view',
 ]);
+
+/**
+ * Views that exist only under the Focus UI (the flat composers). The
+ * classic interface renders its own composers (PostNoteModal /
+ * ReplyModal) — a classic navigation onto these routes must not mount
+ * the v2 view (interface separation, v1 look = release parity).
+ */
+const FOCUS_UI_ONLY_VIEWS = new Set(['new-note', 'note-reply']);
 
 type ViewFactory = (
   param?: string
@@ -79,8 +88,10 @@ export class ViewMountingService {
   public async mountView(viewType: string, param?: string): Promise<void> {
     // Focus UI (v2): the shell owns the screen — classic views never mount
     // (their constructors fetch feeds). Hard switch: v1 behavior untouched
-    // when the flag is off; auth/onboarding views stay available.
+    // when the flag is off; auth/onboarding views stay available. The
+    // mirror gate: v2-only views (flat composers) never mount in classic.
     if (isFocusUiEnabled() && !FOCUS_UI_ALLOWED_VIEWS.has(viewType)) return;
+    if (!isFocusUiEnabled() && FOCUS_UI_ONLY_VIEWS.has(viewType)) return;
     const primaryContent = document.querySelector('.primary-content');
     if (!primaryContent) return;
 
@@ -468,6 +479,21 @@ export class ViewMountingService {
               '../components/views/NewNoteView'
             );
             const view = new NewNoteView();
+            return { element: view.getElement(), view };
+          },
+        };
+
+      case 'note-reply':
+        return {
+          requiresParam: true,
+          factory: async param => {
+            const { NewNoteView } = await import(
+              '../components/views/NewNoteView'
+            );
+            const view = new NewNoteView({
+              reply: { ref: param! },
+              onClose: () => NavigationDispatcher.goBack(),
+            });
             return { element: view.getElement(), view };
           },
         };

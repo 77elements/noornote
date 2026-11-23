@@ -76,6 +76,7 @@
   @include pb.progress-bar-container();
 
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: $gap;
   padding: calc($gap / 2) 0;

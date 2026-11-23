@@ -83,7 +83,7 @@ function makeCacheOrchestrator(): InjectableCacheOrchestrator {
     FeedOrchestrator as unknown as abstract new (...args: never[]) => object
   ) as unknown as InjectableCacheOrchestrator & Record<string, unknown>;
 
-  orch.fetchLimit = 50;
+  feedHarness.pinField(orch, 'fetchLimit', 50);
   orch.transport.fetchFromCache = vi.fn().mockResolvedValue([]);
   orch.processEvents = vi.fn(async (events: unknown[]) => events);
   orch.registerNotes = vi.fn();

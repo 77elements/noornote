@@ -31,6 +31,11 @@ import { applyFocusUi, setFocusUiEnabled } from '../helpers/focusUiSetting';
 import { setFocusUiNavHandler } from '../helpers/focusUiNavigation';
 import { AuthService } from '../services/AuthService';
 import { LayoutService } from '../services/LayoutService';
+import { PlatformService } from '../services/PlatformService';
+import {
+  isDataSaverEnabled,
+  setDataSaverEnabled,
+} from '../services/DataSaverService';
 import { ViewMountingService } from '../services/ViewMountingService';
 import { Router } from '../services/Router';
 import { ToastService } from '../services/ToastService';
@@ -248,7 +253,7 @@ function mountSwitchBar(place: (els: HTMLElement[]) => void): {
 
   const mount = (npub: string, pubkey: string): void => {
     themeSwitcher = new ThemeSwitcher();
-    fontSizeSwitcher = new FontSizeSwitcher();
+    fontSizeSwitcher = new FontSizeSwitcher({ variant: 'v2' });
     accountSwitcher = new AccountSwitcher({
       npub,
       pubkey,
@@ -362,6 +367,26 @@ export function mountFocusShell(): void {
   const switchBackEl = switchBackParse.firstElementChild as HTMLElement;
   switchBack.setupEventListeners(switchBackEl);
 
+  // Data Saver — the v2 counterpart of the v1 sidebar switch. Android only
+  // (the mode does not exist elsewhere); the tier half of the gate is CSS:
+  // the row is hidden from the tablet breakpoint on (see _focus-shell.scss),
+  // matching the service's effective-OFF above 768px. The stored flag stays
+  // untouched while hidden, so every tier computes the state a reload would.
+  let dataSaverGuest: HTMLElement | null = null;
+  if (PlatformService.getInstance().isAndroid) {
+    const dataSaverSwitch = new Switch({
+      label: _('Data Saver'),
+      checked: isDataSaverEnabled(),
+      onChange: checked => setDataSaverEnabled(checked),
+    });
+    // Same parse-and-take-the-root pattern as the v1 switch above.
+    const dataSaverParse = document.createElement('div');
+    dataSaverParse.innerHTML = dataSaverSwitch.render();
+    dataSaverGuest = dataSaverParse.firstElementChild as HTMLElement;
+    dataSaverSwitch.setupEventListeners(dataSaverGuest);
+    dataSaverGuest.classList.add('v2-data-saver-row');
+  }
+
   // The stage: the free central surface area under the ED overlays —
   // the FS grid of primary domain circles lands here.
   const stageEl = document.createElement('div');
@@ -428,7 +453,12 @@ export function mountFocusShell(): void {
   // inspectors section — both handed to the stage for placement/riding.
   stageInstance.mountSettingsGuests('inspectors', [switchBackEl]);
   switchBar = mountSwitchBar(els =>
-    stageInstance.mountSettingsGuests('ui-settings', els)
+    // The Data Saver row joins the switcher bar's ui-settings guests — but
+    // only when the bar actually places rows (logout places [] to clear).
+    stageInstance.mountSettingsGuests(
+      'ui-settings',
+      dataSaverGuest && els.length > 0 ? [...els, dataSaverGuest] : els
+    )
   );
 
   // Object settings drawer (ED-b, bottom) as overlay — heights live in

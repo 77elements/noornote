@@ -7,7 +7,7 @@
  * - Relay selection
  * - Poll data (optional)
  *
- * Used by: PostNoteModal, ReplyModal (and future modals)
+ * Used by: PostNoteModal, the reply composer (and future modals)
  */
 
 import type { PollData } from '../poll/PollCreator';

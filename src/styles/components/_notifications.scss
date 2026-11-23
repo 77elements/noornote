@@ -9,10 +9,6 @@
 @use '../base/icons' as *;
 
 // Notifications View child elements
-.notifications-view__header {
-  margin-bottom: $gap;
-}
-
 .notifications-view__list {
   display: flex;
   flex-direction: column;

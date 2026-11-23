@@ -429,14 +429,14 @@ export class ZapsList {
   }
 
   /**
-   * Reply to a zap (NIP-22 comment on the kind:9735) — existing ReplyModal
-   * flow, now behind the pill pulldown.
+   * Reply to a zap (NIP-22 comment on the kind:9735) — flat reply
+   * composer, behind the pill pulldown.
    */
   private async replyToZap(zap: ZapData): Promise<void> {
     const receiptEvent = zap.event;
     if (!receiptEvent?.id) return;
-    const { ReplyModal } = await import('../reply/ReplyModal');
-    await ReplyModal.getInstance().show(receiptEvent.id, receiptEvent);
+    const { openReplyComposer } = await import('../../helpers/composerHandoff');
+    openReplyComposer(receiptEvent.id, receiptEvent);
   }
 
   /**

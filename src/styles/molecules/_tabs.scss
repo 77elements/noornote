@@ -26,13 +26,15 @@
     // Tabs never wrap internally — the Tabs component collapses the row
     // into a dropdown when it doesn't fit (no horizontal scrollbar).
     white-space: nowrap;
-  }
 
-  // Dropdown-only pseudo-tab (e.g. the timeline's "Edit tribes" action):
-  // never a row button — the Tabs component lists it as the LAST dropdown
-  // option while the row is collapsed.
-  &--dropdown-only {
-    display: none;
+    // Dropdown-only pseudo-tab (e.g. the timeline's "Edit tribes" action):
+    // never a row button — the Tabs component lists it as the LAST dropdown
+    // option while the row is collapsed. Nested under .tab so the selector
+    // targets the BUTTON (a bare &-- modifier would compile to a
+    // .tabs--dropdown-only container class and never match).
+    &--dropdown-only {
+      display: none;
+    }
   }
 
   // Overflow fallback (Tabs component): when the row doesn't fit its
@@ -57,6 +59,28 @@
     overflow: hidden;
     visibility: hidden;
     pointer-events: none;
+  }
+
+  // The overflow fallback for plain tab rows — v1 classic AND v2 (the
+  // desktop strip: rows never collapse there, overflow scrolls). On v2
+  // phone the collapse transform takes over (Tabs fit-check), the class
+  // stays inert on a collapsed row.
+  &--scrollable {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    // `pan-x` tells the browser the whole strip is for horizontal panning, so a
+    // touch-drag scrolls the tabs even when it starts ON a tab button (not just in
+    // the gaps between them). A clean tap still selects the tab. Same fix as the
+    // scroll-carousel. Without this, a drag on a button is read as a tap attempt
+    // and the strip never scrolls on mobile.
+    touch-action: pan-x;
+    @include custom-scrollbar;
+
+    .tab {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
   }
 }
 

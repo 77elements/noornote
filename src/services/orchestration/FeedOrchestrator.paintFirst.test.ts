@@ -76,8 +76,8 @@ function makeInitOrchestrator(): InjectableInitOrchestrator {
   ) as unknown as InjectableInitOrchestrator & Record<string, unknown>;
 
   // Object.create skips the constructor — the fetch-size fields must be set.
-  orch.fetchLimit = 50;
-  orch.profileFetchLimit = 200;
+  feedHarness.pinField(orch, 'fetchLimit', 50);
+  feedHarness.pinField(orch, 'profileFetchLimit', 200);
 
   orch.getRelaysForRequest = vi.fn().mockResolvedValue(['wss://relay.test']);
   orch.processEvents = vi.fn(async (events: unknown[]) => events);

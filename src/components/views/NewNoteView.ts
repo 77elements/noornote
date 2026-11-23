@@ -7,6 +7,14 @@
  * NSFW, expiry, schedule hint, save-draft/post actions), reused via the
  * shared composer helpers and sub-components.
  *
+ * Reply mode (options.reply): the flat replacement for the reply modal —
+ * runs at /note/:ref/reply (v2 surface variant AND classic route). The
+ * parent event renders in a window above the composer field; features
+ * follow modal parity (media/emoji/GIF/NSFW yes, poll/schedule/client
+ * tag/expiry no, NIP-22 comment switch for kind:1 parents). The parent
+ * arrives prefetched via the composerHandoff one-shot or is fetched from
+ * the URL ref (deep link / reload — nevent with hints, naddr, hex).
+ *
  * Pre-fills (quoted reposts, shared images, highlights, opened drafts)
  * arrive through the composerHandoff one-shot (see helpers/composerHandoff.ts).
  * On post success / cancel the view reports back via the onClose callback
@@ -16,9 +24,16 @@
 import { View } from './View';
 import { _ } from '../../i18n';
 import { ModuleLoader } from '../../core/ModuleLoader';
+import { LazyModuleApi } from '../../core/LazyModuleApi';
 import type { PostsModuleApi } from '../../modules/posts/contracts';
+import type { ReactionsModuleApi } from '../../modules/reactions/contracts';
+import type { ArticlesModuleApi } from '../../modules/articles/contracts';
+import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { RelayConfig } from '../../services/RelayConfig';
+import { Router } from '../../services/Router';
 import { loadEditorRelayConfig } from '../../helpers/editorRelayConfig';
+import { decodeEventReference } from '../../helpers/nip19';
+import { encodeNeventWithHints } from '../../helpers/encodeNeventWithHints';
 import { switchComposerTab } from '../../helpers/switchComposerTab';
 import { SystemLogger } from '../../services/SystemLogger';
 import { AuthService } from '../../services/AuthService';
@@ -31,6 +46,9 @@ import { isScheduledPostsEnabled } from '../../addons/scheduled-posts/index';
 import { isCustomEmojisEnabled } from '../../addons/custom-emojis/index';
 import { isFocusDomainHidden } from '../../helpers/focusUiSetting';
 import { TypedEventBus } from '../../core/TypedEventBus';
+import { Switch } from '../ui/Switch';
+import { NoteUI } from '../ui/NoteUI';
+import { ZapReceiptRenderer } from '../ui/note-rendering/ZapReceiptRenderer';
 import { type TabMode } from '../modals/ModalEventHandlerManager';
 import { AppState } from '../../services/AppState';
 import { EditorStateManager } from '../post/EditorStateManager';
@@ -86,6 +104,12 @@ const SCOPE = '.new-note-view';
 export interface NewNoteViewOptions {
   /** Called after a successful post or a confirmed cancel — returns to the timeline. */
   onClose?: () => void;
+  /**
+   * Reply mode: the composer runs as the flat reply view (the modal's
+   * replacement). `ref` is the parent reference from the URL — resolved
+   * against the composerHandoff one-shot (prefetched parent) or fetched.
+   */
+  reply?: { ref: string };
 }
 
 export class NewNoteView extends View {
@@ -102,6 +126,7 @@ export class NewNoteView extends View {
   private readonly authService: AuthService;
   private readonly systemLogger: SystemLogger;
   private readonly appState: AppState;
+  private readonly router: Router;
 
   // Sub-components (shared teardown — see ComposerControls.destroy)
   private controls = new ComposerControls();
@@ -125,6 +150,17 @@ export class NewNoteView extends View {
     'new-note-media-strip'
   );
   private highlightSource: HighlightSource | null = null;
+  /** Reply mode: the parent reference (null = regular note composer). */
+  private readonly replyRef: string | null = null;
+  /** Reply mode: the parent event (prefetched or resolved from the ref). */
+  private parentEvent: NostrEvent | null = null;
+  /** Reply mode: NIP-22 comment (kind 1111) vs NIP-10 reply (kind 1). */
+  private isComment: boolean = true;
+  private commentSwitch: Switch | null = null;
+  private reactionsApi = new LazyModuleApi<ReactionsModuleApi>('reactions');
+  private readonly eventBus: TypedEventBus;
+  /** Set when the view dies while a parent fetch is in flight. */
+  private parentFetchAborted = false;
   /** Hidden-objects gate states at last render/init — the
    * focus:objects-hidden-changed handler reacts to flips live (a
    * workspace switch while the composer is open). */
@@ -138,10 +174,13 @@ export class NewNoteView extends View {
   constructor(options?: NewNoteViewOptions) {
     super();
     this.onClose = options?.onClose ?? (() => {});
+    this.replyRef = options?.reply?.ref ?? null;
     this.relayConfig = RelayConfig.getInstance();
+    this.router = Router.getInstance();
     this.authService = AuthService.getInstance();
     this.systemLogger = SystemLogger.getInstance();
     this.appState = AppState.getInstance();
+    this.eventBus = TypedEventBus.getInstance();
 
     this.container = document.createElement('div');
     this.container.className = 'view-content view-content--new-note';
@@ -149,6 +188,9 @@ export class NewNoteView extends View {
     const request = takePendingComposerRequest();
     const initialContent = request?.initialContent;
     this.highlightSource = request?.highlightSource ?? null;
+    // Reply mode: the handoff carries the prefetched parent when the
+    // opening click had it at hand (instant open — no fetch roundtrip).
+    if (this.replyRef) this.parentEvent = request?.replyParent?.event ?? null;
 
     this.currentTab = 'edit';
     this.content = initialContent ?? '';
@@ -163,6 +205,10 @@ export class NewNoteView extends View {
     setTimeout(() => {
       this.setupEventHandlers();
     }, 0);
+
+    // Reply mode without a prefetched parent (deep link, reload, draft):
+    // resolve the URL ref to the parent event, then mount the window.
+    if (this.replyRef && !this.parentEvent) void this.initReplyParent();
 
     // Live gate reaction for the open composer (see onHiddenChanged).
     this.hiddenSubId = TypedEventBus.getInstance().on(
@@ -204,6 +250,7 @@ export class NewNoteView extends View {
   }
 
   destroy(): void {
+    this.parentFetchAborted = true;
     this.cleanup();
     // Safety net for close paths that bypass onClose (e.g. account
     // switch): on-demand addons release here too (idempotent no-op when
@@ -243,8 +290,8 @@ export class NewNoteView extends View {
 
   private render(): void {
     this.container.innerHTML = `
-      <div class="new-note-view">
-        <h1 class="new-note-view__title">${_('Write new note')}</h1>
+      <div class="new-note-view${this.replyRef ? ' new-note-view--reply' : ''}">
+        ${this.replyRef ? this.renderParentWindow() : `<h1 class="new-note-view__title">${_('Write new note')}</h1>`}
         <div class="post-note-composer">
           ${this.renderTabs()}
           ${this.renderHighlightQuote()}
@@ -254,6 +301,185 @@ export class NewNoteView extends View {
         </div>
       </div>
     `;
+  }
+
+  /**
+   * Reply mode: the parent note window above the composer field (the
+   * modal's context display, flattened). Empty mount container — the live
+   * note node is appended once the parent is known (mountParentNote);
+   * serializing to outerHTML would detach the async quote/media upgrades
+   * from the visible DOM.
+   */
+  private renderParentWindow(): string {
+    return '<div class="new-note-view__parent" data-parent-mount></div>';
+  }
+
+  /**
+   * Check if parent event is kind:1 (only then the user gets the
+   * reply-vs-comment choice; NIP-22).
+   */
+  private get parentIsKind1(): boolean {
+    return this.parentEvent?.kind === 1 || this.parentEvent?.kind === undefined;
+  }
+
+  /**
+   * Reply mode without a prefetched parent (deep link, reload, draft
+   * re-open): resolve the URL ref to the parent event and mount the
+   * window. An unfetchable parent leaves the error state — a reply
+   * without its context cannot be tagged (no publish).
+   */
+  private async initReplyParent(): Promise<void> {
+    const event = await this.fetchParentEvent(this.replyRef!);
+    if (this.parentFetchAborted) return;
+    if (!event) {
+      this.systemLogger.warn(
+        'NewNoteView',
+        `Parent not found: ${this.replyRef}`
+      );
+      this.renderParentError();
+      return;
+    }
+    this.parentEvent = event;
+    this.isComment = !this.parentIsKind1;
+    this.canonicalizeReplyUrl(event);
+    this.mountParentNote();
+    this.updatePostButton();
+  }
+
+  /**
+   * Canonicalize the reply URL to the NIP-19 nevent form once the parent
+   * event is known (same pattern as SingleNoteView.canonicalizeUrl): hex
+   * refs (reply drafts carry only the hex parent id, some ISL callers
+   * pass a bare note id) collapse into the hint-carrying nevent, so the
+   * address bar always speaks nevent — never a hex fallback.
+   * Regular events only: addressable parents (articles) keep the shape
+   * they were opened with — rewriting /note/<hex>/reply to /article/…/
+   * reply would swap the owning surface and remount the composer
+   * (losing the draft prefill).
+   * REPLACE (no history step): the ref never becomes its own back entry.
+   */
+  private canonicalizeReplyUrl(event: NostrEvent): void {
+    if (!event.id) return;
+    const kind = event.kind ?? 0;
+    if (kind >= 30000 && kind <= 39999) return;
+    if (!window.location.pathname.startsWith('/note/')) return;
+    try {
+      const canonical = `/note/${encodeNeventWithHints(event)}/reply`;
+      if (this.router.getCurrentPath() !== canonical) {
+        this.router.replaceUrl(canonical);
+      }
+    } catch {
+      // Encoding failed — leave the URL untouched.
+    }
+  }
+
+  /**
+   * Fetch the parent event for a URL ref: addressable parents (article,
+   * listing — naddr) resolve via the articles module, everything else via
+   * a relay fetch — the nevent's hint relays first, then the read relays.
+   */
+  private async fetchParentEvent(ref: string): Promise<NostrEvent | null> {
+    if (ref.startsWith('naddr1')) {
+      const articlesApi =
+        ModuleLoader.getInstance().getApi<ArticlesModuleApi>('articles');
+      return (await articlesApi?.fetchAddressableEvent(ref)) ?? null;
+    }
+    const { fetchNostrEvents } = await import(
+      '../../services/FetchNostrEvents'
+    );
+    const { id, relays: hintRelays } = decodeEventReference(ref);
+    const relays = [
+      ...new Set([...hintRelays, ...this.relayConfig.getReadRelays()]),
+    ];
+    const result = await fetchNostrEvents({
+      relays,
+      ids: [id],
+      limit: 1,
+    });
+    return result.events[0] ?? null;
+  }
+
+  /**
+   * Mount the live parent note node (with header, without ISL) into the
+   * parent window. Must use the live HTMLElement so NoteUI's async
+   * quote/media upgrades resolve in the visible view DOM.
+   */
+  private mountParentNote(): void {
+    if (!this.parentEvent) return;
+    const mount = this.container.querySelector('[data-parent-mount]');
+    if (!mount) return;
+
+    const noteElement = NoteUI.createNoteElement(this.parentEvent, {
+      collapsible: false,
+      islFetchStats: false,
+      isLoggedIn: false,
+      headerSize: 'medium',
+      depth: 0,
+      zapReceiptClickable: false,
+    });
+    mount.appendChild(noteElement);
+
+    // Zap-receipt parent: replace the plain sender→recipient line with the
+    // reaction line ("💜 Cody → alp") — same display as the receipt card in
+    // the SNV. Shared detailed-stats cache.
+    if (this.parentEvent.kind === 9735 && this.parentEvent.id) {
+      const card = noteElement.matches('.note-card--zap-receipt')
+        ? noteElement
+        : noteElement.querySelector('.note-card--zap-receipt');
+      const receiptId = this.parentEvent.id;
+      if (card) {
+        void this.reactionsApi
+          .get()
+          ?.getDetailedStats(receiptId)
+          .then(stats => {
+            if (stats && stats.reactionEvents.length > 0) {
+              ZapReceiptRenderer.updateReactions(
+                card as HTMLElement,
+                stats.reactionEvents
+              );
+            }
+          })
+          .catch(() => undefined);
+      }
+      return;
+    }
+
+    // Kind:1 parent → the user gets the reply-vs-comment choice (NIP-22).
+    if (this.parentIsKind1) this.setupCommentSwitch();
+  }
+
+  /** Unfetchable parent: visible error state, publish stays disabled. */
+  private renderParentError(): void {
+    const mount = this.container.querySelector('[data-parent-mount]');
+    if (mount) {
+      mount.innerHTML = `<div class="new-note-view__parent-error">${_('Reply parent could not be loaded')}</div>`;
+    }
+    this.updatePostButton();
+  }
+
+  /**
+   * Comment/Reply switch for kind:1 parents (NIP-22): ON = reply in the
+   * timeline (kind 1), OFF = thread-only comment (kind 1111).
+   */
+  private setupCommentSwitch(): void {
+    const composer = this.container.querySelector('.post-note-composer');
+    const editor = composer?.querySelector('.textarea, .post-note-preview');
+    if (!composer || !editor) return;
+
+    this.commentSwitch = new Switch({
+      label: _('Show in my timeline'),
+      checked: !this.isComment,
+      onChange: checked => {
+        this.isComment = !checked;
+        this.updatePostButton();
+      },
+    });
+
+    const switchContainer = document.createElement('div');
+    switchContainer.className = 'new-note-view__timeline-switch';
+    switchContainer.innerHTML = this.commentSwitch.render();
+    editor.parentNode?.insertBefore(switchContainer, editor);
+    this.commentSwitch.setupEventListeners(switchContainer);
   }
 
   /**
@@ -279,6 +505,8 @@ export class NewNoteView extends View {
       selectedRelays: this.selectedRelays,
       isTestMode: this.isTestMode,
       customClientTag: this.customClientTag,
+      // Reply mode omits the client tag (modal parity).
+      clientTag: !this.replyRef,
       onRelaysChange: selectedRelays => {
         this.selectedRelays = selectedRelays;
         this.updatePostButton();
@@ -298,7 +526,9 @@ export class NewNoteView extends View {
     if (this.currentTab === 'edit') {
       return composerEditorEditHtml({
         content: this.content,
-        placeholder: composerEditorPlaceholder(!!this.highlightSource),
+        placeholder: this.replyRef
+          ? composerEditorPlaceholder(false, true)
+          : composerEditorPlaceholder(!!this.highlightSource),
         mediaStripId: 'new-note-media-strip',
       });
     } else {
@@ -325,9 +555,18 @@ export class NewNoteView extends View {
       onMediaUploaded: url => this.handleMediaUploaded(url),
       onEmojiSelected: emoji => this.handleEmojiSelected(emoji),
       onGifSelected: gif => this.handleGifSelected(gif),
-      onPollToggle: () => this.handlePollToggle(),
-      onScheduleClick: () => this.handleScheduleClick(),
+      // Reply mode has no poll/schedule (modal parity) — the callbacks
+      // stay out entirely (exactOptionalPropertyTypes).
+      ...(this.replyRef
+        ? {}
+        : {
+            onPollToggle: () => this.handlePollToggle(),
+            onScheduleClick: () => this.handleScheduleClick(),
+          }),
       textareaSelector: `${SCOPE} [data-textarea]`,
+      // The flat composer is a v2-only surface: the toolbar renders the
+      // btn-v2 circle molecule (classic surfaces keep the .btn-icon row).
+      chrome: 'v2',
       // v2 on-demand: the custom emojis runtime is loaded with the
       // composer session — the picker uses its pack regardless of the
       // stored preference (preference keeps gating v1). Hidden object =
@@ -335,8 +574,10 @@ export class NewNoteView extends View {
       onDemandCustomEmojis: !isFocusDomainHidden('custom-emojis'),
       // The schedule icon is on-demand too (code loads on use) — visible
       // whenever the Scheduled Posts object isn't hidden, regardless of
-      // the stored preference.
-      showSchedule: scheduleActive,
+      // the stored preference. Reply mode has no schedule (modal parity).
+      showSchedule: this.replyRef ? false : scheduleActive,
+      // Reply mode has no polls either.
+      showPoll: !this.replyRef,
     });
 
     // Highlight mode: comment is optional, only require relays.
@@ -347,6 +588,7 @@ export class NewNoteView extends View {
       content: this.content,
       selectedRelays: this.selectedRelays,
       pollData: this.poll.data,
+      reply: !!this.replyRef,
     });
     return composerActionsHtml({
       toolbarHtml: this.controls.toolbar.render(),
@@ -378,6 +620,8 @@ export class NewNoteView extends View {
    * scheduled posts).
    */
   private mountExpiryDropdown(): void {
+    // Reply mode has no expiry (modal parity) — the container stays empty.
+    if (this.replyRef) return;
     this.controls.expiryDropdown = mountComposerExpiryDropdown({
       container: this.container.querySelector(
         '#new-note-expiry-container'
@@ -536,6 +780,14 @@ export class NewNoteView extends View {
         textarea,
         files => void this.controls.toolbar?.handleFileUpload(files)
       );
+
+    // Reply mode: mount the prefetched parent (handoff path — the opening
+    // click had the event at hand). The async path (deep link / reload)
+    // mounts itself when its fetch resolves (initReplyParent).
+    if (this.replyRef && this.parentEvent) {
+      this.isComment = !this.parentIsKind1;
+      this.mountParentNote();
+    }
   }
 
   /**
@@ -626,6 +878,23 @@ export class NewNoteView extends View {
       if (btn) btn.disabled = this.selectedRelays.size === 0;
       return;
     }
+    if (this.replyRef) {
+      // Reply: the label is always "Reply" and the button stays disabled
+      // until the parent is known (unfetchable parent = no reply).
+      if (!this.parentEvent) {
+        const btn = this.container.querySelector(
+          '[data-action="post"]'
+        ) as HTMLButtonElement | null;
+        if (btn) btn.disabled = true;
+        return;
+      }
+      EditorStateManager.updatePostButton(
+        `${SCOPE} [data-action="post"]`,
+        this.content,
+        this.selectedRelays
+      );
+      return;
+    }
     EditorStateManager.updatePostButton(
       `${SCOPE} [data-action="post"]`,
       this.content,
@@ -662,7 +931,8 @@ export class NewNoteView extends View {
     });
     // NIP-68 image tagging — register URL in state + render thumbnail.
     // Skip non-image URLs (videos, audio) — NIP-68 is image-only.
-    this.imageTags.registerUpload(url);
+    // Reply mode has no image-tag strip (modal parity).
+    if (!this.replyRef) this.imageTags.registerUpload(url);
   }
 
   /**
@@ -752,17 +1022,23 @@ export class NewNoteView extends View {
    * Yes → persist via NoteDraftService; No (incl. ESC on the dialog) → discard.
    */
   private async askSaveDraftThenClose(content: string): Promise<void> {
+    const isReply = !!this.replyRef;
     const save = await ModalService.getInstance().confirm({
       title: _('Save as draft?'),
-      message: _('Keep this unsent note in your drafts?'),
+      message: isReply
+        ? _('Keep this unsent reply in your drafts?')
+        : _('Keep this unsent note in your drafts?'),
       confirmText: _('Yes'),
       cancelText: _('No'),
     });
     if (save) {
       NoteDraftService.getInstance().add({
-        type: 'note',
+        type: isReply ? 'reply' : 'note',
         content,
         failed: false,
+        ...(isReply && this.parentEvent?.id
+          ? { parentEventId: this.parentEvent.id }
+          : {}),
       });
       ToastService.show(_('Draft saved'), 'success');
     }
@@ -787,6 +1063,10 @@ export class NewNoteView extends View {
    * Handle post button click
    */
   private async handlePost(): Promise<void> {
+    if (this.replyRef) {
+      await this.handlePostReply();
+      return;
+    }
     await runComposerPublish({
       isHighlight: !!this.highlightSource,
       onHighlight: () => this.handlePostHighlight(),
@@ -826,9 +1106,106 @@ export class NewNoteView extends View {
   }
 
   /**
+   * Reply/comment publish (modal parity): runComposerPublish wraps the
+   * validation + auth guard + signer toasts; the reply itself goes through
+   * createReply (the NIP-10/22 tag logic lives in PostService). Success →
+   * cache invalidation + the optimistic `reply:created` event (the note
+   * views listen) + close (back to the origin view via history). Failure →
+   * failed reply draft + restored composer.
+   */
+  private async handlePostReply(): Promise<void> {
+    if (!this.parentEvent) return;
+
+    let replyEvent: NostrEvent | null | undefined;
+
+    await runComposerPublish({
+      isHighlight: false,
+      authLabel: 'reply to this note',
+      content: this.content,
+      selectedRelays: this.selectedRelays,
+      pollData: null,
+      isNSFW: this.isNSFW,
+      customClientTag: '',
+      scheduledAt: null,
+      imageTagsPayload: [],
+      gateScheduleOnPreference: false,
+      hideEmojiPicker: () => this.controls.toolbar?.hideEmojiPicker(),
+      createPost: async () => {
+        replyEvent =
+          (await this.postsApi?.createReply({
+            content: this.content,
+            parentEvent: this.parentEvent!,
+            relays: Array.from(this.selectedRelays),
+            contentWarning: this.isNSFW,
+            asComment: this.isComment,
+          })) ?? null;
+        return !!(replyEvent && replyEvent.id);
+      },
+      // Capture the post button for the failure-restore path.
+      beforePublish: () => {
+        const postBtn = this.container.querySelector(
+          '[data-action="post"]'
+        ) as HTMLButtonElement | null;
+        return { postBtn };
+      },
+      onSuccess: () => {
+        const event = replyEvent!;
+        // Update the parent note's reply count (cache invalidation; the
+        // views re-read on the reply:created event).
+        if (this.parentEvent?.id) {
+          this.reactionsApi.get()?.clearCacheOnly(this.parentEvent.id);
+        }
+        this.eventBus.emit('reply:created', event);
+        this.closing = true;
+        this.cleanup();
+        this.releaseOnDemandAddons();
+        this.onClose();
+        this.systemLogger.success('NewNoteView', 'Reply posted successfully');
+      },
+      onFailure: (label, error, ctx) => {
+        this.handleReplyPostFailure(ctx?.postBtn ?? null, label, error);
+      },
+    });
+  }
+
+  /**
+   * A reply could not be signed/published: save it as a failed draft, restore
+   * the composer, and offer a one-tap path into the Drafts tab.
+   */
+  private handleReplyPostFailure(
+    _postBtn: HTMLButtonElement | null,
+    label: string,
+    error?: unknown
+  ): void {
+    composerPostFailure({
+      modalScope: TABS_SCOPE,
+      draftType: 'reply',
+      fallbackContent: this.content,
+      modalContainer: null,
+      originalDisplay: '',
+      restoreLabel: label,
+      fallbackReason: _('Reply could not be published'),
+      ...(this.parentEvent?.id ? { parentEventId: this.parentEvent.id } : {}),
+      contextLabel: _('Reply'),
+      onOpenDrafts: () => this.switchTab('drafts'),
+      error,
+    });
+  }
+
+  /**
    * Save the current composer content as a manual draft.
    */
   private handleSaveDraft(): void {
+    if (this.replyRef) {
+      saveComposerDraft({
+        modalScope: TABS_SCOPE,
+        draftType: 'reply',
+        fallbackContent: this.content,
+        ...(this.parentEvent?.id ? { parentEventId: this.parentEvent.id } : {}),
+        contextLabel: _('Reply'),
+      });
+      return;
+    }
     saveComposerDraft({
       // TABS_SCOPE: the drafts badge lives on the tab row, which may be
       // portaled into a stage header; the textarea query's extra
@@ -916,9 +1293,15 @@ export class NewNoteView extends View {
 
     // NIP-68 image-tagging state
     this.imageTags.destroy();
+    // Reply-mode comment/reply switch
+    if (this.commentSwitch) {
+      this.commentSwitch.destroy();
+      this.commentSwitch = null;
+    }
 
     this.scheduledAt = null;
     this.highlightSource = null;
+    this.parentEvent = null;
   }
 
   /**
@@ -939,8 +1322,9 @@ export class NewNoteView extends View {
    * attaches/detaches.
    */
   private onHiddenChanged(): void {
+    // Reply mode renders no schedule icon — nothing to flip.
     const scheduleActive = !isFocusDomainHidden('scheduled-posts');
-    if (scheduleActive !== this.scheduleGateAtRender) {
+    if (!this.replyRef && scheduleActive !== this.scheduleGateAtRender) {
       this.scheduleGateAtRender = scheduleActive;
       this.controls.toolbar?.setScheduleVisible(scheduleActive);
     }

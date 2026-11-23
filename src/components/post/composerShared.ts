@@ -1,6 +1,6 @@
 /**
  * Composer shared blocks — the byte-identical plumbing between
- * PostNoteModal and ReplyModal (drafts tab badge, tab switching, draft
+ * PostNoteModal and the reply composer (drafts tab badge, tab switching, draft
  * saving, publish-failure recovery, quote-preview injection, preview
  * rendering, NSFW switch, relay-selector header mount, autocompletes,
  * event-handler wiring).
@@ -423,11 +423,19 @@ export function composerEditorEditHtml(opts: {
       `;
 }
 
-/** Placeholder for the composer textarea (highlight mode = optional comment). */
-export function composerEditorPlaceholder(isHighlight: boolean): string {
+/**
+ * Placeholder for the composer textarea. Highlight mode = optional
+ * comment; reply mode = the reply prompt (modal parity).
+ */
+export function composerEditorPlaceholder(
+  isHighlight: boolean,
+  isReply = false
+): string {
   return isHighlight
     ? _('Write your thoughts about this highlight (optional)…')
-    : _("What's on your mind?");
+    : isReply
+      ? _('Write your reply...')
+      : _("What's on your mind?");
 }
 
 /**
@@ -501,6 +509,8 @@ export function composerPostButtonMeta(opts: {
   content: string;
   selectedRelays: Set<string>;
   pollData: import('../poll/PollCreator').PollData | null;
+  /** Reply mode: the label is always "Reply" (no schedule/highlight). */
+  reply?: boolean;
 }): { isValid: boolean; label: string } {
   const isValid = opts.isHighlight
     ? opts.selectedRelays.size > 0
@@ -509,11 +519,13 @@ export function composerPostButtonMeta(opts: {
         selectedRelays: opts.selectedRelays,
         pollData: opts.pollData,
       }).isValid;
-  const label = opts.isHighlight
-    ? _('Post Highlight')
-    : opts.scheduledAt !== null
-      ? _('Schedule')
-      : _('Post');
+  const label = opts.reply
+    ? _('Reply')
+    : opts.isHighlight
+      ? _('Post Highlight')
+      : opts.scheduledAt !== null
+        ? _('Schedule')
+        : _('Post');
   return { isValid, label };
 }
 
@@ -679,6 +691,9 @@ export function mountComposerExpiryDropdown(opts: {
     // No width: the icon trigger sizes itself (the menu is
     // width: max-content regardless).
     icon: 'icon-clock',
+    // The icon-only trigger carries no visible text — the accessible
+    // name doubles as the toolbar nn-tooltip's content.
+    triggerAriaLabel: _('Expiration'),
     onChange: value => {
       if (value === 'custom') {
         void pickComposerCustomExpiry(dropdown, opts.onSeconds);
@@ -1388,6 +1403,8 @@ export function createComposerToolbar(opts: {
   showPoll?: boolean;
   showSchedule?: boolean;
   onDemandCustomEmojis?: boolean;
+  /** Button chrome ('v1' classic .btn-icon default | 'v2' circle molecule). */
+  chrome?: 'v1' | 'v2';
 }): PostEditorToolbar {
   return new PostEditorToolbar({
     onMediaUploaded: opts.onMediaUploaded,
@@ -1403,6 +1420,7 @@ export function createComposerToolbar(opts: {
     ...(opts.onDemandCustomEmojis
       ? { onDemandCustomEmojis: opts.onDemandCustomEmojis }
       : {}),
+    ...(opts.chrome ? { chrome: opts.chrome } : {}),
   });
 }
 
@@ -1415,9 +1433,14 @@ export function createComposerHeaderControls(opts: {
   selectedRelays: Set<string>;
   isTestMode: boolean;
   customClientTag: string;
+  /** Reply mode omits the client tag (modal parity). Default: created. */
+  clientTag?: boolean;
   onRelaysChange: (selectedRelays: Set<string>) => void;
   onClientTagChange: (value: string) => void;
-}): { relaySelector: RelaySelector; clientTagControl: ClientTagControl } {
+}): {
+  relaySelector: RelaySelector;
+  clientTagControl: ClientTagControl | null;
+} {
   return {
     relaySelector: createComposerRelaySelector({
       availableRelays: opts.availableRelays,
@@ -1425,10 +1448,13 @@ export function createComposerHeaderControls(opts: {
       isTestMode: opts.isTestMode,
       onChange: opts.onRelaysChange,
     }),
-    clientTagControl: createComposerClientTagControl({
-      initialValue: opts.customClientTag,
-      onChange: opts.onClientTagChange,
-    }),
+    clientTagControl:
+      opts.clientTag === false
+        ? null
+        : createComposerClientTagControl({
+            initialValue: opts.customClientTag,
+            onChange: opts.onClientTagChange,
+          }),
   };
 }
 

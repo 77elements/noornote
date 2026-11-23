@@ -479,7 +479,7 @@ export class Timeline extends View {
             : 'latest';
       })(),
       onChange: (value: string) => this.eventHandler.handleViewChange(value),
-      className: 'timeline-view-dropdown',
+      className: 'timeline-primary-dropdown',
     });
 
     // Register with lifecycle manager for cleanup
@@ -542,7 +542,9 @@ export class Timeline extends View {
     if (this.viewDropdownPlacementMq.matches) {
       const tabsRow = viewRoot.querySelector('.tabs');
       if (!tabsRow) return; // header not built (yet) — observer re-runs this
-      const tabsDropdown = tabsRow.querySelector(':scope > .tabs__dropdown');
+      const tabsDropdown = tabsRow.querySelector(
+        ':scope > .timeline-secondary-dropdown'
+      );
       if (tabsDropdown) {
         if (tabsDropdown.nextElementSibling === dropdownEl) return;
         tabsDropdown.after(dropdownEl);

@@ -1,7 +1,8 @@
 /**
  * Focus Stage (v2) — builds the FS grid of primary domain circles inside
  * #focus-stage and owns the unified morph logic: clicking a circle grows
- * it into the center column (600px surface + actions rail), the other
+ * it into the center column (one 646px column: the old 600px surface
+ * grew by the retired actions rail's gap + 30px), the other
  * circles shift aside, the
  * domain surface mounts BEFORE the morph — document flow: the column
  * height is its content height, so the FLIP animates to the laid-out
@@ -9,8 +10,7 @@
  * grid.
  *
  * Morph technique: FLIP on the real elements via the Web Animations API.
- * The grid switches to `1fr calc(600px + $gap + 30px) 1fr` and every object animates from its
- * previous geometry to the new one — top-left-anchored translate for the
+ * The grid switches to `1fr calc(600px + $gap + 30px) 1fr` and every object animates from its * previous geometry to the new one — top-left-anchored translate for the
  * position delta, px-animated width/height for size changes (no scale, so
  * the 2px border stays 2px; animated height is capped at the viewport
  * bottom — the beyond-fold rest snaps invisibly after the animation), and
@@ -209,6 +209,10 @@ export class FocusStage {
    * pokes back in at the screen rim, open it sits on the drawer's inner
    * rim — always reachable, opens AND closes the drawer. */
   private drawerHandle: HTMLElement | null = null;
+  /** rAF handle of the pending drawer-tab occlusion re-check. */
+  private drawerTabOcclusionRaf = 0;
+  /** Window listeners of the occlusion re-check — torn down in destroy(). */
+  private drawerTabOcclusionTeardown: (() => void) | null = null;
   /** The focused column's ONE header row (object gear, feed dropdowns,
    * wide: write action + exit). Lives in the content column — the sidebar
    * carries NO object-specific content anymore. */
@@ -247,14 +251,10 @@ export class FocusStage {
     next: Element | null;
   }> = [];
   /** The object-specific dropdown row: the surface's tab selector (the
-   * collapsed .tabs row carries it) + the Latest filter — portaled under
-   * the write action; the surfaces keep owning their machinery. */
+   * collapsed .tabs row carries it) + the Latest filter — portaled into
+   * the header row's lead (wide) / flat cell (phone); the surfaces keep
+   * owning their machinery. */
   private dropdownRow: HTMLElement | null = null;
-  /** Whether the dropdown row manages its own l-row--split/right class
-   * (the wide header's inner row, 1 vs 2 guests). The phone timeline
-   * header hosts both dropdowns in a FIXED flat cell — toggling there
-   * would wipe the cell's class. */
-  private dropdownRowTogglesSplit = false;
   /** Phone timeline-header cell: watches the cell for layout-driven
    * wrap re-measures (viewport resize, rotation). */
   private dropdownCellRo: ResizeObserver | null = null;
@@ -299,7 +299,7 @@ export class FocusStage {
   private svSettingsBtn: HTMLElement | null = null;
   /** The meta footer (download, version, About) — one element, both
    * surfaces (it never moves: the aside does). */
-  private metaEl: HTMLElement | null = null;
+  private metaEl: DocumentFragment | null = null;
   /** Which side the sidebar occupies — one synced preference (see
    * StorageKeys.FOCUS_UI_STACK_SIDE); the .is-sidebar-left class on the
    * stage root drives every surface via CSS. */
@@ -647,6 +647,8 @@ export class FocusStage {
 
   /** Full teardown (shell unmount): destroy every cached surface. */
   destroy(): void {
+    this.drawerTabOcclusionTeardown?.();
+    this.drawerTabOcclusionTeardown = null;
     window.removeEventListener('resize', this.onResize);
     this.setDropdown?.destroy();
     this.setDropdown = null;
@@ -949,18 +951,16 @@ export class FocusStage {
       }>
         <svg aria-hidden="true"><use href="#icon-eye-closed"/></svg>
       </button>
-      <div class="focus-content__actions">
-        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__back" data-focus-action="back"
-          hidden
-          aria-label="${_('Back')}">
-          <svg aria-hidden="true"><use href="#icon-back"/></svg>
-        </button>
-        <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
-          hidden
-          aria-label="${_('Scroll to top')}">
-          <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
-        </button>
-      </div>
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__back" data-focus-action="back"
+        hidden
+        aria-label="${_('Back')}">
+        <svg aria-hidden="true"><use href="#icon-back"/></svg>
+      </button>
+      <button type="button" class="btn-v2 btn-v2--circle-filled focus-content__scroll-top" data-focus-action="scroll-top"
+        hidden
+        aria-label="${_('Scroll to top')}">
+        <svg aria-hidden="true" class="focus-content__scroll-top-icon"><use href="#icon-back"/></svg>
+      </button>
       ${DIODES[def.id] ?? ''}
       <div class="focus-content__content focus-content__content--${def.id}" data-focus-slot></div>
     `;
@@ -991,9 +991,13 @@ export class FocusStage {
       if (this.morphing || def.id === this.activeId) return;
       hideObject(def.id);
     });
-    // Action-button stack: the surface reports detail state via the frame
+    // Action buttons (back + scroll-to-top): permanent residents of the
+    // object root — wide re-parents them into the header row per header
+    // mount, phone keeps them in place (the scroll-top floats top-right
+    // via CSS). The surface reports detail state via the frame
     // (focusSurfaceFrame.setBackVisible bubbles 'focus:surface-back') —
-    // the back action shows only while a detail replaces the list.
+    // the back follows the uniform rule (backCanAct): visible while a
+    // detail replaces the list, or while the stack offers a step back.
     const backBtn = el.querySelector(
       "[data-focus-action='back']"
     ) as HTMLElement;
@@ -1005,11 +1009,16 @@ export class FocusStage {
     let lastDetailOpen: boolean | null = null;
     el.addEventListener('focus:surface-back', e => {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
-      // Every back button of this object — the wide actions column's and
-      // the fv-header's standard slot (rebuilt per phone swap, so query
-      // fresh instead of holding a reference).
+      // Every back button of this object — the header row's instance
+      // and the fv-header's standard slot (rebuilt per phone swap, so
+      // query fresh instead of holding a reference). The uniform back
+      // rule decides: a detail open always shows it; a list shows it
+      // while the session stack offers a step back.
       el.querySelectorAll("[data-focus-action='back']").forEach(b => {
-        (b as HTMLElement).hidden = !detail?.visible;
+        (b as HTMLElement).hidden = !(
+          (detail?.visible ?? false) ||
+          Router.getInstance().canGoBack()
+        );
       });
       if (
         !detail?.visible &&
@@ -1207,6 +1216,7 @@ export class FocusStage {
     this.morphing = true;
     this.activeId = def.id;
     this.syncSettingsState();
+    this.scheduleDrawerTabOcclusion();
 
     // Surface mounts BEFORE the morph: in document flow the column height
     // is its content height — the FLIP needs the laid-out final geometry.
@@ -1227,7 +1237,9 @@ export class FocusStage {
         const backBtn = el.querySelector(
           "[data-focus-action='back']"
         ) as HTMLElement;
-        if (backBtn) backBtn.hidden = restore.kind === 'list';
+        if (backBtn)
+          backBtn.hidden =
+            restore.kind === 'list' && !Router.getInstance().canGoBack();
       } catch {
         surface.view?.syncUrl?.();
       }
@@ -1382,6 +1394,7 @@ export class FocusStage {
     el.style.gridColumn = '';
     this.activeId = null;
     this.syncSettingsState();
+    this.scheduleDrawerTabOcclusion();
     // Back to the home grid URL (no-op when already there). PUSH: the
     // grid is a state of its own — back from it returns to the object.
     pushFocusUrl(HOME_ROUTE);
@@ -1854,6 +1867,59 @@ export class FocusStage {
       'aria-label',
       this.sidebarOpen ? _('Close navigation') : _('Open navigation')
     );
+    // Re-evaluate the overlap guard: open, the tab rides the panel rim
+    // (never occluded); closed, content may sit under the rim again.
+    this.scheduleDrawerTabOcclusion();
+  }
+
+  /**
+   * Occlusion guard for the drawer tab: the fixed mid-rim tab must never
+   * sit on an .isl action row — it would eat the row's taps AND block
+   * scrolling exactly there (long note, reply button under the tab).
+   * While an .isl button/link intersects the tab rect the tab drops out
+   * (same 10% dim as the composer typing rule, plus click-through);
+   * scrolled away, it returns. The composer textarea keeps its own
+   * :focus dim (pure CSS). Hit-tested via elementsFromPoint — no
+   * per-frame rect walks over the whole feed.
+   */
+  private syncDrawerTabOcclusion(): void {
+    const tab = this.drawerHandle;
+    if (!tab) return;
+    let occluded = false;
+    if (!this.sidebarOpen) {
+      const t = tab.getBoundingClientRect();
+      if (t.width > 0 && t.height > 0) {
+        const ys = [
+          t.top + t.height * 0.25,
+          t.top + t.height * 0.5,
+          t.top + t.height * 0.75,
+        ];
+        outer: for (const y of ys) {
+          for (const x of [t.left + 4, t.right - 4]) {
+            for (const el of document.elementsFromPoint(x, y)) {
+              if (
+                el.matches('button, a[href]') &&
+                el.closest('.isl') &&
+                !el.closest('[data-focus-drawer-tab]')
+              ) {
+                occluded = true;
+                break outer;
+              }
+            }
+          }
+        }
+      }
+    }
+    tab.classList.toggle('is-occluded', occluded);
+  }
+
+  /** rAF-coalesced occlusion re-check (scroll fires per frame). */
+  private scheduleDrawerTabOcclusion(): void {
+    if (this.drawerTabOcclusionRaf) return;
+    this.drawerTabOcclusionRaf = requestAnimationFrame(() => {
+      this.drawerTabOcclusionRaf = 0;
+      this.syncDrawerTabOcclusion();
+    });
   }
 
   /** Mount the phone timeline header (the .fv-header-timeline, the
@@ -2000,12 +2066,79 @@ export class FocusStage {
     NavigationDispatcher.goBack();
   }
 
+  /**
+   * The uniform back rule: every view carries the back button in its
+   * reserved slot — visible whenever it can act: a detail is open (its
+   * own history step; the logical-parent fallback covers an empty
+   * stack), or the session stack offers a step back (list → previous
+   * object, e.g. Follows → Notifications). The timeline header is the
+   * one exception (its own button set).
+   */
+  private backCanAct(def: FocusDomainDef): boolean {
+    if (this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false) return true;
+    return Router.getInstance().canGoBack();
+  }
+
   private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
     const bar = document.createElement('div');
-    bar.className = 'fv-header';
+    // The layout system carries the two-cluster spread (l-spread on the
+    // element): the end cluster (back, scroll, close) leads, the gear
+    // cluster rides the opposite end. DOM order is static — the sidebar
+    // mirror is ONE container flip in the CSS (the state gate), no
+    // per-state cell reordering.
+    bar.className = 'fv-header l-spread';
     // In the column now — clicks must never reach the grid (no object
     // opens underneath).
     bar.addEventListener('click', ev => ev.stopPropagation());
+    // The END cluster first: close X + the two reserved slots (the back
+    // and the scroll-to-top, the back LEFT of the scroll button — the
+    // same relative order as the wide header's action cluster) — the
+    // close pins the OUTER edge in every mirror state, the slots sit
+    // inward.
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
+    close.setAttribute('aria-label', _('Close'));
+    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
+    close.addEventListener('click', () => void this.close());
+    const endCell = document.createElement('div');
+    endCell.className = 'fv-header__end';
+    const backSlot = document.createElement('div');
+    backSlot.className = 'fv-header__back-slot';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className =
+      'btn-v2 btn-v2--outline btn-v2--circle focus-content__back';
+    back.setAttribute('data-focus-action', 'back');
+    back.setAttribute('aria-label', _('Back'));
+    back.hidden = !this.backCanAct(def);
+    back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
+    back.addEventListener('click', e => {
+      e.stopPropagation();
+      this.objectBack(def);
+    });
+    backSlot.appendChild(back);
+    // The scroll-to-top action: the object's PERMANENT instance re-parents
+    // into its own RESERVED slot — the floating satellite (headerless v1
+    // affordance, absolute top-right of the column) would land exactly on
+    // this cluster and cover the close. The slot is always 40px, so the
+    // close never shifts when the button appears on scroll or hides again.
+    // unmountFvHeader returns it to the object root — the same element
+    // identity the wide header's rescue and the timeline header's guests
+    // keep.
+    const scrollSlot = document.createElement('div');
+    scrollSlot.className = 'fv-header__scroll-slot';
+    const scrollTop = active.querySelector(
+      "[data-focus-action='scroll-top']"
+    ) as HTMLElement | null;
+    if (scrollTop) scrollSlot.appendChild(scrollTop);
+    // Reserved order: the back lands LEFT of the scroll-to-top (the
+    // row-reverse flip reads the appends inner-to-outer; sidebar left
+    // runs the natural order — the close stays outermost in both).
+    endCell.appendChild(scrollSlot);
+    endCell.appendChild(backSlot);
+    endCell.appendChild(close);
+    bar.appendChild(endCell);
     // Sidebar-edge cluster: the settings gear (per-object settings) —
     // same toggle contract as the timeline header's gear and the
     // wide header's — plus the view's optional lead (e.g. the
@@ -2036,37 +2169,6 @@ export class FocusStage {
       if (gear) sideCell.appendChild(gear);
       bar.appendChild(sideCell);
     }
-    // Close: leaves the focus back to the SV grid — the same action the
-    // timeline header's exit carries. It shares the END cell with the
-    // back button: [back-slot][close], the slot reserved (always 40px)
-    // so the close never shifts when the back appears — this is the
-    // back button's ONE standard place app-wide.
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
-    close.setAttribute('aria-label', _('Close'));
-    close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
-    close.addEventListener('click', () => void this.close());
-    const endCell = document.createElement('div');
-    endCell.className = 'fv-header__end';
-    const backSlot = document.createElement('div');
-    backSlot.className = 'fv-header__back-slot';
-    const back = document.createElement('button');
-    back.type = 'button';
-    back.className =
-      'btn-v2 btn-v2--outline btn-v2--circle focus-content__back';
-    back.setAttribute('data-focus-action', 'back');
-    back.setAttribute('aria-label', _('Back'));
-    back.hidden = !(this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false);
-    back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
-    back.addEventListener('click', e => {
-      e.stopPropagation();
-      this.objectBack(def);
-    });
-    backSlot.appendChild(back);
-    endCell.appendChild(backSlot);
-    endCell.appendChild(close);
-    bar.appendChild(endCell);
     // Home above the surface slot — row 1 of the column grid.
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', bar);
@@ -2076,13 +2178,19 @@ export class FocusStage {
   /** Teardown of the generic fv-header: lead guests back to their
    * recorded spots FIRST (defensively — the recorded parents may live
    * in a cached, disconnected view element; restore into them ANYWAY,
-   * the guests ride the cache back on reopen), then the bar itself. */
+   * the guests ride the cache back on reopen), then the bar itself.
+   * The re-parented scroll-top is the object's PERMANENT resident —
+   * it leaves the bar before the bar dies (same identity contract the
+   * wide header's rescue and the timeline header's guests keep). */
   private unmountFvHeader(): void {
     for (const { el, parent, next } of this.fvHeaderLeadGuests) {
       if (next && next.parentElement === parent) parent.insertBefore(el, next);
       else parent.appendChild(el);
     }
     this.fvHeaderLeadGuests = [];
+    this.fvHeader
+      ?.querySelectorAll("[data-focus-action='scroll-top']")
+      .forEach(b => b.closest('main.focus-content')?.appendChild(b));
     this.fvHeader?.remove();
     this.fvHeader = null;
   }
@@ -2308,6 +2416,22 @@ export class FocusStage {
     tab.addEventListener('click', () => this.toggleStackDrawer());
     this.root.appendChild(tab);
     this.drawerHandle = tab;
+    // Occlusion guard listeners: window-capture scroll catches every
+    // inner scroller; torn down in destroy() (window outlives the tab).
+    const onTabReflow = (): void => this.scheduleDrawerTabOcclusion();
+    window.addEventListener('scroll', onTabReflow, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener('resize', onTabReflow);
+    this.drawerTabOcclusionTeardown = () => {
+      window.removeEventListener('scroll', onTabReflow, { capture: true });
+      window.removeEventListener('resize', onTabReflow);
+      if (this.drawerTabOcclusionRaf) {
+        cancelAnimationFrame(this.drawerTabOcclusionRaf);
+        this.drawerTabOcclusionRaf = 0;
+      }
+    };
 
     this.settingsPieces = this.buildSettingsPieces();
     this.loadmonBtn = this.buildLoadmonButton();
@@ -2419,13 +2543,14 @@ export class FocusStage {
   }
 
   /**
-   * The surface's two feed dropdowns ride the stack: the tab selector
-   * (the .tabs row itself — its collapsed state IS the dropdown, the
-   * Tabs component keeps managing it in place) and the Latest filter.
-   * Portaled with a restore contract; the row sits one line below the
-   * write action. The observer catches late surfaces (buildTabs is
-   * async) and rebuilds (tribe edits): a fresh .tabs replaces the
-   * portaled one (detaching the old one cleans up its Tabs wiring).
+   * The surface's feed dropdowns ride the header: phone (timeline) gets
+   * the .tabs row itself portaled (its collapsed state IS the tab
+   * selector, the Tabs component keeps managing it in place) plus the
+   * Latest filter; wide gets the Latest filter and the timeline's NATIVE
+   * secondary selector — tab rows never portal on wide (v2 desktop
+   * carries the v1 tab rows; the row stays on its surface, the observer
+   * just catches rebuilds to purge stale leftovers). Portaled with a
+   * restore contract; the row sits one line below the write action.
    */
   private mountSurfaceDropdowns(
     section: HTMLElement,
@@ -2438,12 +2563,9 @@ export class FocusStage {
     if (flatCell) {
       // Phone timeline header: the cell IS the portal home — both
       // dropdowns pack left inside it (the object row itself is the
-      // split: dropdowns left, gear right). No class toggling — the
-      // cell's class is fixed, the 1-vs-2 distribution the split/right
-      // classes handle on the wide header happens here via the cell's
-      // grid tracks.
+      // split: dropdowns left, gear right). Fixed class — the cell's
+      // styling never toggles.
       row.className = 'fv-header-timeline__dropdowns';
-      this.dropdownRowTogglesSplit = false;
       section.appendChild(row);
       // Layout-driven wrap re-measures (resize, rotation, keyboard).
       if (typeof ResizeObserver !== 'undefined') {
@@ -2452,10 +2574,12 @@ export class FocusStage {
         this.dropdownCellRo.observe(row);
       }
     } else {
-      const write = section.querySelector('[data-focus-stack-write]');
-      if (write) write.insertAdjacentElement('afterend', row);
-      else section.appendChild(row);
-      this.dropdownRowTogglesSplit = true;
+      // Wide content header: the row LEADS the grid (track 1) — both
+      // dropdowns pack left, the header's gap track follows. Fixed
+      // class, no split/right toggling (the old fill-track placement
+      // is gone).
+      row.className = 'focus-content-header__dropdowns';
+      section.appendChild(row);
     }
     this.dropdownRow = row;
     this.syncSurfaceDropdowns(host);
@@ -2472,34 +2596,74 @@ export class FocusStage {
   private syncSurfaceDropdowns(host: HTMLElement): void {
     const row = this.dropdownRow;
     if (!row) return;
+    const phoneCell = row.classList.contains('fv-header-timeline__dropdowns');
     const tabs = host.querySelector('.tabs') as HTMLElement | null;
     const latest = host.querySelector(
-      '.timeline-view-dropdown'
+      '.timeline-primary-dropdown'
     ) as HTMLElement | null;
     // Latest FIRST in the row (insert at the start): a rebuilt surface
     // ships a fresh dropdown while the old one is already gone (the
     // timeline's destroy tears its dropdown down) — appending would
-    // park it BEHIND the tabs and flip the cell order (the timeline
-    // header layout expects Latest left, tabs right).
+    // park it BEHIND the secondary and flip the cell order (the timeline
+    // header layout expects Latest left, the tab selector right).
     if (latest && latest.parentElement !== row) {
       this.portalDropdownGuest(latest, true);
     }
+    // The native secondary (the wide header's tab selector — TimelineView
+    // builds it as a real NnDropdown): WIDE only, second in the row. The
+    // phone flat cell keeps the collapsed-tabs dropdown (it rides inside
+    // the portaled .tabs row); the native one stays hidden at its
+    // surface home there.
+    if (!phoneCell) {
+      // Direct-child scope: the collapsed-tabs artifact carries the same
+      // identity class (the phone Latest parks beside it via the marker
+      // transfer) — only the NATIVE selector is a direct child of the
+      // tabs container, so a wide collapse must never get portaled here.
+      const secondary = host.querySelector(
+        '.timeline-view__tabs-container > .timeline-secondary-dropdown'
+      ) as HTMLElement | null;
+      const portaledSecondary = row.querySelector(
+        ':scope > .timeline-secondary-dropdown'
+      );
+      // NOTE: no "secondary gone" purge here — once portaled, the native
+      // lives OUTSIDE host, so a host lookup can never see it again; a
+      // purge keyed on that lookup would kill the live guest on the next
+      // observer tick. Replacement (surface rebuilt its header) is
+      // handled by the branch above: the fresh native removes the old
+      // portaled one on arrival.
+      if (secondary && secondary !== portaledSecondary) {
+        portaledSecondary?.remove();
+        this.portalDropdownGuest(secondary);
+      }
+    }
     const portaledTabs = row.querySelector('.tabs');
-    if (tabs && tabs !== portaledTabs) {
-      portaledTabs?.remove();
-      this.portalDropdownGuest(tabs);
+    if (phoneCell) {
+      // Phone flat cell: the collapsed-tabs dropdown IS the tab selector
+      // — the row portals (timeline phone header), the Tabs component
+      // keeps managing it in place. The collapse-to-dropdown transform
+      // stays the mobile tab mechanism everywhere (user contract).
+      if (tabs && tabs !== portaledTabs) {
+        portaledTabs?.remove();
+        this.portalDropdownGuest(tabs);
+      }
+    } else if (portaledTabs && portaledTabs !== tabs) {
+      // Wide: tab rows NEVER portal — every surface keeps its own tab
+      // row (the collapsed-in-header "All" dropdown regression; v2
+      // desktop carries the v1 tab rows, dropdowns there are native
+      // NnDropdowns only). A portaled leftover here is a replaced row
+      // (the surface rebuilt its header while the old row sat portaled)
+      // — detach it: the Tabs wiring self-cleans on its isConnected
+      // check, the guest purge below drops the dead entry.
+      portaledTabs.remove();
     }
-    // Both ride the row → split (tab selector left, Latest right);
-    // Latest alone → right-aligned. Phone flat cell: no toggling —
-    // the cell's class is fixed (see mountSurfaceDropdowns).
-    if (this.dropdownRowTogglesSplit) {
-      const wanted = row.children.length > 1 ? 'l-row--split' : 'l-row--right';
-      if (row.className !== wanted) row.className = wanted;
-    }
+    // Replacement purge: guest entries whose element left the DOM (the
+    // replaced portaled guest was removed) would re-insert a detached
+    // zombie on teardown — prune them.
+    this.dropdownGuests = this.dropdownGuests.filter(g => g.el.isConnected);
     // Phone flat cell: re-measure the long-value wrap after every
     // portal (a fresh tab row lands with its trigger still unbuilt —
     // retry frames cover the fit-check's async collapse).
-    if (row.classList.contains('fv-header-timeline__dropdowns')) {
+    if (phoneCell) {
       this.dropdownWrapRaf = requestAnimationFrame(() =>
         this.syncDropdownWrap()
       );
@@ -2540,7 +2704,7 @@ export class FocusStage {
     cancelAnimationFrame(this.dropdownWrapRaf);
     const tabs = cell.querySelector(':scope > .tabs') as HTMLElement | null;
     const latest = cell.querySelector(
-      ':scope > .timeline-view-dropdown'
+      ':scope > .timeline-primary-dropdown'
     ) as HTMLElement | null;
     const trigger = tabs?.querySelector(
       '.nn-dropdown__trigger'
@@ -2585,7 +2749,6 @@ export class FocusStage {
   private unmountSurfaceDropdowns(): void {
     this.dropdownMo?.disconnect();
     this.dropdownMo = null;
-    this.dropdownRowTogglesSplit = false;
     // Wrap measurement teardown: pending retry frame off, cell RO off.
     cancelAnimationFrame(this.dropdownWrapRaf);
     this.dropdownWrapRaf = 0;
@@ -2602,31 +2765,32 @@ export class FocusStage {
 
   /** The meta footer content — v1 sidebar-bottom parity, minus the
    * date/time display: the download action (system browser on desktop,
-   * store-app route on web), the release version and the About link. */
-  private buildMetaEl(): HTMLElement {
-    const meta = document.createElement('div');
-    meta.className = 'focus-meta';
-    meta.innerHTML = `
+   * store-app route on web), the release version and the About link.
+   * The rows are appended DIRECTLY into the section — no wrapper div —
+   * so the section's `section > *` rhythm spaces each row itself. */
+  private buildMetaEl(): DocumentFragment {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = `
       <div class="focus-meta__row">
         <button type="button" class="btn-v2 btn-v2--outline focus-meta__download" data-meta-download>
           <svg aria-hidden="true"><use href="#icon-download"/></svg>
-          ${_('Download')}
+          ${_('Download NoorNote')}
         </button>
       </div>
-      <div class="focus-meta__row">
+      <div class="form__row l-row--split">
         <span class="focus-meta__version">v${__APP_VERSION__}</span>
-      </div>
-      <div class="focus-meta__row">
         <a href="/about" class="focus-meta__about" data-meta-about>${_('About')}</a>
       </div>`;
-    meta
+    tpl.content
       .querySelector('[data-meta-download]')
       ?.addEventListener('click', () => void this.openDownloadPage());
-    meta.querySelector('[data-meta-about]')?.addEventListener('click', e => {
-      e.preventDefault();
-      Router.getInstance().navigate('/about');
-    });
-    return meta;
+    tpl.content
+      .querySelector('[data-meta-about]')
+      ?.addEventListener('click', e => {
+        e.preventDefault();
+        Router.getInstance().navigate('/about');
+      });
+    return tpl.content;
   }
 
   /** v1 download parity: system browser on desktop, new tab on Android,
@@ -2755,6 +2919,20 @@ export class FocusStage {
    * per phone detail swap (the variant follows the list ↔ detail
    * state).
    */
+  /** Rescue the per-object back/scroll-top buttons out of the dying
+   * header back into their owner's object root — the buttons are
+   * permanent residents of the object (listeners, tooltip and the
+   * scroll state ride the elements), the header is disposable. Runs
+   * before EVERY header removal: rebuilds AND the focus teardown (a
+   * header removal must never destroy them). */
+  private rescueActionButtons(): void {
+    this.contentHeader
+      ?.querySelectorAll(
+        "[data-focus-action='back'], [data-focus-action='scroll-top']"
+      )
+      .forEach(b => b.closest('main.focus-content')?.appendChild(b));
+  }
+
   private mountContentHeader(
     active: HTMLElement,
     activeId: string,
@@ -2765,6 +2943,7 @@ export class FocusStage {
     // time. This includes BOTH phone header variants (the timeline
     // header and the generic one) — the variant choice below rebuilds
     // the right one.
+    this.rescueActionButtons();
     this.contentHeader?.remove();
     this.contentHeader = null;
     this.contentFab?.remove();
@@ -2838,28 +3017,32 @@ export class FocusStage {
     }
     // Wide: the column's ONE header row — the row sits above the
     // surface slot, so nothing scrolls beneath it (no background, no
-    // sticky, no box-model exception anywhere).
+    // sticky, no box-model exception anywhere). The layout system
+    // carries the two-group split (l-row--split): the dropdowns cell
+    // leads left, the action cluster rides right.
     const header = document.createElement('div');
-    header.className = 'focus-content-header';
+    header.className = 'focus-content-header l-row--split';
     header.setAttribute('data-focus-content-header', '');
     // Clicks must never reach the grid (no object opens underneath).
     header.addEventListener('click', ev => ev.stopPropagation());
-    // Object gear (per-object settings) — same toggle contract the
-    // phone headers' gears have.
-    const gear = this.createObjectGear(def);
-    if (gear) header.appendChild(gear);
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
     slot?.insertAdjacentElement('beforebegin', header);
     this.contentHeader = header;
-    // The surface's two feed dropdowns ride the row (after the gear).
+    // The surface's two feed dropdowns LEAD the row (left cluster).
     this.mountSurfaceDropdowns(header, activeId);
-    // The write action closes the row (round icon button would waste
-    // the room — the full btn-v2 label fits beside the dropdowns).
+    // The right cluster cell (l-row--split's last child — pinned right).
+    // New action buttons (future share/co.) mount INTO this cell,
+    // inserted BEFORE the scroll-top anchor: they appear right of the
+    // reserved back slot, left of the chrome circles.
+    const actions = document.createElement('div');
+    actions.className = 'focus-content-header__actions';
+    header.appendChild(actions);
+    // The write action opens the cluster (the full btn-v2 label fits
+    // beside the circles).
     if (action && listState) {
       const write = document.createElement('button');
       write.type = 'button';
-      write.className = 'btn-v2 btn-v2--outline';
-      write.setAttribute('data-focus-stack-write', '');
+      write.className = 'btn-v2 btn-v2--outline focus-content-header__write';
       write.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
       write.addEventListener('click', ev => {
         ev.stopPropagation();
@@ -2868,11 +3051,34 @@ export class FocusStage {
       this.tooltipDisposers.push(
         Tooltip.attach(write, action.label, { placement: 'bottom' })
       );
-      header.appendChild(write);
+      actions.appendChild(write);
     }
-    // The exit X (back to the SV grid) — phone carries it in the
-    // timeline header's tools row or the generic header's close slot
-    // (the drawer tab owns the sidebar).
+    // The RESERVED back slot follows: right of the write button, the
+    // space is ALWAYS held (2rem circle footprint) — the back shows per
+    // the uniform rule (detail open, or the stack offers a step back)
+    // and the list state keeps the space either way.
+    // The old shared grid track (write + back in one column) wrapped
+    // the back to a second row when both actions rode the header.
+    const backSlot = document.createElement('span');
+    backSlot.className = 'focus-content-header__back-slot';
+    const backBtn = active.querySelector("[data-focus-action='back']");
+    if (backBtn) backSlot.appendChild(backBtn);
+    actions.appendChild(backSlot);
+    // The back + scroll-top circles follow: the object's PERMANENT
+    // instances (listeners and tooltip live on the element, re-parenting
+    // keeps them); rescueActionButtons() returns them to the object root
+    // on rebuilds/teardown.
+    const scrollTopBtn = active.querySelector(
+      "[data-focus-action='scroll-top']"
+    );
+    if (scrollTopBtn) actions.appendChild(scrollTopBtn);
+    // The object gear (per-object settings) — same toggle contract the
+    // phone headers' gears have.
+    const gear = this.createObjectGear(def);
+    if (gear) actions.appendChild(gear);
+    // The exit X (back to the SV grid) closes the row — phone carries
+    // it in the timeline header's tools row or the generic header's
+    // close slot (the drawer tab owns the sidebar).
     const exit = document.createElement('button');
     exit.type = 'button';
     exit.className =
@@ -2884,7 +3090,7 @@ export class FocusStage {
       ev.stopPropagation();
       void this.close();
     });
-    header.appendChild(exit);
+    actions.appendChild(exit);
   }
 
   /** The trio rows: built ONCE into the sidebar's notifiers section —
@@ -2959,6 +3165,10 @@ export class FocusStage {
     if (!aside || !wrapper) return;
     // The surface's dropdowns back into the timeline (restore contract).
     this.unmountSurfaceDropdowns();
+    // The per-object back/scroll-top buttons out of the header first —
+    // they are permanent residents of the object root, the header is
+    // per-focus and dies here.
+    this.rescueActionButtons();
     // The column's header row + FAB are per-focus — they die here.
     this.contentHeader?.remove();
     this.contentHeader = null;

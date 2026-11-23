@@ -16,6 +16,7 @@ import {
   lightboxContainerDataUrlsAttr,
 } from './lightboxImages';
 import { isDataSaverEnabled } from '../services/DataSaverService';
+import { TypedEventBus } from '../core/TypedEventBus';
 import { Tooltip } from '../components/ui/Tooltip';
 import { UserProfileService } from '../services/UserProfileService';
 import { Router } from '../services/Router';
@@ -37,10 +38,10 @@ function renderPlaceholder(
   const icon = type === 'video' ? '▶' : type === 'audio' ? '♪' : '🖼';
   const label =
     type === 'video'
-      ? 'Tap to load video'
+      ? _('Tap to load video')
       : type === 'audio'
-        ? 'Tap to load audio'
-        : 'Tap to load image';
+        ? _('Tap to load audio')
+        : _('Tap to load image');
   return `<div class="media-placeholder media-placeholder--${type}" data-src="${escapeHtmlAttr(url)}" data-type="${type}" data-index="${index}"${poster ? ` data-poster="${escapeHtmlAttr(poster)}"` : ''}${alt ? ` data-alt="${escapeHtmlAttr(alt)}"` : ''}><span class="media-placeholder__icon">${icon}</span><span class="media-placeholder__label">${label}</span></div>`;
 }
 
@@ -69,7 +70,7 @@ function renderVideo(item: MediaContent, index: number): string {
   const posterImg = poster
     ? `<img class="note-video-wrap__poster" src="${poster}" alt="" loading="lazy">`
     : '';
-  return `<div class="note-video-wrap" data-video-src="${src}" data-index="${index}"${posterData}${dimAttr}${styleAttr}>${posterImg}<span class="note-video-wrap__play" aria-hidden="true">▶</span></div>`;
+  return `<div class="note-video-wrap" data-ds-media="1" data-video-src="${src}" data-index="${index}"${posterData}${dimAttr}${styleAttr}>${posterImg}<span class="note-video-wrap__play" aria-hidden="true">▶</span></div>`;
 }
 
 // Re-export canonical MediaContent definition (single source of truth in NoteTypes.ts)
@@ -139,6 +140,7 @@ export function renderSingleMedia(
     case 'image':
       return lightboxImageHtml(item.url, index, {
         ...(item.alt ? { alt: item.alt } : {}),
+        extraAttrs: ' data-ds-media="1"',
         ...(isNSFW ? { extraClasses: ['note-image--nsfw-blur'] } : {}),
       });
     case 'video': {
@@ -146,12 +148,12 @@ export function renderSingleMedia(
       const videoId = getYouTubeVideoId(item.url);
       if (videoId) {
         const safeId = escapeHtmlAttr(videoId);
-        return `<div class="youtube-embed-wrapper"><div class="youtube-embed"><iframe src="https://www.youtube.com/embed/${safeId}" title="${_('YouTube video player')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><a href="https://www.youtube.com/watch?v=${safeId}" class="youtube-external-link">${_('Watch on YouTube')}</a></div>`;
+        return `<div class="youtube-embed-wrapper" data-ds-media="1"><div class="youtube-embed"><iframe src="https://www.youtube.com/embed/${safeId}" title="${_('YouTube video player')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><a href="https://www.youtube.com/watch?v=${safeId}" class="youtube-external-link">${_('Watch on YouTube')}</a></div>`;
       }
       return renderVideo(item, index);
     }
     case 'audio':
-      return `<audio src="${escapeHtmlAttr(item.url)}" controls preload="metadata" class="note-audio"></audio>`;
+      return `<audio src="${escapeHtmlAttr(item.url)}" controls preload="metadata" class="note-audio" data-ds-media="1"></audio>`;
     default:
       return '';
   }
@@ -240,23 +242,22 @@ export function renderMediaContent(
 
       switch (item.type) {
         case 'image': {
-          const img = lightboxImageHtml(
-            item.url,
-            index,
-            item.alt ? { alt: item.alt } : undefined
-          );
+          const img = lightboxImageHtml(item.url, index, {
+            ...(item.alt ? { alt: item.alt } : {}),
+            extraAttrs: ' data-ds-media="1"',
+          });
           return wrapImageCell(img, item);
         }
         case 'video': {
           const ytId = getYouTubeVideoId(item.url);
           if (ytId) {
             const safeId = escapeHtmlAttr(ytId);
-            return `<div class="youtube-embed-wrapper"><div class="youtube-embed"><iframe src="https://www.youtube.com/embed/${safeId}" title="${_('YouTube video player')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><a href="https://www.youtube.com/watch?v=${safeId}" class="youtube-external-link">${_('Watch on YouTube')}</a></div>`;
+            return `<div class="youtube-embed-wrapper" data-ds-media="1"><div class="youtube-embed"><iframe src="https://www.youtube.com/embed/${safeId}" title="${_('YouTube video player')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><a href="https://www.youtube.com/watch?v=${safeId}" class="youtube-external-link">${_('Watch on YouTube')}</a></div>`;
           }
           return renderVideo(item, index);
         }
         case 'audio':
-          return `<audio src="${escapeHtmlAttr(item.url)}" controls preload="metadata" class="note-audio"></audio>`;
+          return `<audio src="${escapeHtmlAttr(item.url)}" controls preload="metadata" class="note-audio" data-ds-media="1"></audio>`;
         case 'epub':
           return renderEpubCard(item);
         default:
@@ -461,51 +462,210 @@ export function startVideoThumbnailObserver(): void {
 }
 
 /**
+ * Build the real media element behind a Data Saver placeholder (shared by
+ * the tap-to-load handler and the effective-OFF swap). The element is
+ * marked `data-ds-media` — the reverse swap (effective ON) selects exactly
+ * these elements to rebuild placeholders from, so a flip ends in the same
+ * DOM a reload at the new state would render.
+ */
+function buildMediaElement(
+  src: string,
+  type: string,
+  opts: {
+    alt?: string | undefined;
+    index?: string | undefined;
+    poster?: string | undefined;
+  } = {}
+): HTMLElement | null {
+  if (type === 'image') {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = opts.alt || '';
+    img.className = 'note-image note-image--clickable';
+    img.loading = 'lazy';
+    img.dataset.imageIndex = opts.index || '0';
+    img.dataset.dsMedia = '1';
+    return img;
+  }
+  if (type === 'video') {
+    const video = document.createElement('video');
+    video.src = src;
+    video.controls = true;
+    video.className = 'note-video';
+    video.preload = 'metadata';
+    if (opts.poster) video.poster = opts.poster;
+    video.dataset.dsMedia = '1';
+    return video;
+  }
+  if (type === 'audio') {
+    const audio = document.createElement('audio');
+    audio.src = src;
+    audio.controls = true;
+    audio.preload = 'metadata';
+    audio.className = 'note-audio';
+    audio.dataset.dsMedia = '1';
+    return audio;
+  }
+  return null;
+}
+
+/**
  * Global tap-to-load handler for Data Saver placeholders.
- * Uses capture phase to fire BEFORE note-card click handlers (prevents SNV navigation).
+ * Runs in the CAPTURE phase and stops the event: the placeholder is a bare
+ * div, so the click would otherwise bubble into the note-card navigation
+ * (NoteStructureBuilder) and re-open the SNV — which re-renders the note and
+ * erases the swap ("tap → flicker → placeholder again"). Same contract as the
+ * blossom handler below.
  * Call once at app startup.
  */
 export function initMediaPlaceholderHandler(): void {
-  document.body.addEventListener('click', e => {
-    const placeholder = (e.target as HTMLElement).closest(
-      '.media-placeholder'
-    ) as HTMLElement;
-    if (!placeholder) return;
+  document.body.addEventListener(
+    'click',
+    e => {
+      const placeholder = (e.target as HTMLElement).closest(
+        '.media-placeholder'
+      ) as HTMLElement;
+      if (!placeholder) return;
+      e.preventDefault();
+      e.stopPropagation();
 
-    const src = placeholder.dataset.src;
-    const type = placeholder.dataset.type;
-    if (!src || !type) return;
+      const src = placeholder.dataset.src;
+      const type = placeholder.dataset.type;
+      if (!src || !type) return;
 
-    let el: HTMLElement;
-    if (type === 'image') {
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = placeholder.dataset.alt || '';
-      img.className = 'note-image note-image--clickable';
-      img.loading = 'lazy';
-      img.dataset.imageIndex = placeholder.dataset.index || '0';
-      el = img;
-    } else if (type === 'video') {
-      const video = document.createElement('video');
-      video.src = src;
-      video.controls = true;
-      video.className = 'note-video';
-      video.preload = 'metadata';
-      if (placeholder.dataset.poster) video.poster = placeholder.dataset.poster;
-      el = video;
-    } else if (type === 'audio') {
-      const audio = document.createElement('audio');
-      audio.src = src;
-      audio.controls = true;
-      audio.preload = 'metadata';
-      audio.className = 'note-audio';
-      el = audio;
-    } else {
-      return;
+      const el = buildMediaElement(src, type, {
+        alt: placeholder.dataset.alt,
+        index: placeholder.dataset.index,
+        poster: placeholder.dataset.poster,
+      });
+      if (!el) return;
+      placeholder.replaceWith(el);
+    },
+    true
+  );
+}
+
+/**
+ * Rebuild a tap-to-load placeholder from a mounted media element — the
+ * reload-with-Data-Saver-ON shape of the same media item.
+ */
+function buildPlaceholderFrom(
+  type: string,
+  url: string,
+  index: string,
+  alt?: string,
+  poster?: string
+): HTMLElement | null {
+  if (!url) return null;
+  const parse = document.createElement('div');
+  parse.innerHTML = renderPlaceholder(
+    type,
+    url,
+    Number(index) || 0,
+    alt,
+    poster
+  );
+  return (parse.firstElementChild as HTMLElement) ?? null;
+}
+
+/**
+ * Effective ON: every data-saver-gated media element goes back to its
+ * tap-to-load placeholder — the DOM a reload in this state would render.
+ * Keyed to the `data-ds-media` marker (render templates + swapped-in
+ * elements), never to broad media classes: non-gated images (listing cards,
+ * article bodies, avatars) must survive the flip untouched.
+ */
+function swapLoadedMediaToPlaceholders(): void {
+  document.querySelectorAll('[data-ds-media]').forEach(node => {
+    const el = node as HTMLElement;
+    let placeholder: HTMLElement | null = null;
+    if (el instanceof HTMLImageElement) {
+      placeholder = buildPlaceholderFrom(
+        'image',
+        el.getAttribute('src') || '',
+        el.dataset.imageIndex || '0',
+        el.getAttribute('alt') || undefined
+      );
+    } else if (el.classList.contains('note-video-wrap')) {
+      placeholder = buildPlaceholderFrom(
+        'video',
+        el.dataset.videoSrc || '',
+        el.dataset.index || '0',
+        undefined,
+        el.dataset.poster
+      );
+    } else if (el.classList.contains('youtube-embed-wrapper')) {
+      const watch = el.querySelector(
+        '.youtube-external-link'
+      ) as HTMLAnchorElement | null;
+      placeholder = watch
+        ? buildPlaceholderFrom('video', watch.getAttribute('href') || '', '0')
+        : null;
+    } else if (el instanceof HTMLVideoElement) {
+      placeholder = buildPlaceholderFrom(
+        'video',
+        el.getAttribute('src') || '',
+        '0',
+        undefined,
+        el.getAttribute('poster') || undefined
+      );
+    } else if (el instanceof HTMLAudioElement) {
+      placeholder = buildPlaceholderFrom(
+        'audio',
+        el.getAttribute('src') || '',
+        '0'
+      );
     }
-
-    placeholder.replaceWith(el);
+    if (!placeholder) return;
+    // Tagged images sit in a .note-media__cell together with their tagline —
+    // the reload-at-ON shape renders the bare placeholder without the cell.
+    const cell = el.parentElement?.classList.contains('note-media__cell')
+      ? el.parentElement
+      : null;
+    (cell ?? el).replaceWith(placeholder);
   });
+}
+
+/**
+ * Effective OFF: every remaining tap-to-load placeholder mounts its media
+ * (the v1 switch's inline swap, centralized — blossom placeholders carry no
+ * data-src and keep their own resolution flow).
+ */
+function swapPlaceholdersToLoadedMedia(): void {
+  document.querySelectorAll('.media-placeholder[data-src]').forEach(node => {
+    const ph = node as HTMLElement;
+    const src = ph.dataset.src;
+    const type = ph.dataset.type;
+    if (!src || !type) return;
+    const el = buildMediaElement(src, type, {
+      alt: ph.dataset.alt,
+      index: ph.dataset.index,
+      poster: ph.dataset.poster,
+    });
+    if (!el) return;
+    ph.replaceWith(el);
+  });
+}
+
+/**
+ * Apply the effective Data Saver state to all mounted media — the DOM half
+ * of a state flip (switch toggle or tier crossing): ON tears loaded media
+ * back down to placeholders, OFF mounts everything waiting behind them.
+ */
+export function applyDataSaverMediaState(): void {
+  if (isDataSaverEnabled()) swapLoadedMediaToPlaceholders();
+  else swapPlaceholdersToLoadedMedia();
+}
+
+/**
+ * Listen for Data Saver flips and re-apply the media state. Call once at
+ * app startup — the tier watcher in DataSaverService re-emits the same
+ * event on breakpoint crossings, so toggle and tier share this path.
+ */
+export function initDataSaverMediaSync(): void {
+  TypedEventBus.getInstance().on('data-saver:changed', () =>
+    applyDataSaverMediaState()
+  );
 }
 
 /**
@@ -598,6 +758,20 @@ export function initBlossomMediaHandler(): void {
     },
     true
   );
+
+  // A flip to effective OFF must adopt placeholders that registered while
+  // ON: they are marked blossomObserved but were never handed to the
+  // observer (tap-to-load covered them there) — without this they would sit
+  // unresolved forever after a tier crossing / switch flip.
+  TypedEventBus.getInstance().on('data-saver:changed', ({ enabled }) => {
+    if (enabled) return;
+    document.querySelectorAll('.blossom-media').forEach(node => {
+      const el = node as HTMLElement;
+      if (el.dataset.blossomState) return;
+      el.dataset.blossomObserved = '1';
+      observer!.observe(el);
+    });
+  });
 }
 
 /**
@@ -650,6 +824,7 @@ async function mountBlossomMedia(placeholder: HTMLElement): Promise<void> {
     wrap.className = 'note-video-wrap';
     wrap.dataset.videoSrc = resolution.contentUrl;
     wrap.dataset.index = String(index);
+    wrap.dataset.dsMedia = '1';
     wrap.innerHTML =
       '<span class="note-video-wrap__play" aria-hidden="true">▶</span>';
     placeholder.replaceWith(wrap);
@@ -662,6 +837,7 @@ async function mountBlossomMedia(placeholder: HTMLElement): Promise<void> {
     audio.controls = true;
     audio.preload = 'metadata';
     audio.className = 'note-audio';
+    audio.dataset.dsMedia = '1';
     placeholder.replaceWith(audio);
     return;
   }
@@ -686,6 +862,7 @@ async function mountBlossomMedia(placeholder: HTMLElement): Promise<void> {
   img.alt = '';
   img.loading = 'lazy';
   img.className = 'note-image note-image--clickable';
+  img.dataset.dsMedia = '1';
   if (placeholder.dataset.nsfw === 'true') {
     img.classList.add('note-image--nsfw-blur');
   }

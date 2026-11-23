@@ -116,6 +116,31 @@ describe('parseFocusUrl', () => {
     });
   });
 
+  it('maps the /reply detail variants (flat reply composer)', () => {
+    expect(parseFocusUrl('/note/nevent1qqq/reply')).toEqual({
+      defId: 'social',
+      kind: 'detail',
+      param: 'nevent1qqq',
+      reply: true,
+    });
+    // Shared route: the /reply variant resolves like the detail itself.
+    expect(parseFocusUrl('/note/nevent1/reply', 'notifications')).toEqual({
+      defId: 'notifications',
+      kind: 'detail',
+      param: 'nevent1',
+      reply: true,
+    });
+    expect(parseFocusUrl('/article/naddr1abc/reply')).toEqual({
+      defId: 'articles',
+      kind: 'detail',
+      param: 'naddr1abc',
+      reply: true,
+    });
+    // A plain detail param must not swallow a /reply suffix — the note
+    // id segment is one path step, the suffix is its own.
+    expect(parseFocusUrl('/note/nevent1qqq/reply/extra')).toBeNull();
+  });
+
   it('resolves the shared /note route via the active object', () => {
     expect(parseFocusUrl('/note/nevent1', 'notifications')).toEqual({
       defId: 'notifications',

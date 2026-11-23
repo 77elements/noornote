@@ -3,7 +3,7 @@
  * Centralized event listener setup for modals with compose/preview functionality
  *
  * Single Responsibility: Handle tab switching, textarea input, and action buttons
- * Used by: PostNoteModal, ReplyModal
+ * Used by: PostNoteModal, the reply composer
  */
 
 export type TabMode = 'edit' | 'preview' | 'drafts';

@@ -1,12 +1,22 @@
 /**
- * Tabs — central UI component for every `.tabs` row (v1 + v2).
+ * Tabs — central UI component for every `.tabs` row (Focus UI only).
  *
- * The horizontal scrollbar of `.tabs--scrollable` is gone: when the tab
- * buttons don't fit their container, the row collapses into an NnDropdown
- * (the app's standard select design); when room returns, the button row
- * comes back. Selection works both ways — picking an option clicks the
- * underlying tab (all existing caller wiring keeps working), and external
- * active-class changes sync back into the dropdown label.
+ * v2 phone: when the tab buttons don't fit their container, the row
+ * collapses into an NnDropdown (the app's standard select design); when
+ * room returns, the button row comes back. Selection works both ways —
+ * picking an option clicks the underlying tab (all existing caller
+ * wiring keeps working), and external active-class changes sync back
+ * into the dropdown label.
+ *
+ * v2 desktop: the plain tab row ALWAYS stays — the v1 tab rows carry
+ * over and overflow falls back to the `.tabs--scrollable` strip; a
+ * dropdown on desktop is a deliberate native NnDropdown, never an
+ * automatic collapse.
+ *
+ * The collapse variant is v2-only: v1 (classic interface) keeps the
+ * classic `.tabs--scrollable` strip — the mode gates read the documented
+ * `ui--focus` html class and the html::after mode sentinel (attach
+ * skips in v1, check() flips live).
  *
  * JS lives here, all styling in styles/molecules/_tabs.scss — one central
  * component, same pattern as Tooltip / NnDropdown / Switch.
@@ -19,10 +29,32 @@
  */
 
 import { NnDropdown } from './NnDropdown';
+import { escapeHtmlAttr } from '../../helpers/escapeHtml';
 
 const OVERFLOW_TOLERANCE_PX = 1;
 const COLLAPSED_CLASS = 'tabs--collapsed';
 const DROPDOWN_CLASS = 'tabs__dropdown';
+
+/**
+ * The v2 mode gate, read as the documented html class (focusUiSetting:
+ * "Gating works via the `ui--focus` class on <html>"). Read directly
+ * instead of importing the helper — focusUiSetting drags the whole shell
+ * mount into this component's boot chunk.
+ */
+const focusUiActive = (): boolean =>
+  document.documentElement.classList.contains('ui--focus');
+
+/**
+ * The phone/wide gate, read CSS-as-truth from the canonical
+ * src/styles/base/_screensize.scss sentinel (html::after: 'phone'
+ * <768, 'tablet' 768–1023, 'desktop' ≥1024 — LayoutService reads the
+ * same value): FV phone = the screensize phone tier, FV wide = tablet
+ * + desktop. JS never measures the viewport.
+ */
+const PHONE_CONTENT = '"phone"';
+const phoneMode = (): boolean =>
+  getComputedStyle(document.documentElement, '::after').content ===
+  PHONE_CONTENT;
 
 /**
  * Forced-collapse flag (data-tabs-collapse="phone" on the container):
@@ -70,6 +102,11 @@ export class Tabs {
    */
   static attach(container: HTMLElement): () => void {
     if (Tabs.wired.has(container)) return () => {};
+    // The collapse-to-dropdown variant is v2-only: v1 keeps the classic
+    // horizontally-scrollable tab strip (.tabs--scrollable). Unwired rows
+    // in v1 stay plain; rows wired under v2 drop their dropdown via the
+    // live gate in check() when the interface flips.
+    if (!focusUiActive()) return () => {};
     Tabs.wired.add(container);
     // Environments without ResizeObserver (tests): no wiring, the row
     // keeps its plain scroll behavior there.
@@ -79,6 +116,14 @@ export class Tabs {
     let host: HTMLElement | null = null;
     let scheduled = false;
     let measurer: HTMLElement | null = null;
+    // Identity marker (data-dropdown-identity on the container): the
+    // value is a class name this row's collapsed dropdown carries ON
+    // TOP of the generic chrome (host slot + NnDropdown root) — the
+    // stable JS identification hook for callers that must tell one
+    // tabs row's dropdown from another (e.g. the timeline's feed
+    // filter). JS identifies via it; styling stays with the generic
+    // classes.
+    const identityClass = container.dataset.dropdownIdentity || '';
 
     const tabs = (): HTMLElement[] => [
       ...container.querySelectorAll<HTMLElement>(':scope > .tab'),
@@ -94,6 +139,24 @@ export class Tabs {
       });
     };
 
+    /**
+     * Dropdown label of one tab. Text tabs answer with their text; a tab
+     * whose visible content is an image (the emoji picker's custom-emoji
+     * tab) has none — its label would collapse to '' and both the menu
+     * entry and the mirrored trigger render empty. There the label IS
+     * the image (innerHTML — NnDropdown renders labels as HTML), so the
+     * collapsed row still shows the emoji it stands for.
+     */
+    const tabLabel = (t: HTMLElement): string => {
+      const img = t.querySelector('img');
+      if (img) {
+        const src = img.getAttribute('src') ?? '';
+        const alt = img.getAttribute('alt') ?? '';
+        return `<img class="custom-emoji" src="${escapeHtmlAttr(src)}" alt="${escapeHtmlAttr(alt)}" />`;
+      }
+      return (t.textContent || '').trim();
+    };
+
     const buildDropdown = (): void => {
       const list = tabs();
       if (!list.length) return;
@@ -102,16 +165,20 @@ export class Tabs {
       );
       container.classList.add(COLLAPSED_CLASS);
       host = document.createElement('div');
-      host.className = DROPDOWN_CLASS;
+      host.className = identityClass
+        ? `${DROPDOWN_CLASS} ${identityClass}`
+        : DROPDOWN_CLASS;
       container.appendChild(host);
       dropdown = new NnDropdown({
         options: list.map((t, i) => ({
           value: String(i),
-          label: (t.textContent || '').trim(),
+          label: tabLabel(t),
         })),
         selectedValue: String(Math.max(0, activeIndex)),
         width: '100%',
-        className: DROPDOWN_CLASS,
+        className: identityClass
+          ? `${DROPDOWN_CLASS} ${identityClass}`
+          : DROPDOWN_CLASS,
         // Selecting an option clicks the real tab — the caller's own
         // listener does the switching, Tabs only mirrors the result.
         onChange: value => tabs()[Number(value)]?.click(),
@@ -180,6 +247,24 @@ export class Tabs {
         measurer?.remove();
         measurer = null;
         teardownDropdown();
+        return;
+      }
+      // Live mode gate: the row stayed wired across an interface flip to
+      // v1 — drop the dropdown and idle (the wiring survives a flip back
+      // to v2; the fit-check resumes there).
+      if (!focusUiActive()) {
+        if (dropdown) teardownDropdown();
+        return;
+      }
+      // v2 desktop: the plain tab row STAYS — the v1 tab rows carry over
+      // and overflow falls back to the scrollable strip; a dropdown on
+      // desktop is a deliberate native NnDropdown, never an automatic
+      // collapse (the 646px content cap would otherwise collapse the
+      // timeline row permanently at EVERY window size). The collapse
+      // transform is the phone mechanism: forced rows always, other
+      // phone rows via the fit-check below.
+      if (!phoneMode()) {
+        if (dropdown) teardownDropdown();
         return;
       }
       // Not yet laid out (hidden view at mount time): wait for a box.

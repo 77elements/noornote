@@ -219,6 +219,40 @@
 }
 
 // ========================================
+// Icon Button (toolbar icons)
+// ========================================
+// v1 molecule (classic interface). The v2 flat composer uses the
+// btn-v2 circle molecule instead — this class stays out of v2 markup.
+
+.btn-icon {
+  display: inline-block;
+  padding: calc($gap / 2);
+  border: none;
+  border-radius: 0.125rem;
+  color: var(--color-3);
+  background-color: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: all 0.2s ease;
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-6);
+    background-color: color-mix(in srgb, var(--color-6) 10%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  svg {
+    display: block;
+  }
+}
+
+// ========================================
 // v2 Button (icon + label)
 // ========================================
 // v2-only — NEVER in v1 (the name is the contract). The quiet
@@ -312,6 +346,44 @@
 
   span {
     display: inline-block;
+  }
+}
+
+// ========================================
+// v2 Follow Buttons — outline / filled by state
+// ========================================
+// Every follow/unfollow button renders as a v2 pill while the Focus UI is
+// active: outline for the "Follow" action, filled in the Unfollow state.
+// The markup keeps its v1 classes (the .btn-v2 name contract: v2 classes
+// never appear in shared markup) — the v2 scope restyles the dedicated
+// `follow-action-btn` hook (FollowManager: profile, hover card, dropdown
+// trigger) plus the list buttons' own classes. The v1 glass hover
+// background is re-asserted per state so the outline keeps its flat
+// surface, and the dropdown chevron keeps its 12px glyph against the
+// shared v2 svg sizing.
+html.ui--focus {
+  .follow-action-btn:not(.follow-action-btn--unfollow),
+  .external-follow-item__follow-btn {
+    @extend .btn-v2--outline;
+
+    &:hover {
+      background-color: var(--color-1);
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  .follow-action-btn--unfollow,
+  .follow-item__unfollow-btn,
+  .external-follow-item__unfollow-btn {
+    @extend .btn-v2--filled;
+
+    &:hover {
+      background-color: var(--color-4);
+    }
   }
 }
 

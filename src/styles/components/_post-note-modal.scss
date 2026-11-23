@@ -136,24 +136,6 @@
     gap: $gap;
   }
 
-  // The v2 toolbar row: action icons AND the chrome trio (client tag,
-  // relay selector, expiry clock) share ONE seamless row — the flex gap
-  // replaces the template-whitespace spacing. Scoped here; the v1 modal
-  // keeps its inline-block flow.
-  .post-note-toolbar {
-    display: flex;
-    align-items: center;
-    gap: calc($gap / 2);
-    flex-wrap: wrap;
-  }
-
-  // The chrome trio drops its header margins in the row — the row's gap
-  // does the spacing.
-  .post-note-toolbar .post-note-client-tag,
-  .post-note-toolbar .post-note-relay-selector {
-    margin-inline-start: 0;
-  }
-
   // Tab row portaled into a stage header (phone fv-header cluster, wide
   // content header row): the leftover wrapper holds only whitespace —
   // collapse it so no empty row eats composer height. `:has(*)` (any
@@ -165,6 +147,67 @@
   // Poll slot: the empty placeholder must not claim a composer row.
   .post-note-poll-slot:empty {
     display: none;
+  }
+
+  // ── Reply variant (flat reply composer, /note/:ref/reply) ──────────
+  // The parent note window replaces the title row and rides above the
+  // composer; the composer's body-row mechanics stay the base block's.
+  &--reply {
+    grid-template-rows: minmax(min-content, auto) minmax(min-content, 1fr);
+
+    > .new-note-view__parent {
+      grid-row: 1;
+    }
+
+    > .post-note-composer {
+      grid-row: 2;
+    }
+
+    @include tablet-big {
+      padding-bottom: 0;
+    }
+
+    // Parent note context (the note being replied to) — compact, capped,
+    // scrolls. ISL + note menu are display-only here.
+    > .new-note-view__parent {
+      max-height: 200px;
+      overflow-y: auto;
+      @include custom-scrollbar;
+
+      .isl,
+      .note-menu-trigger {
+        display: none;
+      }
+    }
+
+    // Unfetchable parent (deep link to a gone note): visible failure
+    // state; the composer stays inert (no parent = no reply tags).
+    .new-note-view__parent-error {
+      @extend %small;
+
+      padding: $gap;
+      border: 1px solid var(--color-3);
+      border-radius: $radius-xl;
+    }
+
+    // Reply textarea — a couple of lines taller than the default.
+    .textarea {
+      min-height: 160px;
+
+      @media (max-width: 600px) {
+        min-height: 130px;
+      }
+    }
+
+    // Timeline toggle row (kind:1 reply vs. kind:1111 comment, NIP-22).
+    .new-note-view__timeline-switch {
+      padding-block: calc($gap / 2);
+
+      .switch-label {
+        grid-template-columns: auto auto;
+        justify-content: end;
+      }
+    }
   }
 }
 
@@ -228,10 +271,6 @@
 // Per-post custom client tag control (lives in modal__header, left of relay selector).
 // The field unfolds to the LEFT of the icon on click; empty = global UI setting applies.
 .post-note-client-tag {
-  // Inline-flex: whitespace text nodes between input and toggle would
-  // widen the toolbar row's uniform gaps — flex ignores them.
-  display: inline-flex;
-  align-items: center;
   white-space: nowrap;
   // Push to the right so the icon sits just left of the relay selector.
   // The relay selector keeps its own margin-left:auto, so the two stay adjacent
@@ -239,20 +278,18 @@
   margin-inline-start: auto;
 
   &__input {
-    // Collapsed by default: zero footprint (no border, no width), only
-    // the icon shows.
+    // Collapsed by default: takes no space, only the icon shows.
     width: 0;
     padding: 0;
-    border: 0 solid transparent;
+    border: 1px solid transparent;
     opacity: 0;
     overflow: hidden;
+    vertical-align: middle;
     background: var(--color-1);
     color: var(--color-5);
     border-radius: $radius-pill;
     font-family: inherit;
-    // $transition-all is the full shorthand value (all 250ms …) — the
-    // per-property list form would duplicate it and invalidate.
-    transition: $transition-all;
+    transition: width $transition-all, opacity $transition-all, padding $transition-all, border-color $transition-all;
 
     &::placeholder {
       color: var(--color-3);
@@ -273,7 +310,6 @@
   &--open &__input {
     width: min(180px, 45vw);
     padding: calc($gap / 4) calc($gap / 2);
-    border-width: 1px;
     border-color: var(--color-3);
     opacity: 1;
     margin-inline-end: calc($gap / 4);
@@ -282,6 +318,82 @@
   // A value is set → highlight the icon so the user sees the override is active.
   &--active &__toggle {
     color: var(--color-4);
+  }
+}
+
+// v2 flex-row deltas for the client tag (scoped — the classic interface
+// keeps the v1 base above): the flex toolbar row ignores whitespace
+// text nodes, so the control goes inline-flex; the collapsed input
+// drops to a zero footprint (no border) and the transition collapses to
+// the shorthand (the per-property list form would duplicate under the
+// all-shorthand and invalidate).
+html.ui--focus {
+  .post-note-client-tag {
+    display: inline-flex;
+    align-items: center;
+
+    &__input {
+      border: 0 solid transparent;
+      vertical-align: baseline;
+      transition: $transition-all;
+    }
+
+    &--open &__input {
+      border-width: 1px;
+    }
+  }
+}
+
+// v2 chrome for the two composer buttons whose markup stays classic
+// (the .btn-icon molecule is v1): the focus UI restyles them onto the
+// btn-v2 ring — same pattern as the nn-dropdown scope above (plain
+// declarations; @extend cannot cross module files). The classic
+// .btn-icon hover paint is re-asserted per state so the ring keeps its
+// flat surface. The toolbar row itself is a v2-only construct too:
+// icons AND the chrome trio (client tag, relay selector, expiry clock)
+// share ONE seamless flex-gap row — the classic interface keeps the
+// inline-block flow with header margins.
+html.ui--focus {
+  .post-note-client-tag__toggle,
+  .note-draft__delete {
+    // .btn-v2--circle geometry: fixed 2rem box, perfect circle.
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border-radius: 50%;
+    // .btn-v2--outline skin: the 2px accent ring on the solid surface.
+    border: 2px solid var(--color-4);
+    background-color: var(--color-1);
+    color: var(--color-4);
+    cursor: pointer;
+
+    &:hover,
+    &:active,
+    &:focus {
+      color: var(--color-5);
+      background-color: var(--color-1);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .post-note-toolbar {
+    display: flex;
+    align-items: center;
+    gap: calc($gap / 2);
+    flex-wrap: wrap;
+  }
+
+  // The chrome trio drops its header margins in the row — the row's gap
+  // does the spacing.
+  .post-note-toolbar .post-note-client-tag,
+  .post-note-toolbar .post-note-relay-selector {
+    margin-inline-start: 0;
   }
 }
 

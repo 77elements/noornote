@@ -23,6 +23,13 @@
  * ```
  */
 
+import { flipMenuToFreeSpace } from '../../helpers/dropdownPositioning';
+import {
+  claimPopup,
+  nextPopupId,
+  releasePopup,
+} from '../../helpers/popupExclusion';
+
 export interface DropdownOption {
   value: string;
   label: string;
@@ -61,6 +68,13 @@ export interface NnDropdownOptions {
    */
   icon?: string;
   /**
+   * Accessible name for the trigger button (aria-label) — the icon-only
+   * variant renders no visible text, so screen readers (and the toolbar's
+   * nn-tooltip pass) need the action label here. Omit for the labeled
+   * pill trigger.
+   */
+  triggerAriaLabel?: string;
+  /**
    * Lift the open menu to <body> (position: fixed, anchored to the trigger).
    * DEFAULT ON: as a direct child of <body> the menu's backdrop-filter samples
    * the whole page, so the marble glass always blurs what is behind it — inline
@@ -80,6 +94,8 @@ export class NnDropdown {
   private searchable: boolean;
   private menuPortal: boolean;
   private isOpen = false;
+  /** App-wide popup slot id (popupExclusion) — one popup open at a time. */
+  private readonly popupId = nextPopupId('nn-dropdown');
 
   // Portal bookkeeping (only used when menuPortal is set).
   private menuEl: HTMLElement | null = null;
@@ -166,7 +182,11 @@ export class NnDropdown {
       : '';
 
     container.innerHTML = `
-      <button class="nn-dropdown__trigger" type="button">
+      <button class="nn-dropdown__trigger" type="button"${
+        config.triggerAriaLabel
+          ? ` aria-label="${config.triggerAriaLabel}"`
+          : ''
+      }>
         ${config.icon ? `<svg class="nn-dropdown__icon" aria-hidden="true"><use href="#${config.icon}"/></svg>` : ''}
         <span class="nn-dropdown__label">${selectedLabel}</span>
         <span class="nn-dropdown__arrow" aria-hidden="true"></span>
@@ -276,6 +296,10 @@ export class NnDropdown {
    * Open dropdown
    */
   private open(): void {
+    // Claim the app-wide popup slot — closes any other open popup
+    // (inline menus included; the openPortaled loop below stays for
+    // portaled ghost cleanup).
+    claimPopup(this.popupId, () => this.close(), this.element);
     this.isOpen = true;
     this.element.classList.add('nn-dropdown--open');
 
@@ -340,8 +364,8 @@ export class NnDropdown {
 
   /**
    * Flip the menu toward whichever side/vertical has room. The menu anchors to
-   * the trigger's right edge and drops down by default (see SCSS); when that
-   * would overflow the viewport we re-anchor left / drop up. Measured after
+   * the trigger's right edge and drops down by default (see SCSS); the shared
+   * helper re-anchors left / drops up when that would overflow. Measured after
    * opening, so it adapts to any menu width without hardcoded guesses.
    */
   private positionMenu(): void {
@@ -353,71 +377,7 @@ export class NnDropdown {
     ) as HTMLElement | null;
     if (!menu || !trigger) return;
 
-    this.element.classList.remove(
-      'nn-dropdown--align-left',
-      'nn-dropdown--drop-up'
-    );
-
-    const t = trigger.getBoundingClientRect();
-    const clip = this.getClipRect();
-    const menuW = menu.offsetWidth;
-    const menuH = menu.offsetHeight;
-    const m = 8;
-
-    // Horizontal: right-anchored by default (menu spans [t.right - menuW, t.right],
-    // extending left). If that overflows the LEFT boundary but left-anchoring
-    // fits, flip to open rightward. The boundary is the nearest clipping ancestor
-    // (e.g. the scrollable `.primary-content` column with overflow-x: hidden), NOT
-    // the raw viewport — a menu inside a content column is cut at the column edge,
-    // which sits well inside the window (behind the sidebar).
-    const rightAnchorFits = t.right - menuW >= clip.left + m;
-    const leftAnchorFits = t.left + menuW <= clip.right - m;
-    if (!rightAnchorFits && leftAnchorFits) {
-      this.element.classList.add('nn-dropdown--align-left');
-    }
-
-    // Vertical: drops down by default. If it would clip the bottom and there's
-    // room above, drop up instead.
-    if (t.bottom + menuH > clip.bottom - m && t.top - menuH > clip.top + m) {
-      this.element.classList.add('nn-dropdown--drop-up');
-    }
-  }
-
-  /**
-   * The rectangle the menu must stay inside: the nearest ancestor that actually
-   * clips (any non-visible overflow, or paint containment), else the viewport.
-   * A dropdown inside a scrollable content column is cut at that column's edge,
-   * not the window edge, so collision must be measured against it.
-   */
-  private getClipRect(): {
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-  } {
-    let node = this.element.parentElement;
-    while (
-      node &&
-      node !== document.body &&
-      node !== document.documentElement
-    ) {
-      const s = getComputedStyle(node);
-      if (
-        s.overflowX !== 'visible' ||
-        s.overflowY !== 'visible' ||
-        s.contain.includes('paint')
-      ) {
-        const r = node.getBoundingClientRect();
-        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-      }
-      node = node.parentElement;
-    }
-    return {
-      left: 0,
-      right: window.innerWidth,
-      top: 0,
-      bottom: window.innerHeight,
-    };
+    flipMenuToFreeSpace(this.element, menu);
   }
 
   /**
@@ -425,6 +385,7 @@ export class NnDropdown {
    */
   private close(): void {
     this.isOpen = false;
+    releasePopup(this.popupId);
     this.element.classList.remove('nn-dropdown--open');
 
     if (this.menuPortal && this.menuEl) {
@@ -450,10 +411,12 @@ export class NnDropdown {
 
     this.selectedValue = value;
 
-    // Update label
+    // Update label (innerHTML: labels may carry an <img> — see the
+    // Tabs collapsed-row image labels; plain-text labels render
+    // identically either way).
     const label = this.element.querySelector('.nn-dropdown__label');
     if (label) {
-      label.textContent = selectedOption.label;
+      label.innerHTML = selectedOption.label;
     }
 
     // Update selected state
@@ -503,10 +466,12 @@ export class NnDropdown {
 
     this.selectedValue = value;
 
-    // Update label
+    // Update label (innerHTML: labels may carry an <img> — see the
+    // Tabs collapsed-row image labels; plain-text labels render
+    // identically either way).
     const label = this.element.querySelector('.nn-dropdown__label');
     if (label) {
-      label.textContent = selectedOption.label;
+      label.innerHTML = selectedOption.label;
     }
 
     // Update selected state
@@ -534,6 +499,8 @@ export class NnDropdown {
    * Cleanup
    */
   public destroy(): void {
+    // A destroyed open dropdown must not leave its popup claim behind.
+    if (this.isOpen) this.close();
     document.removeEventListener('click', this.onDocumentClick);
     document.removeEventListener('keydown', this.onDocumentKeydown);
     window.removeEventListener('scroll', this.onPortalReflow, true);
