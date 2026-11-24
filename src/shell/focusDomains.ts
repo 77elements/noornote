@@ -176,6 +176,12 @@ export interface FocusSettingsDrawer {
    * view the panel stays empty (future: system logs + diag-log export).
    */
   setOnOpened(cb: (() => void) | null): void;
+  /**
+   * Re-sync the closed tab's label — hidden-object membership changed
+   * (hide flight landed / unhide swarm) and the label advertises the
+   * parked chips. Also refreshes a tooltip visible right now.
+   */
+  syncTabLabel(): void;
 }
 
 export interface FocusDomainDef {

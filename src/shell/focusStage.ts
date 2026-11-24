@@ -616,6 +616,9 @@ export class FocusStage {
     // code path as the classic settings toggle.
     applyDomainShutdown(previous, hidden);
     this.syncObjectSetDropdown();
+    // The ED-b tab advertises the parked chips — its label follows the
+    // membership change (store-backed, also refreshes a visible tooltip).
+    this.drawer?.syncTabLabel();
     // The trio rows follow the object visibility: a hidden domain's
     // sidebar row (label + diode) disappears, unhide restores it. The
     // rows live in every layout (SV grid aside + FV side stacks), so

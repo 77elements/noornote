@@ -40,6 +40,28 @@ export interface TooltipOptions {
 export class Tooltip {
   private static popup: HTMLElement | null = null;
   private static activeTarget: HTMLElement | null = null;
+
+  /**
+   * Update the visible popup for a target mid-hover: the content changed
+   * under the pointer (e.g. a drawer's tab advertises chips that just
+   * landed). No-op unless THIS target currently shows the popup — pass
+   * the same options as the attach call (they are not stored).
+   */
+  static refresh(
+    target: HTMLElement,
+    content: string,
+    options: TooltipOptions = {}
+  ): void {
+    if (Tooltip.activeTarget !== target) return;
+    const popup = Tooltip.ensurePopup();
+    popup.textContent = content;
+    Tooltip.position(
+      target,
+      popup,
+      options.placement ?? 'top',
+      options.align ?? 'center'
+    );
+  }
   /**
    * Timestamp of the last touch pointer-down (class-wide — the synthetic
    * mouse events after a tap fire on whatever element is under it). Show

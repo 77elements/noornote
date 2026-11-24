@@ -41,6 +41,7 @@ import { Router } from '../services/Router';
 import { ToastService } from '../services/ToastService';
 import { TypedEventBus } from '../core/TypedEventBus';
 import { FocusStage } from './focusStage';
+import { loadHiddenObjectIds } from './hiddenObjectsStore';
 
 import { _ } from '../i18n';
 
@@ -84,10 +85,25 @@ class EdgeDrawer {
   private onClosedCb: (() => void) | null = null;
   /** Fired on every transition to open (FocusSettingsDrawer contract). */
   private onOpenedCb: (() => void) | null = null;
+  /** Panel-content watcher for the OPEN state: the tab's label names the
+   * panel content (hidden-features chips mounted/unmounted, unhide-all
+   * empties the grid) — the observer re-syncs aria-label + a visible
+   * tooltip. The CLOSED state can't be observed this way (the panel is
+   * empty then) — there the injected hasContent store check is the
+   * truth. Dies with the root (no destroy; collected with the panel). */
+  private contentObserver: MutationObserver | null = null;
 
   constructor(
     private readonly id: EdgeDrawerId,
-    fallbackPanelHeight: number
+    fallbackPanelHeight: number,
+    /**
+     * Optional content check for the closed tab's label. The drawer's
+     * panel is EMPTY while closed (tab panels mount on open, unmount on
+     * close) — so "does the drawer hold content?" can never be answered
+     * from the panel DOM. The shell injects the store-backed truth
+     * instead (hidden objects parked in the ED-b — survives reloads).
+     */
+    private readonly hasContent?: () => boolean
   ) {
     this.panelHeight = fallbackPanelHeight;
   }
@@ -128,6 +144,13 @@ class EdgeDrawer {
     this.panelEl = this.root.querySelector(
       '[data-drawer-panel]'
     ) as HTMLElement;
+    // OPEN-state label tracking: panel mounts/unmounts (tab panel, gear
+    // settings, hide-flight chip landing) flip the close label live.
+    this.contentObserver = new MutationObserver(() => this.syncTabLabel());
+    this.contentObserver.observe(this.panelEl, {
+      childList: true,
+      subtree: true,
+    });
     parent.appendChild(this.root);
     // Sync the drag math with the stylesheet (constructor value is only a
     // fallback in case the custom property ever fails to resolve).
@@ -193,13 +216,37 @@ class EdgeDrawer {
     this.root.style.transform = '';
     this.root.classList.toggle('is-open', this.isOpen);
     this.tab.setAttribute('aria-expanded', String(this.isOpen));
-    // The tab's label flips with the state (tooltip content is a getter,
-    // it re-evaluates on the next hover).
-    this.tab.setAttribute('aria-label', this.tabLabel());
+    // The tab's label flips with the state — including a tooltip that is
+    // visible RIGHT NOW (syncTabLabel refreshes it in place).
+    this.syncTabLabel();
+  }
+
+  /** Re-evaluate the tab label: aria-label + a visible tooltip (the
+   * refresh is a no-op while the tab does not currently show one).
+   * Public — the stage calls it when hidden-object membership changes
+   * (hide flight landed, unhide swarm): the store-backed hasContent
+   * getter flips, the label follows without a re-hover. */
+  syncTabLabel(): void {
+    const label = this.tabLabel();
+    this.tab.setAttribute('aria-label', label);
+    Tooltip.refresh(this.tab, label, { placement: 'top' });
   }
 
   private tabLabel(): string {
-    return this.isOpen ? _('Close edge drawer') : _('Open edge drawer');
+    if (this.isOpen) {
+      // Open: the panel is mounted — the label names what is being
+      // closed. The hidden-features chips while the panel shows them
+      // (contentObserver keeps this live), a plain drawer otherwise
+      // (gear settings panel, log stream).
+      return this.panelEl?.querySelector('.focus-content-compact')
+        ? _('Close hidden features')
+        : _('Close drawer');
+    }
+    // Closed: the tab advertises what is inside — hidden features when
+    // objects are parked in the ED-b (injected store check — the panel
+    // DOM is empty while closed), a plain drawer otherwise. The tooltip
+    // content is a getter, it re-evaluates on every show.
+    return this.hasContent?.() ? _('Open hidden features') : _('Open drawer');
   }
 
   private setOpen(open: boolean): void {
@@ -463,7 +510,13 @@ export function mountFocusShell(): void {
 
   // Object settings drawer (ED-b, bottom) as overlay — heights live in
   // SCSS (--panel-h) and are read at mount; numbers here are fallbacks.
-  const edB = new EdgeDrawer('ed-b', 300);
+  const edB = new EdgeDrawer(
+    'ed-b',
+    300,
+    // The closed tab advertises parked hidden features — the STORE is the
+    // truth (the panel DOM is empty while closed, it mounts on open).
+    () => loadHiddenObjectIds().length > 0
+  );
   edB.mount(shell);
 
   // Object settings (gear action): the stage mounts the focused object's
