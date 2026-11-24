@@ -13126,3 +13126,7 @@ msgstr "Social max."
 #: src/shell/focusObjectSets.ts
 msgid "Other Stuff"
 msgstr "Other Stuff"
+
+#: src/components/settings/RelaySettingsSection.ts
+msgid "Unhide DM object on start page to activate inbox relays"
+msgstr "DM-Objekt auf der Startseite wieder laden, um Inbox-Relays zu aktivieren"

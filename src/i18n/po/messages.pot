@@ -12215,3 +12215,7 @@ msgstr ""
 #: src/shell/focusObjectSets.ts
 msgid "Other Stuff"
 msgstr ""
+
+#: src/components/settings/RelaySettingsSection.ts
+msgid "Unhide DM object on start page to activate inbox relays"
+msgstr ""

@@ -30,6 +30,8 @@ import { TypedEventBus } from '../../core/TypedEventBus';
 import { NostrTransport } from '../../services/transport/NostrTransport';
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { _ } from '../../i18n';
+import { isFocusDomainHidden } from '../../helpers/focusUiSetting';
+import { Tooltip } from '../ui/Tooltip';
 
 interface LocalRelaySettings {
   enabled: boolean;
@@ -51,6 +53,8 @@ export class RelaySettingsSection extends SettingsSection {
   private modalService: ModalService;
   private eventBus: TypedEventBus;
   private eventBusSubscriptions: string[] = [];
+  /** Attached inbox-lock tooltip disposers (torn down on re-render). */
+  private tooltipDisposers: Array<() => void> = [];
   private localRelaySettings: LocalRelaySettings;
   private tempRelays: RelayInfo[];
   private readonly localRelayStorageKey = 'noornote_local_relay';
@@ -70,6 +74,7 @@ export class RelaySettingsSection extends SettingsSection {
     // Setup listeners
     this.setupHealthUpdateListener();
     this.setupRelaysLoadedListener();
+    this.setupObjectsHiddenListener();
   }
 
   /**
@@ -100,6 +105,24 @@ export class RelaySettingsSection extends SettingsSection {
           this.bindListeners(contentContainer as HTMLElement);
           void this.updateHealthSummary();
         }
+      })
+    );
+  }
+
+  /**
+   * Setup listener for v2 hidden-object changes: a messages hide/unhide
+   * flips the DM-Inbox switches' locked state (tooltip explains why) —
+   * re-render if the section is currently mounted.
+   */
+  private setupObjectsHiddenListener(): void {
+    this.eventBusSubscriptions.push(
+      this.eventBus.on('focus:objects-hidden-changed', () => {
+        const contentContainer = document.getElementById(
+          'relay-settings-content'
+        );
+        if (!contentContainer) return;
+        contentContainer.innerHTML = this.renderContent();
+        this.bindListeners(contentContainer as HTMLElement);
       })
     );
   }
@@ -247,7 +270,7 @@ export class RelaySettingsSection extends SettingsSection {
               placeholder="wss://relay.example.com"
               id="new-relay-url"
             />
-            <button class="btn btn--medium" id="add-relay-btn">${_('Add Relay')}</button>
+            <button class="btn btn--medium relay-add-btn" id="add-relay-btn">${_('Add Relay')}</button>
           </div>
 
           <p class="form__note">
@@ -342,9 +365,10 @@ export class RelaySettingsSection extends SettingsSection {
               ${_('Write')}
             </button>
             <button
-              class="btn ${relay.types.includes('inbox') ? '' : 'btn--passive'}"
+              class="btn ${relay.types.includes('inbox') ? '' : 'btn--passive'}${this.inboxLocked ? ' btn--locked' : ''}"
               data-type="inbox"
               data-url="${relay.url}"
+              ${this.inboxLocked ? 'data-inbox-locked="true" aria-disabled="true"' : ''}
             >
               ${_('DM Inbox')}
             </button>
@@ -373,9 +397,35 @@ export class RelaySettingsSection extends SettingsSection {
   }
 
   /**
+   * The DM-Inbox switches are LOCKED while the messages object is hidden
+   * (v2): the hide stopped the DM machinery — the inbox state must not
+   * change behind its back. The remembered inbox relays stay in the relay
+   * config untouched; unhide re-activates them automatically. Read/write
+   * roles of the same relays stay freely editable.
+   */
+  private get inboxLocked(): boolean {
+    return isFocusDomainHidden('messages');
+  }
+
+  /**
    * Bind event listeners
    */
   private bindListeners(contentContainer: HTMLElement): void {
+    // Tooltips on locked DM-Inbox switches (one disposer per switch —
+    // torn down before re-attach; innerHTML re-renders orphan the old
+    // targets).
+    for (const dispose of this.tooltipDisposers) dispose();
+    this.tooltipDisposers = [];
+    contentContainer
+      .querySelectorAll<HTMLElement>('[data-inbox-locked]')
+      .forEach(btn => {
+        this.tooltipDisposers.push(
+          Tooltip.attach(btn, () =>
+            _('Unhide DM object on start page to activate inbox relays')
+          )
+        );
+      });
+
     // Add relay button
     const addBtn = contentContainer.querySelector('#add-relay-btn');
     addBtn?.addEventListener('click', () =>
@@ -498,6 +548,10 @@ export class RelaySettingsSection extends SettingsSection {
     const btn = e.currentTarget as HTMLElement;
     const url = btn.dataset.url;
     const type = btn.dataset.type as RelayType;
+
+    // Locked DM-Inbox switch (messages object hidden) — no toggle; the
+    // hover/long-press tooltip explains the way out.
+    if (type === 'inbox' && this.inboxLocked) return;
 
     const relay = url && type ? this.tempRelays.find(r => r.url === url) : null;
     if (!relay) return;
@@ -844,5 +898,7 @@ export class RelaySettingsSection extends SettingsSection {
   public unmount(): void {
     this.eventBusSubscriptions.forEach(id => this.eventBus.off(id));
     this.eventBusSubscriptions = [];
+    for (const dispose of this.tooltipDisposers) dispose();
+    this.tooltipDisposers = [];
   }
 }
