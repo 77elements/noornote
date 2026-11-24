@@ -12195,3 +12195,15 @@ msgstr ""
 #: src/shell/hiddenFeaturesPanel.ts
 msgid "%s loaded into memory"
 msgstr ""
+
+#: src/shell/focusStage.ts src/shell/hiddenFeaturesPanel.ts
+msgid "%s objects unloaded from memory"
+msgstr ""
+
+#: src/shell/focusStage.ts src/shell/hiddenFeaturesPanel.ts
+msgid "%s objects loaded into memory"
+msgstr ""
+
+#: src/shell/focusStage.ts
+msgid "%s objects unloaded, %s loaded into memory"
+msgstr ""

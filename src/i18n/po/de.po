@@ -13106,3 +13106,15 @@ msgstr "%s aus dem Speicher entladen"
 #: src/shell/hiddenFeaturesPanel.ts
 msgid "%s loaded into memory"
 msgstr "%s in den Speicher geladen"
+
+#: src/shell/focusStage.ts src/shell/hiddenFeaturesPanel.ts
+msgid "%s objects unloaded from memory"
+msgstr "%s Objekte aus dem Speicher entladen"
+
+#: src/shell/focusStage.ts src/shell/hiddenFeaturesPanel.ts
+msgid "%s objects loaded into memory"
+msgstr "%s Objekte in den Speicher geladen"
+
+#: src/shell/focusStage.ts
+msgid "%s objects unloaded, %s loaded into memory"
+msgstr "%s Objekte aus dem Speicher entladen, %s in den Speicher geladen"

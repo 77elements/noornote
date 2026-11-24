@@ -66,33 +66,59 @@ export function flyHideToEdb(
   getChip: () => HTMLElement | null,
   onLanded?: () => void
 ): void {
+  flyCirclesToEdb([circle], openDrawer, () => getChip(), onLanded);
+}
+
+/**
+ * Batch hide — the workspace switch's ride (focusObjectSets → stage):
+ * every circle leaving the view clones (rect captured BEFORE the caller's
+ * store update hides the originals), the drawer opens once for the whole
+ * batch, then all balls descend in the same frame — swarm desync
+ * (launch ripple + jitter) when more than one flies. `getChips` resolves
+ * each circle's fresh compact chip aligned to the `circles` order.
+ * Instant paths (reduced motion, nothing clonable) still fire onLanded.
+ */
+export function flyCirclesToEdb(
+  circles: HTMLElement[],
+  openDrawer: () => boolean,
+  getChips: (index: number) => HTMLElement | null,
+  onLanded?: () => void
+): void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     onLanded?.();
     return;
   }
-  const source = circle.getBoundingClientRect();
-  if (!source.width || !source.height) {
+  const flights: Array<{ flight: PendingFlight; circleIndex: number }> = [];
+  circles.forEach((el, circleIndex) => {
+    const source = el.getBoundingClientRect();
+    if (!source.width || !source.height) return;
+    const swarm = circles.length > 1;
+    const durationMs = swarm
+      ? FLIGHT_MS * (1 - JITTER + Math.random() * 2 * JITTER)
+      : FLIGHT_MS;
+    const startDelayMs = swarm ? Math.random() * START_SPREAD_MS : 0;
+    flights.push({
+      flight: {
+        clone: makeClone(el, source),
+        source,
+        durationMs,
+        startDelayMs,
+      },
+      circleIndex,
+    });
+  });
+  if (flights.length === 0) {
     onLanded?.();
     return;
   }
-
-  const clone = makeClone(circle, source);
+  // If the drawer had to OPEN, its slide (~250ms) moves the chips — the
+  // min-wait outlasts the slide before the stability check pins the
+  // settled rects (see flyToTargets).
   const openDrawerHadToOpen = openDrawer();
-
-  // If the drawer had to OPEN, its slide (~250ms) moves the chip — and in
-  // the first frames after open() the transform has not visually started
-  // yet, so naive two-identical-frames stability passes while the chip is
-  // still at its pre-slide (off-screen) position: the flight would dive
-  // below the viewport, invisible. The min-wait outlasts the slide, then
-  // the stability check pins the settled rect.
   const minWait = openDrawerHadToOpen ? 380 : 0;
-
   flyToTargets(
-    [{ clone, source, durationMs: FLIGHT_MS, startDelayMs: 0 }],
-    () => {
-      const chip = getChip();
-      return chip ? [chip] : [];
-    },
+    flights.map(f => f.flight),
+    () => flights.map(f => getChips(f.circleIndex) ?? null),
     minWait,
     false,
     onLanded

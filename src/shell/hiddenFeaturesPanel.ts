@@ -76,10 +76,22 @@ export class HiddenFeaturesPanel implements FocusSettingsView {
             ) ?? null
         ),
       false,
-      // Swarm done → one toast for the whole run (a count, not 27
-      // toasts) + the drawer closes itself (unhide-all only).
+      // Swarm done → one toast for the whole run: the count format for
+      // the flock, the object's name for a single ball. Then the drawer
+      // closes itself (unhide-all only).
       () => {
-        ToastService.show(_('%s loaded into memory', chips.length), 'success');
+        if (chips.length) {
+          ToastService.show(
+            chips.length > 1
+              ? _('%s objects loaded into memory', chips.length)
+              : _(
+                  '%s loaded into memory',
+                  FOCUS_DOMAINS.find(d => d.id === chips[0]?.dataset.domainId)
+                    ?.label ?? ''
+                ),
+            'success'
+          );
+        }
         this.onRequestClose?.();
       }
     );

@@ -60,11 +60,16 @@ import {
   type FocusSettingsView,
 } from './focusDomains';
 import { loadHiddenObjectIds, hideObject } from './hiddenObjectsStore';
-import { flyHideToEdb } from './focusHideFlight';
+import {
+  flyCirclesToEdb,
+  flyChipsToGrid,
+  flyHideToEdb,
+} from './focusHideFlight';
 import { NnDropdown } from '../components/ui/NnDropdown';
 import {
   FOCUS_OBJECT_SETS,
   applyObjectSet,
+  hiddenIdsForSet,
   matchingObjectSet,
 } from './focusObjectSets';
 import { canHideObject } from './focusDependencyGraph';
@@ -843,6 +848,133 @@ export class FocusStage {
           'info'
         )
     );
+  }
+
+  /**
+   * Workspace switch (sidebar dropdown): apply an object set. In the SV
+   * (no active FV) the transition rides the existing flights — objects
+   * leaving the view descend into the drawer (flyCirclesToEdb), objects
+   * returning rise from it (flyChipsToGrid swarm). In an FV the switch is
+   * instant: the user is not looking at the start view, nothing to watch.
+   */
+  private applyObjectSetForView(setId: string): void {
+    if (this.activeId) {
+      applyObjectSet(setId); // FV: instant — no SV grid visible
+      return;
+    }
+    const current = loadHiddenObjectIds();
+    const set = FOCUS_OBJECT_SETS.find(s => s.id === setId);
+    if (!set) {
+      applyObjectSet(setId); // unknown id — the plain path syncs the store
+      return;
+    }
+    const next = hiddenIdsForSet(set);
+    const toHide = next.filter(id => !current.includes(id));
+    const toUnhide = current.filter(id => !next.includes(id));
+    const drawer = this.drawer;
+    if (!toHide.length && !toUnhide.length) {
+      applyObjectSet(setId); // no-op set — keep the dropdown in sync
+      return;
+    }
+    // ONE end-of-switch toast: fired when every launched flight has
+    // landed (instant paths count as landed immediately) — never one per
+    // object. Mixed switches summarize both directions in a single toast.
+    const labelOf = (id: string): string =>
+      FOCUS_DOMAINS.find(d => d.id === id)?.label ?? id;
+    let enginesPending = 0;
+    let enginesLanded = 0;
+    const onFlightDone = (): void => {
+      enginesLanded++;
+      if (enginesLanded < enginesPending) return;
+      if (toHide.length && toUnhide.length) {
+        ToastService.show(
+          _(
+            '%s objects unloaded, %s loaded into memory',
+            toHide.length,
+            toUnhide.length
+          ),
+          'info'
+        );
+      } else if (toHide.length) {
+        ToastService.show(
+          toHide.length > 1
+            ? _('%s objects unloaded from memory', toHide.length)
+            : _('%s unloaded from memory', labelOf(toHide[0] ?? '')),
+          'info'
+        );
+      } else if (toUnhide.length) {
+        ToastService.show(
+          toUnhide.length > 1
+            ? _('%s objects loaded into memory', toUnhide.length)
+            : _('%s loaded into memory', labelOf(toUnhide[0] ?? '')),
+          'success'
+        );
+      }
+    };
+    // Clone everything BEFORE the store update tears the surfaces down.
+    // Unhide balls only when the chips are on screen (drawer open) — a
+    // closed drawer would launch them from off-screen. Unhide-only with
+    // a closed drawer stays instant (there is no drawer to open for it).
+    if (toUnhide.length && this.drawerOpen && drawer) {
+      const unhidePairs = toUnhide
+        .map(id => ({
+          id,
+          chip: drawer.panel.querySelector<HTMLElement>(
+            `[data-hidden-grid] [data-domain-id="${id}"]`
+          ),
+        }))
+        .filter((p): p is { id: string; chip: HTMLElement } => !!p.chip);
+      if (unhidePairs.length) {
+        enginesPending++;
+        flyChipsToGrid(
+          unhidePairs.map(p => ({ el: p.chip })),
+          () =>
+            unhidePairs.map(
+              ({ id }) =>
+                document.querySelector<HTMLElement>(
+                  `main.focus-content[data-domain-id="${id}"]`
+                ) ?? null
+            ),
+          true,
+          onFlightDone
+        );
+      }
+    }
+    if (toHide.length && drawer) {
+      const hidePairs = toHide
+        .map(
+          id =>
+            ({
+              id,
+              circle: document.querySelector<HTMLElement>(
+                `main.focus-content[data-domain-id="${id}"]`
+              ),
+            }) as { id: string; circle: HTMLElement | null }
+        )
+        .filter((p): p is { id: string; circle: HTMLElement } => !!p.circle);
+      if (hidePairs.length) {
+        enginesPending++;
+        flyCirclesToEdb(
+          hidePairs.map(p => p.circle),
+          () => {
+            if (!this.drawerOpen) {
+              drawer.open();
+              return true; // had to open — the slide needs to settle first
+            }
+            return false;
+          },
+          i =>
+            drawer.panel.querySelector<HTMLElement>(
+              `[data-hidden-grid] [data-domain-id="${hidePairs[i]?.id}"]`
+            ) ?? null,
+          onFlightDone
+        );
+      }
+    }
+    applyObjectSet(setId);
+    // Nothing animated (drawer closed with unhide-only, nothing clonable)
+    // — the summary toast is due right away.
+    if (enginesPending === 0) onFlightDone();
   }
 
   /**
@@ -2431,7 +2563,7 @@ export class FocusStage {
           this.syncObjectSetDropdown();
           return;
         }
-        applyObjectSet(value);
+        this.applyObjectSetForView(value);
       },
     });
     setsSlot.appendChild(this.setDropdown.getElement());
