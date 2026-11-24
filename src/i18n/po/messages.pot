@@ -1040,7 +1040,7 @@ msgstr ""
 msgid "an Armada community"
 msgstr ""
 
-#: src/components/delete/DeleteNoteModal.ts:134
+#: src/components/delete/DeleteNoteModal.ts:139
 msgid "An error occurred while deleting the note"
 msgstr ""
 
@@ -1840,7 +1840,7 @@ msgstr ""
 #: src/lists/bookmarks.ts:3979
 #: src/lists/tribes.ts:2748
 #: src/lists/tribes.ts:2951
-#: src/services/AuthService.ts:838
+#: src/services/AuthService.ts:840
 #: src/services/ModalService.ts:188
 #: src/services/ModalService.ts:247
 #: src/services/ModalService.ts:260
@@ -2952,6 +2952,10 @@ msgstr ""
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:1064
 msgid "Deletion broadcast sent."
+msgstr ""
+
+#: src/components/delete/DeleteNoteModal.ts:123
+msgid "Deletion request is being sent"
 msgstr ""
 
 #: src/services/DeletionService.ts:176
@@ -4111,7 +4115,7 @@ msgstr ""
 msgid "Failed to schedule post. Please try again."
 msgstr ""
 
-#: src/components/delete/DeleteNoteModal.ts:129
+#: src/components/delete/DeleteNoteModal.ts:134
 msgid "Failed to send deletion request"
 msgstr ""
 
@@ -4137,7 +4141,7 @@ msgstr ""
 msgid "Failed to stop daemon"
 msgstr ""
 
-#: src/services/AuthService.ts:774
+#: src/services/AuthService.ts:776
 msgid "Failed to stop key signer"
 msgstr ""
 
@@ -5174,7 +5178,7 @@ msgstr ""
 msgid "Key Signer Running"
 msgstr ""
 
-#: src/services/AuthService.ts:770
+#: src/services/AuthService.ts:772
 msgid "Key signer stopped"
 msgstr ""
 
@@ -8198,15 +8202,15 @@ msgstr ""
 msgid "Quick zap enabled"
 msgstr ""
 
-#: src/services/AuthService.ts:830
+#: src/services/AuthService.ts:832
 msgid "Quit Key Signer as well?"
 msgstr ""
 
-#: src/services/AuthService.ts:839
+#: src/services/AuthService.ts:841
 msgid "Quit NoorNote"
 msgstr ""
 
-#: src/services/AuthService.ts:882
+#: src/services/AuthService.ts:884
 msgid "Quit NoorNote & Key Signer?"
 msgstr ""
 
@@ -8479,7 +8483,7 @@ msgstr ""
 msgid "Reload"
 msgstr ""
 
-#: src/services/AuthService.ts:834
+#: src/services/AuthService.ts:836
 msgid "Remember and don't ask again"
 msgstr ""
 

@@ -452,7 +452,7 @@ msgstr ""
 #: src/lists/bookmarks.ts:3979
 #: src/lists/tribes.ts:2748
 #: src/lists/tribes.ts:2951
-#: src/services/AuthService.ts:838
+#: src/services/AuthService.ts:840
 #: src/services/ModalService.ts:188
 #: src/services/ModalService.ts:247
 #: src/services/ModalService.ts:260
@@ -4648,7 +4648,7 @@ msgstr "Video konnte nicht gespeichert werden"
 msgid "Failed to stop daemon"
 msgstr "Daemon konnte nicht gestoppt werden"
 
-#: src/services/AuthService.ts:774
+#: src/services/AuthService.ts:776
 msgid "Failed to stop key signer"
 msgstr "Key-Signer konnte nicht gestoppt werden"
 
@@ -4686,7 +4686,7 @@ msgstr "Ungültiger Stream"
 msgid "Invalid user data"
 msgstr "Ungültige Nutzerdaten"
 
-#: src/services/AuthService.ts:770
+#: src/services/AuthService.ts:772
 msgid "Key signer stopped"
 msgstr "Key-Signer gestoppt"
 
@@ -4751,7 +4751,7 @@ msgstr "Bild erfolgreich veröffentlicht!"
 msgid "Profile updated successfully!"
 msgstr "Profil erfolgreich aktualisiert!"
 
-#: src/services/AuthService.ts:882
+#: src/services/AuthService.ts:884
 msgid "Quit NoorNote & Key Signer?"
 msgstr "NoorNote & Key-Signer beenden?"
 
@@ -11033,11 +11033,11 @@ msgstr "Profil-QR-Code"
 msgid "Provide additional context for your report..."
 msgstr "Gib zusätzlichen Kontext für deine Meldung an..."
 
-#: src/services/AuthService.ts:830
+#: src/services/AuthService.ts:832
 msgid "Quit Key Signer as well?"
 msgstr "Key Signer ebenfalls beenden?"
 
-#: src/services/AuthService.ts:839
+#: src/services/AuthService.ts:841
 msgid "Quit NoorNote"
 msgstr "NoorNote beenden"
 
@@ -11058,7 +11058,7 @@ msgstr "Dieses Buch lesen"
 msgid "Relay URLs (optional, comma-separated)"
 msgstr "Relay-URLs (optional, kommagetrennt)"
 
-#: src/services/AuthService.ts:834
+#: src/services/AuthService.ts:836
 msgid "Remember and don't ask again"
 msgstr "Merken und nicht mehr fragen"
 
@@ -11333,7 +11333,7 @@ msgstr "„%s\" am Profil angehängt"
 msgid "\"%s\" unmounted from profile"
 msgstr "„%s\" vom Profil getrennt"
 
-#: src/components/delete/DeleteNoteModal.ts:134
+#: src/components/delete/DeleteNoteModal.ts:139
 msgid "An error occurred while deleting the note"
 msgstr "Fehler beim Löschen der Notiz"
 
@@ -11365,7 +11365,7 @@ msgstr "Teilen-Editor konnte nicht geöffnet werden"
 msgid "Failed to save image"
 msgstr "Bild speichern fehlgeschlagen"
 
-#: src/components/delete/DeleteNoteModal.ts:129
+#: src/components/delete/DeleteNoteModal.ts:134
 msgid "Failed to send deletion request"
 msgstr "Löschanfrage konnte nicht gesendet werden"
 
@@ -13002,7 +13002,13 @@ msgstr "Client-Tag hinzufügen"
 
 #: src/shell/focusSettings.ts:197
 msgid "Marks notes you publish with a \"via NoorNote\" tag. Off by default."
-msgstr "Markiert veröffentlichte Notes mit einem \"via NoorNote\"-Tag. Standardmäßig aus."
+msgstr ""
+"Markiert veröffentlichte Notes mit einem \"via NoorNote\"-Tag. "
+"Standardmäßig aus."
+
+#: src/components/delete/DeleteNoteModal.ts:123
+msgid "Deletion request is being sent"
+msgstr "Löschvorgang wird angestoßen"
 
 #: src/helpers/datePickerModal.ts:183
 msgctxt "date-range"
