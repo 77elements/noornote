@@ -68,11 +68,6 @@ html.ui--focus {
     fill: currentColor;
     filter: url(#nn-engrave);
   }
-
-  // Focused state: home grid gone — the watermark has no stage to flavor.
-  :has(.focus-main-layout.is-focused) & {
-    opacity: 0;
-  }
 }
 
 // The free central surface area under the ED overlays — the FS grid of
