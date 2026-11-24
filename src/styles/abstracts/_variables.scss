@@ -304,6 +304,7 @@ $main-content-max-width: 1200px;
 $z-dropdown:           1000;   // popovers, custom dropdowns, hover cards anchored inline
 $z-sticky:             1001;   // sticky toolbars within a scroll container
 $z-back-bar:           1002;   // pcc back-bar overlay (above view content, below dropdowns)
+$z-hide-flight:        1003;   // v2 hide-flight clone — one tier above the ED-b drawer (same $z-back-bar level) so the ball rides over it, below dropdowns
 $z-fullscreen-overlay: 8000;   // in-app fullscreen surfaces
 $z-image-viewer:       9999;   // lightbox, offline-overlay, blocking system banners
 $z-modal:              10000;  // generic ModalService backdrop + content
