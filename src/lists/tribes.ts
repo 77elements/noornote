@@ -1878,7 +1878,7 @@ export async function publishToRelays(): Promise<void> {
       ['title', set.title || set.d],
     ];
     if (isClientTagEnabled()) {
-      tags.push(['client', 'NoorNote']);
+      tags.push(['client', 'NoorNote2']);
     }
 
     for (const member of set.publicMembers) {

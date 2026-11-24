@@ -277,7 +277,7 @@ msgid "Bookmarks"
 msgstr "Lesezeichen"
 
 #: src/components/views/SettingsView.ts:49
-#: src/shell/focusSettings.ts:671
+#: src/shell/focusSettings.ts:701
 msgid "Cache"
 msgstr "Cache"
 
@@ -332,7 +332,7 @@ msgstr "Listen"
 #: src/components/views/SettingsView.ts:46
 #: src/shell/focusDomains.ts:286
 #: src/shell/focusMediaSurface.ts:40
-#: src/shell/focusSettings.ts:663
+#: src/shell/focusSettings.ts:693
 msgid "Media"
 msgstr "Medien"
 
@@ -361,7 +361,7 @@ msgid "Privacy"
 msgstr "Privatsphäre"
 
 #: src/components/views/SettingsView.ts:40
-#: src/shell/focusSettings.ts:659
+#: src/shell/focusSettings.ts:689
 msgid "Relays"
 msgstr "Relays"
 
@@ -1880,7 +1880,7 @@ msgstr "Status setzen…"
 
 #: src/components/settings/UISettingsSection.ts:219
 #: src/components/views/ProfileView.ts:995
-#: src/shell/focusSettings.ts:150
+#: src/shell/focusSettings.ts:154
 msgid "Show reactions"
 msgstr "Reaktionen anzeigen"
 
@@ -2797,7 +2797,7 @@ msgstr "Lesezeichenliste"
 
 #: src/components/settings/ListSettingsSection.ts:262
 #: src/components/settings/PrivacySettingsSection.ts:82
-#: src/shell/focusSettings.ts:501
+#: src/shell/focusSettings.ts:531
 msgid "bookmarks"
 msgstr "Lesezeichen"
 
@@ -2998,7 +2998,7 @@ msgid "Fiat currency saved"
 msgstr "Fiat-Währung gespeichert"
 
 #: src/components/settings/PrivacySettingsSection.ts:67
-#: src/shell/focusSettings.ts:576
+#: src/shell/focusSettings.ts:606
 msgid "follow lists"
 msgstr "Folgelisten"
 
@@ -3189,7 +3189,7 @@ msgstr "Stummgeschaltete Nutzer erscheinen wieder in deiner Timeline."
 
 #: src/components/settings/ListSettingsSection.ts:281
 #: src/components/settings/PrivacySettingsSection.ts:97
-#: src/shell/focusSettings.ts:588
+#: src/shell/focusSettings.ts:618
 msgid "mutes"
 msgstr "Stummschaltungen"
 
@@ -3263,7 +3263,7 @@ msgid "Nostrord"
 msgstr "Nostrord"
 
 #: src/components/settings/PrivacySettingsSection.ts:134
-#: src/shell/focusSettings.ts:538
+#: src/shell/focusSettings.ts:568
 msgid ""
 "Not all Nostr clients support NIP-51 yet. If you use other clients that "
 "don't support NIP-51, you won't be able to see your private %s."
@@ -3294,7 +3294,7 @@ msgid "Otherwise: <strong>Data is lost forever</strong>"
 msgstr "Andernfalls: <strong>Die Daten sind für immer verloren</strong>"
 
 #: src/components/settings/PrivacySettingsSection.ts:109
-#: src/shell/focusSettings.ts:600
+#: src/shell/focusSettings.ts:630
 msgid "petnames"
 msgstr "Petnames"
 
@@ -3315,17 +3315,17 @@ msgid "Please select at least one table to clear"
 msgstr "Bitte wähle mindestens eine Tabelle zum Leeren aus"
 
 #: src/components/settings/PrivacySettingsSection.ts:180
-#: src/shell/focusSettings.ts:561
+#: src/shell/focusSettings.ts:591
 msgid "Private %s disabled"
 msgstr "Private %s deaktiviert"
 
 #: src/components/settings/PrivacySettingsSection.ts:179
-#: src/shell/focusSettings.ts:560
+#: src/shell/focusSettings.ts:590
 msgid "Private %s enabled"
 msgstr "Private %s aktiviert"
 
 #: src/components/settings/PrivacySettingsSection.ts:84
-#: src/shell/focusSettings.ts:498
+#: src/shell/focusSettings.ts:528
 msgid ""
 "Private bookmarks (NIP-51) allow you to bookmark notes without publicly "
 "revealing what you bookmarked. Your bookmarks are encrypted and only you "
@@ -3627,17 +3627,17 @@ msgid "Tribes reset. Reloading..."
 msgstr "Tribes zurückgesetzt. Wird neu geladen…"
 
 #: src/components/settings/PrivacySettingsSection.ts:83
-#: src/shell/focusSettings.ts:497
+#: src/shell/focusSettings.ts:527
 msgid "Use private bookmarks (NIP-51)"
 msgstr "Private Lesezeichen verwenden (NIP-51)"
 
 #: src/components/settings/PrivacySettingsSection.ts:68
-#: src/shell/focusSettings.ts:572
+#: src/shell/focusSettings.ts:602
 msgid "Use private follow lists (NIP-51)"
 msgstr "Private Folgelisten verwenden (NIP-51)"
 
 #: src/components/settings/PrivacySettingsSection.ts:98
-#: src/shell/focusSettings.ts:584
+#: src/shell/focusSettings.ts:614
 msgid "Use private mutes (NIP-51)"
 msgstr "Private Stummschaltungen verwenden (NIP-51)"
 
@@ -5270,8 +5270,8 @@ msgstr "+%s weitere"
 
 #: src/components/settings/UISettingsSection.ts:106
 #: src/components/settings/UISettingsSection.ts:588
-#: src/shell/focusSettings.ts:118
-#: src/shell/focusSettings.ts:213
+#: src/shell/focusSettings.ts:122
+#: src/shell/focusSettings.ts:243
 msgid "1 week"
 msgstr "1 Woche"
 
@@ -5349,7 +5349,7 @@ msgstr ""
 "Profil gewöhnt)"
 
 #: src/components/settings/UISettingsSection.ts:591
-#: src/shell/focusSettings.ts:216
+#: src/shell/focusSettings.ts:246
 msgid "all"
 msgstr "alle"
 
@@ -5363,7 +5363,7 @@ msgid "All day"
 msgstr "Ganztägig"
 
 #: src/components/settings/UISettingsSection.ts:109
-#: src/shell/focusSettings.ts:121
+#: src/shell/focusSettings.ts:125
 msgid "All self-reposts (any age)"
 msgstr "Alle eigenen Reposts (jedes Alter)"
 
@@ -5490,12 +5490,12 @@ msgid "Bookmark listing"
 msgstr "Listing merken"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:105
-#: src/shell/focusSettings.ts:470
+#: src/shell/focusSettings.ts:500
 msgid "Bookmark read-state sync disabled"
 msgstr "Lesestatus-Sync für Bookmarks deaktiviert"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:104
-#: src/shell/focusSettings.ts:469
+#: src/shell/focusSettings.ts:499
 msgid "Bookmark read-state sync enabled"
 msgstr "Lesestatus-Sync für Bookmarks aktiviert"
 
@@ -6398,7 +6398,7 @@ msgid "hidden"
 msgstr "ausgeblendet"
 
 #: src/components/settings/UISettingsSection.ts:229
-#: src/shell/focusSettings.ts:160
+#: src/shell/focusSettings.ts:164
 msgid "Hide highlights"
 msgstr "Highlights ausblenden"
 
@@ -6637,7 +6637,7 @@ msgid "Marketplace listings will appear here"
 msgstr "Marketplace-Listings erscheinen hier"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:149
-#: src/shell/focusSettings.ts:441
+#: src/shell/focusSettings.ts:471
 msgid ""
 "Marks ALL bookmarks as unread again (also on your other devices after their "
 "next sync)."
@@ -6999,7 +6999,7 @@ msgid "Poll"
 msgstr "Umfrage"
 
 #: src/components/settings/UISettingsSection.ts:457
-#: src/shell/focusSettings.ts:295
+#: src/shell/focusSettings.ts:325
 msgid "Post truncation disabled - all posts will be shown in full"
 msgstr "Beitrags-Kürzung deaktiviert - alle Beiträge werden vollständig angezeigt"
 
@@ -7284,7 +7284,7 @@ msgstr "Lokal zurücksetzen"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:146
 #: src/services/confirmResetBookmarkReadState.ts:15
-#: src/shell/focusSettings.ts:438
+#: src/shell/focusSettings.ts:468
 msgid "Reset read state"
 msgstr "Lesestatus zurücksetzen"
 
@@ -7479,7 +7479,7 @@ msgid "Select your location to see prayer times."
 msgstr "Wähle deinen Standort, um Gebetszeiten zu sehen."
 
 #: src/components/settings/UISettingsSection.ts:575
-#: src/shell/focusSettings.ts:202
+#: src/shell/focusSettings.ts:232
 msgid "Self-reposts hidden from timeline"
 msgstr "Eigene Reposts aus der Timeline ausgeblendet"
 
@@ -7620,12 +7620,12 @@ msgstr ""
 "Schlag."
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:142
-#: src/shell/focusSettings.ts:425
+#: src/shell/focusSettings.ts:455
 msgid "Sync frequency"
 msgstr "Sync-Frequenz"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:168
-#: src/shell/focusSettings.ts:482
+#: src/shell/focusSettings.ts:512
 msgid "Sync frequency: %s"
 msgstr "Sync-Frequenz: %s"
 
@@ -7634,7 +7634,7 @@ msgid "Sync now"
 msgstr "Jetzt synchronisieren"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:134
-#: src/shell/focusSettings.ts:417
+#: src/shell/focusSettings.ts:447
 msgid "Sync read bookmarks across relays"
 msgstr "Gelesene Bookmarks über Relays synchronisieren"
 
@@ -7754,7 +7754,7 @@ msgid "Tracking \"%s\""
 msgstr "„%s“ wird verfolgt"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:137
-#: src/shell/focusSettings.ts:420
+#: src/shell/focusSettings.ts:450
 msgid ""
 "Tracks which bookmarks you have opened and syncs the read-state across your "
 "devices (encrypted, only visible to you). When off, the sidebar shows the "
@@ -7977,8 +7977,8 @@ msgstr ""
 
 #: src/components/settings/UISettingsSection.ts:108
 #: src/components/settings/UISettingsSection.ts:590
-#: src/shell/focusSettings.ts:120
-#: src/shell/focusSettings.ts:215
+#: src/shell/focusSettings.ts:124
+#: src/shell/focusSettings.ts:245
 msgid "1 year"
 msgstr "1 Jahr"
 
@@ -7988,15 +7988,15 @@ msgstr "1080p (Full HD)"
 
 #: src/components/settings/UISettingsSection.ts:105
 #: src/components/settings/UISettingsSection.ts:587
-#: src/shell/focusSettings.ts:117
-#: src/shell/focusSettings.ts:212
+#: src/shell/focusSettings.ts:121
+#: src/shell/focusSettings.ts:242
 msgid "3 days"
 msgstr "3 Tage"
 
 #: src/components/settings/UISettingsSection.ts:107
 #: src/components/settings/UISettingsSection.ts:589
-#: src/shell/focusSettings.ts:119
-#: src/shell/focusSettings.ts:214
+#: src/shell/focusSettings.ts:123
+#: src/shell/focusSettings.ts:244
 msgid "3 months"
 msgstr "3 Monate"
 
@@ -8296,17 +8296,17 @@ msgid "Default layout mode"
 msgstr "Standard-Layout-Modus"
 
 #: src/components/settings/UISettingsSection.ts:727
-#: src/shell/focusSettings.ts:334
+#: src/shell/focusSettings.ts:364
 msgid "Degree 1 (direct follows)"
 msgstr "Grad 1 (direkte Folgungen)"
 
 #: src/components/settings/UISettingsSection.ts:728
-#: src/shell/focusSettings.ts:335
+#: src/shell/focusSettings.ts:365
 msgid "Degree 2 (friends of friends)"
 msgstr "Grad 2 (Freunde von Folgungen)"
 
 #: src/components/settings/UISettingsSection.ts:729
-#: src/shell/focusSettings.ts:336
+#: src/shell/focusSettings.ts:366
 msgid "Degree 3 (friends of friends of friends)"
 msgstr "Grad 3 (Freunde von Freunden von Folgungen)"
 
@@ -8338,7 +8338,7 @@ msgid "Dhikr created"
 msgstr "Dhikr erstellt"
 
 #: src/components/settings/UISettingsSection.ts:182
-#: src/shell/focusSettings.ts:133
+#: src/shell/focusSettings.ts:137
 msgid "Disable self-reposts younger than:"
 msgstr "Eigene Reposts jünger als ausblenden:"
 
@@ -8421,7 +8421,7 @@ msgstr ""
 "deine blockierten Wörter unten."
 
 #: src/components/settings/UISettingsSection.ts:176
-#: src/shell/focusSettings.ts:127
+#: src/shell/focusSettings.ts:131
 msgid "Hide self-reposts"
 msgstr "Eigene Reposts ausblenden"
 
@@ -8440,12 +8440,12 @@ msgid "Hide timeline notes containing words on your filter list."
 msgstr "Blendet Timeline-Notes aus, die Wörter aus deiner Filterliste enthalten."
 
 #: src/components/settings/UISettingsSection.ts:604
-#: src/shell/focusSettings.ts:228
+#: src/shell/focusSettings.ts:258
 msgid "Hiding all self-reposts"
 msgstr "Alle eigenen Reposts werden ausgeblendet"
 
 #: src/components/settings/UISettingsSection.ts:605
-#: src/shell/focusSettings.ts:229
+#: src/shell/focusSettings.ts:259
 msgid "Hiding self-reposts younger than %s"
 msgstr "Eigene Reposts jünger als %s werden ausgeblendet"
 
@@ -8458,7 +8458,7 @@ msgid "highlighted your %s"
 msgstr "hat %s als Highlight markiert"
 
 #: src/components/settings/UISettingsSection.ts:628
-#: src/shell/focusSettings.ts:262
+#: src/shell/focusSettings.ts:292
 msgid "Highlights shown again"
 msgstr "Highlights wieder eingeblendet"
 
@@ -8644,7 +8644,7 @@ msgid "Low (smallest size)"
 msgstr "Niedrig (kleinste Größe)"
 
 #: src/components/settings/UISettingsSection.ts:750
-#: src/shell/focusSettings.ts:351
+#: src/shell/focusSettings.ts:381
 msgid "Main article feed: %s"
 msgstr "Haupt-Artikel-Feed: %s"
 
@@ -8801,7 +8801,7 @@ msgid "Other differences"
 msgstr "Andere Unterschiede"
 
 #: src/components/settings/UISettingsSection.ts:627
-#: src/shell/focusSettings.ts:261
+#: src/shell/focusSettings.ts:291
 msgid "Others' highlights hidden"
 msgstr "Highlights anderer ausgeblendet"
 
@@ -8834,7 +8834,7 @@ msgid "Pin to top"
 msgstr "Oben anpinnen"
 
 #: src/components/settings/UISettingsSection.ts:456
-#: src/shell/focusSettings.ts:294
+#: src/shell/focusSettings.ts:324
 msgid "Post truncation enabled"
 msgstr "Beitrags-Kürzung aktiviert"
 
@@ -8847,10 +8847,12 @@ msgid "Posts module not ready"
 msgstr "Beiträge-Modul nicht bereit"
 
 #: src/components/settings/UISettingsSection.ts:804
+#: src/shell/focusSettings.ts:215
 msgid "Posts will be signed with \"via NoorNote\""
 msgstr "Beiträge werden mit „via NoorNote“ signiert"
 
 #: src/components/settings/UISettingsSection.ts:805
+#: src/shell/focusSettings.ts:216
 msgid "Posts will be signed without client tag"
 msgstr "Beiträge werden ohne Client-Tag signiert"
 
@@ -8863,7 +8865,7 @@ msgid "Prayer times not set"
 msgstr "Gebetszeiten nicht gesetzt"
 
 #: src/components/settings/PrivacySettingsSection.ts:69
-#: src/shell/focusSettings.ts:573
+#: src/shell/focusSettings.ts:603
 msgid ""
 "Private follow lists (NIP-51) allow you to follow users without publicly "
 "revealing who you follow. Your follow list is encrypted and only you can "
@@ -8874,7 +8876,7 @@ msgstr ""
 "und nur für dich sichtbar."
 
 #: src/components/settings/PrivacySettingsSection.ts:99
-#: src/shell/focusSettings.ts:585
+#: src/shell/focusSettings.ts:615
 msgid ""
 "Private mutes (NIP-51) allow you to mute users without publicly revealing "
 "who you muted. Your mute list is encrypted and only you can see it."
@@ -8889,7 +8891,7 @@ msgid "Private Note"
 msgstr "Private Notiz"
 
 #: src/components/settings/PrivacySettingsSection.ts:110
-#: src/shell/focusSettings.ts:596
+#: src/shell/focusSettings.ts:626
 msgid "Private petnames"
 msgstr "Private Petnames"
 
@@ -8912,14 +8914,14 @@ msgid "Re-sync"
 msgstr "Neu synchronisieren"
 
 #: src/components/settings/UISettingsSection.ts:675
-#: src/shell/focusSettings.ts:245
+#: src/shell/focusSettings.ts:275
 msgid "Reactions from people you follow now appear in your timeline"
 msgstr ""
 "Reaktionen von Menschen, denen du folgst, erscheinen jetzt in deiner "
 "Timeline"
 
 #: src/components/settings/UISettingsSection.ts:678
-#: src/shell/focusSettings.ts:246
+#: src/shell/focusSettings.ts:276
 msgid "Reactions hidden from your timeline again"
 msgstr "Reaktionen wieder aus deiner Timeline ausgeblendet"
 
@@ -8992,7 +8994,7 @@ msgid "Select by search term"
 msgstr "Nach Suchbegriff auswählen"
 
 #: src/components/settings/UISettingsSection.ts:576
-#: src/shell/focusSettings.ts:203
+#: src/shell/focusSettings.ts:233
 msgid "Self-reposts shown again"
 msgstr "Eigene Reposts wieder eingeblendet"
 
@@ -9500,7 +9502,7 @@ msgstr "Zaps"
 #: src/components/views/NotificationsView.ts:116
 #: src/components/views/SettingsView.ts:47
 #: src/lists/follows.ts:2156
-#: src/shell/focusSettings.ts:667
+#: src/shell/focusSettings.ts:697
 msgid "Zaps"
 msgstr "Zaps"
 
@@ -11788,7 +11790,7 @@ msgstr ""
 "einfügst."
 
 #: src/components/settings/UISettingsSection.ts:272
-#: src/shell/focusSettings.ts:312
+#: src/shell/focusSettings.ts:342
 msgid "Article feed source, main view"
 msgstr "Artikel-Feed-Quelle, Hauptansicht"
 
@@ -11871,17 +11873,17 @@ msgstr ""
 "dies in ihrem Editor überschreiben."
 
 #: src/components/settings/UISettingsSection.ts:719
-#: src/shell/focusSettings.ts:326
+#: src/shell/focusSettings.ts:356
 msgid "Degree 1, Direct follows"
 msgstr "Grad 1, Direkte Folgungen"
 
 #: src/components/settings/UISettingsSection.ts:720
-#: src/shell/focusSettings.ts:327
+#: src/shell/focusSettings.ts:357
 msgid "Degree 2, Friends of friends"
 msgstr "Grad 2, Freunde von Folgungen"
 
 #: src/components/settings/UISettingsSection.ts:723
-#: src/shell/focusSettings.ts:330
+#: src/shell/focusSettings.ts:360
 msgid "Degree 3, Friends of friends of friends (slow to build)"
 msgstr "Grad 3, Freunde von Freunden von Folgungen (langsam im Aufbau)"
 
@@ -12174,7 +12176,7 @@ msgid "%s, 1 DM failed"
 msgstr "%s, 1 DM fehlgeschlagen"
 
 #: src/components/settings/PrivacySettingsSection.ts:111
-#: src/shell/focusSettings.ts:597
+#: src/shell/focusSettings.ts:627
 msgid ""
 "Adds a note icon next to each profile where you can store an encrypted, "
 "private note about that user (NIP-78). Notes are NIP-44 self-encrypted, "
@@ -12419,12 +12421,12 @@ msgstr ""
 "Schalter erreichbar."
 
 #: src/components/settings/UISettingsSection.ts:649
-#: src/shell/focusSettings.ts:276
+#: src/shell/focusSettings.ts:306
 msgid "Expiry notices hidden"
 msgstr "Ablaufhinweise ausgeblendet"
 
 #: src/components/settings/UISettingsSection.ts:649
-#: src/shell/focusSettings.ts:276
+#: src/shell/focusSettings.ts:306
 msgid "Expiry notices shown"
 msgstr "Ablaufhinweise eingeblendet"
 
@@ -12523,7 +12525,7 @@ msgstr ""
 "live ist."
 
 #: src/components/settings/UISettingsSection.ts:239
-#: src/shell/focusSettings.ts:170
+#: src/shell/focusSettings.ts:174
 msgid "Show expiry notice"
 msgstr "Ablaufhinweis anzeigen"
 
@@ -12632,7 +12634,7 @@ msgid "Tablet mode (2 columns, centered)"
 msgstr "Tablet-Modus (2 Spalten, zentriert)"
 
 #: src/components/settings/UISettingsSection.ts:232
-#: src/shell/focusSettings.ts:163
+#: src/shell/focusSettings.ts:167
 msgid ""
 "Hides other users' highlight posts that quote an external website, "
 "including pure reposts of them."
@@ -12641,7 +12643,7 @@ msgstr ""
 "inklusive reiner Reposts davon."
 
 #: src/components/settings/UISettingsSection.ts:179
-#: src/shell/focusSettings.ts:130
+#: src/shell/focusSettings.ts:134
 msgid "Hides reposts of users' own notes from your timeline."
 msgstr "Blendet Reposts von eigenen Notes anderer Benutzer aus deiner Timeline aus."
 
@@ -12651,20 +12653,20 @@ msgid "Reorder"
 msgstr "Neu anordnen"
 
 #: src/components/settings/UISettingsSection.ts:242
-#: src/shell/focusSettings.ts:173
+#: src/shell/focusSettings.ts:177
 msgid ""
 "Shows a \"Post expires on …\" line under notes with an expiration time "
 "(NIP-40)."
 msgstr "Zeigt eine \"Post läuft ab am …\"-Zeile unter Notes mit Ablaufzeit (NIP-40)."
 
 #: src/components/settings/UISettingsSection.ts:222
-#: src/shell/focusSettings.ts:153
+#: src/shell/focusSettings.ts:157
 msgid "Shows reactions (likes) from people you follow as entries in your timeline."
 msgstr ""
 "Zeigt Reactions (Likes) von Benutzern, denen du folgst, als Einträge in "
 "deiner Timeline."
 
-#: src/shell/focusSettings.ts:315
+#: src/shell/focusSettings.ts:345
 msgid ""
 "Whose articles appear in the main article feed — higher degrees broaden the "
 "feed but take longer to build."
@@ -12681,7 +12683,7 @@ msgid "Write new note"
 msgstr "Neue Notiz schreiben"
 
 #: src/components/settings/PrivacySettingsSection.ts:134
-#: src/shell/focusSettings.ts:537
+#: src/shell/focusSettings.ts:567
 msgid "Caution:"
 msgstr "Hinweis:"
 
@@ -12909,12 +12911,12 @@ msgid "Reply parent could not be loaded"
 msgstr "Übernote konnte nicht geladen werden"
 
 #: src/components/settings/UISettingsSection.ts:250
-#: src/shell/focusSettings.ts:180
+#: src/shell/focusSettings.ts:184
 msgid "Enable post truncation"
 msgstr "Beitrag-Kürzung aktivieren"
 
 #: src/components/settings/UISettingsSection.ts:253
-#: src/shell/focusSettings.ts:183
+#: src/shell/focusSettings.ts:187
 msgid "Long posts are collapsed behind a \"Show More\" button."
 msgstr "Lange Beiträge werden hinter einem „Mehr anzeigen“-Button eingeklappt."
 
@@ -12993,6 +12995,14 @@ msgstr "UI-Einstellungen schließen"
 #: src/shell/focusStage.ts:2661
 msgid "UI settings"
 msgstr "UI-Einstellungen"
+
+#: src/shell/focusSettings.ts:194
+msgid "Add client tag"
+msgstr "Client-Tag hinzufügen"
+
+#: src/shell/focusSettings.ts:197
+msgid "Marks notes you publish with a \"via NoorNote\" tag. Off by default."
+msgstr "Markiert veröffentlichte Notes mit einem \"via NoorNote\"-Tag. Standardmäßig aus."
 
 #: src/helpers/datePickerModal.ts:183
 msgctxt "date-range"
