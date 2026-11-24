@@ -22,6 +22,7 @@ export const DEFAULT_PRIORITIES: NotificationPriorityMap = {
   zap: 1,
   'image-tag': 1,
   'zap-reply': 2,
+  'reaction-reply': 2,
   mention: 2,
   repost: 2,
   reaction: 2,

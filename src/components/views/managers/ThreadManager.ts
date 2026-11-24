@@ -37,7 +37,8 @@ export interface ThreadManagerConfig {
   noteAuthor: string;
   container: HTMLElement;
   /** Kind of the root note the thread hangs off. When it's a zap receipt
-   *  (9735) the replies header reads "Zap Replies & Quotes". */
+   *  (9735) the replies header reads "Zap Replies & Quotes"; a reaction
+   *  (7) reads "Reaction Replies & Quotes". */
   rootKind?: number | undefined;
   onStatsUpdate?: (replies: number, quotedReposts: number) => void;
   onLoadZapsList?: (
@@ -63,12 +64,12 @@ export class ThreadManager {
     this.relayConfig = RelayConfig.getInstance();
   }
 
-  /** "Zap Replies & Quotes" when the root note is a zap receipt, else the
-   *  regular "Replies & Quotes". */
+  /** "Zap Replies & Quotes" when the root note is a zap receipt, "Reaction
+   *  Replies & Quotes" when it's a reaction, else the regular header. */
   private get repliesHeaderLabel(): string {
-    return this.config.rootKind === 9735
-      ? 'Zap Replies & Quotes'
-      : 'Replies & Quotes';
+    if (this.config.rootKind === 9735) return 'Zap Replies & Quotes';
+    if (this.config.rootKind === 7) return 'Reaction Replies & Quotes';
+    return 'Replies & Quotes';
   }
 
   private getRepliesContainer(): Element | null {

@@ -48,6 +48,7 @@ export type NotificationType =
   | 'reaction'
   | 'zap'
   | 'zap-reply'
+  | 'reaction-reply'
   | 'article'
   | 'mutual_unfollow'
   | 'mutual_new'
@@ -1369,6 +1370,16 @@ export class NotificationsOrchestrator extends Orchestrator {
         event.tags.some(t => (t[0] === 'K' || t[0] === 'k') && t[1] === '9735')
       ) {
         return 'zap-reply';
+      }
+
+      // A comment whose NIP-22 root/parent is a reaction (K/k = 7) is a reply
+      // within a reaction thread ("Reply to Reaction") — own category, same
+      // reasoning as zap-reply above. Checked after 9735: a thread's K tag
+      // names exactly one root kind, so the checks can't collide.
+      if (
+        event.tags.some(t => (t[0] === 'K' || t[0] === 'k') && t[1] === '7')
+      ) {
+        return 'reaction-reply';
       }
 
       const hasUserPtag = event.tags.some(
