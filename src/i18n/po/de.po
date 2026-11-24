@@ -13118,3 +13118,11 @@ msgstr "%s Objekte in den Speicher geladen"
 #: src/shell/focusStage.ts
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr "%s Objekte aus dem Speicher entladen, %s in den Speicher geladen"
+
+#: src/shell/focusObjectSets.ts
+msgid "Social max."
+msgstr "Social max."
+
+#: src/shell/focusObjectSets.ts
+msgid "Other Stuff"
+msgstr "Other Stuff"

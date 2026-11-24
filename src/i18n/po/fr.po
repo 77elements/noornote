@@ -12508,3 +12508,11 @@ msgstr ""
 #: src/shell/focusStage.ts
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr ""
+
+#: src/shell/focusObjectSets.ts
+msgid "Social max."
+msgstr ""
+
+#: src/shell/focusObjectSets.ts
+msgid "Other Stuff"
+msgstr ""
