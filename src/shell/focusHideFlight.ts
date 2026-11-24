@@ -1,39 +1,47 @@
 /**
- * The SV hide flight (v2, 2026-11-24) — pure eye candy on top of the
- * instant hide (docs/todos/hidden-objects.md). A fixed-position clone
- * of the circle rides down into the ED-b while the real hide flow runs
- * untouched beside it (optimistic, no coupling): the drawer opens
- * first, the clone waits for the freshly rendered compact chip to
- * settle, then flies FLIGHT_MS along a lob arc — leaving a comet trail
- * of fading dots — staying a full circle until the final stretch, where
- * it morphs into the flat chip shape and hands over: on the arrival
- * frame the real chip takes the impact with a squash-and-stretch
- * bounce (driver-triggered, same tick — flight and landing cannot
- * drift apart). Runs ONLY on the explicit eye-click — mass applies
+ * The v2 hide/unhide flights (2026-11-24) — pure eye candy on top of the
+ * instant hide/unhide flows (docs/todos/hidden-objects.md). A fixed-
+ * position clone rides between the grid and the ED-b while the real
+ * flow runs untouched beside it (optimistic, no coupling):
+ *
+ * - Hide (eye click on the SV circle): the drawer opens first, the
+ *   clone waits for the fresh compact chip, then flies FLIGHT_MS down
+ *   to its slot — full circle until the final stretch, late morph into
+ *   the flat chip shape, comet trail, squash-and-stretch landing.
+ * - Unhide (Unhide click on a drawer chip): the mirror image — the
+ *   clone rides UP to the re-rendered circle's grid slot and morphs
+ *   back into the full circle on arrival.
+ *
+ * The freshly rendered target element stays invisible (PENDING_CLASS)
+ * until the arrival frame — the flying ball IS the object en route —
+ * then the real element takes the impact with the landing bounce,
+ * driver-triggered in the same tick (flight and landing cannot drift
+ * apart). Runs ONLY on the explicit single-object clicks — mass applies
  * (unhide-all, restore, FV flows) stay instant.
  *
- * Failure posture: every step degrades to the plain instant hide —
- * the worst case is an invisible flight, never a broken hide.
+ * Failure posture: every step degrades to the plain instant path, and
+ * every hidden target carries a safety reveal on the clone's time
+ * budget — the worst case is an invisible flight, never a stuck state.
  *
- * Reduced motion (`prefers-reduced-motion`) skips everything — the
- * hide behaves exactly as before the flight existed.
+ * Reduced motion (`prefers-reduced-motion`) skips everything.
  */
 
 const FLIGHT_MS = 1500; // flight duration (user spec: 1–2 s)
-const MORPH_AT = 0.75; // stay a full circle until here, then morph to chip
+const MORPH_AT = 0.75; // stay in source shape until here, then morph
 const SETTLE_CAP_MS = 900; // drawer slide (~250ms) + min-wait + frames
 const TRAIL_EVERY_MS = 80; // one trail dot per tick along the arc
 const TRAIL_FADE_MS = 600; // each dot lingers briefly, then fades out
 
-/** The fresh compact chip stays invisible until the ball hands over. */
-const PENDING_CLASS = 'focus-content-compact--flight-pending-v2';
+const PENDING_CLASS = 'focus-fly-pending-v2'; // target invisible until handover
+const LANDING_CLASS = 'focus-fly-landing-v2'; // the Flummi on arrival
 
 /**
- * Animate the hide: clone `circle` (still in the grid at call time —
- * the clone carries the look before the caller's hideObject() removes
- * the original), let `openDrawer` bring the ED-b up, wait for the
- * compact chip `getChip` resolves to settle, fly, bounce, clean up.
- * Never throws, never blocks the hide.
+ * Hide: the circle's ride into the ED-b. Clone `circle` (still in the
+ * grid at call time — the clone carries the look before the caller's
+ * hideObject() removes the original), let `openDrawer` bring the ED-b
+ * up, wait for the compact chip `getChip` resolves to settle, fly,
+ * bounce, clean up. Returns whether the drawer had to open. Never
+ * throws, never blocks the hide.
  */
 export function flyHideToEdb(
   circle: HTMLElement,
@@ -44,21 +52,7 @@ export function flyHideToEdb(
   const source = circle.getBoundingClientRect();
   if (!source.width || !source.height) return;
 
-  const clone = circle.cloneNode(true) as HTMLElement;
-  clone.classList.add('focus-fly-v2');
-  clone.setAttribute('aria-hidden', 'true');
-  clone
-    .querySelectorAll('button')
-    .forEach(b => ((b as HTMLButtonElement).disabled = true));
-  clone.style.left = `${source.left}px`;
-  clone.style.top = `${source.top}px`;
-  clone.style.width = `${source.width}px`;
-  clone.style.height = `${source.height}px`;
-  document.body.appendChild(clone);
-  // Safety net: whatever happens below (panel never appears, tab closed
-  // mid-flight, unmount), the clone never outlives its budget.
-  setTimeout(() => clone.remove(), SETTLE_CAP_MS + FLIGHT_MS + 300);
-
+  const clone = makeClone(circle, source);
   const openDrawerHadToOpen = openDrawer();
 
   // If the drawer had to OPEN, its slide (~250ms) moves the chip — and in
@@ -69,74 +63,138 @@ export function flyHideToEdb(
   // the stability check pins the settled rect.
   const minWait = openDrawerHadToOpen ? 380 : 0;
 
+  settleAndFly(clone, source, getChip, minWait, () => {});
+}
+
+/**
+ * Unhide: the chip's ride back up into the grid. Call BEFORE
+ * unhideObject() tears the chip down — the clone carries the look. The
+ * ball waits for the re-rendered circle `getCircle` resolves to settle
+ * (the drawer is already open — no slide), then flies up and morphs
+ * back into the full circle on arrival. Never throws, never blocks.
+ */
+export function flyUnhideToGrid(
+  chip: HTMLElement,
+  getCircle: () => HTMLElement | null
+): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const source = chip.getBoundingClientRect();
+  if (!source.width || !source.height) return;
+
+  const clone = makeClone(chip, source);
+  settleAndFly(clone, source, getCircle, 0, circle => {
+    // The grid slot may sit below the fold or behind the 300px drawer —
+    // clear both so the landing is watchable.
+    circle.scrollIntoView({ block: 'nearest' });
+    const r = circle.getBoundingClientRect();
+    const clearBottom = window.innerHeight - 340;
+    if (r.bottom > clearBottom) {
+      window.scrollBy({ top: r.bottom - clearBottom });
+    }
+  });
+}
+
+/** Fixed-position clone at `source`, geometry set inline (see SCSS). */
+function makeClone(el: HTMLElement, source: DOMRect): HTMLElement {
+  const clone = el.cloneNode(true) as HTMLElement;
+  clone.classList.add('focus-fly-v2');
+  clone.setAttribute('aria-hidden', 'true');
+  clone
+    .querySelectorAll('button')
+    .forEach(b => ((b as HTMLButtonElement).disabled = true));
+  clone.style.left = `${source.left}px`;
+  clone.style.top = `${source.top}px`;
+  clone.style.width = `${source.width}px`;
+  clone.style.height = `${source.height}px`;
+  document.body.appendChild(clone);
+  // Safety net: whatever happens below (target never appears, drawer
+  // closed mid-flight, unmount), the clone never outlives its budget.
+  setTimeout(() => clone.remove(), SETTLE_CAP_MS + FLIGHT_MS + 300);
+  return clone;
+}
+
+/**
+ * Wait for the freshly rendered target to settle (drawer slide / grid
+ * reflow), then fly. The target stays invisible (PENDING_CLASS) from
+ * the frame it appears — with a safety reveal on the clone's budget,
+ * so it can never stay hidden whatever stalls. Degrades gracefully at
+ * SETTLE_CAP_MS — never stalls.
+ */
+function settleAndFly(
+  clone: HTMLElement,
+  source: DOMRect,
+  getTarget: () => HTMLElement | null,
+  minWait: number,
+  onFound: (el: HTMLElement) => void
+): void {
   const t0 = performance.now();
   let lastTop = Number.NaN;
   let lastLeft = Number.NaN;
-  const waitForChip = (): void => {
-    const chip = getChip();
+  const step = (): void => {
+    const target = getTarget();
     const elapsed = performance.now() - t0;
-    if (!chip || !chip.isConnected) {
+    if (!target || !target.isConnected) {
       if (elapsed > SETTLE_CAP_MS) {
-        clone.remove(); // gear settings panel owns the drawer — no flight
+        clone.remove(); // target never appeared — plain path already ran
       } else {
-        requestAnimationFrame(waitForChip);
+        requestAnimationFrame(step);
       }
       return;
     }
-    const r = chip.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
     if (!r.width) {
-      requestAnimationFrame(waitForChip);
+      requestAnimationFrame(step);
       return;
     }
-    // The chip must not sit visible in the drawer while the ball is en
-    // route — hide it until the arrival handover (with a safety reveal
-    // on the same budget as the clone, so it can never stay hidden).
-    if (!chip.classList.contains(PENDING_CLASS)) {
-      chip.classList.add(PENDING_CLASS);
+    if (!target.classList.contains(PENDING_CLASS)) {
+      target.classList.add(PENDING_CLASS);
       setTimeout(
-        () => chip.classList.remove(PENDING_CLASS),
+        () => target.classList.remove(PENDING_CLASS),
         SETTLE_CAP_MS + FLIGHT_MS + 300
       );
+      onFound(target);
     }
     const settled = r.top === lastTop && r.left === lastLeft;
     lastTop = r.top;
     lastLeft = r.left;
     if (elapsed >= minWait && settled) {
-      startFlight(clone, chip, source);
+      startFlight(clone, target, source);
       return;
     }
     if (elapsed > SETTLE_CAP_MS) {
-      startFlight(clone, chip, source); // degrade gracefully, never stall
+      startFlight(clone, target, source); // degrade gracefully, never stall
       return;
     }
-    requestAnimationFrame(waitForChip);
+    requestAnimationFrame(step);
   };
-  requestAnimationFrame(waitForChip);
+  requestAnimationFrame(step);
 }
 
 /**
- * The flight: a lob arc to the chip's center — full circle for most of
- * the ride, late morph to the flat chip shape (MORPH_AT, non-uniform
- * scale), comet trail marking the path, bounce on the arrival frame.
- * The target is tracked LIVE per frame — the drawer slide / panel
- * scroll may still move the chip mid-flight, the ball chases it to
+ * The flight: a lob arc between source and target — full source shape
+ * for most of the ride, late morph into the target's proportions
+ * (MORPH_AT, non-uniform scale), comet trail marking the path, reveal
+ * + bounce on the arrival frame. Works in both directions: the clone
+ * always starts as the source's shape and grows/squashes into the
+ * target's. The target is tracked LIVE per frame — the drawer slide /
+ * grid reflow may still move it mid-flight, the ball chases it to
  * wherever it really is.
  */
 function startFlight(
   clone: HTMLElement,
-  chip: HTMLElement,
+  target: HTMLElement,
   source: DOMRect
 ): void {
   if (!clone.isConnected) return;
-  const target = chip.getBoundingClientRect();
-  if (!target.width) {
-    chip.classList.remove(PENDING_CLASS);
+  const first = target.getBoundingClientRect();
+  if (!first.width) {
+    target.classList.remove(PENDING_CLASS);
     clone.remove();
     return;
   }
   // If the slot sits below the panel's visible area (long hidden grid),
   // bring it into view first — the landing must be watchable.
-  chip.scrollIntoView({ block: 'nearest' });
+  target.scrollIntoView({ block: 'nearest' });
 
   // The comet trail: one container catches every dot — one removal
   // sweeps them all. Dots sample the clone's live position (gBCR
@@ -183,8 +241,8 @@ function startFlight(
     if (!clone.isConnected) return;
     const p = Math.min(1, (performance.now() - t0) / FLIGHT_MS);
     const e = easeInOut(p);
-    // LIVE target: wherever the chip really is this frame.
-    const tr = chip.getBoundingClientRect();
+    // LIVE target: wherever the real element really is this frame.
+    const tr = target.getBoundingClientRect();
     const tcx = tr.left + tr.width / 2;
     const tcy = tr.top + tr.height / 2;
     // Lob: lift peaks mid-flight (4p(1-p)), sized by the distance so
@@ -193,9 +251,10 @@ function startFlight(
       Math.min(200, Math.abs(tcy - sourceCy) * 0.3 + 60) * 4 * p * (1 - p);
     const cx = sourceCx + (tcx - sourceCx) * e;
     const cy = sourceCy + (tcy - sourceCy) * e - lift;
-    // Morph ONLY in the final stretch (user spec): full circle for most
-    // of the ride, then squash into the chip's proportions just before
-    // arriving — smoothstep for a soft morph start.
+    // Morph ONLY in the final stretch (user spec): the clone keeps its
+    // source shape for most of the ride, then stretches into the
+    // target's proportions just before arriving — smoothstep for a soft
+    // morph start.
     const m = p <= MORPH_AT ? 0 : (p - MORPH_AT) / (1 - MORPH_AT);
     const mm = m * m * (3 - 2 * m);
     const sx = (source.width + (tr.width - source.width) * mm) / source.width;
@@ -206,26 +265,26 @@ function startFlight(
     if (p < 1) {
       requestAnimationFrame(drive);
     } else {
-      // Handover ON arrival, same tick: the clone vanishes and the real
-      // chip takes the impact with the squash-and-stretch bounce — no
-      // gap, no delayed Flummi.
+      // Handover ON arrival, same tick: the clone vanishes, the real
+      // element is revealed and takes the impact with the landing
+      // bounce — no gap, no delayed Flummi.
       clone.style.transform = `translate(${tcx - sourceCx}px, ${tcy - sourceCy}px) scale(${sx}, ${sy})`;
       clone.remove();
-      chip.classList.remove(PENDING_CLASS); // reveal on the arrival frame
-      bounceChip(chip);
+      target.classList.remove(PENDING_CLASS); // reveal on the arrival frame
+      bounce(target);
     }
   };
   requestAnimationFrame(drive);
 }
 
-/** The Flummi: squash-and-stretch with two decaying hops on the real chip. */
-function bounceChip(chip: HTMLElement): void {
-  if (!chip.isConnected) return;
-  chip.classList.add('focus-content-compact--landing-v2');
+/** The Flummi: squash-and-stretch with two decaying hops on the real element. */
+function bounce(el: HTMLElement): void {
+  if (!el.isConnected) return;
+  el.classList.add(LANDING_CLASS);
   const done = (e: Event): void => {
-    if (e.target !== chip) return;
-    chip.classList.remove('focus-content-compact--landing-v2');
-    chip.removeEventListener('animationend', done);
+    if (e.target !== el) return;
+    el.classList.remove(LANDING_CLASS);
+    el.removeEventListener('animationend', done);
   };
-  chip.addEventListener('animationend', done);
+  el.addEventListener('animationend', done);
 }

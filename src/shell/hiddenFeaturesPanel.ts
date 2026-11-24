@@ -15,6 +15,7 @@ import {
   saveHiddenObjectIds,
   unhideObject,
 } from './hiddenObjectsStore';
+import { flyUnhideToGrid } from './focusHideFlight';
 import { TypedEventBus } from '../core/TypedEventBus';
 import { _ } from '../i18n';
 
@@ -92,6 +93,17 @@ export class HiddenFeaturesPanel implements FocusSettingsView {
         .querySelector('.focus-content-compact__unhide')
         ?.addEventListener('click', e => {
           e.stopPropagation();
+          // Reverse flight (focusHideFlight.ts): clone the chip BEFORE
+          // unhideObject() tears it down — the ball rides up to the
+          // re-rendered circle. The unhide itself stays optimistic and
+          // unanimated; unhide-all (head link) stays instant.
+          flyUnhideToGrid(
+            chip,
+            () =>
+              document.querySelector<HTMLElement>(
+                `main.focus-content[data-domain-id="${def.id}"]`
+              ) ?? null
+          );
           unhideObject(def.id);
         });
       this.grid.appendChild(chip);

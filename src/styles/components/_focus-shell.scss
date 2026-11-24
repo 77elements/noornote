@@ -1897,32 +1897,33 @@ html.ui--focus .video-editor .post-note-relay-selector {
   }
 }
 
-// Hide flight (v2, 2026-11-24, focusHideFlight.ts): the fixed-position
-// clone carries the SV circle from the grid down into the ED-b. Geometry
-// (left/top/width/height) is set inline by the module — here only the
-// overlay contract. SPECIFICITY: the clone is a main.focus-content whose
-// stylesheet position: relative (0,1,1) beats a bare .focus-fly-v2
-// (0,1,0) — with the bare class the ball stays in page flow at body end
-// (off-screen, invisible flight). The compound selector outranks it.
-// Impact squash-and-stretch (the Flummi) plays on the REAL compact chip
-// at handover; transform-origin bottom = it strikes the slot from above.
-main.focus-content.focus-fly-v2 {
+// Hide/unhide flight (v2, 2026-11-24, focusHideFlight.ts): the fixed-
+// position clone carries the circle down into the ED-b — or the compact
+// chip back up into the grid. Geometry (left/top/width/height) is set
+// inline by the module — here only the overlay contract.
+// SPECIFICITY: the circle clone is a main.focus-content whose stylesheet
+// position: relative (0,1,1) beats a bare .focus-fly-v2 (0,1,0) — with
+// the bare class the ball stays in page flow at body end (off-screen,
+// invisible flight). The compound selectors outrank it.
+// Impact squash-and-stretch (the Flummi) plays on the REAL element at
+// handover; transform-origin bottom = it strikes the slot from above.
+main.focus-content.focus-fly-v2,
+.focus-content-compact.focus-fly-v2 {
   position: fixed;
   margin: 0;
   pointer-events: none;
   z-index: $z-hide-flight;
 }
 
-.focus-content-compact--landing-v2 {
+.focus-fly-landing-v2 {
   transform-origin: 50% 100%;
   animation: focus-fly-land-v2 650ms cubic-bezier(0.3, 0.6, 0.4, 1) both;
 }
 
-// During the hide flight the fresh compact chip stays invisible — the
-// flying ball takes its place until the arrival handover (added/removed
-// by focusHideFlight.ts). visibility keeps the slot laid out, so the
-// flight target geometry stays correct.
-.focus-content-compact--flight-pending-v2 {
+// The freshly rendered target element stays invisible until the arrival
+// handover (added/removed by focusHideFlight.ts). visibility keeps the
+// slot laid out, so the flight target geometry stays correct.
+.focus-fly-pending-v2 {
   visibility: hidden;
 }
 
