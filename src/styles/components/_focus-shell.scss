@@ -1344,6 +1344,10 @@ aside.focus-sidebar section.meta {
     transform: none;
   }
 
+  &__panel {
+    border-radius: 0 $radius-xl $radius-xl 0;
+  }
+
   &__handle {
     right: auto;
     left: 100%;
