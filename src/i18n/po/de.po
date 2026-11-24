@@ -13098,3 +13098,11 @@ msgstr "deiner Community"
 msgctxt "action"
 msgid "Open"
 msgstr "Öffnen"
+
+#: src/shell/focusStage.ts
+msgid "%s unloaded from memory"
+msgstr "%s aus dem Speicher entladen"
+
+#: src/shell/hiddenFeaturesPanel.ts
+msgid "%s loaded into memory"
+msgstr "%s in den Speicher geladen"

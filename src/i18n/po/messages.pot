@@ -12187,3 +12187,11 @@ msgstr ""
 msgctxt "notif-dat"
 msgid "zap"
 msgstr ""
+
+#: src/shell/focusStage.ts
+msgid "%s unloaded from memory"
+msgstr ""
+
+#: src/shell/hiddenFeaturesPanel.ts
+msgid "%s loaded into memory"
+msgstr ""

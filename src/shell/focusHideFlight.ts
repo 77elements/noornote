@@ -63,11 +63,18 @@ interface PendingFlight {
 export function flyHideToEdb(
   circle: HTMLElement,
   openDrawer: () => boolean,
-  getChip: () => HTMLElement | null
+  getChip: () => HTMLElement | null,
+  onLanded?: () => void
 ): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    onLanded?.();
+    return;
+  }
   const source = circle.getBoundingClientRect();
-  if (!source.width || !source.height) return;
+  if (!source.width || !source.height) {
+    onLanded?.();
+    return;
+  }
 
   const clone = makeClone(circle, source);
   const openDrawerHadToOpen = openDrawer();
@@ -87,7 +94,8 @@ export function flyHideToEdb(
       return chip ? [chip] : [];
     },
     minWait,
-    false
+    false,
+    onLanded
   );
 }
 
@@ -100,9 +108,10 @@ export function flyHideToEdb(
  */
 export function flyUnhideToGrid(
   chip: HTMLElement,
-  getCircle: () => HTMLElement | null
+  getCircle: () => HTMLElement | null,
+  onLanded?: () => void
 ): void {
-  flyChipsToGrid([{ el: chip }], () => [getCircle()], true);
+  flyChipsToGrid([{ el: chip }], () => [getCircle()], true, onLanded);
 }
 
 /**
@@ -118,7 +127,10 @@ export function flyChipsToGrid(
   clearSlots: boolean,
   onLanded?: () => void
 ): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    onLanded?.();
+    return;
+  }
   // Clone every chip synchronously — after the caller's store update the
   // originals are gone, the clones carry the look.
   const flights: Array<{ flight: PendingFlight; chipIndex: number }> = [];
@@ -144,7 +156,10 @@ export function flyChipsToGrid(
       chipIndex,
     });
   });
-  if (flights.length === 0) return;
+  if (flights.length === 0) {
+    onLanded?.();
+    return;
+  }
   flyToTargets(
     flights.map(f => f.flight),
     () => {

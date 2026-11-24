@@ -26,6 +26,7 @@ import { Tooltip } from '../components/ui/Tooltip';
 import { GlobalSettingsPanel } from './focusSettings';
 import { diagLog } from '../services/DiagnosticLogger';
 import { PlatformService } from '../services/PlatformService';
+import { ToastService } from '../services/ToastService';
 import { Router } from '../services/Router';
 import { NavigationDispatcher } from '../services/NavigationDispatcher';
 import { AddonLoader, type AddonRuntime } from '../addons/AddonLoader';
@@ -829,7 +830,18 @@ export class FocusStage {
       () =>
         drawer.panel.querySelector<HTMLElement>(
           `[data-hidden-grid] [data-domain-id="${domainId}"]`
-        ) ?? null
+        ) ?? null,
+      // End-of-flight feedback: the object's memory unloading, its name
+      // localized (fallback: the raw id — never rendered, registry labels
+      // cover every id).
+      () =>
+        ToastService.show(
+          _(
+            '%s unloaded from memory',
+            FOCUS_DOMAINS.find(d => d.id === domainId)?.label ?? domainId
+          ),
+          'info'
+        )
     );
   }
 

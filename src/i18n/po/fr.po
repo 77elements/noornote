@@ -12488,3 +12488,11 @@ msgstr ""
 msgctxt "action"
 msgid "Open"
 msgstr ""
+
+#: src/shell/focusStage.ts
+msgid "%s unloaded from memory"
+msgstr ""
+
+#: src/shell/hiddenFeaturesPanel.ts
+msgid "%s loaded into memory"
+msgstr ""
