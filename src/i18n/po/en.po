@@ -408,7 +408,7 @@ msgstr "Accounts and threads you have muted."
 #: src/components/layout/MainLayout.ts:2243
 #: src/components/settings/NotificationPrioritySection.ts:85
 #: src/components/views/ArticleTimelineView.ts:40
-#: src/components/views/ProfileView.ts:2379
+#: src/components/views/ProfileView.ts:2402
 #: src/components/views/ProfileView.ts:746
 #: src/shell/focusDomains.ts:271
 msgid "Articles"
@@ -522,7 +522,6 @@ msgstr "Saved notes, sorted into folders."
 #: src/components/views/SettingsView.ts:71
 #: src/shell/focusStage.ts:2505
 #: src/shell/focusStage.ts:2513
-#: src/shell/focusStage.ts:2661
 #: src/shell/focusStage.ts:427
 #: src/shell/focusStage.ts:437
 msgid "Settings"
@@ -1277,7 +1276,7 @@ msgid "Your name (optional)"
 msgstr "Your name (optional)"
 
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:210
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:192
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:201
 #: src/services/dm/DMExpiration.ts:140
 msgid "%s day"
 msgid_plural "%s days"
@@ -1961,13 +1960,13 @@ msgstr "Award Badge"
 
 #: src/addons/addonI18n.ts:44
 #: src/addons/badges/BadgesView.ts:49
-#: src/components/views/ProfileView.ts:2291
+#: src/components/views/ProfileView.ts:2314
 #: src/components/views/ProfileView.ts:752
 #: src/shell/focusDomains.ts:558
 msgid "Badges"
 msgstr "Badges"
 
-#: src/components/views/ProfileView.ts:2334
+#: src/components/views/ProfileView.ts:2357
 msgid "by"
 msgstr "by"
 
@@ -1976,7 +1975,7 @@ msgstr "by"
 #: src/addons/calendar/CalendarAddonView.ts:66
 #: src/addons/calendar/CalendarAddonView.ts:76
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:208
-#: src/components/views/ProfileView.ts:2226
+#: src/components/views/ProfileView.ts:2249
 #: src/components/views/ProfileView.ts:751
 #: src/shell/focusDomains.ts:480
 msgid "Calendar"
@@ -2056,7 +2055,7 @@ msgstr "Joined Nostr on %s"
 msgid "Lightning QR Code"
 msgstr "Lightning QR Code"
 
-#: src/components/views/ProfileView.ts:2380
+#: src/components/views/ProfileView.ts:2403
 msgid "Loading articles…"
 msgstr "Loading articles…"
 
@@ -2064,11 +2063,11 @@ msgstr "Loading articles…"
 msgid "Loading profile..."
 msgstr "Loading profile..."
 
-#: src/components/views/ProfileView.ts:2398
+#: src/components/views/ProfileView.ts:2421
 msgid "Loading videos…"
 msgstr "Loading videos…"
 
-#: src/components/views/ProfileView.ts:2416
+#: src/components/views/ProfileView.ts:2439
 msgid "Loading websites…"
 msgstr "Loading websites…"
 
@@ -2180,12 +2179,12 @@ msgstr "Turn off Highlights"
 msgid "User is already in tribe \"%s\""
 msgstr "User is already in tribe \"%s\""
 
-#: src/components/views/ProfileView.ts:2397
+#: src/components/views/ProfileView.ts:2420
 #: src/components/views/ProfileView.ts:747
 msgid "Videos"
 msgstr "Videos"
 
-#: src/components/views/ProfileView.ts:2415
+#: src/components/views/ProfileView.ts:2438
 #: src/components/views/ProfileView.ts:750
 msgid "Websites"
 msgstr "Websites"
@@ -2239,7 +2238,7 @@ msgstr "Bookmark"
 #: src/services/ToastService.ts:218
 #: src/shell/focusStage.ts:2247
 #: src/shell/focusStage.ts:2435
-#: src/shell/focusStage.ts:3353
+#: src/shell/focusStage.ts:3354
 msgid "Close"
 msgstr "Close"
 
@@ -5213,7 +5212,7 @@ msgstr "Request timed out. Please try again."
 msgid "Signing failed"
 msgstr "Signing failed"
 
-#: src/App.ts:1312
+#: src/App.ts:1324
 #: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr "Stop NoorSigner Daemon?"
@@ -5569,7 +5568,7 @@ msgstr "%s days"
 #: src/addons/live-streams/LiveStreamsAddonView.ts:79
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:182
 #: src/addons/note-taking/NoteTakingAddonView.ts:66
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:106
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:107
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:56
 #: src/addons/wallet-balance/WalletBalanceAddonView.ts:43
 #: src/components/settings/MediaServerSection.ts:760
@@ -5606,7 +5605,7 @@ msgstr[1] ""
 msgid "%s enabled"
 msgstr "%s enabled"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:100
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:101
 msgid "%s enabled (90 days)"
 msgstr "%s enabled (90 days)"
 
@@ -5680,11 +5679,11 @@ msgstr "%s sats earned"
 msgid "%s sats sent"
 msgstr "%s sats sent"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:189
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:198
 msgid "%s set to %s"
 msgstr "%s set to %s"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:188
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:197
 msgid "%s set to Always"
 msgstr "%s set to Always"
 
@@ -5786,7 +5785,7 @@ msgstr "Added \"%s\" to filter"
 msgid "Address, link, room…"
 msgstr "Address, link, room…"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:160
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:169
 msgid ""
 "After the window expires, the blinking stops (you have adapted to their new "
 "profile)"
@@ -6083,7 +6082,7 @@ msgstr "Check now"
 msgid "Checking…"
 msgstr "Checking…"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:150
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:159
 msgid "Choose how long to show these recognition cues after a profile change:"
 msgstr "Choose how long to show these recognition cues after a profile change:"
 
@@ -6576,7 +6575,7 @@ msgstr "Enable Nostrord"
 msgid "Enable Note taking"
 msgstr "Enable Note taking"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:135
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:144
 msgid "Enable Profile Recognition"
 msgstr "Enable Profile Recognition"
 
@@ -6883,7 +6882,7 @@ msgstr "GroupChats: your own posts included"
 msgid "guest"
 msgstr "guest"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:137
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:146
 msgid ""
 "Helps you recognize people you follow even after they change their name or "
 "profile picture. When someone you follow changes their profile, the app "
@@ -6925,7 +6924,7 @@ msgstr "Holidays"
 msgid "Holidays %s"
 msgstr "Holidays %s"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:156
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:165
 msgid "How it works"
 msgstr "How it works"
 
@@ -6949,7 +6948,7 @@ msgstr "https://example.com/celebrate.gif"
 msgid "Identifier is required"
 msgstr "Identifier is required"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:159
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:168
 msgid ""
 "If they change their profile within your selected window, their picture "
 "will blink between old and new"
@@ -7486,7 +7485,7 @@ msgstr "now follows you"
 msgid "npub or hex pubkey, comma-separated"
 msgstr "npub or hex pubkey, comma-separated"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:161
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:170
 msgid "Only applies to people you follow (not everyone you see)"
 msgstr "Only applies to people you follow (not everyone you see)"
 
@@ -7649,10 +7648,10 @@ msgid "Product name..."
 msgstr "Product name..."
 
 #: src/addons/addonI18n.ts:24
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:100
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:106
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:188
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:191
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:101
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:107
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:197
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:200
 #: src/addons/profile-recognition/ProfileRecognitionView.ts:16
 msgid "Profile Recognition"
 msgstr "Profile Recognition"
@@ -8498,7 +8497,7 @@ msgstr "Weekly availability"
 msgid "What this badge represents…"
 msgstr "What this badge represents…"
 
-#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:158
+#: src/addons/profile-recognition/ProfileRecognitionSettings.ts:167
 msgid ""
 "When you follow someone, the app saves their current name and profile "
 "picture"
@@ -10501,7 +10500,7 @@ msgstr "+ New Event"
 
 #: src/components/layout/MainLayout.ts:2828
 #: src/shell/focusDomains.ts:758
-#: src/shell/focusStage.ts:3043
+#: src/shell/focusStage.ts:3044
 msgid "About"
 msgstr "About"
 
@@ -11801,7 +11800,7 @@ msgstr ""
 "about this booking."
 
 #: src/components/timeline/Timeline.ts:437
-#: src/components/views/ProfileView.ts:2154
+#: src/components/views/ProfileView.ts:2161
 msgid "Nothing published here yet, or not available on your relays."
 msgstr "Nothing published here yet, or not available on your relays."
 
@@ -12682,14 +12681,9 @@ msgstr "Close navigation"
 msgid "Open navigation"
 msgstr "Open navigation"
 
-#: src/shell/focusStage.ts:2786
-#: src/shell/focusStage.ts:3083
-msgid "Close settings"
-msgstr "Close settings"
-
 #: src/shell/focusStage.ts:2662
-#: src/shell/focusStage.ts:2786
-#: src/shell/focusStage.ts:3083
+#: src/shell/focusStage.ts:2787
+#: src/shell/focusStage.ts:3084
 msgid "Open UI settings"
 msgstr "Open UI settings"
 
@@ -12737,7 +12731,7 @@ msgstr "Account"
 msgid "Activate LoadMon"
 msgstr "Activate LoadMon"
 
-#: src/shell/focusStage.ts:3038
+#: src/shell/focusStage.ts:3039
 msgid "Download NoorNote"
 msgstr "Download NoorNote"
 
@@ -12841,6 +12835,15 @@ msgstr ""
 "Recognizes profile changes of the people you follow — avatar, name and "
 "about-text — and marks them in your timelines. Choose how long a change "
 "stays marked."
+
+#: src/shell/focusStage.ts:2787
+#: src/shell/focusStage.ts:3084
+msgid "Close UI settings"
+msgstr "Close UI settings"
+
+#: src/shell/focusStage.ts:2661
+msgid "UI settings"
+msgstr "UI settings"
 
 #: src/addons/note-taking/NoteEditorModal.ts:362
 #: src/addons/note-taking/NoteEditorModal.ts:85

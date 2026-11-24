@@ -2658,7 +2658,7 @@ export class FocusStage {
     root.id = 'focus-settings-sidebar';
     root.className = 'focus-settings-sidebar';
     root.innerHTML = `
-      <div class="focus-settings-sidebar__panel" data-settings-panel role="region" aria-label="${_('Settings')}"></div>
+      <div class="focus-settings-sidebar__panel" data-settings-panel role="region" aria-label="${_('UI settings')}"></div>
       <button type="button" class="focus-settings-sidebar__handle" data-settings-handle aria-label="${_('Open UI settings')}" aria-expanded="false">
         <svg width="18" height="18" aria-hidden="true"><use href="#icon-hamburger"/></svg>
       </button>`;
@@ -2783,7 +2783,8 @@ export class FocusStage {
     this.tooltipDisposers.push(
       Tooltip.attach(
         handle,
-        () => (this.settingsOpen ? _('Close settings') : _('Open UI settings')),
+        () =>
+          this.settingsOpen ? _('Close UI settings') : _('Open UI settings'),
         { placement: 'bottom' }
       )
     );
@@ -3080,7 +3081,7 @@ export class FocusStage {
     handle.setAttribute('aria-expanded', String(this.settingsOpen));
     handle.setAttribute(
       'aria-label',
-      this.settingsOpen ? _('Close settings') : _('Open UI settings')
+      this.settingsOpen ? _('Close UI settings') : _('Open UI settings')
     );
   }
 
