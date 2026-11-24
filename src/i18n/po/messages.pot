@@ -9785,7 +9785,7 @@ msgid "Social Media"
 msgstr ""
 
 #: src/shell/focusObjectSets.ts:28
-msgid "Timeline min."
+msgid "Social min."
 msgstr ""
 
 #: src/components/onboarding/WelcomeInterstitials.ts:19
