@@ -115,7 +115,8 @@ export function flyUnhideToGrid(
 export function flyChipsToGrid(
   chips: Array<{ el: HTMLElement }>,
   getCircles: () => Array<HTMLElement | null>,
-  clearSlots: boolean
+  clearSlots: boolean,
+  onLanded?: () => void
 ): void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // Clone every chip synchronously — after the caller's store update the
@@ -154,7 +155,8 @@ export function flyChipsToGrid(
     // Single flight: clear the slot (below fold / behind the 300px
     // drawer) so the landing is watchable. The swarm scatters across the
     // whole grid — its slots cannot all be cleared, so no scrolling.
-    clearSlots && flights.length === 1
+    clearSlots && flights.length === 1,
+    onLanded
   );
 }
 
@@ -170,8 +172,17 @@ function flyToTargets(
   flights: Array<PendingFlight>,
   getTargets: () => Array<HTMLElement | null>,
   minWait: number,
-  clearSlots: boolean
+  clearSlots: boolean,
+  onLanded?: () => void
 ): void {
+  // Close-after-swarm: the last ball lands max(startDelay + duration)
+  // after the launch frame; +150 ms lets the first bounce beat begin.
+  const landSpanMs = flights.length
+    ? Math.max(...flights.map(f => f.startDelayMs + f.durationMs))
+    : 0;
+  const scheduleClose = (extraMs: number): void => {
+    if (onLanded) setTimeout(onLanded, extraMs);
+  };
   const t0 = performance.now();
   let lastSig = '';
   const step = (): void => {
@@ -196,6 +207,7 @@ function flyToTargets(
             );
           else f.clone.remove();
         });
+        scheduleClose(landSpanMs + 150);
         return;
       }
       requestAnimationFrame(step);
@@ -229,6 +241,7 @@ function flyToTargets(
           f.startDelayMs
         )
       );
+      scheduleClose(landSpanMs + 150);
       return;
     }
     requestAnimationFrame(step);

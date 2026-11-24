@@ -876,6 +876,9 @@ export class FocusStage {
       host.className = 'focus-settings focus-settings--hidden-features';
       this.hiddenPanelHost = host;
       this.hiddenPanelView = new HiddenFeaturesPanel();
+      // The stage owns the ED-b — the panel asks it to close after the
+      // unhide-all swarm has landed (single hides/unhides never close).
+      this.hiddenPanelView.onRequestClose = () => this.drawer?.close();
       this.hiddenPanelView.mount(host);
     }
     this.drawer.panel.appendChild(host);

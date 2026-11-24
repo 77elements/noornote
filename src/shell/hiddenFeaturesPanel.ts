@@ -20,6 +20,12 @@ import { TypedEventBus } from '../core/TypedEventBus';
 import { _ } from '../i18n';
 
 export class HiddenFeaturesPanel implements FocusSettingsView {
+  /**
+   * Injected by the stage (which owns the ED-b): fires after the
+   * unhide-all swarm has landed — the drawer closes itself then. Single
+   * hides/unhides leave the drawer open (user closes it themselves).
+   */
+  onRequestClose: (() => void) | null = null;
   /** focus:objects-hidden-changed subscription (mount → destroy contract). */
   private subId: string | null = null;
   private el: HTMLElement | null = null;
@@ -68,7 +74,9 @@ export class HiddenFeaturesPanel implements FocusSettingsView {
               `main.focus-content[data-domain-id="${chip.dataset.domainId}"]`
             ) ?? null
         ),
-      false
+      false,
+      // Swarm done → the drawer closes itself (unhide-all only).
+      () => this.onRequestClose?.()
     );
     saveHiddenObjectIds([]);
   };
