@@ -743,13 +743,13 @@ export class ProfileView extends View {
 
       <div class="profile-tabs tabs tabs--scrollable">
         <button class="tab tab--active" data-tab="notes" type="button">${_('Notes')}</button>
-        <button class="tab" data-tab="articles" type="button">${_('Articles')}</button>
-        <button class="tab" data-tab="videos" type="button">${_('Videos')}</button>
-        <button class="tab" data-tab="products" type="button">${_('Products')}</button>
-        <button class="tab" data-tab="zapstore" type="button">Zapstore</button> <!-- i18n-ok brand -->
-        <button class="tab" data-tab="websites" type="button">${_('Websites')}</button>
-        <button class="tab" data-tab="calendar" type="button">${_('Calendar')}</button>
-        <button class="tab" data-tab="badges" type="button">${_('Badges')}</button>
+        <button class="tab" data-tab="articles" type="button" hidden>${_('Articles')}</button>
+        <button class="tab" data-tab="videos" type="button" hidden>${_('Videos')}</button>
+        <button class="tab" data-tab="products" type="button" hidden>${_('Products')}</button>
+        <button class="tab" data-tab="zapstore" type="button" hidden>Zapstore</button> <!-- i18n-ok brand -->
+        <button class="tab" data-tab="websites" type="button" hidden>${_('Websites')}</button>
+        <button class="tab" data-tab="calendar" type="button" hidden>${_('Calendar')}</button>
+        <button class="tab" data-tab="badges" type="button" hidden>${_('Badges')}</button>
       </div>
 
       <div class="profile-badges-mount profile-section" data-section="badges" hidden></div>
@@ -2094,13 +2094,15 @@ export class ProfileView extends View {
   }
 
   /**
-   * Wire the profile content tabs: switch the visible section on click and
-   * load each section's content on demand — the FIRST time its tab is opened
-   * (load principle: opening a PV must not fan out seven section fetches for
-   * tabs the visitor never opens; relay traffic only for what is looked at).
-   * Notes is the default and loads via the timeline. Every tab button is
-   * visible up front; an empty section shows the empty hint after its single
-   * load (the carousels self-gate empty results to display:none).
+   * Wire the profile content tabs. No empty tabs: every section loads
+   * ONCE at mount and a tab is revealed only when its section has
+   * content (the carousels self-gate empty results to display:none);
+   * sections without anything never get a tab. Notes is the default and
+   * always visible (timeline-backed). A failed load reveals its tab so
+   * the click-retry stays reachable — a retry-then-empty shows the hint
+   * instead of a blank area. Trades the old "fetch on first click"
+   * laziness for the no-empty-tabs requirement (user decision
+   * 2026-11-24): the ~6 extra author-filters run at profile open.
    */
   private setupProfileTabs(): void {
     const tabRow = this.container.querySelector('.profile-tabs');
@@ -2137,9 +2139,8 @@ export class ProfileView extends View {
       void loader()
         .then(() => {
           loadState.set(tab, 'loaded');
-          // Empty result: nothing (or a display:none self-gated carousel)
-          // ended up in the mount — show the empty hint so the activated
-          // tab does not sit on a blank area.
+          const btn = tabRow.querySelector(`.tab[data-tab="${tab}"]`);
+          const wasRevealed = !!btn && !btn.hasAttribute('hidden');
           const section = this.container.querySelector(
             `.profile-section[data-section="${tab}"]`
           );
@@ -2148,19 +2149,41 @@ export class ProfileView extends View {
             [...section.children].some(
               c => (c as HTMLElement).style.display !== 'none'
             );
-          if (section && !hasItems) {
-            const hint = document.createElement('p');
-            hint.className = 'setting__desc';
-            hint.textContent = _(
-              'Nothing published here yet, or not available on your relays.'
-            );
-            section.appendChild(hint);
+          if (hasItems) {
+            btn?.removeAttribute('hidden');
+          } else if (wasRevealed) {
+            // Revealed by an earlier failed load, now confirmed empty:
+            // show the hint so the activated tab does not sit on a blank
+            // area (first-load empties just keep the tab hidden).
+            if (section && !section.querySelector('.setting__desc')) {
+              const hint = document.createElement('p');
+              hint.className = 'setting__desc';
+              hint.textContent = _(
+                'Nothing published here yet, or not available on your relays.'
+              );
+              section.appendChild(hint);
+            }
           }
         })
         .catch(() => {
-          loadState.delete(tab); // transient failure — retry on next click
+          // Transient failure — reveal the tab so the click-retry path
+          // stays reachable (retry-then-empty shows the hint).
+          loadState.delete(tab);
+          tabRow
+            .querySelector(`.tab[data-tab="${tab}"]`)
+            ?.removeAttribute('hidden');
         });
     };
+
+    /**
+     * No empty tabs: every section loads once at mount (NOT on first
+     * click) — only a section with content gets its tab (reveal happens
+     * in loadSection above). The click listeners below stay for the
+     * retry path only.
+     */
+    for (const { tab, loader } of sections) {
+      loadSection(tab, loader);
+    }
 
     tabRow.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
