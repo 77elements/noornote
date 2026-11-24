@@ -202,14 +202,19 @@ html.ui--focus {
       // Wide (768+): content column FIRST, the aside column right of it
       // (fixed layout, no mirror). The object is ONE column now — the
       // former surface+actions split is gone, the surface fills the
-      // whole cap. Plain fixed columns (no minmax/calc): content 626px,
-      // sidebar $focus-sidebar-w — 876px total.
-      grid-template-columns: 626px $focus-sidebar-w;
+      // whole cap.
+      // The content column caps at the old split's total width (600px
+      // surface + base gap + 30px actions strip), minus the 20px the
+      // sidebar took when it grew to $focus-sidebar-w: between 768 and
+      // ~888 the minmax shrinks it instead of overflowing.
+      grid-template-columns: minmax(0, calc(600px + $gap + 10px))
+        $focus-sidebar-w;
 
       // Sidebar LEFT (user preference, .is-sidebar-left on the stage
       // root): the aside column moves in front of the content.
       .focus-stage.is-sidebar-left & {
-        grid-template-columns: $focus-sidebar-w 626px;
+        grid-template-columns: $focus-sidebar-w
+          minmax(0, calc(600px + $gap + 10px));
       }
     }
   }
