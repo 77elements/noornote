@@ -129,12 +129,13 @@ html.ui--focus {
 
 // SV header row (unfocused only): utility controls right-aligned — the
 // circle-order reset as a plain text link (same voice as the meta
-// footer's About link); the left side stays empty for now (future SV
-// title/guests).
+// footer's About link), the global settings gear far right; the left
+// side stays empty for now (future SV title/guests).
 .sv-header {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  gap: calc($gap / 2);
   min-height: 2rem;
   margin-bottom: $gap;
 
@@ -146,6 +147,15 @@ html.ui--focus {
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  // The gear is a toggle: active while the ED-b settings drawer is open
+  // (same contract as the stack header's gear). The whole row hides in
+  // a focused view (the :has rule above) — the gear is SV-only by
+  // construction.
+  .sv-header__settings.is-active {
+    background: var(--color-3);
+    color: var(--color-1);
   }
 }
 
@@ -440,24 +450,16 @@ main.focus-content .diode {
   }
 }
 
-// The stack header's gear is a toggle: active while the object's ED-b
-// settings drawer is open (same contract the object gear had).
+// Scroll-to-top reuses the back arrow rotated 90° right (left arrow → up
+// arrow with shaft).
+// The object settings gears (stack header / timeline header row /
+// fv-header — one shared class) are toggles: active while the object's
+// ED-b settings drawer is open. The SV header's global-settings gear
+// carries its own copy (scoped to .sv-header).
 .focus-sidebar__settings.is-active {
   background: var(--color-3);
   color: var(--color-1);
 }
-
-// Global settings gear: start-view access only (user decision) — the ONE
-// aside hosts the button permanently, so the focused layout hides it while
-// the aside plays the FV column / phone drawer. The per-object gear in the
-// content header / phone header variants lives OUTSIDE the aside and stays
-// unaffected.
-.focus-main-layout.is-focused aside.focus-sidebar .focus-sidebar__settings {
-  display: none;
-}
-
-// Scroll-to-top reuses the back arrow rotated 90° right (left arrow → up
-// arrow with shaft).
 .focus-content__scroll-top-icon {
   transform: rotate(90deg);
 }

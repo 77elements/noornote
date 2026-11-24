@@ -402,6 +402,28 @@ export class FocusStage {
     svResetOrder.textContent = _('Restore default order');
     svResetOrder.addEventListener('click', () => this.resetCircleOrder());
     svHeader.appendChild(svResetOrder);
+    // Global settings gear (far right): opens the general settings in
+    // the ED-b without leaving the start view. Lives ONLY here — the
+    // header row is hidden in a focused view (the :has rule), which is
+    // exactly the SV-only access the button always had.
+    const gear = document.createElement('button');
+    gear.type = 'button';
+    gear.className =
+      'btn-v2 btn-v2--outline btn-v2--circle sv-header__settings';
+    gear.setAttribute('data-focus-stack-settings', '');
+    gear.setAttribute('aria-label', _('Settings'));
+    gear.innerHTML = `<svg aria-hidden="true"><use href="#icon-settings"/></svg>`;
+    gear.addEventListener('click', () => {
+      this.svSettingsBtn = gear;
+      // The ED-b opens OVER the slide-in (lower z-index) — close it so
+      // the drawer is reachable and the two surfaces don't stack.
+      if (this.settingsOpen) this.toggleSettingsSidebar();
+      this.toggleGlobalSettings(gear);
+    });
+    this.tooltipDisposers.push(
+      Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
+    );
+    svHeader.appendChild(gear);
     this.svHeader = svHeader;
     this.svResetOrderBtn = svResetOrder;
 
@@ -1947,25 +1969,12 @@ export class FocusStage {
    * actually deviates from the registry default — hidden while identical
    * (the button would be a no-op there).
    */
-  /** Find a settings control across the loose pieces (a piece can be
-   * the control itself). */
-  private settingsPiece(selector: string): HTMLElement | null {
-    for (const piece of this.settingsPieces) {
-      if (piece.matches(selector)) return piece;
-      const found = piece.querySelector(selector);
-      if (found) return found as HTMLElement;
-    }
-    return null;
-  }
-
   private syncResetOrderVisibility(): void {
     const hidden =
       this.activeId !== null ||
       this.order.join(',') === FOCUS_DOMAINS.map(d => d.id).join(',');
-    const btn = this.settingsPiece('[data-settings-reset-order]');
-    if (btn) btn.hidden = hidden;
-    // The SV header's link carries the same gate (SV-only, order must
-    // deviate — otherwise the link would be a no-op).
+    // The SV header's link carries the gate (SV-only, order must deviate
+    // — otherwise the link would be a no-op).
     if (this.svResetOrderBtn) this.svResetOrderBtn.hidden = hidden;
   }
 
@@ -2507,11 +2516,10 @@ export class FocusStage {
    * Permanent residents of the single aside's sections — the same nodes
    * serve the SV panel and the FV column (the aside moves, they don't).
    */
-  /** The persistent settings pieces (no wrapper element): restore-order
-   * link + Workspace slot — plain document flow, permanent residents of
-   * the aside's ui-settings section (re-creating per panel build would
-   * orphan the Workspace dropdown injection). */
-  private settingsPieces: HTMLElement[] = [];
+  /** The persistent Workspace slot (no wrapper element) — a plain
+   * document-flow resident of the aside's ui-settings section
+   * (re-creating per panel build would orphan the dropdown injection). */
+  private setsSlot: HTMLElement | null = null;
   /** The guests in the aside's two settings sections — one home for
    * both surfaces. Two lifecycles: the stage's own inspector button
    * (boot, permanent) and the shell's elements — replaced wholesale via
@@ -2530,16 +2538,9 @@ export class FocusStage {
   private inspectorGuests: HTMLElement[] = [];
   private shellUiGuests: HTMLElement[] = [];
 
-  private buildSettingsPieces(): HTMLElement[] {
+  private buildSetsSlot(): HTMLElement {
     // Label + element, plain document flow — no section headings: the
-    // controls carry their own labels (switch), placeholders (dropdown)
-    // or tooltips (icon actions).
-    const resetOrderBtn = document.createElement('button');
-    resetOrderBtn.type = 'button';
-    resetOrderBtn.className = 'btn-v2';
-    resetOrderBtn.dataset.settingsResetOrder = '';
-    resetOrderBtn.textContent = _('Restore default order');
-
+    // dropdown's leading label names the control.
     const setsSlot = document.createElement('div');
     setsSlot.className = 'form__row form__row--oneline';
     setsSlot.dataset.settingsSetsSlot = '';
@@ -2568,13 +2569,7 @@ export class FocusStage {
     });
     setsSlot.appendChild(this.setDropdown.getElement());
 
-    // "Restore default order": drop the persisted circle order — the next
-    // loadOrder() falls back to the registry order — and mirror it into
-    // the grid (no-op while an object is active or morphing, same guard
-    // as swapOrder).
-    resetOrderBtn.addEventListener('click', () => this.resetCircleOrder());
-
-    return [resetOrderBtn, setsSlot];
+    return setsSlot;
   }
 
   /** The shell hands over its mounted elements (the switchers, the v1
@@ -2706,7 +2701,7 @@ export class FocusStage {
       }
     };
 
-    this.settingsPieces = this.buildSettingsPieces();
+    this.setsSlot = this.buildSetsSlot();
     this.loadmonBtn = this.buildLoadmonButton();
     // The loadmon inspector behind its own label — the same
     // form__row--oneline row as the ui-settings rows. The shell's v1
@@ -2757,31 +2752,8 @@ export class FocusStage {
     // Everything finds its PERMANENT home in the aside's sections —
     // placed once, nothing ever moves between surfaces again.
     const ui = this.stackSection(aside, 'ui-settings');
-    const [resetOrderBtn, setsSlot] = this.settingsPieces;
-    if (setsSlot) ui.appendChild(setsSlot);
+    if (this.setsSlot) ui.appendChild(this.setsSlot);
     ui.appendChild(this.sideSwitchEl);
-    if (resetOrderBtn) ui.appendChild(resetOrderBtn);
-    // Global settings gear: a plain row in ui-settings — reachable in
-    // BOTH surfaces (SV panel and FV aside) since the aside is one
-    // element; opens the ED-b without leaving the focus.
-    const gear = document.createElement('button');
-    gear.type = 'button';
-    gear.className =
-      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__settings';
-    gear.setAttribute('data-focus-stack-settings', '');
-    gear.setAttribute('aria-label', _('Settings'));
-    gear.innerHTML = `<svg aria-hidden="true"><use href="#icon-settings"/></svg>`;
-    gear.addEventListener('click', () => {
-      this.svSettingsBtn = gear;
-      // The ED-b opens OVER the slide-in (lower z-index) — close it so
-      // the drawer is reachable and the two surfaces don't stack.
-      if (this.settingsOpen) this.toggleSettingsSidebar();
-      this.toggleGlobalSettings(gear);
-    });
-    this.tooltipDisposers.push(
-      Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
-    );
-    this.stackSection(aside, 'ui-settings').appendChild(gear);
     this.stackSection(aside, 'inspectors').appendChild(this.loadmonRow);
     // Meta footer: the object-less v1 sidebar-bottom trio — download
     // action, release version, About link.
