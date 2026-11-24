@@ -43,7 +43,9 @@
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
   border: 1px solid var(--color-2);
   border-radius: $radius-2xl;
-  box-shadow: $box-shadow;
+  // Half-strength box-shadow: the full $box-shadow (alpha 0.5) sat too
+  // heavy on the light themes' bright panels.
+  box-shadow: 0 4px 12px rgba($color-black, 0.25);
   pointer-events: auto;
   min-width: 280px;
   max-width: 400px;
@@ -120,7 +122,10 @@
 // Message
 .toast__message {
   flex: 1;
-  color: var(--color-6);
+  // The theme's text color — color-6 (the success accent) drowned on the
+  // light marble gradient in light themes; the type signal stays with the
+  // border stripe + icon bubble.
+  color: var(--color-5);
   line-height: 1.4;
   word-wrap: break-word;
 }
