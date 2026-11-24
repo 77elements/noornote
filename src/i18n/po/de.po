@@ -12639,8 +12639,8 @@ msgid "Switch to v1"
 msgstr "Zu v1 wechseln"
 
 #: src/shell/focusObjectSets.ts:28
-msgid "Social Media (minimal)"
-msgstr "Social Media (minimal)"
+msgid "Timeline min."
+msgstr "Timeline min."
 
 #: src/shell/focusStage.ts:2274
 msgid "Workspace"

@@ -25,7 +25,7 @@ export interface FocusObjectSet {
 export const FOCUS_OBJECT_SETS: FocusObjectSet[] = [
   {
     id: 'social-minimal',
-    label: _('Social Media (minimal)'),
+    label: _('Timeline min.'),
     visible: ['social', 'follows', 'notifications', 'muted', 'profile'],
   },
   {
