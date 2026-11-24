@@ -67,7 +67,7 @@ export const FOCUS_DOMAIN_REQUIRES: Readonly<
   // Remaining addon objects (custom-emojis, note-taking, scheduled-posts,
   // analytics, badges, feedback-board, hashtag-subscriptions, bulk-delete,
   // majlis, follower-notification, group-chats, wallet-balance,
-  // word-filter): no edges — solo objects.
+  // word-filter, faces): no edges — solo objects.
 };
 
 /** Pure: the ids currently visible = registry minus hidden (locked ids

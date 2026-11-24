@@ -103,6 +103,10 @@ import {
   setNoteTakingEnabled,
 } from '../addons/note-taking/index';
 import {
+  isProfileRecognitionEnabled,
+  setProfileRecognitionEnabled,
+} from '../addons/profile-recognition/index';
+import {
   isScheduledPostsEnabled,
   setScheduledPostsEnabled,
 } from '../addons/scheduled-posts/index';
@@ -224,6 +228,15 @@ const DOMAIN_ADDONS: Record<string, DomainAddon> = {
     storageKey: StorageKeys.NOTE_TAKING_ENABLED,
     isEnabled: isNoteTakingEnabled,
     setEnabled: setNoteTakingEnabled,
+  },
+  faces: {
+    addonId: 'profile-recognition',
+    // NOT a boolean: the recognition WINDOW (days, 0 = disabled). Hide
+    // writes 0, unhide resets to the 90-day default — the v1 settings
+    // switch semantics (ProfileRecognitionSettings.saveWindow).
+    storageKey: StorageKeys.PROFILE_RECOGNITION_WINDOW,
+    isEnabled: isProfileRecognitionEnabled,
+    setEnabled: setProfileRecognitionEnabled,
   },
   'scheduled-posts': {
     addonId: 'scheduled-posts',
@@ -401,7 +414,11 @@ export function migrateV1AddonsToHiddenStore(): void {
   }
   const hidden = loadHiddenObjectIds();
   for (const [id, addon] of Object.entries(DOMAIN_ADDONS)) {
-    const v1Decision = per.get<boolean | null>(addon.storageKey, null);
+    // Raw value, typed loose on purpose: most flags are booleans, but
+    // faces stores the recognition WINDOW (number). Only an EXPLICIT
+    // v1 OFF hides a circle — a number (any window) and null both stay
+    // visible (never-decided → v2's "every circle visible and running").
+    const v1Decision = per.get<boolean | number | null>(addon.storageKey, null);
     if (v1Decision === false && !hidden.includes(id)) hidden.push(id);
   }
   saveHiddenObjectIds(hidden);

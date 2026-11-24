@@ -14,6 +14,7 @@ import {
   StorageKeys,
 } from '../../services/PerAccountLocalStorage';
 import { TypedEventBus } from '../../core/TypedEventBus';
+import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { _, tn } from '../../i18n';
 
 // Window values: 0 = disabled, -1 = always, or number of days
@@ -130,7 +131,15 @@ export class ProfileRecognitionSettings extends SettingsSection {
       `;
     }).join('');
 
-    contentContainer.innerHTML = `
+    // v2 (Faces object): the ON/OFF switch is the object's hide — no
+    // master switch here (Group-Chats pattern). The view only renders
+    // while the circle is visible (= machinery ON), so the window
+    // options always show.
+    const v2 = isFocusUiEnabled();
+
+    contentContainer.innerHTML = v2
+      ? ''
+      : `
       <div class="setting">
         <span class="setting__label">${_('Enable Profile Recognition')}</span>
         <div class="setting__control">${this.enableSwitch.render()}</div>
@@ -146,7 +155,7 @@ export class ProfileRecognitionSettings extends SettingsSection {
     ) as HTMLElement | null;
     if (contentZone) {
       contentZone.innerHTML = `
-        <div class="profile-recognition-options" style="${enabled ? '' : 'display: none'}">
+        <div class="profile-recognition-options" style="${enabled || v2 ? '' : 'display: none'}">
           <p>${_('Choose how long to show these recognition cues after a profile change:')}</p>
 
           <div class="mode-options">

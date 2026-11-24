@@ -385,6 +385,25 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // 'profile'), secondary = the flat profile editor (/profile/edit).
   },
   {
+    id: 'faces',
+    label: _('Faces'),
+    icon: 'icon-eye-open',
+    addon: true,
+    route: '/faces',
+    // Profile-recognition addon as an object (Group-Chats pattern): hide
+    // is the only switch, the settings live in the view. On-demand —
+    // entering loads the runtime, leaving releases it (ephemeral).
+    createSurface: focusAddonObjectSurface({
+      ephemeral: true,
+      load: async () => {
+        const { ProfileRecognitionAddonView } = await import(
+          '../addons/profile-recognition/ProfileRecognitionAddonView'
+        );
+        return new ProfileRecognitionAddonView();
+      },
+    }),
+  },
+  {
     id: 'search',
     label: _('Search'),
     icon: 'icon-search',

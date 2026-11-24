@@ -17,6 +17,11 @@
  * addon switch reads the same flag), the runtime unloads. mutes stays
  * absent: no addon exists (no flag), and `social` requires `muted` so
  * the object is practically locked anyway.
+ *
+ * faces joined 2026-11-24 (user decision): the profile-recognition addon
+ * as a focus object — Group-Chats pattern (hide is the only switch,
+ * settings live in the view). Its v1 flag is the recognition WINDOW
+ * (number, 0 = disabled), not a boolean.
  */
 export const HIDDEN_ADDON_DOMAINS: Readonly<Record<string, string>> =
   Object.freeze({
@@ -30,6 +35,7 @@ export const HIDDEN_ADDON_DOMAINS: Readonly<Record<string, string>> =
     'feedback-board': 'feedback-board',
     'follow-packs': 'follow-packs',
     'follower-notification': 'follower-notification',
+    faces: 'profile-recognition',
     'group-chats': 'group-chats',
     'hashtag-subscriptions': 'hashtag-subscriptions',
     'live-streams': 'live-streams',
