@@ -17,6 +17,14 @@
     white-space: nowrap;
   }
 
+  // The two buttons are ONE group (row layouts may spread label vs.
+  // group — the buttons never drift apart).
+  &__btns {
+    display: flex;
+    align-items: center;
+    gap: calc($gap / 4);
+  }
+
 }
 
 // Data Saver toggle (Android only, in sidebar)
