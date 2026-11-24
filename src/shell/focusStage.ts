@@ -80,7 +80,11 @@ import {
 } from './detachedDetails';
 import { HiddenFeaturesPanel } from './hiddenFeaturesPanel';
 import { FocusLogPanel } from './focusLogPanel';
-import { applyDomainShutdown } from './domainShutdown';
+import {
+  applyDomainShutdown,
+  migrateV1AddonsToHiddenStore,
+  reconcileDomainShutdown,
+} from './domainShutdown';
 
 /** URL of the home grid (no domain focused). */
 const HOME_ROUTE = '/';
@@ -378,10 +382,19 @@ export class FocusStage {
 
   /** Build the FS grid into the stage element. */
   mount(): void {
+    // One-time v1 → v2 migration (marker-guarded, no-op afterwards): the
+    // v1 addon flags map into the hidden store BEFORE it is read — first
+    // v2 boot / first toggle-to-v2, always synchronous in this same tick.
+    migrateV1AddonsToHiddenStore();
     // Hidden set first: both the settings sidebar (trio rows mirror the
     // object visibility at build time) and the grid (hidden circles are
     // not created) read it during mount.
     this.hiddenIds = loadHiddenObjectIds();
+    // Boot alignment (v2 contract "visible circle ⟺ machinery on"): the
+    // persisted hidden set is the truth — drifted addon flags are
+    // corrected before anything builds (fresh profile: every visible
+    // object's machinery starts; hidden ones stay cold).
+    reconcileDomainShutdown(this.hiddenIds);
     // The right settings sidebar: absorbed the SV top bar AND the ED-t
     // drawer (both removed). The lasche handles are the only triggers —
     // one entry point per concern: circles left (FV), settings right.
