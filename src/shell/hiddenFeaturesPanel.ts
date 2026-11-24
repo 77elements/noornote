@@ -15,7 +15,7 @@ import {
   saveHiddenObjectIds,
   unhideObject,
 } from './hiddenObjectsStore';
-import { flyUnhideToGrid } from './focusHideFlight';
+import { flyChipsToGrid, flyUnhideToGrid } from './focusHideFlight';
 import { TypedEventBus } from '../core/TypedEventBus';
 import { _ } from '../i18n';
 
@@ -51,8 +51,25 @@ export class HiddenFeaturesPanel implements FocusSettingsView {
     if (!(e.target as HTMLElement | null)?.closest('[data-unhide-all]')) return;
     e.preventDefault(); // plain <a href="#"> — no navigation jump
     e.stopPropagation();
-    // One save → one event → applyDomainShutdown diffs the whole set and
-    // fresh-starts every domain through the regular unhide code path.
+    // Swarm flight (focusHideFlight.ts): clone every chip BEFORE the
+    // store update tears the grid down — all balls rise simultaneously
+    // to their re-rendered circles. One save → one event →
+    // applyDomainShutdown diffs the whole set and fresh-starts every
+    // domain through the regular unhide code path.
+    const chips = this.grid
+      ? [...this.grid.querySelectorAll<HTMLElement>('[data-domain-id]')]
+      : [];
+    flyChipsToGrid(
+      chips.map(el => ({ el })),
+      () =>
+        chips.map(
+          chip =>
+            document.querySelector<HTMLElement>(
+              `main.focus-content[data-domain-id="${chip.dataset.domainId}"]`
+            ) ?? null
+        ),
+      false
+    );
     saveHiddenObjectIds([]);
   };
 

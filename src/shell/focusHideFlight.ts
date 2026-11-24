@@ -11,13 +11,16 @@
  * - Unhide (Unhide click on a drawer chip): the mirror image — the
  *   clone rides UP to the re-rendered circle's grid slot and morphs
  *   back into the full circle on arrival.
+ * - Unhide all (drawer head link): the swarm — every chip clones before
+ *   the grid tears down and all balls rise simultaneously to their
+ *   slots, same engine, one start frame, lockstep easing.
  *
  * The freshly rendered target element stays invisible (PENDING_CLASS)
  * until the arrival frame — the flying ball IS the object en route —
  * then the real element takes the impact with the landing bounce,
  * driver-triggered in the same tick (flight and landing cannot drift
- * apart). Runs ONLY on the explicit single-object clicks — mass applies
- * (unhide-all, restore, FV flows) stay instant.
+ * apart). Runs ONLY on the explicit single-object clicks and the
+ * unhide-all link — other mass applies (restore, FV flows) stay instant.
  *
  * Failure posture: every step degrades to the plain instant path, and
  * every hidden target carries a safety reveal on the clone's time
@@ -35,13 +38,18 @@ const TRAIL_FADE_MS = 600; // each dot lingers briefly, then fades out
 const PENDING_CLASS = 'focus-fly-pending-v2'; // target invisible until handover
 const LANDING_CLASS = 'focus-fly-landing-v2'; // the Flummi on arrival
 
+/** A flight in waiting: the cloned source and its captured geometry. */
+interface PendingFlight {
+  clone: HTMLElement;
+  source: DOMRect;
+}
+
 /**
  * Hide: the circle's ride into the ED-b. Clone `circle` (still in the
  * grid at call time — the clone carries the look before the caller's
  * hideObject() removes the original), let `openDrawer` bring the ED-b
  * up, wait for the compact chip `getChip` resolves to settle, fly,
- * bounce, clean up. Returns whether the drawer had to open. Never
- * throws, never blocks the hide.
+ * bounce, clean up. Never throws, never blocks the hide.
  */
 export function flyHideToEdb(
   circle: HTMLElement,
@@ -63,7 +71,15 @@ export function flyHideToEdb(
   // the stability check pins the settled rect.
   const minWait = openDrawerHadToOpen ? 380 : 0;
 
-  settleAndFly(clone, source, getChip, minWait, () => {});
+  flyToTargets(
+    [{ clone, source }],
+    () => {
+      const chip = getChip();
+      return chip ? [chip] : [];
+    },
+    minWait,
+    false
+  );
 }
 
 /**
@@ -77,21 +93,109 @@ export function flyUnhideToGrid(
   chip: HTMLElement,
   getCircle: () => HTMLElement | null
 ): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const source = chip.getBoundingClientRect();
-  if (!source.width || !source.height) return;
+  flyChipsToGrid([{ el: chip }], () => [getCircle()], true);
+}
 
-  const clone = makeClone(chip, source);
-  settleAndFly(clone, source, getCircle, 0, circle => {
-    // The grid slot may sit below the fold or behind the 300px drawer —
-    // clear both so the landing is watchable.
-    circle.scrollIntoView({ block: 'nearest' });
-    const r = circle.getBoundingClientRect();
-    const clearBottom = window.innerHeight - 340;
-    if (r.bottom > clearBottom) {
-      window.scrollBy({ top: r.bottom - clearBottom });
-    }
+/**
+ * Unhide all: the swarm. Call BEFORE the store update tears the chips
+ * down — every chip clones with its rect captured, then all balls rise
+ * simultaneously (one start frame, lockstep easing) to their
+ * re-rendered circles. `getCircles` resolves the targets aligned to the
+ * `chips` order. Never throws, never blocks the unhide.
+ */
+export function flyChipsToGrid(
+  chips: Array<{ el: HTMLElement }>,
+  getCircles: () => Array<HTMLElement | null>,
+  clearSlots: boolean
+): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Clone every chip synchronously — after the caller's store update the
+  // originals are gone, the clones carry the look.
+  const flights: Array<{ flight: PendingFlight; chipIndex: number }> = [];
+  chips.forEach(({ el }, chipIndex) => {
+    const source = el.getBoundingClientRect();
+    if (!source.width || !source.height) return;
+    flights.push({
+      flight: { clone: makeClone(el, source), source },
+      chipIndex,
+    });
   });
+  if (flights.length === 0) return;
+  flyToTargets(
+    flights.map(f => f.flight),
+    () => {
+      const all = getCircles();
+      return flights.map(f => all[f.chipIndex] ?? null);
+    },
+    0,
+    // Single flight: clear the slot (below fold / behind the 300px
+    // drawer) so the landing is watchable. The swarm scatters across the
+    // whole grid — its slots cannot all be cleared, so no scrolling.
+    clearSlots && flights.length === 1
+  );
+}
+
+/**
+ * Shared engine: wait for the freshly rendered targets to settle (drawer
+ * slide / grid reflow), then start every flight in the SAME frame — the
+ * swarm rises in lockstep. Targets stay invisible (PENDING_CLASS) from
+ * the frame they appear — with a safety reveal on the clone's budget, so
+ * they can never stay hidden whatever stalls. Degrades gracefully at
+ * SETTLE_CAP_MS: ready targets fly, missing ones are swept. Never stalls.
+ */
+function flyToTargets(
+  flights: Array<PendingFlight>,
+  getTargets: () => Array<HTMLElement | null>,
+  minWait: number,
+  clearSlots: boolean
+): void {
+  const t0 = performance.now();
+  let lastSig = '';
+  const step = (): void => {
+    const targets = getTargets();
+    const elapsed = performance.now() - t0;
+    const ready = (i: number): boolean => {
+      const t = targets[i];
+      return !!t && t.isConnected && t.getBoundingClientRect().width > 0;
+    };
+    if (!flights.every((_, i) => ready(i))) {
+      if (elapsed > SETTLE_CAP_MS) {
+        // Degrade: fly whatever materialized, sweep the rest.
+        flights.forEach((f, i) => {
+          if (ready(i)) startFlight(f.clone, targets[i]!, f.source, false);
+          else f.clone.remove();
+        });
+        return;
+      }
+      requestAnimationFrame(step);
+      return;
+    }
+    // Hide every target until its ball arrives, then settle on the
+    // combined signature (two identical frames across all targets).
+    let sig = '';
+    targets.forEach(t => {
+      if (!t!.classList.contains(PENDING_CLASS)) {
+        t!.classList.add(PENDING_CLASS);
+        setTimeout(
+          () => t!.classList.remove(PENDING_CLASS),
+          SETTLE_CAP_MS + FLIGHT_MS + 300
+        );
+      }
+      if (clearSlots) clearSlot(t!);
+      const r = t!.getBoundingClientRect();
+      sig += `${Math.round(r.top)},${Math.round(r.left)};`;
+    });
+    const settled = sig === lastSig;
+    lastSig = sig;
+    if ((elapsed >= minWait && settled) || elapsed > SETTLE_CAP_MS) {
+      flights.forEach((f, i) =>
+        startFlight(f.clone, targets[i]!, f.source, false)
+      );
+      return;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 /** Fixed-position clone at `source`, geometry set inline (see SCSS). */
@@ -113,61 +217,14 @@ function makeClone(el: HTMLElement, source: DOMRect): HTMLElement {
   return clone;
 }
 
-/**
- * Wait for the freshly rendered target to settle (drawer slide / grid
- * reflow), then fly. The target stays invisible (PENDING_CLASS) from
- * the frame it appears — with a safety reveal on the clone's budget,
- * so it can never stay hidden whatever stalls. Degrades gracefully at
- * SETTLE_CAP_MS — never stalls.
- */
-function settleAndFly(
-  clone: HTMLElement,
-  source: DOMRect,
-  getTarget: () => HTMLElement | null,
-  minWait: number,
-  onFound: (el: HTMLElement) => void
-): void {
-  const t0 = performance.now();
-  let lastTop = Number.NaN;
-  let lastLeft = Number.NaN;
-  const step = (): void => {
-    const target = getTarget();
-    const elapsed = performance.now() - t0;
-    if (!target || !target.isConnected) {
-      if (elapsed > SETTLE_CAP_MS) {
-        clone.remove(); // target never appeared — plain path already ran
-      } else {
-        requestAnimationFrame(step);
-      }
-      return;
-    }
-    const r = target.getBoundingClientRect();
-    if (!r.width) {
-      requestAnimationFrame(step);
-      return;
-    }
-    if (!target.classList.contains(PENDING_CLASS)) {
-      target.classList.add(PENDING_CLASS);
-      setTimeout(
-        () => target.classList.remove(PENDING_CLASS),
-        SETTLE_CAP_MS + FLIGHT_MS + 300
-      );
-      onFound(target);
-    }
-    const settled = r.top === lastTop && r.left === lastLeft;
-    lastTop = r.top;
-    lastLeft = r.left;
-    if (elapsed >= minWait && settled) {
-      startFlight(clone, target, source);
-      return;
-    }
-    if (elapsed > SETTLE_CAP_MS) {
-      startFlight(clone, target, source); // degrade gracefully, never stall
-      return;
-    }
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+/** Bring a landing slot into the visible area above the open drawer. */
+function clearSlot(target: HTMLElement): void {
+  target.scrollIntoView({ block: 'nearest' });
+  const r = target.getBoundingClientRect();
+  const clearBottom = window.innerHeight - 340;
+  if (r.bottom > clearBottom) {
+    window.scrollBy({ top: r.bottom - clearBottom });
+  }
 }
 
 /**
@@ -183,7 +240,8 @@ function settleAndFly(
 function startFlight(
   clone: HTMLElement,
   target: HTMLElement,
-  source: DOMRect
+  source: DOMRect,
+  scrollTarget: boolean
 ): void {
   if (!clone.isConnected) return;
   const first = target.getBoundingClientRect();
@@ -192,9 +250,11 @@ function startFlight(
     clone.remove();
     return;
   }
-  // If the slot sits below the panel's visible area (long hidden grid),
-  // bring it into view first — the landing must be watchable.
-  target.scrollIntoView({ block: 'nearest' });
+  if (scrollTarget) {
+    // If the slot sits below the panel's visible area (long hidden
+    // grid), bring it into view first — the landing must be watchable.
+    target.scrollIntoView({ block: 'nearest' });
+  }
 
   // The comet trail: one container catches every dot — one removal
   // sweeps them all. Dots sample the clone's live position (gBCR
