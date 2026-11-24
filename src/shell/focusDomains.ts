@@ -294,6 +294,21 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     },
   },
   {
+    id: 'marketplace',
+    label: _('Marketplace'),
+    icon: 'icon-shopping-bag',
+    addon: true,
+    route: '/marketplace',
+    viewTypes: ['listing', 'write-listing', 'edit-listing'],
+    createSurface: marketplaceSurface,
+    primaryAction: {
+      label: _('Post Listing'),
+      run: () => delegateToFocusUi('write-listing'),
+    },
+    // list = the listing feed, detail = a listing (/listing/:naddr),
+    // secondary = the listing composer (/marketplace/post).
+  },
+  {
     id: 'recipes',
     label: _('Recipes'),
     icon: 'icon-book-open',
@@ -411,21 +426,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // list = the addon view (switches + live feed), detail = a stream
     // (/live-streams/stream/:naddr, inline player + background pin).
     createSurface: focusLiveStreamsSurface,
-  },
-  {
-    id: 'marketplace',
-    label: _('Marketplace'),
-    icon: 'icon-shopping-bag',
-    addon: true,
-    route: '/marketplace',
-    viewTypes: ['listing', 'write-listing', 'edit-listing'],
-    createSurface: marketplaceSurface,
-    primaryAction: {
-      label: _('Post Listing'),
-      run: () => delegateToFocusUi('write-listing'),
-    },
-    // list = the listing feed, detail = a listing (/listing/:naddr),
-    // secondary = the listing composer (/marketplace/post).
   },
   {
     id: 'follow-packs',
