@@ -17,9 +17,12 @@
 @use '../abstracts/mixins' as *;
 @use '../base/typography' as *;
 
-// The sidebar's ONE width — SV slide-in, FV wide grid column and phone
-// drawer all draw from this single source (same width everywhere).
+// The sidebar's ONE width — the ASIDE'S CONTENT width. SV slide-in, FV
+// wide grid column and phone drawer all draw from this single source
+// (same content width everywhere); the containers that host the aside
+// add its horizontal padding budget via $focus-sidebar-box-w.
 $focus-sidebar-w: 250px;
+$focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
 @use '../base/typography' as *;
 @use '../abstracts/utilities' as *;
 @use '../molecules/buttons'; // %btn-outline (stack header/primary actions)
@@ -213,12 +216,12 @@ html.ui--focus {
       // sidebar took when it grew to $focus-sidebar-w: between 768 and
       // ~888 the minmax shrinks it instead of overflowing.
       grid-template-columns: minmax(0, calc(600px + $gap + 10px))
-        $focus-sidebar-w;
+        $focus-sidebar-box-w;
 
       // Sidebar LEFT (user preference, .is-sidebar-left on the stage
       // root): the aside column moves in front of the content.
       .focus-stage.is-sidebar-left & {
-        grid-template-columns: $focus-sidebar-w
+        grid-template-columns: $focus-sidebar-box-w
           minmax(0, calc(600px + $gap + 10px));
       }
     }
@@ -706,7 +709,8 @@ aside.focus-sidebar {
   position: fixed;
   top: 0;
   bottom: 0;
-  width: $focus-sidebar-w;
+  // Container width: content budget + the aside's horizontal padding.
+  width: $focus-sidebar-box-w;
   // Overlay above ALL shell content — including the circles' diode badges
   // (same $z-back-bar level as the old top bar; the grid mounts after the
   // sidebars, so at equal z-index the badges would win the DOM-order
@@ -724,16 +728,18 @@ aside.focus-sidebar {
     // Solid panel — kin to the EdgeDrawer panels. No overflow: the
     // aside inside is the ONE scroll container. Opaque color-2 (no
     // glass): glass melted panel + lasche into one unreadable surface.
-    padding: 0 $gap $gap;
+    // NO horizontal padding: the aside carries it (base rule below) —
+    // horizontal padding here would eat the aside's content budget.
+    padding: 0 0 $gap;
     background: var(--color-2);
   }
 
   // The single aside at home: the scroll container — one scroller, one
-  // rhythm in every surface.
+  // rhythm in every surface. Horizontal padding comes from the base
+  // aside rule below.
   aside.focus-sidebar {
     height: 100%;
     overflow-y: auto;
-    padding-bottom: $gap;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -1026,6 +1032,16 @@ aside.focus-sidebar {
 
 // Right twin: slides from the right edge, rounding on the left.
 // Content: stacked settings sections (see mountSettingsSidebar).
+// The ONE aside, every surface: the horizontal padding lives ON the
+// aside (not on its hosts) — the hosts are sized to
+// $focus-sidebar-box-w, so the aside's CONTENT width is
+// $focus-sidebar-w in the SV slide-in, the phone drawer and the wide
+// grid column alike.
+aside.focus-sidebar {
+  box-sizing: border-box;
+  padding: 0 $gap $gap;
+}
+
 .focus-settings-sidebar {
   right: 0;
   transform: translateX(100%);
@@ -1085,7 +1101,8 @@ aside.focus-sidebar {
       top: 0;
       bottom: 0;
       right: 0;
-      width: $focus-sidebar-w;
+      // Container width: content budget + the base aside padding.
+      width: $focus-sidebar-box-w;
       // Above ALL shell content — including the circles' diode badges
       // (same level the old nav wrapper used); below modals/toasts.
       z-index: $z-fullscreen-overlay;
@@ -1093,7 +1110,6 @@ aside.focus-sidebar {
       transition: $transition-all;
       will-change: transform;
       box-sizing: border-box;
-      padding: 0 $gap $gap;
       border-radius: $radius-xl 0 0 $radius-xl;
       // Opaque color-2 (no glass): glass melted panel + lasche into one
       // unreadable surface.
@@ -1145,8 +1161,8 @@ aside.focus-sidebar {
       place-items: center;
       position: fixed;
       top: 50%;
-      right: $focus-sidebar-w;
-      transform: translateY(-50%) translateX($focus-sidebar-w);
+      right: $focus-sidebar-box-w;
+      transform: translateY(-50%) translateX($focus-sidebar-box-w);
       transition: $transition-all;
       width: 40px;
       height: 56px;
@@ -1174,8 +1190,8 @@ aside.focus-sidebar {
     // Sidebar LEFT (preference): mirrored.
     .focus-stage.is-sidebar-left:has(.focus-main-layout.is-focused) & {
       right: auto;
-      left: $focus-sidebar-w;
-      transform: translateY(-50%) translateX(-$focus-sidebar-w);
+      left: $focus-sidebar-box-w;
+      transform: translateY(-50%) translateX(calc(-1 * $focus-sidebar-box-w));
       border-radius: 0 $radius-xl $radius-xl 0;
     }
 
