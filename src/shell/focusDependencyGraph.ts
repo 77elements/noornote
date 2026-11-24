@@ -29,6 +29,9 @@ export const LOCKED_DOMAINS: Readonly<Record<string, string>> = {
   // Login/identity — every feature needs an account; a logged-in user
   // always has a profile.
   profile: 'Login/identity — every feature needs an account',
+  // Legal — the About object carries the legal information (imprint,
+  // privacy, licenses) every installation must be able to show.
+  about: 'Legal — legal information must always be deliverable',
 };
 
 /**

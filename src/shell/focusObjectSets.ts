@@ -23,13 +23,15 @@ export interface FocusObjectSet {
 }
 
 /** The Social min. core — Social max. builds on it (shared list, one
- * source: the max. set is min. + extras by definition). */
+ * source: the max. set is min. + extras by definition). `about` rides in
+ * every set: it carries the legal information (locked domain). */
 const SOCIAL_MIN_VISIBLE = [
   'social',
   'follows',
   'notifications',
   'muted',
   'profile',
+  'about',
 ];
 
 /** Social max. = the min. core + the read/browse extras (user-picked
@@ -75,6 +77,7 @@ export const FOCUS_OBJECT_SETS: FocusObjectSet[] = [
       ),
       'notifications',
       'profile',
+      'about', // locked — the complement alone would drop it
     ],
   },
   {

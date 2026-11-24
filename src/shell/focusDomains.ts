@@ -731,7 +731,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'about',
     label: _('About'),
-    icon: 'icon-info',
+    // § — the About object carries the legal information every
+    // installation must show (it is LOCKED, see focusDependencyGraph).
+    icon: 'icon-legal',
     route: '/about',
     // The ownerless classic AboutView as its own object (the LAST
     // circle): the classic layer is display:none under the shell, so the

@@ -765,4 +765,10 @@
   <symbol id="nn-logo" viewBox="0 0 642 642">
     <path d="M125.0 174.5 124.5 223.0 156.5 224.0 156.5 497.0 225.5 497.0 226.0 284.5 366.5 495.0 369.0 497.5 418.0 497.5 224.0 174.5 124.5 175.0 124.5 223.0 156.5 224.0 156.5 497.0 225.5 497.0 226.0 284.5 366.5 495.0 369.0 497.5 418.5 497.0 224.5 175.0Z M262.0 174.5 266.5 185.0 455.5 496.0 457.0 497.5 502.0 497.5 502.5 175.0 400.5 175.0 409.0 180.5 423.5 198.0 430.5 211.0 435.5 229.0 436.0 358.5 312.5 175.0 261.5 175.0 457.0 497.5 502.5 497.0 502.5 175.0 400.5 175.0 409.0 180.5 423.5 198.0 430.5 211.0 435.5 229.0 436.0 358.5 312.5 175.0Z" fill="currentColor" fill-rule="nonzero" />
   </symbol>
+  <!-- The section sign (legal paragraph marker) — the About object's
+       icon: it carries the legal information every installation shows.
+       Glyph as text (serif) — a hand-drawn path would not read as §. -->
+  <symbol id="icon-legal" viewBox="0 0 24 24" fill="none" stroke="none">
+    <text x="12" y="18" text-anchor="middle" font-size="21" font-weight="600" fill="currentColor" stroke="none" font-family="Georgia, 'Times New Roman', serif">§</text>
+  </symbol>
 </svg>
