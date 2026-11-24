@@ -37,11 +37,20 @@ const TRAIL_FADE_MS = 600; // each dot lingers briefly, then fades out
 
 const PENDING_CLASS = 'focus-fly-pending-v2'; // target invisible until handover
 const LANDING_CLASS = 'focus-fly-landing-v2'; // the Flummi on arrival
+const LANDING_MS = 650; // bounce base duration (matches the SCSS keyframes)
+const BOUNCE_TEMPERATURE = 0.15; // ±15% bounce tempo — one circle springs
+// back faster, another takes a tick longer
+const JITTER = 0.04; // ±4% flight-time spread in the swarm — birds take
+// off together but don't all land on the branch at the same instant
+const START_SPREAD_MS = 150; // launch ripple: the flock leaves in quick
+// succession, so arrivals (and their bounces) stagger up to ~200 ms
 
 /** A flight in waiting: the cloned source and its captured geometry. */
 interface PendingFlight {
   clone: HTMLElement;
   source: DOMRect;
+  durationMs: number;
+  startDelayMs: number;
 }
 
 /**
@@ -72,7 +81,7 @@ export function flyHideToEdb(
   const minWait = openDrawerHadToOpen ? 380 : 0;
 
   flyToTargets(
-    [{ clone, source }],
+    [{ clone, source, durationMs: FLIGHT_MS, startDelayMs: 0 }],
     () => {
       const chip = getChip();
       return chip ? [chip] : [];
@@ -115,8 +124,22 @@ export function flyChipsToGrid(
   chips.forEach(({ el }, chipIndex) => {
     const source = el.getBoundingClientRect();
     if (!source.width || !source.height) return;
+    // Swarm: each ball gets a small random flight-time deviation plus a
+    // random launch ripple — the flock leaves in quick succession, so
+    // arrivals (and bounces) stagger. Single flights stay exact (nothing
+    // to desync from).
+    const swarm = chips.length > 1;
+    const durationMs = swarm
+      ? FLIGHT_MS * (1 - JITTER + Math.random() * 2 * JITTER)
+      : FLIGHT_MS;
+    const startDelayMs = swarm ? Math.random() * START_SPREAD_MS : 0;
     flights.push({
-      flight: { clone: makeClone(el, source), source },
+      flight: {
+        clone: makeClone(el, source),
+        source,
+        durationMs,
+        startDelayMs,
+      },
       chipIndex,
     });
   });
@@ -162,7 +185,15 @@ function flyToTargets(
       if (elapsed > SETTLE_CAP_MS) {
         // Degrade: fly whatever materialized, sweep the rest.
         flights.forEach((f, i) => {
-          if (ready(i)) startFlight(f.clone, targets[i]!, f.source, false);
+          if (ready(i))
+            startFlight(
+              f.clone,
+              targets[i]!,
+              f.source,
+              false,
+              f.durationMs,
+              f.startDelayMs
+            );
           else f.clone.remove();
         });
         return;
@@ -189,7 +220,14 @@ function flyToTargets(
     lastSig = sig;
     if ((elapsed >= minWait && settled) || elapsed > SETTLE_CAP_MS) {
       flights.forEach((f, i) =>
-        startFlight(f.clone, targets[i]!, f.source, false)
+        startFlight(
+          f.clone,
+          targets[i]!,
+          f.source,
+          false,
+          f.durationMs,
+          f.startDelayMs
+        )
       );
       return;
     }
@@ -241,7 +279,9 @@ function startFlight(
   clone: HTMLElement,
   target: HTMLElement,
   source: DOMRect,
-  scrollTarget: boolean
+  scrollTarget: boolean,
+  durationMs: number,
+  startDelayMs: number
 ): void {
   if (!clone.isConnected) return;
   const first = target.getBoundingClientRect();
@@ -255,6 +295,9 @@ function startFlight(
     // grid), bring it into view first — the landing must be watchable.
     target.scrollIntoView({ block: 'nearest' });
   }
+  // Launch time includes the swarm's start ripple — before t0 the ball
+  // waits at its source (no trail dots yet, no motion).
+  const t0 = performance.now() + startDelayMs;
 
   // The comet trail: one container catches every dot — one removal
   // sweeps them all. Dots sample the clone's live position (gBCR
@@ -263,7 +306,7 @@ function startFlight(
   trail.className = 'focus-fly-trail-v2';
   document.body.appendChild(trail);
   const spawner = setInterval(() => {
-    if (!clone.isConnected) return;
+    if (!clone.isConnected || performance.now() < t0) return;
     const r = clone.getBoundingClientRect();
     const dot = document.createElement('div');
     dot.className = 'focus-fly-trail-dot-v2';
@@ -296,10 +339,9 @@ function startFlight(
   const sourceCy = source.top + source.height / 2;
   const easeInOut = (p: number): number =>
     p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-  const t0 = performance.now();
   const drive = (): void => {
     if (!clone.isConnected) return;
-    const p = Math.min(1, (performance.now() - t0) / FLIGHT_MS);
+    const p = Math.min(1, Math.max(0, (performance.now() - t0) / durationMs));
     const e = easeInOut(p);
     // LIVE target: wherever the real element really is this frame.
     const tr = target.getBoundingClientRect();
@@ -337,13 +379,20 @@ function startFlight(
   requestAnimationFrame(drive);
 }
 
-/** The Flummi: squash-and-stretch with two decaying hops on the real element. */
+/** The Flummi: squash-and-stretch with two decaying hops on the real
+ * element — each landing at its own tempo (inline duration overrides
+ * the class default, cleared on animationend so nothing lingers). */
 function bounce(el: HTMLElement): void {
   if (!el.isConnected) return;
+  el.style.animationDuration = `${Math.round(
+    LANDING_MS *
+      (1 - BOUNCE_TEMPERATURE + Math.random() * 2 * BOUNCE_TEMPERATURE)
+  )}ms`;
   el.classList.add(LANDING_CLASS);
   const done = (e: Event): void => {
     if (e.target !== el) return;
     el.classList.remove(LANDING_CLASS);
+    el.style.removeProperty('animation-duration');
     el.removeEventListener('animationend', done);
   };
   el.addEventListener('animationend', done);
