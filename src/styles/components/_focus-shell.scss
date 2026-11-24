@@ -719,12 +719,11 @@ aside.focus-sidebar {
   &__panel {
     height: 100%;
     box-sizing: border-box;
-    // Glass panel — kin to the EdgeDrawer panels. No overflow: the
-    // aside inside is the ONE scroll container.
+    // Solid panel — kin to the EdgeDrawer panels. No overflow: the
+    // aside inside is the ONE scroll container. Opaque color-2 (no
+    // glass): glass melted panel + lasche into one unreadable surface.
     padding: 0 $gap $gap;
-    background: color-mix(in srgb, var(--color-1) 82%, transparent);
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    background: var(--color-2);
   }
 
   // The single aside at home: the scroll container — one scroller, one
@@ -749,11 +748,10 @@ aside.focus-sidebar {
     width: 34px;
     height: 56px;
     padding: 0;
-    // No border: the glass tab reads by contrast alone — a solid line on
-    // the lasche looked like a stray rule on the screen edge.
-    background: color-mix(in srgb, var(--color-1) 82%, transparent);
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    // No border: the solid tab reads by contrast alone — a solid line on
+    // the lasche looked like a stray rule on the screen edge. Opaque
+    // color-2: glass melted the lasche into the panel behind it.
+    background: var(--color-2);
     color: var(--color-4);
     cursor: pointer;
     // The twins park the lasche out of the screen edge (less text
@@ -1095,9 +1093,9 @@ aside.focus-sidebar {
       box-sizing: border-box;
       padding: 0 $gap $gap;
       border-radius: $radius-xl 0 0 $radius-xl;
-      background: color-mix(in srgb, var(--color-1) 82%, transparent);
-      backdrop-filter: blur(10px) saturate(1.2);
-      -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      // Opaque color-2 (no glass): glass melted panel + lasche into one
+      // unreadable surface.
+      background: var(--color-2);
 
       &.is-open {
         transform: none;
@@ -1153,9 +1151,9 @@ aside.focus-sidebar {
       padding: 0;
       border: none;
       border-radius: $radius-xl 0 0 $radius-xl;
-      background: color-mix(in srgb, var(--color-1) 82%, transparent);
-      backdrop-filter: blur(10px) saturate(1.2);
-      -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      // Opaque color-2 (no glass): glass melted the tab into the drawer
+      // behind it.
+      background: var(--color-2);
       color: var(--color-4);
       cursor: pointer;
       // Same layer as the drawer (above the dismiss overlay — the tab
