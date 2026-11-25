@@ -641,8 +641,6 @@ export class NewNoteView extends View {
       showCancel: false,
       isValid,
       postLabel: label,
-      // v2 surface: the action row speaks the btn-v2 system.
-      buttonVariant: 'v2',
     });
   }
 

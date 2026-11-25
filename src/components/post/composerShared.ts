@@ -550,18 +550,12 @@ export function composerActionsHtml(opts: {
   showCancel?: boolean | undefined;
   isValid: boolean;
   postLabel: string;
-  /**
-   * Button system for the three action buttons (save draft / cancel /
-   * post): 'v2' renders the btn-v2 molecule (v2-only contract in
-   * _buttons.scss), 'v1' the classic .btn. Default 'v1'.
-   */
-  buttonVariant?: 'v1' | 'v2';
 }): string {
-  const btnV2 = opts.buttonVariant === 'v2';
-  // v2: the primary action speaks the dense filled chip, the passive
-  // actions (save draft / cancel) stay outlined. v1: classic .btn family.
-  const btn = btnV2 ? 'btn-v2 btn-v2--filled' : 'btn';
-  const btnPassive = btnV2 ? 'btn-v2 btn-v2--outline' : 'btn btn--passive';
+  // The buttons keep their v1 classes (.btn system) — the v2 Focus UI
+  // restyles them wholesale via the general modal/composer rule in
+  // _buttons.scss (no per-composer JS variant needed).
+  const btn = 'btn';
+  const btnPassive = 'btn btn--passive';
   return `
       <div class="l-row l-row--split">
         <div>

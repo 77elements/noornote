@@ -502,11 +502,28 @@ html.ui--focus {
     }
   }
 
-  // The cache confirmation modal's buttons (Sicherheitsabfrage — the
-  // modal is portalled to <body>, the html scope still matches):
-  // Cancel = outline, confirm = filled (safe action, no danger red).
-  // JS keeps querying [data-action]; the hooks are style-only.
-  .modal-cancel-btn {
+  // The cache confirmation modal's buttons (Sicherheitsabfrage) need NO
+  // hook remap of their own — the GENERAL modal rule below covers every
+  // .btn inside .modal (JS keeps querying [data-action]; hooks are
+  // style-only).
+
+  // ========================================
+  // v2 Modal Buttons — the general rule
+  // ========================================
+  // EVERY .btn inside a modal renders as a v2 pill while the Focus UI is
+  // active — one rule instead of a per-modal remap treadmill. Passive
+  // (cancel/dismiss) = outline, every engaging action (plain / primary /
+  // danger) = filled: v2 has no danger variant, a destructive confirm
+  // reads as the dense filled chip (cache-modal precedent). The flat
+  // composer's action row rides along (.post-note-composer — not a
+  // modal, same contract). The markup keeps its v1 classes (the .btn-v2
+  // name contract: v2 classes never appear in shared markup); JS keeps
+  // querying data-*/IDs. Modals portal to <body>, so the html scope
+  // matches everywhere. The v1 glass backgrounds (.btn / .btn--passive
+  // hovers) are re-asserted per variant so the pill keeps its flat
+  // surface.
+  .modal .btn:not(.btn--circle),
+  .post-note-composer .btn:not(.btn--circle) {
     @extend .btn-v2--outline;
 
     &:hover {
@@ -515,7 +532,8 @@ html.ui--focus {
     }
   }
 
-  .modal-confirm-btn {
+  .modal .btn:not(.btn--passive):not(.btn--circle),
+  .post-note-composer .btn:not(.btn--passive):not(.btn--circle) {
     @extend .btn-v2--filled;
 
     &:hover {
