@@ -94,6 +94,8 @@ export class NnDropdown {
   private searchable: boolean;
   private menuPortal: boolean;
   private isOpen = false;
+  /** Teardown callbacks registered via onDestroy() — run in destroy(). */
+  private extraDisposers: Array<() => void> = [];
   /** App-wide popup slot id (popupExclusion) — one popup open at a time. */
   private readonly popupId = nextPopupId('nn-dropdown');
 
@@ -498,7 +500,19 @@ export class NnDropdown {
   /**
    * Cleanup
    */
+  /**
+   * Register a teardown callback for destroy() — for mounters that attach
+   * something to this dropdown's DOM (e.g. an nn-tooltip on the trigger).
+   */
+  public onDestroy(disposer: () => void): void {
+    this.extraDisposers.push(disposer);
+  }
+
   public destroy(): void {
+    // Teardown callbacks registered by mounters (e.g. an nn-tooltip
+    // attached to the trigger) — run BEFORE the element goes away.
+    this.extraDisposers.forEach(dispose => dispose());
+    this.extraDisposers = [];
     // A destroyed open dropdown must not leave its popup claim behind.
     if (this.isOpen) this.close();
     document.removeEventListener('click', this.onDocumentClick);

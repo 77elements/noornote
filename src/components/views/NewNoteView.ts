@@ -67,6 +67,9 @@ import {
   composerActionsHtml,
   composerSwitchTabPreviewHtml,
   mountComposerExpiryDropdown,
+  updateComposerExpiryHint,
+  syncComposerExpiryPicked,
+  composerExpiryHintHtml,
   composerScheduleHintHtml,
   updateComposerScheduleHint,
   updateComposerPostButtonLabel,
@@ -594,6 +597,8 @@ export class NewNoteView extends View {
       toolbarHtml: this.controls.toolbar.render(),
       optionsId: 'new-note-options-container',
       expiryId: 'new-note-expiry-container',
+      expiryHintId: 'new-note-expiry-hint',
+      expiryHintHtml: composerExpiryHintHtml(this.expiresInSeconds),
       hintId: 'new-note-schedule-hint',
       hintHtml: this.renderScheduleHintHtml(),
       showSaveDraft: !this.highlightSource,
@@ -634,6 +639,7 @@ export class NewNoteView extends View {
       expiresInSeconds: this.expiresInSeconds,
       onSeconds: seconds => {
         this.expiresInSeconds = seconds;
+        this.updateExpiryHint();
       },
     });
     // The clock joins the toolbar row (the chrome trio's last slot —
@@ -644,6 +650,28 @@ export class NewNoteView extends View {
       '.post-note-toolbar'
     ) as HTMLElement | null;
     if (dropdownEl && row) row.appendChild(dropdownEl);
+    this.updateExpiryHint();
+  }
+
+  /**
+   * Update the expiry hint block (no full re-render).
+   * Click-handler is attached via event delegation on the hint root,
+   * so it survives any subsequent innerHTML replacements.
+   */
+  private updateExpiryHint(): void {
+    updateComposerExpiryHint({
+      scope: this.container,
+      hintId: 'new-note-expiry-hint',
+      expiresInSeconds: this.expiresInSeconds,
+      onClear: () => {
+        this.expiresInSeconds = undefined;
+        if (this.controls.expiryDropdown) {
+          this.controls.expiryDropdown.setValue('');
+          syncComposerExpiryPicked(this.controls.expiryDropdown);
+        }
+        this.updateExpiryHint();
+      },
+    });
   }
 
   /**

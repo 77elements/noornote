@@ -46,6 +46,9 @@ import {
   composerActionsHtml,
   composerSwitchTabPreviewHtml,
   mountComposerExpiryDropdown,
+  updateComposerExpiryHint,
+  syncComposerExpiryPicked,
+  composerExpiryHintHtml,
   composerScheduleHintHtml,
   updateComposerScheduleHint,
   updateComposerPostButtonLabel,
@@ -322,6 +325,8 @@ export class PostNoteModal {
       toolbarHtml: this.controls.toolbar.render(),
       optionsId: 'post-note-options-container',
       expiryId: 'post-note-expiry-container',
+      expiryHintId: 'post-note-expiry-hint',
+      expiryHintHtml: composerExpiryHintHtml(this.expiresInSeconds),
       hintId: 'post-note-schedule-hint',
       hintHtml: this.renderScheduleHintHtml(),
       showSaveDraft: !this.highlightSource,
@@ -357,6 +362,29 @@ export class PostNoteModal {
       expiresInSeconds: this.expiresInSeconds,
       onSeconds: seconds => {
         this.expiresInSeconds = seconds;
+        this.updateExpiryHint();
+      },
+    });
+    this.updateExpiryHint();
+  }
+
+  /**
+   * Update the expiry hint block (no full re-render).
+   * Click-handler is attached via event delegation on the hint root,
+   * so it survives any subsequent innerHTML replacements.
+   */
+  private updateExpiryHint(): void {
+    updateComposerExpiryHint({
+      scope: document,
+      hintId: 'post-note-expiry-hint',
+      expiresInSeconds: this.expiresInSeconds,
+      onClear: () => {
+        this.expiresInSeconds = undefined;
+        if (this.controls.expiryDropdown) {
+          this.controls.expiryDropdown.setValue('');
+          syncComposerExpiryPicked(this.controls.expiryDropdown);
+        }
+        this.updateExpiryHint();
       },
     });
   }

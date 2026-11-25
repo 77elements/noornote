@@ -299,6 +299,43 @@ export class FocusStage {
     if (isSelfNav()) return;
     void this.syncFromUrl(Router.getInstance().getCurrentPath());
   };
+  /**
+   * Keyboard page scrolling for long views (v1 parity): Space /
+   * Shift+Space and PageDown/PageUp scroll the active object's main
+   * scroller — the native page-scroll keys don't work because scrolling
+   * happens inside an inner container, not on the document.
+   */
+  private readonly onScrollKeys = (e: KeyboardEvent): void => {
+    if (e.code !== 'Space' && e.key !== 'PageDown' && e.key !== 'PageUp') {
+      return;
+    }
+    if (this.isInputFocused()) return;
+    if (!this.activeId || this.morphing) return;
+    const active = this.objects.get(this.activeId);
+    if (!active) return;
+    const slot = active.querySelector(
+      '[data-focus-slot]'
+    ) as HTMLElement | null;
+    if (!slot) return;
+    const scroller = this.findMainScroller(slot);
+    if (!scroller) return;
+    e.preventDefault();
+    const direction =
+      e.key === 'PageUp' || (e.code === 'Space' && e.shiftKey) ? -1 : 1;
+    scroller.scrollBy({
+      top: direction * window.innerHeight * 0.9,
+      behavior: 'smooth',
+    });
+  };
+  /** Input focus guard for the scroll keys (v1 parity). */
+  private isInputFocused(): boolean {
+    const activeElement = document.activeElement;
+    return (
+      activeElement instanceof HTMLInputElement ||
+      activeElement instanceof HTMLTextAreaElement ||
+      (activeElement instanceof HTMLElement && activeElement.isContentEditable)
+    );
+  }
   /** ED-b bottom drawer (object settings), injected by the shell. */
   private drawer: FocusSettingsDrawer | null = null;
   /** True while the ED-b sits open (any panel) — the hide flight reads it. */
@@ -383,6 +420,7 @@ export class FocusStage {
       'router:history-changed',
       this.onRouterHistoryChanged
     );
+    window.addEventListener('keydown', this.onScrollKeys);
     if (import.meta.env.DEV) {
       // Dev load monitor: report the cached surfaces + active object.
       // (Shell → services import is allowed; prod builds drop this block.)
@@ -794,6 +832,7 @@ export class FocusStage {
       'router:history-changed',
       this.onRouterHistoryChanged
     );
+    window.removeEventListener('keydown', this.onScrollKeys);
     this.onSettingsClosed();
     this.drawer?.setOnClosed(null);
     this.drawer = null;

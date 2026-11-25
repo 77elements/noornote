@@ -510,6 +510,28 @@ svg.upload-progress {
   }
 }
 
+// Picked expiry: the chosen lifetime shows ON the trigger (v1 parity) —
+// the icon-only default stays compact for "Never expires". The label
+// span is visually-hidden by the icon-variant rule in _nn-dropdown.scss
+// (same specificity, earlier source order — this file loads later, so
+// this override wins the tie); the visually-hidden recipe is undone
+// property by property, an @extend can't be un-extended.
+.post-note-expiry__dropdown--picked .nn-dropdown__trigger {
+  gap: calc($gap / 2);
+
+  .nn-dropdown__label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: hidden;
+    clip: auto;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 12em;
+  }
+}
+
 // "Post expires on …" line under expiring notes (opt-in UI setting)
 .note-expiry-notice {
   color: var(--color-3);
@@ -637,7 +659,11 @@ svg.upload-progress {
   }
 }
 
-.post-note-schedule-hint {
+// Hint chips under the composer (shared look): schedule ("Will be
+// published on …") and expiry ("Expires in 1 hour / on <date>") — the
+// BEM children generate per parent class.
+.post-note-schedule-hint,
+.post-note-expiry-hint {
   display: flex;
   align-items: center;
   gap: calc($gap / 2);

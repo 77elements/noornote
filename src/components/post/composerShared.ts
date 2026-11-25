@@ -38,6 +38,7 @@ import { ContentValidationManager } from './ContentValidationManager';
 import { decodeNip19 } from '../../services/NostrToolsAdapter';
 import { EXPIRY_CHOICES } from '../../helpers/nip40';
 import { NnDropdown } from '../ui/NnDropdown';
+import { Tooltip } from '../ui/Tooltip';
 import { isImageUrl } from '../../helpers/extractMedia';
 import { UserProfileService } from '../../services/UserProfileService';
 import { escapeHtml } from '../../helpers/escapeHtml';
@@ -534,6 +535,9 @@ export function composerActionsHtml(opts: {
   toolbarHtml: string;
   optionsId: string;
   expiryId: string;
+  /** "Expires in 1 hour / Expires on <date>" hint under the composer. */
+  expiryHintId: string;
+  expiryHintHtml: string;
   hintId: string;
   hintHtml: string;
   showSaveDraft: boolean;
@@ -564,6 +568,7 @@ export function composerActionsHtml(opts: {
           ${opts.toolbarHtml}
           <div class="post-note-options" id="${opts.optionsId}"></div>
           <div class="post-note-expiry" id="${opts.expiryId}"></div>
+          <div class="post-note-expiry-hint" id="${opts.expiryHintId}">${opts.expiryHintHtml}</div>
           <div class="post-note-schedule-hint" id="${opts.hintId}">${opts.hintHtml}</div>
         </div>
         <div>
@@ -704,12 +709,43 @@ export function mountComposerExpiryDropdown(opts: {
         Number.isFinite(seconds) && seconds > 0 ? seconds : undefined
       );
       dropdown.setCustomLabel('');
+      syncComposerExpiryPicked(dropdown);
     },
   });
 
   container.innerHTML = '';
   container.appendChild(dropdown.getElement());
+
+  // nn-tooltip on the trigger — the dropdown is a SIBLING of the toolbar
+  // row, so the toolbar's row-scan never reaches it. Same content source
+  // as the row tooltips: the trigger's aria-label, as a getter.
+  const trigger = dropdown.getElement().querySelector('.nn-dropdown__trigger');
+  if (trigger instanceof HTMLElement) {
+    const fallbackLabel = _('Expiration');
+    dropdown.onDestroy(
+      Tooltip.attach(
+        trigger,
+        () => trigger.getAttribute('aria-label') ?? fallbackLabel
+      )
+    );
+  }
+  syncComposerExpiryPicked(dropdown);
   return dropdown;
+}
+
+/**
+ * Show/hide the picked lifetime on the icon-only expiry trigger: the
+ * `--picked` modifier un-hides the label span once a value ≠ "never" is
+ * selected (v1 showed the picked time; the icon-only default stays
+ * compact for "Never expires"). Exported for the hint's Clear path.
+ */
+export function syncComposerExpiryPicked(dropdown: NnDropdown): void {
+  dropdown
+    .getElement()
+    .classList.toggle(
+      'post-note-expiry__dropdown--picked',
+      dropdown.getValue() !== ''
+    );
 }
 
 /**
@@ -731,6 +767,7 @@ export async function pickComposerCustomExpiry(
     onSeconds(undefined);
     dropdown.setValue('');
     dropdown.setCustomLabel('');
+    syncComposerExpiryPicked(dropdown);
     return;
   }
 
@@ -741,6 +778,73 @@ export async function pickComposerCustomExpiry(
   onSeconds(seconds);
   dropdown.setValue('custom');
   dropdown.setCustomLabel(picked.toLocaleString());
+  syncComposerExpiryPicked(dropdown);
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// NIP-40 expiry hint (under the composer)
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * "Expires in 1 hour / Expires on <date>" hint block under the composer
+ * (empty when no expiry is set). Mirrors the schedule hint's look and
+ * clear affordance — the picked lifetime must be visible without a
+ * hover over the trigger.
+ */
+export function composerExpiryHintHtml(
+  expiresInSeconds: number | undefined
+): string {
+  if (!expiresInSeconds) return '';
+  const choice = EXPIRY_CHOICES.find(c => c.seconds === expiresInSeconds);
+  const when = choice
+    ? _('Expires in %s', _(choice.labelKey))
+    : _(
+        'Expires on %s',
+        new Date(Date.now() + expiresInSeconds * 1000).toLocaleString()
+      );
+  return `
+      <span class="post-note-expiry-hint__icon">
+        <svg width="14" height="14"><use href="#icon-clock"/></svg>
+      </span>
+      <span class="post-note-expiry-hint__text">${escapeHtml(when)}</span>
+      <button type="button" class="post-note-expiry-hint__clear" data-action="clear-expiry">${_('Clear')}</button>
+    `;
+}
+
+/**
+ * Wire the clear-expiry click delegation on the hint root (idempotent —
+ * survives subsequent innerHTML replacements of the hint content).
+ */
+export function wireComposerExpiryHint(
+  hintEl: HTMLElement,
+  onClear: () => void
+): void {
+  if (hintEl.dataset.delegated) return;
+  hintEl.dataset.delegated = 'true';
+  hintEl.addEventListener('click', e => {
+    const target = (e.target as HTMLElement).closest(
+      '[data-action="clear-expiry"]'
+    );
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onClear();
+  });
+}
+
+/** Update the expiry hint block (no full re-render). */
+export function updateComposerExpiryHint(opts: {
+  scope: ParentNode;
+  hintId: string;
+  expiresInSeconds: number | undefined;
+  onClear: () => void;
+}): void {
+  const hintEl = opts.scope.querySelector(
+    `#${opts.hintId}`
+  ) as HTMLElement | null;
+  if (!hintEl) return;
+  hintEl.innerHTML = composerExpiryHintHtml(opts.expiresInSeconds);
+  wireComposerExpiryHint(hintEl, opts.onClear);
 }
 
 // ─────────────────────────────────────────────────────────────────────
