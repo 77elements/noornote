@@ -212,6 +212,10 @@ export class FocusStage {
   private morphing = false;
   /** FV mode the stacks were built for (stageMode); re-built on change. */
   private lastStageMode: FocusStageMode = 'phone';
+  /** Raw sentinel tier (phone/tablet/desktop) — phone and desktop share
+   * the stage's phone mode, so tier flips need their own tracking (the
+   * desktop-only header chrome rides them). */
+  private lastTier: 'phone' | 'tablet' | 'desktop' = 'phone';
   /** THE single sidebar element — one DOM tree for the FV aside AND
    * the SV panel. Lives in the SV wrapper while unfocused, moves into
    * the focused grid as the FV column; CSS turns it into the phone
@@ -350,7 +354,20 @@ export class FocusStage {
     // reparentSideStacks re-places it for the new mode (and re-sets
     // the columns).
     const mode = this.stageMode();
-    if (mode === this.lastStageMode) return;
+    const tier = this.stageTier();
+    const tierChanged = tier !== this.lastTier;
+    this.lastTier = tier;
+    if (mode === this.lastStageMode) {
+      // Same stage mode, changed TIER (the phone and desktop tiers share
+      // the stage's phone mode): the desktop-only header chrome (the
+      // timeline back) must appear/vanish — one header rebuild.
+      if (!tierChanged) return;
+      const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
+      if (!def) return;
+      const active = this.objects.get(def.id) as HTMLElement;
+      this.mountContentHeader(active, def.id, mode);
+      return;
+    }
     const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
     if (!def) return;
     this.teardownStacks();
@@ -1309,12 +1326,13 @@ export class FocusStage {
       // Every back button of this object — the header row's instance
       // and the fv-header's standard slot (rebuilt per phone swap, so
       // query fresh instead of holding a reference). The uniform back
-      // rule decides: a detail open always shows it; a list shows it
-      // while the session stack offers a step back.
+      // rule decides (backCanAct): a detail open always shows it; a
+      // list shows it while the stack offers a step back — except the
+      // timeline list arrived from the SV (Close covers that step).
       el.querySelectorAll("[data-focus-action='back']").forEach(b => {
         (b as HTMLElement).hidden = !(
           (detail?.visible ?? false) ||
-          Router.getInstance().canGoBack()
+          this.backCanAct(def)
         );
       });
       if (
@@ -2120,11 +2138,20 @@ export class FocusStage {
    * is the single source of truth; JS never measures the viewport itself.
    */
   private stageMode(): FocusStageMode {
-    const content = getComputedStyle(this.root, '::after').content.replace(
+    return this.stageTier() === 'tablet' ? 'tablet' : 'phone';
+  }
+
+  /**
+   The raw sentinel tier ('phone' | 'tablet' | 'desktop'). NOTE: the
+   * stage's phone mode covers BOTH the phone and the desktop tier —
+   * the desktop header chrome (the timeline back) keys off THIS, not
+   * off stageMode.
+   */
+  private stageTier(): 'phone' | 'tablet' | 'desktop' {
+    return getComputedStyle(this.root, '::after').content.replace(
       /['"]/g,
       ''
-    );
-    return content === 'tablet' ? 'tablet' : 'phone';
+    ) as 'phone' | 'tablet' | 'desktop';
   }
 
   /** Sidebar side switched (ui-settings): the stage-root class drives
@@ -2249,6 +2276,35 @@ export class FocusStage {
       exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
       exit.addEventListener('click', () => void this.close());
       tools.appendChild(exit);
+      // The timeline back: DESKTOP TIER ONLY — on the phone the tools
+      // row keeps its exact original set (no DOM, no listener below the
+      // desktop tier). The uniform rule (backCanAct) shows it only when
+      // the user arrived from somewhere other than the SV (its normal
+      // entry — Close already leads there). The focus:surface-back
+      // listener keeps it synced (the bar re-homes INSIDE the object's
+      // column element).
+      if (this.stageTier() === 'desktop') {
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className =
+          'btn-v2 btn-v2--outline btn-v2--circle fv-header-timeline__back';
+        back.setAttribute('data-focus-action', 'back');
+        back.setAttribute('aria-label', _('Back'));
+        const hostDef = FOCUS_DOMAINS.find(
+          d => d.id === active.dataset.domainId
+        );
+        back.hidden = !(hostDef && this.backCanAct(hostDef));
+        back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
+        back.addEventListener('click', e => {
+          e.stopPropagation();
+          // The bar serves the timelineHeader defs only (today: social)
+          // — resolved from the hosting column, not captured at build.
+          const hostId = active.dataset.domainId;
+          const hostDefClick = FOCUS_DOMAINS.find(d => d.id === hostId);
+          if (hostDefClick) this.objectBack(hostDefClick);
+        });
+        tools.appendChild(back);
+      }
       const objectRow = document.createElement('div');
       // The row IS the split (molecule): the surface's feed dropdowns in
       // the left cell, the object gear in the right (the variant build
@@ -2368,15 +2424,26 @@ export class FocusStage {
 
   /**
    * The uniform back rule: every view carries the back button in its
-   * reserved slot — visible whenever it can act: a detail is open (its
-   * own history step; the logical-parent fallback covers an empty
-   * stack), or the session stack offers a step back (list → previous
-   * object, e.g. Follows → Notifications). The timeline header is the
-   * one exception (its own button set).
+   * slot — visible whenever it can act: a detail is open (its own
+   * history step; the logical-parent fallback covers an empty stack),
+   * or the session stack offers a step back (list → previous object,
+   * e.g. Follows → Notifications). Timeline-list exception: its normal
+   * entry is the SV itself — the step back would land there, where the
+   * Close already leads — so the back shows only when the user arrived
+   * from somewhere else.
    */
   private backCanAct(def: FocusDomainDef): boolean {
     if (this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false) return true;
-    return Router.getInstance().canGoBack();
+    const router = Router.getInstance();
+    if (!router.canGoBack()) return false;
+    if (
+      def.timelineHeader &&
+      this.stageTier() === 'desktop' &&
+      router.previousPath() === HOME_ROUTE
+    ) {
+      return false;
+    }
+    return true;
   }
 
   private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
@@ -2415,10 +2482,10 @@ export class FocusStage {
     });
     backSlot.appendChild(back);
     // The scroll-to-top action: the object's PERMANENT instance re-parents
-    // into its own RESERVED slot — the floating satellite (headerless v1
+    // into its own slot — the floating satellite (headerless v1
     // affordance, absolute top-right of the column) would land exactly on
-    // this cluster and cover the close. The slot is always 40px, so the
-    // close never shifts when the button appears on scroll or hides again.
+    // this cluster and cover the close. An empty slot drops out (the
+    // base .fv-header rule) — no gap while the button is hidden.
     // unmountFvHeader returns it to the object root — the same element
     // identity the wide header's rescue and the timeline header's guests
     // keep.
@@ -3328,17 +3395,15 @@ export class FocusStage {
     // The scroll-top circle: the object's PERMANENT instance (listeners
     // and tooltip live on the element, re-parenting keeps them);
     // rescueActionButtons() returns it to the object root on rebuilds
-    // and teardown. Sits between the gear and the reserved back slot.
+    // and teardown. Sits between the gear and the back slot.
     const scrollTopBtn = active.querySelector(
       "[data-focus-action='scroll-top']"
     );
     if (scrollTopBtn) actions.appendChild(scrollTopBtn);
-    // The RESERVED back slot follows: left of the exit, the space is
-    // ALWAYS held (2rem circle footprint) — the back shows per the
-    // uniform rule (detail open, or the stack offers a step back) and
-    // the list state keeps the space either way. The old shared grid
-    // track (write + back in one column) wrapped the back to a second
-    // row when both actions rode the header.
+    // The back slot follows: left of the exit. NO reservation — a slot
+    // without a visible child drops out (the base .fv-header rule), so
+    // the visible buttons always sit flush. The back shows per the
+    // uniform rule (detail open, or the stack offers a step back).
     const backSlot = document.createElement('span');
     backSlot.className = 'fv-header__slot fv-header__slot--back';
     const backBtn = active.querySelector("[data-focus-action='back']");

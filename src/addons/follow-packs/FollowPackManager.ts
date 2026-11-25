@@ -60,7 +60,13 @@ export class FollowPackManager {
   private editCoverImage = '';
   private editMembers: string[] = [];
 
-  constructor(_containerElement: HTMLElement) {
+  constructor(
+    _containerElement: HTMLElement,
+    /** v2: the surface opens the pack as a routed detail (URL, fv-header
+     *  back + scroll-top chrome). Absent in v1 — the in-place swap and
+     *  the view's own ← Back button stay there. */
+    private readonly onOpenDetail?: (pack: FollowPack) => void
+  ) {
     this.transport = NostrTransport.getInstance();
     this.profileService = UserProfileService.getInstance();
     this.authService = AuthService.getInstance();
@@ -255,6 +261,12 @@ export class FollowPackManager {
       });
 
     card.addEventListener('click', () => {
+      if (this.onOpenDetail) {
+        // v2: routed detail via the surface — the fv-header owns back and
+        // scroll-to-top; no in-view swap, no in-view back button.
+        this.onOpenDetail(pack);
+        return;
+      }
       this.selectedPack = pack;
       this.viewMode = 'detail';
       this.renderCurrentView();
@@ -309,7 +321,7 @@ export class FollowPackManager {
       <div class="follow-packs__detail-info">
         <div class="l-spread">
           <h2 class="follow-packs__detail-title">${escapeHtml(pack.title)}</h2>
-          <button class="follow-packs__back-btn btn btn--medium btn--passive">&larr; Back</button>
+          ${this.onOpenDetail ? '' : `<button class="follow-packs__back-btn btn btn--medium btn--passive">&larr; Back</button>`}
         </div>
         ${pack.description ? `<p class="follow-packs__detail-desc">${escapeHtml(pack.description)}</p>` : ''}
         <div class="follow-packs__detail-meta">

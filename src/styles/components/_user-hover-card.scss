@@ -69,8 +69,17 @@
   &__actions {
     display: flex;
     justify-content: flex-end;
+    gap: calc($gap / 2);
     margin-top: calc($gap / 2);
 
     // ProfileFollowManager button styles inherited from molecules/_follow-dropdown.scss
+
+    // The mute dropdown opens LEFTWARD here: the actions row is
+    // right-aligned in the 320px card — a left-anchored menu would run
+    // off the card's right edge (and possibly the viewport).
+    .mute-dropdown-menu {
+      left: auto;
+      right: 0;
+    }
   }
 }

@@ -464,7 +464,22 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
         navViewType: 'follow-pack',
         listRoute: '/follow-packs',
         detailRoute: naddr => `/follow-pack/${naddr}`,
-        createList: async () => new FollowPacksView(),
+        createList: async () => {
+          const { encodeNaddr } = await import('../services/NostrToolsAdapter');
+          return new FollowPacksView({
+            // Pack card click → routed detail (fv-header back + scroll-top,
+            // URL follows /follow-pack/:naddr). Same seam as the articles
+            // surface's onOpenArticle.
+            onOpenDetail: pack =>
+              void surface.openDetail(
+                encodeNaddr({
+                  kind: 39089,
+                  pubkey: pack.authorPubkey,
+                  identifier: pack.id,
+                })
+              ),
+          });
+        },
         createDetail: async naddr => {
           const { FollowPackDetailView } = await import(
             '../components/views/FollowPackDetailView'

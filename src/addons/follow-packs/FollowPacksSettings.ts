@@ -1,7 +1,10 @@
 /**
  * FollowPacksSettings
- * Toggle the Follow Packs Add-On on/off.
+ * Toggle the Follow Packs Add-On on/off — v1 ONLY.
  * Emits 'follow-packs:toggle' so sidebar updates instantly.
+ * v2 has no switch: "enabled" is the object's unhidden state (the
+ * hidden store drives the machinery flag), so FollowPacksView mounts
+ * the pack list directly there.
  */
 
 import { SettingsSection } from '../../components/settings/SettingsSection';

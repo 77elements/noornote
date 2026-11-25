@@ -497,7 +497,7 @@ main.focus-content .diode {
 // The focused column's ONE header row (wide): the surface's two feed
 // dropdowns lead left, a flexible gap, then the right cluster — write
 // action, then the chrome circles in the common rule order: gear
-// (innermost), scroll-to-top, reserved back slot, exit X (outermost).
+// (innermost), scroll-to-top, back slot, exit X (outermost).
 // Phone carries the exit in the header variants (timeline header /
 // generic one) and the write action as the FAB (see .post-focus-object);
 // this row is wide-only.
@@ -523,8 +523,9 @@ main.focus-content .diode {
   // RESERVED back slot between the scroll-top and the exit: the space
   // is held in BOTH states (the detail state re-parents its button into
   // it, the list state keeps the space) — the cluster never reflows
-  // across the flip. 2rem = the .btn--circle footprint. Wide-only: the
-  // phone slots drop out when empty (see the fv-header phone rules).
+  // across the flip. 2rem = the .btn--circle footprint. Phone drops
+  // empty slots via its own tablet-down rule; DESKTOP joins that model
+  // (drop-out below) — the always-held slot was the visible gap there.
   .fv-header__slot--back {
     display: flex;
     align-items: center;
@@ -532,6 +533,16 @@ main.focus-content .diode {
     flex-shrink: 0;
     width: 2rem;
     height: 2rem;
+  }
+
+  // DESKTOP ONLY: an unoccupied slot must NEVER show as a visible gap —
+  // a slot without a visible child drops out entirely (reappears with
+  // its button). Same model the phone already runs (tablet-down rule
+  // below); below the desktop tier nothing changes.
+  @include desktop {
+    .fv-header__slot:not(:has(> :not([hidden]))) {
+      display: none;
+    }
   }
 }
 
@@ -816,6 +827,33 @@ aside.focus-sidebar {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
+
+    // DESKTOP ONLY: flush flex — NO reserved tracks. Hidden guests (the
+    // scroll-top at the top, the pill without new notes, the back after
+    // an SV entry) drop out and the visible controls sit flush; the
+    // grid below desktop HELD the empty side track (the hole at the
+    // row's edge) and stays untouched there.
+    @include desktop {
+      display: flex;
+      align-items: center;
+      gap: calc($gap * 0.5);
+
+      // Sidebar LEFT (preference): the drawer pulls from the left edge
+      // — the whole row mirrors (the exit swaps edges with the
+      // scroll-top, the back stays inner). No per-control overrides.
+      .focus-stage.is-sidebar-left & {
+        flex-direction: row-reverse;
+      }
+
+      // The scroll-top pins the drawer-side edge: in the natural row
+      // the auto inline-start margin absorbs the free space (right
+      // edge); in the mirrored row the same declaration absorbs the
+      // free space on the opposite side (it flips with the pack
+      // direction).
+      .focus-content__scroll-top {
+        margin-inline-start: auto;
+      }
+    }
   }
 
   // The exit sits on the edge AWAY from the sidebar drawer (left by
@@ -940,7 +978,8 @@ aside.focus-sidebar {
 
 // The generic one-line FV header (the RULE — every focused view that is
 // not the timeline's list state): ONE control cluster — gear innermost,
-// then the reserved scroll-top/back slots, the close X outermost —
+// then the scroll-top/back slots (empty slots drop out), the close X
+// outermost —
 // mirrored with the sidebar-side preference as a whole (the cluster
 // rides the edge away from the drawer in both states). The SAME class
 // serves the wide header row (the stage mounts one or the other per
@@ -977,15 +1016,16 @@ aside.focus-sidebar {
     // scroll-top's [hidden] flips and the composer's never-filled back
     // slot must not buy whitespace between the visible cluster buttons.
     // A slot without a visible child drops out entirely (reappears with
-    // its button). Wide keeps its reserved back slot (see the wide
-    // block's --back rule).
+    // its button). Desktop runs the same model via the base block's
+    // desktop rule.
     .fv-header__slot:not(:has(> :not([hidden]))) {
       display: none;
     }
   }
 
   // The CONTROL cluster: the gear sits innermost, the close pins the
-  // OUTER edge in every mirror state, the reserved slots sit between.
+  // OUTER edge in every mirror state, the slots sit between (empty
+  // slots drop out — no gaps).
   // DOM order is [gear, scroll slot, back slot, close]; the default
   // (sidebar right) cell rests at the flex start (left edge), so the
   // row reverses (close outermost at the left edge, the gear innermost

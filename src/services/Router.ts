@@ -349,6 +349,17 @@ export class Router {
   }
 
   /**
+   * The stack entry below the current one (null at the stack root).
+   * Lets chrome distinguish WHERE a back step would land (e.g. the
+   * timeline list hides its back when the only step is the SV — Close
+   * already covers it).
+   */
+  public previousPath(): string | null {
+    if (this.historyIndex <= 0) return null;
+    return this.history[this.historyIndex - 1] ?? null;
+  }
+
+  /**
    * Check if can go forward
    */
   public canGoForward(): boolean {
