@@ -1,9 +1,12 @@
 /**
  * ContentWordFilterSettings
- * Settings UI for the content word filter addon.
+ * Settings UI for the content word filter addon — v1 ONLY.
  * Renders a Switch (enable/disable) + word management (input + list).
+ * v2 has no switch: "enabled" is the object's unhidden state (the
+ * hidden store drives the machinery flag), so WordFilterAddonView
+ * mounts the word manager directly there.
  *
- * @used-by AddonsView (mounted in settings zone + content zone)
+ * @used-by AddonsView (v1: mounted in settings zone + content zone)
  */
 
 import { SettingsSection } from '../../components/settings/SettingsSection';
