@@ -189,6 +189,10 @@ export class MainLayout {
   private viewTabManager: ViewTabManager | null = null;
   private viewTabEventSubscriptions: string[] = [];
   private sidebarTabsWheelCleanup: (() => void) | null = null;
+  /** The v1 sidebar's "Switch to v2" instance — re-synced to OFF when the
+   *  interface returns to classic (the sidebar is never re-rendered then). */
+  private focusUiSwitch: Switch | null = null;
+  private focusUiSwitchSubId: string | null = null;
   private webUpdateBannerActive = false; // newer deployed build detected (WebUpdateCheck)
   private layoutService: LayoutService;
   private pullToRefresh: PullToRefresh | null = null;
@@ -662,6 +666,11 @@ export class MainLayout {
     // Unsubscribe from ALL events
     this.viewTabEventSubscriptions.forEach(subId => this.eventBus.off(subId));
     this.viewTabEventSubscriptions = [];
+    if (this.focusUiSwitchSubId) {
+      this.eventBus.off(this.focusUiSwitchSubId);
+      this.focusUiSwitchSubId = null;
+    }
+    this.focusUiSwitch = null;
 
     // Remove scrollable class + detach the wheel handler
     const sidebarTabs = this.element.querySelector('#sidebar-tabs');
@@ -2477,10 +2486,21 @@ export class MainLayout {
     // Focus UI (v2) switch — the mirror of the v1 switch in the shell's
     // settings sidebar. Renders OFF (the panel exists only under the
     // classic interface); turning it ON boots the shell (mountFocusShell
-    // silences this view itself, see the v1-silencing rule there).
+    // silences this view itself, see the v1-silencing rule there). The
+    // visual state must track the interface mode: after a v2 → v1 switch
+    // the sidebar was never re-rendered, so without this sync the switch
+    // would stick ON (and a single click would only flip it visually —
+    // the second click would finally boot v2).
+    // (re-synced to OFF when the interface returns to classic — see the
+    // field comment). setUserStatus can run again (login/account switch):
+    // drop the previous sync subscription first.
+    if (this.focusUiSwitchSubId) {
+      this.eventBus.off(this.focusUiSwitchSubId);
+      this.focusUiSwitchSubId = null;
+    }
     const focusUiMount = this.element.querySelector('.focus-ui-toggle');
     if (focusUiMount) {
-      const sw = new Switch({
+      this.focusUiSwitch = new Switch({
         label: _('Switch to v2'),
         checked: false,
         onChange: checked => {
@@ -2489,8 +2509,12 @@ export class MainLayout {
           ToastService.show(_('Focus UI active'), 'success');
         },
       });
-      focusUiMount.innerHTML = sw.render();
-      sw.setupEventListeners(focusUiMount as HTMLElement);
+      focusUiMount.innerHTML = this.focusUiSwitch.render();
+      this.focusUiSwitch.setupEventListeners(focusUiMount as HTMLElement);
+      this.focusUiSwitchSubId = TypedEventBus.getInstance().on(
+        'settings:focus-ui-changed',
+        data => this.focusUiSwitch?.setChecked(!data?.enabled)
+      );
     }
 
     // Data Saver toggle (Android, phone tier only — from the tablet

@@ -359,6 +359,9 @@ export class FocusStage {
   /** The SV global-settings gear (permanent reference — the event-driven
    *  open path marks it active like a real click would). */
   private svSettingsGear: HTMLElement | null = null;
+  /** SV hint bubble (move/hide circles how-to) — visible per SV entry
+   *  until the user opts out (don't-show-again, per account). */
+  private svHintEl: HTMLElement | null = null;
   /** focus:global-settings-open subscription (mount → destroy contract). */
   private globalSettingsOpenSubId: string | null = null;
   /** Touch armings of the SV circles (long-press reveals move/hide —
@@ -403,6 +406,14 @@ export class FocusStage {
     const tier = this.stageTier();
     const tierChanged = tier !== this.lastTier;
     this.lastTier = tier;
+    if (tierChanged) {
+      // Phone tier forces the sidebar LEFT (mobile exception) — the
+      // side class must follow every tier crossing.
+      this.root.classList.toggle(
+        'is-sidebar-left',
+        this.effectiveSidebarSide() === 'left'
+      );
+    }
     if (mode === this.lastStageMode) {
       // Same stage mode, changed TIER (the phone and desktop tiers share
       // the stage's phone mode): the desktop-only header chrome (the
@@ -519,6 +530,8 @@ export class FocusStage {
     this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
     window.addEventListener('resize', this.onResize);
+    // The SV is the boot surface — the hint rides every SV entry.
+    this.maybeShowSvHint();
     // Hidden set changed (a circle was hidden via its hide button or
     // restored from the ED-b panel): apply the delta to the live grid.
     this.hiddenSubId = TypedEventBus.getInstance().on(
@@ -846,6 +859,8 @@ export class FocusStage {
     }
     for (const arming of this.circleTouchArmings) arming.destroy();
     this.circleTouchArmings = [];
+    this.svHintEl?.remove();
+    this.svHintEl = null;
     if (this.hiddenSubId) {
       TypedEventBus.getInstance().off(this.hiddenSubId);
       this.hiddenSubId = null;
@@ -1652,6 +1667,9 @@ export class FocusStage {
 
     this.morphing = true;
     this.activeId = def.id;
+    // The hint is SV-only: entering a focus hides it (no persist — it
+    // rides the next SV entry unless opted out).
+    this.dismissSvHint(false);
     this.syncSettingsState();
     this.scheduleDrawerTabOcclusion();
 
@@ -1847,6 +1865,8 @@ export class FocusStage {
     // grid is a state of its own — back from it returns to the object.
     pushFocusUrl(HOME_ROUTE);
     this.teardownStacks();
+    // Back in the SV — the hint rides every SV entry (unless opted out).
+    this.maybeShowSvHint();
     if (!first) return; // no-animate: plain class flip
 
     // FLIP back: focused geometry → circle geometry.
@@ -2229,13 +2249,54 @@ export class FocusStage {
       this.sidebarOpen = false;
       this.stackDismiss = this.attachSidebarDismiss(
         aside,
-        () => this.sidebarSide,
+        () => this.effectiveSidebarSide(),
         () => this.sidebarOpen,
         () => {
           if (this.sidebarOpen) this.toggleStackDrawer();
         },
         this.root
       );
+      // Left-edge swipe OPENS the drawer (phone): thumb from the left
+      // screen rim rightward — v1 thresholds (50px, horizontal-dominant),
+      // no 1:1 follow. The drawer is forced left on this tier, so the
+      // open direction is constant. Torn down with the same lifetime as
+      // the dismiss gestures (chain into the stackDismiss disposer).
+      let edgeStartX = 0;
+      let edgeStartY = 0;
+      const EDGE_ZONE_PX = 24;
+      const onEdgeTouchStart = (e: TouchEvent): void => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        edgeStartX = touch.clientX;
+        edgeStartY = touch.clientY;
+      };
+      const onEdgeTouchEnd = (e: TouchEvent): void => {
+        if (this.sidebarOpen || this.stageTier() !== 'phone') return;
+        const touch = e.changedTouches[0];
+        if (!touch) return;
+        const dx = touch.clientX - edgeStartX;
+        const dy = touch.clientY - edgeStartY;
+        if (
+          edgeStartX > EDGE_ZONE_PX ||
+          dx < 50 ||
+          Math.abs(dx) <= Math.abs(dy)
+        ) {
+          return;
+        }
+        this.toggleStackDrawer();
+      };
+      document.addEventListener('touchstart', onEdgeTouchStart, {
+        passive: true,
+      });
+      document.addEventListener('touchend', onEdgeTouchEnd, {
+        passive: true,
+      });
+      const dismissDisposer = this.stackDismiss;
+      this.stackDismiss = () => {
+        dismissDisposer?.();
+        document.removeEventListener('touchstart', onEdgeTouchStart);
+        document.removeEventListener('touchend', onEdgeTouchEnd);
+      };
     }
     // The SV wrapper dormants while its aside plays the FV column.
     this.settingsSidebar?.classList.add('is-dormant');
@@ -2287,13 +2348,92 @@ export class FocusStage {
     ) as 'phone' | 'tablet' | 'desktop';
   }
 
+  /**
+   * Effective sidebar side: the phone tier forces LEFT (mobile exception
+   * — left-hand thumb reach + left-edge swipe open), every other tier
+   * reads the stored preference (default right). The stored flag itself
+   * stays untouched, so desktop/tablet keep the user's choice.
+   */
+  private effectiveSidebarSide(): 'left' | 'right' {
+    return this.stageTier() === 'phone' ? 'left' : this.sidebarSide;
+  }
+
   /** Sidebar side switched (ui-settings): the stage-root class drives
    * every surface via CSS — FV grid columns, phone drawer edge, SV
    * slide-in edge, section alignment. Only the wide grid's inline
    * columns need a DOM re-place while a focus is open. */
+  /**
+   * SV hint bubble: how to move/hide the circles (long-press on touch
+   * tiers, hover on desktop). Rides EVERY SV entry until the user opts
+   * out via the "Don't show again" checkbox (per account); the close
+   * button dismisses only the current visit.
+   */
+  private maybeShowSvHint(): void {
+    if (this.svHintEl) return;
+    if (
+      PerAccountLocalStorage.getInstance().get<boolean>(
+        StorageKeys.FOCUS_UI_SV_HINT_DONT_SHOW,
+        false
+      )
+    ) {
+      return;
+    }
+    const touch = this.stageTier() !== 'desktop';
+    const hint = document.createElement('div');
+    hint.className = 'nn-tooltip focus-sv-hint';
+    hint.innerHTML = `
+      <div class="nn-tooltip__header">
+        <h2 class="h4">${_('Hint')}</h2>
+        <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-sv-hint__close" data-sv-hint-close aria-label="${_('Close')}">
+          <svg aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+      <p class="focus-sv-hint__text">${
+        touch
+          ? _(
+              'To move a circle to another position or unload it from memory, long-press the circle. The hide and move buttons will appear.'
+            )
+          : _(
+              'To move a circle to another position or unload it from memory, hover over the circle. The hide and move buttons appear.'
+            )
+      }</p>
+      <label class="nn-checkbox focus-sv-hint__dontshow">
+        <input type="checkbox" data-sv-hint-dontshow />
+        <span>${_("Don't show again")}</span>
+      </label>
+    `;
+    // The checkbox only STAGES the opt-out — the close button decides:
+    // checked → never again, unchecked → this visit only.
+    hint
+      .querySelector('[data-sv-hint-close]')
+      ?.addEventListener('click', () => {
+        const dontShow = hint.querySelector<HTMLInputElement>(
+          '[data-sv-hint-dontshow]'
+        );
+        this.dismissSvHint(!!dontShow?.checked);
+      });
+    this.root.appendChild(hint);
+    this.svHintEl = hint;
+  }
+
+  /** Remove the SV hint; `permanent` also stores the opt-out flag. */
+  private dismissSvHint(permanent: boolean): void {
+    if (permanent) {
+      PerAccountLocalStorage.getInstance().set(
+        StorageKeys.FOCUS_UI_SV_HINT_DONT_SHOW,
+        true
+      );
+    }
+    this.svHintEl?.remove();
+    this.svHintEl = null;
+  }
+
   private applySidebarSide(side: 'left' | 'right'): void {
     this.sidebarSide = side;
-    this.root.classList.toggle('is-sidebar-left', side === 'left');
+    this.root.classList.toggle(
+      'is-sidebar-left',
+      this.effectiveSidebarSide() === 'left'
+    );
     const stack = this.stackAside;
     if (!stack || this.stageMode() !== 'tablet' || !this.activeId) return;
     const active = this.objects.get(this.activeId) as HTMLElement;
@@ -2934,7 +3074,10 @@ export class FocusStage {
     this.sidebarSide = PerAccountLocalStorage.getInstance().get<
       'left' | 'right'
     >(StorageKeys.FOCUS_UI_STACK_SIDE, 'right');
-    this.root.classList.toggle('is-sidebar-left', this.sidebarSide === 'left');
+    this.root.classList.toggle(
+      'is-sidebar-left',
+      this.effectiveSidebarSide() === 'left'
+    );
 
     // Grid tools: workspace, sidebar-side switch, restore-order button
     // (only shows with a custom order) — permanent residents of the

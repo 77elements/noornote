@@ -1175,6 +1175,12 @@ aside.focus-sidebar {
       &.is-open {
         transform: none;
       }
+
+      // Sidebar side is a wide-tier choice only: the phone drawer is
+      // forced LEFT (mobile exception), the switch would lie here.
+      [data-settings-sidebar-side] {
+        display: none;
+      }
     }
 
     // Sidebar LEFT (preference): the drawer slides from the left edge —
@@ -1387,6 +1393,62 @@ aside.focus-sidebar section.meta {
   font-weight: 600;
   color: var(--color-5);
   margin-bottom: $gap;
+}
+
+// The SV hint bubble (nn-tooltip look, but interactive): how to move/
+// hide the circles — long-press on touch tiers, hover on desktop. Rides
+// every SV entry until opted out ("Don't show again", per account); the
+// close button dismisses only the current visit. Bottom-right, above
+// the composer bar.
+.focus-sv-hint {
+  // nn-tooltip is a hover popup (hidden, no pointer events) — this one
+  // is a persistent, interactive hint card.
+  visibility: visible;
+  pointer-events: auto;
+  top: auto;
+  left: auto;
+  right: $gap;
+  bottom: calc($gap * 2);
+  max-width: 20rem;
+  padding: $gap;
+  display: grid;
+  gap: calc($gap / 2);
+
+  // Header row: globally a plain block element (no styles in
+  // _tooltip.scss) — the layout comes hint-scoped and flex-free:
+  // two-column grid, "Hint" left, close right, height = the 2rem button.
+  .nn-tooltip__header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+
+    h2 {
+      margin-bottom: 0;
+    }
+  }
+
+  .focus-sv-hint__text {
+    margin: 0;
+  }
+
+  // Right-aligned compact row (no full-width section pill in the bubble).
+  .focus-sv-hint__dontshow {
+    width: fit-content;
+    margin-left: auto;
+    justify-content: flex-start; // row-reverse: packs the pair to the right
+    gap: calc($gap / 2);
+    padding: calc($gap / 4) 0;
+    background: transparent;
+
+    &:hover {
+      background: transparent;
+    }
+
+    span {
+      @extend %small;
+      color: var(--color-5);
+    }
+  }
 }
 
 // Sidebar LEFT (preference): the SV slide-in runs from the left edge,

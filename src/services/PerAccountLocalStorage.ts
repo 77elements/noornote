@@ -128,6 +128,9 @@ export const StorageKeys = {
   // flags were mapped into FOCUS_UI_HIDDEN_OBJECTS (see
   // shell/domainShutdown.ts migrateV1AddonsToHiddenStore).
   FOCUS_UI_ADDON_MIGRATION_DONE: 'noornote_focus_ui_addon_migration_done_map',
+  // SV hint bubble ("don't show again"): how to move/hide the circles
+  // (long-press on touch tiers, hover on desktop). Per-account flag.
+  FOCUS_UI_SV_HINT_DONT_SHOW: 'noornote_focus_ui_sv_hint_dont_show_map',
   // FV side stacks rendered as compact chips instead of full circles
   // (the top-bar tools' compact toggle). Per-account view preference.
   FOCUS_UI_STACK_COMPACT: 'noornote_focus_ui_stack_compact_map',
