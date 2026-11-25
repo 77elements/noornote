@@ -405,23 +405,23 @@ msgid "Accounts and threads you have muted."
 msgstr "Accounts and threads you have muted."
 
 #: src/addons/analytics/AnalyticsAddonView.ts:239
-#: src/components/layout/MainLayout.ts:2243
+#: src/components/layout/MainLayout.ts:2254
 #: src/components/settings/NotificationPrioritySection.ts:86
 #: src/components/views/ArticleTimelineView.ts:40
 #: src/components/views/ProfileView.ts:2402
 #: src/components/views/ProfileView.ts:746
-#: src/shell/focusDomains.ts:271
+#: src/shell/focusDomains.ts:295
 msgid "Articles"
 msgstr "Articles"
 
 #: src/addons/addonI18n.ts:18
 #: src/addons/bookmarks/BookmarksAddonView.ts:122
-#: src/components/layout/MainLayout.ts:109
+#: src/components/layout/MainLayout.ts:111
 #: src/components/layout/partials/ListsMenuPartial.ts:45
 #: src/components/views/ListsOverviewView.ts:69
 #: src/lists/bookmarks.ts:4510
 #: src/lists/bookmarks.ts:4546
-#: src/shell/focusDomains.ts:338
+#: src/shell/focusDomains.ts:368
 msgid "Bookmarks"
 msgstr "Bookmarks"
 
@@ -447,8 +447,8 @@ msgstr "Enable the Bookmarks addon in Settings → Addons."
 msgid "Enable the Tribes addon in Settings → Addons."
 msgstr "Enable the Tribes addon in Settings → Addons."
 
-#: src/components/layout/MainLayout.ts:2029
-#: src/components/layout/MainLayout.ts:2348
+#: src/components/layout/MainLayout.ts:2040
+#: src/components/layout/MainLayout.ts:2360
 #: src/components/views/SettingsView.ts:109
 #: src/components/views/SettingsView.ts:80
 #: src/shell/focusLogPanel.ts:31
@@ -457,10 +457,10 @@ msgid "Export DiagLogs"
 msgstr "Export DiagLogs"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:243
-#: src/components/layout/MainLayout.ts:110
+#: src/components/layout/MainLayout.ts:112
 #: src/components/layout/partials/ListsMenuPartial.ts:52
 #: src/components/views/ListsOverviewView.ts:77
-#: src/shell/focusDomains.ts:358
+#: src/shell/focusDomains.ts:390
 msgid "Follows"
 msgstr "Follows"
 
@@ -477,18 +477,18 @@ msgstr "Last notes per follow"
 msgid "Lists"
 msgstr "Lists"
 
-#: src/components/layout/MainLayout.ts:1967
+#: src/components/layout/MainLayout.ts:1978
 #: src/components/views/SettingsView.ts:46
-#: src/shell/focusDomains.ts:286
+#: src/shell/focusDomains.ts:311
 #: src/shell/focusMediaSurface.ts:40
 #: src/shell/focusSettings.ts:693
 msgid "Media"
 msgstr "Media"
 
-#: src/components/layout/MainLayout.ts:111
+#: src/components/layout/MainLayout.ts:113
 #: src/components/layout/partials/ListsMenuPartial.ts:58
 #: src/components/views/ListsOverviewView.ts:85
-#: src/shell/focusDomains.ts:369
+#: src/shell/focusDomains.ts:402
 #: src/shell/focusMutesSurface.ts:25
 msgid "Muted"
 msgstr "Muted"
@@ -518,12 +518,12 @@ msgstr "Relays"
 msgid "Saved notes, sorted into folders."
 msgstr "Saved notes, sorted into folders."
 
-#: src/components/layout/MainLayout.ts:2257
+#: src/components/layout/MainLayout.ts:2268
 #: src/components/views/SettingsView.ts:71
-#: src/shell/focusStage.ts:2505
-#: src/shell/focusStage.ts:2513
-#: src/shell/focusStage.ts:427
-#: src/shell/focusStage.ts:437
+#: src/shell/focusStage.ts:2933
+#: src/shell/focusStage.ts:2941
+#: src/shell/focusStage.ts:507
+#: src/shell/focusStage.ts:518
 msgid "Settings"
 msgstr "Settings"
 
@@ -535,18 +535,18 @@ msgstr "Single Post"
 msgid "The accounts you follow, with outbox relays."
 msgstr "The accounts you follow, with outbox relays."
 
-#: src/components/layout/MainLayout.ts:2222
+#: src/components/layout/MainLayout.ts:2233
 #: src/components/views/TimelineView.ts:369
 msgid "Timeline"
 msgstr "Timeline"
 
 #: src/addons/addonI18n.ts:20
-#: src/components/layout/MainLayout.ts:112
+#: src/components/layout/MainLayout.ts:114
 #: src/components/layout/partials/ListsMenuPartial.ts:64
 #: src/components/views/ListsOverviewView.ts:93
 #: src/lists/tribes.ts:2385
 #: src/lists/tribes.ts:2402
-#: src/shell/focusDomains.ts:346
+#: src/shell/focusDomains.ts:377
 msgid "Tribes"
 msgstr "Tribes"
 
@@ -576,7 +576,7 @@ msgstr "Zaps"
 #: src/addons/calendar/BookingManager.ts:312
 #: src/addons/calendar/CalendarCollectionsModal.ts:157
 #: src/addons/feedback-board/FeedbackBoardView.ts:651
-#: src/addons/follow-packs/FollowPackManager.ts:465
+#: src/addons/follow-packs/FollowPackManager.ts:477
 #: src/addons/marketplace/MyListingsView.ts:240
 #: src/addons/note-taking/NoteEditorModal.ts:365
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:119
@@ -589,7 +589,7 @@ msgstr "Zaps"
 #: src/components/modals/UnlockNoorSignerModal.ts:68
 #: src/components/modals/ZapModal.ts:148
 #: src/components/onboarding/AccountSetupWizard.ts:1510
-#: src/components/post/composerShared.ts:571
+#: src/components/post/composerShared.ts:591
 #: src/components/profile/ProfileEditor.ts:119
 #: src/components/reply/ReplyModal.ts:412
 #: src/components/report/ReportModal.ts:135
@@ -632,8 +632,8 @@ msgstr "Create"
 msgid "Current:"
 msgstr "Current:"
 
-#: src/components/layout/MainLayout.ts:2269
-#: src/components/layout/MainLayout.ts:2282
+#: src/components/layout/MainLayout.ts:2280
+#: src/components/layout/MainLayout.ts:2294
 #: src/components/modals/UpdateModal.ts:117
 #: src/components/ui/ImageViewer.ts:215
 msgid "Download"
@@ -849,7 +849,7 @@ msgid_plural "Relays: %s items, not stored locally"
 msgstr[0] "Relays: %s item, not stored locally"
 msgstr[1] ""
 
-#: src/addons/follow-packs/FollowPackManager.ts:586
+#: src/addons/follow-packs/FollowPackManager.ts:598
 #: src/components/modals/DMComposeModal.ts:68
 msgid "Search by name or paste npub..."
 msgstr "Search by name or paste npub..."
@@ -904,7 +904,7 @@ msgstr "Active"
 msgid "Addon order reset to default"
 msgstr "Addon order reset to default"
 
-#: src/components/layout/MainLayout.ts:2935
+#: src/components/layout/MainLayout.ts:2987
 #: src/components/views/AddonsOverviewView.ts:68
 msgid "Addons"
 msgstr "Addons"
@@ -945,7 +945,7 @@ msgstr "Copy hash"
 msgid "Drag tiles to reorder (on touch: use ▲▼). The order is saved per account."
 msgstr "Drag tiles to reorder (on touch: use ▲▼). The order is saved per account."
 
-#: src/addons/follow-packs/FollowPackManager.ts:326
+#: src/addons/follow-packs/FollowPackManager.ts:338
 #: src/components/views/FollowPackDetailView.ts:218
 msgid "Edit List"
 msgstr "Edit List"
@@ -960,7 +960,7 @@ msgstr "Failed to load app"
 msgid "Failed to load listing"
 msgstr "Failed to load listing"
 
-#: src/addons/follow-packs/FollowPackManager.ts:324
+#: src/addons/follow-packs/FollowPackManager.ts:336
 #: src/components/views/FollowPackDetailView.ts:120
 msgid "Follow All"
 msgstr "Follow All"
@@ -1004,8 +1004,8 @@ msgstr "Loading app..."
 msgid "Loading book…"
 msgstr "Loading book…"
 
-#: src/addons/follow-packs/FollowPackManager.ts:377
-#: src/addons/follow-packs/FollowPackManager.ts:615
+#: src/addons/follow-packs/FollowPackManager.ts:389
+#: src/addons/follow-packs/FollowPackManager.ts:627
 #: src/components/views/FollowPackDetailView.ts:127
 msgid "Loading members..."
 msgstr "Loading members..."
@@ -1065,7 +1065,7 @@ msgstr "Release Date"
 msgid "Reset order"
 msgstr "Reset order"
 
-#: src/addons/follow-packs/FollowPackManager.ts:325
+#: src/addons/follow-packs/FollowPackManager.ts:337
 #: src/components/views/FollowPackDetailView.ts:212
 msgid "See Notes"
 msgstr "See Notes"
@@ -1102,8 +1102,8 @@ msgstr ""
 "This book could not be loaded. You can try the download button on the "
 "original post."
 
-#: src/addons/follow-packs/FollowPackManager.ts:246
-#: src/addons/follow-packs/FollowPackManager.ts:393
+#: src/addons/follow-packs/FollowPackManager.ts:252
+#: src/addons/follow-packs/FollowPackManager.ts:405
 #: src/components/ui/note-rendering/RepostRenderer.ts:110
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:139
 #: src/components/views/MessagesView.ts:198
@@ -1324,7 +1324,7 @@ msgstr "All messages marked as read"
 msgid "All messages marked as unread"
 msgstr "All messages marked as unread"
 
-#: src/components/post/composerShared.ts:1228
+#: src/components/post/composerShared.ts:1347
 #: src/components/views/ConversationView.ts:802
 msgid "Apply"
 msgstr "Apply"
@@ -1362,7 +1362,7 @@ msgstr "Custom (%s)"
 msgid "Custom duration"
 msgstr "Custom duration"
 
-#: src/components/post/composerShared.ts:682
+#: src/components/post/composerShared.ts:702
 #: src/components/views/ConversationView.ts:610
 msgid "Custom…"
 msgstr "Custom…"
@@ -1406,7 +1406,7 @@ msgstr "Delete this conversation? It is removed only from this device."
 #: src/addons/calendar/BookingManager.ts:351
 #: src/addons/calendar/CalendarEventEditor.ts:149
 #: src/addons/feedback-board/FeedbackBoardView.ts:646
-#: src/addons/follow-packs/FollowPackManager.ts:507
+#: src/addons/follow-packs/FollowPackManager.ts:519
 #: src/addons/nostr-majlis/DhikrModal.ts:71
 #: src/components/views/VideoEditorView.ts:224
 #: src/lists/bookmarks.ts:3781
@@ -1415,7 +1415,7 @@ msgid "Description"
 msgstr "Description"
 
 #: src/addons/marketplace/ListingEditorView.ts:335
-#: src/components/layout/MainLayout.ts:2337
+#: src/components/layout/MainLayout.ts:2349
 #: src/components/views/ArticleEditorView.ts:496
 #: src/components/views/VideoEditorView.ts:236
 msgid "Details"
@@ -1507,7 +1507,7 @@ msgstr "Mark all read"
 msgid "Mark all unread"
 msgstr "Mark all unread"
 
-#: src/addons/follow-packs/FollowPackManager.ts:553
+#: src/addons/follow-packs/FollowPackManager.ts:565
 #: src/components/views/VideoEditorView.ts:464
 #: src/helpers/mediaUpload.ts:36
 msgid "Media module not available"
@@ -1517,11 +1517,11 @@ msgstr "Media module not available"
 msgid "Message options"
 msgstr "Message options"
 
-#: src/components/layout/MainLayout.ts:2250
+#: src/components/layout/MainLayout.ts:2261
 #: src/components/search/GlobalSearchView.ts:398
 #: src/components/views/MessagesView.ts:178
 #: src/components/views/MessagesView.ts:950
-#: src/shell/focusDomains.ts:330
+#: src/shell/focusDomains.ts:359
 msgid "Messages"
 msgstr "Messages"
 
@@ -1548,9 +1548,9 @@ msgstr "Mute user privately"
 msgid "Mute user publicly"
 msgstr "Mute user publicly"
 
-#: src/components/post/PostNoteModal.ts:676
+#: src/components/post/PostNoteModal.ts:722
 #: src/components/views/ConversationView.ts:968
-#: src/components/views/NewNoteView.ts:1032
+#: src/components/views/NewNoteView.ts:1110
 msgid "No"
 msgstr "No"
 
@@ -1590,7 +1590,7 @@ msgstr "Portrait"
 msgid "Publish"
 msgstr "Publish"
 
-#: src/addons/follow-packs/FollowPackManager.ts:773
+#: src/addons/follow-packs/FollowPackManager.ts:785
 #: src/addons/marketplace/ListingEditorView.ts:736
 #: src/components/onboarding/AccountSetupWizard.ts:3060
 #: src/components/views/ArticleEditorView.ts:1290
@@ -1682,9 +1682,9 @@ msgid "Weeks"
 msgstr "Weeks"
 
 #: src/components/onboarding/AccountSetupWizard.ts:1673
-#: src/components/post/PostNoteModal.ts:675
+#: src/components/post/PostNoteModal.ts:721
 #: src/components/views/ConversationView.ts:967
-#: src/components/views/NewNoteView.ts:1031
+#: src/components/views/NewNoteView.ts:1109
 msgid "Yes"
 msgstr "Yes"
 
@@ -1703,9 +1703,10 @@ msgstr "auto-generated, change only if you know what you're doing"
 
 #: src/components/navigation/SearchSpotlight.ts:111
 #: src/components/views/ArticleEditorView.ts:387
-#: src/shell/focusStage.ts:1249
-#: src/shell/focusStage.ts:1423
-#: src/shell/focusStage.ts:2408
+#: src/shell/focusStage.ts:1441
+#: src/shell/focusStage.ts:1630
+#: src/shell/focusStage.ts:2652
+#: src/shell/focusStage.ts:2836
 msgid "Back"
 msgstr "Back"
 
@@ -1727,7 +1728,7 @@ msgstr "click to add to Tags"
 msgid "Content (Markdown)"
 msgstr "Content (Markdown)"
 
-#: src/addons/follow-packs/FollowPackManager.ts:487
+#: src/addons/follow-packs/FollowPackManager.ts:499
 #: src/components/views/ArticleEditorView.ts:504
 msgid "Cover Image"
 msgstr "Cover Image"
@@ -1851,10 +1852,10 @@ msgstr "Save Draft"
 msgid "Saving..."
 msgstr "Saving..."
 
-#: src/components/post/composerShared.ts:527
-#: src/components/post/composerShared.ts:793
-#: src/components/post/composerShared.ts:818
-#: src/components/post/composerShared.ts:884
+#: src/components/post/composerShared.ts:1003
+#: src/components/post/composerShared.ts:549
+#: src/components/post/composerShared.ts:912
+#: src/components/post/composerShared.ts:937
 #: src/components/views/ArticleEditorView.ts:1198
 #: src/helpers/datePickerModal.ts:304
 msgid "Schedule"
@@ -1907,14 +1908,14 @@ msgstr "Unsaved Changes"
 msgid "Update"
 msgstr "Update"
 
-#: src/addons/follow-packs/FollowPackManager.ts:492
+#: src/addons/follow-packs/FollowPackManager.ts:504
 #: src/addons/marketplace/ListingEditorView.ts:319
 #: src/components/views/ArticleEditorView.ts:514
 msgid "Upload image"
 msgstr "Upload image"
 
 #: src/components/views/ArticleEditorView.ts:386
-#: src/shell/focusDomains.ts:278
+#: src/shell/focusDomains.ts:302
 msgid "Write Article"
 msgstr "Write Article"
 
@@ -1962,7 +1963,7 @@ msgstr "Award Badge"
 #: src/addons/badges/BadgesView.ts:49
 #: src/components/views/ProfileView.ts:2314
 #: src/components/views/ProfileView.ts:752
-#: src/shell/focusDomains.ts:558
+#: src/shell/focusDomains.ts:612
 msgid "Badges"
 msgstr "Badges"
 
@@ -1977,7 +1978,7 @@ msgstr "by"
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:208
 #: src/components/views/ProfileView.ts:2249
 #: src/components/views/ProfileView.ts:751
-#: src/shell/focusDomains.ts:480
+#: src/shell/focusDomains.ts:532
 msgid "Calendar"
 msgstr "Calendar"
 
@@ -2218,7 +2219,7 @@ msgstr "Added to private bookmarks"
 #: src/addons/analytics/AnalyticsAddonView.ts:334
 #: src/components/analytics/AnalyticsModal.ts:50
 #: src/components/ui/InteractionStatusLine.ts:331
-#: src/shell/focusDomains.ts:539
+#: src/shell/focusDomains.ts:592
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -2236,9 +2237,10 @@ msgstr "Bookmark"
 #: src/components/ui/NoteMenu.ts:581
 #: src/lists/follows-extended.ts:447
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:2247
-#: src/shell/focusStage.ts:2435
-#: src/shell/focusStage.ts:3354
+#: src/shell/focusStage.ts:2477
+#: src/shell/focusStage.ts:2635
+#: src/shell/focusStage.ts:2863
+#: src/shell/focusStage.ts:3780
 msgid "Close"
 msgstr "Close"
 
@@ -2355,7 +2357,7 @@ msgstr "Removed from bookmarks"
 msgid "Removed from private bookmarks"
 msgstr "Removed from private bookmarks"
 
-#: src/components/post/composerShared.ts:523
+#: src/components/post/composerShared.ts:545
 #: src/components/reply/ReplyModal.ts:159
 #: src/components/reply/ReplyModal.ts:402
 #: src/components/reply/ReplyModal.ts:551
@@ -2366,8 +2368,8 @@ msgstr "Removed from private bookmarks"
 #: src/components/reply/ReplyModal.ts:755
 #: src/components/ui/InteractionStatusLine.ts:364
 #: src/components/views/ConversationView.ts:1330
-#: src/components/views/NewNoteView.ts:1189
-#: src/components/views/NewNoteView.ts:1205
+#: src/components/views/NewNoteView.ts:1270
+#: src/components/views/NewNoteView.ts:1286
 #: src/services/PostService.ts:540
 msgid "Reply"
 msgstr "Reply"
@@ -2497,7 +2499,7 @@ msgid "App"
 msgstr "App"
 
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:109
-#: src/components/layout/MainLayout.ts:2308
+#: src/components/layout/MainLayout.ts:2320
 #: src/components/ui/ThreadContextIndicator.ts:202
 msgid "Article"
 msgstr "Article"
@@ -2589,7 +2591,6 @@ msgid "Expired"
 msgstr "Expired"
 
 #: src/components/ui/note-rendering/QuotedNoteRenderer.ts:1272
-#: src/helpers/renderQuotePreview.ts:39
 msgid "Failed to load quoted note"
 msgstr "Failed to load quoted note"
 
@@ -2672,8 +2673,7 @@ msgstr "Loading…"
 #: src/addons/marketplace/MarketplaceTimelineInjector.ts:212
 #: src/components/ui/note-rendering/ListingRenderer.ts:62
 #: src/components/ui/note-rendering/QuotedNoteRenderer.ts:1588
-#: src/helpers/renderQuotePreview.ts:156
-#: src/shell/focusDomains.ts:298
+#: src/shell/focusDomains.ts:324
 #: src/shell/focusMarketplaceSurface.ts:37
 msgid "Marketplace"
 msgstr "Marketplace"
@@ -2692,7 +2692,7 @@ msgstr "Move to"
 msgid "Move to..."
 msgstr "Move to..."
 
-#: src/components/post/composerShared.ts:612
+#: src/components/post/composerShared.ts:632
 #: src/components/ui/note-features/NIP88PollRenderer.ts:112
 msgid "Multiple choice allowed"
 msgstr "Multiple choice allowed"
@@ -2884,7 +2884,7 @@ msgstr "Zap Receipt"
 msgid "Zap Stream"
 msgstr "Zap Stream"
 
-#: src/components/post/composerShared.ts:1229
+#: src/components/post/composerShared.ts:1348
 msgid "Applying..."
 msgstr "Applying..."
 
@@ -2893,13 +2893,14 @@ msgid "Bold"
 msgstr "Bold"
 
 #: src/addons/note-taking/NoteEditorModal.ts:303
-#: src/components/post/composerShared.ts:759
+#: src/components/post/composerShared.ts:825
+#: src/components/post/composerShared.ts:878
 msgid "Clear"
 msgstr "Clear"
 
-#: src/components/post/composerShared.ts:93
-#: src/components/post/PostNoteModal.ts:684
-#: src/components/views/NewNoteView.ts:1043
+#: src/components/post/composerShared.ts:94
+#: src/components/post/PostNoteModal.ts:730
+#: src/components/views/NewNoteView.ts:1121
 msgid "Draft saved"
 msgstr "Draft saved"
 
@@ -2915,40 +2916,40 @@ msgstr "Insert Image"
 msgid "Italic"
 msgstr "Italic"
 
-#: src/components/post/PostNoteModal.ts:674
-#: src/components/views/NewNoteView.ts:1030
+#: src/components/post/PostNoteModal.ts:720
+#: src/components/views/NewNoteView.ts:1108
 msgid "Keep this unsent note in your drafts?"
 msgstr "Keep this unsent note in your drafts?"
 
-#: src/components/post/PostNoteModal.ts:164
+#: src/components/post/PostNoteModal.ts:176
 msgid "New Highlight"
 msgstr "New Highlight"
 
-#: src/components/post/PostNoteModal.ts:164
+#: src/components/post/PostNoteModal.ts:176
 msgid "New Note"
 msgstr "New Note"
 
-#: src/components/post/PostNoteModal.ts:764
-#: src/components/views/NewNoteView.ts:1235
+#: src/components/post/PostNoteModal.ts:810
+#: src/components/views/NewNoteView.ts:1316
 msgid "Note could not be published"
 msgstr "Note could not be published"
 
-#: src/components/post/composerShared.ts:1238
-#: src/components/post/composerShared.ts:1262
+#: src/components/post/composerShared.ts:1357
+#: src/components/post/composerShared.ts:1381
 msgid "Only 50 tags permitted"
 msgstr "Only 50 tags permitted"
 
-#: src/components/post/composerShared.ts:528
-#: src/components/post/composerShared.ts:793
-#: src/components/post/composerShared.ts:884
+#: src/components/post/composerShared.ts:1003
+#: src/components/post/composerShared.ts:550
+#: src/components/post/composerShared.ts:912
 msgid "Post"
 msgstr "Post"
 
-#: src/components/post/composerShared.ts:525
-#: src/components/post/PostNoteModal.ts:804
-#: src/components/post/PostNoteModal.ts:812
-#: src/components/views/NewNoteView.ts:1266
-#: src/components/views/NewNoteView.ts:1270
+#: src/components/post/composerShared.ts:547
+#: src/components/post/PostNoteModal.ts:850
+#: src/components/post/PostNoteModal.ts:858
+#: src/components/views/NewNoteView.ts:1347
+#: src/components/views/NewNoteView.ts:1351
 msgid "Post Highlight"
 msgstr "Post Highlight"
 
@@ -2961,64 +2962,64 @@ msgid "Quote"
 msgstr "Quote"
 
 #: src/components/reply/ReplyModal.ts:753
-#: src/components/views/NewNoteView.ts:1187
+#: src/components/views/NewNoteView.ts:1268
 msgid "Reply could not be published"
 msgstr "Reply could not be published"
 
-#: src/components/post/PostNoteModal.ts:673
-#: src/components/views/NewNoteView.ts:1027
+#: src/components/post/PostNoteModal.ts:719
+#: src/components/views/NewNoteView.ts:1105
 msgid "Save as draft?"
 msgstr "Save as draft?"
 
-#: src/components/post/composerShared.ts:570
+#: src/components/post/composerShared.ts:590
 #: src/components/reply/ReplyModal.ts:411
 msgid "Save draft"
 msgstr "Save draft"
 
-#: src/components/post/composerShared.ts:814
+#: src/components/post/composerShared.ts:933
 msgid "Schedule Post"
 msgstr "Schedule Post"
 
 #: src/components/reply/ReplyModal.ts:490
-#: src/components/views/NewNoteView.ts:470
+#: src/components/views/NewNoteView.ts:522
 msgid "Show in my timeline"
 msgstr "Show in my timeline"
 
-#: src/components/post/composerShared.ts:1227
+#: src/components/post/composerShared.ts:1346
 msgid "Tag different users, separate by comma"
 msgstr "Tag different users, separate by comma"
 
-#: src/components/post/composerShared.ts:1186
-#: src/components/post/composerShared.ts:1226
+#: src/components/post/composerShared.ts:1305
+#: src/components/post/composerShared.ts:1345
 msgid "Tag users"
 msgstr "Tag users"
 
-#: src/components/post/composerShared.ts:1186
+#: src/components/post/composerShared.ts:1305
 msgid "Tag users in this image"
 msgstr "Tag users in this image"
 
-#: src/components/post/composerShared.ts:1232
+#: src/components/post/composerShared.ts:1351
 msgid "Tagged users will be publicly visible"
 msgstr "Tagged users will be publicly visible"
 
-#: src/components/post/composerShared.ts:885
+#: src/components/post/composerShared.ts:1004
 msgid "Waiting for signer approval…"
 msgstr "Waiting for signer approval…"
 
-#: src/components/post/composerShared.ts:438
+#: src/components/post/composerShared.ts:460
 msgid "What's on your mind?"
 msgstr "What's on your mind?"
 
-#: src/components/post/composerShared.ts:758
+#: src/components/post/composerShared.ts:877
 msgid "Will be published on"
 msgstr "Will be published on"
 
-#: src/components/post/composerShared.ts:437
+#: src/components/post/composerShared.ts:459
 #: src/components/reply/ReplyModal.ts:370
 msgid "Write your reply..."
 msgstr "Write your reply..."
 
-#: src/components/post/composerShared.ts:435
+#: src/components/post/composerShared.ts:457
 msgid "Write your thoughts about this highlight (optional)…"
 msgstr "Write your thoughts about this highlight (optional)…"
 
@@ -3066,7 +3067,7 @@ msgstr "All tribe folders"
 msgid "All tribe members"
 msgstr "All tribe members"
 
-#: src/components/settings/NWCSettingsSection.ts:343
+#: src/components/settings/NWCSettingsSection.ts:349
 msgid "Amount must be at least 1 sat"
 msgstr "Amount must be at least 1 sat"
 
@@ -3158,19 +3159,19 @@ msgstr "Clear your public follow list"
 msgid "Configure NDK cache sizes. Changes require app reload to take effect."
 msgstr "Configure NDK cache sizes. Changes require app reload to take effect."
 
-#: src/components/settings/NWCSettingsSection.ts:165
-#: src/components/settings/NWCSettingsSection.ts:316
+#: src/components/settings/NWCSettingsSection.ts:179
+#: src/components/settings/NWCSettingsSection.ts:326
 msgid "Connect Wallet"
 msgstr "Connect Wallet"
 
-#: src/components/settings/NWCSettingsSection.ts:162
+#: src/components/settings/NWCSettingsSection.ts:176
 msgid "Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps."
 msgstr "Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps."
 
 #: src/components/auth/AuthComponent.ts:678
 #: src/components/onboarding/AccountSetupWizard.ts:2310
 #: src/components/onboarding/AccountSetupWizard.ts:2976
-#: src/components/settings/NWCSettingsSection.ts:300
+#: src/components/settings/NWCSettingsSection.ts:314
 msgid "Connecting..."
 msgstr "Connecting..."
 
@@ -3182,11 +3183,11 @@ msgstr "Danger Zone"
 msgid "Decrypt all your current private follows (kind:30000)"
 msgstr "Decrypt all your current private follows (kind:30000)"
 
-#: src/components/settings/NWCSettingsSection.ts:180
+#: src/components/settings/NWCSettingsSection.ts:194
 msgid "Default Amount (sats):"
 msgstr "Default Amount (sats):"
 
-#: src/components/settings/NWCSettingsSection.ts:190
+#: src/components/settings/NWCSettingsSection.ts:204
 msgid "Default Comment (optional):"
 msgstr "Default Comment (optional):"
 
@@ -3222,7 +3223,7 @@ msgstr "Dhikr Complete"
 msgid "Dhikr Round"
 msgstr "Dhikr Round"
 
-#: src/components/settings/NWCSettingsSection.ts:148
+#: src/components/settings/NWCSettingsSection.ts:162
 msgid "Disconnect"
 msgstr "Disconnect"
 
@@ -3310,14 +3311,14 @@ msgid "Failed to toggle autostart"
 msgstr "Failed to toggle autostart"
 
 #: src/addons/btc-price/BtcPriceAddonView.ts:110
-#: src/addons/wallet-balance/WalletTransactionList.ts:109
-#: src/components/settings/NWCSettingsSection.ts:201
+#: src/addons/wallet-balance/WalletTransactionList.ts:132
+#: src/components/settings/NWCSettingsSection.ts:215
 msgid "Fiat Currency"
 msgstr "Fiat Currency"
 
 #: src/addons/btc-price/BtcPriceAddonView.ts:179
-#: src/addons/wallet-balance/WalletTransactionList.ts:356
-#: src/components/settings/NWCSettingsSection.ts:265
+#: src/addons/wallet-balance/WalletTransactionList.ts:379
+#: src/components/settings/NWCSettingsSection.ts:279
 msgid "Fiat currency saved"
 msgstr "Fiat currency saved"
 
@@ -3350,7 +3351,7 @@ msgstr "Frequent (15 min)"
 msgid "Frequent (every 15 min)"
 msgstr "Frequent (every 15 min)"
 
-#: src/components/settings/NWCSettingsSection.ts:194
+#: src/components/settings/NWCSettingsSection.ts:208
 msgid "Great post!"
 msgstr "Great post!"
 
@@ -3426,7 +3427,7 @@ msgstr "Launch key signer on system startup"
 msgid "Lightning Addresses"
 msgstr "Lightning Addresses"
 
-#: src/components/settings/NWCSettingsSection.ts:145
+#: src/components/settings/NWCSettingsSection.ts:159
 msgid "Lightning Wallet Connected"
 msgstr "Lightning Wallet Connected"
 
@@ -3630,7 +3631,7 @@ msgstr "Notifications Cache"
 msgid "Notifications cache size saved"
 msgstr "Notifications cache size saved"
 
-#: src/components/settings/NWCSettingsSection.ts:153
+#: src/components/settings/NWCSettingsSection.ts:167
 msgid "NWC String"
 msgstr "NWC String"
 
@@ -3644,7 +3645,7 @@ msgstr "Otherwise: <strong>Data is lost forever</strong>"
 msgid "petnames"
 msgstr "petnames"
 
-#: src/components/settings/NWCSettingsSection.ts:294
+#: src/components/settings/NWCSettingsSection.ts:308
 msgid "Please enter NWC connection string"
 msgstr "Please enter NWC connection string"
 
@@ -3730,15 +3731,15 @@ msgstr "Profiles"
 msgid "Pulsing badge - important notifications"
 msgstr "Pulsing badge - important notifications"
 
-#: src/components/settings/NWCSettingsSection.ts:174
+#: src/components/settings/NWCSettingsSection.ts:188
 msgid "Quick Zap"
 msgstr "Quick Zap"
 
-#: src/components/settings/NWCSettingsSection.ts:234
+#: src/components/settings/NWCSettingsSection.ts:248
 msgid "Quick zap disabled"
 msgstr "Quick zap disabled"
 
-#: src/components/settings/NWCSettingsSection.ts:234
+#: src/components/settings/NWCSettingsSection.ts:248
 msgid "Quick zap enabled"
 msgstr "Quick zap enabled"
 
@@ -3785,9 +3786,9 @@ msgstr "Relay URL must start with wss:// or ws://"
 #: src/addons/calendar/CalendarEventModal.ts:127
 #: src/addons/calendar/CalendarEventModal.ts:474
 #: src/addons/calendar/CalendarEventModal.ts:491
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:98
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:101
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:239
-#: src/addons/follow-packs/FollowPackManager.ts:724
+#: src/addons/follow-packs/FollowPackManager.ts:736
 #: src/addons/marketplace/ListingEditorView.ts:306
 #: src/addons/marketplace/ListingEditorView.ts:652
 #: src/components/profile/ProfileSearchComponent.ts:308
@@ -3879,7 +3880,7 @@ msgstr "Show listings from people I follow in my timeline"
 msgid "Show user's products on the profile page"
 msgstr "Show user's products on the profile page"
 
-#: src/components/settings/NWCSettingsSection.ts:176
+#: src/components/settings/NWCSettingsSection.ts:190
 msgid ""
 "Single click sends zap with default amount. When disabled, click opens zap "
 "dialog."
@@ -4053,8 +4054,8 @@ msgstr "You need at least one read-relay and one write-relay configured."
 msgid "Your follow list is critical!"
 msgstr "Your follow list is critical!"
 
-#: src/components/settings/NWCSettingsSection.ts:348
-#: src/components/settings/NWCSettingsSection.ts:362
+#: src/components/settings/NWCSettingsSection.ts:354
+#: src/components/settings/NWCSettingsSection.ts:368
 msgid "Zap defaults saved"
 msgstr "Zap defaults saved"
 
@@ -4062,7 +4063,7 @@ msgstr "Zap defaults saved"
 msgid "Zap Reply"
 msgstr "Zap Reply"
 
-#: src/components/settings/NWCSettingsSection.ts:171
+#: src/components/settings/NWCSettingsSection.ts:185
 msgid "Zap Settings"
 msgstr "Zap Settings"
 
@@ -4690,7 +4691,7 @@ msgstr ""
 "key never leaves your computer."
 
 #: src/addons/calendar/CalendarImportExport.ts:356
-#: src/addons/follow-packs/FollowPackManager.ts:778
+#: src/addons/follow-packs/FollowPackManager.ts:790
 #: src/components/auth/AuthComponent.ts:69
 #: src/components/onboarding/AccountSetupWizard.ts:2970
 msgid "Not logged in"
@@ -5134,7 +5135,7 @@ msgstr "KeySigner daemon connection lost"
 msgid "Lightning Wallet connected"
 msgstr "Lightning Wallet connected"
 
-#: src/services/NWCService.ts:498
+#: src/services/NWCService.ts:502
 msgid "Lightning Wallet disconnected"
 msgstr "Lightning Wallet disconnected"
 
@@ -5278,38 +5279,38 @@ msgstr[1] ""
 msgid "(loading…)"
 msgstr "(loading…)"
 
-#: src/components/layout/MainLayout.ts:2569
+#: src/components/layout/MainLayout.ts:2621
 msgid "A terminal window will open. There:"
 msgstr "A terminal window will open. There:"
 
 #: src/components/auth/AuthComponent.ts:134
-#: src/components/layout/MainLayout.ts:2589
+#: src/components/layout/MainLayout.ts:2641
 msgid "Add Account"
 msgstr "Add Account"
 
-#: src/components/layout/MainLayout.ts:2401
+#: src/components/layout/MainLayout.ts:2413
 msgid "App updated."
 msgstr "App updated."
 
-#: src/components/layout/MainLayout.ts:1029
-#: src/components/layout/MainLayout.ts:3292
+#: src/components/layout/MainLayout.ts:1040
+#: src/components/layout/MainLayout.ts:3344
 msgid "Back to timeline"
 msgstr "Back to timeline"
 
-#: src/components/layout/MainLayout.ts:2574
+#: src/components/layout/MainLayout.ts:2626
 msgid "Close the terminal"
 msgstr "Close the terminal"
 
-#: src/components/layout/MainLayout.ts:1343
-#: src/components/layout/MainLayout.ts:2182
+#: src/components/layout/MainLayout.ts:1354
+#: src/components/layout/MainLayout.ts:2193
 msgid "Collapse sidebar"
 msgstr "Collapse sidebar"
 
-#: src/components/layout/MainLayout.ts:2575
+#: src/components/layout/MainLayout.ts:2627
 msgid "Come back here and log in with NoorSigner"
 msgstr "Come back here and log in with NoorSigner"
 
-#: src/components/layout/MainLayout.ts:2484
+#: src/components/layout/MainLayout.ts:2536
 #: src/shell/focusShell.ts:425
 msgid "Data Saver"
 msgstr "Data Saver"
@@ -5318,7 +5319,7 @@ msgstr "Data Saver"
 msgid "Enter URL path (e.g., /profile, /note/...)"
 msgstr "Enter URL path (e.g., /profile, /note/...)"
 
-#: src/components/layout/MainLayout.ts:1343
+#: src/components/layout/MainLayout.ts:1354
 msgid "Expand sidebar"
 msgstr "Expand sidebar"
 
@@ -5338,15 +5339,15 @@ msgstr "Go Back (Cmd+←)"
 msgid "Go Forward (Cmd+→)"
 msgstr "Go Forward (Cmd+→)"
 
-#: src/components/layout/MainLayout.ts:2169
+#: src/components/layout/MainLayout.ts:2180
 msgid "Navigation"
 msgstr "Navigation"
 
-#: src/components/layout/MainLayout.ts:2298
+#: src/components/layout/MainLayout.ts:2310
 msgid "New Post"
 msgstr "New Post"
 
-#: src/components/layout/MainLayout.ts:1966
+#: src/components/layout/MainLayout.ts:1977
 msgid "Newest Articles"
 msgstr "Newest Articles"
 
@@ -5359,26 +5360,26 @@ msgid "No recent URLs"
 msgstr "No recent URLs"
 
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:109
-#: src/components/layout/MainLayout.ts:2304
+#: src/components/layout/MainLayout.ts:2316
 #: src/lists/bookmarks.ts:3258
 msgid "Note"
 msgstr "Note"
 
-#: src/components/layout/MainLayout.ts:2236
+#: src/components/layout/MainLayout.ts:2247
 #: src/components/views/NotificationsView.ts:129
-#: src/shell/focusDomains.ts:322
+#: src/shell/focusDomains.ts:350
 msgid "Notifications"
 msgstr "Notifications"
 
-#: src/components/layout/MainLayout.ts:2577
+#: src/components/layout/MainLayout.ts:2629
 msgid "OK, got it"
 msgstr "OK, got it"
 
-#: src/components/layout/MainLayout.ts:2162
+#: src/components/layout/MainLayout.ts:2173
 msgid "Open menu"
 msgstr "Open menu"
 
-#: src/components/layout/MainLayout.ts:2572
+#: src/components/layout/MainLayout.ts:2624
 msgid "Paste the nsec of the new account"
 msgstr "Paste the nsec of the new account"
 
@@ -5386,47 +5387,49 @@ msgstr "Paste the nsec of the new account"
 msgid "Please check your network connection and try again."
 msgstr "Please check your network connection and try again."
 
-#: src/components/layout/MainLayout.ts:2316
+#: src/components/layout/MainLayout.ts:2328
 msgid "Product"
 msgstr "Product"
 
 #: src/components/bookmarks/FolderCard.ts:73
-#: src/components/layout/MainLayout.ts:2229
-#: src/shell/focusDomains.ts:378
+#: src/components/layout/MainLayout.ts:2240
+#: src/shell/focusDomains.ts:412
 msgid "Profile"
 msgstr "Profile"
 
-#: src/components/layout/MainLayout.ts:1022
+#: src/components/layout/MainLayout.ts:1033
 msgid "Profile: %s"
 msgstr "Profile: %s"
 
-#: src/components/layout/MainLayout.ts:1968
-#: src/shell/focusDomains.ts:313
+#: src/components/layout/MainLayout.ts:1979
+#: src/shell/focusDomains.ts:340
 #: src/shell/focusRecipesSurface.ts:29
 msgid "Recipes"
 msgstr "Recipes"
 
-#: src/components/layout/MainLayout.ts:2402
+#: src/components/layout/MainLayout.ts:2414
 msgid "Reload"
 msgstr "Reload"
 
-#: src/components/layout/MainLayout.ts:2220
-#: src/components/layout/MainLayout.ts:2223
-#: src/components/layout/MainLayout.ts:2227
-#: src/components/layout/MainLayout.ts:2230
+#: src/components/layout/MainLayout.ts:2231
+#: src/components/layout/MainLayout.ts:2234
+#: src/components/layout/MainLayout.ts:2238
 #: src/components/layout/MainLayout.ts:2241
-#: src/components/layout/MainLayout.ts:2244
-#: src/shell/focusStage.ts:1254
-#: src/shell/focusStage.ts:1424
+#: src/components/layout/MainLayout.ts:2252
+#: src/components/layout/MainLayout.ts:2255
+#: src/shell/focusStage.ts:1446
+#: src/shell/focusStage.ts:1631
+#: src/shell/focusStage.ts:529
+#: src/shell/focusStage.ts:536
 msgid "Scroll to top"
 msgstr "Scroll to top"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:866
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:120
-#: src/components/layout/MainLayout.ts:2177
-#: src/components/layout/MainLayout.ts:2178
-#: src/components/layout/MainLayout.ts:2263
-#: src/shell/focusDomains.ts:408
+#: src/components/layout/MainLayout.ts:2188
+#: src/components/layout/MainLayout.ts:2189
+#: src/components/layout/MainLayout.ts:2274
+#: src/shell/focusDomains.ts:442
 #: src/shell/focusSearchSurface.ts:37
 msgid "Search"
 msgstr "Search"
@@ -5439,7 +5442,7 @@ msgstr "Search only in local caches"
 msgid "Search: (npub / nevent / username / full text)"
 msgstr "Search: (npub / nevent / username / full text)"
 
-#: src/components/layout/MainLayout.ts:1023
+#: src/components/layout/MainLayout.ts:1034
 msgid "Search: %s"
 msgstr "Search: %s"
 
@@ -5448,15 +5451,15 @@ msgstr "Search: %s"
 msgid "Searching..."
 msgstr "Searching..."
 
-#: src/components/layout/MainLayout.ts:2573
+#: src/components/layout/MainLayout.ts:2625
 msgid "Set a password for this account"
 msgstr "Set a password for this account"
 
-#: src/components/layout/MainLayout.ts:2286
+#: src/components/layout/MainLayout.ts:2298
 msgid "Sign in"
 msgstr "Sign in"
 
-#: src/components/layout/MainLayout.ts:2290
+#: src/components/layout/MainLayout.ts:2302
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -5472,7 +5475,7 @@ msgstr "Synced %s%s"
 msgid "Syncing follow list..."
 msgstr "Syncing follow list..."
 
-#: src/components/layout/MainLayout.ts:1965
+#: src/components/layout/MainLayout.ts:1976
 #: src/shell/focusLogPanel.ts:30
 msgid "System Logs"
 msgstr "System Logs"
@@ -5484,7 +5487,7 @@ msgstr "System Logs"
 msgid "Users"
 msgstr "Users"
 
-#: src/components/layout/MainLayout.ts:2212
+#: src/components/layout/MainLayout.ts:2223
 msgid "Welcome"
 msgstr "Welcome"
 
@@ -5496,7 +5499,7 @@ msgstr "Your search request is not sent to any relays and is therefore private"
 msgid "\"%s\" is already being tracked."
 msgstr "\"%s\" is already being tracked."
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:137
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:140
 msgid "\"%s\" is already in the filter list"
 msgstr "\"%s\" is already in the filter list"
 
@@ -5558,9 +5561,9 @@ msgstr "%s days"
 #: src/addons/btc-price/BtcPriceAddonView.ts:56
 #: src/addons/bulk-delete/BulkDeleteView.ts:143
 #: src/addons/calendar/CalendarAddonView.ts:66
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:49
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:52
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:65
-#: src/addons/follow-packs/FollowPacksSettings.ts:39
+#: src/addons/follow-packs/FollowPacksSettings.ts:42
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:107
 #: src/addons/group-chats/GroupChatsSettings.ts:105
 #: src/addons/group-chats/GroupChatsSettings.ts:118
@@ -5570,7 +5573,6 @@ msgstr "%s days"
 #: src/addons/note-taking/NoteTakingAddonView.ts:66
 #: src/addons/profile-recognition/ProfileRecognitionSettings.ts:107
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:56
-#: src/addons/wallet-balance/WalletBalanceAddonView.ts:43
 #: src/components/settings/MediaServerSection.ts:760
 #: src/components/settings/MediaServerSection.ts:782
 #: src/components/settings/MediaServerSection.ts:804
@@ -5588,9 +5590,9 @@ msgstr[1] ""
 #: src/addons/btc-price/BtcPriceAddonView.ts:55
 #: src/addons/bulk-delete/BulkDeleteView.ts:142
 #: src/addons/calendar/CalendarAddonView.ts:65
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:48
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:51
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:64
-#: src/addons/follow-packs/FollowPacksSettings.ts:38
+#: src/addons/follow-packs/FollowPacksSettings.ts:41
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:106
 #: src/addons/group-chats/GroupChatsSettings.ts:104
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:61
@@ -5598,7 +5600,6 @@ msgstr[1] ""
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:181
 #: src/addons/note-taking/NoteTakingAddonView.ts:65
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:55
-#: src/addons/wallet-balance/WalletBalanceAddonView.ts:42
 #: src/components/settings/MediaServerSection.ts:759
 #: src/components/settings/MediaServerSection.ts:781
 #: src/components/settings/MediaServerSection.ts:803
@@ -5643,9 +5644,9 @@ msgid_plural "%s items are"
 msgstr[0] "%s item is"
 msgstr[1] ""
 
-#: src/addons/follow-packs/FollowPackManager.ts:607
-#: src/addons/follow-packs/FollowPackManager.ts:686
-#: src/addons/follow-packs/FollowPackManager.ts:741
+#: src/addons/follow-packs/FollowPackManager.ts:619
+#: src/addons/follow-packs/FollowPackManager.ts:698
+#: src/addons/follow-packs/FollowPackManager.ts:753
 msgid "%s members"
 msgstr "%s members"
 
@@ -5660,7 +5661,7 @@ msgid_plural "%s outside"
 msgstr[0] "%s outside"
 msgstr[1] ""
 
-#: src/addons/follow-packs/FollowPackManager.ts:1064
+#: src/addons/follow-packs/FollowPackManager.ts:1076
 msgid "%s people added to your follows"
 msgstr "%s people added to your follows"
 
@@ -5706,7 +5707,7 @@ msgstr "+ New event calendar"
 msgid "+%s more"
 msgstr "+%s more"
 
-#: src/addons/follow-packs/FollowPackManager.ts:509
+#: src/addons/follow-packs/FollowPackManager.ts:521
 msgid "A description for this follow list..."
 msgstr "A description for this follow list..."
 
@@ -5719,8 +5720,8 @@ msgid "active (control plane only)"
 msgstr "active (control plane only)"
 
 #: src/addons/calendar/BookingManager.ts:377
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:87
-#: src/addons/follow-packs/FollowPackManager.ts:598
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:90
+#: src/addons/follow-packs/FollowPackManager.ts:610
 #: src/addons/group-chats/GroupChatsSettings.ts:277
 #: src/addons/group-chats/GroupChatsSettings.ts:369
 msgid "Add"
@@ -5769,7 +5770,7 @@ msgstr "Add public events"
 msgid "Add URL"
 msgstr "Add URL"
 
-#: src/addons/follow-packs/FollowPackManager.ts:576
+#: src/addons/follow-packs/FollowPackManager.ts:588
 msgid "Add User"
 msgstr "Add User"
 
@@ -5777,7 +5778,7 @@ msgstr "Add User"
 msgid "Added :%s:"
 msgstr "Added :%s:"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:146
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:149
 msgid "Added \"%s\" to filter"
 msgstr "Added \"%s\" to filter"
 
@@ -5994,7 +5995,7 @@ msgstr "Browse, create and share curated follow packs."
 #: src/addons/btc-price/BtcPriceAddonView.ts:55
 #: src/addons/btc-price/BtcPriceAddonView.ts:56
 #: src/addons/btc-price/BtcPriceAddonView.ts:66
-#: src/shell/focusDomains.ts:721
+#: src/shell/focusDomains.ts:781
 msgid "BTC Price"
 msgstr "BTC Price"
 
@@ -6223,7 +6224,7 @@ msgstr "Create badge definitions and award badges to profiles."
 msgid "Create event"
 msgstr "Create event"
 
-#: src/addons/follow-packs/FollowPackManager.ts:450
+#: src/addons/follow-packs/FollowPackManager.ts:462
 msgid "Create Follow Pack"
 msgstr "Create Follow Pack"
 
@@ -6233,7 +6234,7 @@ msgstr "Create Follow Pack"
 msgid "Create new dhikr"
 msgstr "Create new dhikr"
 
-#: src/addons/follow-packs/FollowPackManager.ts:182
+#: src/addons/follow-packs/FollowPackManager.ts:188
 msgid "Create New Follow Pack"
 msgstr "Create New Follow Pack"
 
@@ -6245,7 +6246,7 @@ msgstr "Create your first product listing"
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:64
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:65
 #: src/addons/custom-emojis/CustomEmojisView.ts:37
-#: src/shell/focusDomains.ts:418
+#: src/shell/focusDomains.ts:453
 msgid "Custom Emojis"
 msgstr "Custom Emojis"
 
@@ -6415,7 +6416,7 @@ msgstr "Diagrams"
 msgid "Discard imported events?"
 msgstr "Discard imported events?"
 
-#: src/addons/follow-packs/FollowPacksSettings.ts:49
+#: src/addons/follow-packs/FollowPacksSettings.ts:52
 msgid ""
 "Discover and share curated lists of Nostr users to follow. Find the users "
 "that are most interesting to you or create your own lists."
@@ -6467,7 +6468,7 @@ msgstr "e.g. early-supporter"
 msgid "e.g. My meetups 2026"
 msgstr "e.g. My meetups 2026"
 
-#: src/addons/follow-packs/FollowPackManager.ts:484
+#: src/addons/follow-packs/FollowPackManager.ts:496
 msgid "e.g. Nostr Developers to Follow"
 msgstr "e.g. Nostr Developers to Follow"
 
@@ -6491,7 +6492,7 @@ msgstr "Edit event"
 msgid "Edit event calendar"
 msgstr "Edit event calendar"
 
-#: src/addons/follow-packs/FollowPackManager.ts:450
+#: src/addons/follow-packs/FollowPackManager.ts:462
 msgid "Edit Follow Pack"
 msgstr "Edit Follow Pack"
 
@@ -6559,7 +6560,7 @@ msgstr "Enable Calendar"
 msgid "Enable Custom Emojis"
 msgstr "Enable Custom Emojis"
 
-#: src/addons/follow-packs/FollowPacksSettings.ts:47
+#: src/addons/follow-packs/FollowPacksSettings.ts:50
 msgid "Enable Follow Packs"
 msgstr "Enable Follow Packs"
 
@@ -6587,11 +6588,7 @@ msgstr "Enable Scheduled Posts"
 msgid "Enable the daily ayah to see it here."
 msgstr "Enable the daily ayah to see it here."
 
-#: src/addons/wallet-balance/WalletBalanceAddonView.ts:56
-msgid "Enable Wallet Balance"
-msgstr "Enable Wallet Balance"
-
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:58
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:61
 msgid "Enable Word Filter"
 msgstr "Enable Word Filter"
 
@@ -6634,7 +6631,7 @@ msgstr "Enter a valid count"
 msgid "Enter hashtag (without #)"
 msgstr "Enter hashtag (without #)"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:86
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:89
 msgid "Enter word to filter"
 msgstr "Enter word to filter"
 
@@ -6721,7 +6718,7 @@ msgstr "Failed to delete listing"
 msgid "Failed to fetch emoji packs: %s"
 msgstr "Failed to fetch emoji packs: %s"
 
-#: src/addons/follow-packs/FollowPackManager.ts:1072
+#: src/addons/follow-packs/FollowPackManager.ts:1084
 msgid "Failed to follow pack members"
 msgstr "Failed to follow pack members"
 
@@ -6730,7 +6727,7 @@ msgstr "Failed to follow pack members"
 msgid "Failed to load listings"
 msgstr "Failed to load listings"
 
-#: src/addons/follow-packs/FollowPackManager.ts:1024
+#: src/addons/follow-packs/FollowPackManager.ts:1036
 msgid "Failed to load notes"
 msgstr "Failed to load notes"
 
@@ -6738,7 +6735,7 @@ msgstr "Failed to load notes"
 msgid "Failed to load scheduled posts"
 msgstr "Failed to load scheduled posts"
 
-#: src/addons/wallet-balance/WalletTransactionList.ts:95
+#: src/addons/wallet-balance/WalletTransactionList.ts:118
 msgid "Failed to load transactions"
 msgstr "Failed to load transactions"
 
@@ -6750,7 +6747,7 @@ msgstr "Failed to load your notes"
 msgid "Failed to publish listing. Please try again."
 msgstr "Failed to publish listing. Please try again."
 
-#: src/addons/follow-packs/FollowPackManager.ts:875
+#: src/addons/follow-packs/FollowPackManager.ts:887
 msgid "Failed to publish pack"
 msgstr "Failed to publish pack"
 
@@ -6766,7 +6763,7 @@ msgstr "Failed to schedule article. Please try again."
 msgid "Failed to schedule post. Please try again."
 msgstr "Failed to schedule post. Please try again."
 
-#: src/addons/follow-packs/FollowPackManager.ts:946
+#: src/addons/follow-packs/FollowPackManager.ts:958
 msgid "Failed to share pack"
 msgstr "Failed to share pack"
 
@@ -6774,8 +6771,8 @@ msgstr "Failed to share pack"
 msgid "Failed to sign cancel challenge"
 msgstr "Failed to sign cancel challenge"
 
-#: src/addons/follow-packs/FollowPackManager.ts:820
-#: src/addons/follow-packs/FollowPackManager.ts:923
+#: src/addons/follow-packs/FollowPackManager.ts:832
+#: src/addons/follow-packs/FollowPackManager.ts:935
 msgid "Failed to sign event"
 msgstr "Failed to sign event"
 
@@ -6801,22 +6798,22 @@ msgstr "Fetching times…"
 msgid "Fetching…"
 msgstr "Fetching…"
 
-#: src/addons/follow-packs/FollowPackManager.ts:863
+#: src/addons/follow-packs/FollowPackManager.ts:875
 msgid "Follow Pack published"
 msgstr "Follow Pack published"
 
-#: src/addons/follow-packs/FollowPackManager.ts:940
+#: src/addons/follow-packs/FollowPackManager.ts:952
 msgid "Follow Pack shared to your timeline"
 msgstr "Follow Pack shared to your timeline"
 
-#: src/addons/follow-packs/FollowPackManager.ts:842
+#: src/addons/follow-packs/FollowPackManager.ts:854
 msgid "Follow Pack updated"
 msgstr "Follow Pack updated"
 
 #: src/addons/addonI18n.ts:28
-#: src/addons/follow-packs/FollowPacksView.ts:21
+#: src/addons/follow-packs/FollowPacksView.ts:32
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:143
-#: src/shell/focusDomains.ts:451
+#: src/shell/focusDomains.ts:488
 msgid "Follow Packs"
 msgstr "Follow Packs"
 
@@ -6862,7 +6859,7 @@ msgstr "going"
 
 #: src/addons/addonI18n.ts:52
 #: src/addons/group-chats/GroupChatsAddonView.ts:35
-#: src/shell/focusDomains.ts:686
+#: src/shell/focusDomains.ts:744
 msgid "Group Chats"
 msgstr "Group Chats"
 
@@ -6896,7 +6893,7 @@ msgstr ""
 msgid "hidden"
 msgstr "hidden"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:60
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:63
 msgid ""
 "Hide notes containing specific words from all timelines. Manage your "
 "blocked words below."
@@ -7046,7 +7043,7 @@ msgstr "Keep off"
 msgid "Last checked %s."
 msgstr "Last checked %s."
 
-#: src/addons/analytics/AnalyticsAddonView.ts:812
+#: src/addons/analytics/AnalyticsAddonView.ts:825
 msgid "Last updated %s"
 msgstr "Last updated %s"
 
@@ -7081,7 +7078,7 @@ msgstr "List item"
 msgid "List item (i.e. todos)"
 msgstr "List item (i.e. todos)"
 
-#: src/addons/follow-packs/FollowPackManager.ts:482
+#: src/addons/follow-packs/FollowPackManager.ts:494
 msgid "List Name"
 msgstr "List Name"
 
@@ -7110,8 +7107,8 @@ msgstr "Loading calendar…"
 msgid "Loading events…"
 msgstr "Loading events…"
 
-#: src/addons/follow-packs/FollowPackManager.ts:78
-#: src/addons/follow-packs/FollowPackManager.ts:98
+#: src/addons/follow-packs/FollowPackManager.ts:104
+#: src/addons/follow-packs/FollowPackManager.ts:84
 msgid "Loading Follow Packs..."
 msgstr "Loading Follow Packs..."
 
@@ -7124,11 +7121,11 @@ msgstr "Loading listing..."
 msgid "Loading more listings..."
 msgstr "Loading more listings..."
 
-#: src/addons/wallet-balance/WalletTransactionList.ts:147
+#: src/addons/wallet-balance/WalletTransactionList.ts:170
 msgid "Loading more transactions…"
 msgstr "Loading more transactions…"
 
-#: src/addons/follow-packs/FollowPackManager.ts:982
+#: src/addons/follow-packs/FollowPackManager.ts:994
 msgid "Loading notes..."
 msgstr "Loading notes..."
 
@@ -7154,7 +7151,7 @@ msgstr "Loading slots…"
 msgid "Loading the daily ayah…"
 msgstr "Loading the daily ayah…"
 
-#: src/addons/wallet-balance/WalletTransactionList.ts:45
+#: src/addons/wallet-balance/WalletTransactionList.ts:46
 msgid "Loading transactions…"
 msgstr "Loading transactions…"
 
@@ -7311,11 +7308,11 @@ msgstr "No events in the selected range"
 msgid "No events to export"
 msgstr "No events to export"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:105
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:108
 msgid "No filter words yet."
 msgstr "No filter words yet."
 
-#: src/addons/follow-packs/FollowPackManager.ts:196
+#: src/addons/follow-packs/FollowPackManager.ts:202
 msgid "No follow packs found"
 msgstr "No follow packs found"
 
@@ -7331,8 +7328,8 @@ msgstr "No listings found"
 msgid "No listings yet"
 msgstr "No listings yet"
 
-#: src/addons/follow-packs/FollowPackManager.ts:613
-#: src/addons/follow-packs/FollowPackManager.ts:689
+#: src/addons/follow-packs/FollowPackManager.ts:625
+#: src/addons/follow-packs/FollowPackManager.ts:701
 msgid "No members yet"
 msgstr "No members yet"
 
@@ -7364,7 +7361,7 @@ msgstr "No posts found."
 msgid "No posts match your search."
 msgstr "No posts match your search."
 
-#: src/addons/follow-packs/FollowPackManager.ts:1003
+#: src/addons/follow-packs/FollowPackManager.ts:1015
 msgid "No recent notes from this pack"
 msgstr "No recent notes from this pack"
 
@@ -7397,7 +7394,7 @@ msgstr ""
 "No tracked communities yet. Paste an Armada invite link below to start "
 "tracking activity."
 
-#: src/addons/wallet-balance/WalletTransactionList.ts:122
+#: src/addons/wallet-balance/WalletTransactionList.ts:145
 msgid "No transactions yet"
 msgstr "No transactions yet"
 
@@ -7433,7 +7430,7 @@ msgstr "Note saved"
 #: src/addons/note-taking/NoteTakingAddonView.ts:65
 #: src/addons/note-taking/NoteTakingAddonView.ts:66
 #: src/addons/note-taking/NoteTakingAddonView.ts:76
-#: src/shell/focusDomains.ts:501
+#: src/shell/focusDomains.ts:553
 msgid "Note taking"
 msgstr "Note taking"
 
@@ -7493,7 +7490,7 @@ msgstr "Only applies to people you follow (not everyone you see)"
 msgid "Only searching for #%s"
 msgstr "Only searching for #%s"
 
-#: src/addons/follow-packs/FollowPackManager.ts:895
+#: src/addons/follow-packs/FollowPackManager.ts:907
 msgid "Only the pack owner can share this pack"
 msgstr "Only the pack owner can share this pack"
 
@@ -7509,11 +7506,11 @@ msgstr "Open Nostr Majlis"
 msgid "Overview"
 msgstr "Overview"
 
-#: src/addons/follow-packs/FollowPackManager.ts:768
+#: src/addons/follow-packs/FollowPackManager.ts:780
 msgid "Pack name is required"
 msgstr "Pack name is required"
 
-#: src/addons/follow-packs/FollowPackManager.ts:106
+#: src/addons/follow-packs/FollowPackManager.ts:112
 msgid "Pack not found"
 msgstr "Pack not found"
 
@@ -7679,9 +7676,9 @@ msgstr "Publish calendar"
 msgid "Publish deletions"
 msgstr "Publish deletions"
 
-#: src/addons/follow-packs/FollowPackManager.ts:452
-#: src/addons/follow-packs/FollowPackManager.ts:824
-#: src/addons/follow-packs/FollowPackManager.ts:882
+#: src/addons/follow-packs/FollowPackManager.ts:464
+#: src/addons/follow-packs/FollowPackManager.ts:836
+#: src/addons/follow-packs/FollowPackManager.ts:894
 msgid "Publish Follow Pack"
 msgstr "Publish Follow Pack"
 
@@ -7747,7 +7744,7 @@ msgid "Reason:"
 msgstr "Reason:"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:249
-#: src/addons/wallet-balance/WalletTransactionList.ts:252
+#: src/addons/wallet-balance/WalletTransactionList.ts:275
 msgid "Received"
 msgstr "Received"
 
@@ -7756,7 +7753,7 @@ msgid "Recent changes (%s)"
 msgstr "Recent changes (%s)"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:416
-#: src/addons/analytics/AnalyticsAddonView.ts:796
+#: src/addons/analytics/AnalyticsAddonView.ts:809
 #: src/components/timeline/LastNotesPerFollow.ts:166
 #: src/components/timeline/Timeline.ts:418
 msgid "Refresh"
@@ -7766,7 +7763,7 @@ msgstr "Refresh"
 msgid "Refresh rate"
 msgstr "Refresh rate"
 
-#: src/addons/analytics/AnalyticsAddonView.ts:796
+#: src/addons/analytics/AnalyticsAddonView.ts:809
 msgid "Refreshing…"
 msgstr "Refreshing…"
 
@@ -7833,7 +7830,7 @@ msgstr "Remove label"
 msgid "Removed :%s:"
 msgstr "Removed :%s:"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:116
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:119
 msgid "Removed \"%s\" from filter"
 msgstr "Removed \"%s\" from filter"
 
@@ -7960,7 +7957,7 @@ msgstr "Scheduled post cancelled"
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:55
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:56
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:67
-#: src/shell/focusDomains.ts:521
+#: src/shell/focusDomains.ts:573
 msgid "Scheduled Posts"
 msgstr "Scheduled Posts"
 
@@ -8088,7 +8085,7 @@ msgstr ""
 "Send a deletion request for %s? This broadcasts a NIP-09 request to relays "
 "and cannot be undone. Relays may or may not honor it."
 
-#: src/addons/follow-packs/FollowPackManager.ts:318
+#: src/addons/follow-packs/FollowPackManager.ts:330
 #: src/components/views/FollowPackDetailView.ts:112
 msgid "Send DM"
 msgstr "Send DM"
@@ -8102,7 +8099,7 @@ msgid "Sending…"
 msgstr "Sending…"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:248
-#: src/addons/wallet-balance/WalletTransactionList.ts:253
+#: src/addons/wallet-balance/WalletTransactionList.ts:276
 msgid "Sent"
 msgstr "Sent"
 
@@ -8115,7 +8112,7 @@ msgstr "Set"
 msgid "Set reminder"
 msgstr "Set reminder"
 
-#: src/addons/follow-packs/FollowPackManager.ts:236
+#: src/addons/follow-packs/FollowPackManager.ts:242
 #: src/components/ui/ImageViewer.ts:218
 msgid "Share"
 msgstr "Share"
@@ -8123,12 +8120,12 @@ msgstr "Share"
 #: src/addons/calendar/CalendarEventEditor.ts:109
 #: src/addons/calendar/CalendarEventModal.ts:123
 #: src/addons/calendar/CalendarEventModal.ts:129
-#: src/addons/follow-packs/FollowPackManager.ts:327
+#: src/addons/follow-packs/FollowPackManager.ts:339
 msgid "Share in TL"
 msgstr "Share in TL"
 
-#: src/addons/follow-packs/FollowPackManager.ts:236
-#: src/addons/follow-packs/FollowPackManager.ts:327
+#: src/addons/follow-packs/FollowPackManager.ts:242
+#: src/addons/follow-packs/FollowPackManager.ts:339
 msgid "Share this pack to your timeline"
 msgstr "Share this pack to your timeline"
 
@@ -8180,10 +8177,6 @@ msgid ""
 msgstr ""
 "Show the custom emojis of another user and import any of them into your "
 "personal pack."
-
-#: src/addons/wallet-balance/WalletBalanceAddonView.ts:58
-msgid "Show your Lightning wallet balance in the sidebar with fiat conversion."
-msgstr "Show your Lightning wallet balance in the sidebar with fiat conversion."
 
 #: src/addons/addonI18n.ts:76
 msgid "Show your NIP-60 Lightning wallet balance in the sidebar."
@@ -8419,9 +8412,9 @@ msgstr "Untitled calendar"
 msgid "Upcoming"
 msgstr "Upcoming"
 
-#: src/addons/follow-packs/FollowPackManager.ts:453
-#: src/addons/follow-packs/FollowPackManager.ts:825
-#: src/addons/follow-packs/FollowPackManager.ts:882
+#: src/addons/follow-packs/FollowPackManager.ts:465
+#: src/addons/follow-packs/FollowPackManager.ts:837
+#: src/addons/follow-packs/FollowPackManager.ts:894
 msgid "Update Follow Pack"
 msgstr "Update Follow Pack"
 
@@ -8453,7 +8446,7 @@ msgstr "Uploading…"
 msgid "Use your own NIP-30 custom emojis in notes and reactions."
 msgstr "Use your own NIP-30 custom emojis in notes and reactions."
 
-#: src/addons/follow-packs/FollowPackManager.ts:637
+#: src/addons/follow-packs/FollowPackManager.ts:649
 msgid "User is already in this pack"
 msgstr "User is already in this pack"
 
@@ -8470,14 +8463,12 @@ msgid "Vacation to"
 msgstr "Vacation to"
 
 #: src/addons/addonI18n.ts:22
-#: src/addons/wallet-balance/WalletBalanceAddonView.ts:42
-#: src/addons/wallet-balance/WalletBalanceAddonView.ts:43
-#: src/addons/wallet-balance/WalletBalanceAddonView.ts:53
-#: src/shell/focusDomains.ts:706
+#: src/addons/wallet-balance/WalletBalanceAddonView.ts:27
+#: src/shell/focusDomains.ts:765
 msgid "Wallet Balance"
 msgstr "Wallet Balance"
 
-#: src/addons/wallet-balance/WalletTransactionList.ts:77
+#: src/addons/wallet-balance/WalletTransactionList.ts:95
 msgid "Wallet not connected"
 msgstr "Wallet not connected"
 
@@ -8510,10 +8501,10 @@ msgid "When:"
 msgstr "When:"
 
 #: src/addons/addonI18n.ts:38
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:48
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:49
-#: src/addons/content-word-filter/WordFilterAddonView.ts:32
-#: src/shell/focusDomains.ts:739
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:51
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:52
+#: src/addons/content-word-filter/WordFilterAddonView.ts:36
+#: src/shell/focusDomains.ts:799
 msgid "Word Filter"
 msgstr "Word Filter"
 
@@ -8521,7 +8512,7 @@ msgstr "Word Filter"
 msgid "Write private, encrypted notes that stay yours alone."
 msgstr "Write private, encrypted notes that stay yours alone."
 
-#: src/addons/follow-packs/FollowPackManager.ts:1047
+#: src/addons/follow-packs/FollowPackManager.ts:1059
 msgid "You already follow everyone in this pack"
 msgstr "You already follow everyone in this pack"
 
@@ -8643,7 +8634,7 @@ msgstr "Seen on %s"
 
 #: src/components/analytics/AnalyticsModal.ts:551
 #: src/components/ui/LikesList.ts:193
-#: src/helpers/reactionThreadView.ts:325
+#: src/helpers/reactionThreadView.ts:326
 msgid "Show reactions to this reaction"
 msgstr "Show reactions to this reaction"
 
@@ -10167,7 +10158,7 @@ msgstr "Delete folder"
 msgid "Delete folder (items move to root)"
 msgstr "Delete folder (items move to root)"
 
-#: src/components/layout/MainLayout.ts:114
+#: src/components/layout/MainLayout.ts:116
 msgid "List: %s"
 msgstr "List: %s"
 
@@ -10238,7 +10229,7 @@ msgstr "Zaps: In (%s) %s | Out (%s) %s"
 msgid "Zaps: Loading..."
 msgstr "Zaps: Loading..."
 
-#: src/components/layout/MainLayout.ts:127
+#: src/components/layout/MainLayout.ts:129
 msgid "← Back"
 msgstr "← Back"
 
@@ -10500,9 +10491,9 @@ msgstr "%s people"
 msgid "+ New Event"
 msgstr "+ New Event"
 
-#: src/components/layout/MainLayout.ts:2828
-#: src/shell/focusDomains.ts:758
-#: src/shell/focusStage.ts:3044
+#: src/components/layout/MainLayout.ts:2880
+#: src/shell/focusDomains.ts:818
+#: src/shell/focusStage.ts:3472
 msgid "About"
 msgstr "About"
 
@@ -10578,7 +10569,7 @@ msgid "Could not connect to relay"
 msgstr "Could not connect to relay"
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:2577
+#: src/shell/focusStage.ts:3005
 msgid "Custom"
 msgstr "Custom"
 
@@ -10611,8 +10602,8 @@ msgid "Direct messages are not available with Bunker URL login"
 msgstr "Direct messages are not available with Bunker URL login"
 
 #: src/addons/calendar/CalendarGridView.ts:303
-#: src/components/layout/MainLayout.ts:2200
-#: src/components/layout/MainLayout.ts:2201
+#: src/components/layout/MainLayout.ts:2211
+#: src/components/layout/MainLayout.ts:2212
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -10731,10 +10722,6 @@ msgstr "Loading note..."
 msgid "Loading quoted content..."
 msgstr "Loading quoted content..."
 
-#: src/helpers/renderQuotePreview.ts:22
-msgid "Loading quoted note..."
-msgstr "Loading quoted note..."
-
 #: src/components/replies/RepliesRenderer.ts:80
 #: src/components/views/managers/ThreadManager.ts:124
 msgid "Loading replies..."
@@ -10814,7 +10801,7 @@ msgstr "No replies or quotes yet"
 msgid "Nothing to preview yet..."
 msgstr "Nothing to preview yet..."
 
-#: src/components/post/composerShared.ts:138
+#: src/components/post/composerShared.ts:139
 msgid "Open drafts"
 msgstr "Open drafts"
 
@@ -10881,11 +10868,6 @@ msgstr "Quit Key Signer as well?"
 #: src/services/AuthService.ts:841
 msgid "Quit NoorNote"
 msgstr "Quit NoorNote"
-
-#: src/helpers/renderQuotePreview.ts:124
-#: src/helpers/renderQuotePreview.ts:82
-msgid "Quoted note not found"
-msgstr "Quoted note not found"
 
 #: src/components/raw-event/RawEventModal.ts:40
 msgid "Raw Event"
@@ -11203,7 +11185,7 @@ msgstr "Failed to save image"
 msgid "Failed to send deletion request"
 msgstr "Failed to send deletion request"
 
-#: src/addons/follow-packs/FollowPackManager.ts:563
+#: src/addons/follow-packs/FollowPackManager.ts:575
 msgid "Failed to upload image"
 msgstr "Failed to upload image"
 
@@ -11215,7 +11197,7 @@ msgstr "Folder \"%s\" created"
 msgid "No changes detected"
 msgstr "No changes detected"
 
-#: src/components/post/composerShared.ts:83
+#: src/components/post/composerShared.ts:84
 msgid "Nothing to save"
 msgstr "Nothing to save"
 
@@ -11384,7 +11366,7 @@ msgid "Enable Feedback Board"
 msgstr "Enable Feedback Board"
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:116
-#: src/shell/focusDomains.ts:575
+#: src/shell/focusDomains.ts:630
 msgid "Feedback Board"
 msgstr "Feedback Board"
 
@@ -12269,7 +12251,7 @@ msgstr "Live"
 #: src/addons/live-streams/LiveStreamsAddonView.ts:78
 #: src/addons/live-streams/LiveStreamsAddonView.ts:79
 #: src/addons/live-streams/LiveStreamsAddonView.ts:89
-#: src/shell/focusDomains.ts:436
+#: src/shell/focusDomains.ts:472
 msgid "Live Streams"
 msgstr "Live Streams"
 
@@ -12281,7 +12263,7 @@ msgstr "Loading more streams..."
 msgid "Loading stream…"
 msgstr "Loading stream…"
 
-#: src/components/post/composerShared.ts:677
+#: src/components/post/composerShared.ts:697
 msgid "Never expires"
 msgstr "Never expires"
 
@@ -12325,7 +12307,7 @@ msgstr "Post expired on %s"
 msgid "Post expires on %s"
 msgstr "Post expires on %s"
 
-#: src/components/post/composerShared.ts:725
+#: src/components/post/composerShared.ts:776
 msgid "Set expiry"
 msgstr "Set expiry"
 
@@ -12372,7 +12354,7 @@ msgstr "Unpin from profile"
 msgid "What's New"
 msgstr "What's New"
 
-#: src/components/layout/MainLayout.ts:2194
+#: src/components/layout/MainLayout.ts:2205
 msgid "What's new in v%s"
 msgstr "What's new in v%s"
 
@@ -12416,16 +12398,16 @@ msgstr ""
 msgid "Bottom panel"
 msgstr "Bottom panel"
 
-#: src/shell/focusDomains.ts:638
+#: src/shell/focusDomains.ts:694
 msgid "Nostr Majlis"
 msgstr "Nostr Majlis"
 
 #: src/components/views/TimelineView.ts:186
-#: src/shell/focusDomains.ts:252
+#: src/shell/focusDomains.ts:275
 msgid "Social Media"
 msgstr "Social Media"
 
-#: src/shell/focusDomains.ts:620
+#: src/shell/focusDomains.ts:676
 msgid "Bulk Delete"
 msgstr "Bulk Delete"
 
@@ -12460,8 +12442,8 @@ msgstr ""
 msgid "Hides reposts of users' own notes from your timeline."
 msgstr "Hides reposts of users' own notes from your timeline."
 
-#: src/shell/focusStage.ts:1233
-#: src/shell/focusStage.ts:1416
+#: src/shell/focusStage.ts:1425
+#: src/shell/focusStage.ts:1623
 msgid "Reorder"
 msgstr "Reorder"
 
@@ -12487,11 +12469,11 @@ msgstr ""
 "Whose articles appear in the main article feed — higher degrees broaden the "
 "feed but take longer to build."
 
-#: src/shell/focusDomains.ts:263
+#: src/shell/focusDomains.ts:286
 msgid "Write Note"
 msgstr "Write Note"
 
-#: src/components/views/NewNoteView.ts:294
+#: src/components/views/NewNoteView.ts:346
 msgid "Write new note"
 msgstr "Write new note"
 
@@ -12528,13 +12510,13 @@ msgstr ""
 "Public petname — stored in your contact list (NIP-02), visible to everyone. "
 "Click to edit."
 
-#: src/components/layout/MainLayout.ts:2312
+#: src/components/layout/MainLayout.ts:2324
 #: src/components/views/VideoEditorView.ts:143
-#: src/shell/focusDomains.ts:292
+#: src/shell/focusDomains.ts:317
 msgid "Post Media"
 msgstr "Post Media"
 
-#: src/shell/focusDomains.ts:305
+#: src/shell/focusDomains.ts:331
 msgid "Post Listing"
 msgstr "Post Listing"
 
@@ -12599,7 +12581,7 @@ msgstr "Enable Live Streams in Timeline"
 msgid "Search notes, users and hashtags…"
 msgstr "Search notes, users and hashtags…"
 
-#: src/shell/focusStage.ts:1236
+#: src/shell/focusStage.ts:1428
 msgid "Hide"
 msgstr "Hide"
 
@@ -12619,8 +12601,8 @@ msgstr "Unhide"
 msgid "Unhide all"
 msgstr "Unhide all"
 
-#: src/shell/focusStage.ts:2632
-#: src/shell/focusStage.ts:2641
+#: src/shell/focusStage.ts:3060
+#: src/shell/focusStage.ts:3069
 msgid "Load Resource Monitor"
 msgstr "Load Resource Monitor"
 
@@ -12632,7 +12614,7 @@ msgstr "Switch to v1"
 msgid "Social min."
 msgstr "Social min."
 
-#: src/shell/focusStage.ts:2563
+#: src/shell/focusStage.ts:2991
 msgid "Workspace"
 msgstr "Workspace"
 
@@ -12640,7 +12622,7 @@ msgstr "Workspace"
 msgid "Everything"
 msgstr "Everything"
 
-#: src/shell/focusStage.ts:1418
+#: src/shell/focusStage.ts:1625
 msgid ""
 "Hide feature, it will be hidden and unloaded from the app memory. All "
 "background requests are stopped. You can unhide it in the Edge Drawer at "
@@ -12670,22 +12652,22 @@ msgstr ""
 msgid "See what's happening on NoorNote"
 msgstr "See what's happening on NoorNote"
 
-#: src/shell/focusStage.ts:415
+#: src/shell/focusStage.ts:495
 msgid "Restore default order"
 msgstr "Restore default order"
 
-#: src/shell/focusStage.ts:2166
+#: src/shell/focusStage.ts:2554
 msgid "Close navigation"
 msgstr "Close navigation"
 
-#: src/shell/focusStage.ts:2166
-#: src/shell/focusStage.ts:2688
+#: src/shell/focusStage.ts:2554
+#: src/shell/focusStage.ts:3116
 msgid "Open navigation"
 msgstr "Open navigation"
 
-#: src/shell/focusStage.ts:2662
-#: src/shell/focusStage.ts:2787
-#: src/shell/focusStage.ts:3084
+#: src/shell/focusStage.ts:3090
+#: src/shell/focusStage.ts:3215
+#: src/shell/focusStage.ts:3512
 msgid "Open UI settings"
 msgstr "Open UI settings"
 
@@ -12701,7 +12683,7 @@ msgstr "Enable Hashtag Alerts"
 #: src/addons/follower-notification/FollowerNotificationAddonView.ts:31
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:106
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:107
-#: src/shell/focusDomains.ts:666
+#: src/shell/focusDomains.ts:723
 msgid "Follower Alerts"
 msgstr "Follower Alerts"
 
@@ -12709,19 +12691,19 @@ msgstr "Follower Alerts"
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsAddonView.ts:16
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:61
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:63
-#: src/shell/focusDomains.ts:605
+#: src/shell/focusDomains.ts:661
 msgid "Hashtag Alerts"
 msgstr "Hashtag Alerts"
 
-#: src/shell/focusStage.ts:2744
+#: src/shell/focusStage.ts:3172
 msgid "Left"
 msgstr "Left"
 
-#: src/shell/focusStage.ts:2743
+#: src/shell/focusStage.ts:3171
 msgid "Right"
 msgstr "Right"
 
-#: src/shell/focusStage.ts:2765
+#: src/shell/focusStage.ts:3193
 msgid "Sidebar side"
 msgstr "Sidebar side"
 
@@ -12729,11 +12711,11 @@ msgstr "Sidebar side"
 msgid "Account"
 msgstr "Account"
 
-#: src/shell/focusStage.ts:2727
+#: src/shell/focusStage.ts:3155
 msgid "Activate LoadMon"
 msgstr "Activate LoadMon"
 
-#: src/shell/focusStage.ts:3039
+#: src/shell/focusStage.ts:3467
 msgid "Download NoorNote"
 msgstr "Download NoorNote"
 
@@ -12749,15 +12731,16 @@ msgstr "Tap to load image"
 msgid "Tap to load video"
 msgstr "Tap to load video"
 
-#: src/components/post/composerShared.ts:696
+#: src/components/post/composerShared.ts:716
+#: src/components/post/composerShared.ts:739
 msgid "Expiration"
 msgstr "Expiration"
 
-#: src/components/views/NewNoteView.ts:1029
+#: src/components/views/NewNoteView.ts:1107
 msgid "Keep this unsent reply in your drafts?"
 msgstr "Keep this unsent reply in your drafts?"
 
-#: src/components/views/NewNoteView.ts:455
+#: src/components/views/NewNoteView.ts:507
 msgid "Reply parent could not be loaded"
 msgstr "Reply parent could not be loaded"
 
@@ -12771,27 +12754,27 @@ msgstr "Enable post truncation"
 msgid "Long posts are collapsed behind a \"Show More\" button."
 msgstr "Long posts are collapsed behind a \"Show More\" button."
 
-#: src/shell/focusStage.ts:882
-#: src/shell/focusStage.ts:940
+#: src/shell/focusStage.ts:1001
+#: src/shell/focusStage.ts:1059
 msgid "%s unloaded from memory"
 msgstr "%s unloaded from memory"
 
-#: src/shell/focusStage.ts:947
+#: src/shell/focusStage.ts:1066
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
 msgstr "%s loaded into memory"
 
-#: src/shell/focusStage.ts:939
+#: src/shell/focusStage.ts:1058
 msgid "%s objects unloaded from memory"
 msgstr "%s objects unloaded from memory"
 
-#: src/shell/focusStage.ts:946
+#: src/shell/focusStage.ts:1065
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr "%s objects loaded into memory"
 
-#: src/shell/focusStage.ts:929
+#: src/shell/focusStage.ts:1048
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr "%s objects unloaded, %s loaded into memory"
 
@@ -12824,7 +12807,7 @@ msgid "Close hidden features"
 msgstr "Close hidden features"
 
 #: src/addons/profile-recognition/ProfileRecognitionAddonView.ts:31
-#: src/shell/focusDomains.ts:389
+#: src/shell/focusDomains.ts:423
 msgid "Faces"
 msgstr "Faces"
 
@@ -12838,12 +12821,12 @@ msgstr ""
 "about-text — and marks them in your timelines. Choose how long a change "
 "stays marked."
 
-#: src/shell/focusStage.ts:2787
-#: src/shell/focusStage.ts:3084
+#: src/shell/focusStage.ts:3215
+#: src/shell/focusStage.ts:3512
 msgid "Close UI settings"
 msgstr "Close UI settings"
 
-#: src/shell/focusStage.ts:2661
+#: src/shell/focusStage.ts:3089
 msgid "UI settings"
 msgstr "UI settings"
 
@@ -12866,6 +12849,54 @@ msgstr "Reaction Reply"
 #: src/components/notifications/NotificationItem.ts:723
 msgid "replied to your reaction"
 msgstr "replied to your reaction"
+
+#: src/addons/wallet-balance/WalletTransactionList.ts:97
+msgid "Connect your Lightning wallet to see your balance and transactions here."
+msgstr "Connect your Lightning wallet to see your balance and transactions here."
+
+#: src/shell/focusStage.ts:2492
+msgid "Don't show again"
+msgstr "Don't show again"
+
+#: src/components/post/composerShared.ts:815
+msgid "Expires in %s"
+msgstr "Expires in %s"
+
+#: src/components/post/composerShared.ts:816
+msgid "Expires on %s"
+msgstr "Expires on %s"
+
+#: src/components/layout/MainLayout.ts:2509
+msgid "Focus UI active"
+msgstr "Focus UI active"
+
+#: src/shell/focusStage.ts:2476
+msgid "Hint"
+msgstr "Hint"
+
+#: src/addons/wallet-balance/WalletTransactionList.ts:98
+msgid "Open Zap Settings"
+msgstr "Open Zap Settings"
+
+#: src/components/layout/MainLayout.ts:2504
+msgid "Switch to v2"
+msgstr "Switch to v2"
+
+#: src/shell/focusStage.ts:2486
+msgid ""
+"To move a circle to another position or unload it from memory, hover over "
+"the circle. The hide and move buttons appear."
+msgstr ""
+"To move a circle to another position or unload it from memory, hover over "
+"the circle. The hide and move buttons appear."
+
+#: src/shell/focusStage.ts:2483
+msgid ""
+"To move a circle to another position or unload it from memory, long-press "
+"the circle. The hide and move buttons will appear."
+msgstr ""
+"To move a circle to another position or unload it from memory, long-press "
+"the circle. The hide and move buttons will appear."
 
 #: src/addons/note-taking/NoteEditorModal.ts:362
 #: src/addons/note-taking/NoteEditorModal.ts:85

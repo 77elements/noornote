@@ -213,8 +213,9 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
     },
     {
       pattern: 'ndk-cache-dexie',
-      reason: 'Upstream NDK cache dump timer (maxSize > 0)',
-      max: 2,
+      reason:
+        'Upstream NDK cache dump timer from NDKCacheAdapterDexie.processFilter, self-clearing; stable x4 on the reference account (6 relays, active subscriptions), no growth across guard runs',
+      max: 4,
     },
   ],
   forbiddenIntervalOrigins: [
