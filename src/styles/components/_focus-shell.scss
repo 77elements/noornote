@@ -102,7 +102,9 @@ html.ui--focus {
 
 .focus-stage {
   position: relative; // anchor for the brand watermark
-  padding: $gap;
+  // Top 0: the sticky SV header carries the top spacing (its own
+  // $gap padding) — a stage padding-top would double it.
+  padding: 0 1rem 1rem 1rem;
 
   // Focused: the stage becomes a viewport-fixed box — the focused column
   // gets the SAME scroll mechanics as the classic PCC (the view's own
@@ -113,6 +115,9 @@ html.ui--focus {
     height: 100dvh;
     box-sizing: border-box;
     overflow: hidden;
+    // FV keeps the stage's top spacing — only the SV hands it to the
+    // sticky header (the base padding-top is 0 there).
+    padding-top: 1rem;
     // Column flex: the focused grid takes the space BELOW the shell top
     // edge (flex: 1) instead of 100% of the stage's content box — with
     // block flow, grid height 100% + its margin-top overflowed the
@@ -130,17 +135,39 @@ html.ui--focus {
   }
 }
 
+// The SV header's position: sticky needs the DOCUMENT to be the scroll
+// container — base's body overflow-x: hidden promotes body itself to a
+// scroll container whose scrollport never scrolls, which kills every
+// sticky descendant. clip clips identically WITHOUT creating one
+// (scoped to the Focus UI; v1 keeps its base overflow).
+html.ui--focus body {
+  overflow-x: clip;
+}
+
 // SV header row (unfocused only): utility controls right-aligned — the
 // circle-order reset as a plain text link (same voice as the meta
 // footer's About link), the global settings gear far right; the left
 // side stays empty for now (future SV title/guests).
 .sv-header {
-  display: flex;
-  justify-content: flex-end;
+  // Grid (no flexbox): one auto column per child, packed to the row's
+  // inline end — same right-aligned utility row as before, grid-native.
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: end;
   align-items: center;
   gap: calc($gap / 2);
   min-height: 2rem;
+  padding: $gap 0;
   margin-bottom: $gap;
+
+  // Sticky: the SV scrolls the document (unfocused stage = normal flow)
+  // — the utility row stays put while the circles scroll beneath it.
+  // Opaque page background so nothing ghosts through; z above the
+  // circles' unread badges ($z-back-bar), below the dropdown tier.
+  position: sticky;
+  top: 0;
+  z-index: $z-sv-header;
+  background: var(--color-1);
 
   .sv-header__reset-order {
     @extend %small;
@@ -159,6 +186,14 @@ html.ui--focus {
   .sv-header__settings.is-active {
     background: var(--color-3);
     color: var(--color-1);
+  }
+
+  // Scroll-to-top reuses the back arrow rotated 90° right (same trick
+  // as the FV scroll-top) — visible once the page left the top (the
+  // window scroll listener toggles [hidden]; the .btn-v2 [hidden] trap
+  // applies).
+  .sv-header__scroll-top-icon {
+    transform: rotate(90deg);
   }
 }
 

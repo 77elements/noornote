@@ -176,6 +176,8 @@ export class FocusStage {
   /** SV header row (order reset link) + the link element itself. */
   private svHeader: HTMLElement | null = null;
   private svResetOrderBtn: HTMLElement | null = null;
+  /** SV scroll-to-top (rides the sticky header; visible once scrolled). */
+  private svScrollTopBtn: HTMLElement | null = null;
   /** Widget hosts mounted in the sidebar's widgets section. */
   private widgetHosts = new Map<
     string,
@@ -395,6 +397,12 @@ export class FocusStage {
     backWasHidden: boolean;
   } | null = null;
   private lastWidth = window.innerWidth;
+  /** SV scroll-to-top visibility: the document is the SV's scroller. */
+  private onWindowScroll = (): void => {
+    if (this.svScrollTopBtn) {
+      this.svScrollTopBtn.hidden = window.scrollY <= SCROLL_TOP_THRESHOLD;
+    }
+  };
   private onResize = (): void => {
     const width = window.innerWidth;
     if (width === this.lastWidth) return;
@@ -510,6 +518,25 @@ export class FocusStage {
       Tooltip.attach(gear, _('Settings'), { placement: 'bottom' })
     );
     svHeader.appendChild(gear);
+    // Scroll-to-top (rightmost, next to the gear): the SV scrolls the
+    // document — the button rides the sticky header and appears once
+    // the page left the top (same threshold contract as the FV
+    // scroll-top; the icon is the back arrow rotated up, same trick).
+    const svScrollTop = document.createElement('button');
+    svScrollTop.type = 'button';
+    svScrollTop.className =
+      'btn-v2 btn-v2--outline btn-v2--circle sv-header__scroll-top';
+    svScrollTop.setAttribute('aria-label', _('Scroll to top'));
+    svScrollTop.hidden = true;
+    svScrollTop.innerHTML = `<svg aria-hidden="true" class="sv-header__scroll-top-icon"><use href="#icon-back"/></svg>`;
+    svScrollTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    this.tooltipDisposers.push(
+      Tooltip.attach(svScrollTop, _('Scroll to top'), { placement: 'bottom' })
+    );
+    svHeader.appendChild(svScrollTop);
+    this.svScrollTopBtn = svScrollTop;
     this.svHeader = svHeader;
     this.svResetOrderBtn = svResetOrder;
 
@@ -527,6 +554,7 @@ export class FocusStage {
     this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('scroll', this.onWindowScroll, { passive: true });
     // The SV is the boot surface — the hint rides every SV entry.
     this.maybeShowSvHint();
     // Hidden set changed (a circle was hidden via its hide button or
@@ -828,6 +856,7 @@ export class FocusStage {
     this.drawerTabOcclusionTeardown?.();
     this.drawerTabOcclusionTeardown = null;
     window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('scroll', this.onWindowScroll);
     this.setDropdown?.destroy();
     this.setDropdown = null;
     if (this.widgetToggleSubId) {
