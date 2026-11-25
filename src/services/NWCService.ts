@@ -362,6 +362,10 @@ export class NWCService {
         connection.walletPubkey.slice(0, 8)
       );
       ToastService.show(_('Lightning Wallet connected'), 'success');
+      // Same signal the auto-reconnect fires: live consumers (the wallet
+      // object's transaction list, the zaps settings panel) reload and
+      // show the connected state WITHOUT a reload.
+      window.dispatchEvent(new CustomEvent('nwc-connection-restored'));
 
       return true;
     } catch (_error) {

@@ -14,6 +14,7 @@ import { SystemLogger } from '../../services/SystemLogger';
 import { InfiniteScroll } from '../../components/ui/InfiniteScroll';
 import { NnDropdown } from '../../components/ui/NnDropdown';
 import { ToastService } from '../../services/ToastService';
+import { TypedEventBus } from '../../core/TypedEventBus';
 import { escapeHtml } from '../../helpers/escapeHtml';
 import { formatTimeAgo } from '../../helpers/formatTimeAgo';
 import { _ } from '../../i18n';
@@ -53,8 +54,22 @@ export class WalletTransactionList {
     };
     window.addEventListener('nwc-connection-restored', this.onNwcRestored);
 
+    // "Open Zap Settings" → the stage opens the global settings panel in
+    // the ED-b and scrolls to the NWC string field.
+    this.element.addEventListener('click', this.onListClick);
+
     void this.init();
   }
+
+  private onListClick = (e: MouseEvent): void => {
+    const target = (e.target as HTMLElement).closest(
+      '[data-action="open-zap-settings"]'
+    );
+    if (!target) return;
+    TypedEventBus.getInstance().emit('focus:global-settings-open', {
+      scrollTo: '#nwc-string',
+    });
+  };
 
   private async init(): Promise<void> {
     await this.loadCurrency();
@@ -74,7 +89,15 @@ export class WalletTransactionList {
     if (this.destroyed) return;
 
     if (!this.nwcService.isConnected()) {
-      this.element.innerHTML = `<p class="wallet-tx-list__placeholder">${_('Wallet not connected')}</p>`;
+      // Not connected: hint + direct route to the NWC field — the ED-b
+      // opens the GLOBAL settings panel and jumps to the string field.
+      this.element.innerHTML = `
+        <p class="wallet-tx-list__placeholder">${_('Wallet not connected')}</p>
+        <div class="wallet-tx-list__connect-hint">
+          <p>${_('Connect your Lightning wallet to see your balance and transactions here.')}</p>
+          <button type="button" class="btn btn--passive" data-action="open-zap-settings">${_('Open Zap Settings')}</button>
+        </div>
+      `;
       return;
     }
 
@@ -429,6 +452,7 @@ export class WalletTransactionList {
     this.currencyDropdown?.destroy();
     this.currencyDropdown = null;
     window.removeEventListener('nwc-connection-restored', this.onNwcRestored);
+    this.element.removeEventListener('click', this.onListClick);
     this.element.innerHTML = '';
     this.listEl = null;
   }

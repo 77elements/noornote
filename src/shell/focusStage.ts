@@ -355,6 +355,11 @@ export class FocusStage {
   private sideSwitchEl: HTMLElement | null = null;
   /** The SV panel's gear (opens the global settings in the ED-b). */
   private svSettingsBtn: HTMLElement | null = null;
+  /** The SV global-settings gear (permanent reference — the event-driven
+   *  open path marks it active like a real click would). */
+  private svSettingsGear: HTMLElement | null = null;
+  /** focus:global-settings-open subscription (mount → destroy contract). */
+  private globalSettingsOpenSubId: string | null = null;
   /** The meta footer (download, version, About) — one element, both
    * surfaces (it never moves: the aside does). */
   private metaEl: DocumentFragment | null = null;
@@ -483,6 +488,7 @@ export class FocusStage {
     gear.innerHTML = `<svg aria-hidden="true"><use href="#icon-settings"/></svg>`;
     gear.addEventListener('click', () => {
       this.svSettingsBtn = gear;
+      this.svSettingsGear = gear;
       // The ED-b opens OVER the slide-in (lower z-index) — close it so
       // the drawer is reachable and the two surfaces don't stack.
       if (this.settingsOpen) this.toggleSettingsSidebar();
@@ -551,6 +557,12 @@ export class FocusStage {
     this.walletSubId = TypedEventBus.getInstance().on(
       'wallet-balance:addon-toggle',
       data => this.setWidgetAvailable('wallet-balance', !!data?.enabled)
+    );
+    // A view asks for the global settings panel (e.g. the wallet
+    // object's "Open Zap Settings" link) — optional scroll target.
+    this.globalSettingsOpenSubId = TypedEventBus.getInstance().on(
+      'focus:global-settings-open',
+      data => void this.onGlobalSettingsOpenRequest(data?.scrollTo ?? null)
     );
     this.setupBadgeManagers();
   }
@@ -823,6 +835,10 @@ export class FocusStage {
     if (this.walletSubId) {
       TypedEventBus.getInstance().off(this.walletSubId);
       this.walletSubId = null;
+    }
+    if (this.globalSettingsOpenSubId) {
+      TypedEventBus.getInstance().off(this.globalSettingsOpenSubId);
+      this.globalSettingsOpenSubId = null;
     }
     if (this.hiddenSubId) {
       TypedEventBus.getInstance().off(this.hiddenSubId);
@@ -1179,7 +1195,7 @@ export class FocusStage {
    * that belong to no focus object (relays, media, zaps, cache), one
    * section each, stacked. Same drawer, same close lifecycle as the
    * object settings (toggleSettings), just def-free. */
-  private toggleGlobalSettings(btn: HTMLElement): void {
+  private toggleGlobalSettings(btn: HTMLElement | null): void {
     if (!this.drawer) return;
     if (this.settingsView) {
       this.drawer.close();
@@ -1196,7 +1212,44 @@ export class FocusStage {
     this.drawer.panel.appendChild(host);
     this.settingsView.mount(host);
     this.drawer.open();
-    btn.classList.add('is-active');
+    btn?.classList.add('is-active');
+  }
+
+  /**
+   * Event-driven open of the global settings panel (focus:global-settings-
+   * open, e.g. the wallet object's "Open Zap Settings" link): same path
+   * as the SV gear click, plus an optional scroll target INSIDE the panel
+   * (the sections mount async — bounded wait, then scroll + focus).
+   */
+  private async onGlobalSettingsOpenRequest(
+    scrollTo: string | null
+  ): Promise<void> {
+    if (!this.drawer) return;
+    if (this.settingsView) {
+      // Already open — jump straight to the field (best effort: an open
+      // OBJECT settings panel has no NWC field; the wait just times out).
+      await this.scrollToSettingsField(scrollTo);
+      return;
+    }
+    if (this.settingsOpen) this.toggleSettingsSidebar();
+    this.svSettingsBtn = this.svSettingsGear;
+    this.toggleGlobalSettings(this.svSettingsGear);
+    await this.scrollToSettingsField(scrollTo);
+  }
+
+  /** Scroll the ED-b panel to a field once it exists (async section
+   *  imports — poll up to ~2s), then focus it. */
+  private async scrollToSettingsField(selector: string | null): Promise<void> {
+    if (!selector || !this.drawer) return;
+    for (let i = 0; i < 40; i++) {
+      const el = this.drawer.panel.querySelector(selector);
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.focus({ preventScroll: true });
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
   }
 
   /** Drawer closed (any way): tear the settings panel down. */
