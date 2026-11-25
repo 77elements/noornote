@@ -196,7 +196,7 @@ export class FeedbackBoardAddonView extends View {
     }
   }
 
-  private async refresh(): Promise<void> {
+  public async refresh(): Promise<void> {
     if (!this.boardZone) return;
     // Stale-while-revalidate: paint the last known state immediately and
     // reconcile it in the background. The loading indicator stays for the

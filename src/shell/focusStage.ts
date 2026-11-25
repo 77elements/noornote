@@ -81,6 +81,7 @@ import {
 } from './detachedDetails';
 import { HiddenFeaturesPanel } from './hiddenFeaturesPanel';
 import { FocusLogPanel } from './focusLogPanel';
+import { PullToRefresh } from '../components/ui/PullToRefresh';
 import {
   applyDomainShutdown,
   migrateV1AddonsToHiddenStore,
@@ -377,6 +378,9 @@ export class FocusStage {
   /** Flattened system-log panel (tab-open ED-b in a FV) — same contract. */
   private logPanelView: FocusLogPanel | null = null;
   private logPanelHost: HTMLElement | null = null;
+  /** Pull-to-refresh gesture on the focused column (Android) — one per
+   * open focus, torn down on close and on every object switch. */
+  private pullToRefresh: PullToRefresh | null = null;
   /**
    * Detached detail (Phase 5): a hidden owner's detail component rendered
    * directly in the active column — without the owner object. The stashed
@@ -1130,6 +1134,42 @@ export class FocusStage {
   }
 
   /**
+   * Pull-to-refresh on the focused column (Android, v1 MainLayout
+   * parity): the gesture rides every FV whose def opts in
+   * (pullToRefresh — relay-backed content). social/profile pull emits
+   * the v1 timeline event (the mounted Timeline keeps its prepend
+   * semantics); every other object calls the surface's refresh() (fresh
+   * fetch, v1 re-navigate equivalent). Attached per openFocus — an
+   * object switch re-runs it (teardown first).
+   */
+  private attachPullToRefresh(
+    def: FocusDomainDef,
+    surface: FocusDomainSurface
+  ): void {
+    this.teardownPullToRefresh();
+    if (!def.pullToRefresh || !PlatformService.getInstance().isAndroid) {
+      return;
+    }
+    const column = this.objects.get(def.id);
+    const slot = column?.querySelector(
+      '[data-focus-slot]'
+    ) as HTMLElement | null;
+    if (!slot) return;
+    this.pullToRefresh = new PullToRefresh(slot, () => {
+      if (def.id === 'social' || def.id === 'profile') {
+        TypedEventBus.getInstance().emit('timeline:pull-refresh');
+      } else {
+        void surface.view?.refresh?.();
+      }
+    });
+  }
+
+  private teardownPullToRefresh(): void {
+    this.pullToRefresh?.destroy();
+    this.pullToRefresh = null;
+  }
+
+  /**
    * The ED-b opened via its tab (not the gear): on the start view mount
    * the Hidden Features panel; in a focused view (FV) mount the
    * flattened system-log stream + Export DiagLogs. A per-object
@@ -1764,6 +1804,7 @@ export class FocusStage {
     const slot = el.querySelector('[data-focus-slot]') as HTMLElement;
     surface.attach(slot);
     surface.view?.resume?.();
+    this.attachPullToRefresh(def, surface);
     el.classList.add('focus-content--active');
     this.grid.classList.add('is-focused');
     // The ONE sidebar places itself beside the object (the same element
@@ -1865,6 +1906,7 @@ export class FocusStage {
     // grid is a state of its own — back from it returns to the object.
     pushFocusUrl(HOME_ROUTE);
     this.teardownStacks();
+    this.teardownPullToRefresh();
     // Back in the SV — the hint rides every SV entry (unless opted out).
     this.maybeShowSvHint();
     if (!first) return; // no-animate: plain class flip
@@ -3795,6 +3837,7 @@ export class FocusStage {
     this.unmountFvHeader();
     this.stackDismiss?.();
     this.stackDismiss = null;
+    this.teardownPullToRefresh();
     this.sidebarOpen = false;
     this.root.classList.remove('is-stack-open');
     this.stackSettingsBtn = null;

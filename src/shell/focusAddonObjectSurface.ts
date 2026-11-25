@@ -40,12 +40,15 @@ export interface FocusAddonObjectSurfaceConfig {
 export const focusAddonObjectSurface =
   (config: FocusAddonObjectSurfaceConfig) =>
   async (): Promise<FocusDomainSurface> => {
-    const handle = await config.load();
-    const el = handle.getElement();
-    let current: SurfaceViewHandle | null = handle;
+    let current: SurfaceViewHandle | null = await config.load();
+    let el = current.getElement();
+    let slot: HTMLElement | null = null;
 
     return {
-      attach: slot => slot.appendChild(el),
+      attach: s => {
+        slot = s;
+        s.appendChild(el);
+      },
       detach: () => el.remove(),
       view: {
         restoreState(state: FocusUrlState): void {
@@ -54,6 +57,24 @@ export const focusAddonObjectSurface =
         destroy(): void {
           current?.destroy();
           current = null;
+        },
+        /**
+         * Pull-to-refresh (Android): the view's own refresh when it has
+         * one (cheap, widget-safe), otherwise destroy + recreate the
+         * view (fresh relay fetch, v1 re-navigate equivalent). The addon
+         * runtime itself stays loaded while the object is open.
+         */
+        async refresh(): Promise<void> {
+          if (!current) return;
+          if (current.refresh) {
+            await current.refresh();
+            return;
+          }
+          current.destroy();
+          current = null;
+          current = await config.load();
+          el = current.getElement();
+          slot?.appendChild(el);
         },
       },
       ...(config.ephemeral ? { ephemeral: true } : {}),

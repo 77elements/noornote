@@ -37,6 +37,12 @@ export interface SurfaceViewHandle {
   getElement(): HTMLElement;
   destroy(): void;
   /**
+   * Pull-to-refresh (v2, Android): re-run the view's own data fetch —
+   * the cheap internal path (no view rebuild). Optional: surfaces fall
+   * back to destroy + recreate when the view offers none.
+   */
+  refresh?: () => Promise<void> | void;
+  /**
    * Tabbed views notify their surface when the user switches a tab, so the
    * surface can sync the URL (focusTabbedObjectSurface wires this).
    */
@@ -172,6 +178,23 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
       detach: () => this.frame.detach(),
       view: this,
     };
+  }
+
+  /**
+   * Pull-to-refresh (Android): destroy + recreate the list view — the
+   * v1 re-navigate equivalent (fresh fetch, list rebuilt at top). No-op
+   * while a detail is open (the list is detached; the detail stays
+   * untouched) and while the initial creation is still in flight.
+   */
+  async refresh(): Promise<void> {
+    if (this.detail || !this.list) return;
+    const old = this.list;
+    this.list = null;
+    old.destroy();
+    const list = await this.config.createList();
+    this.list = list;
+    this.frame.swapToList(list.getElement());
+    if (this.scrollSlot) this.scrollSlot.scrollTop = 0;
   }
 
   /**

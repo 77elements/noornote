@@ -55,6 +55,16 @@ export class WalletBalanceAddonView extends View {
     return this.container;
   }
 
+  /**
+   * Pull-to-refresh (v2): re-mount the transaction list — a fresh relay
+   * fetch for the object's content. The balance widget is the runtime's
+   * and stays untouched (it lives in the side-stack slot).
+   */
+  public refresh(): void {
+    this.unmountTxList();
+    void this.mountTxList();
+  }
+
   public destroy(): void {
     this.unmountTxList();
     this.contentEl = null;
