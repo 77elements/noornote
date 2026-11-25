@@ -498,6 +498,10 @@ export interface AppEvents {
   'settings:focus-ui-changed': { enabled: boolean };
   /** Hidden FS objects changed — payload: { hidden: string[] } (domain ids). */
   'focus:objects-hidden-changed': { hidden: string[] };
+  /** A view asks for the GLOBAL settings panel in the ED-b (e.g. the
+   *  wallet object's "Open Zap Settings" link) — optional in-panel
+   *  scroll target (CSS selector, e.g. the NWC string field). */
+  'focus:global-settings-open': { scrollTo?: string };
 
   // ── View Tabs ──────────────────────────────
   'view-tab:opened': ViewTabOpenedPayload;

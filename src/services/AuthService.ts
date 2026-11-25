@@ -470,14 +470,16 @@ export class AuthService {
       );
     }
 
-    // Add client tag (opt-in via UI setting)
+    // Add client tag (opt-in via UI setting). Value "NoorNote2": lets a
+    // relay-side inspection distinguish posts from this version from the
+    // old builds' "NoorNote" tags.
     const { isClientTagEnabled } = await import('../helpers/clientTagSetting');
     if (
       isClientTagEnabled() &&
       !event.tags?.some((tag: string[]) => tag[0] === 'client')
     ) {
       if (!event.tags) event.tags = [];
-      event.tags.push(['client', 'NoorNote']);
+      event.tags.push(['client', 'NoorNote2']);
     }
 
     try {

@@ -65,6 +65,7 @@ const ADDON_LIST_ROUTES: Record<string, string> = {
   'nostr-majlis': 'majlis',
   'follower-notification': 'follower-notification',
   'group-chats': 'group-chats',
+  faces: 'faces',
   'wallet-balance': 'wallet-balance',
   'btc-price': 'btc-price',
   // v1 slug has no hyphen — keep it as the canonical URL.

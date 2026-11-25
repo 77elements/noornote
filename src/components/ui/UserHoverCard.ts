@@ -9,6 +9,7 @@ import {
   type UserProfile,
 } from '../../services/UserProfileService';
 import { ProfileFollowManager } from '../../lists/follows';
+import { ProfileMuteManager } from '../../lists/mutes';
 import { AuthService } from '../../services/AuthService';
 import { getViewNavigationController } from '../../services/ViewNavigationController';
 import { hexToNpub, npubToHex } from '../../helpers/nip19';
@@ -181,7 +182,9 @@ export class UserHoverCard {
       }
     });
 
-    // Render follow button
+    // Render follow + mute buttons — the mute LEFT of the follow (the
+    // follow stays rightmost): fast reply-spam-bot silencing without
+    // the profile detour.
     const actionsContainer = this.card.querySelector(
       '.user-hover-card__actions'
     );
@@ -189,14 +192,24 @@ export class UserHoverCard {
       const card = this.card;
       const followManager = new ProfileFollowManager(pubkey);
       await followManager.checkFollowStatus();
-      actionsContainer.innerHTML = followManager.renderFollowButton();
-      followManager.setupFollowButton(card, () => {
-        // Re-render button when follow state changes
-        if (actionsContainer && card.isConnected) {
-          actionsContainer.innerHTML = followManager.renderFollowButton();
-          followManager.setupFollowButton(card, () => {});
-        }
-      });
+      // One renderer for the whole actions row: a follow/unfollow re-
+      // renders BOTH buttons. The mute manager is fresh per render —
+      // its attach guard is per-instance (the follow manager has none).
+      const renderActions = (): void => {
+        if (!card.isConnected || !actionsContainer.isConnected) return;
+        const muteManager = new ProfileMuteManager(pubkey);
+        // Mute LEFT of the follow — the follow stays rightmost.
+        actionsContainer.innerHTML =
+          muteManager.renderMuteButton() + followManager.renderFollowButton();
+        followManager.setupFollowButton(card, renderActions);
+        // Quick mute: CLOSE the card on success — the user stays in the
+        // reply thread, the toast announces the mute. The open card must
+        // not eat a follow-up click: its background click navigates to
+        // the profile (the muted-profile detour this button exists to
+        // skip). Mute failures keep the card open (error toast).
+        muteManager.setupMuteButton(card, () => this.instantHide());
+      };
+      renderActions();
     }
   }
 

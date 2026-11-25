@@ -19,7 +19,7 @@ import {
 } from '../modals/ModalEventHandlerManager';
 import { SignerTimeoutError } from '../../services/SignerTimeoutError';
 import { extractQuotedReferences } from '../../helpers/extractQuotedReferences';
-import { renderQuotePreview } from '../../helpers/renderQuotePreview';
+import type { QuotedReference } from '../../services/ContentProcessor';
 import { EditorStateManager } from './EditorStateManager';
 import { AuthGuard } from '../../services/AuthGuard';
 import { RelaySelector } from './RelaySelector';
@@ -38,6 +38,7 @@ import { ContentValidationManager } from './ContentValidationManager';
 import { decodeNip19 } from '../../services/NostrToolsAdapter';
 import { EXPIRY_CHOICES } from '../../helpers/nip40';
 import { NnDropdown } from '../ui/NnDropdown';
+import { Tooltip } from '../ui/Tooltip';
 import { isImageUrl } from '../../helpers/extractMedia';
 import { UserProfileService } from '../../services/UserProfileService';
 import { escapeHtml } from '../../helpers/escapeHtml';
@@ -140,7 +141,14 @@ export function composerPostFailure(opts: {
   });
 }
 
-/** Replace .quote-marker placeholders with fetched quote previews. */
+/**
+ * Replace .quote-marker placeholders with FULL quoted-note cards — the
+ * same skeleton→card pipeline the posted note gets (QuotedNoteRenderer),
+ * so the preview looks exactly like the result. Clicks are swallowed on
+ * the wrapper (capture phase): the card's own click handler navigates to
+ * the SNV, which would yank the user out of the composer mid-compose —
+ * and the preview's click-to-edit would fire on top of it.
+ */
 export async function renderQuotedNotesInPreview(
   content: string,
   container: HTMLElement
@@ -148,20 +156,30 @@ export async function renderQuotedNotesInPreview(
   const quotedRefs = extractQuotedReferences(content);
   if (quotedRefs.length === 0) return;
 
+  const { QuotedNoteRenderer } = await import(
+    '../ui/note-rendering/QuotedNoteRenderer'
+  );
+  const renderer = QuotedNoteRenderer.getInstance();
+  // Same cast the ContentProcessor applies: runtime values are
+  // 'event' | 'note' | 'addr' ('nevent'/'unknown' flow through the note
+  // branch, exactly like the posted rendering).
+  const quoteRefs: QuotedReference[] = quotedRefs.map(ref => ({
+    type: ref.type as 'event' | 'note' | 'addr',
+    id: ref.id,
+    fullMatch: ref.fullMatch,
+    ...(ref.fragment ? { fragment: ref.fragment } : {}),
+  }));
+
   const markers = container.querySelectorAll('.quote-marker');
-
-  for (let i = 0; i < Math.min(quotedRefs.length, markers.length); i++) {
-    const ref = quotedRefs[i];
+  for (let i = 0; i < Math.min(quoteRefs.length, markers.length); i++) {
+    const ref = quoteRefs[i];
     const marker = markers[i];
-
-    if (ref && marker) {
-      try {
-        const quotePreview = await renderQuotePreview(ref.id);
-        marker.replaceWith(quotePreview);
-      } catch (error) {
-        console.error('Failed to render quote preview:', error);
-      }
-    }
+    if (!ref || !marker) continue;
+    const host = document.createElement('div');
+    host.className = 'quote-preview-host';
+    host.addEventListener('click', e => e.stopPropagation(), true);
+    marker.replaceWith(host);
+    renderer.renderQuotedNotes([ref], host);
   }
 }
 
@@ -409,12 +427,16 @@ export function composerEditorEditHtml(opts: {
   placeholder: string;
   mediaStripId?: string | undefined;
 }): string {
+  // The HTML parser drops ONE LF immediately after the <textarea> open
+  // tag (spec rule) — emit an extra one so the content lands verbatim
+  // (leading newlines matter: the quote-ref prefill's 2-line gap).
+  const content = `\n${opts.content}`;
   return `
         <textarea
           class="textarea"
           placeholder="${escapeHtml(opts.placeholder)}"
           data-textarea
-        >${opts.content}</textarea>${
+        >${content}</textarea>${
           opts.mediaStripId
             ? `
         <div class="post-note-modal__media-strip" id="${opts.mediaStripId}"></div>`
@@ -534,6 +556,9 @@ export function composerActionsHtml(opts: {
   toolbarHtml: string;
   optionsId: string;
   expiryId: string;
+  /** "Expires in 1 hour / Expires on <date>" hint under the composer. */
+  expiryHintId: string;
+  expiryHintHtml: string;
   hintId: string;
   hintHtml: string;
   showSaveDraft: boolean;
@@ -546,24 +571,19 @@ export function composerActionsHtml(opts: {
   showCancel?: boolean | undefined;
   isValid: boolean;
   postLabel: string;
-  /**
-   * Button system for the three action buttons (save draft / cancel /
-   * post): 'v2' renders the btn-v2 molecule (v2-only contract in
-   * _buttons.scss), 'v1' the classic .btn. Default 'v1'.
-   */
-  buttonVariant?: 'v1' | 'v2';
 }): string {
-  const btnV2 = opts.buttonVariant === 'v2';
-  // v2: the primary action speaks the dense filled chip, the passive
-  // actions (save draft / cancel) stay outlined. v1: classic .btn family.
-  const btn = btnV2 ? 'btn-v2 btn-v2--filled' : 'btn';
-  const btnPassive = btnV2 ? 'btn-v2 btn-v2--outline' : 'btn btn--passive';
+  // The buttons keep their v1 classes (.btn system) — the v2 Focus UI
+  // restyles them wholesale via the general modal/composer rule in
+  // _buttons.scss (no per-composer JS variant needed).
+  const btn = 'btn';
+  const btnPassive = 'btn btn--passive';
   return `
       <div class="l-row l-row--split">
         <div>
           ${opts.toolbarHtml}
           <div class="post-note-options" id="${opts.optionsId}"></div>
           <div class="post-note-expiry" id="${opts.expiryId}"></div>
+          <div class="post-note-expiry-hint" id="${opts.expiryHintId}">${opts.expiryHintHtml}</div>
           <div class="post-note-schedule-hint" id="${opts.hintId}">${opts.hintHtml}</div>
         </div>
         <div>
@@ -704,12 +724,43 @@ export function mountComposerExpiryDropdown(opts: {
         Number.isFinite(seconds) && seconds > 0 ? seconds : undefined
       );
       dropdown.setCustomLabel('');
+      syncComposerExpiryPicked(dropdown);
     },
   });
 
   container.innerHTML = '';
   container.appendChild(dropdown.getElement());
+
+  // nn-tooltip on the trigger — the dropdown is a SIBLING of the toolbar
+  // row, so the toolbar's row-scan never reaches it. Same content source
+  // as the row tooltips: the trigger's aria-label, as a getter.
+  const trigger = dropdown.getElement().querySelector('.nn-dropdown__trigger');
+  if (trigger instanceof HTMLElement) {
+    const fallbackLabel = _('Expiration');
+    dropdown.onDestroy(
+      Tooltip.attach(
+        trigger,
+        () => trigger.getAttribute('aria-label') ?? fallbackLabel
+      )
+    );
+  }
+  syncComposerExpiryPicked(dropdown);
   return dropdown;
+}
+
+/**
+ * Show/hide the picked lifetime on the icon-only expiry trigger: the
+ * `--picked` modifier un-hides the label span once a value ≠ "never" is
+ * selected (v1 showed the picked time; the icon-only default stays
+ * compact for "Never expires"). Exported for the hint's Clear path.
+ */
+export function syncComposerExpiryPicked(dropdown: NnDropdown): void {
+  dropdown
+    .getElement()
+    .classList.toggle(
+      'post-note-expiry__dropdown--picked',
+      dropdown.getValue() !== ''
+    );
 }
 
 /**
@@ -731,6 +782,7 @@ export async function pickComposerCustomExpiry(
     onSeconds(undefined);
     dropdown.setValue('');
     dropdown.setCustomLabel('');
+    syncComposerExpiryPicked(dropdown);
     return;
   }
 
@@ -741,6 +793,73 @@ export async function pickComposerCustomExpiry(
   onSeconds(seconds);
   dropdown.setValue('custom');
   dropdown.setCustomLabel(picked.toLocaleString());
+  syncComposerExpiryPicked(dropdown);
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// NIP-40 expiry hint (under the composer)
+// ─────────────────────────────────────────────────────────────────────
+
+/**
+ * "Expires in 1 hour / Expires on <date>" hint block under the composer
+ * (empty when no expiry is set). Mirrors the schedule hint's look and
+ * clear affordance — the picked lifetime must be visible without a
+ * hover over the trigger.
+ */
+export function composerExpiryHintHtml(
+  expiresInSeconds: number | undefined
+): string {
+  if (!expiresInSeconds) return '';
+  const choice = EXPIRY_CHOICES.find(c => c.seconds === expiresInSeconds);
+  const when = choice
+    ? _('Expires in %s', _(choice.labelKey))
+    : _(
+        'Expires on %s',
+        new Date(Date.now() + expiresInSeconds * 1000).toLocaleString()
+      );
+  return `
+      <span class="post-note-expiry-hint__icon">
+        <svg width="14" height="14"><use href="#icon-clock"/></svg>
+      </span>
+      <span class="post-note-expiry-hint__text">${escapeHtml(when)}</span>
+      <button type="button" class="post-note-expiry-hint__clear" data-action="clear-expiry">${_('Clear')}</button>
+    `;
+}
+
+/**
+ * Wire the clear-expiry click delegation on the hint root (idempotent —
+ * survives subsequent innerHTML replacements of the hint content).
+ */
+export function wireComposerExpiryHint(
+  hintEl: HTMLElement,
+  onClear: () => void
+): void {
+  if (hintEl.dataset.delegated) return;
+  hintEl.dataset.delegated = 'true';
+  hintEl.addEventListener('click', e => {
+    const target = (e.target as HTMLElement).closest(
+      '[data-action="clear-expiry"]'
+    );
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onClear();
+  });
+}
+
+/** Update the expiry hint block (no full re-render). */
+export function updateComposerExpiryHint(opts: {
+  scope: ParentNode;
+  hintId: string;
+  expiresInSeconds: number | undefined;
+  onClear: () => void;
+}): void {
+  const hintEl = opts.scope.querySelector(
+    `#${opts.hintId}`
+  ) as HTMLElement | null;
+  if (!hintEl) return;
+  hintEl.innerHTML = composerExpiryHintHtml(opts.expiresInSeconds);
+  wireComposerExpiryHint(hintEl, opts.onClear);
 }
 
 // ─────────────────────────────────────────────────────────────────────

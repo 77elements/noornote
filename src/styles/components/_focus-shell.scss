@@ -17,9 +17,12 @@
 @use '../abstracts/mixins' as *;
 @use '../base/typography' as *;
 
-// The sidebar's ONE width — SV slide-in, FV wide grid column and phone
-// drawer all draw from this single source (same width everywhere).
-$focus-sidebar-w: 230px;
+// The sidebar's ONE width — the ASIDE'S CONTENT width. SV slide-in, FV
+// wide grid column and phone drawer all draw from this single source
+// (same content width everywhere); the containers that host the aside
+// add its horizontal padding budget via $focus-sidebar-box-w.
+$focus-sidebar-w: 250px;
+$focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
 @use '../base/typography' as *;
 @use '../abstracts/utilities' as *;
 @use '../molecules/buttons'; // %btn-outline (stack header/primary actions)
@@ -68,11 +71,6 @@ html.ui--focus {
     fill: currentColor;
     filter: url(#nn-engrave);
   }
-
-  // Focused state: home grid gone — the watermark has no stage to flavor.
-  :has(.focus-main-layout.is-focused) & {
-    opacity: 0;
-  }
 }
 
 // The free central surface area under the ED overlays — the FS grid of
@@ -104,7 +102,9 @@ html.ui--focus {
 
 .focus-stage {
   position: relative; // anchor for the brand watermark
-  padding: $gap;
+  // Top 0: the sticky SV header carries the top spacing (its own
+  // $gap padding) — a stage padding-top would double it.
+  padding: 0 1rem 1rem 1rem;
 
   // Focused: the stage becomes a viewport-fixed box — the focused column
   // gets the SAME scroll mechanics as the classic PCC (the view's own
@@ -115,6 +115,9 @@ html.ui--focus {
     height: 100dvh;
     box-sizing: border-box;
     overflow: hidden;
+    // FV keeps the stage's top spacing — only the SV hands it to the
+    // sticky header (the base padding-top is 0 there).
+    padding-top: 1rem;
     // Column flex: the focused grid takes the space BELOW the shell top
     // edge (flex: 1) instead of 100% of the stage's content box — with
     // block flow, grid height 100% + its margin-top overflowed the
@@ -132,16 +135,39 @@ html.ui--focus {
   }
 }
 
+// The SV header's position: sticky needs the DOCUMENT to be the scroll
+// container — base's body overflow-x: hidden promotes body itself to a
+// scroll container whose scrollport never scrolls, which kills every
+// sticky descendant. clip clips identically WITHOUT creating one
+// (scoped to the Focus UI; v1 keeps its base overflow).
+html.ui--focus body {
+  overflow-x: clip;
+}
+
 // SV header row (unfocused only): utility controls right-aligned — the
 // circle-order reset as a plain text link (same voice as the meta
-// footer's About link); the left side stays empty for now (future SV
-// title/guests).
+// footer's About link), the global settings gear far right; the left
+// side stays empty for now (future SV title/guests).
 .sv-header {
-  display: flex;
-  justify-content: flex-end;
+  // Grid (no flexbox): one auto column per child, packed to the row's
+  // inline end — same right-aligned utility row as before, grid-native.
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: end;
   align-items: center;
+  gap: calc($gap / 2);
   min-height: 2rem;
+  padding: $gap 0;
   margin-bottom: $gap;
+
+  // Sticky: the SV scrolls the document (unfocused stage = normal flow)
+  // — the utility row stays put while the circles scroll beneath it.
+  // Opaque page background so nothing ghosts through; z above the
+  // circles' unread badges ($z-back-bar), below the dropdown tier.
+  position: sticky;
+  top: 0;
+  z-index: $z-sv-header;
+  background: var(--color-1);
 
   .sv-header__reset-order {
     @extend %small;
@@ -151,6 +177,23 @@ html.ui--focus {
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  // The gear is a toggle: active while the ED-b settings drawer is open
+  // (same contract as the stack header's gear). The whole row hides in
+  // a focused view (the :has rule above) — the gear is SV-only by
+  // construction.
+  .sv-header__settings.is-active {
+    background: var(--color-3);
+    color: var(--color-1);
+  }
+
+  // Scroll-to-top reuses the back arrow rotated 90° right (same trick
+  // as the FV scroll-top) — visible once the page left the top (the
+  // window scroll listener toggles [hidden]; the .btn-v2 [hidden] trap
+  // applies).
+  .sv-header__scroll-top-icon {
+    transform: rotate(90deg);
   }
 }
 
@@ -204,19 +247,17 @@ html.ui--focus {
       // former surface+actions split is gone, the surface fills the
       // whole cap.
       // The content column caps at the old split's total width (600px
-      // surface + base gap + 30px actions strip = what the surface owns
-      // since the strip died): with room to spare the inherited
-      // justify-content: center centers the fixed two-column group;
-      // between 768 and ~908 the minmax shrinks it instead of
-      // overflowing (the old third breakpoint's job, now for free).
-      grid-template-columns: minmax(0, calc(600px + $gap + 30px))
-        $focus-sidebar-w;
+      // surface + base gap + 30px actions strip), minus the 20px the
+      // sidebar took when it grew to $focus-sidebar-w: between 768 and
+      // ~888 the minmax shrinks it instead of overflowing.
+      grid-template-columns: minmax(0, calc(600px + $gap + 10px))
+        $focus-sidebar-box-w;
 
       // Sidebar LEFT (user preference, .is-sidebar-left on the stage
       // root): the aside column moves in front of the content.
       .focus-stage.is-sidebar-left & {
-        grid-template-columns: $focus-sidebar-w
-          minmax(0, calc(600px + $gap + 30px));
+        grid-template-columns: $focus-sidebar-box-w
+          minmax(0, calc(600px + $gap + 10px));
       }
     }
   }
@@ -350,20 +391,30 @@ main.focus-content {
 
   // Reordering affordance: shown on hover in the home grid (SV swap
   // reorder) AND on side-stack circles in the focused state (FV column
-  // drag) — the active object's handle stays hidden there.
-  .focus-main-layout:not(.is-focused)
-    main.focus-content:not(main.focus-content--active):hover
-    &,
-  aside.focus-sidebar main.focus-content:hover & {
-    display: grid;
+  // drag) — the active object's handle stays hidden there. Reveal-per-
+  // hover applies to real hover devices only; touch arms the circle via
+  // long-press (is-touch-armed, see touchArming.ts).
+  @media (hover: hover) {
+    .focus-main-layout:not(.is-focused)
+      main.focus-content:not(main.focus-content--active):hover
+      &,
+    aside.focus-sidebar main.focus-content:hover & {
+      display: grid;
+    }
+  }
+  @media (hover: none) {
+    main.focus-content.is-touch-armed & {
+      display: grid;
+    }
   }
 }
 
-// Hide affordance (hidden-objects): 12 o'clock on the circle, same hover
-// gating as the move handle. Removes the object from the grid AND unloads
-// its code — blocked domains (visible requirer) keep the button hidden
-// (attribute), it never appears as a disabled affordance. Shape and
-// colors live in the molecules (btn-v2 btn-v2--outline btn-v2--circle).
+// Hide affordance (hidden-objects): 12 o'clock on the circle, same
+// gating as the move handle (hover devices only; touch arms via
+// long-press, see touchArming.ts). Removes the object from the grid AND
+// unloads its code — blocked domains (visible requirer) keep the button
+// hidden (attribute), it never appears as a disabled affordance. Shape
+// and colors live in the molecules (btn-v2 btn-v2--outline btn-v2--circle).
 .focus-content__hide {
   position: absolute;
   top: -30px;
@@ -372,11 +423,18 @@ main.focus-content {
   display: none;
   z-index: $z-back-bar;
 
-  .focus-main-layout:not(.is-focused)
-    main.focus-content:not(main.focus-content--active):hover
-    &:not([hidden]),
-  aside.focus-sidebar main.focus-content:hover &:not([hidden]) {
-    display: grid;
+  @media (hover: hover) {
+    .focus-main-layout:not(.is-focused)
+      main.focus-content:not(main.focus-content--active):hover
+      &:not([hidden]),
+    aside.focus-sidebar main.focus-content:hover &:not([hidden]) {
+      display: grid;
+    }
+  }
+  @media (hover: none) {
+    main.focus-content.is-touch-armed &:not([hidden]) {
+      display: grid;
+    }
   }
 }
 
@@ -407,6 +465,16 @@ main.focus-content .diode {
   bottom: 5px;
   right: -5px;
   z-index: $z-back-bar;
+}
+
+// Focused mode: the object IS the full view — its circle diode (SV
+// chrome, the 5-o'clock badge) has no place there; the sidebar's trio
+// rows carry the badges during focus. Without this a badge arriving
+// mid-focus pops a stray diode at the view's bottom-right corner.
+// !important: the badge managers write inline display — a plain rule
+// loses against it.
+.focus-main-layout.is-focused > main.focus-content > .diode {
+  display: none !important;
 }
 
 // Object action buttons (back + scroll-to-top): permanent residents of
@@ -447,24 +515,16 @@ main.focus-content .diode {
   }
 }
 
-// The stack header's gear is a toggle: active while the object's ED-b
-// settings drawer is open (same contract the object gear had).
+// Scroll-to-top reuses the back arrow rotated 90° right (left arrow → up
+// arrow with shaft).
+// The object settings gears (stack header / timeline header row /
+// fv-header — one shared class) are toggles: active while the object's
+// ED-b settings drawer is open. The SV header's global-settings gear
+// carries its own copy (scoped to .sv-header).
 .focus-sidebar__settings.is-active {
   background: var(--color-3);
   color: var(--color-1);
 }
-
-// Global settings gear: start-view access only (user decision) — the ONE
-// aside hosts the button permanently, so the focused layout hides it while
-// the aside plays the FV column / phone drawer. The per-object gear in the
-// content header / phone header variants lives OUTSIDE the aside and stays
-// unaffected.
-.focus-main-layout.is-focused aside.focus-sidebar .focus-sidebar__settings {
-  display: none;
-}
-
-// Scroll-to-top reuses the back arrow rotated 90° right (left arrow → up
-// arrow with shaft).
 .focus-content__scroll-top-icon {
   transform: rotate(90deg);
 }
@@ -499,7 +559,7 @@ main.focus-content .diode {
 // The focused column's ONE header row (wide): the surface's two feed
 // dropdowns lead left, a flexible gap, then the right cluster — write
 // action, then the chrome circles in the common rule order: gear
-// (innermost), scroll-to-top, reserved back slot, exit X (outermost).
+// (innermost), scroll-to-top, back slot, exit X (outermost).
 // Phone carries the exit in the header variants (timeline header /
 // generic one) and the write action as the FAB (see .post-focus-object);
 // this row is wide-only.
@@ -525,8 +585,9 @@ main.focus-content .diode {
   // RESERVED back slot between the scroll-top and the exit: the space
   // is held in BOTH states (the detail state re-parents its button into
   // it, the list state keeps the space) — the cluster never reflows
-  // across the flip. 2rem = the .btn--circle footprint. Wide-only: the
-  // phone slots drop out when empty (see the fv-header phone rules).
+  // across the flip. 2rem = the .btn--circle footprint. Phone drops
+  // empty slots via its own tablet-down rule; DESKTOP joins that model
+  // (drop-out below) — the always-held slot was the visible gap there.
   .fv-header__slot--back {
     display: flex;
     align-items: center;
@@ -534,6 +595,16 @@ main.focus-content .diode {
     flex-shrink: 0;
     width: 2rem;
     height: 2rem;
+  }
+
+  // DESKTOP ONLY: an unoccupied slot must NEVER show as a visible gap —
+  // a slot without a visible child drops out entirely (reappears with
+  // its button). Same model the phone already runs (tablet-down rule
+  // below); below the desktop tier nothing changes.
+  @include desktop {
+    .fv-header__slot:not(:has(> :not([hidden]))) {
+      display: none;
+    }
   }
 }
 
@@ -711,7 +782,8 @@ aside.focus-sidebar {
   position: fixed;
   top: 0;
   bottom: 0;
-  width: $focus-sidebar-w;
+  // Container width: content budget + the aside's horizontal padding.
+  width: $focus-sidebar-box-w;
   // Overlay above ALL shell content — including the circles' diode badges
   // (same $z-back-bar level as the old top bar; the grid mounts after the
   // sidebars, so at equal z-index the badges would win the DOM-order
@@ -726,20 +798,21 @@ aside.focus-sidebar {
   &__panel {
     height: 100%;
     box-sizing: border-box;
-    // Glass panel — kin to the EdgeDrawer panels. No overflow: the
-    // aside inside is the ONE scroll container.
-    padding: 0 $gap $gap;
-    background: color-mix(in srgb, var(--color-1) 82%, transparent);
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    // Solid panel — kin to the EdgeDrawer panels. No overflow: the
+    // aside inside is the ONE scroll container. Opaque color-2 (no
+    // glass): glass melted panel + lasche into one unreadable surface.
+    // NO horizontal padding: the aside carries it (base rule below) —
+    // horizontal padding here would eat the aside's content budget.
+    padding: 0 0 $gap;
+    background: var(--color-2);
   }
 
   // The single aside at home: the scroll container — one scroller, one
-  // rhythm in every surface.
+  // rhythm in every surface. Horizontal padding comes from the base
+  // aside rule below.
   aside.focus-sidebar {
     height: 100%;
     overflow-y: auto;
-    padding-bottom: $gap;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -756,11 +829,10 @@ aside.focus-sidebar {
     width: 34px;
     height: 56px;
     padding: 0;
-    // No border: the glass tab reads by contrast alone — a solid line on
-    // the lasche looked like a stray rule on the screen edge.
-    background: color-mix(in srgb, var(--color-1) 82%, transparent);
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    // No border: the solid tab reads by contrast alone — a solid line on
+    // the lasche looked like a stray rule on the screen edge. Opaque
+    // color-2: glass melted the lasche into the panel behind it.
+    background: var(--color-2);
     color: var(--color-4);
     cursor: pointer;
     // The twins park the lasche out of the screen edge (less text
@@ -817,6 +889,33 @@ aside.focus-sidebar {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
+
+    // DESKTOP ONLY: flush flex — NO reserved tracks. Hidden guests (the
+    // scroll-top at the top, the pill without new notes, the back after
+    // an SV entry) drop out and the visible controls sit flush; the
+    // grid below desktop HELD the empty side track (the hole at the
+    // row's edge) and stays untouched there.
+    @include desktop {
+      display: flex;
+      align-items: center;
+      gap: calc($gap * 0.5);
+
+      // Sidebar LEFT (preference): the drawer pulls from the left edge
+      // — the whole row mirrors (the exit swaps edges with the
+      // scroll-top, the back stays inner). No per-control overrides.
+      .focus-stage.is-sidebar-left & {
+        flex-direction: row-reverse;
+      }
+
+      // The scroll-top pins the drawer-side edge: in the natural row
+      // the auto inline-start margin absorbs the free space (right
+      // edge); in the mirrored row the same declaration absorbs the
+      // free space on the opposite side (it flips with the pack
+      // direction).
+      .focus-content__scroll-top {
+        margin-inline-start: auto;
+      }
+    }
   }
 
   // The exit sits on the edge AWAY from the sidebar drawer (left by
@@ -941,7 +1040,8 @@ aside.focus-sidebar {
 
 // The generic one-line FV header (the RULE — every focused view that is
 // not the timeline's list state): ONE control cluster — gear innermost,
-// then the reserved scroll-top/back slots, the close X outermost —
+// then the scroll-top/back slots (empty slots drop out), the close X
+// outermost —
 // mirrored with the sidebar-side preference as a whole (the cluster
 // rides the edge away from the drawer in both states). The SAME class
 // serves the wide header row (the stage mounts one or the other per
@@ -978,15 +1078,16 @@ aside.focus-sidebar {
     // scroll-top's [hidden] flips and the composer's never-filled back
     // slot must not buy whitespace between the visible cluster buttons.
     // A slot without a visible child drops out entirely (reappears with
-    // its button). Wide keeps its reserved back slot (see the wide
-    // block's --back rule).
+    // its button). Desktop runs the same model via the base block's
+    // desktop rule.
     .fv-header__slot:not(:has(> :not([hidden]))) {
       display: none;
     }
   }
 
   // The CONTROL cluster: the gear sits innermost, the close pins the
-  // OUTER edge in every mirror state, the reserved slots sit between.
+  // OUTER edge in every mirror state, the slots sit between (empty
+  // slots drop out — no gaps).
   // DOM order is [gear, scroll slot, back slot, close]; the default
   // (sidebar right) cell rests at the flex start (left edge), so the
   // row reverses (close outermost at the left edge, the gear innermost
@@ -1033,6 +1134,16 @@ aside.focus-sidebar {
 
 // Right twin: slides from the right edge, rounding on the left.
 // Content: stacked settings sections (see mountSettingsSidebar).
+// The ONE aside, every surface: the horizontal padding lives ON the
+// aside (not on its hosts) — the hosts are sized to
+// $focus-sidebar-box-w, so the aside's CONTENT width is
+// $focus-sidebar-w in the SV slide-in, the phone drawer and the wide
+// grid column alike.
+aside.focus-sidebar {
+  box-sizing: border-box;
+  padding: 0 $gap $gap;
+}
+
 .focus-settings-sidebar {
   right: 0;
   transform: translateX(100%);
@@ -1092,7 +1203,8 @@ aside.focus-sidebar {
       top: 0;
       bottom: 0;
       right: 0;
-      width: $focus-sidebar-w;
+      // Container width: content budget + the base aside padding.
+      width: $focus-sidebar-box-w;
       // Above ALL shell content — including the circles' diode badges
       // (same level the old nav wrapper used); below modals/toasts.
       z-index: $z-fullscreen-overlay;
@@ -1100,11 +1212,10 @@ aside.focus-sidebar {
       transition: $transition-all;
       will-change: transform;
       box-sizing: border-box;
-      padding: 0 $gap $gap;
       border-radius: $radius-xl 0 0 $radius-xl;
-      background: color-mix(in srgb, var(--color-1) 82%, transparent);
-      backdrop-filter: blur(10px) saturate(1.2);
-      -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      // Opaque color-2 (no glass): glass melted panel + lasche into one
+      // unreadable surface.
+      background: var(--color-2);
 
       &.is-open {
         transform: none;
@@ -1152,17 +1263,17 @@ aside.focus-sidebar {
       place-items: center;
       position: fixed;
       top: 50%;
-      right: $focus-sidebar-w;
-      transform: translateY(-50%) translateX($focus-sidebar-w);
+      right: $focus-sidebar-box-w;
+      transform: translateY(-50%) translateX($focus-sidebar-box-w);
       transition: $transition-all;
       width: 40px;
       height: 56px;
       padding: 0;
       border: none;
       border-radius: $radius-xl 0 0 $radius-xl;
-      background: color-mix(in srgb, var(--color-1) 82%, transparent);
-      backdrop-filter: blur(10px) saturate(1.2);
-      -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      // Opaque color-2 (no glass): glass melted the tab into the drawer
+      // behind it.
+      background: var(--color-2);
       color: var(--color-4);
       cursor: pointer;
       // Same layer as the drawer (above the dismiss overlay — the tab
@@ -1181,8 +1292,8 @@ aside.focus-sidebar {
     // Sidebar LEFT (preference): mirrored.
     .focus-stage.is-sidebar-left:has(.focus-main-layout.is-focused) & {
       right: auto;
-      left: $focus-sidebar-w;
-      transform: translateY(-50%) translateX(-$focus-sidebar-w);
+      left: $focus-sidebar-box-w;
+      transform: translateY(-50%) translateX(calc(-1 * $focus-sidebar-box-w));
       border-radius: 0 $radius-xl $radius-xl 0;
     }
 
@@ -1323,6 +1434,62 @@ aside.focus-sidebar section.meta {
   margin-bottom: $gap;
 }
 
+// The SV hint bubble (nn-tooltip look, but interactive): how to move/
+// hide the circles — long-press on touch tiers, hover on desktop. Rides
+// every SV entry until opted out ("Don't show again", per account); the
+// close button dismisses only the current visit. Bottom-right, above
+// the composer bar.
+.focus-sv-hint {
+  // nn-tooltip is a hover popup (hidden, no pointer events) — this one
+  // is a persistent, interactive hint card.
+  visibility: visible;
+  pointer-events: auto;
+  top: auto;
+  left: auto;
+  right: $gap;
+  bottom: calc($gap * 2);
+  max-width: 20rem;
+  padding: $gap;
+  display: grid;
+  gap: calc($gap / 2);
+
+  // Header row: globally a plain block element (no styles in
+  // _tooltip.scss) — the layout comes hint-scoped and flex-free:
+  // two-column grid, "Hint" left, close right, height = the 2rem button.
+  .nn-tooltip__header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+
+    h2 {
+      margin-bottom: 0;
+    }
+  }
+
+  .focus-sv-hint__text {
+    margin: 0;
+  }
+
+  // Right-aligned compact row (no full-width section pill in the bubble).
+  .focus-sv-hint__dontshow {
+    width: fit-content;
+    margin-left: auto;
+    justify-content: flex-start; // row-reverse: packs the pair to the right
+    gap: calc($gap / 2);
+    padding: calc($gap / 4) 0;
+    background: transparent;
+
+    &:hover {
+      background: transparent;
+    }
+
+    span {
+      @extend %small;
+      color: var(--color-5);
+    }
+  }
+}
+
 // Sidebar LEFT (preference): the SV slide-in runs from the left edge,
 // handle on its right rim. The is-open mirror must outrank the base
 // .is-open transform (same-source specificity would tie).
@@ -1333,6 +1500,10 @@ aside.focus-sidebar section.meta {
 
   &.is-open {
     transform: none;
+  }
+
+  &__panel {
+    border-radius: 0 $radius-xl $radius-xl 0;
   }
 
   &__handle {
@@ -1913,6 +2084,19 @@ main.focus-content.focus-fly-v2,
   margin: 0;
   pointer-events: none;
   z-index: $z-hide-flight;
+  // The ball is transform-driven every frame — its own compositor layer
+  // paints once, then only moves (swarm smoothness on phones).
+  will-change: transform;
+
+  // Clone diet: the flying ball carries no live decoration — inner
+  // animations/transitions would re-paint the layer every frame.
+  &,
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .focus-fly-landing-v2 {
@@ -1942,6 +2126,9 @@ main.focus-content.focus-fly-v2,
   border-radius: $radius-full;
   background: var(--color-3); // light purple — visible on every theme
   box-shadow: $text-glow;
+  // Opacity + scale play on their own layer — painted once, faded by
+  // the compositor (swarm dots must not re-paint the main thread).
+  will-change: transform, opacity;
 }
 
 @keyframes focus-fly-land-v2 {

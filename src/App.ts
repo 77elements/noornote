@@ -1064,6 +1064,18 @@ export class App {
       'recipes',
       true
     );
+    // /faces → the Faces object (v2, own circle; the profile-recognition
+    // settings as its surface). Classic keeps its own Profile Recognition
+    // page under Settings — here the path only guards the nip19 catch-all.
+    // Registered like /search and /recipes (v2-only object paths).
+    this.router.register(
+      '/faces',
+      () => {
+        if (!isFocusUiActive()) this.router.navigate('/');
+      },
+      'faces',
+      true
+    );
     // /addons (no slug) → overview page with all addon tiles
     this.registerRoute(
       '/addons',

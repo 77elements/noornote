@@ -27,31 +27,40 @@ export class WordFilterAddonView extends View {
     if (this.v2OnDemand) {
       void AddonLoader.getInstance().ensureLoaded('wordfilter');
     }
+    // v2: NO Enable switch — "enabled" IS the unhidden state (the hidden
+    // store drives the machinery flag via applyDomainShutdown/
+    // reconcileDomainShutdown). The object shows only the word manager.
+    // v1 keeps the classic switch (the addon's master control there).
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Word Filter')}</h1>
-        <section class="section" id="content-word-filter-settings-content"></section>
+        ${this.v2OnDemand ? '' : '<section class="section" id="content-word-filter-settings-content"></section>'}
         <div data-addon-content="wordfilter"></div>
       </div>
     `;
-    this.settings = new ContentWordFilterSettings();
-    this.settings.mount(this.container);
 
     this.contentEl = this.container.querySelector(
       '[data-addon-content="wordfilter"]'
     ) as HTMLElement;
 
-    if (isContentWordFilterEnabled()) {
+    if (this.v2OnDemand) {
+      // Unhidden object = the filter is active: the word list mounts
+      // unconditionally (no enable gate, no toggle subscription).
       this.mountContent();
-    }
-
-    this.toggleSubId = TypedEventBus.getInstance().on(
-      'content-word-filter:toggle',
-      (payload: { enabled: boolean }) => {
-        if (payload.enabled) this.mountContent();
-        else this.unmountContent();
+    } else {
+      this.settings = new ContentWordFilterSettings();
+      this.settings.mount(this.container);
+      if (isContentWordFilterEnabled()) {
+        this.mountContent();
       }
-    );
+      this.toggleSubId = TypedEventBus.getInstance().on(
+        'content-word-filter:toggle',
+        (payload: { enabled: boolean }) => {
+          if (payload.enabled) this.mountContent();
+          else this.unmountContent();
+        }
+      );
+    }
   }
 
   private mountContent(): void {

@@ -75,10 +75,10 @@ export class DeleteNoteModal {
       </div>
 
       <div class="delete-note-modal__actions">
-        <button class="btn btn--passive" data-action="cancel">
+        <button class="btn btn--passive modal-cancel-btn" data-action="cancel">
           Cancel
         </button>
-        <button class="btn btn--danger" data-action="delete">
+        <button class="btn btn--danger modal-confirm-btn" data-action="delete">
           Delete Note
         </button>
       </div>
@@ -108,32 +108,38 @@ export class DeleteNoteModal {
   }
 
   /**
-   * Handle deletion
+   * Handle deletion. The publish fans out to many relays and can take
+   * seconds — the modal closes INSTANTLY and the toast confirms the
+   * kick-off (nothing feels frozen); the detached result only toasts
+   * errors and removes the note from the timeline on success.
    */
   private async handleDelete(): Promise<void> {
     if (!this.currentOptions) return;
+    const eventId = this.currentOptions.eventId;
+    this.currentOptions = null;
 
-    try {
-      const success = await (this.postsApi
-        .get()
-        ?.deleteEvent(this.currentOptions.eventId) ?? Promise.resolve(false));
+    // Instant feedback first — the slow part runs detached below.
+    this.modalService.hide();
+    ToastService.show(_('Deletion request is being sent'), 'info');
 
-      if (success) {
-        // Close modal
-        this.modalService.hide();
+    void (async () => {
+      try {
+        const success = await (this.postsApi.get()?.deleteEvent(eventId) ??
+          Promise.resolve(false));
 
-        // Notify UI to remove note from timeline
-        const eventBus = TypedEventBus.getInstance();
-        eventBus.emit('note:deleted', { eventId: this.currentOptions.eventId });
-      } else {
-        ToastService.show(_('Failed to send deletion request'), 'error');
+        if (success) {
+          // Notify UI to remove note from timeline.
+          TypedEventBus.getInstance().emit('note:deleted', { eventId });
+        } else {
+          ToastService.show(_('Failed to send deletion request'), 'error');
+        }
+      } catch (error) {
+        console.error('Failed to delete note:', error);
+        ToastService.show(
+          _('An error occurred while deleting the note'),
+          'error'
+        );
       }
-    } catch (error) {
-      console.error('Failed to delete note:', error);
-      ToastService.show(
-        _('An error occurred while deleting the note'),
-        'error'
-      );
-    }
+    })();
   }
 }

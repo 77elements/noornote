@@ -14,9 +14,12 @@ import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { LazyModuleApi } from '../../core/LazyModuleApi';
 import { _ } from '../../i18n';
 import type { ReactionsModuleApi } from '../../modules/reactions/contracts';
+import type { PostsModuleApi } from '../../modules/posts/contracts';
 import { resolveReactionEmoji } from '../../helpers/formatCustomEmojis';
 import { escapeHtml } from '../../helpers/escapeHtml';
 import { setupUserMentionHandlers } from '../../helpers/UserMentionHelper';
+import { Tooltip } from './Tooltip';
+import { getViewNavigationController } from '../../services/ViewNavigationController';
 import {
   buildEmojiMenu,
   buildChildrenContainer,
@@ -40,6 +43,7 @@ export class LikesList {
   private noteId: string;
   private authorPubkey: string;
   private reactionsApi = new LazyModuleApi<ReactionsModuleApi>('reactions');
+  private postsApi = new LazyModuleApi<PostsModuleApi>('posts');
   /** Original reacted-to event — required for NIP-25-compliant reactions on
    *  addressable events (long-form articles etc.) and used as the "react with
    *  the same emoji" target for top-level badges. */
@@ -47,6 +51,10 @@ export class LikesList {
 
   /** reaction-on-reaction tree + shared render context. */
   private ctx: ReactionThreadContext | null = null;
+
+  /** Reaction id → number of kind:1111 comments in its thread (batched
+   *  fetch; only ids with ≥1 comment appear). Drives the "T{n}" badges. */
+  private replyCounts: Map<string, number> = new Map();
 
   constructor(
     reactionEvents: NostrEvent[],
@@ -95,6 +103,14 @@ export class LikesList {
       profiles,
       dropdowns: [],
     };
+    // Reply-thread counts for the top-level reactions (one batched request).
+    // The count query is kind-agnostic (NIP-22 comments by #e/#E), so the
+    // zap count reader works for reaction ids as-is.
+    const ids = rootIds.filter(id => !this.replyCounts.has(id));
+    if (ids.length > 0) {
+      const counts = await this.reactionsApi.get()?.getZapReplyCounts(ids);
+      if (counts) this.replyCounts = counts;
+    }
     this.element = this.createElement();
   }
 
@@ -199,6 +215,25 @@ export class LikesList {
           countHtml
         )
       );
+
+      // T{n} badge when the representative reaction has a comment thread —
+      // mirrors the zap receipt badge (same reader, same openView seam).
+      const replyCount = rep.id ? (this.replyCounts.get(rep.id) ?? 0) : 0;
+      if (replyCount > 0 && rep.id) {
+        const threadBadge = document.createElement('div');
+        threadBadge.className = 'likes-list__thread-badge';
+        threadBadge.textContent = `T${replyCount}`;
+        Tooltip.attach(threadBadge, 'See reaction comment thread');
+        threadBadge.addEventListener('click', e => {
+          e.stopPropagation();
+          // Prime the cache so the reaction-rooted SNV opens instantly.
+          this.postsApi.get()?.registerNote(rep);
+          // No click event on purpose: right-pane opens the thread as a NEW
+          // tab so the original note tab stays reachable.
+          getViewNavigationController().openView('single-note', rep.id);
+        });
+        badgeRow.appendChild(threadBadge);
+      }
 
       scrollContainer.appendChild(badgeRow);
       if (childrenWrap) badgeRow.appendChild(childrenWrap);

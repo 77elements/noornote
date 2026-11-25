@@ -32,3 +32,13 @@ export function setProfileRecognitionWindow(value: number): void {
   );
   localStorage.setItem(STORAGE_KEY, 'false');
 }
+
+/**
+ * Boolean master switch for the v2 hidden-object machinery (hide =
+ * OFF): mirrors the v1 settings switch semantics exactly — enabling
+ * resets the window to the 90-day default, disabling writes 0. The
+ * window value itself is NOT preserved across hide/unhide (same as v1).
+ */
+export function setProfileRecognitionEnabled(enabled: boolean): void {
+  setProfileRecognitionWindow(enabled ? 90 : 0);
+}

@@ -65,9 +65,9 @@ export class PrivacySettingsSection extends SettingsSection {
         id: 'follows',
         title: _('Follow Lists'),
         listName: _('follow lists'),
-        switchLabel: _('Use private follow lists (NIP-51)'),
+        switchLabel: _('Use private follows (NIP-51)'),
         description: _(
-          'Private follow lists (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
+          'Private Follows (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
         ),
         viewButtonLabel: _('View Follows'),
         isEnabled: () => this.followListOrch.isPrivateFollowsEnabled(),

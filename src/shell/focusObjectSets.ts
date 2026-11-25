@@ -22,11 +22,63 @@ export interface FocusObjectSet {
   visible: string[];
 }
 
+/** The Social min. core — Social max. builds on it (shared list, one
+ * source: the max. set is min. + extras by definition). `about` rides in
+ * every set: it carries the legal information (locked domain). */
+const SOCIAL_MIN_VISIBLE = [
+  'social',
+  'follows',
+  'notifications',
+  'muted',
+  'profile',
+  'about',
+];
+
+/** Social max. = the min. core + the read/browse extras (user-picked
+ * list) — everything else stays hidden. */
+const SOCIAL_MAX_VISIBLE = [
+  ...SOCIAL_MIN_VISIBLE,
+  'bookmarks',
+  'tribes',
+  'search',
+  'custom-emojis',
+  'follow-packs',
+  'media',
+  'scheduled-posts',
+  'analytics',
+  'badges',
+  'follower-notification',
+  'word-filter',
+];
+
 export const FOCUS_OBJECT_SETS: FocusObjectSet[] = [
   {
     id: 'social-minimal',
-    label: _('Social Media (minimal)'),
-    visible: ['social', 'follows', 'notifications', 'muted', 'profile'],
+    label: _('Social min.'),
+    visible: SOCIAL_MIN_VISIBLE,
+  },
+  {
+    id: 'social-max',
+    label: _('Social max.'),
+    visible: SOCIAL_MAX_VISIBLE,
+  },
+  {
+    id: 'other-stuff',
+    label: _('Other Stuff'),
+    // Nostr backronym: "Notes and other stuff transmitted by relays" —
+    // this workspace is the other stuff: the STRICT complement of Social
+    // max. (no social objects at all, computed so a future non-social
+    // domain lands here automatically), plus the two the dependency graph
+    // forces in: notifications (articles/marketplace/live-streams require
+    // it) and profile (locked).
+    visible: [
+      ...FOCUS_DOMAINS.map(d => d.id).filter(
+        id => !SOCIAL_MAX_VISIBLE.includes(id)
+      ),
+      'notifications',
+      'profile',
+      'about', // locked — the complement alone would drop it
+    ],
   },
   {
     id: 'everything',

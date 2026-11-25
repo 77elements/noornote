@@ -46,6 +46,9 @@ import {
   composerActionsHtml,
   composerSwitchTabPreviewHtml,
   mountComposerExpiryDropdown,
+  updateComposerExpiryHint,
+  syncComposerExpiryPicked,
+  composerExpiryHintHtml,
   composerScheduleHintHtml,
   updateComposerScheduleHint,
   updateComposerPostButtonLabel,
@@ -106,6 +109,9 @@ export class PostNoteModal {
   private isNSFW: boolean = false;
   private scheduledAt: number | null = null;
   private highlightSource: HighlightSource | null = null;
+  /** Quote-ref prefill: focus + cursor at the very start on open (the
+   * prefill carries the 2-line gap above the reference). */
+  private cursorAtStart = false;
   // Per-post custom client tag — overrides the global "via NoorNote" UI setting
   // for this one note. Empty = fall back to the UI setting (see AuthService.signEvent).
   private customClientTag: string = '';
@@ -140,14 +146,20 @@ export class PostNoteModal {
   public show(
     options?:
       | string
-      | { initialContent?: string; highlightSource?: HighlightSource }
+      | {
+          initialContent?: string;
+          highlightSource?: HighlightSource;
+          cursorAtStart?: boolean;
+        }
   ): void {
     let initialContent: string | undefined;
+    this.cursorAtStart = false;
     if (typeof options === 'string') {
       initialContent = options;
     } else if (options) {
       initialContent = options.initialContent;
       this.highlightSource = options.highlightSource ?? null;
+      this.cursorAtStart = options.cursorAtStart ?? false;
     }
 
     this.currentTab = 'edit';
@@ -173,6 +185,17 @@ export class PostNoteModal {
 
     setTimeout(() => {
       this.setupEventHandlers();
+      // Quote-ref prefill: the cursor waits 2 lines above the reference
+      // — type the comment immediately, no click-cursor-Enter dance.
+      if (this.cursorAtStart) {
+        const textarea = document.querySelector(
+          '.post-note-modal [data-textarea]'
+        ) as HTMLTextAreaElement | null;
+        if (textarea) {
+          textarea.focus();
+          textarea.setSelectionRange(0, 0);
+        }
+      }
     }, 0);
   }
 
@@ -322,13 +345,13 @@ export class PostNoteModal {
       toolbarHtml: this.controls.toolbar.render(),
       optionsId: 'post-note-options-container',
       expiryId: 'post-note-expiry-container',
+      expiryHintId: 'post-note-expiry-hint',
+      expiryHintHtml: composerExpiryHintHtml(this.expiresInSeconds),
       hintId: 'post-note-schedule-hint',
       hintHtml: this.renderScheduleHintHtml(),
       showSaveDraft: !this.highlightSource,
       isValid,
       postLabel: label,
-      // v1 modal: the classic .btn system (btn-v2 is v2-only).
-      buttonVariant: 'v1',
     });
   }
 
@@ -357,6 +380,29 @@ export class PostNoteModal {
       expiresInSeconds: this.expiresInSeconds,
       onSeconds: seconds => {
         this.expiresInSeconds = seconds;
+        this.updateExpiryHint();
+      },
+    });
+    this.updateExpiryHint();
+  }
+
+  /**
+   * Update the expiry hint block (no full re-render).
+   * Click-handler is attached via event delegation on the hint root,
+   * so it survives any subsequent innerHTML replacements.
+   */
+  private updateExpiryHint(): void {
+    updateComposerExpiryHint({
+      scope: document,
+      hintId: 'post-note-expiry-hint',
+      expiresInSeconds: this.expiresInSeconds,
+      onClear: () => {
+        this.expiresInSeconds = undefined;
+        if (this.controls.expiryDropdown) {
+          this.controls.expiryDropdown.setValue('');
+          syncComposerExpiryPicked(this.controls.expiryDropdown);
+        }
+        this.updateExpiryHint();
       },
     });
   }

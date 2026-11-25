@@ -67,6 +67,9 @@ import {
   composerActionsHtml,
   composerSwitchTabPreviewHtml,
   mountComposerExpiryDropdown,
+  updateComposerExpiryHint,
+  syncComposerExpiryPicked,
+  composerExpiryHintHtml,
   composerScheduleHintHtml,
   updateComposerScheduleHint,
   updateComposerPostButtonLabel,
@@ -150,6 +153,9 @@ export class NewNoteView extends View {
     'new-note-media-strip'
   );
   private highlightSource: HighlightSource | null = null;
+  /** Quote-ref prefill: focus + cursor at the very start on mount (the
+   * prefill carries the 2-line gap above the reference). */
+  private cursorAtStart = false;
   /** Reply mode: the parent reference (null = regular note composer). */
   private readonly replyRef: string | null = null;
   /** Reply mode: the parent event (prefetched or resolved from the ref). */
@@ -187,6 +193,7 @@ export class NewNoteView extends View {
 
     const request = takePendingComposerRequest();
     const initialContent = request?.initialContent;
+    this.cursorAtStart = request?.cursorAtStart ?? false;
     this.highlightSource = request?.highlightSource ?? null;
     // Reply mode: the handoff carries the prefetched parent when the
     // opening click had it at hand (instant open — no fetch roundtrip).
@@ -197,6 +204,9 @@ export class NewNoteView extends View {
     this.customClientTag = '';
     this.loadRelayConfiguration();
 
+    // Tab close / reload guard — torn down in destroy().
+    window.addEventListener('beforeunload', this.beforeUnloadHandler);
+
     this.render();
     // Attach event handlers on the next tick: the element is mounted into
     // the column / view container only after the constructor returns, and
@@ -204,6 +214,17 @@ export class NewNoteView extends View {
     // (same deferred setup the classic modal uses).
     setTimeout(() => {
       this.setupEventHandlers();
+      // Quote-ref prefill: the cursor waits 2 lines above the reference
+      // — type the comment immediately, no click-cursor-Enter dance.
+      if (this.cursorAtStart) {
+        const textarea = this.container.querySelector(
+          '[data-textarea]'
+        ) as HTMLTextAreaElement | null;
+        if (textarea) {
+          textarea.focus();
+          textarea.setSelectionRange(0, 0);
+        }
+      }
     }, 0);
 
     // Reply mode without a prefetched parent (deep link, reload, draft):
@@ -239,17 +260,48 @@ export class NewNoteView extends View {
    * draft?" first (mirrors the modal's guard on every dismiss path).
    */
   confirmBack(): boolean {
-    if (this.closing || this.highlightSource) return true;
-    const textarea = this.container.querySelector(
-      '[data-textarea]'
-    ) as HTMLTextAreaElement | null;
-    const content = (textarea ? textarea.value : this.content).trim();
+    return this.confirmLeave();
+  }
+
+  /**
+   * Close-intent veto (stage close / object switch): the same dialog,
+   * but the completion is the CALLER's leave action — a close must land
+   * on the start grid, a switch on the other object, not on the
+   * object's list (the Back intent's landing).
+   */
+  confirmClose(onDecided: () => void): boolean {
+    return this.confirmLeave(onDecided);
+  }
+
+  /** Shared leave guard: false defers via the save-draft dialog. */
+  private confirmLeave(after?: () => void): boolean {
+    const content = this.unsentContent();
     if (!content) return true;
-    queueMicrotask(() => void this.askSaveDraftThenClose(content));
+    queueMicrotask(() => void this.askSaveDraftThenClose(content, after));
     return false;
   }
 
+  /** Trimmed unsent content — '' when clean, closing, or highlight mode. */
+  private unsentContent(): string {
+    if (this.closing || this.highlightSource) return '';
+    const textarea = this.container.querySelector(
+      '[data-textarea]'
+    ) as HTMLTextAreaElement | null;
+    return (textarea ? textarea.value : this.content).trim();
+  }
+
+  /**
+   * Tab close / reload guard (ArticleEditorView parity): the DOM cannot
+   * host a custom modal while unloading — the browser's native dialog
+   * asks instead. preventDefault() (not returnValue) is the modern
+   * activation form.
+   */
+  private beforeUnloadHandler = (e: BeforeUnloadEvent): void => {
+    if (this.unsentContent()) e.preventDefault();
+  };
+
   destroy(): void {
+    window.removeEventListener('beforeunload', this.beforeUnloadHandler);
     this.parentFetchAborted = true;
     this.cleanup();
     // Safety net for close paths that bypass onClose (e.g. account
@@ -594,6 +646,8 @@ export class NewNoteView extends View {
       toolbarHtml: this.controls.toolbar.render(),
       optionsId: 'new-note-options-container',
       expiryId: 'new-note-expiry-container',
+      expiryHintId: 'new-note-expiry-hint',
+      expiryHintHtml: composerExpiryHintHtml(this.expiresInSeconds),
       hintId: 'new-note-schedule-hint',
       hintHtml: this.renderScheduleHintHtml(),
       showSaveDraft: !this.highlightSource,
@@ -602,8 +656,6 @@ export class NewNoteView extends View {
       showCancel: false,
       isValid,
       postLabel: label,
-      // v2 surface: the action row speaks the btn-v2 system.
-      buttonVariant: 'v2',
     });
   }
 
@@ -634,6 +686,7 @@ export class NewNoteView extends View {
       expiresInSeconds: this.expiresInSeconds,
       onSeconds: seconds => {
         this.expiresInSeconds = seconds;
+        this.updateExpiryHint();
       },
     });
     // The clock joins the toolbar row (the chrome trio's last slot —
@@ -644,6 +697,28 @@ export class NewNoteView extends View {
       '.post-note-toolbar'
     ) as HTMLElement | null;
     if (dropdownEl && row) row.appendChild(dropdownEl);
+    this.updateExpiryHint();
+  }
+
+  /**
+   * Update the expiry hint block (no full re-render).
+   * Click-handler is attached via event delegation on the hint root,
+   * so it survives any subsequent innerHTML replacements.
+   */
+  private updateExpiryHint(): void {
+    updateComposerExpiryHint({
+      scope: this.container,
+      hintId: 'new-note-expiry-hint',
+      expiresInSeconds: this.expiresInSeconds,
+      onClear: () => {
+        this.expiresInSeconds = undefined;
+        if (this.controls.expiryDropdown) {
+          this.controls.expiryDropdown.setValue('');
+          syncComposerExpiryPicked(this.controls.expiryDropdown);
+        }
+        this.updateExpiryHint();
+      },
+    });
   }
 
   /**
@@ -1021,7 +1096,10 @@ export class NewNoteView extends View {
    * Ask whether to keep the unsent note as a draft, then close.
    * Yes → persist via NoteDraftService; No (incl. ESC on the dialog) → discard.
    */
-  private async askSaveDraftThenClose(content: string): Promise<void> {
+  private async askSaveDraftThenClose(
+    content: string,
+    after?: () => void
+  ): Promise<void> {
     const isReply = !!this.replyRef;
     const save = await ModalService.getInstance().confirm({
       title: _('Save as draft?'),
@@ -1052,7 +1130,10 @@ export class NewNoteView extends View {
       this.closing = true;
       this.cleanup();
       this.releaseOnDemandAddons();
-      this.onClose();
+      // Back intent (no completion given): the object's list. Close /
+      // switch intents: the CALLER's leave action (stage close, object
+      // switch) — the guard must not decide the landing.
+      (after ?? (() => this.onClose()))();
     };
     const onPop = (): void => proceed();
     window.addEventListener('popstate', onPop, { once: true });

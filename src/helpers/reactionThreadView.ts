@@ -208,6 +208,18 @@ async function reactToReaction(
 }
 
 /**
+ * Reply to a reaction (NIP-22 comment on the kind:7) — exactly the zap-reply
+ * pattern: the comment thread roots at the reaction event itself. The composer
+ * seam picks the right shell (v2 flat reply view / v1 ReplyModal) and the
+ * composer defaults to kind:1111 for non-kind:1 parents.
+ */
+async function replyToReaction(reaction: NostrEvent): Promise<void> {
+  if (!reaction.id) return;
+  const { openReplyComposer } = await import('./composerHandoff');
+  openReplyComposer(reaction.id, reaction);
+}
+
+/**
  * Build the emoji as a pulldown. `emojiHtml` is the emoji itself (wrapped in its
  * own `.reaction-menu__emoji` container); `extraHtml` is an optional sibling
  * rendered after it (e.g. the aggregated count on a top-level badge) — kept as a
@@ -229,6 +241,13 @@ export function buildEmojiMenu(
         label: `${emojiHtml} Add the same emoji`,
       },
       { value: 'to', label: '❤️ React to this reaction' },
+      // Reactions are human-signed (no anonymous case like zaps) — the reply
+      // option is always available.
+      {
+        value: 'reply',
+        label:
+          '<svg width="14" height="14" style="display: inline;"><use href="#icon-reply"/></svg> Reply to Reaction',
+      },
     ],
     selectedValue: '',
     className: 'reaction-menu',
@@ -243,6 +262,7 @@ export function buildEmojiMenu(
         );
       else if (value === 'to')
         void reactToReaction(reaction, dd.getElement(), ctx);
+      else if (value === 'reply') void replyToReaction(reaction);
     },
   });
   ctx.dropdowns.push(dd);

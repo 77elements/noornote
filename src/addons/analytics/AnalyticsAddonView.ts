@@ -786,6 +786,19 @@ export class AnalyticsAddonView extends View {
       });
   }
 
+  /**
+   * Pull-to-refresh (v2): force a full analytics run — the same path the
+   * overview's Refresh button takes (the view's own subscriptions paint
+   * the new numbers). No view rebuild.
+   */
+  public refresh(): void {
+    void AnalyticsService.getInstance()
+      .startRun({ forceFull: true })
+      .catch(() => {
+        /* failures are diagLogged per collector */
+      });
+  }
+
   private setRefreshState(zone: HTMLElement | null, running: boolean): void {
     if (!zone) return;
     const btn = zone.querySelector<HTMLButtonElement>(

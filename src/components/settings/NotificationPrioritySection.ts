@@ -78,6 +78,7 @@ export class NotificationPrioritySection extends SettingsSection {
       { type: 'quote', label: _('Quotes') },
       { type: 'zap', label: _('Zaps') },
       { type: 'zap-reply', label: _('Zap Reply') },
+      { type: 'reaction-reply', label: _('Reaction Reply') },
       { type: 'mention', label: _('Mentions') },
       { type: 'image-tag', label: _('Image Tags') },
       { type: 'repost', label: _('Reposts') },

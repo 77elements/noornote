@@ -105,8 +105,10 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // +3 (2026-11-19): the group-chats always-on poller starts ~25–30 s
   // AFTER login (delayed by design) — GroupChatsService.tick ×1 +
   // GroupChatsGroupClient fetch loops ×2 — and were below the original
-  // ~18 s calibration window.
-  maxIntervals: 25,
+  // ~18 s calibration window. +1 (2026-11-24): faces (profile-recognition)
+  // joined as a focus object — visible circle = machinery ON, the
+  // profile-blinking interval runs while the recognition window is active.
+  maxIntervals: 26,
   knownIntervalOrigins: [
     {
       pattern: 'main.ts',
@@ -118,8 +120,11 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
       reason:
         'Addon runtime background jobs (always-on reasons only; count ' +
         'scales with user-enabled addons — 7th job from the newly ' +
-        'enabled calendar/marketplace/follow-packs family)',
-      max: 7,
+        'enabled calendar/marketplace/follow-packs family; 8th job from ' +
+        'faces (profile-recognition) joining as a focus object — ' +
+        'visible circle = machinery ON, profile blinking runs while the ' +
+        'recognition window is active)',
+      max: 8,
     },
     {
       pattern: 'NostrTransport.doConnect',
@@ -208,8 +213,9 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
     },
     {
       pattern: 'ndk-cache-dexie',
-      reason: 'Upstream NDK cache dump timer (maxSize > 0)',
-      max: 2,
+      reason:
+        'Upstream NDK cache dump timer from NDKCacheAdapterDexie.processFilter, self-clearing; stable x4 on the reference account (6 relays, active subscriptions), no growth across guard runs',
+      max: 4,
     },
   ],
   forbiddenIntervalOrigins: [
@@ -510,7 +516,7 @@ export function evaluateLoadGuard(
       ok: false,
       warnings,
       violations: [
-        'Focus UI is not the active interface — run the guard on a clean v2 surface (?focusui=1 or typed trigger)',
+        'Focus UI is not the active interface — run the guard on a clean v2 surface (?focusui=1 or the v1 sidebar switch)',
       ],
     };
   }

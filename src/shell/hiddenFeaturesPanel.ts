@@ -17,6 +17,7 @@ import {
 } from './hiddenObjectsStore';
 import { flyChipsToGrid, flyUnhideToGrid } from './focusHideFlight';
 import { TypedEventBus } from '../core/TypedEventBus';
+import { ToastService } from '../services/ToastService';
 import { _ } from '../i18n';
 
 export class HiddenFeaturesPanel implements FocusSettingsView {
@@ -75,8 +76,24 @@ export class HiddenFeaturesPanel implements FocusSettingsView {
             ) ?? null
         ),
       false,
-      // Swarm done → the drawer closes itself (unhide-all only).
-      () => this.onRequestClose?.()
+      // Swarm done → one toast for the whole run: the count format for
+      // the flock, the object's name for a single ball. Then the drawer
+      // closes itself (unhide-all only).
+      () => {
+        if (chips.length) {
+          ToastService.show(
+            chips.length > 1
+              ? _('%s objects loaded into memory', chips.length)
+              : _(
+                  '%s loaded into memory',
+                  FOCUS_DOMAINS.find(d => d.id === chips[0]?.dataset.domainId)
+                    ?.label ?? ''
+                ),
+            'success'
+          );
+        }
+        this.onRequestClose?.();
+      }
     );
     saveHiddenObjectIds([]);
   };
@@ -121,13 +138,19 @@ export class HiddenFeaturesPanel implements FocusSettingsView {
           // Reverse flight (focusHideFlight.ts): clone the chip BEFORE
           // unhideObject() tears it down — the ball rides up to the
           // re-rendered circle. The unhide itself stays optimistic and
-          // unanimated; unhide-all (head link) stays instant.
+          // unanimated; unhide-all (head link) stays instant. The toast
+          // fires on landing (or instantly when no flight ran).
           flyUnhideToGrid(
             chip,
             () =>
               document.querySelector<HTMLElement>(
                 `main.focus-content[data-domain-id="${def.id}"]`
-              ) ?? null
+              ) ?? null,
+            () =>
+              ToastService.show(
+                _('%s loaded into memory', def.label),
+                'success'
+              )
           );
           unhideObject(def.id);
         });

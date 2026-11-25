@@ -38,8 +38,10 @@ export class FontSizeSwitcher {
         : 'btn btn--secondary btn--square';
     container.innerHTML = `
       <span class="font-size-switcher__label">${_('Font Size')}</span>
-      <button class="${btnClass} font-size-switcher__btn--decrease" type="button" title="${_('Decrease font size')}">&minus;</button>
-      <button class="${btnClass} font-size-switcher__btn--increase" type="button" title="${_('Increase font size')}">+</button>
+      <div class="font-size-switcher__btns">
+        <button class="${btnClass} font-size-switcher__btn--decrease" type="button" title="${_('Decrease font size')}">&minus;</button>
+        <button class="${btnClass} font-size-switcher__btn--increase" type="button" title="${_('Increase font size')}">+</button>
+      </div>
     `;
 
     container

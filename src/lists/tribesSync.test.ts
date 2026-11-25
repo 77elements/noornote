@@ -402,7 +402,7 @@ describe('tribes publishToRelays', () => {
     relay.published = [];
     await publishToRelays();
     const withTag = relay.published.find(p => p.kind === 30000);
-    expect(withTag?.tags ?? []).toContainEqual(['client', 'NoorNote']);
+    expect(withTag?.tags ?? []).toContainEqual(['client', 'NoorNote2']);
   });
 
   it('publishes the folder order as kind:30078 with a-tag coordinates and empty content', async () => {

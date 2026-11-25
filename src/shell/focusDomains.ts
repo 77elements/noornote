@@ -74,6 +74,13 @@ export interface FocusDomainSurfaceView {
    */
   reset?(): void;
   /**
+   * Pull-to-refresh (v2, Android): re-run the surface's data fetch — the
+   * v1 re-navigate equivalent (fresh fetch, content rebuilt at top).
+   * Optional: surfaces without refetchable content omit it; the stage
+   * attaches the gesture only on defs that set pullToRefresh.
+   */
+  refresh?(): Promise<void> | void;
+  /**
    * Per-object settings override for the ED-b (gear action): while this
    * surface shows its secondary detail, it can swap the domain's default
    * settings panel for a detail-specific one (e.g. the scheduled posts
@@ -91,6 +98,14 @@ export interface FocusDomainSurfaceView {
    * composer asks "Save as draft?" and re-triggers back afterwards).
    */
   confirmBack?(): boolean;
+  /**
+   * Close-intent veto — same dialog as confirmBack, but the completion
+   * is the CALLER's leave action (stage close / object switch), which
+   * the view invokes once the decision is made. The view's default
+   * onClose models the Back intent (list within the object), which is
+   * the wrong landing for a close/switch.
+   */
+  confirmClose?(onDecided: () => void): boolean;
   /**
    * Sync the browser URL with the surface's current state (list ↔
    * detail). Called by the stage when a surface (re)mounts, so a
@@ -176,6 +191,12 @@ export interface FocusSettingsDrawer {
    * view the panel stays empty (future: system logs + diag-log export).
    */
   setOnOpened(cb: (() => void) | null): void;
+  /**
+   * Re-sync the closed tab's label — hidden-object membership changed
+   * (hide flight landed / unhide swarm) and the label advertises the
+   * parked chips. Also refreshes a tooltip visible right now.
+   */
+  syncTabLabel(): void;
 }
 
 export interface FocusDomainDef {
@@ -203,6 +224,13 @@ export interface FocusDomainDef {
    * ownership cannot be queried off an instance.
    */
   viewTypes?: string[];
+  /**
+   * Pull-to-refresh opt-in (Android): the object's content comes from
+   * the relays and can gain new entries — the FV column gets the v1
+   * pull-down gesture. Static/local objects (tools, editors, computed
+   * views) stay without it.
+   */
+  pullToRefresh?: boolean;
   /**
    * Create the domain surface for the focus column. Async so heavy views
    * are dynamically imported (code-split) only when first focused.
@@ -243,6 +271,7 @@ export interface FocusDomainDef {
 export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'social',
+    pullToRefresh: true,
     label: _('Social Media'),
     icon: 'icon-home',
     route: '/timeline',
@@ -262,6 +291,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'articles',
+    pullToRefresh: true,
     label: _('Articles'),
     icon: 'icon-articles',
     route: '/articles',
@@ -277,6 +307,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'media',
+    pullToRefresh: true,
     label: _('Media'),
     icon: 'icon-video',
     route: '/media',
@@ -288,7 +319,24 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     },
   },
   {
+    id: 'marketplace',
+    pullToRefresh: true,
+    label: _('Marketplace'),
+    icon: 'icon-shopping-bag',
+    addon: true,
+    route: '/marketplace',
+    viewTypes: ['listing', 'write-listing', 'edit-listing'],
+    createSurface: marketplaceSurface,
+    primaryAction: {
+      label: _('Post Listing'),
+      run: () => delegateToFocusUi('write-listing'),
+    },
+    // list = the listing feed, detail = a listing (/listing/:naddr),
+    // secondary = the listing composer (/marketplace/post).
+  },
+  {
     id: 'recipes',
+    pullToRefresh: true,
     label: _('Recipes'),
     icon: 'icon-book-open',
     route: '/recipes',
@@ -298,6 +346,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'notifications',
+    pullToRefresh: true,
     label: _('Notifications'),
     icon: 'icon-notifications',
     route: '/notifications',
@@ -306,6 +355,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'messages',
+    pullToRefresh: true,
     label: _('Messages'),
     icon: 'icon-email',
     route: '/messages',
@@ -314,6 +364,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'bookmarks',
+    pullToRefresh: true,
     label: _('Bookmarks'),
     icon: 'icon-bookmark',
     route: '/lists',
@@ -322,6 +373,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'tribes',
+    pullToRefresh: true,
     label: _('Tribes'),
     icon: 'icon-tribe',
     route: '/tribes',
@@ -334,6 +386,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'follows',
+    pullToRefresh: true,
     label: _('Follows'),
     icon: 'icon-follows',
     route: '/follow-list',
@@ -345,6 +398,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'muted',
+    pullToRefresh: true,
     label: _('Muted'),
     icon: 'icon-mute',
     addon: true,
@@ -354,6 +408,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'profile',
+    pullToRefresh: true,
     label: _('Profile'),
     icon: 'icon-profile',
     route: '/profile',
@@ -362,6 +417,25 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSettings: profileSettings,
     // list = own profile (circle click), detail = foreign profile (seam
     // 'profile'), secondary = the flat profile editor (/profile/edit).
+  },
+  {
+    id: 'faces',
+    label: _('Faces'),
+    icon: 'icon-eye-open',
+    addon: true,
+    route: '/faces',
+    // Profile-recognition addon as an object (Group-Chats pattern): hide
+    // is the only switch, the settings live in the view. On-demand —
+    // entering loads the runtime, leaving releases it (ephemeral).
+    createSurface: focusAddonObjectSurface({
+      ephemeral: true,
+      load: async () => {
+        const { ProfileRecognitionAddonView } = await import(
+          '../addons/profile-recognition/ProfileRecognitionAddonView'
+        );
+        return new ProfileRecognitionAddonView();
+      },
+    }),
   },
   {
     id: 'search',
@@ -375,6 +449,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'custom-emojis',
+    pullToRefresh: true,
     label: _('Custom Emojis'),
     icon: 'icon-emoji',
     addon: true,
@@ -393,6 +468,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'live-streams',
+    pullToRefresh: true,
     label: _('Live Streams'),
     icon: 'icon-play',
     addon: true,
@@ -407,22 +483,8 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSurface: focusLiveStreamsSurface,
   },
   {
-    id: 'marketplace',
-    label: _('Marketplace'),
-    icon: 'icon-shopping-bag',
-    addon: true,
-    route: '/marketplace',
-    viewTypes: ['listing', 'write-listing', 'edit-listing'],
-    createSurface: marketplaceSurface,
-    primaryAction: {
-      label: _('Post Listing'),
-      run: () => delegateToFocusUi('write-listing'),
-    },
-    // list = the listing feed, detail = a listing (/listing/:naddr),
-    // secondary = the listing composer (/marketplace/post).
-  },
-  {
     id: 'follow-packs',
+    pullToRefresh: true,
     label: _('Follow Packs'),
     icon: 'icon-tribes-circles',
     addon: true,
@@ -439,7 +501,22 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
         navViewType: 'follow-pack',
         listRoute: '/follow-packs',
         detailRoute: naddr => `/follow-pack/${naddr}`,
-        createList: async () => new FollowPacksView(),
+        createList: async () => {
+          const { encodeNaddr } = await import('../services/NostrToolsAdapter');
+          return new FollowPacksView({
+            // Pack card click → routed detail (fv-header back + scroll-top,
+            // URL follows /follow-pack/:naddr). Same seam as the articles
+            // surface's onOpenArticle.
+            onOpenDetail: pack =>
+              void surface.openDetail(
+                encodeNaddr({
+                  kind: 39089,
+                  pubkey: pack.authorPubkey,
+                  identifier: pack.id,
+                })
+              ),
+          });
+        },
         createDetail: async naddr => {
           const { FollowPackDetailView } = await import(
             '../components/views/FollowPackDetailView'
@@ -511,6 +588,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'analytics',
+    pullToRefresh: true,
     label: _('Analytics'),
     icon: 'icon-trending-up',
     addon: true,
@@ -530,6 +608,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'badges',
+    pullToRefresh: true,
     label: _('Badges'),
     icon: 'icon-badge',
     addon: true,
@@ -547,6 +626,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'feedback-board',
+    pullToRefresh: true,
     label: _('Feedback Board'),
     icon: 'icon-grid-dots',
     addon: true,
@@ -577,6 +657,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'hashtag-subscriptions',
+    pullToRefresh: true,
     label: _('Hashtag Alerts'),
     icon: 'icon-tag',
     addon: true,
@@ -638,6 +719,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'follower-notification',
+    pullToRefresh: true,
     label: _('Follower Alerts'),
     icon: 'icon-bell',
     addon: true,
@@ -658,6 +740,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'group-chats',
+    pullToRefresh: true,
     label: _('Group Chats'),
     icon: 'icon-message',
     addon: true,
@@ -678,6 +761,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'wallet-balance',
+    pullToRefresh: true,
     label: _('Wallet Balance'),
     icon: 'icon-zap',
     addon: true,
@@ -693,6 +777,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'btc-price',
+    pullToRefresh: true,
     label: _('BTC Price'),
     icon: 'icon-trending-up',
     addon: true,
@@ -731,7 +816,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'about',
     label: _('About'),
-    icon: 'icon-info',
+    // § — the About object carries the legal information every
+    // installation must show (it is LOCKED, see focusDependencyGraph).
+    icon: 'icon-legal',
     route: '/about',
     // The ownerless classic AboutView as its own object (the LAST
     // circle): the classic layer is display:none under the shell, so the

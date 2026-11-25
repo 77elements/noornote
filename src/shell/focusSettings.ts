@@ -36,6 +36,10 @@ import {
 } from '../lists/bookmarks';
 import { isPrivateMutesEnabled, setPrivateMutesEnabled } from '../lists/mutes';
 import {
+  isClientTagEnabled,
+  setClientTagEnabled,
+} from '../helpers/clientTagSetting';
+import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../services/PerAccountLocalStorage';
@@ -184,10 +188,36 @@ export class FocusSocialSettings extends FocusSettingsPanel {
           </p>
         </div>
       </section>
+
+      <section class="section">
+        <div class="setting">
+          <span class="setting__label">${_('Add client tag')}</span>
+          <div class="setting__control" data-focus-setting="client-tag"></div>
+          <p class="setting__desc">
+            ${_('Marks notes you publish with a "via NoorNote" tag. Off by default.')}
+          </p>
+        </div>
+      </section>
     `;
   }
 
   protected bind(el: HTMLElement): void {
+    // Client tag (opt-in): marks published notes with "via NoorNote".
+    // Read by AuthService.signEvent at signing time — no event emission
+    // needed (the flag is read per signature, not cached anywhere).
+    this.mountSwitch(
+      el.querySelector('[data-focus-setting="client-tag"]'),
+      isClientTagEnabled(),
+      checked => {
+        setClientTagEnabled(checked);
+        ToastService.show(
+          checked
+            ? _('Posts will be signed with "via NoorNote"')
+            : _('Posts will be signed without client tag'),
+          'success'
+        );
+      }
+    );
     // Hide self-reposts + age gap (gap applies only while hidden).
     this.mountSwitch(
       el.querySelector('[data-focus-setting="hide-self-reposts"]'),
@@ -569,9 +599,9 @@ export class FocusPrivateListSettings extends FocusSettingsPanel {
 export const followsSettings = (): FocusSettingsView =>
   new FocusPrivateListSettings({
     hook: 'private-follows',
-    label: _('Use private follow lists (NIP-51)'),
+    label: _('Use private follows (NIP-51)'),
     description: _(
-      'Private follow lists (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
+      'Private Follows (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
     ),
     listName: _('follow lists'),
     isEnabled: () => isPrivateFollowsEnabled(),

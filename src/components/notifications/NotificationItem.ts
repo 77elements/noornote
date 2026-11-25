@@ -85,6 +85,7 @@ export class NotificationItem {
     this.attachISL();
     void this.loadZapsList();
     void this.loadResolvedPreview();
+    if (this.options.type === 'reaction-reply') void this.appendReactionEmoji();
   }
 
   /**
@@ -322,8 +323,43 @@ export class NotificationItem {
       type === 'reply' ||
       type === 'thread-reply' ||
       type === 'zap-reply' ||
+      type === 'reaction-reply' ||
       type === 'highlight'
     );
+  }
+
+  /**
+   * Reply-to-reaction notifications: append the reaction's own emoji to the
+   * action text — "[username] replied to your reaction 👍". The thread root
+   * (uppercase E, fallback lowercase e) is the kind:7 reaction; its content
+   * supplies the emoji. Decorative only — any failure leaves the plain text.
+   */
+  private async appendReactionEmoji(): Promise<void> {
+    try {
+      const reactionId =
+        this.options.event.tags.find((t: string[]) => t[0] === 'E')?.[1] ||
+        this.options.event.tags.find((t: string[]) => t[0] === 'e')?.[1];
+      if (!reactionId) return;
+      const reaction = await this.fetchOriginalNote(reactionId);
+      // Root must be a reaction — anything else (client bugs, weird threads)
+      // renders the plain text without an emoji.
+      if (reaction?.kind !== 7) return;
+      const actionEl = this.element.querySelector('.notification-item__action');
+      if (actionEl) actionEl.innerHTML += ` ${this.reactionEmojiFor(reaction)}`;
+    } catch {
+      // Decorative only.
+    }
+  }
+
+  /** Emoji HTML for a kind:7 event ('+' or empty → heart; NIP-30 shortcode
+   *  → <img>; else escaped content). Same read as the 'reaction' icon case. */
+  private reactionEmojiFor(event: NostrEvent): string {
+    const content = (event.content || '').trim();
+    if (!content || content === '+') return '♥';
+    if (content.startsWith(':') && content.endsWith(':')) {
+      return resolveReactionEmoji(event);
+    }
+    return escapeHtml(content);
   }
 
   /**
@@ -411,6 +447,7 @@ export class NotificationItem {
       case 'reply':
       case 'thread-reply':
       case 'zap-reply':
+      case 'reaction-reply':
         return `<svg width="18" height="18"><use href="#icon-thread-bubble"/></svg>`;
 
       case 'repost':
@@ -680,6 +717,10 @@ export class NotificationItem {
         return _('replied to %s that mentioned you', target);
       case 'zap-reply':
         return _('replied to your zap');
+      case 'reaction-reply':
+        // The reaction's own emoji is appended asynchronously (see
+        // appendReactionEmoji) once the kind:7 root event is fetched.
+        return _('replied to your reaction');
       case 'repost':
         return _('reposted your %s', target);
       case 'reaction':

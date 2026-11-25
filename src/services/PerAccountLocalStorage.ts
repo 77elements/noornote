@@ -124,6 +124,13 @@ export const StorageKeys = {
   // Hidden = circle gone AND code fully unloaded (RAM principle). Restore
   // via the ED-b "Hidden Features" panel. See shell/hiddenObjects.ts.
   FOCUS_UI_HIDDEN_OBJECTS: 'noornote_focus_ui_hidden_objects_map',
+  // One-time v1 → v2 addon migration: marker set after the v1 addon
+  // flags were mapped into FOCUS_UI_HIDDEN_OBJECTS (see
+  // shell/domainShutdown.ts migrateV1AddonsToHiddenStore).
+  FOCUS_UI_ADDON_MIGRATION_DONE: 'noornote_focus_ui_addon_migration_done_map',
+  // SV hint bubble ("don't show again"): how to move/hide the circles
+  // (long-press on touch tiers, hover on desktop). Per-account flag.
+  FOCUS_UI_SV_HINT_DONT_SHOW: 'noornote_focus_ui_sv_hint_dont_show_map',
   // FV side stacks rendered as compact chips instead of full circles
   // (the top-bar tools' compact toggle). Per-account view preference.
   FOCUS_UI_STACK_COMPACT: 'noornote_focus_ui_stack_compact_map',

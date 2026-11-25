@@ -196,6 +196,15 @@ export class BtcPriceAddonView extends View {
     return this.container;
   }
 
+  /**
+   * Pull-to-refresh (v2): the widget's refresh — one public-API fetch
+   * (10s cooldown) updates the sidebar widget and this view's rate line
+   * (same element, re-parented by the stage). No view rebuild.
+   */
+  public refresh(): void {
+    this.display?.refresh();
+  }
+
   public destroy(): void {
     if (this.toggleSubId) {
       TypedEventBus.getInstance().off(this.toggleSubId);

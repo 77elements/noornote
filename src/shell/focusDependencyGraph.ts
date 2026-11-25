@@ -29,6 +29,9 @@ export const LOCKED_DOMAINS: Readonly<Record<string, string>> = {
   // Login/identity — every feature needs an account; a logged-in user
   // always has a profile.
   profile: 'Login/identity — every feature needs an account',
+  // Legal — the About object carries the legal information (imprint,
+  // privacy, licenses) every installation must be able to show.
+  about: 'Legal — legal information must always be deliverable',
 };
 
 /**
@@ -64,7 +67,7 @@ export const FOCUS_DOMAIN_REQUIRES: Readonly<
   // Remaining addon objects (custom-emojis, note-taking, scheduled-posts,
   // analytics, badges, feedback-board, hashtag-subscriptions, bulk-delete,
   // majlis, follower-notification, group-chats, wallet-balance,
-  // word-filter): no edges — solo objects.
+  // word-filter, faces): no edges — solo objects.
 };
 
 /** Pure: the ids currently visible = registry minus hidden (locked ids

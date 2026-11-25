@@ -52,6 +52,19 @@
     margin-top: calc($gap / 2);
   }
 
+  // Thread badge ("T2") beside a reaction badge — opens the reaction's
+  // comment thread (same reader/pattern as the zap receipt badge).
+  &__thread-badge {
+    cursor: pointer;
+    color: var(--color-6);
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: var(--bg-accent);
+    }
+  }
+
   &__badge-row--open &__children {
     display: block;
   }

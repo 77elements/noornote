@@ -33,6 +33,12 @@ export class NWCSettingsSection extends SettingsSection {
   private exchangeRateService: ExchangeRateService;
   private zapDefaults: ZapDefaults;
   private fiatCurrencySettings: FiatCurrencySettings;
+  /** The container this section is mounted in — the re-render after a
+   *  successful (dis)connect must work in EVERY host (v1 SettingsView
+   *  AND the v2 ED-b global panel; the old closest('.view-content--settings')
+   *  lookup missed the drawer, stranding the "Connecting..." state). */
+  private mountedIn: HTMLElement | null = null;
+  private nwcRestoredHandler: (() => void) | null = null;
 
   private quickZapSwitch?: Switch;
 
@@ -115,6 +121,7 @@ export class NWCSettingsSection extends SettingsSection {
   public async mount(parentContainer: HTMLElement): Promise<void> {
     const contentContainer = this.getContentContainer(parentContainer);
     if (!contentContainer) return;
+    this.mountedIn = parentContainer;
 
     // Load defaults BEFORE rendering
     this.zapDefaults = await this.loadZapDefaults();
@@ -123,10 +130,17 @@ export class NWCSettingsSection extends SettingsSection {
     contentContainer.innerHTML = this.renderContent();
     void this.bindListeners(contentContainer);
 
-    // Listen for NWC connection restoration event
-    window.addEventListener('nwc-connection-restored', () => {
-      void this.mount(parentContainer); // Re-render to show connected state
-    });
+    // Listen for NWC connection restoration event (once — removed in
+    // unmount)
+    if (!this.nwcRestoredHandler) {
+      this.nwcRestoredHandler = () => {
+        if (this.mountedIn) void this.mount(this.mountedIn);
+      };
+      window.addEventListener(
+        'nwc-connection-restored',
+        this.nwcRestoredHandler
+      );
+    }
   }
 
   /**
@@ -145,7 +159,7 @@ export class NWCSettingsSection extends SettingsSection {
               <span class="wallet-connected-text">${_('Lightning Wallet Connected')}</span>
               ${lightningAddress ? `<span class="wallet-ln-address">${lightningAddress}</span>` : ''}
             </div>
-            <button class="btn" id="nwc-disconnect-btn">${_('Disconnect')}</button>
+            <button class="btn nwc-disconnect-btn" id="nwc-disconnect-btn">${_('Disconnect')}</button>
         </div>
       `
       : `
@@ -162,7 +176,7 @@ export class NWCSettingsSection extends SettingsSection {
           <p class="setting__desc">${_('Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps.')}</p>
         </div>
         <div class="l-row l-row--center">
-          <button class="btn" id="nwc-connect-btn">${_('Connect Wallet')}</button>
+          <button class="btn nwc-connect-btn" id="nwc-connect-btn">${_('Connect Wallet')}</button>
         </div>
       `;
 
@@ -303,13 +317,9 @@ export class NWCSettingsSection extends SettingsSection {
         const success = await this.nwcService.connect(connectionString);
 
         if (success) {
-          // Refresh zap settings panel to show connected state
-          const parentContainer = contentContainer.closest(
-            '.view-content--settings'
-          ) as HTMLElement;
-          if (parentContainer) {
-            void this.mount(parentContainer);
-          }
+          // Refresh the panel to show the connected state — whatever
+          // host mounted us (v1 SettingsView or the v2 ED-b panel).
+          if (this.mountedIn) void this.mount(this.mountedIn);
         } else {
           // Re-enable button on failure
           (connectBtn as HTMLButtonElement).disabled = false;
@@ -323,13 +333,9 @@ export class NWCSettingsSection extends SettingsSection {
       );
       disconnectBtn?.addEventListener('click', async () => {
         await this.nwcService.disconnect();
-        // Refresh zap settings panel to show disconnected state
-        const parentContainer = contentContainer.closest(
-          '.view-content--settings'
-        ) as HTMLElement;
-        if (parentContainer) {
-          void this.mount(parentContainer);
-        }
+        // Refresh the panel to show the disconnected state — whatever
+        // host mounted us.
+        if (this.mountedIn) void this.mount(this.mountedIn);
       });
     }
 
@@ -371,6 +377,13 @@ export class NWCSettingsSection extends SettingsSection {
    * Unmount section and cleanup
    */
   public unmount(): void {
-    // Cleanup if needed
+    if (this.nwcRestoredHandler) {
+      window.removeEventListener(
+        'nwc-connection-restored',
+        this.nwcRestoredHandler
+      );
+      this.nwcRestoredHandler = null;
+    }
+    this.mountedIn = null;
   }
 }
