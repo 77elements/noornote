@@ -16,6 +16,8 @@ import { hexToNpub, npubToHex } from '../../helpers/nip19';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { npubToUsername } from '../../helpers/npubToUsername';
 import { ContentProcessor } from '../../services/ContentProcessor';
+import { ClipboardActionsService } from '../../services/ClipboardActionsService';
+import { _ } from '../../i18n';
 
 export class UserHoverCard {
   private static instance: UserHoverCard | null = null;
@@ -149,7 +151,7 @@ export class UserHoverCard {
         </div>
       </div>
       ${truncatedAbout ? `<div class="user-hover-card__bio">${npubToUsername(escapeHtml(truncatedAbout), 'html-multi', (hex: string) => ContentProcessor.getInstance().getNonBlockingProfile(hex))}</div>` : ''}
-      ${!isOwnProfile ? `<div class="user-hover-card__actions" data-pubkey="${pubkey}"></div>` : ''}
+      ${!isOwnProfile ? `<div class="user-hover-card__actions l-row--right" data-pubkey="${pubkey}"></div>` : ''}
     `;
   }
 
@@ -198,9 +200,32 @@ export class UserHoverCard {
       const renderActions = (): void => {
         if (!card.isConnected || !actionsContainer.isConnected) return;
         const muteManager = new ProfileMuteManager(pubkey);
-        // Mute LEFT of the follow — the follow stays rightmost.
+        const npub = hexToNpub(pubkey);
+        // Copy (npub) LEFT of the mute/follow pair — quick npub grab
+        // without the profile detour. Same .copy-btn as the profile page
+        // (profile-icon-btn-base styles + clipboard flow + feedback).
+        const copyHtml = npub
+          ? `<button class="copy-btn" data-copy="${escapeHtml(npub)}" title="${_('Copy npub')}">` +
+            `<svg width="18" height="18"><use href="#icon-copy-24"/></svg>` +
+            `</button>`
+          : '';
         actionsContainer.innerHTML =
-          muteManager.renderMuteButton() + followManager.renderFollowButton();
+          copyHtml +
+          muteManager.renderMuteButton() +
+          followManager.renderFollowButton();
+        // Copy handler — the node is re-created on every actions re-render
+        // (follow/mute), so it re-binds inside this renderer.
+        const copyBtn = actionsContainer.querySelector('.copy-btn');
+        if (copyBtn && npub) {
+          copyBtn.addEventListener('click', async e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const clipboardService = ClipboardActionsService.getInstance();
+            if (await clipboardService.copyText(npub, 'ID', true)) {
+              clipboardService.addVisualFeedback(copyBtn as HTMLElement);
+            }
+          });
+        }
         followManager.setupFollowButton(card, renderActions);
         // Quick mute: CLOSE the card on success — the user stays in the
         // reply thread, the toast announces the mute. The open card must

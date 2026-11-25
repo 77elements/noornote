@@ -541,6 +541,57 @@ html.ui--focus {
       color: var(--color-1);
     }
   }
+
+  // ========================================
+  // v2 Icon Buttons — profile npub row + hover card
+  // ========================================
+  // The profile npub row's icon buttons and the user hover card's copy
+  // button render as v2 circles while the Focus UI is active: outline
+  // ring, fixed 2rem box, glyph from the shared v2 svg sizing. The
+  // markup keeps its v1 classes (the name contract) — v1 keeps the
+  // profile-icon glass pills. The copied flash reads as the v2 feedback
+  // language (filled chip): the higher-specificity v2 rule would
+  // otherwise mute the v1 .copied state into invisibility.
+  .profile-npub .copy-btn,
+  .profile-npub .qr-btn,
+  .profile-npub .tribe-btn,
+  .profile-npub .profile-book-btn,
+  .profile-npub .profile-badge-btn,
+  .profile-npub .profile-dm-btn,
+  .profile-npub .lightning-qr-btn,
+  .profile-npub .profile-zap-btn,
+  .user-hover-card__actions .copy-btn {
+    @extend .btn-v2--outline;
+    @extend .btn--circle;
+
+    &.copied {
+      background-color: var(--color-4);
+      border-color: var(--color-4);
+
+      svg {
+        color: var(--color-1);
+      }
+    }
+  }
+
+  // The mute button (hover card + profile): outline like the card's
+  // other actions — both render variants (simple .mute-btn and the
+  // private-mutes dropdown trigger .mute-btn-dropdown), the chevron
+  // keeps its 12px glyph against the shared v2 svg sizing.
+  .mute-btn,
+  .mute-btn-dropdown {
+    @extend .btn-v2--outline;
+
+    &:hover {
+      background-color: var(--color-1);
+      color: var(--color-4);
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
 }
 
 // ========================================
