@@ -515,7 +515,7 @@ export function evaluateLoadGuard(
       ok: false,
       warnings,
       violations: [
-        'Focus UI is not the active interface — run the guard on a clean v2 surface (?focusui=1 or typed trigger)',
+        'Focus UI is not the active interface — run the guard on a clean v2 surface (?focusui=1 or the v1 sidebar switch)',
       ],
     };
   }

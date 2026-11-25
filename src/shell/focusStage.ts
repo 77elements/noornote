@@ -60,6 +60,7 @@ import {
   type FocusSettingsView,
 } from './focusDomains';
 import { loadHiddenObjectIds, hideObject } from './hiddenObjectsStore';
+import { attachTouchArming } from './touchArming';
 import {
   flyCirclesToEdb,
   flyChipsToGrid,
@@ -360,6 +361,9 @@ export class FocusStage {
   private svSettingsGear: HTMLElement | null = null;
   /** focus:global-settings-open subscription (mount → destroy contract). */
   private globalSettingsOpenSubId: string | null = null;
+  /** Touch armings of the SV circles (long-press reveals move/hide —
+   *  pruned on re-creation, torn down in destroy). */
+  private circleTouchArmings: Array<ReturnType<typeof attachTouchArming>> = [];
   /** The meta footer (download, version, About) — one element, both
    * surfaces (it never moves: the aside does). */
   private metaEl: DocumentFragment | null = null;
@@ -840,6 +844,8 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.globalSettingsOpenSubId);
       this.globalSettingsOpenSubId = null;
     }
+    for (const arming of this.circleTouchArmings) arming.destroy();
+    this.circleTouchArmings = [];
     if (this.hiddenSubId) {
       TypedEventBus.getInstance().off(this.hiddenSubId);
       this.hiddenSubId = null;
@@ -1366,7 +1372,21 @@ export class FocusStage {
       ${DIODES[def.id] ?? ''}
       <div class="focus-content__content focus-content__content--${def.id}" data-focus-slot></div>
     `;
-    el.addEventListener('click', () => void this.onObjectClick(def));
+    // Touch: no hover — a long-press arms the circle (move/hide appear
+    // and STAY, see touchArming.ts). The armed circle's tap disarms
+    // instead of opening; the affordances' own click handlers pass.
+    const touchArming = attachTouchArming(el);
+    this.circleTouchArmings = this.circleTouchArmings.filter(a =>
+      a.isConnected()
+    );
+    this.circleTouchArmings.push(touchArming);
+    el.addEventListener('click', () => {
+      if (touchArming.isArmed()) {
+        touchArming.disarm();
+        return;
+      }
+      void this.onObjectClick(def);
+    });
     // Move handle: pointer drag reorders the circles (drop on another
     // circle swaps the two positions, persisted per account). The handle
     // click itself must never open the object.

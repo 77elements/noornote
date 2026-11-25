@@ -48,6 +48,7 @@ type TribeManager = import('../../lists/tribes').TribeManager;
 import { NotificationsBadgeManager } from './managers/NotificationsBadgeManager';
 import { DMBadgeManager } from './managers/DMBadgeManager';
 import { DMToastNotifier } from '../../services/dm/DMToastNotifier';
+import { ToastService } from '../../services/ToastService';
 import { HamburgerBadgeManager } from './managers/HamburgerBadgeManager';
 import { ListViewPartial, type ListType } from './partials/ListViewPartial';
 import { ArticleTimeline } from '../article/ArticleTimeline';
@@ -63,7 +64,8 @@ import {
   isFocusUiEnabled,
   applyFocusUi,
   registerFocusUiLoginSync,
-  registerFocusUiTypedTrigger,
+  registerLoadHudTypedTrigger,
+  setFocusUiEnabled,
 } from '../../helpers/focusUiSetting';
 import {
   isWhatsNewDismissed,
@@ -323,9 +325,9 @@ export class MainLayout {
 
     // Focus UI gate: `ui--focus` on <html> decides classic vs. v2 shell.
     applyFocusUi();
-    // Secret typed switch (`focusui`) — the user-only path into v2 while
-    // the public UI-settings switch stays hidden (v2 embargo).
-    registerFocusUiTypedTrigger();
+    // Secret typed switch `loadmon` — opens the Load HUD (v2 load
+    // proof). The v2 access path is the v1 sidebar switch now.
+    registerLoadHudTypedTrigger();
     // Re-apply the interface mode after each login: the boot call above
     // runs in the logged-out context (flag OFF) — only the login event
     // re-reads the account's own preference.
@@ -2275,6 +2277,7 @@ export class MainLayout {
             <div class="sidebar-widget-container" data-sidebar-widget="nostr-majlis-quran"></div>
             <div class="sidebar-widget-container" data-sidebar-widget="live-streams"></div>
             <div class="sidebar-widget-container" data-sidebar-widget="live-streams-mini-player"></div>
+            <div class="focus-ui-toggle"></div>
             <div class="data-saver-toggle"></div>
             <div class="l-row--split sidebar-logout">
               <button type="button" class="btn btn--passive btn--mini sidebar-download-btn" data-action="sidebar-download">
@@ -2469,6 +2472,25 @@ export class MainLayout {
       secondaryUser.appendChild(this.themeSwitcher.getElement());
       secondaryUser.appendChild(this.fontSizeSwitcher.getElement());
       secondaryUser.appendChild(this.userStatus.getElement());
+    }
+
+    // Focus UI (v2) switch — the mirror of the v1 switch in the shell's
+    // settings sidebar. Renders OFF (the panel exists only under the
+    // classic interface); turning it ON boots the shell (mountFocusShell
+    // silences this view itself, see the v1-silencing rule there).
+    const focusUiMount = this.element.querySelector('.focus-ui-toggle');
+    if (focusUiMount) {
+      const sw = new Switch({
+        label: _('Switch to v2'),
+        checked: false,
+        onChange: checked => {
+          if (!checked) return;
+          setFocusUiEnabled(true);
+          ToastService.show(_('Focus UI active'), 'success');
+        },
+      });
+      focusUiMount.innerHTML = sw.render();
+      sw.setupEventListeners(focusUiMount as HTMLElement);
     }
 
     // Data Saver toggle (Android, phone tier only — from the tablet

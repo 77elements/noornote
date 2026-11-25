@@ -356,20 +356,30 @@ main.focus-content {
 
   // Reordering affordance: shown on hover in the home grid (SV swap
   // reorder) AND on side-stack circles in the focused state (FV column
-  // drag) — the active object's handle stays hidden there.
-  .focus-main-layout:not(.is-focused)
-    main.focus-content:not(main.focus-content--active):hover
-    &,
-  aside.focus-sidebar main.focus-content:hover & {
-    display: grid;
+  // drag) — the active object's handle stays hidden there. Reveal-per-
+  // hover applies to real hover devices only; touch arms the circle via
+  // long-press (is-touch-armed, see touchArming.ts).
+  @media (hover: hover) {
+    .focus-main-layout:not(.is-focused)
+      main.focus-content:not(main.focus-content--active):hover
+      &,
+    aside.focus-sidebar main.focus-content:hover & {
+      display: grid;
+    }
+  }
+  @media (hover: none) {
+    main.focus-content.is-touch-armed & {
+      display: grid;
+    }
   }
 }
 
-// Hide affordance (hidden-objects): 12 o'clock on the circle, same hover
-// gating as the move handle. Removes the object from the grid AND unloads
-// its code — blocked domains (visible requirer) keep the button hidden
-// (attribute), it never appears as a disabled affordance. Shape and
-// colors live in the molecules (btn-v2 btn-v2--outline btn-v2--circle).
+// Hide affordance (hidden-objects): 12 o'clock on the circle, same
+// gating as the move handle (hover devices only; touch arms via
+// long-press, see touchArming.ts). Removes the object from the grid AND
+// unloads its code — blocked domains (visible requirer) keep the button
+// hidden (attribute), it never appears as a disabled affordance. Shape
+// and colors live in the molecules (btn-v2 btn-v2--outline btn-v2--circle).
 .focus-content__hide {
   position: absolute;
   top: -30px;
@@ -378,11 +388,18 @@ main.focus-content {
   display: none;
   z-index: $z-back-bar;
 
-  .focus-main-layout:not(.is-focused)
-    main.focus-content:not(main.focus-content--active):hover
-    &:not([hidden]),
-  aside.focus-sidebar main.focus-content:hover &:not([hidden]) {
-    display: grid;
+  @media (hover: hover) {
+    .focus-main-layout:not(.is-focused)
+      main.focus-content:not(main.focus-content--active):hover
+      &:not([hidden]),
+    aside.focus-sidebar main.focus-content:hover &:not([hidden]) {
+      display: grid;
+    }
+  }
+  @media (hover: none) {
+    main.focus-content.is-touch-armed &:not([hidden]) {
+      display: grid;
+    }
   }
 }
 

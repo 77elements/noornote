@@ -155,24 +155,16 @@ export function registerFocusUiLoginSync(): void {
 }
 
 /**
- * Secret keyboard switch: typing `focusui` anywhere (outside inputs)
- * toggles between the classic interface and the Focus Shell — the
- * user-only path into v2 while the public UI-settings switch stays
- * hidden. Same rolling-buffer pattern as the i18n preview trigger.
- * Registered once at boot (MainLayout init).
- */
-const FOCUS_UI_TRIGGER_WORD = 'focusui';
-
-/**
  * Secret typed switch `loadmon`: opens the Load HUD (the terminal-style
  * proof widget for the hidden-objects load promise, src/shell/loadHud.ts)
  * — demo surface to show non-developers that hidden objects shed their
  * relay/addon machinery live. Dynamic import keeps the widget out of the
  * boot path entirely; typed again while open just refreshes it.
+ * Registered once at boot (MainLayout init).
  */
 const LOAD_HUD_TRIGGER_WORD = 'loadmon';
 
-export function registerFocusUiTypedTrigger(): void {
+export function registerLoadHudTypedTrigger(): void {
   let buffer = '';
   document.addEventListener('keydown', event => {
     const target = event.target as HTMLElement | null;
@@ -188,13 +180,8 @@ export function registerFocusUiTypedTrigger(): void {
     }
     if (event.key.length !== 1) return; // ignore modifiers/Enter/arrows
     buffer = (buffer + event.key.toLowerCase()).slice(
-      -Math.max(FOCUS_UI_TRIGGER_WORD.length, LOAD_HUD_TRIGGER_WORD.length)
+      -LOAD_HUD_TRIGGER_WORD.length
     );
-    if (buffer === FOCUS_UI_TRIGGER_WORD) {
-      buffer = '';
-      setFocusUiEnabled(!isFocusUiEnabled());
-      return;
-    }
     if (buffer === LOAD_HUD_TRIGGER_WORD) {
       buffer = '';
       void import('../shell/loadHud').then(m => m.openLoadHud());
