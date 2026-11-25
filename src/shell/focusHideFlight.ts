@@ -34,6 +34,7 @@ const MORPH_AT = 0.75; // stay in source shape until here, then morph
 const SETTLE_CAP_MS = 900; // drawer slide (~250ms) + min-wait + frames
 const TRAIL_EVERY_MS = 80; // one trail dot per tick along the arc
 const TRAIL_FADE_MS = 600; // each dot lingers briefly, then fades out
+const DOT_CAP = 40; // live-dot budget — big swarms thin their trails out
 
 const PENDING_CLASS = 'focus-fly-pending-v2'; // target invisible until handover
 const LANDING_CLASS = 'focus-fly-landing-v2'; // the Flummi on arrival
@@ -236,18 +237,21 @@ function flyToTargets(
     if (!flights.every((_, i) => ready(i))) {
       if (elapsed > SETTLE_CAP_MS) {
         // Degrade: fly whatever materialized, sweep the rest.
+        const flying: ActiveBall[] = [];
         flights.forEach((f, i) => {
           if (ready(i))
-            startFlight(
-              f.clone,
-              targets[i]!,
-              f.source,
-              false,
-              f.durationMs,
-              f.startDelayMs
+            flying.push(
+              makeBall(
+                f.clone,
+                targets[i]!,
+                f.source,
+                f.durationMs,
+                f.startDelayMs
+              )
             );
           else f.clone.remove();
         });
+        startFlights(flying, false);
         scheduleClose(landSpanMs + 150);
         return;
       }
@@ -272,15 +276,11 @@ function flyToTargets(
     const settled = sig === lastSig;
     lastSig = sig;
     if ((elapsed >= minWait && settled) || elapsed > SETTLE_CAP_MS) {
-      flights.forEach((f, i) =>
-        startFlight(
-          f.clone,
-          targets[i]!,
-          f.source,
-          false,
-          f.durationMs,
-          f.startDelayMs
-        )
+      startFlights(
+        flights.map((f, i) =>
+          makeBall(f.clone, targets[i]!, f.source, f.durationMs, f.startDelayMs)
+        ),
+        false
       );
       scheduleClose(landSpanMs + 150);
       return;
@@ -319,116 +319,190 @@ function clearSlot(target: HTMLElement): void {
   }
 }
 
-/**
- * The flight: a lob arc between source and target — full source shape
- * for most of the ride, late morph into the target's proportions
- * (MORPH_AT, non-uniform scale), comet trail marking the path, reveal
- * + bounce on the arrival frame. Works in both directions: the clone
- * always starts as the source's shape and grows/squashes into the
- * target's. The target is tracked LIVE per frame — the drawer slide /
- * grid reflow may still move it mid-flight, the ball chases it to
- * wherever it really is.
- */
-function startFlight(
+/** One ball in flight: the clone, its captured geometry, the launch
+ * frame and the cached arc position the shared trail spawner reads
+ * (zero layout reads). */
+interface ActiveBall {
+  clone: HTMLElement;
+  target: HTMLElement;
+  source: DOMRect;
+  durationMs: number;
+  /** Launch frame: performance.now() + the swarm's start ripple. */
+  t0: number;
+  done: boolean;
+  /** Source center (flight origin) + cached live arc center/width. */
+  scx: number;
+  scy: number;
+  cx: number;
+  cy: number;
+  w: number;
+}
+
+/** Bundle a pending flight into an ActiveBall — the t0 stamps the ONE
+ * shared launch frame (the swarm rises in lockstep, ripple included). */
+function makeBall(
   clone: HTMLElement,
   target: HTMLElement,
   source: DOMRect,
-  scrollTarget: boolean,
   durationMs: number,
   startDelayMs: number
-): void {
-  if (!clone.isConnected) return;
-  const first = target.getBoundingClientRect();
-  if (!first.width) {
-    target.classList.remove(PENDING_CLASS);
-    clone.remove();
-    return;
-  }
-  if (scrollTarget) {
-    // If the slot sits below the panel's visible area (long hidden
-    // grid), bring it into view first — the landing must be watchable.
-    target.scrollIntoView({ block: 'nearest' });
-  }
-  // Launch time includes the swarm's start ripple — before t0 the ball
-  // waits at its source (no trail dots yet, no motion).
-  const t0 = performance.now() + startDelayMs;
+): ActiveBall {
+  const cx = source.left + source.width / 2;
+  const cy = source.top + source.height / 2;
+  return {
+    clone,
+    target,
+    source,
+    durationMs,
+    t0: performance.now() + startDelayMs,
+    done: false,
+    scx: cx,
+    scy: cy,
+    cx,
+    cy,
+    w: source.width,
+  };
+}
 
-  // The comet trail: one container catches every dot — one removal
-  // sweeps them all. Dots sample the clone's live position (gBCR
-  // reflects the running transform), each lingers, shrinks, fades.
+/**
+ * The flight engine — ONE rAF driver for the whole swarm (was: one loop
+ * per ball; N interleaved read/write loops thrashed the layout engine
+ * and phones dropped frames). Batch order per frame: read every active
+ * target's rect FIRST, then write every clone's transform — no
+ * read-after-write thrashing between the balls. The lob/morph/wobble
+ * math, the live-target chase and the swarm desync (jitter, launch
+ * ripple, bounce temperature) are unchanged — only who computes the
+ * frames moved.
+ * One shared trail container + one spawner for the whole swarm: dots
+ * spawn from the driver's cached positions (no gBCR), the rate adapts
+ * to the ball count and DOT_CAP bounds the paint budget.
+ */
+function startFlights(balls: ActiveBall[], scrollTargets: boolean): void {
+  if (balls.length === 0) return;
+  if (scrollTargets) {
+    // Slots below the panel's visible area (long hidden grid) come into
+    // view first — the landing must be watchable.
+    balls.forEach(b => b.target.scrollIntoView({ block: 'nearest' }));
+  }
   const trail = document.createElement('div');
   trail.className = 'focus-fly-trail-v2';
   document.body.appendChild(trail);
+  const spawnEvery = TRAIL_EVERY_MS * (balls.length > 4 ? 2 : 1);
+  let dots = 0;
   const spawner = setInterval(() => {
-    if (!clone.isConnected || performance.now() < t0) return;
-    const r = clone.getBoundingClientRect();
-    const dot = document.createElement('div');
-    dot.className = 'focus-fly-trail-dot-v2';
-    const size = Math.max(10, Math.min(26, r.width * 0.22));
-    dot.style.left = `${r.left + r.width / 2 - size / 2}px`;
-    dot.style.top = `${r.top + r.height / 2 - size / 2}px`;
-    dot.style.width = `${size}px`;
-    dot.style.height = `${size}px`;
-    trail.appendChild(dot);
-    dot
-      .animate(
-        [
-          { opacity: 0.55, transform: 'scale(1)' },
-          { opacity: 0, transform: 'scale(0.3)' },
-        ],
-        { duration: TRAIL_FADE_MS, fill: 'forwards', easing: 'ease-out' }
-      )
-      .finished.then(() => dot.remove())
-      .catch(() => dot.remove());
-  }, TRAIL_EVERY_MS);
-  const cleanupTrail = (): void => {
-    clearInterval(spawner);
-    trail.remove();
-  };
-  // The spawner must never outlive the flight by more than the last
+    const now = performance.now();
+    for (const b of balls) {
+      if (b.done || now < b.t0 || dots >= DOT_CAP) continue;
+      // Big swarms thin their trails out (half rate per ball).
+      if (balls.length > 4 && Math.random() > 0.5) continue;
+      const size = Math.max(10, Math.min(26, b.w * 0.22));
+      const dot = document.createElement('div');
+      dot.className = 'focus-fly-trail-dot-v2';
+      dot.style.left = `${b.cx - size / 2}px`;
+      dot.style.top = `${b.cy - size / 2}px`;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      trail.appendChild(dot);
+      dots++;
+      dot
+        .animate(
+          [
+            { opacity: 0.55, transform: 'scale(1)' },
+            { opacity: 0, transform: 'scale(0.3)' },
+          ],
+          { duration: TRAIL_FADE_MS, fill: 'forwards', easing: 'ease-out' }
+        )
+        .finished.then(() => {
+          dot.remove();
+          dots--;
+        })
+        .catch(() => {
+          dot.remove();
+          dots--;
+        });
+    }
+  }, spawnEvery);
+  // The spawner must never outlive the flights by more than the last
   // dots' fade — independent of how the driver below ends.
-  setTimeout(cleanupTrail, SETTLE_CAP_MS + FLIGHT_MS + TRAIL_FADE_MS + 300);
+  setTimeout(
+    () => {
+      clearInterval(spawner);
+      trail.remove();
+    },
+    SETTLE_CAP_MS + FLIGHT_MS + TRAIL_FADE_MS + 300
+  );
 
-  const sourceCx = source.left + source.width / 2;
-  const sourceCy = source.top + source.height / 2;
   const easeInOut = (p: number): number =>
     p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
   const drive = (): void => {
-    if (!clone.isConnected) return;
-    const p = Math.min(1, Math.max(0, (performance.now() - t0) / durationMs));
-    const e = easeInOut(p);
-    // LIVE target: wherever the real element really is this frame.
-    const tr = target.getBoundingClientRect();
-    const tcx = tr.left + tr.width / 2;
-    const tcy = tr.top + tr.height / 2;
-    // Lob: lift peaks mid-flight (4p(1-p)), sized by the distance so
-    // short hops stay proportionate.
-    const lift =
-      Math.min(200, Math.abs(tcy - sourceCy) * 0.3 + 60) * 4 * p * (1 - p);
-    const cx = sourceCx + (tcx - sourceCx) * e;
-    const cy = sourceCy + (tcy - sourceCy) * e - lift;
-    // Morph ONLY in the final stretch (user spec): the clone keeps its
-    // source shape for most of the ride, then stretches into the
-    // target's proportions just before arriving — smoothstep for a soft
-    // morph start.
-    const m = p <= MORPH_AT ? 0 : (p - MORPH_AT) / (1 - MORPH_AT);
-    const mm = m * m * (3 - 2 * m);
-    const sx = (source.width + (tr.width - source.width) * mm) / source.width;
-    const sy =
-      (source.height + (tr.height - source.height) * mm) / source.height;
-    const rot = Math.sin(p * Math.PI) * -6; // gentle wobble, 0 at both ends
-    clone.style.transform = `translate(${cx - sourceCx}px, ${cy - sourceCy}px) scale(${sx}, ${sy}) rotate(${rot}deg)`;
-    if (p < 1) {
-      requestAnimationFrame(drive);
-    } else {
+    const now = performance.now();
+    // READ phase: the LIVE target rects (drawer slide / grid reflow may
+    // still move them mid-flight — the ball chases wherever the real
+    // element really is).
+    const rects = balls.map(b =>
+      b.done ? null : b.target.getBoundingClientRect()
+    );
+    // WRITE phase: transforms + arrival handovers.
+    let pending = false;
+    balls.forEach((b, i) => {
+      if (b.done) return;
+      if (!b.clone.isConnected) {
+        b.done = true;
+        return;
+      }
+      const tr = rects[i]!;
+      if (!tr.width) {
+        // Target never materialized: safety reveal + sweep the ball.
+        b.target.classList.remove(PENDING_CLASS);
+        b.clone.remove();
+        b.done = true;
+        return;
+      }
+      const p = Math.min(1, Math.max(0, (now - b.t0) / b.durationMs));
+      if (p <= 0) {
+        pending = true; // still waiting in the launch ripple
+        return;
+      }
+      const e = easeInOut(p);
+      // Lob: lift peaks mid-flight (4p(1-p)), sized by the distance so
+      // short hops stay proportionate.
+      const lift =
+        Math.min(200, Math.abs(tr.top + tr.height / 2 - b.scy) * 0.3 + 60) *
+        4 *
+        p *
+        (1 - p);
+      const cx = b.scx + (tr.left + tr.width / 2 - b.scx) * e;
+      const cy = b.scy + (tr.top + tr.height / 2 - b.scy) * e - lift;
+      // Morph ONLY in the final stretch (user spec): the clone keeps its
+      // source shape for most of the ride, then stretches into the
+      // target's proportions just before arriving — smoothstep for a
+      // soft morph start.
+      const m = p <= MORPH_AT ? 0 : (p - MORPH_AT) / (1 - MORPH_AT);
+      const mm = m * m * (3 - 2 * m);
+      const sx =
+        (b.source.width + (tr.width - b.source.width) * mm) / b.source.width;
+      const sy =
+        (b.source.height + (tr.height - b.source.height) * mm) /
+        b.source.height;
+      const rot = Math.sin(p * Math.PI) * -6; // gentle wobble, 0 at ends
+      b.clone.style.transform = `translate(${cx - b.scx}px, ${cy - b.scy}px) scale(${sx}, ${sy}) rotate(${rot}deg)`;
+      b.cx = cx;
+      b.cy = cy;
+      b.w = b.source.width * sx;
+      if (p < 1) {
+        pending = true;
+        return;
+      }
       // Handover ON arrival, same tick: the clone vanishes, the real
       // element is revealed and takes the impact with the landing
       // bounce — no gap, no delayed Flummi.
-      clone.style.transform = `translate(${tcx - sourceCx}px, ${tcy - sourceCy}px) scale(${sx}, ${sy})`;
-      clone.remove();
-      target.classList.remove(PENDING_CLASS); // reveal on the arrival frame
-      bounce(target);
-    }
+      b.clone.style.transform = `translate(${tr.left + tr.width / 2 - b.scx}px, ${tr.top + tr.height / 2 - b.scy}px) scale(${sx}, ${sy})`;
+      b.clone.remove();
+      b.target.classList.remove(PENDING_CLASS); // reveal on arrival frame
+      bounce(b.target);
+      b.done = true;
+    });
+    if (pending) requestAnimationFrame(drive);
   };
   requestAnimationFrame(drive);
 }

@@ -1175,12 +1175,6 @@ aside.focus-sidebar {
       &.is-open {
         transform: none;
       }
-
-      // Sidebar side is a wide-tier choice only: the phone drawer is
-      // forced LEFT (mobile exception), the switch would lie here.
-      [data-settings-sidebar-side] {
-        display: none;
-      }
     }
 
     // Sidebar LEFT (preference): the drawer slides from the left edge —
@@ -2045,6 +2039,19 @@ main.focus-content.focus-fly-v2,
   margin: 0;
   pointer-events: none;
   z-index: $z-hide-flight;
+  // The ball is transform-driven every frame — its own compositor layer
+  // paints once, then only moves (swarm smoothness on phones).
+  will-change: transform;
+
+  // Clone diet: the flying ball carries no live decoration — inner
+  // animations/transitions would re-paint the layer every frame.
+  &,
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .focus-fly-landing-v2 {
@@ -2074,6 +2081,9 @@ main.focus-content.focus-fly-v2,
   border-radius: $radius-full;
   background: var(--color-3); // light purple — visible on every theme
   box-shadow: $text-glow;
+  // Opacity + scale play on their own layer — painted once, faded by
+  // the compositor (swarm dots must not re-paint the main thread).
+  will-change: transform, opacity;
 }
 
 @keyframes focus-fly-land-v2 {

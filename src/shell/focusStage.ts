@@ -372,8 +372,9 @@ export class FocusStage {
    * surfaces (it never moves: the aside does). */
   private metaEl: DocumentFragment | null = null;
   /** Which side the sidebar occupies — one synced preference (see
-   * StorageKeys.FOCUS_UI_STACK_SIDE); the .is-sidebar-left class on the
-   * stage root drives every surface via CSS. */
+   * StorageKeys.FOCUS_UI_STACK_SIDE; first-boot default LEFT on phone,
+   * RIGHT on wider tiers). The .is-sidebar-left class on the stage root
+   * drives every surface via CSS. */
   private sidebarSide: 'left' | 'right' = 'right';
   /** Flattened system-log panel (tab-open ED-b in a FV) — same contract. */
   private logPanelView: FocusLogPanel | null = null;
@@ -410,14 +411,6 @@ export class FocusStage {
     const tier = this.stageTier();
     const tierChanged = tier !== this.lastTier;
     this.lastTier = tier;
-    if (tierChanged) {
-      // Phone tier forces the sidebar LEFT (mobile exception) — the
-      // side class must follow every tier crossing.
-      this.root.classList.toggle(
-        'is-sidebar-left',
-        this.effectiveSidebarSide() === 'left'
-      );
-    }
     if (mode === this.lastStageMode) {
       // Same stage mode, changed TIER (the phone and desktop tiers share
       // the stage's phone mode): the desktop-only header chrome (the
@@ -2291,7 +2284,7 @@ export class FocusStage {
       this.sidebarOpen = false;
       this.stackDismiss = this.attachSidebarDismiss(
         aside,
-        () => this.effectiveSidebarSide(),
+        () => this.sidebarSide,
         () => this.sidebarOpen,
         () => {
           if (this.sidebarOpen) this.toggleStackDrawer();
@@ -2300,8 +2293,9 @@ export class FocusStage {
       );
       // Left-edge swipe OPENS the drawer (phone): thumb from the left
       // screen rim rightward — v1 thresholds (50px, horizontal-dominant),
-      // no 1:1 follow. The drawer is forced left on this tier, so the
-      // open direction is constant. Torn down with the same lifetime as
+      // no 1:1 follow. The drawer side follows the persisted preference
+      // (default left), so the swipe mirrors it (rim = drawer side).
+      // Torn down with the same lifetime as
       // the dismiss gestures (chain into the stackDismiss disposer).
       let edgeStartX = 0;
       let edgeStartY = 0;
@@ -2318,11 +2312,15 @@ export class FocusStage {
         if (!touch) return;
         const dx = touch.clientX - edgeStartX;
         const dy = touch.clientY - edgeStartY;
-        if (
-          edgeStartX > EDGE_ZONE_PX ||
-          dx < 50 ||
-          Math.abs(dx) <= Math.abs(dy)
-        ) {
+        // The swipe starts at the rim the drawer sits on and moves
+        // inward — left drawer: left rim rightward; right drawer (user
+        // preference): right rim leftward. Mirrors the persisted side.
+        const fromLeft = this.sidebarSide === 'left';
+        const nearRim = fromLeft
+          ? edgeStartX <= EDGE_ZONE_PX
+          : window.innerWidth - edgeStartX <= EDGE_ZONE_PX;
+        const inward = fromLeft ? dx >= 50 : dx <= -50;
+        if (!nearRim || !inward || Math.abs(dx) <= Math.abs(dy)) {
           return;
         }
         this.toggleStackDrawer();
@@ -2391,13 +2389,26 @@ export class FocusStage {
   }
 
   /**
-   * Effective sidebar side: the phone tier forces LEFT (mobile exception
-   * — left-hand thumb reach + left-edge swipe open), every other tier
-   * reads the stored preference (default right). The stored flag itself
-   * stays untouched, so desktop/tablet keep the user's choice.
+   * The html::after sentinel tier ('phone' | 'tablet' | 'desktop') —
+   * documentElement is ALWAYS attached, so this reads correctly even
+   * during mount(), while the stage root itself is still detached (the
+   * stage's own ::after reads empty then — the boot-order trap).
    */
-  private effectiveSidebarSide(): 'left' | 'right' {
-    return this.stageTier() === 'phone' ? 'left' : this.sidebarSide;
+  private htmlTier(): 'phone' | 'tablet' | 'desktop' {
+    return getComputedStyle(
+      document.documentElement,
+      '::after'
+    ).content.replace(/['"]/g, '') as 'phone' | 'tablet' | 'desktop';
+  }
+
+  /**
+   * Default sidebar side: phone starts LEFT (thumb reach + edge-swipe
+   * open), every wider tier starts RIGHT. Only the FIRST boot reads
+   * this — once stored, the user's choice wins everywhere (the switch
+   * persists it per account).
+   */
+  private defaultSidebarSide(): 'left' | 'right' {
+    return this.htmlTier() === 'phone' ? 'left' : 'right';
   }
 
   /** Sidebar side switched (ui-settings): the stage-root class drives
@@ -2420,7 +2431,10 @@ export class FocusStage {
     ) {
       return;
     }
-    const touch = this.stageTier() !== 'desktop';
+    // Touch decision via the html::after sentinel: the STAGE sentinel
+    // has only 2 tiers (phone/tablet ≥768 — 'desktop' never occurs), so
+    // a desktop browser read 'tablet' and got the long-press text.
+    const touch = this.htmlTier() !== 'desktop';
     const hint = document.createElement('div');
     hint.className = 'nn-tooltip focus-sv-hint';
     hint.innerHTML = `
@@ -2472,10 +2486,7 @@ export class FocusStage {
 
   private applySidebarSide(side: 'left' | 'right'): void {
     this.sidebarSide = side;
-    this.root.classList.toggle(
-      'is-sidebar-left',
-      this.effectiveSidebarSide() === 'left'
-    );
+    this.root.classList.toggle('is-sidebar-left', side === 'left');
     const stack = this.stackAside;
     if (!stack || this.stageMode() !== 'tablet' || !this.activeId) return;
     const active = this.objects.get(this.activeId) as HTMLElement;
@@ -3115,11 +3126,8 @@ export class FocusStage {
     // element, both surfaces).
     this.sidebarSide = PerAccountLocalStorage.getInstance().get<
       'left' | 'right'
-    >(StorageKeys.FOCUS_UI_STACK_SIDE, 'right');
-    this.root.classList.toggle(
-      'is-sidebar-left',
-      this.effectiveSidebarSide() === 'left'
-    );
+    >(StorageKeys.FOCUS_UI_STACK_SIDE, this.defaultSidebarSide());
+    this.root.classList.toggle('is-sidebar-left', this.sidebarSide === 'left');
 
     // Grid tools: workspace, sidebar-side switch, restore-order button
     // (only shows with a custom order) — permanent residents of the

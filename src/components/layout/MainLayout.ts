@@ -2511,9 +2511,15 @@ export class MainLayout {
       });
       focusUiMount.innerHTML = this.focusUiSwitch.render();
       this.focusUiSwitch.setupEventListeners(focusUiMount as HTMLElement);
+      // Sync polarity = the interface mode itself: ON while v2 runs (the
+      // silenced v1 view — invisible), OFF back in classic (the switch is
+      // the boot ACTION, reset and ready). The old `!enabled` inverted
+      // this: returning v2 → v1 left the switch stuck ON — the next
+      // click only flipped it visually (onChange bails on !checked) and
+      // the SECOND click finally booted v2.
       this.focusUiSwitchSubId = TypedEventBus.getInstance().on(
         'settings:focus-ui-changed',
-        data => this.focusUiSwitch?.setChecked(!data?.enabled)
+        data => this.focusUiSwitch?.setChecked(!!data?.enabled)
       );
     }
 
