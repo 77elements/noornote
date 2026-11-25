@@ -427,12 +427,16 @@ export function composerEditorEditHtml(opts: {
   placeholder: string;
   mediaStripId?: string | undefined;
 }): string {
+  // The HTML parser drops ONE LF immediately after the <textarea> open
+  // tag (spec rule) — emit an extra one so the content lands verbatim
+  // (leading newlines matter: the quote-ref prefill's 2-line gap).
+  const content = `\n${opts.content}`;
   return `
         <textarea
           class="textarea"
           placeholder="${escapeHtml(opts.placeholder)}"
           data-textarea
-        >${opts.content}</textarea>${
+        >${content}</textarea>${
           opts.mediaStripId
             ? `
         <div class="post-note-modal__media-strip" id="${opts.mediaStripId}"></div>`

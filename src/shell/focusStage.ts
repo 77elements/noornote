@@ -1632,15 +1632,12 @@ export class FocusStage {
   private async onObjectClick(def: FocusDomainDef): Promise<void> {
     if (this.morphing) return; // a morph is running — ignore stray clicks
     if (!def.createSurface) return; // placeholder domain, no surface yet
-    if (this.activeId === def.id) {
-      // Active body — the close lives on the control. But a stacked
-      // detail (SNV …) steps back to the list: the circle/trio click
-      // means "show me this object", not "stay buried in the detail".
-      if (this.surfaces.get(def.id)?.view?.isDetailOpen?.()) {
-        this.objectBack(def);
-      }
-      return;
-    }
+    // Active body — close lives on the control. NO detail-back here: this
+    // handler sits on the OBJECT ROOT and receives every bubbled click
+    // inside the focused view (composer textarea included) — a detail
+    // step-back would kill the open composer mid-typing. The trio rows
+    // (their own buttons, no object-root bubbling) own that behavior.
+    if (this.activeId === def.id) return;
     await this.switchTo(def);
   }
 
@@ -3794,7 +3791,20 @@ export class FocusStage {
       const diodeAttrs =
         id === 'bookmarks' ? ' data-list-unread="bookmarks"' : '';
       row.innerHTML = `<svg aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode" data-focus-trio-diode${diodeAttrs}></span>`;
-      row.addEventListener('click', () => void this.onObjectClick(def));
+      row.addEventListener('click', () => {
+        // Same-domain trio click: a stacked detail (SNV …) steps back to
+        // the list — "show me this object" beats "stay buried in the
+        // detail". OWN button handler by design: the object-root click
+        // listener fires on every bubbled click inside the focused view
+        // (composer textarea included) and must stay a same-domain no-op.
+        if (this.activeId === def.id) {
+          if (this.surfaces.get(def.id)?.view?.isDetailOpen?.()) {
+            this.objectBack(def);
+          }
+          return;
+        }
+        void this.onObjectClick(def);
+      });
       // Block-level wrapper: the section spacing (margin-bottom) lives
       // HERE, and the block box forces one row per button — inline-level
       // siblings could share a text line.
