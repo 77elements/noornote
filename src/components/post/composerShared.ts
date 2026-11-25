@@ -19,7 +19,7 @@ import {
 } from '../modals/ModalEventHandlerManager';
 import { SignerTimeoutError } from '../../services/SignerTimeoutError';
 import { extractQuotedReferences } from '../../helpers/extractQuotedReferences';
-import { renderQuotePreview } from '../../helpers/renderQuotePreview';
+import type { QuotedReference } from '../../services/ContentProcessor';
 import { EditorStateManager } from './EditorStateManager';
 import { AuthGuard } from '../../services/AuthGuard';
 import { RelaySelector } from './RelaySelector';
@@ -141,7 +141,14 @@ export function composerPostFailure(opts: {
   });
 }
 
-/** Replace .quote-marker placeholders with fetched quote previews. */
+/**
+ * Replace .quote-marker placeholders with FULL quoted-note cards — the
+ * same skeleton→card pipeline the posted note gets (QuotedNoteRenderer),
+ * so the preview looks exactly like the result. Clicks are swallowed on
+ * the wrapper (capture phase): the card's own click handler navigates to
+ * the SNV, which would yank the user out of the composer mid-compose —
+ * and the preview's click-to-edit would fire on top of it.
+ */
 export async function renderQuotedNotesInPreview(
   content: string,
   container: HTMLElement
@@ -149,20 +156,30 @@ export async function renderQuotedNotesInPreview(
   const quotedRefs = extractQuotedReferences(content);
   if (quotedRefs.length === 0) return;
 
+  const { QuotedNoteRenderer } = await import(
+    '../ui/note-rendering/QuotedNoteRenderer'
+  );
+  const renderer = QuotedNoteRenderer.getInstance();
+  // Same cast the ContentProcessor applies: runtime values are
+  // 'event' | 'note' | 'addr' ('nevent'/'unknown' flow through the note
+  // branch, exactly like the posted rendering).
+  const quoteRefs: QuotedReference[] = quotedRefs.map(ref => ({
+    type: ref.type as 'event' | 'note' | 'addr',
+    id: ref.id,
+    fullMatch: ref.fullMatch,
+    ...(ref.fragment ? { fragment: ref.fragment } : {}),
+  }));
+
   const markers = container.querySelectorAll('.quote-marker');
-
-  for (let i = 0; i < Math.min(quotedRefs.length, markers.length); i++) {
-    const ref = quotedRefs[i];
+  for (let i = 0; i < Math.min(quoteRefs.length, markers.length); i++) {
+    const ref = quoteRefs[i];
     const marker = markers[i];
-
-    if (ref && marker) {
-      try {
-        const quotePreview = await renderQuotePreview(ref.id);
-        marker.replaceWith(quotePreview);
-      } catch (error) {
-        console.error('Failed to render quote preview:', error);
-      }
-    }
+    if (!ref || !marker) continue;
+    const host = document.createElement('div');
+    host.className = 'quote-preview-host';
+    host.addEventListener('click', e => e.stopPropagation(), true);
+    marker.replaceWith(host);
+    renderer.renderQuotedNotes([ref], host);
   }
 }
 

@@ -109,6 +109,9 @@ export class PostNoteModal {
   private isNSFW: boolean = false;
   private scheduledAt: number | null = null;
   private highlightSource: HighlightSource | null = null;
+  /** Quote-ref prefill: focus + cursor at the very start on open (the
+   * prefill carries the 2-line gap above the reference). */
+  private cursorAtStart = false;
   // Per-post custom client tag — overrides the global "via NoorNote" UI setting
   // for this one note. Empty = fall back to the UI setting (see AuthService.signEvent).
   private customClientTag: string = '';
@@ -143,14 +146,20 @@ export class PostNoteModal {
   public show(
     options?:
       | string
-      | { initialContent?: string; highlightSource?: HighlightSource }
+      | {
+          initialContent?: string;
+          highlightSource?: HighlightSource;
+          cursorAtStart?: boolean;
+        }
   ): void {
     let initialContent: string | undefined;
+    this.cursorAtStart = false;
     if (typeof options === 'string') {
       initialContent = options;
     } else if (options) {
       initialContent = options.initialContent;
       this.highlightSource = options.highlightSource ?? null;
+      this.cursorAtStart = options.cursorAtStart ?? false;
     }
 
     this.currentTab = 'edit';
@@ -176,6 +185,17 @@ export class PostNoteModal {
 
     setTimeout(() => {
       this.setupEventHandlers();
+      // Quote-ref prefill: the cursor waits 2 lines above the reference
+      // — type the comment immediately, no click-cursor-Enter dance.
+      if (this.cursorAtStart) {
+        const textarea = document.querySelector(
+          '.post-note-modal [data-textarea]'
+        ) as HTMLTextAreaElement | null;
+        if (textarea) {
+          textarea.focus();
+          textarea.setSelectionRange(0, 0);
+        }
+      }
     }, 0);
   }
 

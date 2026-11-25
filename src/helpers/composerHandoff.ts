@@ -23,6 +23,13 @@ export interface PendingReplyParent {
 export interface PendingComposerRequest {
   initialContent?: string;
   highlightSource?: HighlightSource;
+  /**
+   * Quote-ref prefill: focus the textarea and park the cursor at the
+   * very start — the prefill already carries the 2-line gap above the
+   * reference, so the comment goes on top without the manual
+   * click-cursor-Enter dance.
+   */
+  cursorAtStart?: boolean;
   /** Reply-composer request (the flat reply view consumes it). */
   replyParent?: PendingReplyParent;
 }
@@ -81,6 +88,12 @@ function canonicalReplyRef(fallback: string, event?: NostrEvent): string {
 export function openNoteComposer(
   request: string | PendingComposerRequest = {}
 ): void {
+  if (typeof request === 'string' && request.startsWith('nostr:')) {
+    // Bare quoted-reference prefill (ISL quote, listing/calendar share):
+    // the comment goes ABOVE the reference — prefill a 2-line gap and
+    // park the cursor at the very start.
+    request = { initialContent: `\n\n${request}`, cursorAtStart: true };
+  }
   if (isFocusUiEnabled()) {
     setPendingComposerRequest(
       typeof request === 'string' ? { initialContent: request } : request
@@ -89,11 +102,7 @@ export function openNoteComposer(
     return;
   }
   void import('../components/post/PostNoteModal').then(({ PostNoteModal }) =>
-    PostNoteModal.getInstance().show(
-      request as
-        | string
-        | { initialContent?: string; highlightSource?: HighlightSource }
-    )
+    PostNoteModal.getInstance().show(request as string | PendingComposerRequest)
   );
 }
 

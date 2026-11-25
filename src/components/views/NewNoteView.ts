@@ -153,6 +153,9 @@ export class NewNoteView extends View {
     'new-note-media-strip'
   );
   private highlightSource: HighlightSource | null = null;
+  /** Quote-ref prefill: focus + cursor at the very start on mount (the
+   * prefill carries the 2-line gap above the reference). */
+  private cursorAtStart = false;
   /** Reply mode: the parent reference (null = regular note composer). */
   private readonly replyRef: string | null = null;
   /** Reply mode: the parent event (prefetched or resolved from the ref). */
@@ -190,6 +193,7 @@ export class NewNoteView extends View {
 
     const request = takePendingComposerRequest();
     const initialContent = request?.initialContent;
+    this.cursorAtStart = request?.cursorAtStart ?? false;
     this.highlightSource = request?.highlightSource ?? null;
     // Reply mode: the handoff carries the prefetched parent when the
     // opening click had it at hand (instant open — no fetch roundtrip).
@@ -210,6 +214,17 @@ export class NewNoteView extends View {
     // (same deferred setup the classic modal uses).
     setTimeout(() => {
       this.setupEventHandlers();
+      // Quote-ref prefill: the cursor waits 2 lines above the reference
+      // — type the comment immediately, no click-cursor-Enter dance.
+      if (this.cursorAtStart) {
+        const textarea = this.container.querySelector(
+          '[data-textarea]'
+        ) as HTMLTextAreaElement | null;
+        if (textarea) {
+          textarea.focus();
+          textarea.setSelectionRange(0, 0);
+        }
+      }
     }, 0);
 
     // Reply mode without a prefetched parent (deep link, reload, draft):

@@ -211,37 +211,6 @@
   }
 }
 
-// Quote preview in post modal
-.quote-preview {
-  margin: $gap 0;
-  padding: $gap;
-  border-inline-start: 3px solid var(--color-4);
-  border-radius: $radius-xl;
-  max-width: 100%;
-
-  &__loading,
-  &__error {
-  }
-
-  &__error {
-  }
-
-  &__header {
-    margin-bottom: calc($gap / 2);
-  }
-
-  &__author {
-    font-weight: 600;
-  }
-
-  &__content {
-    line-height: 1.4;
-    max-height: calc(1.4em * 3); // 3 lines
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
 // Header (Tabs + Relay Selector in same row, wraps on mobile)
 .post-note-header {
   display: flex;
