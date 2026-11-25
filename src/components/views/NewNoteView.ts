@@ -200,6 +200,9 @@ export class NewNoteView extends View {
     this.customClientTag = '';
     this.loadRelayConfiguration();
 
+    // Tab close / reload guard — torn down in destroy().
+    window.addEventListener('beforeunload', this.beforeUnloadHandler);
+
     this.render();
     // Attach event handlers on the next tick: the element is mounted into
     // the column / view container only after the constructor returns, and
@@ -242,17 +245,48 @@ export class NewNoteView extends View {
    * draft?" first (mirrors the modal's guard on every dismiss path).
    */
   confirmBack(): boolean {
-    if (this.closing || this.highlightSource) return true;
-    const textarea = this.container.querySelector(
-      '[data-textarea]'
-    ) as HTMLTextAreaElement | null;
-    const content = (textarea ? textarea.value : this.content).trim();
+    return this.confirmLeave();
+  }
+
+  /**
+   * Close-intent veto (stage close / object switch): the same dialog,
+   * but the completion is the CALLER's leave action — a close must land
+   * on the start grid, a switch on the other object, not on the
+   * object's list (the Back intent's landing).
+   */
+  confirmClose(onDecided: () => void): boolean {
+    return this.confirmLeave(onDecided);
+  }
+
+  /** Shared leave guard: false defers via the save-draft dialog. */
+  private confirmLeave(after?: () => void): boolean {
+    const content = this.unsentContent();
     if (!content) return true;
-    queueMicrotask(() => void this.askSaveDraftThenClose(content));
+    queueMicrotask(() => void this.askSaveDraftThenClose(content, after));
     return false;
   }
 
+  /** Trimmed unsent content — '' when clean, closing, or highlight mode. */
+  private unsentContent(): string {
+    if (this.closing || this.highlightSource) return '';
+    const textarea = this.container.querySelector(
+      '[data-textarea]'
+    ) as HTMLTextAreaElement | null;
+    return (textarea ? textarea.value : this.content).trim();
+  }
+
+  /**
+   * Tab close / reload guard (ArticleEditorView parity): the DOM cannot
+   * host a custom modal while unloading — the browser's native dialog
+   * asks instead. preventDefault() (not returnValue) is the modern
+   * activation form.
+   */
+  private beforeUnloadHandler = (e: BeforeUnloadEvent): void => {
+    if (this.unsentContent()) e.preventDefault();
+  };
+
   destroy(): void {
+    window.removeEventListener('beforeunload', this.beforeUnloadHandler);
     this.parentFetchAborted = true;
     this.cleanup();
     // Safety net for close paths that bypass onClose (e.g. account
@@ -1049,7 +1083,10 @@ export class NewNoteView extends View {
    * Ask whether to keep the unsent note as a draft, then close.
    * Yes → persist via NoteDraftService; No (incl. ESC on the dialog) → discard.
    */
-  private async askSaveDraftThenClose(content: string): Promise<void> {
+  private async askSaveDraftThenClose(
+    content: string,
+    after?: () => void
+  ): Promise<void> {
     const isReply = !!this.replyRef;
     const save = await ModalService.getInstance().confirm({
       title: _('Save as draft?'),
@@ -1080,7 +1117,10 @@ export class NewNoteView extends View {
       this.closing = true;
       this.cleanup();
       this.releaseOnDemandAddons();
-      this.onClose();
+      // Back intent (no completion given): the object's list. Close /
+      // switch intents: the CALLER's leave action (stage close, object
+      // switch) — the guard must not decide the landing.
+      (after ?? (() => this.onClose()))();
     };
     const onPop = (): void => proceed();
     window.addEventListener('popstate', onPop, { once: true });

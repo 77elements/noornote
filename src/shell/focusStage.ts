@@ -1563,6 +1563,16 @@ export class FocusStage {
     const oldId = this.activeId !== def.id ? this.activeId : null;
     const oldEl = oldId ? this.objects.get(oldId) : undefined;
     const oldSurface = oldId ? this.surfaces.get(oldId) : undefined;
+    // Close-intent veto on the object we're switching away from (e.g. a
+    // dirty composer): the save-draft dialog decides — the view resumes
+    // THIS switch via onDecided (the guard is waved through then).
+    if (
+      oldSurface?.view?.confirmClose?.(
+        () => void this.switchTo(def, nav, restore)
+      ) === false
+    ) {
+      return;
+    }
     // A detached detail (Phase 5) belongs to the old host column — its
     // component dies before the teardown animates.
     if (oldId) this.closeDetachedDetail();
@@ -1708,6 +1718,17 @@ export class FocusStage {
     const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
     const el = def ? this.objects.get(def.id) : undefined;
     if (!def || !el) return;
+    // Close-intent veto (e.g. the composer's unsaved-content guard): the
+    // save-draft dialog decides — the view completes the leave by
+    // calling back into close() (its closing flag then waves the guard
+    // through). Back-button intent is vetoed separately (objectBack).
+    if (
+      this.surfaces
+        .get(def.id)
+        ?.view?.confirmClose?.(() => this.close({ animate })) === false
+    ) {
+      return;
+    }
     // A detached detail (Phase 5) dies with its host column.
     this.closeDetachedDetail();
     // Object settings (ED-b) die with their object.

@@ -392,6 +392,22 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
    * the SAME detail would re-fetch and clobber a preserved scroll.
    */
   async restoreState(state: FocusUrlState): Promise<void> {
+    // Leave-intent veto: a state that REPLACES the current detail (e.g.
+    // the browser-back unwind from the composer route to the list, or a
+    // deep link to a note while the composer is open) goes through the
+    // detail's guard — the deferred dialog resumes THIS restore via
+    // onDecided (the detail's closing flag then waves it through).
+    if (
+      this.detail &&
+      this.restoreReplacesDetail(state) &&
+      (
+        this.detail as {
+          confirmClose?: (cb: () => void) => boolean;
+        } | null
+      )?.confirmClose?.(() => void this.restoreState(state)) === false
+    ) {
+      return;
+    }
     if (state.kind === 'list') {
       if (this.detail) this.showList();
       return;
@@ -421,6 +437,22 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     );
   }
 
+  /** True when the URL state describes a DIFFERENT state than the one
+   *  currently shown — i.e. applying it would dismiss the detail. */
+  private restoreReplacesDetail(state: FocusUrlState): boolean {
+    if (state.kind === 'list') return true;
+    if (state.kind === 'secondary') {
+      return !(
+        this.detailIsSecondary && this.secondaryParam === (state.param ?? null)
+      );
+    }
+    return (
+      this.detailIsSecondary ||
+      this.detailParam !== state.param ||
+      this.detailIsReply !== !!state.reply
+    );
+  }
+
   /**
    * Back-veto passthrough: the CURRENT detail decides (e.g. the composer's
    * unsaved-content guard). No detail → no veto.
@@ -430,6 +462,21 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
       (
         this.detail as { confirmBack?: () => boolean } | null
       )?.confirmBack?.() !== false
+    );
+  }
+
+  /**
+   * Close-intent veto passthrough: same guard as confirmBack, but the
+   * completion is the CALLER's leave action (stage close / object
+   * switch) — the detail must not land on its own Back-intent default.
+   */
+  confirmClose(onDecided: () => void): boolean {
+    return (
+      (
+        this.detail as {
+          confirmClose?: (cb: () => void) => boolean;
+        } | null
+      )?.confirmClose?.(onDecided) !== false
     );
   }
 

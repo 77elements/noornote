@@ -92,6 +92,14 @@ export interface FocusDomainSurfaceView {
    */
   confirmBack?(): boolean;
   /**
+   * Close-intent veto — same dialog as confirmBack, but the completion
+   * is the CALLER's leave action (stage close / object switch), which
+   * the view invokes once the decision is made. The view's default
+   * onClose models the Back intent (list within the object), which is
+   * the wrong landing for a close/switch.
+   */
+  confirmClose?(onDecided: () => void): boolean;
+  /**
    * Sync the browser URL with the surface's current state (list ↔
    * detail). Called by the stage when a surface (re)mounts, so a
    * preserved detail keeps its own route.
