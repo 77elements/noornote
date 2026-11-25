@@ -2050,11 +2050,12 @@ export class FocusStage {
     // guests back first — the old observer disconnects, a fresh one
     // re-portals below).
     this.mountContentHeader(active, activeId, mode);
-    // The active domain's trio row hides (its content is on stage);
-    // all others stay navigable — except HIDDEN domains: their rows
-    // stay gone in every layout (hidden objects stilllegung).
+    // The trio rows stay visible in EVERY focus — the active domain's
+    // row too (user decision 2026-11-25: the trio never self-hides; the
+    // row is the constant exit/entry back into the view). Only HIDDEN
+    // domains lose their rows (hidden objects stilllegung).
     for (const [id, row] of this.trioRows) {
-      row.hidden = id === activeId || this.hiddenIds.includes(id);
+      row.hidden = this.hiddenIds.includes(id);
     }
     // Wide placement follows the sidebar-side preference (content first,
     // sidebar right of it by default). On phone it is cleared again
@@ -3373,7 +3374,9 @@ export class FocusStage {
    * rows — REAL buttons, not restyled circles. Each row carries its
    * OWN diode instance (atomic design: the diode exists context-
    * independently — the circles' diodes never move), driven by one
-   * permanent manager. Built once into the aside; they never move.
+   * permanent manager. Built once into the aside; they never move and
+   * they never self-hide: every focus keeps all three rows visible
+   * (only a hidden domain loses its row).
    */
   private mountTrioRows(): void {
     const aside = this.stackAside;
