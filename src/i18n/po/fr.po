@@ -7235,7 +7235,7 @@ msgstr ""
 #: src/components/settings/PrivacySettingsSection.ts:69
 #: src/shell/focusSettings.ts:603
 msgid ""
-"Private follow lists (NIP-51) allow you to follow users without publicly "
+"Private Follows (NIP-51) allow you to follow users without publicly "
 "revealing who you follow. Your follow list is encrypted and only you can "
 "see it."
 msgstr ""
@@ -10166,7 +10166,7 @@ msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:68
 #: src/shell/focusSettings.ts:602
-msgid "Use private follow lists (NIP-51)"
+msgid "Use private follows (NIP-51)"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:98

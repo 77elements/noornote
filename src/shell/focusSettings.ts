@@ -599,9 +599,9 @@ export class FocusPrivateListSettings extends FocusSettingsPanel {
 export const followsSettings = (): FocusSettingsView =>
   new FocusPrivateListSettings({
     hook: 'private-follows',
-    label: _('Use private follow lists (NIP-51)'),
+    label: _('Use private follows (NIP-51)'),
     description: _(
-      'Private follow lists (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
+      'Private Follows (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
     ),
     listName: _('follow lists'),
     isEnabled: () => isPrivateFollowsEnabled(),
