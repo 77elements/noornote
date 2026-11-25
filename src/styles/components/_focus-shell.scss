@@ -278,11 +278,11 @@ main.focus-content {
   align-self: center;
   // Double ring in one hue, darkened purely via alpha (see $ring-* in
   // _variables.scss): inner ring 60%, outer ring 40%.
-  // Phone: slimmer rings (8px) — the circle renders smaller there; the
-  // 15px desktop ring would eat the face.
-  border: 8px solid $ring-inner;
-  outline: 8px solid $ring-outer;
-  outline-offset: -16px; // pull the outline in: directly inside the border
+  // Phone: 12px rings (user-set) — the 15px desktop ring would eat the
+  // face on the smaller circle.
+  border: 12px solid $ring-inner;
+  outline: 12px solid $ring-outer;
+  outline-offset: -24px; // pull the outline in: directly inside the border
   border-radius: 50%;
   // Soft radial glow in the object hue, centered toward the top right,
   // slightly lighter in the middle — gives the circle a lit, dome-like feel.
