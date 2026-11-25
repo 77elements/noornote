@@ -40,7 +40,7 @@
   &__content {
     position: relative;
     z-index: 10001;
-    background: $marble-gradient;
+    background: var(--color-2);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     // No border: the marble glass edge reads cleanly on its own — a
