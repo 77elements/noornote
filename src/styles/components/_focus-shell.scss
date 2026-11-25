@@ -432,6 +432,16 @@ main.focus-content .diode {
   z-index: $z-back-bar;
 }
 
+// Focused mode: the object IS the full view — its circle diode (SV
+// chrome, the 5-o'clock badge) has no place there; the sidebar's trio
+// rows carry the badges during focus. Without this a badge arriving
+// mid-focus pops a stray diode at the view's bottom-right corner.
+// !important: the badge managers write inline display — a plain rule
+// loses against it.
+.focus-main-layout.is-focused > main.focus-content > .diode {
+  display: none !important;
+}
+
 // Object action buttons (back + scroll-to-top): permanent residents of
 // their object root. Wide re-parents them into the .fv-header row per
 // header mount (rescueActionButtons() returns them on rebuilds and

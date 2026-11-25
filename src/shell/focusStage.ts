@@ -1632,7 +1632,15 @@ export class FocusStage {
   private async onObjectClick(def: FocusDomainDef): Promise<void> {
     if (this.morphing) return; // a morph is running — ignore stray clicks
     if (!def.createSurface) return; // placeholder domain, no surface yet
-    if (this.activeId === def.id) return; // active body — close lives on the control
+    if (this.activeId === def.id) {
+      // Active body — the close lives on the control. But a stacked
+      // detail (SNV …) steps back to the list: the circle/trio click
+      // means "show me this object", not "stay buried in the detail".
+      if (this.surfaces.get(def.id)?.view?.isDetailOpen?.()) {
+        this.objectBack(def);
+      }
+      return;
+    }
     await this.switchTo(def);
   }
 
