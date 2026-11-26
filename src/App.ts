@@ -267,7 +267,12 @@ export class App {
     const isLoggedIn = this.authService.hasValidSession();
 
     const targetPath = await this.resolveTargetPath(isLoggedIn, intendedURL);
-    this.router.navigate(targetPath);
+    // force: under Electron (file://) the shell's boot canonicalization
+    // (focusShell syncFromUrl fallback → replaceUrl('/')) claims '/' as
+    // currentPath WITHOUT route resolution — a plain navigate('/') would
+    // early-return and the auth gate (requiresAuth → /login / /welcome)
+    // would never run, leaving the user on the SV instead of the login.
+    this.router.navigate(targetPath, true);
 
     // If user is already logged in from session restore, start services explicitly.
     // user:login may have been emitted before setupEventListeners() registered the handler.
