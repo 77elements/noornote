@@ -264,7 +264,7 @@ export class ConversationView extends View {
         <div class="conversation-view__quote" data-action="quote-bar" hidden>
           <span class="conversation-view__quote-text"></span>
           <button
-            class="btn-icon conversation-view__quote-close"
+            class="btn-v2 btn-v2--circle btn-v2--light conversation-view__quote-close"
             data-action="cancel-reply"
             aria-label="${_('Cancel reply')}"
           >
@@ -281,7 +281,7 @@ export class ConversationView extends View {
         </button>
         <div class="conversation-view__toolbar">
           <button
-            class="btn-icon conversation-view__emoji-btn"
+            class="btn-v2 btn-v2--circle btn-v2--light conversation-view__emoji-btn"
             data-action="emoji"
             title="${_('Insert emoji')}"
             aria-label="${_('Insert emoji')}"
@@ -1327,7 +1327,7 @@ export class ConversationView extends View {
     // Subtly colored so it does not compete with the bubble content.
     const replyBtnHtml = message.isMine
       ? ''
-      : `<button class="btn-icon message__reply-btn" data-action="reply" title="${_('Reply')}" aria-label="${_('Reply')}">
+      : `<button class="btn-v2 btn-v2--circle btn-v2--light message__reply-btn" data-action="reply" title="${_('Reply')}" aria-label="${_('Reply')}">
           <svg width="14" height="14"><use href="#icon-reply"/></svg>
         </button>`;
 

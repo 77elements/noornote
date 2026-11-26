@@ -335,7 +335,7 @@ export class BookingManager {
       <h2>${_('Booking page')}</h2>
       <p class="form__note">
         ${_('Let people book appointments in your free time. Your availability is public (the slots are regular NIP-52 calendar events); bookings arrive as a private message. Page:')} <a href="/profile/${escapeHtmlAttr(npub)}/book" data-booking-link>${escapeHtmlAttr(bookingUrl)}</a>
-        <button class="btn-icon" data-booking-copy title="${escapeHtmlAttr(_('Copy link'))}">
+        <button class="btn-v2 btn-v2--circle btn-v2--light" data-booking-copy title="${escapeHtmlAttr(_('Copy link'))}">
           <svg width="18" height="18"><use href="#icon-copy-24"/></svg>
         </button>
       </p>

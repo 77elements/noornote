@@ -297,9 +297,7 @@
 // Client-tag toggle active state (a per-post override is set): the
 // outline circle inverts to the filled accent — same active read as the
 // sv-header gear's .is-active. The markup itself carries the
-// btn-v2/--outline/--circle family classes (an earlier duplicated skin
-// here lost the cascade to the later-loaded .btn-icon molecule — the
-// family classes are the single source now).
+// btn-v2/--outline/--circle family classes (single source of the skin).
 .post-note-client-tag--active .post-note-client-tag__toggle {
   background-color: var(--color-4);
   color: var(--color-1);

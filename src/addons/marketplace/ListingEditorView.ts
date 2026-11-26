@@ -276,7 +276,7 @@ export class ListingEditorView extends View {
                   (url, i) => `
                 <div class="listing-editor__image-item" data-index="${i}">
                   <img src="${escapeHtmlAttr(url)}" alt="" />
-                  <button type="button" class="btn-icon listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
+                  <button type="button" class="btn-v2 btn-v2--circle btn-v2--light listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
                     <svg width="14" height="14"><use href="#icon-close"/></svg>
                   </button>
                 </div>
@@ -637,7 +637,7 @@ export class ListingEditorView extends View {
         (url, i) => `
       <div class="listing-editor__image-item" data-index="${i}">
         <img src="${escapeHtmlAttr(url)}" alt="" />
-        <button type="button" class="btn-icon listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
+        <button type="button" class="btn-v2 btn-v2--circle btn-v2--light listing-editor__image-remove" data-remove-image="${i}" title="${_('Remove')}">
           <svg width="14" height="14"><use href="#icon-close"/></svg>
         </button>
       </div>

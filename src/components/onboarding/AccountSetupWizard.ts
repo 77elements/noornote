@@ -2208,9 +2208,9 @@ IMPORTANT:
               </div>
             </div>
             <div class="nn-pager">
-              <button class="btn-icon" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
+              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
               <span class="nn-pager__dots"></span>
-              <button class="btn-icon" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
+              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
             </div>
           </div>
         `;

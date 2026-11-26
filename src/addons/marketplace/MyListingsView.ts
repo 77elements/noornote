@@ -182,10 +182,10 @@ export class MyListingsView extends View {
         </div>
       </div>
       <div class="my-listings__actions">
-        <button class="btn-icon" data-action="edit" title="${_('Edit listing')}">
+        <button class="btn-v2 btn-v2--circle btn-v2--light" data-action="edit" title="${_('Edit listing')}">
           <svg width="16" height="16"><use href="#icon-edit"/></svg>
         </button>
-        <button class="btn-icon" data-action="delete" title="${_('Delete listing')}">
+        <button class="btn-v2 btn-v2--circle btn-v2--light" data-action="delete" title="${_('Delete listing')}">
           <svg width="16" height="16"><use href="#icon-delete"/></svg>
         </button>
       </div>

@@ -2,13 +2,13 @@
  * nn-pager — 3-column navigation: prev action | arbitrary content | next
  * action (e.g. week calendars on the booking page, slide nav in carousels).
  * The middle column takes anything (dots, buttons, text). Buttons come from
- * the caller (the .btn-icon molecule + caret icons from the sprite).
+ * the caller (btn-v2 btn-v2--circle btn-v2--light + caret icons from the sprite).
  *
  * Markup:
  *   <div class="nn-pager">
- *     <button class="btn-icon" data-pager-prev ...><svg><use href="#icon-caret-left"/></svg></button>
+ *     <button class="btn-v2 btn-v2--circle btn-v2--light" data-pager-prev ...><svg><use href="#icon-caret-left"/></svg></button>
  *     <div class="nn-pager__content">…anything…</div>
- *     <button class="btn-icon" data-pager-next ...><svg><use href="#icon-caret-right"/></svg></button>
+ *     <button class="btn-v2 btn-v2--circle btn-v2--light" data-pager-next ...><svg><use href="#icon-caret-right"/></svg></button>
  *   </div>
  */
 
