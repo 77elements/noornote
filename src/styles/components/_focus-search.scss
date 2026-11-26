@@ -12,6 +12,9 @@
 
 .focus-search-object {
   &__bar {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc($gap / 2);
     margin-bottom: $gap;
   }
 

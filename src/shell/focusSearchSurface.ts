@@ -17,6 +17,11 @@
 import { Router } from '../services/Router';
 import { ModuleLoader } from '../core/ModuleLoader';
 import { TypedEventBus } from '../core/TypedEventBus';
+import {
+  PerAccountLocalStorage,
+  StorageKeys,
+} from '../services/PerAccountLocalStorage';
+import { Tooltip } from '../components/ui/Tooltip';
 import type { SearchModuleApi } from '../modules/search/contracts';
 import type { UserSearchResult } from '../services/UserSearchService';
 import { renderUserSearchRows } from '../components/user-search/userSearchRows';
@@ -43,6 +48,10 @@ export const focusSearchSurface = async (): Promise<FocusDomainSurface> => {
             placeholder="${_('Search notes, users and hashtags…')}"
             autocomplete="off"
           />
+          <label class="nn-checkbox focus-search-object__local-toggle">
+            <input type="checkbox" data-el="focus-search-local-only" />
+            <span>${_('Search only in local caches')}</span>
+          </label>
         </div>
         <div class="focus-search-object__users" data-el="focus-search-users"></div>
         <div class="focus-search-object__results" data-el="focus-search-results"></div>
@@ -60,6 +69,32 @@ export const focusSearchSurface = async (): Promise<FocusDomainSurface> => {
   ) as HTMLElement | null;
 
   if (resultsSlot) resultsSlot.appendChild(searchView.getElement());
+
+  // "Search only in local caches" (private mode): the retired Spotlight's
+  // toggle, re-homed here. While checked the search runs ONLY against the
+  // local MiniSearch indexes (NoteService LRU stream + DMStore plaintext) —
+  // no relay/Primal request leaves the device.
+  const localOnlyToggle = container.querySelector(
+    '[data-el=focus-search-local-only]'
+  ) as HTMLInputElement | null;
+  if (localOnlyToggle) {
+    localOnlyToggle.checked = PerAccountLocalStorage.getInstance().get<boolean>(
+      StorageKeys.LOCAL_SEARCH_ONLY,
+      false
+    );
+    localOnlyToggle.addEventListener('change', () => {
+      PerAccountLocalStorage.getInstance().set(
+        StorageKeys.LOCAL_SEARCH_ONLY,
+        localOnlyToggle.checked
+      );
+    });
+    Tooltip.attach(
+      localOnlyToggle.closest(
+        '.focus-search-object__local-toggle'
+      ) as HTMLElement,
+      'Your search request is not sent to any relays and is therefore private'
+    );
+  }
 
   let searchApi: SearchModuleApi | null = null;
   let userAbort: AbortController | null = null;
@@ -139,7 +174,9 @@ export const focusSearchSurface = async (): Promise<FocusDomainSurface> => {
     const isHashtag = query.startsWith('#');
     TypedEventBus.getInstance().emit(
       isHashtag ? 'hashtagSearch:start' : 'globalSearch:start',
-      isHashtag ? { hashtag: query.slice(1) } : { query }
+      isHashtag
+        ? { hashtag: query.slice(1) }
+        : { query, localOnly: localOnlyToggle?.checked === true }
     );
     userResults = [];
     isSearchingUsers = !isHashtag;
