@@ -36,6 +36,7 @@ import {
   articlesSettings,
   bookmarksSettings,
   followsSettings,
+  marketplaceSettings,
   mutesSettings,
   notificationsSettings,
   profileSettings,
@@ -327,10 +328,13 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     route: '/marketplace',
     viewTypes: ['listing', 'write-listing', 'edit-listing'],
     createSurface: marketplaceSurface,
+    createSettings: marketplaceSettings,
     primaryAction: {
       label: _('Post Listing'),
       run: () => delegateToFocusUi('write-listing'),
     },
+    // Settings (gear): profile-carousel and timeline-injection toggles
+    // plus injection frequency, from the classic addon page.
     // list = the listing feed, detail = a listing (/listing/:naddr),
     // secondary = the listing composer (/marketplace/post).
   },

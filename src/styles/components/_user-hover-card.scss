@@ -72,6 +72,15 @@
     gap: calc($gap / 2);
     margin-top: calc($gap / 2);
 
+    // Copy button: same height as the mute/follow pills (row stretch),
+    // kept a circle via aspect-ratio 1 — the circle inscribes the height.
+    .copy-btn {
+      border-radius: 50%;
+      align-self: stretch;
+      aspect-ratio: 1;
+      width: auto;
+    }
+
     // ProfileFollowManager button styles inherited from molecules/_follow-dropdown.scss
 
     // The mute dropdown opens LEFTWARD here: the actions row is

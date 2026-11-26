@@ -27,11 +27,12 @@ import { isCustomEmojisEnabled } from '../addons/custom-emojis/index';
 import { isScheduledPostsEnabled } from '../addons/scheduled-posts/index';
 
 /**
- * Stored preference + session override in one read:
+ * Stored preference + boot switch in one read:
  * `?focusui=1` forces the Focus Shell on, `?focusui=0` forces the classic
- * interface off — both WITHOUT touching the stored flag. This is the
- * rescue hatch while the empty shell has no visible way back (and a
- * preview lever later). No URL param → the stored flag decides.
+ * interface off — the URL param is applied (and persisted) once at boot
+ * by applyFocusUiUrlSwitch. The day-to-day switch is the TYPED trigger
+ * (see registerFocusUiTypedTrigger). A later param-less read answers
+ * from the stored flag.
  */
 export function isFocusUiEnabled(): boolean {
   if (typeof location !== 'undefined') {
@@ -124,6 +125,22 @@ export function setFocusUiEnabled(enabled: boolean): void {
 }
 
 /**
+ * The URL switch: `?focusui=1/0` — applied once at boot, BEFORE the flag
+ * read. With a param present the choice PERSISTS to the account (this
+ * replaces the removed v1 sidebar switch; the shell's own "Switch to v1"
+ * stays as the way back from inside v2). Without a param the stored flag
+ * decides, unchanged. Safe to call logged out: setFocusUiEnabled drops
+ * the write without an account and isFocusUiEnabled still honors the
+ * param for the running session.
+ */
+export function applyFocusUiUrlSwitch(): void {
+  if (typeof location === 'undefined') return;
+  const param = new URLSearchParams(location.search).get('focusui');
+  if (param !== '1' && param !== '0') return;
+  setFocusUiEnabled(param === '1');
+}
+
+/**
  * Sync the `ui--focus` gate class on <html> AND the shell mount with the
  * stored preference. Called on boot (MainLayout init) and on every toggle.
  * Emits `settings:focus-ui-changed` on CHANGE so listeners (e.g. MainLayout
@@ -155,6 +172,15 @@ export function registerFocusUiLoginSync(): void {
 }
 
 /**
+ * Secret keyboard switch: typing `focusui` anywhere (outside inputs)
+ * toggles between the classic interface and the Focus Shell — the
+ * user-only path into v2 now that the v1 sidebar switch is removed.
+ * Same rolling-buffer pattern as the i18n preview trigger.
+ * Registered once at boot (MainLayout init).
+ */
+const FOCUS_UI_TRIGGER_WORD = 'focusui';
+
+/**
  * Secret typed switch `loadmon`: opens the Load HUD (the terminal-style
  * proof widget for the hidden-objects load promise, src/shell/loadHud.ts)
  * — demo surface to show non-developers that hidden objects shed their
@@ -164,7 +190,7 @@ export function registerFocusUiLoginSync(): void {
  */
 const LOAD_HUD_TRIGGER_WORD = 'loadmon';
 
-export function registerLoadHudTypedTrigger(): void {
+export function registerFocusUiTypedTrigger(): void {
   let buffer = '';
   document.addEventListener('keydown', event => {
     const target = event.target as HTMLElement | null;
@@ -180,8 +206,13 @@ export function registerLoadHudTypedTrigger(): void {
     }
     if (event.key.length !== 1) return; // ignore modifiers/Enter/arrows
     buffer = (buffer + event.key.toLowerCase()).slice(
-      -LOAD_HUD_TRIGGER_WORD.length
+      -Math.max(FOCUS_UI_TRIGGER_WORD.length, LOAD_HUD_TRIGGER_WORD.length)
     );
+    if (buffer === FOCUS_UI_TRIGGER_WORD) {
+      buffer = '';
+      setFocusUiEnabled(!isFocusUiEnabled());
+      return;
+    }
     if (buffer === LOAD_HUD_TRIGGER_WORD) {
       buffer = '';
       void import('../shell/loadHud').then(m => m.openLoadHud());

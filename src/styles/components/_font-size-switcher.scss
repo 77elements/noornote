@@ -43,17 +43,3 @@
     color: var(--color-3);
   }
 }
-
-// Focus UI (v2) switch (v1 sidebar): the mirror of the v1 switch in the
-// shell's settings sidebar — same row treatment as the Data Saver toggle
-// above (it sits between the widgets and that toggle, so the separators
-// stay single).
-.focus-ui-toggle {
-  padding-top: calc($gap / 2);
-  border-top: 1px solid var(--surface-tint);
-
-  .switch-text {
-    @extend %small;
-    color: var(--color-3);
-  }
-}

@@ -115,9 +115,9 @@ html.ui--focus {
     height: 100dvh;
     box-sizing: border-box;
     overflow: hidden;
-    // FV keeps the stage's top spacing — only the SV hands it to the
-    // sticky header (the base padding-top is 0 there).
-    padding-top: 1rem;
+    // FV: 1rem all around (user-specified) — the bottom 1rem also keeps
+    // the closed drawer tab clear of the content.
+    padding: 1rem;
     // Column flex: the focused grid takes the space BELOW the shell top
     // edge (flex: 1) instead of 100% of the stage's content box — with
     // block flow, grid height 100% + its margin-top overflowed the
@@ -278,11 +278,11 @@ main.focus-content {
   align-self: center;
   // Double ring in one hue, darkened purely via alpha (see $ring-* in
   // _variables.scss): inner ring 60%, outer ring 40%.
-  // Phone: slimmer rings (8px) — the circle renders smaller there; the
-  // 15px desktop ring would eat the face.
-  border: 8px solid $ring-inner;
-  outline: 8px solid $ring-outer;
-  outline-offset: -16px; // pull the outline in: directly inside the border
+  // Phone: 12px rings (user-set) — the 15px desktop ring would eat the
+  // face on the smaller circle.
+  border: 12px solid $ring-inner;
+  outline: 12px solid $ring-outer;
+  outline-offset: -24px; // pull the outline in: directly inside the border
   border-radius: 50%;
   // Soft radial glow in the object hue, centered toward the top right,
   // slightly lighter in the middle — gives the circle a lit, dome-like feel.
@@ -1538,21 +1538,13 @@ aside.focus-sidebar section.meta {
   grid-column: 1; // the object's single column
   grid-row: 1; // focused state moves it to row 2 (header above)
   height: 100%;
-  // ED-b clearance, uniform for EVERY focus view: the slot's content box
-  // ends $fv-padding-bottom above the bottom edge, so height:100% view
-  // roots — including their internal scrollers (timeline, media feed,
-  // muted) — end above the closed ED-b tab. Measured caveat (Chromium):
-  // a scroll container's OWN padding-bottom is excluded from its scroll
-  // extent, so this rule alone cannot clear views whose content simply
-  // overflows the slot (addon views, marketplace, composers) — those get
-  // the clearance on their flow root instead (the .back-padder rule and
-  // the marketplace rule below).
-  // Phone: no clearance — the content uses the full height.
+  // ED-b clearance: 0 at EVERY breakpoint (user decision) — the slot's
+  // content uses the full height; the ED-b tab overlays when open.
+  // Measured caveat (Chromium): a scroll container's OWN padding-bottom
+  // is excluded from its scroll extent — irrelevant while the value
+  // stays 0; if a clearance ever returns, flow-root rules (.back-padder,
+  // marketplace below) must return with it.
   padding-bottom: 0;
-
-  @include tablet-big {
-    padding-bottom: $fv-padding-bottom;
-  }
   // The classic layout scrolls the .primary-content column — the shell
   // column scrolls here instead. Views that manage their own scrolling
   // (social timeline: overflow hidden + inner scroll) fit exactly and

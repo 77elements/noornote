@@ -23,6 +23,15 @@ import {
   setReadSyncFrequency,
   type BookmarkReadSyncFrequency,
 } from '../addons/bookmarks/index';
+import {
+  isProfileListingsEnabled,
+  setProfileListingsEnabled,
+  isTimelineListingsEnabled,
+  setTimelineListingsEnabled,
+  getTimelineListingFrequency,
+  setTimelineListingFrequency,
+  type ListingFrequency,
+} from '../addons/marketplace/index';
 import { TypedEventBus } from '../core/TypedEventBus';
 import { ToastService } from '../services/ToastService';
 import { PetnameService } from '../services/PetnameService';
@@ -619,6 +628,110 @@ export const mutesSettings = (): FocusSettingsView =>
     isEnabled: () => isPrivateMutesEnabled(),
     setEnabled: setPrivateMutesEnabled,
   });
+
+/**
+ * Marketplace object settings — the two distribution toggles from the
+ * classic addon page (the enable switch stays in classic settings).
+ * Reuses the marketplace addon's storage helpers, toasts and the
+ * 'marketplace:timeline-toggle' event, so both UIs share one state.
+ */
+export class FocusMarketplaceSettings extends FocusSettingsPanel {
+  protected render(): string {
+    const freqOptions: Array<[ListingFrequency, string]> = [
+      ['rare', _('Rare (every 60 min)')],
+      ['moderate', _('Moderate (every 30 min)')],
+      ['frequent', _('Frequent (every 15 min)')],
+      ['more-frequent', _('More Frequent (every 5 min)')],
+      ['realtime', _('Every 60 seconds')],
+    ];
+    return `
+      <section class="section">
+        <div class="setting">
+          <span class="setting__label">${_("Show user's products on the profile page")}</span>
+          <div class="setting__control" data-focus-setting="marketplace-profile-listings"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="setting">
+          <span class="setting__label">${_('Show listings from people I follow in my timeline')}</span>
+          <div class="setting__control" data-focus-setting="marketplace-timeline-listings"></div>
+          <div class="frequency-selector${isTimelineListingsEnabled() ? '' : ' is-hidden'}" data-focus-setting="marketplace-listing-frequency">
+            ${freqOptions
+              .map(
+                ([value, label]) => `
+              <label class="nn-checkbox nn-checkbox--label-left">
+                <span class="setting__label">${label}</span>
+                <input type="radio" name="focus-listing-frequency" value="${value}" ${getTimelineListingFrequency() === value ? 'checked' : ''} />
+              </label>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  protected bind(el: HTMLElement): void {
+    // Profile products carousel (viewer-side preference, no event needed —
+    // the carousel reads the flag when a profile renders).
+    this.mountSwitch(
+      el.querySelector('[data-focus-setting="marketplace-profile-listings"]'),
+      isProfileListingsEnabled(),
+      checked => {
+        setProfileListingsEnabled(checked);
+        ToastService.show(
+          checked
+            ? _('Products carousel enabled on profiles')
+            : _('Products carousel hidden on profiles'),
+          'success'
+        );
+      }
+    );
+    // Timeline listing injection: emit the same event the classic section
+    // emits so MarketplaceTimelineInjector reacts instantly.
+    this.mountSwitch(
+      el.querySelector('[data-focus-setting="marketplace-timeline-listings"]'),
+      isTimelineListingsEnabled(),
+      checked => {
+        setTimelineListingsEnabled(checked);
+        this.bus.emit('marketplace:timeline-toggle', { enabled: checked });
+        el.querySelector(
+          '[data-focus-setting="marketplace-listing-frequency"]'
+        )?.classList.toggle('is-hidden', !checked);
+        ToastService.show(
+          checked
+            ? _('Timeline listings enabled')
+            : _('Timeline listings disabled'),
+          'success'
+        );
+      }
+    );
+    const freqLabels: Record<ListingFrequency, string> = {
+      rare: _('Rare (60 min)'),
+      moderate: _('Moderate (30 min)'),
+      frequent: _('Frequent (15 min)'),
+      'more-frequent': _('More Frequent (5 min)'),
+      realtime: _('Every 60 seconds'),
+    };
+    el.querySelectorAll('input[name="focus-listing-frequency"]').forEach(
+      radio => {
+        radio.addEventListener('change', () => {
+          const value = (radio as HTMLInputElement).value as ListingFrequency;
+          setTimelineListingFrequency(value);
+          ToastService.show(
+            _('Listing frequency: %s', freqLabels[value]),
+            'success'
+          );
+        });
+      }
+    );
+  }
+}
+
+export const marketplaceSettings = (): FocusSettingsView =>
+  new FocusMarketplaceSettings();
 
 export const profileSettings = (): FocusSettingsView =>
   new FocusPrivateListSettings({
