@@ -1350,6 +1350,10 @@ export class ProfileView extends View {
     bookBtn.style.display = '';
     bookBtn.addEventListener('click', e => {
       e.preventDefault();
+      // v2: detached render in the focused column (booking-calendar.md —
+      // the public booking page); classic Router navigation stays as
+      // the fallback.
+      if (delegateToFocusUi('profile-booking', npub)) return;
       Router.getInstance().navigate(`/profile/${npub}/book`);
     });
   }
@@ -2552,6 +2556,13 @@ export class ProfileView extends View {
       const { Router } = await import('../../services/Router');
       mount.querySelectorAll('.profile-zapstore-app').forEach(card => {
         card.addEventListener('click', () => {
+          // v2: detached render in the focused column
+          // (zapstore-integration.md); classic Router navigation stays
+          // as the fallback (seam not mounted).
+          const naddr = (card as HTMLElement).dataset.route?.slice(
+            '/zapstore/'.length
+          );
+          if (naddr && delegateToFocusUi('zapstore', naddr)) return;
           const route = (card as HTMLElement).dataset.route;
           if (route) Router.getInstance().navigate(route);
         });

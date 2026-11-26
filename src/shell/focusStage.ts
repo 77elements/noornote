@@ -42,7 +42,12 @@ import {
   isBtcPriceSidebarWidget,
 } from '../addons/btc-price/index';
 import { isWalletBalanceEnabled } from '../addons/wallet-balance/index';
-import { parseFocusUrl, type FocusUrlState } from './focusUrlState';
+import {
+  parseFocusUrl,
+  parseDetachedUrl,
+  type DetachedUrlState,
+  type FocusUrlState,
+} from './focusUrlState';
 import { isSelfNav, pushFocusUrl } from './focusHistorySync';
 import { setFocusUiAuthHost } from '../helpers/focusUiAuthHost';
 import {
@@ -79,6 +84,7 @@ import { canHideObject } from './focusDependencyGraph';
 import { reportDependencyError } from './dependencyError';
 import {
   DETACHED_DETAILS,
+  DETACHED_ROUTES,
   type DetachedDetailComponent,
 } from './detachedDetails';
 import { HiddenFeaturesPanel } from './hiddenFeaturesPanel';
@@ -689,10 +695,15 @@ export class FocusStage {
    * the back action is armed and the history follows the owner's detail
    * route — so the global back button unwinds the detached state via
    * syncFromUrl (which restores the stash instead of navigating).
+   *
+   * `skipHistoryPush`: the URL already carries the detail route (the
+   * call comes FROM syncFromUrl — deep link / back-forward). Pushing
+   * again would duplicate the history entry.
    */
   private async openDetachedDetail(
     viewType: string,
-    param?: string
+    param?: string,
+    opts?: { skipHistoryPush?: boolean }
   ): Promise<void> {
     const factory = DETACHED_DETAILS[viewType];
     const activeId = this.activeId;
@@ -723,15 +734,12 @@ export class FocusStage {
     if (scrollTop) scrollTop.btn.hidden = true;
     if (backBtn) backBtn.hidden = false;
     // History follows the owner's detail route — back unwinds via
-    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes;
-    // the ownerless meta page keeps its plain classic route.
-    const route =
-      viewType === 'article'
-        ? `/article/${param}`
-        : viewType === 'about'
-          ? '/about'
-          : `/note/${param}`;
-    pushFocusUrl(route);
+    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes
+    // (DETACHED_ROUTES); the ownerless meta page keeps its plain classic
+    // route.
+    if (!opts?.skipHistoryPush) {
+      pushFocusUrl((DETACHED_ROUTES[viewType] ?? (p => `/note/${p}`))(param));
+    }
   }
 
   /** Tear the detached detail down and restore the stashed column content. */
@@ -1017,7 +1025,16 @@ export class FocusStage {
       return true;
     }
     const state = parseFocusUrl(path, this.activeId);
-    if (!state) return false;
+    if (!state) {
+      // No owning object: ownerless detached details (zapstore app, epub
+      // reader, booking page, relay browser — parseDetachedUrl) host in
+      // the active column, mirroring handleFocusNav's fallback — from
+      // the SV the first visible object takes the focus. The URL already
+      // carries the detail route, no history push.
+      const detached = parseDetachedUrl(path);
+      if (!detached) return false;
+      return this.syncDetachedFromUrl(detached);
+    }
     const def = FOCUS_DOMAINS.find(d => d.id === state.defId);
     if (!def?.createSurface) return false;
     if (this.hiddenIds.includes(def.id)) {
@@ -1043,6 +1060,31 @@ export class FocusStage {
       return true;
     }
     await this.switchTo(def, undefined, state);
+    return true;
+  }
+
+  /** Host an ownerless detached detail from a URL sync (deep link /
+   * back-forward): the active object's column, else the first visible
+   * object after switching to it — the same fallback handleFocusNav
+   * uses for seam-driven ownerless pages (About …). */
+  private async syncDetachedFromUrl(
+    detached: DetachedUrlState
+  ): Promise<boolean> {
+    if (this.detached) this.closeDetachedDetail();
+    if (this.activeId) {
+      await this.openDetachedDetail(detached.viewType, detached.param, {
+        skipHistoryPush: true,
+      });
+      return true;
+    }
+    const fallback = FOCUS_DOMAINS.find(
+      d => !this.hiddenIds.includes(d.id) && d.createSurface
+    );
+    if (!fallback) return false;
+    await this.switchTo(fallback);
+    await this.openDetachedDetail(detached.viewType, detached.param, {
+      skipHistoryPush: true,
+    });
     return true;
   }
 

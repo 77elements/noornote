@@ -177,6 +177,11 @@ export function parseFocusUrl(
     if (head === 'article' && param === 'reply') {
       return { defId: 'articles', kind: 'detail', param: tail, reply: true };
     }
+    // '/articles/edit/:naddr' — the article composer in edit mode
+    // (secondary with param; mirrors /marketplace/edit/:naddr).
+    if (head === 'articles' && tail === 'edit') {
+      return { defId: 'articles', kind: 'secondary', param };
+    }
     if (head === 'marketplace' && tail === 'edit') {
       return { defId: 'marketplace', kind: 'secondary', param };
     }
@@ -265,6 +270,53 @@ export function parseFocusUrl(
     }
   }
 
+  return null;
+}
+
+/**
+ * Detached-detail routes (v2) — classic DETAILS that own no focus object
+ * (zapstore app, epub reader, booking page, relay browser; feature docs:
+ * zapstore-integration.md, epub-reader.md, booking-calendar.md,
+ * relay-browser.md). They render detached in the active column (see
+ * DETACHED_DETAILS); their deep links must therefore survive the shell's
+ * syncFromUrl, which cannot derive them from a FocusUrlState (no owning
+ * def). Pure parsing — unit-testable. Returns null for paths that are
+ * not detached-detail routes.
+ */
+export interface DetachedUrlState {
+  /** DETACHED_DETAILS key (seam view type). */
+  viewType: string;
+  /** Decoded detail param (naddr / url / npub / relay url). */
+  param?: string | undefined;
+}
+
+export function parseDetachedUrl(path: string): DetachedUrlState | null {
+  const segments = path.split('/').filter(Boolean);
+  if (segments.length === 2) {
+    const [head, tail] = segments as [string, string];
+    switch (head) {
+      case 'zapstore':
+        return { viewType: 'zapstore', param: tail };
+      case 'reader':
+        // The classic route callback decodes the encoded URL the same way.
+        return { viewType: 'epub-reader', param: decodeURIComponent(tail) };
+      case 'relay':
+        return {
+          viewType: 'relay-browser',
+          param: decodeURIComponent(tail),
+        };
+      default:
+        return null;
+    }
+  }
+  // '/profile/:npub/book' — the public booking page deep link.
+  if (
+    segments.length === 3 &&
+    segments[0] === 'profile' &&
+    segments[2] === 'book'
+  ) {
+    return { viewType: 'profile-booking', param: segments[1] };
+  }
   return null;
 }
 

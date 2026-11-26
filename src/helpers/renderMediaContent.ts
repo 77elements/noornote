@@ -11,6 +11,7 @@
  */
 
 import { escapeHtmlAttr, escapeHtml, safeHttpUrl } from './escapeHtml';
+import { delegateToFocusUi } from './focusUiNavigation';
 import {
   lightboxImageHtml,
   lightboxContainerDataUrlsAttr,
@@ -907,6 +908,10 @@ export function initEpubCardHandler(): void {
       if (!url) return;
       e.preventDefault();
       e.stopPropagation();
+      // v2: the reader renders detached in the focused column
+      // (epub-reader.md); classic Router navigation stays as the
+      // fallback (seam not mounted).
+      if (delegateToFocusUi('epub-reader', url)) return;
       Router.getInstance().navigate(`/reader/${encodeURIComponent(url)}`);
     },
     true

@@ -18,6 +18,7 @@ import type { ZapsModuleApi } from '../../modules/zaps/contracts';
 import { SnvZapsListController } from './managers/SnvZapsListController';
 import { AuthService } from '../../services/AuthService';
 import { Router } from '../../services/Router';
+import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
 import { NavigationDispatcher } from '../../services/NavigationDispatcher';
 import { encodeNaddr } from '../../services/NostrToolsAdapter';
 import { AnalyticsModal } from '../analytics/AnalyticsModal';
@@ -261,6 +262,10 @@ export class ArticleView extends View {
           identifier: metadata.identifier,
           relays: [],
         });
+        // v2: the editor reuses the articles surface's composer as its
+        // secondary detail (edit mode via param); classic full-page
+        // route stays as the fallback (seam not mounted).
+        if (delegateToFocusUi('edit-article', naddr)) return;
         Router.getInstance().navigate(`/edit-article/${naddr}`);
       });
 

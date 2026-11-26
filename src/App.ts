@@ -1106,21 +1106,29 @@ export class App {
       'faces',
       true
     );
-    // /addons (no slug) → overview page with all addon tiles
-    this.registerRoute(
+    // /addons (no slug) → the addons OVERVIEW page (AddonsOverviewView,
+    // docs/features/addons-overview-page.md) is retired: v2 hosts addons
+    // as focus objects, there is no overview concept anymore. The route
+    // registration stays ONLY as a guard — the nip19 catch-all
+    // ('/:entity') would otherwise hijack the bare path as an entity
+    // (same reason /search and /recipes keep guard callbacks) — and
+    // lands home on both UIs.
+    this.router.register(
       '/addons',
-      'addons-overview',
-      'addons-overview',
-      'adv',
+      () => {
+        void this.router.navigate('/');
+      },
+      'addons',
       true
     );
     // Alias: the Router matches patterns exactly (^…$), so a trailing slash
     // (typed URLs, external links) gets its own registration.
-    this.registerRoute(
+    this.router.register(
       '/addons/',
-      'addons-overview',
-      'addons-overview',
-      'adv',
+      () => {
+        void this.router.navigate('/');
+      },
+      'addons',
       true
     );
     // /lists → overview page with one tile per list (Bookmarks/Follows/Muted/Tribes).
