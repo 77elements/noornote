@@ -26,13 +26,6 @@ export interface ArticleEditorViewOptions {
    * opens the published article as its detail).
    */
   onClose?: (naddr?: string) => void;
-  /**
-   * Button chrome ('v1' classic .btn system default | 'v2' btn-v2
-   * molecule — composerShared parity: outline passive, filled primary).
-   * The v2 focus surface passes 'v2'; classic mounts keep the glass
-   * buttons.
-   */
-  chrome?: 'v1' | 'v2';
 }
 import { NavigationDispatcher } from '../../services/NavigationDispatcher';
 // ArticleService accessed via articles module API
@@ -179,10 +172,7 @@ export class ArticleEditorView extends View {
 
   private readonly onClose: ((naddr?: string) => void) | null;
 
-  constructor(
-    editNaddr?: string,
-    private options?: ArticleEditorViewOptions
-  ) {
+  constructor(editNaddr?: string, options?: ArticleEditorViewOptions) {
     super();
     this.onClose = options?.onClose ?? null;
     this.container = document.createElement('div');
@@ -323,27 +313,19 @@ export class ArticleEditorView extends View {
    * Render the editor view
    */
   /**
-   * Button classes by role and chrome: v2 surfaces speak the btn-v2
-   * molecule (composerShared parity — outline passive, filled primary);
-   * classic mounts keep the v1 glass .btn system. Sizes are each
-   * system's own (btn--medium is v1-only).
+   * Button classes by role: v2 speaks the btn-v2 molecule (composerShared
+   * parity — outline passive, filled primary).
    */
   private btnClasses(kind: 'passive' | 'primary' | 'danger'): string {
-    if (this.options?.chrome === 'v2') {
-      return kind === 'primary'
-        ? 'btn-v2 btn-v2--filled'
-        : 'btn-v2 btn-v2--outline';
-    }
-    if (kind === 'danger') return 'btn btn--danger btn--medium';
-    if (kind === 'primary') return 'btn';
-    return 'btn btn--passive btn--medium';
+    if (kind === 'primary') return 'btn-v2 btn-v2--filled';
+    return 'btn-v2 btn-v2--outline';
   }
 
   private render(): void {
     // Create relay selector
     this.relaySelector = createEditorRelaySelector({
-      // v2: the note-composer globe icon instead of the labeled pill.
-      icon: this.options?.chrome === 'v2',
+      // The note-composer globe icon instead of the labeled pill.
+      icon: true,
       availableRelays: this.availableRelays,
       selectedRelays: this.selectedRelays,
       isTestMode: this.isTestMode,
@@ -353,42 +335,23 @@ export class ArticleEditorView extends View {
       },
     });
 
-    // Create toolbar (no poll button for articles). v2: bare render (the
+    // Create toolbar (no poll button for articles). Bare render: the
     // footer row hosts the icons directly — no .post-note-toolbar
-    // wrapper) + the note-composer circle molecule + the schedule icon
-    // joins the row. The schedule click keeps the editor's own handler.
+    // wrapper — and the schedule icon joins the row. The schedule click
+    // keeps the editor's own handler.
     this.toolbar = new PostEditorToolbar({
       onMediaUploaded: url => this.handleMediaUploaded(url),
       onEmojiSelected: emoji => this.handleEmojiSelected(emoji),
       textareaSelector: '.article-editor-content',
       showPoll: false,
-      ...(this.options?.chrome === 'v2'
-        ? {
-            chrome: 'v2' as const,
-            bare: true,
-            showSchedule: isScheduledPostsEnabled(),
-            onScheduleClick: () => this.handleSchedulePublish(),
-          }
-        : {}),
+      bare: true,
+      showSchedule: isScheduledPostsEnabled(),
+      onScheduleClick: () => this.handleSchedulePublish(),
     });
 
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
       <div class="article-editor">
-        ${
-          this.options?.chrome === 'v2'
-            ? // v2: no in-content header — the fv-header carries the title
-              // and the Back action (with the confirmBack veto); the h1 +
-              // Back pill would be v1 chrome duplication.
-              ''
-            : `
-        <header class="l-spread">
-          <h1>${this.isEditMode ? _('Edit Article') : _('Write Article')}</h1>
-          <button class="${this.btnClasses('passive')}" data-action="back">${_('Back')}</button>
-        </header>
-        `
-        }
-
         <div class="article-editor__toolbar">
           <!-- data-tabs-collapse: short labels always fit the fit-check,
                the forced collapse buys the typing area on phone (composer
@@ -398,52 +361,28 @@ export class ArticleEditorView extends View {
             <button class="tab" data-tab="preview">${_('Preview')}</button>
           </div>
           <button class="${this.btnClasses('passive')}" data-action="enter-focus" title="${_('Distraction-free writing (Esc to exit)')}">${_('Focus mode')}</button>
-          ${this.options?.chrome === 'v2' ? '' : this.relaySelector.render()}
         </div>
 
-        ${
-          this.options?.chrome === 'v2'
-            ? // v2: the v1 glass section box is gone — the content sits
-              // directly on the column slot; the bare data hook keeps the
-              // tab switch working.
-              `<div data-article-editor-body>${this.renderEditMode()}</div>`
-            : `<div class="article-editor__body section">${this.renderEditMode()}</div>`
-        }
+        <div data-article-editor-body>${this.renderEditMode()}</div>
 
-        ${
-          this.options?.chrome === 'v2'
-            ? // v2: ONE split footer row — the icon row (toolbar root,
-              // still the component's JS anchor) groups left, the action
-              // buttons group right in a bare div (l-row--split
-              // contract: exactly one element per side).
-              `<footer class="article-editor__footer l-row--split">
+        <footer class="article-editor__footer l-row--split">
           <div data-editor-toolbar-host>${this.toolbar.render()}</div>
           <div data-article-editor-actions>
             ${this.isDraftMode ? `<button class="${this.btnClasses('danger')}" data-action="delete-draft">${_('Delete Draft')}</button>` : ''}
             <button class="${this.btnClasses('passive')}" data-action="save-draft">${_('Save Draft')}</button>
             <button class="${this.btnClasses('primary')}" data-action="publish">${this.isEditMode ? _('Update') : _('Publish')}</button>
           </div>
-        </footer>`
-            : `<footer class="article-editor__footer">
-          ${this.toolbar.render()}
-          <div class="article-editor__actions">
-            ${this.isDraftMode ? `<button class="${this.btnClasses('danger')}" data-action="delete-draft">${_('Delete Draft')}</button>` : ''}
-            <button class="${this.btnClasses('passive')}" data-action="save-draft">${_('Save Draft')}</button>
-            ${isScheduledPostsEnabled() ? `<button class="${this.btnClasses('passive')}" data-action="schedule-publish">${_('Schedule Publish')}</button>` : ''}
-            <button class="${this.btnClasses('primary')}" data-action="publish">${this.isEditMode ? _('Update') : _('Publish')}</button>
-          </div>
-        </footer>`
-        }
+        </footer>
       </div>
       </div>
     `;
 
-    // v2: the relay globe joins the toolbar icon row as its 4th icon
+    // The relay globe joins the toolbar icon row as its 4th icon
     // (note-composer parity — NewNoteView mounts the same way). The
     // host is the bare toolbar cluster (data hook — no
-    // .post-note-toolbar wrapper exists in v2). setupEditorChrome below
+    // .post-note-toolbar wrapper exists). setupEditorChrome below
     // wires everything via the same hook.
-    if (this.options?.chrome === 'v2') {
+    {
       const toolbarRow = this.container.querySelector(
         '.post-note-toolbar, [data-editor-toolbar-host]'
       ) as HTMLElement | null;
@@ -1456,8 +1395,7 @@ export class ArticleEditorView extends View {
       onImageUpload: file => this.uploadContentImage(file),
     });
 
-    // The fields are identical in both chromes; v2 drops the v1 glass
-    // section box — the content sits directly on the overlay body.
+    // The content sits directly on the overlay body (no glass section box).
     const fields = `
       <div class="form__row">
         <label for="focus-title">${_('Title')}</label>
@@ -1469,10 +1407,7 @@ export class ArticleEditorView extends View {
         <textarea id="focus-content" class="textarea textarea--large" placeholder="${_('Write your article in Markdown...')}" data-focus-field="content"></textarea>
       </div>
     `;
-    body.innerHTML =
-      this.options?.chrome === 'v2'
-        ? fields
-        : `<section class="section">${fields}</section>`;
+    body.innerHTML = fields;
 
     const titleInput = body.querySelector(
       '[data-focus-field="title"]'

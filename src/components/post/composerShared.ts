@@ -1522,8 +1522,6 @@ export function createComposerToolbar(opts: {
   showPoll?: boolean;
   showSchedule?: boolean;
   onDemandCustomEmojis?: boolean;
-  /** Button chrome ('v1' classic .btn-icon default | 'v2' circle molecule). */
-  chrome?: 'v1' | 'v2';
 }): PostEditorToolbar {
   return new PostEditorToolbar({
     onMediaUploaded: opts.onMediaUploaded,
@@ -1539,7 +1537,6 @@ export function createComposerToolbar(opts: {
     ...(opts.onDemandCustomEmojis
       ? { onDemandCustomEmojis: opts.onDemandCustomEmojis }
       : {}),
-    ...(opts.chrome ? { chrome: opts.chrome } : {}),
   });
 }
 

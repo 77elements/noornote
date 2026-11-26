@@ -289,7 +289,7 @@ function mountSwitchBar(place: (els: HTMLElement[]) => void): void {
 
   const mount = (npub: string, pubkey: string): void => {
     themeSwitcher = new ThemeSwitcher();
-    fontSizeSwitcher = new FontSizeSwitcher({ variant: 'v2' });
+    fontSizeSwitcher = new FontSizeSwitcher();
     accountSwitcher = new AccountSwitcher({
       npub,
       pubkey,

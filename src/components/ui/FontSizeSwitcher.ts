@@ -1,7 +1,7 @@
 /**
  * FontSizeSwitcher
  * Inline − / + controls for font-size scaling.
- * Mounted in .user-login-bar before AccountSwitcher.
+ * Rides the shell's switcher bar (settings sidebar / ui-settings guests).
  */
 
 import { _ } from '../../i18n';
@@ -13,12 +13,9 @@ export class FontSizeSwitcher {
   private fontSizeService: FontSizeService;
   private subscription: string;
 
-  /** Button family: v1 classic `.btn` (default) or the v2 outline
-   * pills. Appearance only — behavior and JS hooks are identical. */
-  constructor(options: { variant?: 'v1' | 'v2' } = {}) {
-    const variant = options.variant ?? 'v1';
+  constructor() {
     this.fontSizeService = FontSizeService.getInstance();
-    this.element = this.createElement(variant);
+    this.element = this.createElement();
     this.updateButtonStates();
 
     this.subscription = TypedEventBus.getInstance().on(
@@ -29,13 +26,10 @@ export class FontSizeSwitcher {
     );
   }
 
-  private createElement(variant: 'v1' | 'v2'): HTMLElement {
+  private createElement(): HTMLElement {
     const container = document.createElement('div');
     container.className = 'font-size-switcher';
-    const btnClass =
-      variant === 'v2'
-        ? 'btn-v2 btn-v2--outline btn-v2--circle'
-        : 'btn btn--secondary btn--square';
+    const btnClass = 'btn-v2 btn-v2--outline btn-v2--circle';
     container.innerHTML = `
       <span class="font-size-switcher__label">${_('Font Size')}</span>
       <div class="font-size-switcher__btns">

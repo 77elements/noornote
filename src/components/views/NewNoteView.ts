@@ -616,9 +616,6 @@ export class NewNoteView extends View {
             onScheduleClick: () => this.handleScheduleClick(),
           }),
       textareaSelector: `${SCOPE} [data-textarea]`,
-      // The flat composer is a v2-only surface: the toolbar renders the
-      // btn-v2 circle molecule (classic surfaces keep the .btn-icon row).
-      chrome: 'v2',
       // v2 on-demand: the custom emojis runtime is loaded with the
       // composer session — the picker uses its pack regardless of the
       // stored preference (preference keeps gating v1). Hidden object =

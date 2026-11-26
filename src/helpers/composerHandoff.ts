@@ -7,10 +7,18 @@
  */
 
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
-import type { HighlightSource } from '../components/post/PostNoteModal';
 import { encodeNaddr } from '../services/NostrToolsAdapter';
 import { encodeNeventWithHints } from './encodeNeventWithHints';
 import { delegateToFocusUi } from './focusUiNavigation';
+
+/** NIP-84 highlight request: the selected text passage (verbatim quote of
+ *  the source) + the source event being highlighted. */
+export interface HighlightSource {
+  /** The selected text passage (verbatim quote of source) */
+  selectedText: string;
+  /** The source event being highlighted */
+  event: NostrEvent;
+}
 
 export interface PendingReplyParent {
   /** Canonical parent reference as carried in the URL (nevent / naddr / hex). */
@@ -32,8 +40,6 @@ export interface PendingComposerRequest {
   /** Reply-composer request (the flat reply view consumes it). */
   replyParent?: PendingReplyParent;
 }
-
-export type { HighlightSource };
 
 let pending: PendingComposerRequest | null = null;
 

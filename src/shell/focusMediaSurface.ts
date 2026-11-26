@@ -67,7 +67,6 @@ export const mediaSurface = async (): Promise<FocusDomainSurface> => {
         );
         return new VideoEditorView({
           onClose: () => surface.back(),
-          chrome: 'v2',
         });
       },
     },
