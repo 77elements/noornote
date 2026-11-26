@@ -100,22 +100,7 @@
   }
 }
 
-.primary-nav__link--about {
-  @extend %small;
-  color: var(--color-4) !important;
-  text-decoration: none;
-  padding: calc($gap / 4) 0 !important;
-
-  &:hover {
-    color: var(--color-5) !important;
-  }
-}
-
 .datetime-separator {
   @extend %small;
   color: var(--color-3);
-}
-
-.primary-nav a.about-link {
-  display: inline;
 }

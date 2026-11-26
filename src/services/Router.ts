@@ -526,10 +526,11 @@ export class Router {
 
   /**
    * Run the view-mounting step inside a same-document View Transition when
-   * supported: the pcc cross-fades (~180ms, CSS in _main-layout.scss).
-   * Falls back to the instant cut everywhere else — unsupported browsers,
-   * prefers-reduced-motion, boot, force re-renders and auth redirects
-   * (skipViewTransition).
+   * supported: the outgoing screen cross-fades into the new one (default
+   * root transition — the classic pcc-only scoping died with the classic
+   * layout). Falls back to the instant cut everywhere else —
+   * unsupported browsers, prefers-reduced-motion, boot, force re-renders
+   * and auth redirects (skipViewTransition).
    */
   private routeWithTransition(apply: () => void): void {
     if (this.skipViewTransition) {

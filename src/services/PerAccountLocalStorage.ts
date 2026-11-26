@@ -91,8 +91,8 @@ export const StorageKeys = {
   ARTICLE_FEED_FOAF_DEGREE_MAIN: 'noornote_article_feed_foaf_degree_main_map',
   ARTICLE_FEED_FOAF_DEGREE_SCC: 'noornote_article_feed_foaf_degree_scc_map',
   LAYOUT_MODE: 'noornote_layout_mode_map', // 'default' | 'right-pane' | 'wide'
-  // Navigation mode (per-account): false (default) = circular nav wheel in the
-  // sidebar, true = the classic linear menu list. See helpers/navModeSetting.ts.
+  // Legacy (v1 classic menu switch, consumers removed): the stored value is
+  // kept untouched — migration rule, keys are never renamed.
   CLASSIC_MENU: 'noornote_classic_menu_map',
   // Focus UI (per-account): false (default) = classic interface, true = v2
   // Focus Shell. While on, the classic layout modes have no effect.
