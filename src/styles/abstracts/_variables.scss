@@ -35,6 +35,11 @@ $color-red: #ef4444;
 $color-info: #3b82f6;
 $color-bitcoin-orange: #f7931a;
 
+// Note-taking accent colors (kind 30075 note colors — user-approved tokens;
+// keys stay in sync with noteColors.ts). No CSS-var export, app-internal.
+$color-yellow: #fff176;
+$color-teal: #4db6ac;
+
 // Logo Gradient (universal)
 $color-logo-start: #b45fd9;
 $color-logo-end: #5ef75e;
@@ -149,6 +154,143 @@ $dark-theme: (
 );
 
 // ========================================
+// Theme Palettes (data-theme overrides)
+// ========================================
+// Single source of truth for every per-theme color. _themes.scss projects
+// these maps onto [data-theme] blocks; static-pages.scss pins its landing
+// palette from $static-page-palette below. Values are verbatim relocations
+// of the former inline literals — NO color may be written as a literal
+// anywhere else (style-token-gate enforces this).
+// Default theme (Deep Purple) is defined in _base.scss :root.
+$theme-palettes: (
+  'bright-superman': (
+    'color-1': #ffffff,
+    'color-2': #eff5fe,
+    'color-3': #dc2626,
+    'color-4': #2563eb,
+    'color-5': #000000,
+    'color-6': #f59e0b,
+    'surface-tint': rgba($color-black, 0.08),
+    'color-logo-start': #f02020,
+    'color-logo-end': #ffa800,
+    'bg-section-inner': rgba(#cbd0d7, 0.35),
+    'bg-section-outer': rgba(#eff5fe, 0.35)
+  ),
+  'code-bunker': (
+    'color-1': #1e1e1e,
+    'color-2': #252526,
+    'color-3': #ce9178,
+    'color-4': #9cdcfe,
+    'color-5': #cccccc,
+    'color-6': #dcdcaa,
+    'surface-tint': rgba($color-white, 0.06),
+    'color-logo-start': #e8875a,
+    'color-logo-end': #f0f080,
+    'bg-section-inner': rgba(#454546, 0.35),
+    'bg-section-outer': rgba(#252526, 0.35)
+  ),
+  'soft-lilac': (
+    'color-1': #f8f4ee,
+    'color-2': #e2d8c8,
+    'color-3': #8a7fa0,
+    'color-4': #c2447e,
+    'color-5': #2a2438,
+    'color-6': #7dd87d,
+    'surface-tint': rgba($color-black, 0.06),
+    'color-logo-start': #c2447e,
+    'color-logo-end': #8a7fa0,
+    'bg-section-inner': rgba(#eee7da, 0.35),
+    'bg-section-outer': rgba(#e2d8c8, 0.35)
+  ),
+  // T-Low: the pre-v1.8.0 Soft Lilac palette, restored under its own name after
+  // feedback on the refreshed Soft Lilac.
+  't-low': (
+    'color-1': #faf8ff,
+    'color-2': #e8ddf2,
+    'color-3': #d1548e,
+    'color-4': #8757ad,
+    'color-5': #1e1e1e,
+    'color-6': #ff9800,
+    'surface-tint': rgba($color-black, 0.06),
+    'color-logo-start': #e84090,
+    'color-logo-end': #d89030,
+    'bg-section-inner': rgba(#c5bbcd, 0.35),
+    'bg-section-outer': rgba(#e8ddf2, 0.35)
+  ),
+  'dark-symbiote': (
+    'color-1': #0c1520,
+    'color-2': #1e303a,
+    'color-3': #bc3b3b,
+    'color-4': #b13d4c,
+    'color-5': #ebdedb,
+    'color-6': #8e9599,
+    'surface-tint': rgba($color-white, 0.06),
+    'color-logo-start': #d83030,
+    'color-logo-end': #a0bcc4,
+    'bg-section-inner': rgba(#3f4f57, 0.35),
+    'bg-section-outer': rgba(#1e303a, 0.35)
+  ),
+  'neon-harley': (
+    'color-1': #0a0a1a,
+    'color-2': #151530,
+    'color-3': #0ea0c8,
+    'color-4': #ed3a96,
+    'color-5': #ffffff,
+    'color-6': #39ff14,
+    'surface-tint': rgba($color-white, 0.06),
+    'color-logo-start': #ff2aaa,
+    'color-logo-end': #50ff30,
+    // Same as noor-jadid: sidebar radial needs a touch more presence here.
+    'bg-section-inner': rgba(#38384f, 0.5),
+    'bg-section-outer': rgba(#151530, 0.45)
+  ),
+  'wake-up-neo': (
+    'color-1': #050505,
+    'color-2': #0d1a0d,
+    'color-3': #008f11,
+    'color-4': #00ff41,
+    'color-5': #88cc88,
+    'color-6': #c8a000,
+    'surface-tint': rgba(#00ff41, 0.04),
+    'color-logo-start': #00ff41,
+    'color-logo-end': #e0c020,
+    'bg-section-inner': rgba(#313c31, 0.35),
+    'bg-section-outer': rgba(#0d1a0d, 0.35)
+  ),
+  'noor-jadid': (
+    'color-1': #100d18,
+    'color-2': #271f3b,
+    'color-3': #a57ce1,
+    'color-4': #e33796,
+    'color-5': #ece9f5,
+    'color-6': #3ddc84,
+    'surface-tint': rgba($color-white, 0.06),
+    'color-logo-start': #7b2ff7,
+    'color-logo-end': #e0218a,
+    // Slightly stronger than the usual 0.35 — the sidebar radial otherwise
+    // drowns against this dark page background.
+    // Lighter lilac core for the sidebar radial — pure alpha bumps against the
+    // near-identical color-2 made no visible difference on this dark page bg.
+    'bg-section-inner': rgba(#463869, 0.5),
+    'bg-section-outer': rgba(#100d18, 0.5)
+  )
+);
+
+// Landing-page palette (public/static.css). Static pages don't use the app's
+// data-theme system, so the palette is pinned here. Kept verbatim — its
+// color-3 intentionally differs from the noor-jadid theme value.
+$static-page-palette: (
+  'color-1': #100d18,
+  'color-2': #271f3b,
+  'color-3': #9b6dde,
+  'color-4': #e0218a,
+  'color-5': #ece9f5,
+  'color-6': #3ddc84,
+  'color-logo-start': #7b2ff7,
+  'color-logo-end': #e0218a
+);
+
+// ========================================
 // Typography
 // ========================================
 $font-family-sans: sans-serif;
@@ -246,9 +388,8 @@ $transition-colors: color $transition-fast, background-color $transition-fast, b
 
 %chevron-up-down {
   @extend %chevron-base;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
+  display: inline-grid;
+  justify-items: center;
   line-height: 0.25;
   font-size: 1.7em;
   &::before {

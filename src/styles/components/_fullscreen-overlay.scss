@@ -13,8 +13,8 @@
 
   &__inner {
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 
@@ -27,18 +27,22 @@
   }
 
   &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: center;
-    gap: calc($gap / 2);
+    display: block;
+    text-align: end;
+    margin-inline-end: calc($gap / -4);
+    margin-bottom: calc($gap / -2);
+
+    > * {
+      display: inline-block;
+      vertical-align: middle;
+      margin: 0 calc($gap / 4) calc($gap / 2) calc($gap / 4);
+    }
   }
 
 
   &__body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 }

@@ -6,8 +6,8 @@
 @use '../abstracts/variables' as *;
 
 .live-stream-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   margin: $gap 0;
   border: none;
   border-radius: $radius-xl;
@@ -29,7 +29,7 @@
 
 .live-stream-card__hint {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 14px;
   color: var(--color-3);
   text-align: center;
 }
@@ -55,9 +55,10 @@
   }
 
   &--placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
   }
 
   &--player {
@@ -80,7 +81,7 @@
   border-radius: $radius-pill;
   background: var(--color-1);
   color: var(--color-5);
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
 
@@ -102,15 +103,15 @@
 }
 
 .live-stream-card__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   padding: $gap;
 }
 
 .live-stream-card__title {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 19px;
   font-weight: 600;
   color: var(--color-5);
 }
@@ -118,7 +119,7 @@
 .live-stream-card__summary {
   margin: 0;
   color: var(--color-3);
-  font-size: 0.9rem;
+  font-size: 14px;
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -132,30 +133,31 @@
 }
 
 .live-stream-card__chat {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: calc($gap / 2);
   align-items: stretch;
 
   .live-stream-card__chat-input {
-    flex: 1;
     min-width: 0;
   }
 }
 
 .live-stream-card__zap-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  align-content: start;
+  justify-items: center;
   gap: calc($gap / 4);
 }
 
 .live-stream-card__zap-hint {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: var(--color-3);
 }
 
 .live-stream-card__zap {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 3);
   padding: calc($gap / 3) calc($gap / 2);
@@ -163,7 +165,7 @@
   border-radius: $radius-pill;
   background: transparent;
   color: $color-bitcoin-orange;
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: $transition-fast;

@@ -1,9 +1,10 @@
 @use '../abstracts/variables' as *;
 
 .user-login-bar {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: end;
   align-items: center;
-  justify-content: flex-end;
   gap: $gap;
   padding-bottom: $gap;
 }

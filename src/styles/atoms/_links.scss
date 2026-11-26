@@ -56,7 +56,7 @@ a {
 // Modifier: with background (for inline mentions, Analytics Modal, etc.)
 .mention-link--bg {
   background-color: var(--color-2);
-  border-radius: 1rem;
+  border-radius: $radius-pill;
   padding: 0 0.25rem;
 
   &:hover,

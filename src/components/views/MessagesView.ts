@@ -467,7 +467,7 @@ export class MessagesView extends View {
 
     if (count > 0) {
       badge.textContent = count.toString();
-      badge.style.display = 'inline-flex';
+      badge.style.display = 'inline-grid';
     } else {
       badge.style.display = 'none';
     }

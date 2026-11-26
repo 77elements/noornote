@@ -32,7 +32,9 @@
 
   // Trigger button
   &__trigger {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     align-items: center;
     justify-content: space-between;
     gap: calc($gap / 2);
@@ -57,7 +59,7 @@
     white-space: nowrap;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--color-2) 94%, white);
+      background-color: color-mix(in srgb, var(--color-2) 94%, $color-white);
     }
 
     &:focus {
@@ -67,7 +69,6 @@
 
   // Label text
   &__label {
-    flex: 1;
     text-align: start;
   }
 
@@ -76,7 +77,6 @@
     @extend %chevron-up-down;
     color: var(--color-3);
     margin-inline-start: calc($gap / 2);
-    flex-shrink: 0;
   }
 
   // Dropdown menu
@@ -155,17 +155,17 @@
     white-space: nowrap;
 
     &:hover {
-      background: color-mix(in srgb, var(--color-2) 90%, white);
+      background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     }
 
     &--selected {
-      background: color-mix(in srgb, var(--color-2) 84%, white);
+      background: color-mix(in srgb, var(--color-2) 84%, $color-white);
       font-weight: 500;
       color: var(--color-4);
     }
 
     &--selected:hover {
-      background: color-mix(in srgb, var(--color-2) 80%, white);
+      background: color-mix(in srgb, var(--color-2) 80%, $color-white);
     }
   }
 
@@ -206,8 +206,8 @@
   }
 
   &--multi#{&}--open &__menu {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 4);
     opacity: 1;
     transform: translateY(0);

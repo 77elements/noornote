@@ -10,8 +10,8 @@
 
 .timeline {
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 
   .timeline-header {
     position: sticky;
@@ -46,7 +46,8 @@
       // "Look for new notes" link (and its visibility twin, the refresh
       // button) sit mid-header.
       @include tablet-down {
-        display: flex;
+        display: grid;
+        grid-auto-flow: column;
         justify-content: center;
       }
       // Tablet+: right-aligned cell of the two-column grid.
@@ -233,12 +234,13 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    background: color-mix(in srgb, var(--color-2) 90%, white);
+    background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     border-color: var(--color-4);
   }
 
   .max-depth-content {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     color: var(--color-5);
@@ -274,12 +276,13 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    background: color-mix(in srgb, var(--color-2) 90%, white);
+    background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     border-color: var(--color-4);
   }
 
   .quote-depth-cap__content {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     color: var(--color-5);
@@ -308,7 +311,8 @@
 
 // Skeleton header (standalone)
 .skeleton-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: calc($gap * 0.75);
   margin-bottom: calc($gap * 0.75);
@@ -325,9 +329,8 @@
 
 // Skeleton text group (standalone)
 .skeleton-text-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
@@ -351,8 +354,8 @@
 
 // Skeleton content (standalone)
 .skeleton-content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
@@ -381,14 +384,14 @@
   padding: calc($gap / 2) 0;
 
   .date-range-selector__fields {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 
   .date-range-selector__field {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 4);
   }
 
@@ -403,12 +406,13 @@
     background: $bg-error;
     color: $color-red;
     border-radius: $radius-xl;
-    font-size: 0.875rem;
+    font-size: 14px;
   }
 
   .date-range-selector__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
     gap: calc($gap / 2);
     margin-top: calc($gap * 1.5);
   }
@@ -438,7 +442,8 @@
 // Gated premium notes (fanfares): teaser + unlock CTA — the encrypted content
 // lives in the event tags, unlocking happens on fanfares.io (external CTA).
 .gated-note__cta {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   margin: calc($gap / 2) 0;
@@ -464,7 +469,7 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    background: color-mix(in srgb, var(--color-2) 90%, white);
+    background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     border-color: var(--color-4);
   }
 }

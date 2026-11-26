@@ -20,9 +20,10 @@
   transition: opacity 0.2s ease;
 
   &__header {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: $gap;
-    align-items: flex-start;
+    align-items: start;
     margin-bottom: calc($gap / 2);
   }
 
@@ -33,11 +34,9 @@
     border: 2px solid color-mix(in srgb, var(--color-4) 30%, transparent);
     object-fit: cover;
     background: var(--color-1);
-    flex-shrink: 0;
   }
 
   &__info {
-    flex: 1;
     min-width: 0;
   }
 
@@ -67,8 +66,10 @@
   }
 
   &__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+    justify-content: end;
     gap: calc($gap / 2);
     margin-top: calc($gap / 2);
 

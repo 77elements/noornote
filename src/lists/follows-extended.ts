@@ -449,7 +449,7 @@ export class FollowsExtendedFeatures {
       </div>
     `;
 
-    modal.style.display = 'flex';
+    modal.style.display = 'grid';
 
     setupUserMentionHandlers(modal);
 

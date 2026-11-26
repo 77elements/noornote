@@ -742,7 +742,7 @@ export class EmojiPicker {
       document.body.appendChild(this.overlay);
     }
 
-    this.overlay.style.display = 'flex';
+    this.overlay.style.display = 'grid';
 
     // Position picker relative to trigger element
     if (this.options.triggerElement) {

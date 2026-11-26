@@ -49,8 +49,8 @@
 }
 
 // ========================================
-// Legacy Mixins (für schrittweise Migration)
-// TODO: Alle Verwendungen durch neue Mixins ersetzen
+// Legacy down-mixins (max-width) — migrate usages to the min-width mixins;
+// do not add new usages (max-width queries are forbidden, mobile-first).
 // ========================================
 @mixin mobile-down {
   @media (max-width: $breakpoint-tablet - 1px) {
@@ -86,22 +86,28 @@
 // Layout Mixins
 // ========================================
 
-// Flexbox utilities
-@mixin flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+// Row utilities (grid — LAYOUT = GRID)
+// grid-center: horizontal content-sized row, centered on both axes.
+@mixin grid-center {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  place-content: center;
 }
 
-@mixin flex-between {
-  display: flex;
+// grid-spread: row with first child left, last child right (space-between).
+@mixin grid-spread {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
   justify-content: space-between;
 }
 
-@mixin flex-column {
-  display: flex;
-  flex-direction: column;
+// stack: vertical stack, packed at top, children full width.
+@mixin stack {
+  display: grid;
+  align-content: start;
 }
 
 // ========================================
@@ -208,7 +214,8 @@
 
 // Full-width interactive menu item (dropdown menu + note menu).
 @mixin menu-item-base {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap * 0.75);
   width: 100%;
@@ -224,13 +231,12 @@
   svg {
     width: 16px;
     height: 16px;
-    flex-shrink: 0;
     opacity: 0.7;
     transition: opacity 0.15s ease;
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--color-2) 80%, white);
+    background: color-mix(in srgb, var(--color-2) 80%, $color-white);
 
     svg {
       opacity: 1;
@@ -244,7 +250,8 @@
 
 // Compact dropdown row (mute/follow dropdown items) with edge radii.
 @mixin compact-dropdown-item($hover-bg: var(--color-2)) {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   width: 100%;
@@ -270,6 +277,42 @@
 
   &:hover {
     background: $hover-bg;
+  }
+}
+
+// Row shell fragment shared by podcast-card + web-comment-card.
+@mixin media-card-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: $gap;
+  margin: $gap 0;
+  padding: calc($gap / 2);
+  border-radius: $radius-xl;
+  background: var(--color-2);
+  text-align: start;
+}
+
+// Card media thumb (badge award + community card): fixed square with
+// centered content and an emoji fallback variant.
+@mixin card-thumb($size: 64px) {
+  width: $size;
+  height: $size;
+  border-radius: $radius-xl;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--color-2);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &--emoji {
+    font-size: 27px;
+    background: transparent;
   }
 }
 
@@ -305,10 +348,15 @@
 }
 
 // Header-less list-page fragments (back button, title, scroll content).
+// Parent views include this inside a grid shell:
+//   display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100%;
+// Rows are placed explicitly (__back grid-row 1, __title 2, __content 3) so a
+// phone-hidden __back (display: none generates no track content) keeps the
+// content in the 1fr row.
 @mixin list-page-scaffold {
   &__back {
+    grid-row: 1;
     display: none; // Hidden on phone (base)
-    flex-shrink: 0;
     color: var(--color-4);
 
     @include tablet {
@@ -321,6 +369,7 @@
   }
 
   &__title {
+    grid-row: 2;
     @extend %h1;
     font-weight: 600;
     color: var(--color-5);
@@ -328,7 +377,8 @@
   }
 
   &__content {
-    flex: 1;
+    grid-row: 3;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     @include custom-scrollbar;

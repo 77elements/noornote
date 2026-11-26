@@ -148,15 +148,16 @@ label {
 // Mode Options (card-style radio)
 // ========================================
 .mode-options {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: $gap;
   margin-bottom: $gap;
 }
 
 .mode-option {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
   gap: $gap;
   padding: $gap;
   background: var(--color-2);
@@ -181,7 +182,7 @@ label {
   }
 
   &__content {
-    flex: 1;
+    min-width: 0;
   }
 
   &__title {
@@ -235,7 +236,10 @@ label {
   }
 
   &--oneline {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     align-items: center;
     gap: $gap;
 
@@ -287,9 +291,8 @@ label {
 }
 
 .nn-checkbox {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   padding: calc($gap * 0.75) calc($gap * 1.25);
   @extend %bg-section;
@@ -312,7 +315,7 @@ label {
     cursor: pointer;
     width: 18px;
     height: 18px;
-    flex-shrink: 0;
+    order: 2;
     appearance: none;
     background: transparent;
     border: none;
@@ -337,14 +340,40 @@ label {
       left: 50%;
       transform: translate(-50%, -50%);
       color: var(--color-5);
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1;
     }
   }
 
-  // Variant: label on the left, control on the right
-  &--label-left {
-    flex-direction: row;
+  // Variant: label on the left, control on the right — identical to the
+  // base layout (order: 2 on the control already pins it to the right).
+
+  // Variant: plain row without the pill background — label + control
+  // side by side (compact modal/wizard rows).
+  &--plain {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: calc($gap / 2);
+    padding: 0;
+    background: none;
+
+    &:hover {
+      background: none;
+    }
+  }
+
+  // Variant: control only, no label text (checklist rows, selection
+  // grids). Still carries the unified ring/✓ checkbox styling.
+  &--bare {
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    background: none;
+
+    &:hover {
+      background: none;
+    }
   }
 
   // Variant: label + control on row 1, description spanning row 2

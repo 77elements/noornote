@@ -18,9 +18,8 @@
   // `<video>` element fills the slot natively.
   .nn-card__media {
     height: 112px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
 
     @media (max-width: 600px) {
       height: 90px;
@@ -43,11 +42,10 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
+    background: rgba($color-black, 0.6);
+    display: grid;
+    place-content: center;
+    color: $color-white;
 
     svg {
       margin-inline-start: 3px;

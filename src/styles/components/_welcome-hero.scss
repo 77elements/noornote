@@ -20,11 +20,12 @@
 
 // Brand mark above the headline: the SVG "N" + the "oorNote" wordmark
 // read as one "NoorNote" — same color as the v1 nav-wheel logo (the
-// "click me" pink). The span is content-sized (inline-flex) so the
+// "click me" pink). The span is content-sized (inline-grid) so the
 // hero's text-align centers the whole mark; SR reads "NoorNote" from
 // the role="img" label, svg + wordmark are hidden from the tree.
 .welcome-hero__brand {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 4);
   margin-bottom: $gap;
@@ -36,12 +37,13 @@
   color: var(--color-4);
 }
 
-// Wordmark sized so its cap height (~26px at 36px font) matches the SVG
+// Wordmark sized so its cap height (~26px at 35px font) matches the SVG
 // "N" ink height: the nn-logo glyph spans 323/642 of its viewBox, i.e.
-// ~26px inside the 52px box — both N's read the same size.
+// ~26px inside the 52px box — both N's read the same size. 35px is a
+// dedicated scale entry (all 4 font-size maps) for this optical pairing.
 .welcome-hero__wordmark {
   color: var(--color-4);
-  font-size: 35px;
+  @include scaled-font-size(35px);
   font-weight: 900;
   letter-spacing: -1px;
   // Optical kerning: pull the wordmark into the SVG "N" and lift it so
@@ -139,11 +141,14 @@
 }
 
 .welcome-hero__cta {
-  display: flex;
-  justify-content: center;
-  gap: $gap;
+  // Centered + wrapping button row: inline pattern (grid cannot wrap) —
+  // the hero's text-align centers the buttons, spacing via margins.
+  display: block;
   margin-bottom: $gap;
-  flex-wrap: wrap;
+
+  > * + * {
+    margin-inline-start: $gap;
+  }
 }
 
 .welcome-hero__note {
@@ -164,7 +169,9 @@
 }
 
 .public-timeline__header {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
   justify-content: space-between;
   margin-bottom: $gap;
@@ -261,16 +268,17 @@
     list-style: none;
     padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap * 0.75);
   }
 
   li {
     @include compact;
     line-height: 1.5;
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-auto-flow: column;
+    align-items: start;
     gap: calc($gap / 2);
   }
 }
@@ -294,7 +302,6 @@
       content: '\2715'; // ✕
       color: color-mix(in srgb, var(--color-3) 60%, transparent);
       font-weight: 700;
-      flex-shrink: 0;
     }
   }
 }
@@ -315,7 +322,6 @@
       content: '\2713'; // ✓
       color: color-mix(in srgb, var(--color-4) 70%, transparent);
       font-weight: 700;
-      flex-shrink: 0;
     }
   }
 }
@@ -367,9 +373,8 @@
   border-radius: $radius-xl;
   background: rgba($color-bitcoin-orange, 0.1);
   border: 1px solid rgba($color-bitcoin-orange, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   margin: 0 auto $gap;
   @include h2;
   color: $color-bitcoin-orange;
@@ -438,15 +443,20 @@
 }
 
 .welcome-interstitial__proofs {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: $gap * 1.5;
+  // Centered + wrapping proof row: inline pattern (grid cannot wrap) —
+  // the proofs are inline-level, spacing via margins (gap replacement).
+  display: block;
+  text-align: center;
   margin-bottom: $gap * 1.5;
+
+  > * + * {
+    margin-inline-start: $gap * 1.5;
+  }
 }
 
 .welcome-interstitial__proof {
-  display: flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   @include compact;
@@ -458,7 +468,6 @@
   height: 6px;
   border-radius: 50%;
   background: var(--color-6);
-  flex-shrink: 0;
   display: inline-block;
 }
 
@@ -507,10 +516,10 @@
   }
 
   &__actions {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
+    justify-items: center;
     gap: calc($gap / 2);
-    align-items: center;
   }
 
   &__create {

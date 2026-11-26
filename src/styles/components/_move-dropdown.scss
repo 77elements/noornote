@@ -9,12 +9,10 @@
 
 .move-dropdown {
   &__trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-content: center;
     padding: 2px 4px;
     line-height: 1;
-    flex-shrink: 0;
 
     svg {
       display: block;
@@ -53,10 +51,10 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 13px;
+    font-size: 14px;
 
     &:hover {
-      background: color-mix(in srgb, var(--color-2) 90%, white);
+      background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     }
   }
 }

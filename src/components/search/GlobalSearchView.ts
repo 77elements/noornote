@@ -327,7 +327,7 @@ export class GlobalSearchView {
     this.activateSearchTab();
 
     this.container.innerHTML = `
-      <div class="infinite-scroll-loading" style="display: flex;">
+      <div class="infinite-scroll-loading" style="display: grid;">
         <p>${_('Searching...')}</p>
       </div>
     `;

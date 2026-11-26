@@ -11,7 +11,8 @@
   padding: $gap;
 
   &__header {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: $gap;
     margin-bottom: $gap;
   }
@@ -20,17 +21,16 @@
     width: 80px;
     height: 80px;
     border-radius: $radius-xl;
-    flex-shrink: 0;
     object-fit: cover;
   }
 
   &__header-info {
-    flex: 1;
     min-width: 0;
   }
 
   &__title-row {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     margin-bottom: calc($gap / 4);
@@ -63,7 +63,9 @@
   }
 
   &__screenshots {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
     gap: calc($gap / 2);
     overflow-x: auto;
     @include custom-scrollbar;
@@ -75,7 +77,6 @@
   &__screenshot {
     height: 200px;
     border-radius: $radius-xl;
-    flex-shrink: 0;
 
     @media (max-width: 600px) {
       height: 160px;
@@ -111,8 +112,8 @@
   }
 
   &__info-grid {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
   }
 
   &__info-row {
@@ -158,8 +159,8 @@
 }
 
 .profile-zapstore-apps {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 }
 
 // Each app card mirrors a timeline note card: 16px frame + divider, an inline
@@ -178,7 +179,8 @@
   }
 
   &__header {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: calc($gap * 0.75);
     margin-bottom: calc($gap * 0.75);
@@ -189,12 +191,11 @@
     height: 48px;
     border-radius: $radius-xl;
     object-fit: cover;
-    flex-shrink: 0;
   }
 
   &__id {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 8);
     min-width: 0;
   }
@@ -221,7 +222,9 @@
   }
 
   &__shots {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
     gap: calc($gap / 2);
     overflow-x: auto;
     padding-bottom: calc($gap / 4);
@@ -231,7 +234,6 @@
       height: 220px;
       width: auto;
       border-radius: $radius-xl;
-      flex-shrink: 0;
     }
   }
 }

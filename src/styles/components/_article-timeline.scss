@@ -16,10 +16,9 @@
   &__loading,
   &__empty,
   &__error {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    align-content: center;
+    justify-items: center;
     padding: calc($gap * 3) $gap;
     color: var(--color-5);
     text-align: center;

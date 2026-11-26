@@ -50,14 +50,14 @@
 
   &:hover {
     text-decoration: underline;
-    color: color-mix(in srgb, var(--color-4) 80%, white);
+    color: color-mix(in srgb, var(--color-4) 80%, $color-white);
   }
 }
 
 // Zap list
 .analytics-modal__zap-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
@@ -80,9 +80,7 @@
 
 // Emoji group (for likes)
 .analytics-modal__emoji-group {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  display: block;
   margin-bottom: calc($gap / 2);
   line-height: 1.5;
 
@@ -94,6 +92,8 @@
 // Emoji icon
 .analytics-modal__emoji {
   @extend %h3;
+  display: inline-block;
+  vertical-align: baseline;
   margin-inline-end: calc($gap / 4);
 
   .custom-emoji {

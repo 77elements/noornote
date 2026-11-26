@@ -12,13 +12,16 @@
    ================================ */
 
 .messages-view__header {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   justify-content: space-between;
   align-items: center;
 }
 
 .messages-view__actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
 }
@@ -28,8 +31,9 @@
 }
 
 .messages-view__warning {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
   gap: calc($gap / 2);
   padding: $gap;
   margin-bottom: $gap;
@@ -40,14 +44,14 @@
   line-height: 1.4;
 
   svg {
-    flex-shrink: 0;
     color: var(--color-4);
     margin-top: 2px;
   }
 }
 
 .messages-view__compose-btn {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
 
@@ -84,7 +88,6 @@
   margin: calc($gap / -2) 0;
   background: none;
   border-radius: 0;
-  flex-shrink: 0;
 
   &:hover {
     background: none;
@@ -100,17 +103,16 @@
 }
 
 .messages-view__content {
-  flex: 1;
   // Note: Scrolling handled by parent .primary-content
 }
 
 .messages-view__list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 }
 
 .messages-view__load-older {
-  display: flex;
+  display: grid;
   justify-content: center;
   padding: calc($gap * 1.5);
 
@@ -122,10 +124,9 @@
 .messages-view__loading,
 .messages-view__empty,
 .messages-view__error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   padding: calc($gap * 3);
   text-align: center;
   color: var(--color-4);
@@ -146,10 +147,49 @@
 
 /* Conversation Item (extends .ui-list__item) */
 .conversation-item {
-  display: flex;
+  // Row: [bulk-select checkbox?] [user cell fills] [unread badge?] [delete].
+  // Explicit tracks per child — the user cell's minmax(0, 1fr) track
+  // keeps the preview truncating.
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: $gap;
   padding: $gap calc($gap * 1.5);
+
+  > .conversation-item__select {
+    grid-column: 1;
+  }
+
+  > .conversation-item__user {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  > .badge {
+    grid-column: 3;
+  }
+
+  > .conversation-item__delete {
+    grid-column: 4;
+  }
+
+  // No bulk-select checkbox (known tab): the user cell takes the first
+  // track so no empty leading track indents the row.
+  &:not(:has(> .conversation-item__select)) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+
+    > .conversation-item__user {
+      grid-column: 1;
+    }
+
+    > .badge {
+      grid-column: 2;
+    }
+
+    > .conversation-item__delete {
+      grid-column: 3;
+    }
+  }
 
   &--unread {
     .conversation-item__name {
@@ -162,15 +202,14 @@
   }
 
   &__user {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: $gap;
-    flex: 1;
     min-width: 0;
   }
 
   &__avatar {
-    flex-shrink: 0;
     cursor: pointer;
   }
 
@@ -186,25 +225,22 @@
     width: 48px;
     height: 48px;
     border-radius: $radius-full;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     background: var(--color-4);
     color: var(--color-1);
     font-weight: 600;
     @extend %h3;
-    flex-shrink: 0;
     cursor: pointer;
   }
 
   &__content {
-    flex: 1;
     min-width: 0;
   }
 
   &__header {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
     margin-bottom: 4px;
   }
@@ -221,7 +257,6 @@
   &__time {
     @extend %small;
     color: var(--color-3);
-    flex-shrink: 0;
     margin-inline-start: $gap;
   }
 
@@ -232,16 +267,9 @@
     text-overflow: ellipsis;
   }
 
-  // Badge spacing (styles in _badges.scss)
-  .badge {
-    flex-shrink: 0;
-  }
-
   &__delete {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     padding: calc($gap / 2);
     background: none;
     border: none;
@@ -261,17 +289,19 @@
    ================================ */
 
 .conversation-view__header {
-  display: flex;
+  // [back] [user block] [menu trigger pinned right via the 1fr track].
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
   align-items: center;
   gap: $gap;
   padding: $gap calc($gap * 1.5);
   border-bottom: 1px solid var(--color-2);
   background: var(--color-1);
-  flex-shrink: 0;
 }
 
 .conversation-view__user {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
 }
@@ -291,9 +321,8 @@
   .avatar-placeholder {
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     background: var(--color-4);
     color: var(--color-1);
     font-weight: 600;
@@ -306,15 +335,19 @@
 }
 
 .conversation-view__menu-trigger {
-  margin-inline-start: auto;
+  justify-self: end;
 }
 
 .conversation-view__messages {
-  flex: 1;
+  // The view root's grid puts this scroller in its minmax(0, 1fr) row;
+  // bubbles stack in packed rows, each content-sized (own bubbles
+  // pinned to the row's end edge).
+  min-height: 0;
+  position: relative;
   overflow-y: auto;
   padding: $gap calc($gap * 1.5);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   @include custom-scrollbar;
 }
@@ -322,11 +355,13 @@
 .conversation-view__loading,
 .conversation-view__empty,
 .conversation-view__error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+  // State overlays: centered in the visible scroller box (the grid row
+  // would size to their content, so they pin over it instead).
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   text-align: center;
   color: var(--color-3);
 
@@ -351,7 +386,6 @@
   margin-bottom: calc($gap * 2.5);
   border-top: 1px solid var(--color-2);
   background: var(--color-1);
-  flex-shrink: 0;
 }
 
 .conversation-view__quote {
@@ -427,9 +461,8 @@
   min-width: 40px;
   padding: 0;
   border-radius: $radius-full;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
 
   &:disabled {
     opacity: 0.4;
@@ -476,12 +509,16 @@
   padding: calc($gap * 0.75) $gap;
   border-radius: $radius-pill;
   position: relative;
-  // Allow the reply quote to take its own row above content + meta (the base
-  // .message molecule is a row flex without wrapping).
-  flex-wrap: wrap;
+  // The bubble is a self-contained grid (overrides the .message
+  // molecule's row): the reply quote takes its own full-width row above
+  // content + meta, which share the line below it.
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: calc($gap * 0.75);
 
   &--own {
-    align-self: flex-end;
+    justify-self: end;
     background: var(--color-3);
     color: var(--color-1);
     border-bottom-right-radius: 0;
@@ -492,7 +529,7 @@
   }
 
   &--other {
-    align-self: flex-start;
+    justify-self: start;
     background: var(--color-2);
     color: var(--color-5);
     border-bottom-left-radius: 0;
@@ -511,12 +548,12 @@
   // Quoted original above the bubble content (NIP-17 reply via `e` tag).
   // Inherits the bubble text color, dimmed, so it reads in both bubble
   // variants (own: color-1 on color-3, other: color-5 on color-2).
-  // flex-basis: 100% puts it on its own row inside the row-flex bubble —
+  // The full-row span puts it on its own row inside the bubble grid —
   // the user wants the quote stacked ABOVE the answer, not beside it.
   // Clickable: jumps to the original message, so it gets pointer affordance.
   &__reply-quote {
     @extend %small;
-    flex: 0 0 100%;
+    grid-column: 1 / -1;
     opacity: 0.75;
     border-left: 2px solid currentColor;
     padding-left: calc($gap / 2);
@@ -559,9 +596,10 @@
   }
 
   &__meta {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: end;
     gap: 4px;
     margin-top: 4px;
   }
@@ -613,7 +651,7 @@
   // time limitation?" below the duration). Same compact size, lighter.
   &-sub {
     color: var(--color-3);
-    font-size: 0.95em;
+    font-size: 16px;
   }
 
   // Request variant: warning styling, calls for action.
@@ -636,7 +674,6 @@
 .note-menu-item__icon-spacer {
   display: inline-block;
   width: 16px;
-  flex-shrink: 0;
 }
 
 .note-menu-item__check {
@@ -689,14 +726,14 @@
 
 .dm-compose-modal {
   &__content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 
   &__field {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 
@@ -727,8 +764,9 @@
   }
 
   &__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
     gap: calc($gap / 2);
     margin-top: calc($gap / 2);
   }
@@ -767,7 +805,8 @@
   }
 
   &__chip {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     background: var(--color-2);

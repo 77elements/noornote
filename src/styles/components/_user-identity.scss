@@ -8,17 +8,17 @@
 @use '../base/typography' as *;
 
 .user-identity {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
 }
 
 // Info container (username + handle stacked)
 .user-identity__info {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   min-width: 0; // Allow text truncation
-  gap: 0;
 }
 
 .user-identity__username {
@@ -53,10 +53,13 @@
   gap: calc($gap * 0.75); // avatar ↔ id-row
 
   .user-identity__info {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: calc($gap / 4);
+    display: block; // wrapping inline row: items flow and wrap naturally
+
+    > * {
+      display: inline-block;
+      vertical-align: baseline;
+      margin-inline-end: calc($gap / 4);
+    }
   }
 
   .user-identity__username {

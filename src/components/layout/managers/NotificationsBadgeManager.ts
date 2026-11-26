@@ -94,7 +94,7 @@ export class NotificationsBadgeManager {
       this.badgeElement.textContent =
         unreadCount > 99 ? '99+' : unreadCount.toString();
       // Show = clear the inline display (the stylesheet decides: the
-      // base pill is an inline span, --big is inline-flex via the atom).
+      // base pill is an inline span, --big is inline-grid via the atom).
       this.badgeElement.style.display = '';
 
       const highestPriority = this.notificationsApi.getHighestUnreadPriority();

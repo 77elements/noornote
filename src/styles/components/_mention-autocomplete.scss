@@ -20,7 +20,8 @@
   @include custom-scrollbar;
 
   .mention-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: $gap;
     padding: calc($gap / 2) $gap;
@@ -36,11 +37,9 @@
       height: 40px;
       border-radius: $radius-full;
       object-fit: cover;
-      flex-shrink: 0;
     }
 
     .mention-info {
-      flex: 1;
       min-width: 0;
 
       .mention-name {

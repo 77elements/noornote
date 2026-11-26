@@ -40,13 +40,13 @@
 
 // One-line row: clickable text (grows) + date + selection checkbox.
 .bulk-delete__row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: $gap;
 }
 
 .bulk-delete__text {
-  flex: 1;
   min-width: 0;
   @include text-truncate;
   cursor: pointer;
@@ -57,13 +57,8 @@
 }
 
 .bulk-delete__date {
-  flex-shrink: 0;
   color: var(--color-3);
   white-space: nowrap;
-}
-
-.bulk-delete__select {
-  flex-shrink: 0;
 }
 
 .bulk-delete__row .nn-checkbox {

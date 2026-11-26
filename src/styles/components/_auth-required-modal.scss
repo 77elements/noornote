@@ -16,7 +16,9 @@
   }
 
   &__actions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
     justify-content: center;
     gap: calc($gap / 2);
   }

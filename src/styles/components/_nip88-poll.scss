@@ -14,14 +14,17 @@
   border-radius: $radius-xl;
 
   &__meta {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
     gap: $gap;
     margin-bottom: $gap;
     color: var(--color-3);
   }
 
   &__meta-item {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
 
@@ -31,14 +34,16 @@
   }
 
   &__options {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 
   &__option {
     position: relative;
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     align-items: center;
     justify-content: space-between;
     padding: calc($gap * 0.75);
@@ -92,7 +97,8 @@
   &__option-stats {
     position: relative;
     z-index: 2;
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     gap: $gap;
     color: var(--color-4);
   }

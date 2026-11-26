@@ -30,7 +30,7 @@
   }
 
   &__icon {
-    font-size: 1.5rem;
+    font-size: 23px;
     align-self: center;
   }
 
@@ -88,7 +88,8 @@
 
   &__toc-host {
     justify-self: end;
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     min-width: 0;
   }
@@ -98,9 +99,8 @@
   &__mono-btn {
     margin-inline-end: 0.5rem;
     border-radius: $radius-full;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-content: center;
   }
 
   &__viewport {
@@ -125,13 +125,13 @@
   }
 
   &__loading {
-    @include flex-center;
+    @include grid-center;
     height: 100%;
     color: var(--color-3);
   }
 
   &__error {
-    @include flex-center;
+    @include grid-center;
     height: 100%;
     padding: $gap * 2;
     color: var(--color-3);

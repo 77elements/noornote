@@ -10,7 +10,8 @@
   right: $gap;
   bottom: $gap;
   z-index: $z-upload-chip; // see _variables.scss — must stay above modals so the chip is visible when upload is triggered from inside NewNoteModal etc.
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: $gap;
   min-width: 18rem;
@@ -33,41 +34,39 @@
 }
 
 .upload-progress-overlay__icon {
-  flex: 0 0 auto;
   width: 1.5rem;
   height: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
   line-height: 1;
 }
 
 .upload-progress-overlay__body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 4);
   min-width: 0;
 }
 
 .upload-progress-overlay__line {
-  display: flex;
-  align-items: baseline;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   justify-content: space-between;
+  align-items: baseline;
   gap: $gap;
 }
 
 .upload-progress-overlay__message {
-  font-size: 0.9rem;
+  font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .upload-progress-overlay__percent {
-  flex: 0 0 auto;
-  font-size: 0.85rem;
+  font-size: 14px;
   color: var(--color-3);
   font-variant-numeric: tabular-nums;
 }

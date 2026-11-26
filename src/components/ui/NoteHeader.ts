@@ -183,7 +183,7 @@ export class NoteHeader {
               : profile.nip05
                 ? [profile.nip05]
                 : [];
-          verification.style.display = 'inline-flex';
+          verification.style.display = 'inline-grid';
           verification.setAttribute('title', `Verified: ${nip05s.join(', ')}`);
         } else {
           verification.style.display = 'none';

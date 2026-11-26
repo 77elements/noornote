@@ -9,17 +9,16 @@
 
 // QR code content container
 .qrcode-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   padding: $gap;
 }
 
 // QR container
 .qrcode-modal__qr-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  justify-items: center;
+  align-content: start;
   gap: $gap;
 }
 

@@ -105,7 +105,8 @@
     .nav-inner {
       max-width: 1100px; margin: 0 auto;
       padding: 0 2rem;
-      display: flex; align-items: center; justify-content: space-between;
+      display: grid; grid-auto-flow: column; grid-auto-columns: auto;
+      align-items: center; justify-content: space-between;
       height: 64px;
     }
     .nav-logo {
@@ -117,7 +118,7 @@
       text-decoration: none;
     }
     .nav-links {
-      display: flex; gap: 2rem; list-style: none;
+      display: grid; grid-auto-flow: column; gap: 2rem; list-style: none;
     }
     .nav-links a {
       color: var(--color-5); text-decoration: none;
@@ -172,18 +173,23 @@
 
     /* ── Buttons ── */
     .btn-row {
-      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      display: block; text-align: center;
       margin-bottom: 1.2rem;
     }
+    .btn-row .btn {
+      /* Inline-level buttons wrap naturally; 0.5rem side margins give the
+         1rem spacing the old gap produced, vertical margins the row gap. */
+      margin: 0.5rem;
+    }
     .btn {
-      display: inline-flex; align-items: center; gap: 0.65rem;
+      display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.65rem;
       padding: 0.95rem 1.8rem; border-radius: 14px;
       font-family: sans-serif;
       font-size: 1rem; font-weight: 600;
       text-decoration: none; border: none; cursor: pointer;
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .btn svg { width: 22px; height: 22px; }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--color-logo-start), var(--color-4));
@@ -219,7 +225,7 @@
 
     /* ── Zapstore Badge ── */
     .zapstore-badge {
-      display: inline-flex; align-items: center;
+      display: inline-grid; align-items: center;
       transition: transform 0.25s ease;
     }
     .zapstore-badge:hover { transform: translateY(-3px); }
@@ -232,8 +238,13 @@
 
     /* ── Sub-links ── */
     .sub-links {
-      display: flex; gap: 0.8rem; justify-content: center;
-      flex-wrap: wrap; font-size: 0.85rem; margin-bottom: 1.8rem;
+      display: block; text-align: center;
+      font-size: 0.85rem; margin-bottom: 1.8rem;
+    }
+    .sub-links span, .sub-links a {
+      /* inline flow wraps naturally; 0.4rem side margins give the 0.8rem
+         spacing the old gap produced, vertical margins the row gap */
+      margin: 0.4rem;
     }
     .sub-links span { opacity: 0.5; }
     .sub-links a {
@@ -244,10 +255,11 @@
     .dot { opacity: 0.3; }
 
     .meta-links {
-      display: flex; gap: 1.8rem; justify-content: center; margin-top: 0.5rem;
+      display: grid; grid-auto-flow: column; justify-content: center;
+      gap: 1.8rem; margin-top: 0.5rem;
     }
     .meta-links a {
-      display: inline-flex; align-items: center; gap: 0.45rem;
+      display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.45rem;
       color: var(--color-3); text-decoration: none;
       font-size: 0.9rem; opacity: 0.65;
       transition: opacity 0.2s, color 0.2s;
@@ -282,7 +294,7 @@
       margin-bottom: 1.4rem; opacity: 0.82; line-height: 1.75;
     }
     .card p:last-of-type { margin-bottom: 0; }
-    .card .btn-row { justify-content: flex-start; margin-top: 2rem; margin-bottom: 0; }
+    .card .btn-row { margin-top: 2rem; margin-bottom: 0; }
 
     /* ── Badge ── */
     .badge {
@@ -395,7 +407,8 @@
     @media (max-width: 768px) {
       .nav-links { display: none; }
       .nav-links.open {
-        display: flex; flex-direction: column;
+        display: grid;
+        align-content: start;
         position: absolute; top: 64px; left: 0; right: 0;
         background: rgba(var(--color-1-rgb),0.96);
         backdrop-filter: blur(24px);
@@ -416,7 +429,6 @@
       .device-frame:hover {
         transform: perspective(1200px) rotateY(0deg) rotateX(1deg);
       }
-      .hero-footer .btn-row { flex-direction: column; align-items: center; }
       .hero-footer .btn { width: 100%; max-width: 320px; justify-content: center; }
       .mobile-grid { grid-template-columns: 1fr; }
       .mobile-phones {
@@ -429,7 +441,7 @@
       .phone-2 { left: auto; right: 0; }
       .card { padding: 1.8rem; border-radius: 16px; }
       .about-grid { grid-template-columns: 1fr; }
-      .meta-links { flex-direction: column; align-items: center; gap: 0.8rem; }
+      .meta-links { grid-auto-flow: row; justify-items: center; gap: 0.8rem; }
     }
   </style>
 </head>
@@ -606,7 +618,7 @@
               No Google Services required.
             </p>
 
-            <div class="btn-row" style="justify-content:flex-start;">
+            <div class="btn-row">
               <a href="noornote-release.apk" class="btn btn-primary btn-sm" download>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Download APK
@@ -627,7 +639,7 @@
               identity and your keys are managed securely by Keychat itself.
             </p>
 
-            <div class="btn-row" style="justify-content:flex-start;">
+            <div class="btn-row">
               <a href="https://keychat.io" class="btn btn-outline btn-sm" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                 Get Keychat
@@ -668,7 +680,7 @@
               Every zap and donation helps keep this project alive,
               independent, and free for everyone.
             </p>
-            <div class="btn-row" style="justify-content:flex-start;">
+            <div class="btn-row">
               <a href="https://noornote.app/profile/npub175nul9cvufswwsnpy99lvyhg7ad9nkccxhkhusznxfkr7e0zxthql9g6w0" class="btn btn-primary btn-sm" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 Zap Me on Nostr
@@ -681,9 +693,9 @@
 
             <p style="opacity:0.7;font-size:1rem;margin-bottom:0.6rem;text-align:center;">Support via Lightning</p>
             <img src="rizful-payment-qr-shiny-crab-70.png" alt="Lightning QR Code" class="qr-code" style="width:100%;max-width:none;">
-            <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-top:0.6rem;">
+            <div style="display:grid;grid-auto-flow:column;place-content:center;align-items:center;gap:0.5rem;margin-top:0.6rem;">
               <span style="font-size:2rem;opacity:0.7;">shiny-crab-70@rizful.com</span>
-              <button onclick="navigator.clipboard.writeText('shiny-crab-70@rizful.com');var m=this.parentElement.nextElementSibling;m.style.opacity='1';setTimeout(function(){m.style.opacity='0'},2000)" style="background:none;border:none;cursor:pointer;padding:4px;flex-shrink:0;" title="Copy to clipboard">
+              <button onclick="navigator.clipboard.writeText('shiny-crab-70@rizful.com');var m=this.parentElement.nextElementSibling;m.style.opacity='1';setTimeout(function(){m.style.opacity='0'},2000)" style="background:none;border:none;cursor:pointer;padding:4px;" title="Copy to clipboard">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-3);"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </button>
             </div>

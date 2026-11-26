@@ -14,7 +14,7 @@
   &__intro {
     margin-bottom: $gap;
     color: var(--color-3);
-    font-size: 0.9rem;
+    font-size: 14px;
   }
 }
 
@@ -27,26 +27,25 @@
   }
 
   &__head {
-    align-items: flex-start;
+    align-items: start;
   }
 
   // Right side of the head row: unread diode + tile icon (Bookmarks tile)
   &__meta {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
-    flex-shrink: 0;
   }
 
   &__icon {
     width: 20px;
     height: 20px;
     color: var(--color-4);
-    flex-shrink: 0;
   }
 
   &__desc {
     color: var(--color-3);
-    font-size: 0.85rem;
+    font-size: 14px;
   }
 }

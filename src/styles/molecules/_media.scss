@@ -103,8 +103,8 @@ $note-media-max-width: 560px;
   // Grid rules above work unchanged because .note-media__cell is itself a
   // valid grid item.
   .note-media__cell {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     min-width: 0; // lets long tagline truncate inside grid track
   }
 
@@ -152,8 +152,8 @@ $note-media-max-width: 560px;
   .note-video-wrap__play {
     position: absolute;
     inset: 0;
-    @include flex-center;
-    font-size: 2.5rem;
+    @include grid-center;
+    font-size: 48px;
     color: var(--color-5);
     pointer-events: none;
     z-index: 1;
@@ -189,7 +189,8 @@ $note-media-max-width: 560px;
   }
 
   .youtube-external-link {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: 6px;
     margin-top: calc($gap / 2);
@@ -243,8 +244,9 @@ $note-media-max-width: 560px;
 
 // Data Saver: tap-to-load placeholder
 .media-placeholder {
-  @include flex-center;
-  @include flex-column;
+  display: grid;
+  place-content: center;
+  justify-items: center;
   gap: calc($gap / 4);
   background: var(--color-2);
   border: 1px dashed var(--color-3);
@@ -259,7 +261,7 @@ $note-media-max-width: 560px;
   }
 
   &__icon {
-    font-size: 1.5rem;
+    font-size: 23px;
     opacity: 0.6;
   }
 

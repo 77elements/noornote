@@ -57,7 +57,9 @@
 }
 
 .profile-booking__day-head {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: baseline;
   justify-content: space-between;
   color: var(--color-3);
@@ -65,7 +67,7 @@
 
   strong {
     color: var(--color-5);
-    font-size: 1.1em;
+    font-size: 19px;
   }
 
   .profile-booking__today {
@@ -74,8 +76,8 @@
 }
 
 .profile-booking__day-slots {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 4);
 }
 

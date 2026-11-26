@@ -131,8 +131,8 @@ export class TextSelectionToolbar {
     // Offset slightly so the cursor doesn't sit on top of the button.
     this.button.style.left = `${x + 8}px`;
     this.button.style.top = `${y + 8}px`;
-    // Direct `style.display` instead of `[hidden]`: `.btn` declares
-    // `display: inline-flex` with equal specificity to the UA `[hidden]`
+    // Direct `style.display` instead of `[hidden]`: `.btn` sets its own
+    // display with equal specificity to the UA `[hidden]`
     // rule, so the attribute alone wouldn't take effect.
     this.button.style.display = '';
   }

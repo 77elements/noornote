@@ -9,8 +9,7 @@
 
 // Timeline post items
 .timeline-placeholder {
-  flex: 1;
-  @include flex-column;
+  @include stack;
   gap: $gap;
 }
 
@@ -105,7 +104,7 @@
   }
 
   &.drag-over {
-    background: color-mix(in srgb, var(--color-2) 80%, white);
+    background: color-mix(in srgb, var(--color-2) 80%, $color-white);
     box-shadow: 0 0 0 2px var(--color-4);
   }
 
@@ -127,9 +126,8 @@
 
   // Modifier for an empty media slot (placeholder icon centered, no <img>).
   &__media--empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     color: var(--color-3);
   }
 
@@ -178,15 +176,21 @@
   .meta {
     @extend %small;
     color: var(--color-3);
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
   }
 
   .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc($gap / 4);
+    display: block;
+
+    .tag,
+    > * {
+      display: inline-block;
+      vertical-align: middle;
+      margin: 0 calc($gap / 4) calc($gap / 4) 0;
+    }
   }
 
   .tag {
@@ -209,7 +213,8 @@
   .location {
     @extend %small;
     color: var(--color-3);
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
   }

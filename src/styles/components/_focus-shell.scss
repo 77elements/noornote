@@ -79,7 +79,7 @@ html.ui--focus {
 // (focusStage.stageMode(), FocusStageMode doc). CSS-as-truth: media
 // queries are the single authority, JS never measures the viewport.
 // Two layouts only: phone <768 / tablet 768+ (tablet IS desktop —
-// the object column flexes, there is no fixed-width third tier).
+// the object column stretches, there is no fixed-width third tier).
 // KEEP IN SYNC with .focus-main-layout.is-focused and
 // main.focus-content--active below.
 // NOTE: no html::after sentinel here — src/styles/base/_screensize.scss
@@ -118,14 +118,16 @@ html.ui--focus {
     // FV: 1rem all around (user-specified) — the bottom 1rem also keeps
     // the closed drawer tab clear of the content.
     padding: 1rem;
-    // Column flex: the focused grid takes the space BELOW the shell top
-    // edge (flex: 1) instead of 100% of the stage's content box — with
-    // block flow, grid height 100% + its margin-top overflowed the
-    // stage's bottom clip, so the side stacks' lower part
-    // (last circle included) sat permanently below the fold no matter
-    // how far the column scrolled.
-    display: flex;
-    flex-direction: column;
+    // Column grid: the focused grid takes the space BELOW the shell top
+    // edge (the single minmax(0, 1fr) row) instead of 100% of the
+    // stage's content box — with block flow, grid height 100% + its
+    // margin-top overflowed the stage's bottom clip, so the side
+    // stacks' lower part (last circle included) sat permanently below
+    // the fold no matter how far the column scrolled. One row, one
+    // in-flow child (the sv-header is display:none here, drawers are
+    // fixed) — the focused layout fills the stage exactly.
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
 
     // Focused state hides the SV chrome above the grid entirely — the
     // focused column takes the full stage.
@@ -149,7 +151,7 @@ html.ui--focus body {
 // footer's About link), the global settings gear far right; the left
 // side stays empty for now (future SV title/guests).
 .sv-header {
-  // Grid (no flexbox): one auto column per child, packed to the row's
+  // Grid row: one auto column per child, packed to the row's
   // inline end — same right-aligned utility row as before, grid-native.
   display: grid;
   grid-auto-flow: column;
@@ -197,7 +199,7 @@ html.ui--focus body {
   }
 }
 
-// FS grid: mobile-first — phone base carries 2 flexing circles per row
+// FS grid: mobile-first — phone base carries 2 stretching circles per row
 // (weak hardware gets the lightest CSS); tablet/desktop switch to the
 // fixed 230px circle driving the column count via auto-fill (3-4 per
 // row on tablet, more on desktop). Rows follow the document flow,
@@ -223,9 +225,9 @@ html.ui--focus body {
   // One full-height row — the focused column fills the stage, its inner
   // view scrolls (classic .timeline-view__timeline mechanics).
   &.is-focused {
-    // Fill the stage's remaining height (flex sibling, see .focus-stage)
-    // — replaces height: 100%, which overflowed the stage's bottom clip.
-    flex: 1;
+    // Fill the stage's remaining height (the stage's single 1fr row, see
+    // .focus-stage) — replaces height: 100%, which overflowed the
+    // stage's bottom clip.
     min-height: 0;
     // The old ED-t strip + top bar above the focused layout are gone
     // (settings sidebar absorbed both) — the columns start flush.
@@ -266,7 +268,7 @@ html.ui--focus body {
 // A primary domain object: a full circle with a double ring (8px inner +
 // 8px outer, no gap — the outer ring is an outline pulled INSIDE the box,
 // hugging the border, so the whole circle fits its grid cell exactly),
-// centered label. Mobile-first: phone circles flex with their 2-per-row
+// centered label. Mobile-first: phone circles stretch with their 2-per-row
 // grid cell; tablet/desktop fix at 230px (the auto-fill column unit).
 // It carries the hit area, the control satellite and the surface slot
 // for the focused column.
@@ -557,7 +559,7 @@ main.focus-content .diode {
 }
 
 // The focused column's ONE header row (wide): the surface's two feed
-// dropdowns lead left, a flexible gap, then the right cluster — write
+// dropdowns lead left, an elastic gap, then the right cluster — write
 // action, then the chrome circles in the common rule order: gear
 // (innermost), scroll-to-top, back slot, exit X (outermost).
 // Phone carries the exit in the header variants (timeline header /
@@ -565,22 +567,18 @@ main.focus-content .diode {
 // this row is wide-only.
 .fv-header {
   // The layout system carries the two-group split (l-row--split on the
-  // element): the dropdowns cell leads left (left-aligned group), the
-  // action cluster rides right (last child, margin-inline-start: auto).
-  // Override: NO wrap — the split's wrap re-broke the row into a second
-  // line (the SNV back-button case); the dropdowns cell shrinks instead.
-  flex-wrap: nowrap;
+  // element): the dropdowns cell leads left (content-sized track), the
+  // action cluster rides right (the 1fr track, justify-self: end).
+  // Grid never wraps — the old nowrap override is gone; the dropdowns
+  // cell shrinks instead (min-width: 0).
   min-width: 0;
 
   > .fv-header__dropdowns {
     min-width: 0;
   }
 
-  // The right cluster never shrinks — buttons keep their footprint, the
-  // squeeze goes to the dropdowns cell.
-  > .fv-header__actions {
-    flex-shrink: 0;
-  }
+  // The right cluster never shrinks: the 1fr track's auto minimum keeps
+  // the buttons' footprint — the squeeze goes to the dropdowns cell.
 
   // RESERVED back slot between the scroll-top and the exit: the space
   // is held in BOTH states (the detail state re-parents its button into
@@ -589,10 +587,8 @@ main.focus-content .diode {
   // empty slots via its own tablet-down rule; DESKTOP joins that model
   // (drop-out below) — the always-held slot was the visible gap there.
   .fv-header__slot--back {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    display: grid;
+    place-items: center;
     width: 2rem;
     height: 2rem;
   }
@@ -612,7 +608,8 @@ main.focus-content .diode {
 // LEFT (Latest first, the tabs beside it) — the old split/right
 // toggles died with the fill-track placement.
 .fv-header__dropdowns {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap * 0.5);
   min-width: 0;
@@ -622,7 +619,6 @@ main.focus-content .diode {
   // instead of painting over the right controls.
   > .timeline-primary-dropdown,
   > .timeline-secondary-dropdown {
-    flex: 0 1 auto;
     min-width: 0;
   }
 }
@@ -890,30 +886,48 @@ aside.focus-sidebar {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
 
-    // DESKTOP ONLY: flush flex — NO reserved tracks. Hidden guests (the
-    // scroll-top at the top, the pill without new notes, the back after
-    // an SV entry) drop out and the visible controls sit flush; the
-    // grid below desktop HELD the empty side track (the hole at the
-    // row's edge) and stays untouched there.
+    // DESKTOP ONLY: flush packing — NO reserved tracks. Hidden guests
+    // (the scroll-top at the top, the pill without new notes, the back
+    // after an SV entry) drop out and the visible controls sit flush;
+    // the grid below desktop HELD the empty side track (the hole at the
+    // row's edge) and stays untouched there. Three content-sized slots
+    // lead (exit, back, pill/link — an empty slot collapses to zero
+    // width), the minmax(0, 1fr) track pins the scroll-top to the
+    // drawer-side edge.
     @include desktop {
-      display: flex;
-      align-items: center;
+      grid-template-columns: repeat(3, auto) minmax(0, 1fr);
       gap: calc($gap * 0.5);
+
+      .fv-header-timeline__back {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .btn--refresh-new-notes,
+      .timeline-look-for-notes-link {
+        grid-column: 3;
+      }
+
+      > .focus-content__scroll-top {
+        grid-column: 4;
+      }
 
       // Sidebar LEFT (preference): the drawer pulls from the left edge
       // — the whole row mirrors (the exit swaps edges with the
-      // scroll-top, the back stays inner). No per-control overrides.
-      .focus-stage.is-sidebar-left & {
-        flex-direction: row-reverse;
+      // scroll-top, the back stays inner). Explicit column swaps, the
+      // same model as the phone grid's mirror below.
+      .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
+        grid-column: 4;
+        justify-self: end;
       }
 
-      // The scroll-top pins the drawer-side edge: in the natural row
-      // the auto inline-start margin absorbs the free space (right
-      // edge); in the mirrored row the same declaration absorbs the
-      // free space on the opposite side (it flips with the pack
-      // direction).
-      .focus-content__scroll-top {
-        margin-inline-start: auto;
+      .focus-stage.is-sidebar-left & .fv-header-timeline__back {
+        grid-column: 3;
+      }
+
+      .focus-stage.is-sidebar-left & .btn--refresh-new-notes,
+      .focus-stage.is-sidebar-left & .timeline-look-for-notes-link {
+        grid-column: 2;
       }
     }
   }
@@ -998,9 +1012,9 @@ aside.focus-sidebar {
     min-width: 0;
     margin-bottom: calc($gap * 0.25);
 
-    // The dropdowns cell grows over the remaining row (flex-basis 0 —
+    // The dropdowns cell grows over the remaining row (the 1fr track —
     // the gear cell keeps its content size, nothing ever wraps out of
-    // the row). NO flex-wrap by default: the tab selector stays on the
+    // the row). No wrapping by default: the tab selector stays on the
     // line beside the Latest dropdown (constrained, so the Tabs
     // fit-check collapses it into its trigger) — the wrap for the
     // long-value case is stage-toggled via .is-wrapped, because the
@@ -1008,18 +1022,16 @@ aside.focus-sidebar {
     // fight over the same element.
     > .fv-header-timeline__dropdowns {
       min-width: 0;
-      flex: 1 1 0;
+      // Overrides the split molecule's content-sized first track AND
+      // its column auto-flow: the cell fills the row, Latest stays in a
+      // content-sized track (no shrink — the label stays readable),
+      // the tab selector takes the remaining width and shrinks with
+      // the cell (min-width: 0), which keeps the Tabs fit-check fed
+      // with a real constraint.
+      grid-auto-flow: row;
+      grid-template-columns: auto minmax(0, 1fr);
 
-      // Latest: content-sized, no shrink — the label stays readable.
-      > .timeline-primary-dropdown {
-        flex-shrink: 0;
-      }
-
-      // The tab selector takes the remaining line width (basis 0 —
-      // never wraps on its own) and shrinks with the cell (min-width
-      // 0), which keeps the Tabs fit-check fed with a real constraint.
       > .tabs {
-        flex: 1 1 0;
         min-width: 0;
       }
 
@@ -1028,11 +1040,8 @@ aside.focus-sidebar {
       // drops to its own clean line (left-aligned, content-sized)
       // instead of the label painting out of the squeezed pill.
       &.is-wrapped {
-        flex-wrap: wrap;
-
-        > .tabs {
-          flex: 0 1 auto;
-        }
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
       }
     }
   }
@@ -1071,10 +1080,15 @@ aside.focus-sidebar {
     }
 
     .focus-stage.is-sidebar-left & {
-      flex-direction: row-reverse;
+      // Mirror: the control cluster swaps to the drawer-opposite edge —
+      // the second track; space-between pins it to the row's end edge
+      // (also when no lead cell exists). DOM order stays static.
+      > .fv-header__end {
+        grid-column: 2;
+      }
     }
 
-    // A slot costs a flex gap even when nothing rides in it — the
+    // A slot costs a gap even when nothing rides in it — the
     // scroll-top's [hidden] flips and the composer's never-filled back
     // slot must not buy whitespace between the visible cluster buttons.
     // A slot without a visible child drops out entirely (reappears with
@@ -1089,26 +1103,34 @@ aside.focus-sidebar {
   // OUTER edge in every mirror state, the slots sit between (empty
   // slots drop out — no gaps).
   // DOM order is [gear, scroll slot, back slot, close]; the default
-  // (sidebar right) cell rests at the flex start (left edge), so the
-  // row reverses (close outermost at the left edge, the gear innermost
-  // — the mirror of the sidebar-left reading).
+  // (sidebar right) cell rests at the row start (left edge), so the
+  // packing reverses (close outermost at the left edge, the gear
+  // innermost — the mirror of the sidebar-left reading). The RTL inline
+  // direction reverses the auto-column order (the grid row-reverse);
+  // the children reset to LTR so labels and logical margins stay
+  // untouched.
   // Sidebar left moves the cell to the right edge and the natural
   // order reads Settings - Top - Back - Close.
   .fv-header__end {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
-    flex-direction: row-reverse;
+    direction: rtl;
+
+    > * {
+      direction: ltr;
+    }
   }
 
   // Sidebar-edge cell: ONLY the current detail's optional lead (the
   // composer's tab selector pill) — the gear moved into the control
   // cluster. DOM order stays [lead]; the default (sidebar right) row
-  // puts the lead at the outer edge. Flex, not grid — explicit column
-  // placement would push a second item into a second row (sparse
-  // auto-flow never rewinds its cursor).
+  // puts the lead at the outer edge. Content-sized column, single
+  // child — the parent's spread carries the edge placement.
   .fv-header__side {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
 
@@ -1120,15 +1142,8 @@ aside.focus-sidebar {
     }
   }
 
-  // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the lead cell moves there — ONE container flip mirrors it (DOM
-  // order stays [lead]).
-  .focus-stage.is-sidebar-left & .fv-header__side {
-    flex-direction: row-reverse;
-  }
-
   .focus-stage.is-sidebar-left & .fv-header__end {
-    flex-direction: row;
+    direction: ltr;
   }
 }
 
@@ -1155,8 +1170,7 @@ aside.focus-sidebar {
   }
 
   &__panel {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: calc($gap * 1.25);
     border-radius: $radius-xl 0 0 $radius-xl;
     // Sections grow per account/setup — the panel body scrolls.
@@ -1350,7 +1364,9 @@ aside.focus-sidebar section.inspectors {
   > .form__row--oneline,
   > .sidebar-side-switcher,
   > .font-size-switcher {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     align-items: center;
     justify-content: space-between;
     width: 100%;
@@ -1454,7 +1470,7 @@ aside.focus-sidebar section.meta {
   gap: calc($gap / 2);
 
   // Header row: globally a plain block element (no styles in
-  // _tooltip.scss) — the layout comes hint-scoped and flex-free:
+  // _tooltip.scss) — the layout comes hint-scoped and grid-based:
   // two-column grid, "Hint" left, close right, height = the 2rem button.
   .nn-tooltip__header {
     display: grid;
@@ -1474,7 +1490,7 @@ aside.focus-sidebar section.meta {
   .focus-sv-hint__dontshow {
     width: fit-content;
     margin-left: auto;
-    justify-content: flex-start; // row-reverse: packs the pair to the right
+    justify-content: start; // reversed packing: packs the pair to the right
     gap: calc($gap / 2);
     padding: calc($gap / 4) 0;
     background: transparent;
@@ -1829,7 +1845,7 @@ html.ui--focus .video-editor .post-note-relay-selector {
 
 // Object settings (ED-b content, mounted by focusStage): simple block
 // flow in the classic .section/.setting markup. Full width on every
-// layout — the focused object's column flexes, there is no fixed-width
+// layout — the focused object's column stretches, there is no fixed-width
 // column to mirror.
 .focus-settings {
   box-sizing: border-box;
@@ -1887,23 +1903,25 @@ html.ui--focus .video-editor .post-note-relay-selector {
   // would stack on top of it (600px column + double gap).
   padding: 0;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
+  // One filling row: the log panel is the host's only child and takes
+  // the full drawer height.
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .focus-log-panel {
   box-sizing: border-box;
   width: 100%;
-  flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
+  // Header row + the filling, scrolling list below it.
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   padding: $gap $gap calc($gap * 1.5);
 
   .focus-log-panel__head {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    justify-content: space-between;
     gap: calc($gap * 0.75);
     margin-bottom: calc($gap * 0.75);
   }
@@ -1928,7 +1946,6 @@ html.ui--focus .video-editor .post-note-relay-selector {
   }
 
   .focus-log-panel__list {
-    flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1993,8 +2010,10 @@ html.ui--focus .video-editor .post-note-relay-selector {
   // phones: the 220px chip tracks then overflowed the drawer).
 
   .hidden-features__head {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: baseline;
+    justify-content: start;
     gap: calc($gap * 0.75);
     // Full width: without it the head shrinks to content and the heading
     // + unhide-all link wrap needlessly.
@@ -2024,9 +2043,10 @@ html.ui--focus .video-editor .post-note-relay-selector {
 }
 
 .focus-content-compact {
-  display: flex;
+  // Truncating label left (minmax(0, 1fr) track), unhide button right.
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: $gap * 0.5;
   min-width: 0;
   padding: calc($gap * 0.5) calc($gap * 0.5) calc($gap * 0.5)
@@ -2054,10 +2074,8 @@ html.ui--focus .video-editor .post-note-relay-selector {
     @include scaled-font-size(16px); // standard text size, no display type
   }
 
-  // Unhide: the molecule family (btn-v2 btn-v2--outline btn-v2--circle).
-  .focus-content-compact__unhide {
-    flex: none;
-  }
+  // Unhide: the molecule family (btn-v2 btn-v2--outline btn-v2--circle) —
+  // the auto track keeps it content-sized.
 }
 
 // Hide/unhide flight (v2, 2026-11-24, focusHideFlight.ts): the fixed-
@@ -2210,24 +2228,24 @@ main.focus-content.focus-fly-v2,
   max-height: 30vh; // ~30% of the monitor — room for the event feed
   overflow-y: auto;
   padding: 6px 8px;
-  border: 1px solid rgba(74, 222, 128, 40%);
-  border-radius: 6px;
-  background: #000;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 60%);
+  border: 1px solid rgba($color-6, 0.4);
+  border-radius: $radius-xl;
+  background: $color-black;
+  box-shadow: 0 4px 16px rgba($color-black, 0.6);
   font-family: $font-family-mono;
   @include tiny;
   line-height: 1.5;
-  color: #4ade80;
+  color: $color-6;
   user-select: text;
   z-index: $z-tooltip; // must never be occluded — it is the demo surface
 
   .load-hud__head {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     padding: 0 0 4px;
-    border-bottom: 1px solid rgba(74, 222, 128, 30%);
+    border-bottom: 1px solid rgba($color-6, 0.3);
   }
 
   .load-hud__title {
@@ -2241,14 +2259,13 @@ main.focus-content.focus-fly-v2,
   .load-hud__close {
     display: grid;
     place-items: center;
-    flex-shrink: 0;
     width: 30px;
     height: 30px;
     margin: -6px -8px -6px 0; // cancel the hud padding around the target
     padding: 0;
     border: 0;
     background: none;
-    color: #86efac;
+    color: $color-6;
     font: inherit;
     @include scaled-font-size(16px);
     line-height: 1;
@@ -2264,28 +2281,28 @@ main.focus-content.focus-fly-v2,
   .load-hud__row--head {
     margin-top: 4px;
     font-weight: 700;
-    color: #86efac;
+    color: $color-6;
   }
 
   .load-hud__row--sub {
     padding-left: 8px;
-    color: #4ade80;
+    color: $color-6;
   }
 
   // Narrated event feed: one block per detected change, newest first.
   .load-hud__ev {
     padding: 2px 0 0 8px;
-    border-top: 1px solid rgba(74, 222, 128, 15%);
+    border-top: 1px solid rgba($color-6, 0.15);
 
     .load-hud__ev-line {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #4ade80;
+      color: $color-6;
     }
 
     .load-hud__ev-line:first-child {
-      color: #86efac;
+      color: $color-6;
     }
   }
 }

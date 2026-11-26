@@ -9,22 +9,23 @@
 
 .search-view-primary {
   height: 100%;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
 
   &__header {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: $gap;
     padding: $gap;
     border-bottom: 1px solid var(--color-2);
-    flex-shrink: 0;
   }
 
   @include list-page-scaffold;
 
   &__content {
+    grid-row: 2; // back/title live INSIDE __header here, not as grid rows
     padding: $gap;
 
     // GlobalSearchView content adapts to primary content

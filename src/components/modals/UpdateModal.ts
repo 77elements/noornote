@@ -111,7 +111,7 @@ export class UpdateModal {
             : ''
         }
 
-        <div style="display: flex; gap: 0.75rem; justify-content: center;">
+        <div style="display: grid; grid-auto-flow: column; gap: 0.75rem; justify-content: center;">
           <button class="btn btn--passive" id="update-skip-btn">${_('Skip this version')}</button>
           <button class="btn btn--passive" id="update-later-btn">${_('Later')}</button>
           <button class="btn" id="update-download-btn">${_('Download')}</button>

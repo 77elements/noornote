@@ -7,19 +7,21 @@
 @use '../abstracts/mixins' as *;
 
 .raw-event-modal {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: $gap;
   height: 100%;
 
   &__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: end;
     gap: calc($gap / 2);
   }
 
   &__code {
-    flex: 1;
+    min-height: 0;
     margin: 0;
     padding: $gap;
     border-radius: $radius-xl;

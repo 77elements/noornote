@@ -4,16 +4,18 @@
 
 @use '../abstracts/variables' as *;
 
-// Note accent colors (solid, theme-independent - keep keys in sync with noteColors.ts)
+// Note accent colors (theme-independent - keep keys in sync with noteColors.ts).
+// Values are tokens from _variables.scss ($color-yellow/$color-teal were
+// added for the picker — one distinct token per picker option).
 $note-taking-colors: (
-  'red': #e57373,
-  'orange': #ffb74d,
-  'yellow': #fff176,
-  'green': #81c784,
-  'teal': #4db6ac,
-  'blue': #64b5f6,
-  'purple': #ba68c8,
-  'pink': #f06292,
+  'red': $color-red,
+  'orange': $color-warning,
+  'yellow': $color-yellow,
+  'green': $color-success,
+  'teal': $color-teal,
+  'blue': $color-info,
+  'purple': $color-3,
+  'pink': $color-4,
 );
 
 @each $key, $val in $note-taking-colors {
@@ -23,25 +25,28 @@ $note-taking-colors: (
 }
 
 .note-taking {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
 }
 
 .note-taking__header {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   justify-content: space-between;
+  align-items: center;
   gap: $gap;
   padding: $gap calc($gap * 1.5);
 }
 
 .note-taking__board {
-  flex: 1;
+  grid-row: 4;
   padding-bottom: calc($gap * 1.5);
 }
 
 .note-taking__toolbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: calc($gap / 2);
   padding-bottom: $gap;
@@ -49,31 +54,29 @@ $note-taking-colors: (
 
 /* Search field grows to fill the space between the links and "New note" */
 .note-taking__search-input {
-  flex: 1;
   min-width: 0;
 }
 
 /* "Archived" tag shown on archived hits during a global search */
 .note-taking-card__archived-badge {
   display: inline-block;
-  align-self: flex-start;
   padding: calc($gap / 6) calc($gap / 2);
   border-radius: $radius-pill;
   background: var(--color-2);
   color: var(--color-5);
-  font-size: 0.72rem;
+  font-size: 11px;
 }
 
 .note-taking__views {
   margin-bottom: $gap;
 }
 
-/* Label filter chips */
+/* Label filter chips — wrapping row of inline pills, spacing via margins */
 .note-taking__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc($gap / 2);
-  padding-bottom: $gap;
+  display: block;
+  padding-bottom: calc($gap / 2);
+  margin-bottom: calc($gap / 2);
+  margin-inline-end: calc($gap / -4);
 
   &:empty {
     display: none;
@@ -81,6 +84,9 @@ $note-taking-colors: (
 }
 
 .note-taking-filter {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 calc($gap / 4) calc($gap / 2) 0;
   padding: calc($gap / 4) calc($gap);
   border: none;
   border-radius: $radius-pill;
@@ -95,10 +101,9 @@ $note-taking-colors: (
 }
 
 .note-taking__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
+  justify-items: center;
   padding: calc($gap * 4);
   text-align: center;
   color: var(--color-4);
@@ -121,8 +126,8 @@ $note-taking-colors: (
   max-width: 460px;
   margin-top: calc($gap * 1.5);
   text-align: start;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 
   p {
@@ -187,10 +192,10 @@ $note-taking-colors: (
   }
 
   &__labels {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc($gap / 4);
+    display: block;
     margin-top: calc($gap / 2);
+    margin-inline-end: calc($gap / -4);
+    margin-bottom: calc($gap / -4);
   }
 }
 
@@ -201,6 +206,8 @@ $note-taking-colors: (
 
 /* Small read-only label pill (card) */
 .note-taking-label {
+  display: inline-block;
+  margin: 0 calc($gap / 4) calc($gap / 4) 0;
   padding: calc($gap / 8) calc($gap / 2);
   border-radius: $radius-pill;
   background: var(--color-2);
@@ -209,8 +216,8 @@ $note-taking-colors: (
 
 /* Note editor (inside ModalService modal) */
 .note-taking-editor {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: $gap;
 
   &__title {
@@ -229,7 +236,8 @@ $note-taking-colors: (
   }
 
   &__reminder-hint {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     color: var(--color-3);
@@ -251,14 +259,15 @@ $note-taking-colors: (
   }
 
   &__checklist {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 
   &__add-item {
-    align-self: flex-start;
-    display: flex;
+    align-self: start;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     padding: calc($gap / 2) 0;
@@ -269,15 +278,15 @@ $note-taking-colors: (
   }
 
   &__labels {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 
   &__label-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc($gap / 2);
+    display: block;
+    margin-inline-end: calc($gap / -4);
+    margin-bottom: calc($gap / -4);
 
     &:empty {
       display: none;
@@ -286,8 +295,11 @@ $note-taking-colors: (
 }
 
 .note-taking-label-chip {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
+  vertical-align: middle;
+  margin: 0 calc($gap / 4) calc($gap / 4) 0;
   gap: calc($gap / 4);
   padding: calc($gap / 8) calc($gap / 2);
   border-radius: $radius-pill;
@@ -295,7 +307,8 @@ $note-taking-colors: (
   color: var(--color-5);
 
   &__remove {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     background: none;
     border: none;
@@ -308,14 +321,17 @@ $note-taking-colors: (
   }
 }
 
-/* Color swatch picker (editor) */
+/* Color swatch picker (editor) — wrapping row of inline swatches */
 .note-taking-editor__colors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc($gap / 2);
+  display: block;
+  margin-inline-end: calc($gap / -4);
+  margin-bottom: calc($gap / -4);
 }
 
 .note-taking-swatch {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 calc($gap / 4) calc($gap / 4) 0;
   width: 24px;
   height: 24px;
   border-radius: $radius-full;
@@ -335,22 +351,20 @@ $note-taking-colors: (
 }
 
 .note-taking-checklist-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: calc($gap / 2);
 
   &__text {
-    flex: 1;
     min-width: 0;
   }
 
   &__check {
-    flex-shrink: 0;
     cursor: pointer;
   }
 
   &__remove {
-    flex-shrink: 0;
     color: var(--color-3);
 
     &:hover {
@@ -364,8 +378,8 @@ $note-taking-colors: (
   list-style: none;
   margin: calc($gap / 2) 0 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 4);
 }
 

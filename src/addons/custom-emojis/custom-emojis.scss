@@ -16,8 +16,8 @@
   }
 
   &__add-form {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
     margin-bottom: $gap * 1.5;
   }
@@ -69,7 +69,8 @@
   }
 
   &__autocomplete-item {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     padding: calc($gap / 4) calc($gap / 2);
@@ -81,7 +82,6 @@
       height: 1.5em;
       width: auto;
       max-width: 32px;
-      flex-shrink: 0;
     }
 
     &.selected .custom-emojis__autocomplete-code,
@@ -119,9 +119,9 @@
   }
 
   &__remote-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    align-content: start;
+    justify-items: center;
     gap: calc($gap / 4);
     padding: calc($gap / 2);
     background: none;

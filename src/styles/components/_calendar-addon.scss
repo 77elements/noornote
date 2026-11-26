@@ -6,8 +6,8 @@
 @use '../abstracts/mixins' as *;
 
 .calendar-addon {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 }
 
 // Abstand zwischen dem Grid und der Import/Export-Sektion.
@@ -20,7 +20,8 @@
 }
 
 .calendar-addon__toolbar-nav {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   justify-content: center;
   align-items: center;
   gap: calc($gap / 2);
@@ -69,9 +70,9 @@
 }
 
 .calendar-addon__invite {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: calc($gap / 2);
   padding: calc($gap / 4) 0;
 }
@@ -114,14 +115,14 @@
 }
 
 .calendar-addon__daynum {
-  font-size: 0.8em;
+  font-size: 12px;
   color: var(--color-5);
   opacity: 0.8;
 }
 
 .calendar-addon__chips {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 8);
   margin-top: calc($gap / 8);
 }
@@ -133,7 +134,7 @@
   width: 100%;
   text-align: start;
   padding: calc($gap / 16) calc($gap / 4);
-  font-size: 0.78em;
+  font-size: 12px;
   color: var(--color-5);
   background: color-mix(in srgb, var(--color-4) 28%, transparent);
   border-radius: $radius-xl;
@@ -162,7 +163,7 @@
 .calendar-addon__chip-time {
   display: block;
   opacity: 0.75;
-  font-size: 0.9em;
+  font-size: 14px;
 }
 
 .calendar-addon__chip--private {
@@ -170,7 +171,7 @@
 }
 
 .calendar-addon__more {
-  font-size: 0.75em;
+  font-size: 12px;
   color: var(--color-3);
   padding-inline-start: calc($gap / 4);
 }
@@ -218,22 +219,22 @@
 
 .calendar-addon__list-meta {
   color: var(--color-3);
-  font-size: 0.85em;
+  font-size: 14px;
 }
 
 /* --- Detail modal --- */
 
 .calendar-addon-detail {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: $gap;
 }
 
 .calendar-addon-detail__when {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
-  flex-wrap: wrap;
 }
 
 .calendar-addon-detail__date {
@@ -254,7 +255,8 @@
 
 // Booked appointment banner (green, dark text) — clearly not a free slot.
 .calendar-addon-detail__booked-banner {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   margin-bottom: $gap;
@@ -272,7 +274,7 @@
 }
 
 .calendar-addon-detail__row {
-  margin: 0; // flex gap handles the rhythm (global p adds its own margin)
+  margin: 0; // container gap handles the rhythm (global p adds its own margin)
   color: var(--color-5);
   line-height: 1.5;
 
@@ -282,16 +284,17 @@
 }
 
 .calendar-addon-detail__desc {
-  margin: 0; // flex gap handles the rhythm (global p adds its own margin)
+  margin: 0; // container gap handles the rhythm (global p adds its own margin)
   color: var(--color-5);
   line-height: 1.5;
   white-space: pre-wrap;
 }
 
 .calendar-addon-detail__hashtags {
-  display: flex;
-  gap: calc($gap / 4);
-  flex-wrap: wrap;
+  // Wrap via the inline pattern (grid cannot wrap): the badges are
+  // inline-level already and the markup's inter-chip spaces provide
+  // the small chip spacing.
+  display: block;
 }
 
 .calendar-addon-detail__actions {
@@ -305,35 +308,40 @@
 /* --- RSVP bar (phase 2) --- */
 
 .calendar-addon-detail__rsvp {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
 .calendar-addon-detail__rsvp-counts {
   margin-bottom: 0; // last element — rsvp container gap handles spacing
   color: var(--color-3);
-  font-size: 0.9em;
+  font-size: 14px;
   text-align: center;
 }
 
 .calendar-addon-detail__rsvp-buttons {
-  display: flex;
-  justify-content: center;
-  gap: calc($gap / 2);
-  flex-wrap: wrap;
+  // Centered + wrapping button row: inline pattern (grid cannot wrap) —
+  // the buttons are inline-level, margins top the markup spaces up to
+  // the old row gap.
+  display: block;
+  text-align: center;
+
+  > * + * {
+    margin-inline-start: calc($gap / 4);
+  }
 }
 
 .calendar-addon-detail__rsvp-empty {
   color: var(--color-3);
-  font-size: 0.9em;
+  font-size: 14px;
 }
 
 /* --- Editor modal (phase 2) --- */
 
 .calendar-addon-editor {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
@@ -346,8 +354,8 @@
 }
 
 .calendar-card__info {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 8);
   min-width: 0;
 }
@@ -379,7 +387,8 @@
 }
 
 .calendar-collections__row {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
 }
@@ -393,7 +402,7 @@
 
 .calendar-collections__meta {
   color: var(--color-3);
-  font-size: 0.85em;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -402,8 +411,8 @@
 }
 
 .calendar-collections__pick-label {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   min-width: 0;
   gap: calc($gap / 8);
 }
@@ -426,18 +435,20 @@
   }
 
   &__day {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     margin-bottom: calc($gap / 2);
   }
 
   &__day-label {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     min-width: calc($gap * 4);
-    font-size: 0.9em;
+    font-size: 14px;
   }
 
   &__dash {

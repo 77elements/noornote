@@ -6,7 +6,8 @@
 @use '../abstracts/variables' as *;
 
 .sync-status-badge {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   padding: calc($gap / 2) $gap;
@@ -14,8 +15,6 @@
   font-weight: 500;
 
   &__icon {
-    flex-shrink: 0;
-
     &--spinning {
       animation: spin 1s linear infinite;
     }

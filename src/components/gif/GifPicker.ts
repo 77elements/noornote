@@ -145,7 +145,7 @@ export class GifPicker {
       document.body.appendChild(this.overlay);
     }
 
-    this.overlay.style.display = 'flex';
+    this.overlay.style.display = 'grid';
 
     if (this.options.triggerElement) {
       this.positionPicker(this.options.triggerElement);

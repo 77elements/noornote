@@ -14,9 +14,8 @@
   right: 0;
   bottom: 0;
   z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   pointer-events: none;
 
   // Larger font for spotlight input
@@ -54,7 +53,10 @@
 }
 
 .search-spotlight__controls {
-  display: flex;
+  // Fixed trio: back / forward / local-cache toggle — the toggle's track
+  // is the filling one so its auto margin still pushes it to the right.
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
   gap: calc($gap / 2);
   padding: calc($gap / 2) $gap;
   background: $marble-gradient;
@@ -64,7 +66,8 @@
 }
 
 .search-spotlight__btn {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 4);
   padding: calc($gap / 4) calc($gap / 2);
@@ -105,7 +108,8 @@
 }
 
 .search-spotlight__suggestion {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: calc($gap / 2);
   padding: calc($gap / 2);
@@ -127,14 +131,12 @@
   width: 16px;
   height: 16px;
   color: var(--color-3);
-  flex-shrink: 0;
 }
 
 .search-spotlight__suggestion-text {
   color: var(--color-5);
   font-family: monospace;
 }
-
 .search-spotlight__empty {
   padding: $gap;
   text-align: center;
@@ -166,17 +168,7 @@
 }
 
 .search-spotlight__user-item {
-  display: flex;
-  align-items: center;
-  gap: calc($gap / 2);
-  padding: calc($gap / 2);
-  border-radius: $radius-xl;
-  cursor: pointer;
-  transition: background 0.2s ease;
-
-  &:hover {
-    background: var(--color-2);
-  }
+  @extend .search-spotlight__suggestion;
 
   &.search-spotlight__suggestion--selected {
     background: var(--color-2);
@@ -189,7 +181,6 @@
   height: 32px;
   border-radius: $radius-full;
   overflow: hidden;
-  flex-shrink: 0;
   background: var(--color-2);
 
   img {
@@ -206,10 +197,9 @@
 }
 
 .search-spotlight__user-info {
-  flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: 2px;
 }
 

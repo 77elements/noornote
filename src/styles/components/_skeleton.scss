@@ -56,7 +56,8 @@
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 
   .skeleton-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: calc($gap * 0.75);
     margin-bottom: calc($gap * 0.75);
@@ -67,13 +68,11 @@
       border-radius: $radius-full;
       background: var(--color-3);
       animation: skeleton-shimmer 1.5s ease-in-out infinite;
-      flex-shrink: 0;
     }
 
     .skeleton-text-group {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      align-content: start;
       gap: calc($gap / 2);
 
       .skeleton-name {
@@ -89,8 +88,8 @@
   }
 
   .skeleton-content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
 
     .skeleton-text-line {
@@ -156,9 +155,8 @@
       height: 60px;
       border-radius: $radius-full;
       background: $alpha-heavy;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       @extend %icon-md;
       color: var(--color-5);
       opacity: 0.6;
@@ -189,8 +187,8 @@
 // Placeholder — extended by .article-card-skeleton / .listing-card-skeleton
 // so the rules compile under each card's own class name.
 %card-skeleton {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   background: var(--color-2);
   border-radius: $radius-xl;
   overflow: hidden;
@@ -205,8 +203,8 @@
 
   .skeleton-content {
     padding: $gap;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 

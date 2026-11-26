@@ -114,7 +114,7 @@ html[dir='rtl'].layout--phone .main-layout .sidebar--open {
 
 html.layout--phone {
   .mobile-header {
-    display: flex;
+    display: grid;
   }
 
   .sidebar-overlay {
@@ -245,20 +245,19 @@ html.layout--phone {
   // a right-aligned action slot (e.g. the DiagLog export button). The bottom
   // border lives here so it spans the full strip width including the action.
   .scc-tab-strip {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: stretch;
     border-bottom: 1px solid var(--color-2);
 
     #sidebar-tabs {
-      flex: 1;
       min-width: 0;
     }
 
     &__action {
-      display: flex;
+      display: grid;
       align-items: center;
       padding: 0 0 calc($gap / 2);
-      flex-shrink: 0;
     }
   }
 
@@ -267,11 +266,11 @@ html.layout--phone {
     // Its active underline comes from the shared `.tab` / `.tab--active` rules, so
     // it dims when a view/list tab is active and lights up when its content shows.
     .tab--scc-default {
-      flex-shrink: 0;
       padding: 0;
 
       .scc-default-dropdown {
-        display: flex;
+        display: grid;
+        grid-auto-flow: column;
       }
 
       .nn-dropdown__trigger {

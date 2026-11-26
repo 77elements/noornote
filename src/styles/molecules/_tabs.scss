@@ -11,10 +11,12 @@
 // Tab Container
 // ========================================
 .tabs {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
   gap: calc($gap / 2);
 
-  // Never blow out the parent: as a flex/grid item the row's min-width:auto
+  // Never blow out the parent: as a grid child the row's min-width:auto
   // lets its nowrap content stretch the box beyond the container — the Tabs
   // component could then never detect overflow (scrollWidth would equal
   // clientWidth on the stretched box). Cap to the container instead; the
@@ -40,12 +42,17 @@
   // Overflow fallback (Tabs component): when the row doesn't fit its
   // container, the buttons hide and an NnDropdown (same design language)
   // takes over — no horizontal scrollbar anywhere.
-  &--collapsed > .tab {
-    display: none;
+  &--collapsed {
+    // Collapsed row: only the dropdown host remains → it fills the row width
+    // (replaces the old "grow to fill" sizing).
+    grid-template-columns: minmax(0, 1fr);
+
+    > .tab {
+      display: none;
+    }
   }
 
   &__dropdown {
-    flex: 1 1 auto;
     min-width: 0;
   }
 
@@ -78,7 +85,6 @@
     @include custom-scrollbar;
 
     .tab {
-      flex-shrink: 0;
       white-space: nowrap;
     }
   }
@@ -112,17 +118,18 @@
 
   // Closable tab variant (with close button)
   &--closable {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
 
     &:hover {
-      background: color-mix(in srgb, var(--color-2) 90%, white);
+      background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     }
   }
 
   &__label {
-    flex: 1;
+    min-width: 0;
   }
 
   &__close {
@@ -132,9 +139,8 @@
     cursor: pointer;
     color: var(--color-4);
     transition: color 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     width: 18px;
     height: 18px;
 

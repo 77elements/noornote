@@ -3411,9 +3411,9 @@ export class FocusStage {
       range.selectNodeContents(label);
       const labelW = range.getBoundingClientRect().width;
       // Chrome = padding + arrow + the trigger's internal gap —
-      // everything the flex:1 label doesn't fill.
+      // everything the stretched label doesn't fill.
       const chrome = trigger.offsetWidth - label.clientWidth;
-      // =$gap/2 — the cell's flex gap (see .fv-header-timeline__dropdowns).
+      // =$gap/2 — the cell's gap (see .fv-header-timeline__dropdowns).
       const GAP = 8;
       const need = latest.offsetWidth + GAP + labelW + chrome;
       cell.classList.toggle('is-wrapped', need > cell.clientWidth + 1);

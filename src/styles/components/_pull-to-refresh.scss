@@ -3,16 +3,16 @@
  * Appears at top of scrollable container when user pulls down
  */
 
+@use '../abstracts/variables' as *;
+
 .pull-to-refresh {
   width: 100%;
   height: 0;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   opacity: 0;
   transition: height 0.2s ease, opacity 0.2s ease;
-  flex-shrink: 0;
 
   &--refreshing {
     .pull-to-refresh__spinner {
@@ -22,7 +22,7 @@
 
   &--ready {
     .pull-to-refresh__spinner svg {
-      stroke: var(--color-accent, #4a9eff);
+      stroke: $color-info;
     }
   }
 }
@@ -35,7 +35,7 @@
   svg {
     width: 100%;
     height: 100%;
-    stroke: var(--color-5, #888);
+    stroke: var(--color-5);
     transition: stroke 0.15s ease;
   }
 }

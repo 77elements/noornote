@@ -1,6 +1,6 @@
 /**
  * Feedback Board addon — public Kanban board (To Do / In Progress / Done).
- * Grid-only layout (no flexbox), $gap-based spacing, palette via var(--color-N).
+ * Grid-only layout (block/grid flow only), $gap-based spacing, palette via var(--color-N).
  */
 
 @use '../abstracts/variables' as *;
@@ -216,7 +216,7 @@
 .feedback-board__move-row {
   margin-top: 2rem;
 
-  // Label and target buttons on ONE line (grid, not flex).
+  // Label and target buttons on ONE line (grid row).
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;

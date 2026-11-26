@@ -221,7 +221,9 @@ export class NoteEditorModal {
     const row = document.createElement('div');
     row.className = 'note-taking-checklist-row';
     row.innerHTML = `
-      <input type="checkbox" class="note-taking-checklist-row__check"${item.checked ? ' checked' : ''} />
+      <label class="nn-checkbox nn-checkbox--bare">
+        <input type="checkbox" class="note-taking-checklist-row__check"${item.checked ? ' checked' : ''} />
+      </label>
       <input type="text" class="input note-taking-checklist-row__text" placeholder="${_('List item')}" value="${escapeHtmlAttr(item.text)}" />
       <button type="button" class="btn-icon note-taking-checklist-row__remove" aria-label="${_('Remove item')}">
         <svg width="14" height="14"><use href="#icon-close"/></svg>

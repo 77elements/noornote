@@ -11,7 +11,6 @@
 // Child element styles only - container styles in _view-content.scss
 
 .timeline-view__header {
-  flex-shrink: 0;
   border-bottom: 1px solid var(--color-2);
 
   // v2: the surface NEVER carries the tabs row — the focus shell owns
@@ -26,9 +25,9 @@
 }
 
 .timeline-view__tabs-container {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
   gap: calc($gap / 2);
 }
 
@@ -47,13 +46,12 @@
   border-radius: $radius-xl;
   transition: $transition-colors;
   white-space: nowrap;
-  flex-shrink: 0;
 
   html.ui--focus & {
     display: none;
 
     @include tablet-big {
-      display: inline-flex; // .btn base
+      display: inline-grid; // .btn base
     }
   }
 
@@ -69,16 +67,7 @@
 // width — no stretch: the tabs dropdown stays auto, the slack goes
 // between them (Latest sits flush right via margin-left: auto) and the
 // Latest filter never takes more than half.
-@include tablet-down {
-  .timeline-view__tabs-container .tabs {
-    flex: 1 1 auto;
-  }
-  .tabs .tabs__dropdown {
-    flex: 0 0 auto;
-  }
-}
 .tabs .timeline-primary-dropdown {
-  flex: 0 1 auto;
   min-width: 0;
   max-width: 50%;
   margin-left: auto;
@@ -104,7 +93,7 @@
 }
 
 .timeline-view__timeline {
-  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   // The timeline manages its own scroll compensation when it trims off-screen
   // cards during LoadMore (see TimelineRenderer.trimExcessCards). The browser's
@@ -116,9 +105,8 @@
 }
 
 .timeline-view__error {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   padding: calc($gap * 4);
   color: var(--color-3);
   text-align: center;

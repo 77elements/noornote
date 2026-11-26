@@ -1,10 +1,12 @@
 // NIP-58 Badge Award (kind 8) — card layout for awards in feed / SNV / quotes.
 
 @use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
 @use '../base/typography' as *;
 
 .badge-award {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: $gap;
   padding: $gap;
   border: 1px solid var(--color-2);
@@ -12,30 +14,10 @@
   background: var(--color-1);
 
   &__thumb {
-    flex-shrink: 0;
-    width: 64px;
-    height: 64px;
-    border-radius: $radius-xl;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-2);
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    &--emoji {
-      font-size: 2rem;
-      background: transparent;
-    }
+    @include card-thumb;
   }
 
   &__info {
-    flex: 1;
     min-width: 0;
   }
 
@@ -92,9 +74,9 @@
 // PV badges carousel
 .profile-badges-carousel {
   &__list {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 44px);
     gap: calc($gap / 2);
-    flex-wrap: wrap;
   }
 
   &__thumb {
@@ -111,26 +93,25 @@
     }
 
     &--emoji {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
       background: var(--color-2);
     }
   }
 
   &__more {
     @extend %small;
-    display: flex;
-    align-items: center;
+    display: grid;
+    align-content: center;
     color: var(--color-3);
   }
 }
 
 // Badge picker modal (PV award flow)
 .badge-picker {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 120px);
   gap: $gap;
 
   &__card {
@@ -140,9 +121,10 @@
     border-radius: $radius-xl;
     background: var(--color-2);
     cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
     padding: calc($gap / 2);
     transition: all 0.2s ease;
 
@@ -161,11 +143,10 @@
   }
 
   &__image {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     overflow: hidden;
+    min-width: 0;
 
     img {
       max-width: 72px;
@@ -176,6 +157,6 @@
   }
 
   &__emoji {
-    font-size: 2.5rem;
+    font-size: 48px;
   }
 }

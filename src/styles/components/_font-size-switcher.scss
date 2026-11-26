@@ -6,7 +6,8 @@
 @use '../base/typography' as *;
 
 .font-size-switcher {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 4);
 
@@ -20,7 +21,8 @@
   // The two buttons are ONE group (row layouts may spread label vs.
   // group — the buttons never drift apart).
   &__btns {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
   }

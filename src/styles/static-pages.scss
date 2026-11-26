@@ -13,6 +13,7 @@
  */
 
 // Foundation layers (same as the app)
+@use 'sass:color';
 @use 'abstracts/variables' as *;
 @use 'abstracts/mixins' as *;
 @use 'base/fonts';
@@ -33,24 +34,17 @@
   // Noor jadīd palette (the 1.0 default theme). Static pages don't use the app's
   // data-theme system, so the palette is pinned here to match the default theme,
   // overriding the Deep Purple :root inherited from base/base.
-  --color-1: #100d18;
-  --color-2: #271f3b;
-  --color-3: #9b6dde;
-  --color-4: #e0218a;
-  --color-5: #ece9f5;
-  --color-6: #3ddc84;
-  --color-logo-start: #7b2ff7;
-  --color-logo-end: #e0218a;
+  // Values come from $static-page-palette in _variables.scss (style-token-gate:
+  // no color literals outside _variables.scss); the --*-rgb triplets are
+  // derived from the same map so palette and triplets can never diverge.
+  @each $key, $val in $static-page-palette {
+    --#{$key}: #{$val};
+  }
 
   // RGB triplets for rgba() usage in static pages
-  --color-1-rgb: 16, 13, 24;
-  --color-2-rgb: 39, 31, 59;
-  --color-3-rgb: 155, 109, 222;
-  --color-4-rgb: 224, 33, 138;
-  --color-5-rgb: 236, 233, 245;
-  --color-6-rgb: 61, 220, 132;
-  --color-red-rgb: 239, 68, 68;
-  --color-logo-start-rgb: 123, 47, 247;
-  --color-logo-end-rgb: 224, 33, 138;
-  --color-bitcoin-orange-rgb: 247, 147, 26;
+  @each $key, $val in $static-page-palette {
+    --#{$key}-rgb: #{color.channel($val, 'red', $space: rgb)}, #{color.channel($val, 'green', $space: rgb)}, #{color.channel($val, 'blue', $space: rgb)};
+  }
+  --color-red-rgb: #{color.channel($color-red, 'red', $space: rgb)}, #{color.channel($color-red, 'green', $space: rgb)}, #{color.channel($color-red, 'blue', $space: rgb)};
+  --color-bitcoin-orange-rgb: #{color.channel($color-bitcoin-orange, 'red', $space: rgb)}, #{color.channel($color-bitcoin-orange, 'green', $space: rgb)}, #{color.channel($color-bitcoin-orange, 'blue', $space: rgb)};
 }

@@ -100,7 +100,8 @@
     .nav-inner {
       max-width: 1100px; margin: 0 auto;
       padding: 0 2rem;
-      display: flex; align-items: center; justify-content: space-between;
+      display: grid; grid-auto-flow: column; grid-auto-columns: auto;
+      align-items: center; justify-content: space-between;
       height: 64px;
     }
     .nav-logo {
@@ -112,7 +113,7 @@
       text-decoration: none;
     }
     .nav-links {
-      display: flex; gap: 2rem; list-style: none;
+      display: grid; grid-auto-flow: column; gap: 2rem; list-style: none;
     }
     .nav-links a {
       color: var(--color-5); text-decoration: none;
@@ -162,8 +163,8 @@
 
     /* ── Banner Grid ── */
     .banner-grid {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      align-content: start;
       gap: 3rem;
       padding: 2rem 0 4rem;
     }
@@ -198,15 +199,15 @@
     }
 
     .format-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
+      display: block; /* inline-level buttons wrap naturally */
     }
 
     .fmt-btn {
-      display: inline-flex;
+      display: inline-grid;
+      grid-auto-flow: column;
       align-items: center;
       gap: 0.4rem;
+      margin: 0.25rem; /* 0.5rem between neighbours, the old gap value */
       padding: 0.45rem 1rem;
       border-radius: 10px;
       font-size: 0.82rem;
@@ -223,7 +224,7 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
     .fmt-btn svg {
-      width: 14px; height: 14px; flex-shrink: 0;
+      width: 14px; height: 14px;
     }
     .fmt-label {
       opacity: 0.5;
@@ -251,7 +252,8 @@
     @media (max-width: 768px) {
       .nav-links { display: none; }
       .nav-links.open {
-        display: flex; flex-direction: column;
+        display: grid;
+        align-content: start;
         position: absolute; top: 64px; left: 0; right: 0;
         background: rgba(var(--color-1-rgb),0.96);
         backdrop-filter: blur(24px);

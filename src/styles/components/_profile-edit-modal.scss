@@ -76,9 +76,8 @@
   width: 100%;
   height: 100%;
   background: $alpha-medium;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   opacity: 0;
   transition: opacity 0.2s ease;
 
@@ -89,9 +88,8 @@
 
 // Upload icon container
 .upload-icon-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
 }
 
 // Upload icon
@@ -125,8 +123,10 @@
 
 // Action buttons
 .profile-edit-actions {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  justify-content: end;
   gap: calc($gap / 2);
   padding-top: $gap;
   border-top: 1px solid var(--color-2);

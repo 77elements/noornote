@@ -28,7 +28,6 @@
   // half a button each).
   height: calc(var(--wheel-ring) + var(--wheel-item-size));
   position: relative;
-  flex-shrink: 0;
 
   @include tablet-down {
     // .sidebar-content halves its padding on small screens — mirror it.
@@ -113,7 +112,7 @@
     border-radius: $radius-pill;
     background: var(--color-2);
     color: var(--color-5);
-    font-size: 0.68rem;
+    font-size: 11px;
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
