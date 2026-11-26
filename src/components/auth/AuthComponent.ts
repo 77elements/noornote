@@ -16,18 +16,11 @@ import { LayoutService } from '../../services/LayoutService';
 import { getFocusUiAuthHost } from '../../helpers/focusUiAuthHost';
 import QRCode from 'qrcode';
 
-// Forward declaration to avoid circular dependency
-interface MainLayoutInterface {
-  setUserStatus(npub: string, pubkey: string): void;
-  clearUserStatus(): void;
-}
-
 export class AuthComponent {
   private element: HTMLElement;
   private authService: AuthService;
   private systemLogger: SystemLogger;
   private router: Router;
-  private mainLayout: MainLayoutInterface | null = null;
   private currentUser: { npub: string; pubkey: string } | null = null;
   private nostrConnectCancel: (() => void) | null = null;
   /** Stored nostrconnect:// URI for the active session — used by the
@@ -35,11 +28,10 @@ export class AuthComponent {
    *  Amber via Android intent without scanning a QR code. */
   private nostrConnectUri: string | null = null;
 
-  constructor(mainLayout?: MainLayoutInterface) {
+  constructor() {
     this.authService = AuthService.getInstance();
     this.systemLogger = SystemLogger.getInstance();
     this.router = Router.getInstance();
-    this.mainLayout = mainLayout || null;
 
     // Check session BEFORE creating UI
     this.currentUser = this.authService.getCurrentUser();
@@ -417,10 +409,6 @@ export class AuthComponent {
     this.currentUser = { npub, pubkey };
     this.systemLogger.info('Auth', `Logged in successfully via ${method}`);
 
-    if (this.mainLayout) {
-      this.mainLayout.setUserStatus(npub, pubkey);
-    }
-
     this.updateUI();
     this.clearAddAccountFlag();
     this.router.navigate('/');
@@ -714,11 +702,6 @@ export class AuthComponent {
 
     // Update own UI first (before MainLayout clears)
     this.updateUI();
-
-    // Clear main layout user status (will re-mount this component)
-    if (this.mainLayout) {
-      this.mainLayout.clearUserStatus();
-    }
   }
 
   /**
@@ -777,9 +760,6 @@ export class AuthComponent {
 
         // Set user status immediately
         this.currentUser = currentUser;
-        if (this.mainLayout) {
-          this.mainLayout.setUserStatus(currentUser.npub, currentUser.pubkey);
-        }
 
         // Try to restore signer connection
         const restored = await this.authService.restoreExtensionConnection();

@@ -21,7 +21,6 @@
 
 import { PerAccountLocalStorage, StorageKeys } from './PerAccountLocalStorage';
 import { SystemLogger } from './SystemLogger';
-import { getBookmarkFolderService } from '../lists/bookmarks';
 
 // Legacy keys
 const LEGACY_KEYS = {
@@ -127,14 +126,24 @@ export class PerAccountListStorageMigration {
     }
 
     // Clean up orphaned folder assignments (assignments referencing non-existent bookmarks)
-    const folderService = getBookmarkFolderService();
-    const removedOrphans = folderService.cleanupOrphanedAssignments();
-    if (removedOrphans > 0) {
-      this.logger.info(
-        'PerAccountListStorageMigration',
-        `Cleaned up ${removedOrphans} orphaned folder assignments`
-      );
-    }
+    // Dynamic import ON PURPOSE: a static edge here pulls lists/* into the
+    // AuthService boot graph — the boot cycle file.ts → SystemLogger →
+    // DiagnosticLogger → AuthService → Migration → lists/bookmarks → file.ts
+    // made every module-init SystemLogger.getInstance() in lists/* TDZ-
+    // fragile against import-order changes. The cleanup is idempotent.
+    void import('../lists/bookmarks')
+      .then(({ getBookmarkFolderService }) =>
+        getBookmarkFolderService().cleanupOrphanedAssignments()
+      )
+      .then(removedOrphans => {
+        if (removedOrphans > 0) {
+          this.logger.info(
+            'PerAccountListStorageMigration',
+            `Cleaned up ${removedOrphans} orphaned folder assignments`
+          );
+        }
+      })
+      .catch(() => {});
   }
 
   /**

@@ -12,6 +12,8 @@
 
 import type { View } from '../components/views/View';
 import type { MainLayout } from '../components/layout/MainLayout';
+import type { AuthComponent } from '../components/auth/AuthComponent';
+import type { OnboardingComponent } from '../components/onboarding/OnboardingComponent';
 import { Router } from './Router';
 import { NavigationDispatcher } from './NavigationDispatcher';
 import { ViewLifecycleManager } from './ViewLifecycleManager';
@@ -51,6 +53,12 @@ export class ViewMountingService {
   private lastMountedView: { view: View; element: HTMLElement } | null = null;
   private systemLogger = SystemLogger.getInstance();
   private mainLayout: MainLayout | null = null;
+  /** Auth/onboarding flow — MainLayout-independent since WP2 (the shell
+   *  hosts these views via helpers/focusUiAuthHost). Lazy + cached: one
+   *  instance per app run, so the welcome timeline created by
+   *  showWelcomeScreen is the same one cleanupWelcome tears down. */
+  private authComponent: AuthComponent | null = null;
+  private onboardingComponent: OnboardingComponent | null = null;
 
   // Cached view instances (survive navigation, destroyed on logout/relay change)
   private cachedTimeline: View | null = null;
@@ -87,15 +95,16 @@ export class ViewMountingService {
     this.unmountCachedViews(primaryContent);
 
     // Cleanup welcome page resources when navigating away
-    if (viewType !== 'welcome' && this.mainLayout) {
-      this.mainLayout.cleanupWelcome();
+    if (viewType !== 'welcome') {
+      this.onboardingComponent?.restoreSCC();
+      this.onboardingComponent?.destroyTimeline();
     }
 
     this.systemLogger.clearPageLogs();
     primaryContent.innerHTML = '';
 
     // MainLayout-delegated views (onboarding screens)
-    if (this.mountLayoutView(viewType)) return;
+    if (await this.mountLayoutView(viewType)) return;
 
     // Data-driven view creation
     const config = this.getViewConfig(viewType);
@@ -195,28 +204,56 @@ export class ViewMountingService {
   }
 
   /**
-   * Delegates onboarding views to MainLayout.
-   * Returns true if the viewType was handled, false otherwise.
+   * Auth/onboarding views mount directly (no MainLayout delegation). The
+   * components pick their render target themselves: the stage auth slot
+   * under the Focus UI (helpers/focusUiAuthHost), .primary-content in
+   * classic. Returns true if the viewType was handled.
    */
-  private mountLayoutView(viewType: string): boolean {
-    if (!this.mainLayout) return false;
-
+  private async mountLayoutView(viewType: string): Promise<boolean> {
     switch (viewType) {
       case 'welcome':
-        this.mainLayout.showWelcomeScreen();
+        (await this.getOnboardingComponent()).showWelcomeScreen();
         return true;
       case 'create-account':
-        this.mainLayout.showCreateAccountScreen();
+        (await this.getOnboardingComponent()).showCreateAccountScreen();
         return true;
       case 'not-logged-in':
-        this.mainLayout.showLoginScreen();
+        (await this.getAuthComponent()).showLoginScreen();
         return true;
       case 'profile-setup':
-        void this.mainLayout.showAccountSetupWizard();
+        void import('../components/onboarding/AccountSetupWizard').then(
+          ({ AccountSetupWizard }) => {
+            const wizard = new AccountSetupWizard();
+            wizard.show();
+          }
+        );
         return true;
       default:
         return false;
     }
+  }
+
+  /** Lazy + dynamic: a static edge here would drag the auth/onboarding
+   *  graph (→ lists/file.ts → SystemLogger) into every boot import chain
+   *  and break module-init order (TDZ). Auth code loads on first auth view. */
+  private async getAuthComponent(): Promise<AuthComponent> {
+    if (!this.authComponent) {
+      const { AuthComponent: C } = await import(
+        '../components/auth/AuthComponent'
+      );
+      this.authComponent = new C();
+    }
+    return this.authComponent;
+  }
+
+  private async getOnboardingComponent(): Promise<OnboardingComponent> {
+    if (!this.onboardingComponent) {
+      const { OnboardingComponent: C } = await import(
+        '../components/onboarding/OnboardingComponent'
+      );
+      this.onboardingComponent = new C();
+    }
+    return this.onboardingComponent;
   }
 
   private getViewConfig(viewType: string): ViewConfig | null {

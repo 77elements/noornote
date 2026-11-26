@@ -18,6 +18,7 @@ import { ConnectivityService } from './services/ConnectivityService';
 import { OfflineOverlay } from './components/system/OfflineOverlay';
 import { CollapsibleManager } from './components/ui/note-features/CollapsibleManager';
 import { TextSelectionToolbar } from './components/ui/TextSelectionToolbar';
+import { DMToastNotifier } from './services/dm/DMToastNotifier';
 import { FontSizeService } from './services/FontSizeService';
 import { ThemeService } from './services/ThemeService';
 import {
@@ -29,12 +30,17 @@ import { PostLoginService } from './services/PostLoginService';
 import { closeAllPerAccountDatabases } from './services/persistence/NoorDB';
 import { AddonLoader } from './addons/AddonLoader';
 import { registerCoreAddons } from './addons/registerAddons';
+import {
+  applyFocusUi,
+  registerLoadHudTrigger,
+  isFocusUiActive,
+  isFocusDomainHidden,
+} from './helpers/focusUiSetting';
 import { ensurePersistentStorage } from './helpers/ensurePersistentStorage';
 import { ModuleLoader } from './core/ModuleLoader';
 import { registerCoreModules } from './core/registerModules';
 import { decodeNip19 } from './services/NostrToolsAdapter';
 import { hexToNpub } from './helpers/nip19';
-import { isFocusUiActive } from './helpers/focusUiSetting';
 import { _ } from './i18n';
 
 /** Maps viewName to the AppState key that stores the route parameter */
@@ -80,6 +86,13 @@ export class App {
 
     this.setupRoutes();
 
+    // Focus UI (v2-only since the 2.0 flip): mount the shell FIRST, before
+    // the classic layout DOM is built (it renders hidden underneath and
+    // dies with WP2 — docs/todos/v2-focus-ui.md). Also hosts the secret
+    // keyboard switch `loadmon` (dev Load HUD).
+    applyFocusUi();
+    registerLoadHudTrigger();
+
     this.setupUI();
 
     this.setupEventListeners();
@@ -101,6 +114,24 @@ export class App {
     CollapsibleManager.init();
     FontSizeService.getInstance();
     ThemeService.getInstance();
+
+    // DM toasts on incoming DMs from unknown senders (they land in the
+    // Unknown tab; known senders only bump the sidebar diode). Singleton
+    // with reset(); instance lives for the app's lifetime. Hidden objects
+    // (v2): with the Messages object hidden, DMs are shut down entirely —
+    // the notifier stays down until the object is restored (live via
+    // focus:objects-hidden-changed).
+    DMToastNotifier.reset();
+    if (!isFocusDomainHidden('messages')) {
+      DMToastNotifier.getInstance();
+    }
+    this.eventBus.on('focus:objects-hidden-changed', data => {
+      if (isFocusUiActive() && !!data?.hidden?.includes('messages')) {
+        DMToastNotifier.reset();
+      } else {
+        DMToastNotifier.getInstance();
+      }
+    });
 
     // Offline publish queue (M6.1): must exist before any publish can fail —
     // listens for `publish:failed-all` and persists signed events for retry.

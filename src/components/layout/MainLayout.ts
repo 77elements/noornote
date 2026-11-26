@@ -47,7 +47,6 @@ type MuteListManager = import('../../lists/mutes').MuteListManager;
 type TribeManager = import('../../lists/tribes').TribeManager;
 import { NotificationsBadgeManager } from './managers/NotificationsBadgeManager';
 import { DMBadgeManager } from './managers/DMBadgeManager';
-import { DMToastNotifier } from '../../services/dm/DMToastNotifier';
 import { HamburgerBadgeManager } from './managers/HamburgerBadgeManager';
 import { ListViewPartial, type ListType } from './partials/ListViewPartial';
 import { ArticleTimeline } from '../article/ArticleTimeline';
@@ -56,13 +55,7 @@ import { SccRecipeFeed } from './partials/SccRecipeFeed';
 import { ListsMenuPartial } from './partials/ListsMenuPartial';
 import { NavWheelPartial } from './partials/NavWheelPartial';
 import { applyNavMode } from '../../helpers/navModeSetting';
-import {
-  isFocusUiActive,
-  isFocusDomainHidden,
-  isFocusUiEnabled,
-  applyFocusUi,
-  registerLoadHudTrigger,
-} from '../../helpers/focusUiSetting';
+import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import {
   isWhatsNewDismissed,
   setWhatsNewDismissed,
@@ -279,34 +272,8 @@ export class MainLayout {
     // Navigation mode gate: `classic-nav` on <html> decides wheel vs. list.
     applyNavMode();
 
-    // Focus UI (v2-only since the 2.0 flip): the shell mounts
-    // unconditionally — the classic interface is gone
-    // (docs/todos/v2-focus-ui.md).
-    applyFocusUi();
-    // Secret keyboard switch `loadmon`: opens the Load HUD (dev proof
-    // widget for the hidden-objects load promise).
-    registerLoadHudTrigger();
-
     // Nav wheel (default nav mode) into the sidebar top slot
     this.mountNavWheel();
-
-    // Initialize DMToastNotifier — toasts on incoming DMs (unknown senders
-    // land in the Unknown tab; known senders only bump the sidebar diode).
-    // Singleton with reset(); instance lives for the lifetime of this MainLayout.
-    // Hidden objects (v2): with the Messages object hidden under the Focus
-    // UI, DMs are shut down entirely — the notifier stays down until the
-    // object is restored (live via focus:objects-hidden-changed).
-    DMToastNotifier.reset();
-    if (!isFocusDomainHidden('messages')) {
-      DMToastNotifier.getInstance();
-    }
-    this.eventBus.on('focus:objects-hidden-changed', data => {
-      if (isFocusUiActive() && !!data?.hidden?.includes('messages')) {
-        DMToastNotifier.reset();
-      } else {
-        DMToastNotifier.getInstance();
-      }
-    });
 
     // Initialize HamburgerBadgeManager (phone mode notification dot)
     const hamburgerBadgeElement = this.element.querySelector(
@@ -2394,12 +2361,9 @@ export class MainLayout {
    * Initialize content areas
    */
   private initializeContent(): void {
-    // Mount auth component in user-login-bar (top right - Login/Logout)
-    this.authComponent = new AuthComponent(this);
-    const secondaryUser = this.element.querySelector('.user-login-bar');
-    if (secondaryUser) {
-      secondaryUser.appendChild(this.authComponent.getElement());
-    }
+    // Auth: the auth/onboarding views mount via ViewMountingService
+    // (WP2) — under the Focus UI they render into the stage auth slot
+    // (helpers/focusUiAuthHost), not into the hidden .user-login-bar.
 
     // Mount debug logger in system-log tab content — but only while the scc
     // column is actually visible (tablet/phone modes tear it down; the
