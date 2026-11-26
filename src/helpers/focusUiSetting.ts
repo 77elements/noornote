@@ -1,58 +1,76 @@
 /**
- * Focus UI setting — classic interface (default) vs. v2 Focus Shell.
+ * Focus UI (v2-only since the 2.0 flip) — shell mount + hidden-object /
+ * addon-affordance gates. The classic interface is gone
+ * (docs/todos/v2-focus-ui.md); what remains here is v2 infrastructure,
+ * not a mode switch.
  *
- * The Focus Shell (v2) is a separate mount layer over the existing views:
- * all primary domains are equal surfaces, one takes the central focus.
- * While it is active, the classic layout modes (default / right-pane /
- * wide / phone) have NO effect — the shell owns the layout and is
- * responsive on its own. Toggling OFF restores the classic interface
- * exactly as before.
+ * The shell is a mount layer over the existing views: all primary domains
+ * are equal surfaces, one takes the central focus. The classic layout
+ * modes (default / right-pane / wide / phone) have NO effect — the shell
+ * owns the layout and is responsive on its own.
  *
- * Gating works via the `ui--focus` class on <html> (set here) plus the
- * layout-class skip in LayoutService.applyLayoutClass() (reads the flag).
- * Toggling applies instantly — no reload.
+ * Gating works via the `ui--focus` class on <html> (set by applyFocusUi)
+ * plus the layout-class skip in LayoutService.applyLayoutClass() (reads
+ * isFocusUiActive).
  */
 
-import {
-  PerAccountLocalStorage,
-  StorageKeys,
-} from '../services/PerAccountLocalStorage';
-import { diagLog } from '../services/DiagnosticLogger';
-import { TypedEventBus } from '../core/TypedEventBus';
 import { mountFocusShell, unmountFocusShell } from '../shell/focusShell';
 import { isDomainHidden } from '../shell/hiddenObjectsStore';
+import { TypedEventBus } from '../core/TypedEventBus';
 import { isBookmarksEnabled } from '../addons/bookmarks/index';
 import { isTribesEnabled } from '../addons/tribes/index';
 import { isCustomEmojisEnabled } from '../addons/custom-emojis/index';
 import { isScheduledPostsEnabled } from '../addons/scheduled-posts/index';
 
 /**
- * Stored preference + boot switch in one read:
- * `?focusui=1` forces the Focus Shell on, `?focusui=0` forces the classic
- * interface off — the URL param is applied (and persisted) once at boot
- * by applyFocusUiUrlSwitch. The day-to-day switch is the TYPED trigger
- * (see registerFocusUiTypedTrigger). A later param-less read answers
- * from the stored flag.
+ * Secret typed switch `loadmon`: opens the Load HUD (the terminal-style
+ * proof widget for the hidden-objects load promise, src/shell/loadHud.ts)
+ * — demo surface to show non-developers that hidden objects shed their
+ * relay/addon machinery live. Dynamic import keeps the widget out of the
+ * boot path entirely; typed again while open just refreshes it.
+ * Registered once at boot (MainLayout init).
  */
-export function isFocusUiEnabled(): boolean {
-  if (typeof location !== 'undefined') {
-    const param = new URLSearchParams(location.search).get('focusui');
-    if (param === '1') return true;
-    if (param === '0') return false;
-  }
-  return PerAccountLocalStorage.getInstance().get<boolean>(
-    StorageKeys.FOCUS_UI,
-    false
-  );
+const LOAD_HUD_TRIGGER_WORD = 'loadmon';
+
+export function registerLoadHudTrigger(): void {
+  let buffer = '';
+  document.addEventListener('keydown', event => {
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      buffer = ''; // typing in a field must never accumulate the buffer
+      return;
+    }
+    if (event.key.length !== 1) return; // ignore modifiers/Enter/arrows
+    buffer = (buffer + event.key.toLowerCase()).slice(
+      -LOAD_HUD_TRIGGER_WORD.length
+    );
+    if (buffer === LOAD_HUD_TRIGGER_WORD) {
+      buffer = '';
+      void import('../shell/loadHud').then(m => m.openLoadHud());
+    }
+  });
 }
 
 /**
- * The APPLIED interface mode (the `ui--focus` gate class), not the
- * preference: the Router's boot URL rewrite drops query params, so a
- * `?focusui=0` deep link is invisible to a later isFocusUiEnabled() re-read
- * (it then answers from the stored flag). Consumers that must match what
- * the user actually sees — the shell-owned route handlers — read this.
- * Safe at any time: setupUI applies the class before the boot navigate.
+ * Tombstone during the v1 dismantling sweep: the stored flag/URL-param
+ * era is over — the answer is always "on". Kept as a function so the
+ * ~30 consumer files can drop their dead branches one commit at a time;
+ * deleted when the last call site is gone.
+ */
+export function isFocusUiEnabled(): boolean {
+  return true;
+}
+
+/**
+ * The APPLIED interface mode (the `ui--focus` gate class on <html>) —
+ * what the user actually sees. Consumers that must match the mounted
+ * reality read this instead of the (always-true) preference tombstone.
  */
 export function isFocusUiActive(): boolean {
   return document.documentElement.classList.contains('ui--focus');
@@ -116,35 +134,11 @@ export const isScheduledPostsUiActive = addonUiGate(
   isScheduledPostsEnabled
 );
 
-export function setFocusUiEnabled(enabled: boolean): void {
-  PerAccountLocalStorage.getInstance().set(StorageKeys.FOCUS_UI, enabled);
-  applyFocusUi();
-  diagLog('system', 'interface mode switched', {
-    mode: enabled ? 'focus' : 'classic',
-  });
-}
-
 /**
- * The URL switch: `?focusui=1/0` — applied once at boot, BEFORE the flag
- * read. With a param present the choice PERSISTS to the account (this
- * replaces the removed v1 sidebar switch; the shell's own "Switch to v1"
- * stays as the way back from inside v2). Without a param the stored flag
- * decides, unchanged. Safe to call logged out: setFocusUiEnabled drops
- * the write without an account and isFocusUiEnabled still honors the
- * param for the running session.
- */
-export function applyFocusUiUrlSwitch(): void {
-  if (typeof location === 'undefined') return;
-  const param = new URLSearchParams(location.search).get('focusui');
-  if (param !== '1' && param !== '0') return;
-  setFocusUiEnabled(param === '1');
-}
-
-/**
- * Sync the `ui--focus` gate class on <html> AND the shell mount with the
- * stored preference. Called on boot (MainLayout init) and on every toggle.
- * Emits `settings:focus-ui-changed` on CHANGE so listeners (e.g. MainLayout
- * gating secondary-column content) can react to both directions.
+ * Sync the `ui--focus` gate class on <html> AND the shell mount. Called
+ * at boot (MainLayout init). Emits `settings:focus-ui-changed` on the
+ * boot CHANGE so listeners (AutoSync gate, transport sweep, AddonLoader)
+ * run their v2 setup once.
  */
 export function applyFocusUi(): void {
   const enabled = isFocusUiEnabled();
@@ -156,66 +150,4 @@ export function applyFocusUi(): void {
   if (changed) {
     TypedEventBus.getInstance().emit('settings:focus-ui-changed', { enabled });
   }
-}
-
-/**
- * Login seam: while logged out the focus flag reads as OFF (default), so
- * the classic login screen shows. After a login the flag must be re-read
- * — an account with v2 enabled lands directly in the shell, a v1 account
- * never sees it. Registered once at boot (MainLayout init, next to the
- * typed trigger).
- */
-export function registerFocusUiLoginSync(): void {
-  TypedEventBus.getInstance().on('user:login', () => {
-    applyFocusUi();
-  });
-}
-
-/**
- * Secret keyboard switch: typing `focusui` anywhere (outside inputs)
- * toggles between the classic interface and the Focus Shell — the
- * user-only path into v2 now that the v1 sidebar switch is removed.
- * Same rolling-buffer pattern as the i18n preview trigger.
- * Registered once at boot (MainLayout init).
- */
-const FOCUS_UI_TRIGGER_WORD = 'focusui';
-
-/**
- * Secret typed switch `loadmon`: opens the Load HUD (the terminal-style
- * proof widget for the hidden-objects load promise, src/shell/loadHud.ts)
- * — demo surface to show non-developers that hidden objects shed their
- * relay/addon machinery live. Dynamic import keeps the widget out of the
- * boot path entirely; typed again while open just refreshes it.
- * Registered once at boot (MainLayout init).
- */
-const LOAD_HUD_TRIGGER_WORD = 'loadmon';
-
-export function registerFocusUiTypedTrigger(): void {
-  let buffer = '';
-  document.addEventListener('keydown', event => {
-    const target = event.target as HTMLElement | null;
-    if (
-      target &&
-      (target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' ||
-        target.isContentEditable)
-    ) {
-      buffer = ''; // typing in a field must never accumulate the buffer
-      return;
-    }
-    if (event.key.length !== 1) return; // ignore modifiers/Enter/arrows
-    buffer = (buffer + event.key.toLowerCase()).slice(
-      -Math.max(FOCUS_UI_TRIGGER_WORD.length, LOAD_HUD_TRIGGER_WORD.length)
-    );
-    if (buffer === FOCUS_UI_TRIGGER_WORD) {
-      buffer = '';
-      setFocusUiEnabled(!isFocusUiEnabled());
-      return;
-    }
-    if (buffer === LOAD_HUD_TRIGGER_WORD) {
-      buffer = '';
-      void import('../shell/loadHud').then(m => m.openLoadHud());
-    }
-  });
 }

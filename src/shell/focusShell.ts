@@ -14,12 +14,8 @@
  * Hidden Features / log panels).
  *
  * The old ED-t (top drawer, switcher bar) died with the settings sidebar
- * absorbing its content. The v1 switch lives in the settings sidebar's
- * Interface section (TEMP — it moves out again as soon as Settings gets
- * its proper place inside the shell).
- *
- * Rescue hatch (dev): `?focusui=0` boots the classic interface even when
- * the flag is on (see helpers/focusUiSetting.ts).
+ * absorbing its content; the v1 switch is gone with the 2.0 flip — v2 is
+ * the only interface (docs/todos/v2-focus-ui.md).
  */
 
 import { Switch } from '../components/ui/Switch';
@@ -27,10 +23,9 @@ import { Tooltip } from '../components/ui/Tooltip';
 import { AccountSwitcher } from '../components/ui/AccountSwitcher';
 import { FontSizeSwitcher } from '../components/ui/FontSizeSwitcher';
 import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';
-import { applyFocusUi, setFocusUiEnabled } from '../helpers/focusUiSetting';
+import { applyFocusUi } from '../helpers/focusUiSetting';
 import { setFocusUiNavHandler } from '../helpers/focusUiNavigation';
 import { AuthService } from '../services/AuthService';
-import { LayoutService } from '../services/LayoutService';
 import { PlatformService } from '../services/PlatformService';
 import {
   isDataSaverEnabled,
@@ -38,7 +33,6 @@ import {
 } from '../services/DataSaverService';
 import { ViewMountingService } from '../services/ViewMountingService';
 import { Router } from '../services/Router';
-import { ToastService } from '../services/ToastService';
 import { TypedEventBus } from '../core/TypedEventBus';
 import { FocusStage } from './focusStage';
 import { loadHiddenObjectIds } from './hiddenObjectsStore';
@@ -306,10 +300,9 @@ function mountSwitchBar(place: (els: HTMLElement[]) => void): {
       pubkey,
       onLogout: async () => {
         await AuthService.getInstance().signOut();
-        // Re-apply the interface mode: the logged-out context reads the
-        // focus flag as OFF, so the shell unmounts and the classic login
-        // screen (App's user:logout → /login) is visible immediately —
-        // without this, shell + gate would cover it until a reload.
+        // Re-apply the interface mode: v2 is the default, so the shell
+        // STAYS mounted — App's user:logout → /login re-renders the login
+        // card into the stage auth slot (helpers/focusUiAuthHost.ts).
         applyFocusUi();
       },
       onAddAccount: () => {
@@ -387,32 +380,9 @@ export function mountFocusShell(): void {
   shell.id = SHELL_ID;
   shell.className = 'focus-shell';
 
-  // The v1 switch — lives in the settings sidebar's Interface section
-  // (it used to sit in the SV top bar, before that was absorbed into the
-  // sidebar; before THAT in the ED-t panel, whose tab covered the top
-  // circles). Logic: the panel exists only under the new interface, so
-  // the switch renders OFF — turning it ON switches to v1 (the shell
-  // unmounts immediately, the ON state is never seen).
-  const switchBack = new Switch({
-    label: _('Switch to v1'),
-    checked: false,
-    onChange: checked => {
-      if (!checked) return;
-      setFocusUiEnabled(false);
-      // Back to the classic home: navigate('/') re-mounts the timeline
-      // view (the shell may have left the URL anywhere).
-      Router.getInstance().navigate('/', true);
-      // Restore the classic layout classes immediately.
-      void LayoutService.getInstance().refresh();
-      ToastService.show(_('Classic interface active'), 'success');
-    },
-  });
-  // No wrapper: parse the render output, take the .switch-container root
-  // (setupEventListeners queries within — the switch element itself).
-  const switchBackParse = document.createElement('div');
-  switchBackParse.innerHTML = switchBack.render();
-  const switchBackEl = switchBackParse.firstElementChild as HTMLElement;
-  switchBack.setupEventListeners(switchBackEl);
+  // The v1 switch is gone (2.0: v2-only — docs/todos/v2-focus-ui.md).
+  // Internal ways back to classic during the dismantling: the typed
+  // `focusui` word or the `?focusui=0` boot param.
 
   // Data Saver — the v2 counterpart of the v1 sidebar switch. Android only
   // (the mode does not exist elsewhere); the tier half of the gate is CSS:
@@ -496,9 +466,8 @@ export function mountFocusShell(): void {
 
   const stageInstance = stage;
 
-  // The switcher bar rides the ui-settings section, the v1 switch the
-  // inspectors section — both handed to the stage for placement/riding.
-  stageInstance.mountSettingsGuests('inspectors', [switchBackEl]);
+  // The switcher bar rides the ui-settings section — handed to the stage
+  // for placement/riding.
   switchBar = mountSwitchBar(els =>
     // The Data Saver row joins the switcher bar's ui-settings guests — but
     // only when the bar actually places rows (logout places [] to clear).

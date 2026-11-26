@@ -10,6 +10,7 @@ import { Router } from '../../services/Router';
 import { setupCarouselNavigation } from '../../helpers/CarouselHelper';
 import { getImageViewer } from '../ui/ImageViewer';
 import { PublicTimelineComponent } from './PublicTimelineComponent';
+import { getFocusUiAuthHost } from '../../helpers/focusUiAuthHost';
 import { _ } from '../../i18n';
 
 export class OnboardingComponent {
@@ -21,11 +22,20 @@ export class OnboardingComponent {
   }
 
   /**
+   * Render root for the onboarding screens: the shell's stage slot under
+   * v2 (helpers/focusUiAuthHost.ts), the classic `.primary-content`
+   * container otherwise.
+   */
+  private renderTarget(): HTMLElement | null {
+    return getFocusUiAuthHost() ?? document.querySelector('.primary-content');
+  }
+
+  /**
    * Show the marketing landing page (Hero + Public Timeline)
    * Renders into PCC (.primary-content)
    */
   public showWelcomeScreen(): void {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     // Cleanup previous timeline if any
@@ -97,7 +107,7 @@ export class OnboardingComponent {
    * Setup listeners for welcome view CTA buttons
    */
   private setupWelcomeViewListeners(): void {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     // "Create my account" button → Start wizard directly

@@ -62,9 +62,7 @@ import {
   isFocusDomainHidden,
   isFocusUiEnabled,
   applyFocusUi,
-  applyFocusUiUrlSwitch,
-  registerFocusUiLoginSync,
-  registerFocusUiTypedTrigger,
+  registerLoadHudTrigger,
 } from '../../helpers/focusUiSetting';
 import {
   isWhatsNewDismissed,
@@ -322,19 +320,13 @@ export class MainLayout {
     // Navigation mode gate: `classic-nav` on <html> decides wheel vs. list.
     applyNavMode();
 
-    // Focus UI gate: `ui--focus` on <html> decides classic vs. v2 shell.
-    // `?focusui=1/0` in the boot URL is THE switch now (the v1 sidebar
-    // switch is removed): it applies and persists before the flag read.
-    applyFocusUiUrlSwitch();
+    // Focus UI (v2-only since the 2.0 flip): the shell mounts
+    // unconditionally — the classic interface is gone
+    // (docs/todos/v2-focus-ui.md).
     applyFocusUi();
-    // Secret keyboard switch `focusui` — toggles classic ↔ v2 (the v1
-    // sidebar switch is removed; typed anywhere outside inputs). Also
-    // opens the Load HUD (`loadmon`).
-    registerFocusUiTypedTrigger();
-    // Re-apply the interface mode after each login: the boot call above
-    // runs in the logged-out context (flag OFF) — only the login event
-    // re-reads the account's own preference.
-    registerFocusUiLoginSync();
+    // Secret keyboard switch `loadmon`: opens the Load HUD (dev proof
+    // widget for the hidden-objects load promise).
+    registerLoadHudTrigger();
 
     // Lazy-load list managers (they pull in heavy deps)
     void this.loadListManagers();

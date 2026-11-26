@@ -44,6 +44,7 @@ import {
 import { isWalletBalanceEnabled } from '../addons/wallet-balance/index';
 import { parseFocusUrl, type FocusUrlState } from './focusUrlState';
 import { isSelfNav, pushFocusUrl } from './focusHistorySync';
+import { setFocusUiAuthHost } from '../helpers/focusUiAuthHost';
 import {
   PerAccountLocalStorage,
   StorageKeys,
@@ -90,6 +91,17 @@ import {
 
 /** URL of the home grid (no domain focused). */
 const HOME_ROUTE = '/';
+
+/** Auth/onboarding routes — stage-hosted auth card states (the
+ * .focus-stage__auth slot), not domain surfaces. syncFromUrl accepts them
+ * as "restored" so it never fights the Router's unauthenticated redirect
+ * (a parseFocusUrl miss would otherwise rewrite the URL home mid-login). */
+const AUTH_ROUTES = new Set([
+  '/login',
+  '/welcome',
+  '/createnewaccount',
+  '/setup',
+]);
 
 /** Morph duration/easing — single source for open and close. */
 const MORPH_MS = 380;
@@ -198,6 +210,11 @@ export class FocusStage {
   private hiddenSubId: string | null = null;
   /** live-streams:widget-toggle subscription (mount → destroy contract). */
   private widgetToggleSubId: string | null = null;
+  /** user:login subscription (mount → destroy contract): drops the auth
+   * card once an account is in — the stage returns to its SV/FV state. */
+  private loginSubId: string | null = null;
+  /** Auth/onboarding slot (mount → destroy contract, see mount()). */
+  private authHost: HTMLElement | null = null;
   /** live-streams:background-player subscription (mini player widget). */
   private pinSubId: string | null = null;
   /** nostr-majlis:settings-changed subscription (majlis widgets). */
@@ -553,6 +570,22 @@ export class FocusStage {
     }
     this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
+
+    // Auth/onboarding slot (seam: helpers/focusUiAuthHost.ts): the classic
+    // auth screens render here while the shell owns the screen — the stage
+    // background + brand watermark stay the visual anchor underneath. An
+    // empty slot is display:none (:empty CSS) so the SV shows; a filled
+    // one replaces the SV chrome (CSS :has). Cleared on user:login and on
+    // every stage surface change.
+    const authHost = document.createElement('div');
+    authHost.className = 'focus-stage__auth';
+    this.root.appendChild(authHost);
+    this.authHost = authHost;
+    setFocusUiAuthHost(authHost);
+    this.loginSubId = TypedEventBus.getInstance().on('user:login', () => {
+      authHost.replaceChildren();
+    });
+
     window.addEventListener('resize', this.onResize);
     window.addEventListener('scroll', this.onWindowScroll, { passive: true });
     // The SV is the boot surface — the hint rides every SV entry.
@@ -863,6 +896,12 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.widgetToggleSubId);
       this.widgetToggleSubId = null;
     }
+    if (this.loginSubId) {
+      TypedEventBus.getInstance().off(this.loginSubId);
+      this.loginSubId = null;
+    }
+    setFocusUiAuthHost(null);
+    this.authHost = null;
     if (this.pinSubId) {
       TypedEventBus.getInstance().off(this.pinSubId);
       this.pinSubId = null;
@@ -933,8 +972,16 @@ export class FocusStage {
    * Returns false when the URL is not shell-owned (classic routes) —
    * the caller leaves those alone.
    */
+  /** Drop the auth/onboarding card (leaving the auth flow — see mount()). */
+  private clearAuthView(): void {
+    this.authHost?.replaceChildren();
+  }
+
   async syncFromUrl(path: string): Promise<boolean> {
     if (this.morphing) return true; // a morph is running — do not fight it
+    if (AUTH_ROUTES.has(path)) return true; // auth card state — see AUTH_ROUTES
+    // Leaving the auth flow (or any non-auth route change): drop the card.
+    this.clearAuthView();
     if (path === HOME_ROUTE) {
       if (this.activeId) this.close();
       return true;
@@ -1360,6 +1407,9 @@ export class FocusStage {
    * (ViewNavigationController) then navigates the classic way.
    */
   handleFocusNav(viewType: string, param?: string): boolean {
+    // A surface switch ends the auth flow (sidebar interaction while the
+    // auth card is up) — drop the card.
+    this.clearAuthView();
     if (this.activeId) {
       const surface = this.surfaces.get(this.activeId);
       if (surface?.view?.handleFocusNav?.(viewType, param)) return true;
@@ -2457,6 +2507,11 @@ export class FocusStage {
    */
   private maybeShowSvHint(): void {
     if (this.svHintEl) return;
+    // No SV hint on auth/onboarding routes — the card owns the stage and
+    // the circles it explains are hidden. Route check (not slot check):
+    // at mount time the slot is still empty, the auth screen renders
+    // after the Router's unauthenticated redirect.
+    if (AUTH_ROUTES.has(Router.getInstance().getCurrentPath())) return;
     if (
       PerAccountLocalStorage.getInstance().get<boolean>(
         StorageKeys.FOCUS_UI_SV_HINT_DONT_SHOW,

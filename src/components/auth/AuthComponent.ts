@@ -13,6 +13,7 @@ import { SystemLogger } from '../../services/SystemLogger';
 import { Router } from '../../services/Router';
 import { PlatformService } from '../../services/PlatformService';
 import { LayoutService } from '../../services/LayoutService';
+import { getFocusUiAuthHost } from '../../helpers/focusUiAuthHost';
 import QRCode from 'qrcode';
 
 // Forward declaration to avoid circular dependency
@@ -98,7 +99,7 @@ export class AuthComponent {
     // Cancel any previous nostrconnect session
     this.cancelNostrConnect();
 
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     const platform = PlatformService.getInstance();
@@ -296,6 +297,16 @@ export class AuthComponent {
   /**
    * Cancel active nostrconnect session
    */
+  /**
+   * Render root for all auth screens: the shell's stage slot under v2
+   * (helpers/focusUiAuthHost.ts), the classic `.primary-content`
+   * container otherwise. Every screen renders via innerHTML + scoped
+   * queries, so one root swap covers all of them.
+   */
+  private renderTarget(): HTMLElement | null {
+    return getFocusUiAuthHost() ?? document.querySelector('.primary-content');
+  }
+
   private cancelNostrConnect(): void {
     if (this.nostrConnectCancel) {
       this.nostrConnectCancel();
@@ -307,7 +318,7 @@ export class AuthComponent {
    * Setup listeners for login view
    */
   private setupLoginViewListeners(): void {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     // NoorSigner button (desktop)
@@ -488,7 +499,7 @@ export class AuthComponent {
    * Handle NoorSigner login (desktop)
    */
   private async handleKeySignerLogin(): Promise<void> {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const keySignerBtn = primaryContent?.querySelector(
       '[data-action="use-key-signer"]'
     ) as HTMLButtonElement;
@@ -570,7 +581,7 @@ export class AuthComponent {
    *     completes via the relay subscription opened by `initNostrConnect()`.
    */
   private async handleAmberLogin(): Promise<void> {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const amberBtn = primaryContent?.querySelector(
       '[data-action="use-amber"]'
     ) as HTMLButtonElement;
@@ -622,7 +633,7 @@ export class AuthComponent {
    * Handle Browser Extension login (NIP-07)
    */
   private async handleBrowserExtLogin(): Promise<void> {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const browserExtBtn = primaryContent?.querySelector(
       '[data-action="use-browser-ext-signer"]'
     ) as HTMLButtonElement;
@@ -654,7 +665,7 @@ export class AuthComponent {
     // Cancel nostrconnect QR listener before using bunker:// input
     this.cancelNostrConnect();
 
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const bunkerInput = primaryContent?.querySelector(
       '[data-input="bunker"]'
     ) as HTMLInputElement;

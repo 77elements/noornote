@@ -105,7 +105,6 @@ html.ui--focus {
   // Top 0: the sticky SV header carries the top spacing (its own
   // $gap padding) — a stage padding-top would double it.
   padding: 0 1rem 1rem 1rem;
-
   // Focused: the stage becomes a viewport-fixed box — the focused column
   // gets the SAME scroll mechanics as the classic PCC (the view's own
   // .timeline-view__timeline is the internal scroll container with
@@ -134,6 +133,50 @@ html.ui--focus {
     > .sv-header {
       display: none;
     }
+  }
+}
+
+// Auth/onboarding slot (v2 auth — seam: helpers/focusUiAuthHost.ts): the
+// classic auth screens render here while the shell owns the screen. The
+// stage background + brand watermark stay the visual anchor underneath.
+// Empty = hidden (the SV grid shows); filled = the auth layout replaces
+// the SV chrome entirely (see the :has rule below).
+.focus-stage__auth {
+  position: absolute;
+  inset: 0;
+  z-index: 1; // above grid + brand watermark
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 2rem 1rem;
+  @include custom-scrollbar;
+
+  // The auth cards are classic-styled markup (.view-content--login /
+  // --onboarding) — cap them to a card column on the stage.
+  > .view-content {
+    width: 100%;
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Filled auth slot: drop the SV chrome (header + circles) — the auth
+// layout is the only content; watermark + background remain visible.
+// Same fixed-viewport treatment as the focused state: with the SV chrome
+// hidden the stage has NO in-flow height (the auth slot is absolute) —
+// without the height the slot collapses to the padding box and clips
+// the card to a sliver (paint + hit-testing die with it).
+.focus-stage:has(.focus-stage__auth:not(:empty)) {
+  height: 100dvh;
+  box-sizing: border-box;
+
+  > .sv-header,
+  > .focus-main-layout {
+    display: none;
   }
 }
 

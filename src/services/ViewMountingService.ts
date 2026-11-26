@@ -28,10 +28,10 @@ import { _ } from '../i18n';
  * background fetching the Focus UI exists to avoid.
  */
 const FOCUS_UI_ALLOWED_VIEWS = new Set([
-  'welcome-view',
-  'login-view',
-  'create-account-view',
-  'setup-view',
+  'welcome',
+  'create-account',
+  'not-logged-in',
+  'profile-setup',
 ]);
 
 /**
