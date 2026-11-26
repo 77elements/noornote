@@ -115,8 +115,8 @@ export class NotificationItem {
     const badgeFooterHtml =
       this.options.type === 'badge-award'
         ? `<div class="notification-item__footer">
-          <button class="btn btn--mini btn--success" data-action="accept-badge">${_('Accept')}</button>
-          <button class="btn btn--mini btn--secondary" data-action="decline-badge">${_('Decline')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="accept-badge">${_('Accept')}</button>
+          <button class="btn-v2 btn-v2--outline" data-action="decline-badge">${_('Decline')}</button>
         </div>`
         : '';
 

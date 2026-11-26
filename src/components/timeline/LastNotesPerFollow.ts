@@ -163,7 +163,7 @@ export class LastNotesPerFollow extends View {
       <div class="timeline-header">
         <div class="timeline-view-selector"></div>
         <div class="timeline-controls">
-          <button class="btn btn--refresh" type="button" data-action="refresh">${_('Refresh')}</button>
+          <button class="btn-v2 btn-v2--filled btn--refresh" type="button" data-action="refresh">${_('Refresh')}</button>
         </div>
       </div>
 

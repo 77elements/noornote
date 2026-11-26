@@ -110,8 +110,8 @@ function renderEpubCard(item: MediaContent): string {
   const safeUrl = safeHttpUrl(item.url);
   const downloadHref = safeUrl ? escapeHtmlAttr(safeUrl) : '';
   const download = safeUrl
-    ? `<a href="${downloadHref}" target="_blank" rel="noopener noreferrer" class="btn btn--mini btn--passive epub-book-card__download">${_('Download Epub File')}</a>`
-    : `<span class="btn btn--mini btn--disabled epub-book-card__download">${_('Download Epub File')}</span>`;
+    ? `<a href="${downloadHref}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--outline epub-book-card__download">${_('Download Epub File')}</a>`
+    : `<span class="btn-v2 btn-v2--outline btn-v2--locked epub-book-card__download">${_('Download Epub File')}</span>`;
   return `<div class="epub-book-card${canRead ? ' epub-book-card--readable' : ''}" data-epub-url="${escapeHtmlAttr(item.url)}"${item.hash ? ` data-epub-hash="${escapeHtmlAttr(item.hash)}"` : ''}${canRead ? ` role="button" tabindex="0" aria-label="${_('Read this book')}"` : ''}><span class="epub-book-card__icon" aria-hidden="true"><svg width="18" height="18"><use href="#icon-book-open"/></svg></span><span class="epub-book-card__info"><span class="epub-book-card__title">${escapeHtml(fileName)}</span><span class="epub-book-card__meta">${canRead ? _('Click to read · EPUB') : 'EPUB'}</span></span></div>${download}`;
 }
 

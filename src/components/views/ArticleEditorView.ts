@@ -502,7 +502,7 @@ export class ArticleEditorView extends View {
                 <div class="article-editor__recipe-chips" data-recipe-chips>
                   ${RECIPE_TOPIC_SUGGESTIONS.map(
                     tag =>
-                      `<button type="button" class="btn btn--mini btn--secondary" data-recipe-topic="${escapeHtmlAttr(tag)}">${escapeHtml(tag)}</button>`
+                      `<button type="button" class="btn-v2 btn-v2--outline" data-recipe-topic="${escapeHtmlAttr(tag)}">${escapeHtml(tag)}</button>`
                   ).join('')}
                 </div>
               </div>

@@ -236,7 +236,7 @@ export class ProfileListsComponent {
         hasMore
           ? `
         <div class="l-row l-row--center">
-          <button class="btn btn--passive btn--medium" data-list-index="${index}">
+          <button class="btn-v2 btn-v2--outline" data-list-index="${index}">
             ${isExpanded ? 'Show less' : `Show more (${items.length - MAX_ITEMS_COLLAPSED})`}
           </button>
         </div>

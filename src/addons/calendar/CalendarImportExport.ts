@@ -63,7 +63,7 @@ export class CalendarImportExportManager {
           ${_('Import a Google Calendar or any .ics export, events are previewed first and imported to this device. Publishing them to your relays is a separate step afterwards.')}
         </p>
         <div class="l-row--center calendar-io__actions">
-          <button class="btn btn--large btn--passive" data-io-import>
+          <button class="btn-v2 btn-v2--outline" data-io-import>
             <svg width="20" height="20"><use href="#icon-upload"/></svg> ${_('Import .ics file')}
           </button>
           <input type="file" accept=".ics,text/calendar" data-io-file style="display: none" />
@@ -79,7 +79,7 @@ export class CalendarImportExportManager {
               </div>
               <div data-io-preview></div>
               <div class="l-row--right">
-                <button class="btn" data-io-import-local disabled>${_('Import to my calendar')}</button>
+                <button class="btn-v2 btn-v2--filled" data-io-import-local disabled>${_('Import to my calendar')}</button>
               </div>`
             : ''
         }
@@ -92,13 +92,13 @@ export class CalendarImportExportManager {
                 ${tn("%s imported event is on this device only, it appears in your calendar locally, but your relays don't have it yet.", "%s imported events are on this device only, they appear in your calendar locally, but your relays don't have them yet.", draftsCount, String(draftsCount))}
               </p>
               <div class="l-row--center calendar-io__actions">
-                <button class="btn btn--large btn--passive" data-io-publish-drafts ${
+                <button class="btn-v2 btn-v2--outline" data-io-publish-drafts ${
                   this.publishing ? 'disabled' : ''
                 }>
                   <svg width="20" height="20"><use href="#icon-upload"/></svg>
                   ${this.publishing ? _('Publishing…') : tn('Publish %s event', 'Publish %s events', draftsCount, String(draftsCount))}
                 </button>
-                <button class="btn btn--passive" data-io-discard-drafts ${
+                <button class="btn-v2 btn-v2--outline" data-io-discard-drafts ${
                   this.publishing ? 'disabled' : ''
                 }>${_('Discard')}</button>
               </div>
@@ -108,7 +108,7 @@ export class CalendarImportExportManager {
       <h3>${_('Export')}</h3>
       <p class="form__note">${_('Download your whole calendar as one .ics file.')}</p>
       <div class="l-row--center calendar-io__actions">
-        <button class="btn btn--large btn--passive" data-io-export>
+        <button class="btn-v2 btn-v2--outline" data-io-export>
           <svg width="20" height="20"><use href="#icon-download"/></svg> ${_('Export calendar (.ics)')}
         </button>
       </div>

@@ -307,7 +307,7 @@ export class BookingManager {
                        ? `<span class="badge">+${slot.participants.length}</span>`
                        : ''
                    }
-                   <button class="btn btn--passive btn--mini" data-cancel-booking="${escapeHtmlAttr(
+                   <button class="btn-v2 btn-v2--outline" data-cancel-booking="${escapeHtmlAttr(
                      slot.data.dTag
                    )}">${_('Cancel')}</button>`
                   : `<span class="badge badge--accent">${_('Free')}</span>`;
@@ -325,7 +325,7 @@ export class BookingManager {
               <span>${escapeHtml(toLocalDateStr(v.startMs, c.tzOffsetMinutes))} → ${escapeHtml(
                 toLocalDateStr(v.endMs - DAY, c.tzOffsetMinutes)
               )}</span>
-              <button class="btn btn--passive btn--mini" data-vacation-remove="${index}">${_('Remove')}</button>
+              <button class="btn-v2 btn-v2--outline" data-vacation-remove="${index}">${_('Remove')}</button>
             </div>`
           )
           .join('')}</div>`
@@ -374,10 +374,10 @@ export class BookingManager {
       <div class="l-row booking-manager__vacation-add">
         <input class="input datepicker" type="date" data-vacation-from aria-label="${escapeHtmlAttr(_('Vacation from'))}" />
         <input class="input datepicker" type="date" data-vacation-to aria-label="${escapeHtmlAttr(_('Vacation to'))}" />
-        <button class="btn btn--passive" data-vacation-add>${_('Add')}</button>
+        <button class="btn-v2 btn-v2--outline" data-vacation-add>${_('Add')}</button>
       </div>
       <div class="l-row--right">
-        <button class="btn" data-booking-save>${_('Save & publish slots')}</button>
+        <button class="btn-v2 btn-v2--filled" data-booking-save>${_('Save & publish slots')}</button>
       </div>
       <h3>${_('Your slots')}</h3>
       ${slotList}
@@ -597,7 +597,7 @@ export class BookingManager {
               <span>${escapeHtml(toLocalDateStr(v.startMs, tz))} → ${escapeHtml(
                 toLocalDateStr(v.endMs - DAY, tz)
               )}</span>
-              <button class="btn btn--passive btn--mini" data-vacation-remove="${index}">${_('Remove')}</button>
+              <button class="btn-v2 btn-v2--outline" data-vacation-remove="${index}">${_('Remove')}</button>
             </div>`
           )
           .join('')}</div>`

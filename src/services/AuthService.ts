@@ -837,8 +837,8 @@ export class AuthService {
           </label>
         </div>
         <div style="display: grid; grid-auto-flow: column; gap: 1rem; justify-content: center;">
-          <button class="btn btn--passive" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn" data-action="quit" style="min-width: 200px;">${_('Quit NoorNote')}</button>
+          <button class="btn-v2 btn-v2--outline" data-action="cancel">${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="quit" style="min-width: 200px;">${_('Quit NoorNote')}</button>
         </div>
       `;
 

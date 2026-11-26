@@ -139,7 +139,7 @@ export class UnsupportedKindRenderer {
           ${
             njumpUrl
               ? `
-          <a href="${njumpUrl}" target="_blank" rel="noopener noreferrer" class="btn">
+          <a href="${njumpUrl}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">
             ↗ Open in another client
           </a>
         `
@@ -166,7 +166,7 @@ export class UnsupportedKindRenderer {
         ${
           njumpUrl
             ? `
-          <a href="${njumpUrl}" target="_blank" rel="noopener noreferrer" class="btn">
+          <a href="${njumpUrl}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">
             ↗ Open in another client
           </a>
         `
@@ -270,7 +270,7 @@ export class UnsupportedKindRenderer {
           <div class="unsupported-kind__message">
             Community NIP: ${escapeHtml(identifier || 'Community NIP')}
           </div>
-          <a href="https://njump.me/${naddr}" target="_blank" rel="noopener noreferrer" class="btn">
+          <a href="https://njump.me/${naddr}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">
             ↗ Open in another client
           </a>
         </div>
@@ -289,7 +289,7 @@ export class UnsupportedKindRenderer {
         <div class="unsupported-kind__message">
           Unsupported event kind ${kind}
         </div>
-        <a href="${njumpUrl}" target="_blank" rel="noopener noreferrer" class="btn">
+        <a href="${njumpUrl}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">
           ↗ Open in another client
         </a>
       </div>

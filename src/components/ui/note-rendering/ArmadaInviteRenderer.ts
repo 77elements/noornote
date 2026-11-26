@@ -410,7 +410,7 @@ export class ArmadaInviteRenderer {
           ${
             safeUrl
               ? `
-            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn armada-invite__open">
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled armada-invite__open">
               <svg width="14" height="14"><use href="#icon-share-link"/></svg>
               <span>${_('Open in Armada')}</span>
             </a>

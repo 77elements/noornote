@@ -156,10 +156,10 @@ export class NotificationPrioritySection extends SettingsSection {
           ${this.renderPriorityZone(3)}
 
           <div class="l-row l-row--end-pair">
-            <button class="btn btn--passive" data-action="reset-priorities">
+            <button class="btn-v2 btn-v2--outline" data-action="reset-priorities">
               ${_('Reset to Defaults')}
             </button>
-            <button class="btn btn--primary" data-action="save-priorities" ${this.hasUnsavedChanges ? '' : 'disabled'}>
+            <button class="btn-v2 btn-v2--filled" data-action="save-priorities" ${this.hasUnsavedChanges ? '' : 'disabled'}>
               ${_('Save')}
             </button>
           </div>

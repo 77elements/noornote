@@ -186,17 +186,14 @@ export class ModalService {
     return new Promise(resolve => {
       const confirmText = config.confirmText || _('Confirm');
       const cancelText = config.cancelText || _('Cancel');
-      const confirmClass = config.confirmDestructive
-        ? 'btn-danger'
-        : 'btn-primary';
 
       const content = document.createElement('div');
       content.className = 'modal-confirm';
       content.innerHTML = `
         <p class="modal-confirm__message">${escapeHtml(config.message)}</p>
         <div class="l-row l-row--center">
-          <button class="btn btn--passive modal-confirm__cancel">${escapeHtml(cancelText)}</button>
-          <button class="btn ${confirmClass} modal-confirm__confirm">${escapeHtml(confirmText)}</button>
+          <button class="btn-v2 btn-v2--outline modal-confirm__cancel">${escapeHtml(cancelText)}</button>
+          <button class="btn-v2 btn-v2--filled modal-confirm__confirm">${escapeHtml(confirmText)}</button>
         </div>
       `;
 
@@ -271,8 +268,8 @@ export class ModalService {
           ${field}
         </div>
         <div class="l-row l-row--center">
-          <button class="btn btn--passive modal-prompt__cancel">${escapeHtml(cancelText)}</button>
-          <button class="btn btn-primary modal-prompt__confirm">${escapeHtml(confirmText)}</button>
+          <button class="btn-v2 btn-v2--outline modal-prompt__cancel">${escapeHtml(cancelText)}</button>
+          <button class="btn-v2 btn-v2--filled modal-prompt__confirm">${escapeHtml(confirmText)}</button>
         </div>
       `;
 

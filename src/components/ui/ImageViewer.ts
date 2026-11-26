@@ -203,22 +203,22 @@ export class ImageViewer {
       <div class="image-viewer__background"></div>
       <div class="image-viewer__content">
         <div class="image-viewer__controls">
-          <button class="btn btn--square-lg image-viewer__btn--zoom-out" title="${_('Zoom Out')}" aria-label="${_('Zoom Out')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--zoom-out" title="${_('Zoom Out')}" aria-label="${_('Zoom Out')}">
             <svg width="20" height="20"><use href="#icon-zoom-out"/></svg>
           </button>
-          <button class="btn btn--square-lg image-viewer__btn--zoom-in" title="${_('Zoom In')}" aria-label="${_('Zoom In')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--zoom-in" title="${_('Zoom In')}" aria-label="${_('Zoom In')}">
             <svg width="20" height="20"><use href="#icon-zoom-in"/></svg>
           </button>
-          <button class="btn btn--square-lg image-viewer__btn--reset" title="${_('Reset Zoom')}" aria-label="${_('Reset Zoom')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--reset" title="${_('Reset Zoom')}" aria-label="${_('Reset Zoom')}">
             <svg width="20" height="20"><use href="#icon-reset-zoom"/></svg>
           </button>
-          <button class="btn btn--square-lg image-viewer__btn--download" title="${_('Download')}" aria-label="${_('Download')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--download" title="${_('Download')}" aria-label="${_('Download')}">
             <svg width="20" height="20"><use href="#icon-download"/></svg>
           </button>
-          <button class="btn btn--square-lg image-viewer__btn--share" title="${_('Share as Quote')}" aria-label="${_('Share')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--share" title="${_('Share as Quote')}" aria-label="${_('Share')}">
             <svg width="20" height="20"><use href="#icon-share"/></svg>
           </button>
-          <button class="btn btn--square-lg image-viewer__btn--close" title="${_('Close (ESC)')}" aria-label="${_('Close')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--close" title="${_('Close (ESC)')}" aria-label="${_('Close')}">
             <svg width="20" height="20"><use href="#icon-close"/></svg>
           </button>
         </div>
@@ -391,6 +391,13 @@ export class ImageViewer {
         this.close();
       }
     });
+
+    // The dimmed backdrop spans the full viewport (cursor: pointer) — a
+    // click on it closes the viewer, same read as the X.
+    const background = this.container?.querySelector(
+      '.image-viewer__background'
+    );
+    background?.addEventListener('click', () => this.close());
 
     // Mobile: horizontal swipe navigates between images (mirrors the prev/next
     // buttons). Only when unzoomed, so a pan gesture on a zoomed image is free.

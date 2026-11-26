@@ -918,7 +918,7 @@ export class ProfileView extends View {
     }
 
     return `
-      <button class="btn" data-action="edit-profile" title="${_('Edit your profile')}">
+      <button class="btn-v2 btn-v2--filled" data-action="edit-profile" title="${_('Edit your profile')}">
         <svg width="16" height="16"><use href="#icon-edit"/></svg>
         Edit Profile
       </button>
@@ -1011,7 +1011,7 @@ export class ProfileView extends View {
   private renderSoftMuteButton(): string {
     const isSoftMuted = SoftMuteService.getInstance().isSoftMuted(this.pubkey);
     const label = isSoftMuted ? _('Soft muted') : _('Soft mute');
-    return `<button class="btn btn--passive soft-mute-btn" data-action="soft-mute" title="${_("Only suppresses notifications from this user's interactions with your notes")}">${label}</button>`;
+    return `<button class="btn-v2 btn-v2--outline soft-mute-btn" data-action="soft-mute" title="${_("Only suppresses notifications from this user's interactions with your notes")}">${label}</button>`;
   }
 
   /**

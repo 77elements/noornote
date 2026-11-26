@@ -184,7 +184,7 @@ function basicMarkup(isEpisode: boolean, url: string | null): string {
     <div class="podcast-card__content">
       <span class="podcast-card__kicker">${kicker}</span>
       <h3 class="podcast-card__title">${domain ? escapeHtml(domain) : 'Podcast'}</h3>
-      ${url ? `<a class="btn btn--mini" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">${openLabel}</a>` : ''}
+      ${url ? `<a class="btn-v2 btn-v2--filled" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">${openLabel}</a>` : ''}
     </div>
   `;
 }
@@ -239,8 +239,8 @@ export function renderRich(
       ${meta.show ? `<div class="meta">${escapeHtml(meta.show)}</div>` : ''}
       ${zapSats > 0 ? `<div class="meta podcast-card__zap">${formatZapSatsLine(zapSats)}</div>` : ''}
       <div class="podcast-card__actions">
-        ${audio ? `<button class="btn btn--mini" data-action="podcast-play" type="button">▶ Play</button>` : ''}
-        <a class="btn btn--mini" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">Open on ${escapeHtml(providerName(url))} →</a>
+        ${audio ? `<button class="btn-v2 btn-v2--filled" data-action="podcast-play" type="button">▶ Play</button>` : ''}
+        <a class="btn-v2 btn-v2--filled" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">Open on ${escapeHtml(providerName(url))} →</a>
       </div>
     </div>
   `;

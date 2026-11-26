@@ -72,7 +72,7 @@ export class FollowPackRenderer {
       <div class="nn-card__content">
         <h3>${escapeHtml(pack.title)}</h3>
         <div class="meta">${_('%s people', pack.userPubkeys.length)}</div>
-        <button class="btn btn--passive btn--mini" type="button" data-action="open-pack">${_('Open Follow Pack')}</button>
+        <button class="btn-v2 btn-v2--outline" type="button" data-action="open-pack">${_('Open Follow Pack')}</button>
       </div>
     `;
 

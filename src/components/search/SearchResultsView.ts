@@ -146,7 +146,7 @@ export class SearchResultsView {
    */
   private async loadSubscribeButton(headerRow: HTMLElement): Promise<void> {
     this.subscribeButton = document.createElement('button');
-    this.subscribeButton.className = 'btn btn--medium';
+    this.subscribeButton.className = 'btn-v2 btn-v2--filled';
     this.updateSubscribeButton();
 
     this.subscribeButton.addEventListener('click', () => {

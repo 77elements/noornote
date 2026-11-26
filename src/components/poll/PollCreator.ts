@@ -97,7 +97,7 @@ export class PollCreator {
             .join('')}
         </div>
 
-        <button class="btn btn--passive" data-action="add-option" type="button">
+        <button class="btn-v2 btn-v2--outline" data-action="add-option" type="button">
           + Add Option
         </button>
 

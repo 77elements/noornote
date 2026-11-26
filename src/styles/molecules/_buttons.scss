@@ -264,6 +264,9 @@
   // bottoms out in a 32px box — no vertical padding needed for
   // reliably tappable label buttons.
   line-height: 2rem;
+  // Buttons rendered as <a> (profile npub row) must not inherit the
+  // global link underline inside the pill.
+  text-decoration: none;
 
   &:hover {
     color: var(--color-4);
@@ -301,8 +304,8 @@
 
 // Filled variant: the dense primary action — solid interactive color,
 // dark text (the magenta chip look, same as --circle-filled), same
-// geometry as --outline. The fill stays stable on hover: the hover
-// family's peach text must not break the black-on-magenta read.
+// geometry as --outline. Hover lifts the glyph/label to peach — the
+// visible cue on an otherwise stable fill.
 .btn-v2--filled {
   padding: 0 10px;
   // Same 2px ring as --outline — in the fill's own color (no visible
@@ -318,13 +321,27 @@
   &:hover,
   &:active,
   &:focus {
-    color: var(--color-1);
+    color: var(--color-5);
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
+}
+
+// Semantic color states on the filled chip: identical geometry and
+// hover read — only border + background switch the interactive pink
+// for a semantic color (danger = destructive action, success =
+// confirmative state).
+.btn-v2--filled.btn-v2--danger {
+  border-color: $color-red;
+  background-color: $color-red;
+}
+
+.btn-v2--filled.btn-v2--success {
+  border-color: $color-success;
+  background-color: $color-success;
 }
 
 // Shared: smooth hover. Icon and label as inline-blocks on one text
@@ -653,11 +670,31 @@
   }
 }
 
+// Locked (class state, NOT :disabled — a tooltip on the locked relay
+// inbox toggle must still fire, so pointer events stay; the handler
+// blocks the click). The state display stays (filled/outline, dimmed)
+// but NOTHING reacts — no hover shift, no color change. Each variant
+// re-asserts its own resting read so no family hover lifts it.
+.btn-v2--filled.btn-v2--locked,
+.btn-v2--outline.btn-v2--locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+
+  &.btn-v2--filled:hover {
+    background: var(--color-4);
+    color: var(--color-1);
+  }
+
+  &.btn-v2--outline:hover {
+    background-color: var(--color-1);
+    color: var(--color-4);
+  }
+}
+
 // Filled circle variant: solid interactive color, dark glyph — the
 // magenta chip look (timeline header exit, fv-header close,
-// scroll-to-top, write FAB). The fill stays stable on hover: the
-// hover-lift family's peach icon must not break the black-on-magenta
-// read.
+// scroll-to-top, write FAB). Hover lifts the glyph to peach, same cue
+// as the filled pill.
 .btn-v2--circle-filled {
   @extend .btn--circle;
 
@@ -668,7 +705,7 @@
   &:hover,
   &:active,
   &:focus {
-    color: var(--color-1);
+    color: var(--color-5);
   }
 }
 

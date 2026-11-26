@@ -33,10 +33,24 @@ describe('parseFocusUrl', () => {
       defId: 'messages',
       kind: 'list',
     });
-    expect(parseFocusUrl('/lists')).toEqual({
+    expect(parseFocusUrl('/lists')).toBe(null);
+    expect(parseFocusUrl('/lists/bookmarks')).toEqual({
       defId: 'bookmarks',
       kind: 'list',
     });
+    expect(parseFocusUrl('/lists/tribes')).toEqual({
+      defId: 'tribes',
+      kind: 'list',
+    });
+    expect(parseFocusUrl('/lists/follows')).toEqual({
+      defId: 'follows',
+      kind: 'list',
+    });
+    expect(parseFocusUrl('/lists/muted')).toEqual({
+      defId: 'muted',
+      kind: 'list',
+    });
+    // Legacy one-segment aliases keep parsing old links.
     expect(parseFocusUrl('/tribes')).toEqual({
       defId: 'tribes',
       kind: 'list',
@@ -53,6 +67,7 @@ describe('parseFocusUrl', () => {
       defId: 'muted',
       kind: 'list',
     });
+    expect(parseFocusUrl('/lists/unknown')).toBe(null);
     expect(parseFocusUrl('/live-streams')).toEqual({
       defId: 'live-streams',
       kind: 'list',

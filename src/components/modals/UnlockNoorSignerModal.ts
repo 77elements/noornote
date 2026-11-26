@@ -64,10 +64,10 @@ export class UnlockNoorSignerModal {
         />
         <p class="keysigner-password-modal__error" id="unlock-ns-password-error" style="display: none;"></p>
         <div class="l-row l-row--end-pair">
-          <button type="button" class="btn btn--passive" id="unlock-ns-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="unlock-ns-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="unlock-ns-submit-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="unlock-ns-submit-btn">
             ${_('Unlock')}
           </button>
         </div>

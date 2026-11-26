@@ -49,8 +49,8 @@ export class MyListingsView extends View {
               <div class="marketplace-view__header-row">
                 <h1 class="marketplace-view__title">${_('My Listings')}</h1>
                 <div class="marketplace-view__header-actions">
-                  <button class="btn btn--medium btn--passive" data-action="back-to-marketplace">← ${_('Back to Marketplace')}</button>
-                  <button class="btn btn--medium" data-action="add-product">${_('Add Product')}</button>
+                  <button class="btn-v2 btn-v2--outline" data-action="back-to-marketplace">← ${_('Back to Marketplace')}</button>
+                  <button class="btn-v2 btn-v2--filled" data-action="add-product">${_('Add Product')}</button>
                 </div>
               </div>
             </header>

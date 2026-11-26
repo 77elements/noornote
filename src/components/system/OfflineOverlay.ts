@@ -45,7 +45,7 @@ export class OfflineOverlay {
         </div>
         <h2 class="offline-overlay__title">${_('No Internet Connection')}</h2>
         <p class="offline-overlay__message">${_('Please check your network connection and try again.')}</p>
-        <button class="offline-overlay__retry btn btn-primary">
+        <button class="btn-v2 btn-v2--filled offline-overlay__retry">
           <span class="offline-overlay__retry-text">${_('Retry')}</span>
           <span class="offline-overlay__retry-spinner"></span>
         </button>

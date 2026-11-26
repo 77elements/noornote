@@ -155,7 +155,7 @@ export class ArticleView extends View {
                 isOwnArticle
                   ? `
               <div class="article-title-row__actions">
-                <button class="btn btn--medium btn--passive" data-action="edit-article" title="${_('Edit article')}">
+                <button class="btn-v2 btn-v2--outline" data-action="edit-article" title="${_('Edit article')}">
                   <svg width="14" height="14"><use href="#icon-edit"/></svg>
                   Edit
                 </button>

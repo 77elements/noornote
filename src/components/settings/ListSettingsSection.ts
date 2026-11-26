@@ -322,7 +322,7 @@ export class ListSettingsSection extends SettingsSection {
           </div>
 
           <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
-            <button class="btn" data-action="cancel">${_('Cancel')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
             <button class="btn btn--danger" data-action="confirm">${_('I Made a Backup, Reset Follows')}</button>
           </div>
         </div>
@@ -364,7 +364,7 @@ export class ListSettingsSection extends SettingsSection {
           </div>
 
           <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
-            <button class="btn" data-action="cancel">${_('Cancel')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
             <button class="btn btn--danger" data-action="confirm">${_('Reset %s', options.listName)}</button>
           </div>
         </div>

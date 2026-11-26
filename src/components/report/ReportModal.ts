@@ -132,7 +132,7 @@ export class ReportModal {
       </div>
 
       <div class="report-modal__actions">
-        <button class="btn btn--cancel" type="button">${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--filled btn--cancel" type="button">${_('Cancel')}</button>
         <button class="btn btn--danger btn--submit" type="button" disabled>${_('Submit Report')}</button>
       </div>
 

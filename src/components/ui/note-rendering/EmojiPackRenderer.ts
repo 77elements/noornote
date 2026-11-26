@@ -92,7 +92,7 @@ export class EmojiPackRenderer {
         AuthService.getInstance().getCurrentUser()?.pubkey === event.pubkey;
       if (actions && isOwn) {
         const btn = document.createElement('button');
-        btn.className = 'btn btn--passive btn--mini';
+        btn.className = 'btn-v2 btn-v2--outline';
         btn.type = 'button';
         btn.textContent = _('Edit');
         btn.addEventListener('click', e => {
@@ -102,7 +102,7 @@ export class EmojiPackRenderer {
         actions.appendChild(btn);
       } else if (actions) {
         const btn = document.createElement('button');
-        btn.className = 'btn btn--mini';
+        btn.className = 'btn-v2 btn-v2--filled';
         btn.type = 'button';
         btn.textContent = _('Add to Collection');
         btn.addEventListener('click', async e => {

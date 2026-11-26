@@ -119,7 +119,7 @@ export class SatelliteSiteRenderer {
           <strong>🛰️ Satellite Earth page · ${escapeHtml(displayTitle)}</strong><br>
           This is a page on a Satellite Earth personal site and not part of the Nostr standard.
         </div>
-        <a href="${escapeHtmlAttr(href)}" target="_blank" rel="noopener noreferrer" class="btn">
+        <a href="${escapeHtmlAttr(href)}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">
           ↗ Open on Satellite Earth
         </a>
       </div>

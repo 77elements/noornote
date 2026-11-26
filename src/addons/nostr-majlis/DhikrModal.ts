@@ -57,7 +57,7 @@ export class DhikrModal {
         <div class="form__row"><label class="setting__label" for="dk-desc">${_('Description (optional)')}</label>
           <textarea id="dk-desc" class="input" rows="2" maxlength="280">${r ? escapeHtml(r.description) : ''}</textarea></div>
         ${hint}
-        <div class="l-row--right"><button class="btn btn--primary" data-action="submit">${submitLabel}</button></div>
+        <div class="l-row--right"><button class="btn-v2 btn-v2--filled" data-action="submit">${submitLabel}</button></div>
       `;
     } else {
       const r = this.round!;
@@ -75,7 +75,7 @@ export class DhikrModal {
         <div class="form__row"><label class="setting__label" for="dk-amount">${_('Your count')}</label>
           <input id="dk-amount" class="input" type="number" min="1" placeholder="${_('e.g. 100')}"></div>
         ${hint}
-        <div class="l-row--right"><button class="btn btn--primary" data-action="submit">${_('Submit')}</button></div>
+        <div class="l-row--right"><button class="btn-v2 btn-v2--filled" data-action="submit">${_('Submit')}</button></div>
       `;
     }
 

@@ -1231,7 +1231,7 @@ export class ProfileFollowManager {
     // Already following - show unfollow button
     if (this.isFollowingState) {
       return `
-        <button class="btn btn--passive follow-action-btn follow-action-btn--unfollow" data-action="unfollow">
+        <button class="btn-v2 btn-v2--outline follow-action-btn follow-action-btn--unfollow" data-action="unfollow">
           Unfollow
         </button>
       `;
@@ -1240,7 +1240,7 @@ export class ProfileFollowManager {
     // Not following - show follow button (with dropdown if private follows enabled)
     if (!isPrivateFollowsEnabled()) {
       return `
-        <button class="btn follow-action-btn" data-action="follow">
+        <button class="btn-v2 btn-v2--filled follow-action-btn" data-action="follow">
           Follow
         </button>
       `;
@@ -1248,7 +1248,7 @@ export class ProfileFollowManager {
 
     return `
       <div class="follow-dropdown-container">
-        <button class="btn follow-action-btn" id="follow-btn-dropdown">
+        <button class="btn-v2 btn-v2--filled follow-action-btn" id="follow-btn-dropdown">
           Follow
           <svg width="12" height="12" style="margin-inline-start: 4px;"><use href="#icon-chevron-down"/></svg>
         </button>
@@ -2375,7 +2375,7 @@ export class FollowListManager {
           </div>
         </div>
       </div>
-      <button class="follow-item__unfollow-btn btn btn--passive btn--medium" data-pubkey="${item.pubkey}">
+      <button class="btn-v2 btn-v2--outline follow-item__unfollow-btn" data-pubkey="${item.pubkey}">
         ${_('Unfollow')}
       </button>
     `;
@@ -3216,7 +3216,7 @@ export class ExternalFollowListManager {
     item: ExternalFollowItemWithProfile
   ): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.className = 'external-follow-item__follow-btn btn btn--medium';
+    btn.className = 'btn-v2 btn-v2--filled external-follow-item__follow-btn';
     btn.dataset.pubkey = item.pubkey;
     btn.textContent = _('Follow');
     btn.addEventListener('click', async e => {
@@ -3235,8 +3235,7 @@ export class ExternalFollowListManager {
     item: ExternalFollowItemWithProfile
   ): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.className =
-      'external-follow-item__unfollow-btn btn btn--medium btn--passive';
+    btn.className = 'btn-v2 btn-v2--outline external-follow-item__unfollow-btn';
     btn.dataset.pubkey = item.pubkey;
     btn.textContent = _('Unfollow');
     btn.addEventListener('click', async e => {

@@ -69,7 +69,7 @@ export class KeySignerSection extends SettingsSection {
             </div>
 
             <div class="l-row l-row--right">
-              <button class="btn" id="stop-daemon-btn">${_('Stop Key Signer & Logout')}</button>
+              <button class="btn-v2 btn-v2--filled" id="stop-daemon-btn">${_('Stop Key Signer & Logout')}</button>
             </div>
           `
               : `

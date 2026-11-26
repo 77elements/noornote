@@ -79,12 +79,12 @@ export class NsiteRenderer {
         <div class="nsite-card__actions">
           ${
             url
-              ? `<a href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer" class="btn btn--medium">↗ Open website</a>`
+              ? `<a href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">↗ Open website</a>`
               : ''
           }
           ${
             source && /^https?:\/\//.test(source)
-              ? `<a href="${escapeHtmlAttr(source)}" target="_blank" rel="noopener noreferrer" class="btn btn--passive btn--medium">${_('Source code ↗')}</a>`
+              ? `<a href="${escapeHtmlAttr(source)}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--outline">${_('Source code ↗')}</a>`
               : ''
           }
         </div>

@@ -213,7 +213,7 @@ describe('NsiteRenderer card', () => {
     // No file listing — the count in the meta line is all the detail we show
     expect(card.textContent).not.toContain('/index.html');
 
-    const link = card.querySelector('a.btn');
+    const link = card.querySelector('a.btn-v2');
     expect(link).not.toBeNull();
     expect(link!.getAttribute('href')).toBe(
       `https://${hexToNpub(PUBKEY)}.nsite.run/`

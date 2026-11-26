@@ -260,8 +260,7 @@ export class TimelineView extends View {
       };
       if (!isFocusUiActive()) {
         const editLink = document.createElement('button');
-        editLink.className =
-          'timeline-view__edit-link btn btn--mini btn--passive';
+        editLink.className = 'btn-v2 btn-v2--outline timeline-view__edit-link';
         editLink.textContent = _('Edit tribes');
         editLink.addEventListener('click', openTribes);
         tabsContainer.appendChild(editLink);

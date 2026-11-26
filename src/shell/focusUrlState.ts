@@ -139,6 +139,22 @@ export function parseFocusUrl(
         const defId = ADDON_LIST_ROUTES[tail];
         return defId ? { defId, kind: 'list' } : null;
       }
+      case 'lists':
+        // '/lists/<list>' — the four lists own their subpaths. The bare
+        // /lists path opens nothing (start view); the legacy one-segment
+        // slugs below keep parsing old links.
+        switch (tail) {
+          case 'bookmarks':
+            return { defId: 'bookmarks', kind: 'list' };
+          case 'tribes':
+            return { defId: 'tribes', kind: 'list' };
+          case 'follows':
+            return { defId: 'follows', kind: 'list' };
+          case 'muted':
+            return { defId: 'muted', kind: 'list' };
+          default:
+            return null;
+        }
       case 'follow-pack':
         // '/follow-pack/:naddr' is a follow pack detail (FollowPacks).
         return { defId: 'follow-packs', kind: 'detail', param: tail };
@@ -235,15 +251,16 @@ export function parseFocusUrl(
         return { defId: 'notifications', kind: 'list' };
       case 'messages':
         return { defId: 'messages', kind: 'list' };
-      case 'lists':
-        return { defId: 'bookmarks', kind: 'list' };
       case 'tribes':
+        // Legacy alias of /lists/tribes (parse-only, old links).
         return { defId: 'tribes', kind: 'list' };
       case 'follow-list':
+        // Legacy alias of /lists/follows (parse-only, old links).
         return { defId: 'follows', kind: 'list' };
       case 'media':
         return { defId: 'media', kind: 'list' };
       case 'muted':
+        // Legacy alias of /lists/muted (parse-only, old links).
         return { defId: 'muted', kind: 'list' };
       case 'marketplace':
         return { defId: 'marketplace', kind: 'list' };

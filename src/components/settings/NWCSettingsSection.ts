@@ -159,7 +159,7 @@ export class NWCSettingsSection extends SettingsSection {
               <span class="wallet-connected-text">${_('Lightning Wallet Connected')}</span>
               ${lightningAddress ? `<span class="wallet-ln-address">${lightningAddress}</span>` : ''}
             </div>
-            <button class="btn nwc-disconnect-btn" id="nwc-disconnect-btn">${_('Disconnect')}</button>
+            <button class="btn-v2 btn-v2--filled nwc-disconnect-btn" id="nwc-disconnect-btn">${_('Disconnect')}</button>
         </div>
       `
       : `
@@ -176,7 +176,7 @@ export class NWCSettingsSection extends SettingsSection {
           <p class="setting__desc">${_('Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps.')}</p>
         </div>
         <div class="l-row l-row--center">
-          <button class="btn nwc-connect-btn" id="nwc-connect-btn">${_('Connect Wallet')}</button>
+          <button class="btn-v2 btn-v2--filled nwc-connect-btn" id="nwc-connect-btn">${_('Connect Wallet')}</button>
         </div>
       `;
 

@@ -177,10 +177,10 @@ export class MessagesView extends View {
         <div class="messages-view__header progress-bar-container">
           <h1>${_('Messages')}</h1>
           <div class="messages-view__actions">
-            <button class="btn btn--medium messages-view__spam-btn" data-spam-btn hidden>
+            <button class="btn-v2 btn-v2--filled messages-view__spam-btn" data-spam-btn hidden>
               ${_('Spam mode')}
             </button>
-            <button class="btn btn--medium messages-view__compose-btn">
+            <button class="btn-v2 btn-v2--filled messages-view__compose-btn">
               ${_('New Message')}
             </button>
             <button class="dropdown-menu-trigger messages-view__menu-trigger" aria-label="${_('Message options')}">
@@ -219,7 +219,7 @@ export class MessagesView extends View {
           </div>
         </div>
         <div class="messages-view__load-older">
-          <button class="btn btn--medium messages-view__load-older-btn">
+          <button class="btn-v2 btn-v2--filled messages-view__load-older-btn">
             <span class="messages-view__load-older-label">${_('Load older messages')}</span>
           </button>
         </div>
@@ -966,7 +966,7 @@ export class MessagesView extends View {
     list.innerHTML = `
       <div class="messages-view__error">
         <p>${_('Failed to load messages')}</p>
-        <button class="btn btn--medium" onclick="location.reload()">${_('Retry')}</button>
+        <button class="btn-v2 btn-v2--filled" onclick="location.reload()">${_('Retry')}</button>
       </div>
     `;
   }

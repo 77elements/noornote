@@ -2746,7 +2746,7 @@ export class TribeManager {
           <p>${message}</p>
         </div>
         <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
-          <button class="btn" data-action="cancel">${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
           <button class="btn btn--danger" data-action="confirm">${_('Delete')}</button>
         </div>
       `,
@@ -2943,10 +2943,10 @@ export class TribeManager {
         </div>
 
         <div class="new-bookmark-modal__actions">
-          <button type="button" class="btn btn--passive" id="tribe-member-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="tribe-member-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="tribe-member-save-btn" ${allTribes.length === 0 ? 'disabled' : ''}>
+          <button type="button" class="btn-v2 btn-v2--filled" id="tribe-member-save-btn" ${allTribes.length === 0 ? 'disabled' : ''}>
             ${_('Add Members')}
           </button>
         </div>

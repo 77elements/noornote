@@ -47,6 +47,9 @@ export class DeleteNoteModal {
       title: _('Delete Note'),
       content,
       width: '500px',
+      // Size to the content — the ModalService 50% viewport default
+      // clamps this small confirm into a scrolling box.
+      height: 'auto',
       showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
@@ -75,7 +78,7 @@ export class DeleteNoteModal {
       </div>
 
       <div class="delete-note-modal__actions">
-        <button class="btn btn--passive modal-cancel-btn" data-action="cancel">
+        <button class="btn-v2 btn-v2--outline modal-cancel-btn" data-action="cancel">
           Cancel
         </button>
         <button class="btn btn--danger modal-confirm-btn" data-action="delete">

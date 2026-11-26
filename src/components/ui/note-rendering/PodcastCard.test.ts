@@ -55,7 +55,7 @@ describe('PodcastCard — boost consolidation', () => {
     expect(card!.querySelector('.podcast-card__kicker')?.textContent).toBe(
       'Podcast Episode'
     );
-    expect(card!.querySelector('a.btn--mini')?.getAttribute('href')).toBe(
+    expect(card!.querySelector('a.btn-v2')?.getAttribute('href')).toBe(
       EPISODE_URL
     );
   });

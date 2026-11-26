@@ -3282,7 +3282,7 @@ export class BookmarkCard {
               ${
                 type === 'r'
                   ? `
-                <button class="btn btn--mini edit" aria-label="${_('Edit bookmark')}" title="${_('Edit bookmark')}">
+                <button class="btn-v2 btn-v2--filled edit" aria-label="${_('Edit bookmark')}" title="${_('Edit bookmark')}">
                   ${_('Edit')}
                 </button>
               `
@@ -3811,7 +3811,7 @@ export class NewBookmarkModal {
         </div>
 
         <div class="new-bookmark-modal__actions">
-          <button type="button" class="btn btn--passive" id="new-bookmark-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="new-bookmark-cancel-btn">
             ${_('Cancel')}
           </button>
           <button type="button" class="btn" id="new-bookmark-save-btn">
@@ -3988,7 +3988,7 @@ export class EditBookmarkModal {
         </div>
 
         <div class="edit-bookmark-modal__actions">
-          <button type="button" class="btn btn--passive" id="edit-bookmark-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="edit-bookmark-cancel-btn">
             ${_('Cancel')}
           </button>
           <button type="button" class="btn" id="edit-bookmark-save-btn">
@@ -4531,7 +4531,7 @@ export class BookmarkManager {
     if (readSyncOn) {
       const unread = getUnreadBookmarkCount();
       const passive = unread === 0;
-      headerActionsHtml = `<button class="btn btn--medium${passive ? ' btn--passive' : ''}" data-action="mark-read"${passive ? ' disabled' : ''}>${_('Mark as read')}</button>`;
+      headerActionsHtml = `<button class="btn-v2 btn-v2--${passive ? 'outline' : 'filled'}" data-action="mark-read"${passive ? ' disabled' : ''}>${_('Mark as read')}</button>`;
     }
 
     return renderListHeader(
@@ -5266,7 +5266,7 @@ export class BookmarkManager {
     ) as HTMLButtonElement | null;
     if (!btn) return;
     const passive = getUnreadBookmarkCount() === 0;
-    btn.classList.toggle('btn--passive', passive);
+    btn.className = `btn-v2 btn-v2--${passive ? 'outline' : 'filled'}`;
     btn.disabled = passive;
   }
 

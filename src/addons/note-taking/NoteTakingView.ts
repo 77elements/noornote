@@ -39,7 +39,7 @@ export class NoteTakingView extends View {
         <a href="#" data-action="backup">${_('Backup notes')}</a>
         <a href="#" data-action="restore">${_('Restore notes')}</a>
         <input type="search" class="input note-taking__search-input" placeholder="${_('Search notes…')}" aria-label="${_('Search notes')}" />
-        <button type="button" class="btn" data-action="new-note">
+        <button type="button" class="btn-v2 btn-v2--filled" data-action="new-note">
           <svg width="16" height="16"><use href="#icon-plus"/></svg>
           ${_('New note')}
         </button>
@@ -343,7 +343,7 @@ export class NoteTakingView extends View {
           ${note.body ? `<div class="note-taking-card__body">${escapeHtml(note.body)}</div>` : ''}
           ${checklist}
         </div>
-        ${isLong ? `<button type="button" class="btn btn--mini note-taking-card__more">${_('See more')}</button>` : ''}`
+        ${isLong ? `<button type="button" class="btn-v2 btn-v2--filled note-taking-card__more">${_('See more')}</button>` : ''}`
       : '';
     const colored = isAccentColor(note.color);
     const colorClass = colored ? ` note-taking-color-${note.color}` : '';

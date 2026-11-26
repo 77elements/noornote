@@ -87,8 +87,8 @@ export function pickDate(options: PickDateOptions = {}): Promise<Date | null> {
       </div>
       <div class="date-range-selector__error" data-pick-error style="display: none;"></div>
       <div class="date-range-selector__actions">
-        <button class="btn btn--secondary" data-pick-cancel>${_('Cancel')}</button>
-        <button class="btn" data-pick-confirm>${confirmLabel}</button>
+        <button class="btn-v2 btn-v2--outline" data-pick-cancel>${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--filled" data-pick-confirm>${confirmLabel}</button>
       </div>
     `;
 
@@ -186,8 +186,8 @@ export function pickDateRange(
       </div>
       <div class="date-range-selector__error" data-range-error style="display: none;"></div>
       <div class="date-range-selector__actions">
-        <button class="btn btn--secondary" data-range-cancel>${_('Cancel')}</button>
-        <button class="btn" data-range-confirm>${confirmLabel}</button>
+        <button class="btn-v2 btn-v2--outline" data-range-cancel>${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--filled" data-range-confirm>${confirmLabel}</button>
       </div>
     `;
 
@@ -328,8 +328,8 @@ export function pickDateTime(
         </div>
         <div class="date-range-selector__error" data-pick-error style="display: none;"></div>
         <div class="date-range-selector__actions">
-          <button class="btn btn--secondary" data-pick-cancel>${_('Cancel')}</button>
-          <button class="btn" data-pick-confirm>${confirmLabel}</button>
+          <button class="btn-v2 btn-v2--outline" data-pick-cancel>${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-pick-confirm>${confirmLabel}</button>
         </div>
       </div>
     `;

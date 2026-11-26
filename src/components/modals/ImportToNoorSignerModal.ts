@@ -102,10 +102,10 @@ export class ImportToNoorSignerModal {
         <p class="import-noorsigner-modal__error" id="import-password-error" style="display: none;"></p>
 
         <div class="import-noorsigner-modal__actions">
-          <button type="button" class="btn btn--passive" id="import-password-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="import-password-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="import-password-submit-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="import-password-submit-btn">
             ${_('Set Password')}
           </button>
         </div>

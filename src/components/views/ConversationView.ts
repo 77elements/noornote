@@ -248,7 +248,7 @@ export class ConversationView extends View {
   private render(): void {
     this.container.innerHTML = `
       <div class="conversation-view__header">
-        <button class="btn btn--square" data-action="back">
+        <button class="btn-v2 btn-v2--circle btn-v2--filled" data-action="back">
           <span class="chevron-left"></span>
         </button>
         <div class="conversation-view__user"></div>
@@ -276,7 +276,7 @@ export class ConversationView extends View {
           placeholder="${_('Type a message...')}"
           rows="1"
         ></textarea>
-        <button class="btn btn--medium conversation-view__send-btn" disabled>
+        <button class="btn-v2 btn-v2--filled conversation-view__send-btn" disabled>
           <svg width="20" height="20"><use href="#icon-send"/></svg>
         </button>
         <div class="conversation-view__toolbar">
@@ -789,17 +789,17 @@ export class ConversationView extends View {
         <div class="modal-disappearing__row">
           <input type="number" class="input modal-disappearing__value" min="1" max="525600" value="${value}" />
           <div class="modal-disappearing__units" role="radiogroup" aria-label="${_('Time unit')}">
-            <button type="button" class="btn btn--mini" data-unit="minutes" role="radio" aria-checked="${unit === 'minutes'}">${_('Minutes')}</button>
-            <button type="button" class="btn btn--mini" data-unit="hours" role="radio" aria-checked="${unit === 'hours'}">${_('Hours')}</button>
-            <button type="button" class="btn btn--mini" data-unit="days" role="radio" aria-checked="${unit === 'days'}">${_('Days')}</button>
-            <button type="button" class="btn btn--mini" data-unit="weeks" role="radio" aria-checked="${unit === 'weeks'}">${_('Weeks')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="minutes" role="radio" aria-checked="${unit === 'minutes'}">${_('Minutes')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="hours" role="radio" aria-checked="${unit === 'hours'}">${_('Hours')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="days" role="radio" aria-checked="${unit === 'days'}">${_('Days')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="weeks" role="radio" aria-checked="${unit === 'weeks'}">${_('Weeks')}</button>
           </div>
         </div>
       </div>
       <p class="modal-disappearing__error" data-zone="error" hidden></p>
       <div class="l-row l-row--end-pair">
-        <button type="button" class="btn btn--passive modal-disappearing__cancel">${_('Cancel')}</button>
-        <button type="button" class="btn modal-disappearing__apply">${_('Apply')}</button>
+        <button type="button" class="btn-v2 btn-v2--outline modal-disappearing__cancel">${_('Cancel')}</button>
+        <button type="button" class="btn-v2 btn-v2--filled modal-disappearing__apply">${_('Apply')}</button>
       </div>
     `;
 
@@ -964,8 +964,8 @@ export class ConversationView extends View {
           <span class="conversation-view__disappearing-banner-sub">${_('Do you accept the time limitation?')}</span>
         </div>
         <div class="l-row l-row--center">
-          <button type="button" class="btn btn--mini" data-action="accept-disappearing">${_('Yes')}</button>
-          <button type="button" class="btn btn--passive btn--mini" data-action="decline-disappearing">${_('No')}</button>
+          <button type="button" class="btn-v2 btn-v2--filled" data-action="accept-disappearing">${_('Yes')}</button>
+          <button type="button" class="btn-v2 btn-v2--outline" data-action="decline-disappearing">${_('No')}</button>
         </div>
       `;
       banner
@@ -1461,7 +1461,7 @@ export class ConversationView extends View {
     container.innerHTML = `
       <div class="conversation-view__error">
         <p>${_('Failed to load messages')}</p>
-        <button class="btn btn--medium" onclick="location.reload()">${_('Retry')}</button>
+        <button class="btn-v2 btn-v2--filled" onclick="location.reload()">${_('Retry')}</button>
       </div>
     `;
   }

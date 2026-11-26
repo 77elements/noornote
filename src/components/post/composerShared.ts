@@ -572,11 +572,11 @@ export function composerActionsHtml(opts: {
   isValid: boolean;
   postLabel: string;
 }): string {
-  // The buttons keep their v1 classes (.btn system) — the v2 Focus UI
-  // restyles them wholesale via the general modal/composer rule in
-  // _buttons.scss (no per-composer JS variant needed).
-  const btn = 'btn';
-  const btnPassive = 'btn btn--passive';
+  // The two v2 text-button variants: passive actions (Save draft /
+  // Cancel) outline, the primary action (Post) filled — same pills
+  // everywhere, no per-composer variant logic.
+  const btn = 'btn-v2 btn-v2--filled';
+  const btnPassive = 'btn-v2 btn-v2--outline';
   return `
       <div class="l-row l-row--split">
         <div>

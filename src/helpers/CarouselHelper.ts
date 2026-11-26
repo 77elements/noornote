@@ -334,10 +334,10 @@ export function createScrollCarousel(
         showNav
           ? `
         <div class="nn-scroll-carousel__nav">
-          <button class="btn btn--square-sm nn-scroll-carousel__nav-btn nn-scroll-carousel__nav-btn--prev" aria-label="${_('Previous')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled nn-scroll-carousel__nav-btn nn-scroll-carousel__nav-btn--prev" aria-label="${_('Previous')}">
             <span class="carousel-chevron-left" aria-hidden="true"></span>
           </button>
-          <button class="btn btn--square-sm nn-scroll-carousel__nav-btn nn-scroll-carousel__nav-btn--next" aria-label="${_('Next')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--filled nn-scroll-carousel__nav-btn nn-scroll-carousel__nav-btn--next" aria-label="${_('Next')}">
             <span class="carousel-chevron-right" aria-hidden="true"></span>
           </button>
         </div>

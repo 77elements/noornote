@@ -74,8 +74,8 @@ export class OnboardingComponent {
           </div>
 
           <div class="welcome-hero__cta">
-            <button class="btn btn--large" data-action="new-to-nostr">${_('Create my account')}</button>
-            <button class="btn btn--large btn--passive" data-action="has-key">${_('I already have a key')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="new-to-nostr">${_('Create my account')}</button>
+            <button class="btn-v2 btn-v2--outline" data-action="has-key">${_('I already have a key')}</button>
           </div>
           <p class="welcome-hero__note">${_('Ready in 2 minutes. No email. No phone number.')}</p>
         </section>

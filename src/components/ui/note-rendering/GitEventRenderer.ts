@@ -62,7 +62,7 @@ export class GitEventRenderer {
         </div>
         <h3>${escapeHtml(meta.title)}</h3>
         ${meta.subtitle ? `<div class="meta">${escapeHtml(meta.subtitle)}</div>` : ''}
-        ${externalUrl ? `<button type="button" class="btn btn--passive btn--mini" data-action="open-external">↗ Open on gitworkshop.dev</button>` : ''}
+        ${externalUrl ? `<button type="button" class="btn-v2 btn-v2--outline" data-action="open-external">↗ Open on gitworkshop.dev</button>` : ''}
       </div>
     `;
 

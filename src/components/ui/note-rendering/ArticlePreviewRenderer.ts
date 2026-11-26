@@ -222,7 +222,7 @@ export class ArticlePreviewRenderer {
       <div class="live-stream-card__content">
         <h3 class="live-stream-card__title">${escapeHtml(title)}</h3>
         ${summary ? `<p class="live-stream-card__summary">${escapeHtml(summary)}</p>` : ''}
-        <a class="btn live-stream-card__watch" href="${escapeHtmlAttr(watchUrl)}" target="_blank" rel="noopener noreferrer">${watchLabel}</a>
+        <a class="btn-v2 btn-v2--filled live-stream-card__watch" href="${escapeHtmlAttr(watchUrl)}" target="_blank" rel="noopener noreferrer">${watchLabel}</a>
       </div>
     `;
 
@@ -329,7 +329,7 @@ export class ArticlePreviewRenderer {
     input.maxLength = 500;
 
     const sendBtn = document.createElement('button');
-    sendBtn.className = 'btn btn--mini live-stream-card__chat-send';
+    sendBtn.className = 'btn-v2 btn-v2--filled live-stream-card__chat-send';
     sendBtn.type = 'button';
     sendBtn.textContent = _('Send');
 

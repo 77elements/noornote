@@ -68,7 +68,7 @@ export class GeneralSettingsSection extends SettingsSection {
         <div class="setting__control" id="auto-update-switch-container"></div>
       </div>
       <div class="l-row l-row--center">
-        <button type="button" class="btn btn--mini" id="check-update-now-btn">${_('Check now')}</button>
+        <button type="button" class="btn-v2 btn-v2--filled" id="check-update-now-btn">${_('Check now')}</button>
       </div>
       `
           : ''

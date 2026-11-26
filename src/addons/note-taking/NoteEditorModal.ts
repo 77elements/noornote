@@ -89,7 +89,7 @@ export class NoteEditorModal {
           }
         </div>
         <div>
-          <button type="button" class="btn note-taking-editor__save">${_('Save')}</button>
+          <button type="button" class="btn-v2 btn-v2--filled note-taking-editor__save">${_('Save')}</button>
         </div>
       </div>
     `;

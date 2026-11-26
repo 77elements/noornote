@@ -84,11 +84,11 @@ export class CustomEmojisSettings extends SettingsSection {
         </div>
         <div class="l-row l-row--split">
           <div>
-            <button type="button" class="btn btn--passive" data-upload-btn>${_('Upload image…')}</button>
+            <button type="button" class="btn-v2 btn-v2--outline" data-upload-btn>${_('Upload image…')}</button>
             <input type="file" accept="image/*" style="display:none;" data-file-input />
             <span class="custom-emojis__upload-status" data-upload-status></span>
           </div>
-          <button type="submit" class="btn">${_('Add Emoji')}</button>
+          <button type="submit" class="btn-v2 btn-v2--filled">${_('Add Emoji')}</button>
         </div>
       </form>
 
@@ -185,7 +185,7 @@ export class CustomEmojisSettings extends SettingsSection {
       <div class="ui-list__item custom-emojis__row">
         <img class="custom-emoji" src="${safeUrl}" alt=":${safeCode}:" loading="lazy" />
         <span class="custom-emojis__code">:${safeCode}:</span>
-        <button type="button" class="btn btn--passive btn--medium" data-remove-shortcode="${safeCode}">${_('Remove')}</button>
+        <button type="button" class="btn-v2 btn-v2--outline" data-remove-shortcode="${safeCode}">${_('Remove')}</button>
       </div>
     `;
   }
@@ -281,7 +281,7 @@ export class CustomEmojisSettings extends SettingsSection {
       <div class="custom-emojis__remote-pack" data-pack-index="${packIdx}">
         <div class="l-spread">
           <h3>${escapeHtml(pack.name)} <small>(${pack.emojis.length})</small></h3>
-          <button class="btn btn--passive btn--medium" data-import-all="${packIdx}">${_('Import all')}</button>
+          <button class="btn-v2 btn-v2--outline" data-import-all="${packIdx}">${_('Import all')}</button>
         </div>
         <div class="custom-emojis__remote-grid">
           ${pack.emojis

@@ -270,7 +270,7 @@ export class RelaySettingsSection extends SettingsSection {
               placeholder="wss://relay.example.com"
               id="new-relay-url"
             />
-            <button class="btn btn--medium relay-add-btn" id="add-relay-btn">${_('Add Relay')}</button>
+            <button class="btn-v2 btn-v2--filled relay-add-btn" id="add-relay-btn">${_('Add Relay')}</button>
           </div>
 
           <p class="form__note">
@@ -331,6 +331,19 @@ export class RelaySettingsSection extends SettingsSection {
   }
 
   /**
+   * Toggle-button classes for a relay type switch (Read/Write/Inbox):
+   * active = filled, inactive = outline, locked inbox = dimmed state.
+   */
+  private relayTypeBtn(
+    relay: RelayInfo,
+    type: 'read' | 'write' | 'inbox'
+  ): string {
+    const active = relay.types.includes(type);
+    const locked = type === 'inbox' && this.inboxLocked;
+    return `btn-v2 btn-v2--${active ? 'filled' : 'outline'}${locked ? ' btn-v2--locked' : ''}`;
+  }
+
+  /**
    * Render single relay item
    */
   private renderRelayItem(relay: RelayInfo): string {
@@ -351,21 +364,21 @@ export class RelaySettingsSection extends SettingsSection {
         <div class="relay-controls">
           <div class="relay-types">
             <button
-              class="btn ${relay.types.includes('read') ? '' : 'btn--passive'}"
+              class="${this.relayTypeBtn(relay, 'read')}"
               data-type="read"
               data-url="${relay.url}"
             >
               ${_('Read')}
             </button>
             <button
-              class="btn ${relay.types.includes('write') ? '' : 'btn--passive'}"
+              class="${this.relayTypeBtn(relay, 'write')}"
               data-type="write"
               data-url="${relay.url}"
             >
               ${_('Write')}
             </button>
             <button
-              class="btn ${relay.types.includes('inbox') ? '' : 'btn--passive'}${this.inboxLocked ? ' btn--locked' : ''}"
+              class="${this.relayTypeBtn(relay, 'inbox')}"
               data-type="inbox"
               data-url="${relay.url}"
               ${this.inboxLocked ? 'data-inbox-locked="true" aria-disabled="true"' : ''}
@@ -586,7 +599,7 @@ export class RelaySettingsSection extends SettingsSection {
           </p>
         </div>
         <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
-          <button class="btn" data-action="cancel">${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
           <button class="btn btn--danger" data-action="confirm">${_('Remove')}</button>
         </div>
       `,

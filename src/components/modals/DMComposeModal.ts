@@ -92,8 +92,8 @@ export class DMComposeModal {
         </div>
 
         <div class="dm-compose-modal__actions">
-          <button type="button" class="btn btn--passive dm-compose-modal__cancel">${_('Cancel')}</button>
-          <button type="button" class="btn dm-compose-modal__send" disabled>
+          <button type="button" class="btn-v2 btn-v2--outline dm-compose-modal__cancel">${_('Cancel')}</button>
+          <button type="button" class="btn-v2 btn-v2--filled dm-compose-modal__send" disabled>
             <span class="btn__text">${_('Send')}</span>
             <span class="btn__loading" style="display: none;">${_('Sending...')}</span>
           </button>

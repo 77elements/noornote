@@ -61,7 +61,7 @@ export class AuthComponent {
             <span class="user-indicator">○</span>
             <span class="user-display">${_('Not logged in')}</span>
           </div>
-          <button class="btn btn--mini" type="button" data-action="show-login">${_('Login')}</button>
+          <button class="btn-v2 btn-v2--filled" type="button" data-action="show-login">${_('Login')}</button>
         </div>
       `;
     }
@@ -132,19 +132,19 @@ export class AuthComponent {
 
         <section class="auth-section auth-section--primary">
           <div class="auth-primary-action ${!isDesktop ? 'hidden' : ''}">
-            <button class="btn btn--large" data-action="use-key-signer">
+            <button class="btn-v2 btn-v2--filled" data-action="use-key-signer">
               🔑 ${_('Use NoorSigner')}
             </button>
             <p class="auth-hint">${_('Secure local key signer')}</p>
           </div>
           <div class="auth-primary-action ${!showAmber ? 'hidden' : ''}">
-            <button class="btn btn--large" data-action="use-amber" ${amberStartsDisabled ? 'disabled' : ''}>
+            <button class="btn-v2 btn-v2--filled" data-action="use-amber" ${amberStartsDisabled ? 'disabled' : ''}>
               🔑 ${_('Use Amber')}
             </button>
             <p class="auth-hint">${_('NIP-55 Android signer')}</p>
           </div>
           <div class="auth-primary-action ${!showBrowserExtBig ? 'hidden' : ''}">
-            <button class="btn btn--large" data-action="use-browser-ext-signer">
+            <button class="btn-v2 btn-v2--filled" data-action="use-browser-ext-signer">
               🔑 ${_('Use Browser extension')}
             </button>
             <p class="auth-hint">${_('Extension handles signing')}</p>
@@ -179,7 +179,7 @@ export class AuthComponent {
               data-input="bunker"
               autocomplete="off"
             />
-            <button class="btn" data-action="connect-bunker">${_('Connect')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="connect-bunker">${_('Connect')}</button>
           </div>
         </section>
 
@@ -503,7 +503,7 @@ export class AuthComponent {
 
     if (authSection) {
       cancelBtn = document.createElement('button');
-      cancelBtn.className = 'btn btn--passive';
+      cancelBtn.className = 'btn-v2 btn-v2--outline';
       cancelBtn.textContent = _('Cancel');
       cancelBtn.style.marginTop = '0.5rem';
       cancelBtn.setAttribute('data-action', 'cancel-keysigner');

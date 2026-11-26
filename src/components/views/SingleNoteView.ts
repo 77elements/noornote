@@ -459,7 +459,7 @@ export class SingleNoteView extends View {
     onClick: () => void
   ): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.className = 'btn btn--medium btn--passive';
+    btn.className = 'btn-v2 btn-v2--outline';
     btn.textContent = text;
     btn.addEventListener('click', onClick);
     return btn;
@@ -499,7 +499,7 @@ export class SingleNoteView extends View {
       </div>
     `;
     const backBtn = document.createElement('button');
-    backBtn.className = 'btn btn--medium btn--passive';
+    backBtn.className = 'btn-v2 btn-v2--outline';
     backBtn.textContent = '← Back';
     backBtn.addEventListener('click', () => NavigationDispatcher.goBack());
     this.container.querySelector('.snv-error')?.appendChild(backBtn);

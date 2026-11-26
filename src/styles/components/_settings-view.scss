@@ -156,8 +156,15 @@
 .relay-add-form {
   display: grid;
   grid-auto-flow: column;
+  // Rows pinned to the v2 button rhythm (32px incl. border) — the input
+  // follows the button height instead of inflating the row.
+  grid-auto-rows: 2rem;
   gap: $gap;
   margin-bottom: $gap;
+
+  .input {
+    padding: 0 calc($gap * 0.75);
+  }
 }
 
 // Relay list

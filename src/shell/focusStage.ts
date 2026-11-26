@@ -910,7 +910,7 @@ export class FocusStage {
     banner.className = 'web-update-banner web-update-banner--v2';
     banner.innerHTML = `
       <span class="web-update-banner__text">${_('App updated.')}</span>
-      <button type="button" class="btn btn--mini web-update-banner__reload">${_('Reload')}</button>
+      <button type="button" class="btn-v2 btn-v2--filled web-update-banner__reload">${_('Reload')}</button>
     `;
     banner
       .querySelector('.web-update-banner__reload')
@@ -1833,6 +1833,11 @@ export class FocusStage {
     // log stream) too — they must not ride along into a focused view.
     if (this.settingsView || this.hiddenPanelView || this.logPanelView)
       this.drawer?.close();
+    // Entering a focus closes the SV slide-in (the wrapper hosts the
+    // sidebar on the start view): its is-open couples the dismiss
+    // overlay via :has() — a dormant-but-still-open wrapper would
+    // orphan the overlay on the target view.
+    if (this.settingsOpen) this.toggleSettingsSidebar();
     // Object-to-object switch: capture the old object up front — it is
     // torn down inside the mutation phase below, so one FLIP pass
     // animates the old object back to its circle while the new one
@@ -1983,7 +1988,19 @@ export class FocusStage {
     }
 
     let morphDone: Promise<unknown> = Promise.resolve();
-    if (first) morphDone = this.flipAll(first); // null = takeover, no FLIP
+    if (first) {
+      // Watchdog: an animation whose `finished` never settles (window
+      // hidden / tab frozen mid-morph) must not stick `morphing` forever
+      // — every later click would die on the guard. The race times out
+      // silently; the animation itself keeps running (cosmetic only).
+      let watchdog: number | undefined;
+      morphDone = Promise.race([
+        this.flipAll(first),
+        new Promise<undefined>(r => {
+          watchdog = window.setTimeout(r, MORPH_MS + 400);
+        }),
+      ]).finally(() => window.clearTimeout(watchdog));
+    }
 
     await morphDone;
     if (this.activeId !== def.id) {
@@ -2437,7 +2454,18 @@ export class FocusStage {
       // root (the aside lives inside the grid — no sibling slot there),
       // swipe dismiss bound for the focus's lifetime.
       this.stackDismiss?.();
+      // Heal any stale drawer-open classes the aside carried across a
+      // focus/tier change (is-open set on the SV, where the tab toggle is
+      // a class-only no-op) — the state flag below is the truth.
+      if (!this.sidebarOpen) {
+        aside.classList.remove('is-open');
+        this.root.classList.remove('is-stack-open');
+      }
       this.sidebarOpen = false;
+      // The dormant wrapper must not stay is-open either — its :has()
+      // coupling would keep the dismiss overlay alive over the target
+      // view with no visible drawer beside it.
+      if (this.settingsOpen) this.toggleSettingsSidebar();
       this.stackDismiss = this.attachSidebarDismiss(
         aside,
         () => this.sidebarSide,
@@ -3948,6 +3976,10 @@ export class FocusStage {
         id === 'bookmarks' ? ' data-list-unread="bookmarks"' : '';
       row.innerHTML = `<svg aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode" data-focus-trio-diode${diodeAttrs}></span>`;
       row.addEventListener('click', () => {
+        // Navigation from the drawer closes it — the tap target is the
+        // view behind, not the drawer itself (same-domain step-backs too:
+        // the row is a nav control, the drawer never rides along).
+        if (this.sidebarOpen) this.toggleStackDrawer();
         // Same-domain trio click: a stacked detail (SNV …) steps back to
         // the list — "show me this object" beats "stay buried in the
         // detail". OWN button handler by design: the object-root click

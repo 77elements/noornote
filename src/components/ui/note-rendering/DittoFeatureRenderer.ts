@@ -57,7 +57,7 @@ export class DittoFeatureRenderer {
           <strong>📍 Geocache · Ditto</strong><br>
           This is a proprietary Ditto feature and not part of the Nostr standard.
         </div>
-        <a href="${escapeHtmlAttr(dittoUrl)}" target="_blank" rel="noopener noreferrer" class="btn">
+        <a href="${escapeHtmlAttr(dittoUrl)}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">
           ↗ Open in Ditto
         </a>
       </div>

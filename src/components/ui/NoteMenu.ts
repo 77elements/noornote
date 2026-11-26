@@ -578,7 +578,7 @@ export class NoteMenu {
             </button>
           </div>
           <div class="l-row--right">
-            <button class="btn btn--passive" data-share-close>${_('Close')}</button>
+            <button class="btn-v2 btn-v2--outline" data-share-close>${_('Close')}</button>
           </div>
         </div>
       `,
@@ -859,7 +859,7 @@ export class NoteMenu {
     const tribeListHtml = tribeFolders
       .map(
         folder =>
-          `<button class="btn btn--medium" data-tribe-id="${folder.id}" style="margin: 0.5rem 0; width: 100%;">${folder.name}</button>`
+          `<button class="btn-v2 btn-v2--filled" data-tribe-id="${folder.id}" style="margin: 0.5rem 0; width: 100%;">${folder.name}</button>`
       )
       .join('');
 

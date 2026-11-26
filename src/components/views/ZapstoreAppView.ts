@@ -277,7 +277,7 @@ export class ZapstoreAppView extends View {
 
     // "In Zapstore" button (Android only)
     const zapstoreButton = isAndroid
-      ? `<a href="https://zapstore.dev/apps/${naddr}" class="btn btn--passive btn--medium zapstore-app__open-btn" target="_blank">${_('In Zapstore')}</a>`
+      ? `<a href="https://zapstore.dev/apps/${naddr}" class="btn-v2 btn-v2--outline zapstore-app__open-btn" target="_blank">${_('In Zapstore')}</a>`
       : '';
 
     // App info table

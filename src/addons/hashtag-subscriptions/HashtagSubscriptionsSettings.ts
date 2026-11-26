@@ -117,7 +117,7 @@ export class HashtagSubscriptionsSettings extends SettingsSection {
           data-subscription-input
           placeholder="${_('Enter hashtag (without #)')}"
         />
-        <button class="btn btn--medium hashtag-search-btn">${_('Search')}</button>
+        <button class="btn-v2 btn-v2--filled hashtag-search-btn">${_('Search')}</button>
       </div>
       <div class="hashtag-subscriptions-list ui-list"></div>
     `;

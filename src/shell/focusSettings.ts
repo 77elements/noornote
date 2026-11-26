@@ -475,7 +475,7 @@ export class FocusBookmarksSettings extends FocusSettingsPanel {
             .join('')}
           <div class="setting">
             <div class="setting__control">
-              <button class="btn btn--medium" data-focus-setting="reset-read-state">${_('Reset read state')}</button>
+              <button class="btn-v2 btn-v2--filled" data-focus-setting="reset-read-state">${_('Reset read state')}</button>
             </div>
             <p class="setting__desc">
               ${_('Marks ALL bookmarks as unread again (also on your other devices after their next sync).')}

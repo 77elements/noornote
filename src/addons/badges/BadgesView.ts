@@ -67,11 +67,11 @@ export class BadgesView extends View {
           </div>
           <div class="l-row--split">
             <div>
-              <button type="button" class="btn btn--passive" data-action="upload-image">${_('Upload image…')}</button>
+              <button type="button" class="btn-v2 btn-v2--outline" data-action="upload-image">${_('Upload image…')}</button>
               <input type="file" accept="image/*" style="display:none" data-role="file-input" />
               <span data-role="upload-status"></span>
             </div>
-            <button class="btn" data-action="create-badge">${_('Save to Badge Gallery')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="create-badge">${_('Save to Badge Gallery')}</button>
           </div>
         </section>
         <section class="section">
@@ -353,7 +353,7 @@ export class BadgesView extends View {
         <div class="badge-award__recipients" data-awardees-slug="${escapeHtmlAttr(def.slug)}"><span class="pulsate">${_('Loading…')}</span></div>
       </div>
       <div>
-        <button class="btn btn--mini btn--passive" data-action="edit-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Edit')}</button>
+        <button class="btn-v2 btn-v2--outline" data-action="edit-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Edit')}</button>
         <button class="btn btn--mini btn--danger" data-action="delete-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Delete')}</button>
       </div>
     </div>`;

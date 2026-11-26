@@ -361,7 +361,7 @@ export class AnalyticsAddonView extends View {
     html +=
       '<div class="l-row--right analytics__meta">' +
       `<span class="small pulsate" data-analytics-updated>${_('Loading…')}</span>` +
-      `<button type="button" class="btn btn--passive btn--mini" data-analytics-refresh>${_('Refresh')}</button>` +
+      `<button type="button" class="btn-v2 btn-v2--outline" data-analytics-refresh>${_('Refresh')}</button>` +
       '</div>';
     for (const row of rows) {
       html += `<section class="analytics__row" data-analytics-row="${row.row}">`;

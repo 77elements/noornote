@@ -87,7 +87,7 @@ function renderWordList(contentEl: HTMLElement): void {
   contentEl.innerHTML = `
     <div class="form__row form__row--oneline" style="margin-bottom: calc(var(--gap, 1rem) / 2)">
       <input type="text" class="input" placeholder="${_('Enter word to filter')}" data-action="word-input" />
-      <button class="btn btn--medium" data-action="add-word">${_('Add')}</button>
+      <button class="btn-v2 btn-v2--filled" data-action="add-word">${_('Add')}</button>
     </div>
     ${
       words.length > 0

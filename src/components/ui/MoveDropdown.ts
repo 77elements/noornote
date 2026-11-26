@@ -62,8 +62,7 @@ export class MoveDropdown {
     this.onSelect = options.onSelect;
 
     this.button = document.createElement('button');
-    this.button.className =
-      'btn btn--mini btn--secondary move-dropdown__trigger';
+    this.button.className = 'btn-v2 btn-v2--outline move-dropdown__trigger';
     this.button.setAttribute(
       'aria-label',
       options.ariaLabel || _('Move to...')

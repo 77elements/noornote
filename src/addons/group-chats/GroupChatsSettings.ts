@@ -274,7 +274,7 @@ export class GroupChatsSettings extends SettingsSection {
           <p class="setting__desc">${_('Paste your Armada invite link (the full <code>armada.buzz/invite/…#…</code> URL). NoorNote decrypts the community, reads its channel list from the control plane, and starts tracking.')}</p>
           <div class="l-row--split">
             <input type="text" class="input armada-add-input" placeholder="https://armada.buzz/invite/naddr1…#…" data-armada-add-input />
-            <button class="btn armada-add-btn" data-armada-add>${_('Add')}</button>
+            <button class="btn-v2 btn-v2--filled armada-add-btn" data-armada-add>${_('Add')}</button>
           </div>
         </div>
       </section>

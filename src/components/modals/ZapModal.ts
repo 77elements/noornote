@@ -145,8 +145,8 @@ export class ZapModal {
             ${this.silentSwitch.render()}
           </div>
           <div class="zap-modal__buttons">
-            <button type="button" class="btn btn--passive" id="zap-cancel-btn">${_('Cancel')}</button>
-            <button type="button" class="btn" id="zap-send-btn">
+            <button type="button" class="btn-v2 btn-v2--outline" id="zap-cancel-btn">${_('Cancel')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" id="zap-send-btn">
               <span class="btn__text">${_('Zap')}</span>
               <span class="btn__loading" style="display: none;">${_('Sending...')}</span>
             </button>

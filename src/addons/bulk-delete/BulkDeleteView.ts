@@ -182,8 +182,8 @@ export class BulkDeleteView extends View {
     if (!this.contentEl) return;
     this.contentEl.innerHTML = `
       <div class="l-row--right bulk-delete__bar">
-        <button class="btn" data-action="pick-search">${_('Select by search term')}</button>
-        <button class="btn" data-action="pick-range">${_('Select time range')}</button>
+        <button class="btn-v2 btn-v2--filled" data-action="pick-search">${_('Select by search term')}</button>
+        <button class="btn-v2 btn-v2--filled" data-action="pick-range">${_('Select time range')}</button>
       </div>
       <div class="l-row--split bulk-delete__range-row">
         <span class="bulk-delete__range" data-range></span>
@@ -819,8 +819,8 @@ export class BulkDeleteView extends View {
           <input type="text" class="input" data-search-input placeholder="${_('Search terms...')}" value="${escapeHtml(initial)}" />
         </div>
         <div class="date-range-selector__actions">
-          <button class="btn btn--secondary" data-search-cancel>${_('Cancel')}</button>
-          <button class="btn" data-search-confirm>${_('Search')}</button>
+          <button class="btn-v2 btn-v2--outline" data-search-cancel>${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-search-confirm>${_('Search')}</button>
         </div>
       `;
 
