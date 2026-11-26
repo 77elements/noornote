@@ -11,6 +11,10 @@
 .timeline {
   min-height: 100%;
   display: grid;
+  // Single track that cannot grow past the container: without it an
+  // oversized media min-content (e.g. an intrinsic-width video) blows the
+  // track out, the card runs under the scrollbar and clips the header row.
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
 
   .timeline-header {
