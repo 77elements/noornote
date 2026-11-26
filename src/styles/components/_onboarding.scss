@@ -269,25 +269,6 @@
   }
 }
 
-.backup-confirmation {
-  margin-bottom: $gap * 2;
-
-  .checkbox-label {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: calc($gap / 2);
-    cursor: pointer;
-    color: var(--color-5);
-
-    input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--color-4);
-    }
-  }
-}
-
 .create-account-actions {
   text-align: center;
   padding-top: $gap;

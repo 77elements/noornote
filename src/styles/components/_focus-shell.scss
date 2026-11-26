@@ -2229,7 +2229,7 @@ main.focus-content.focus-fly-v2,
   overflow-y: auto;
   padding: 6px 8px;
   border: 1px solid rgba($color-6, 0.4);
-  border-radius: 6px;
+  border-radius: $radius-xl;
   background: $color-black;
   box-shadow: 0 4px 16px rgba($color-black, 0.6);
   font-family: $font-family-mono;

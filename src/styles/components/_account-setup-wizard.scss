@@ -301,21 +301,6 @@
   gap: $gap;
 }
 
-.wizard-relay-toggle {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: calc($gap / 4);
-  cursor: pointer;
-  @extend %compact;
-  color: var(--color-5);
-  margin: 0;
-
-  input[type="checkbox"] {
-    accent-color: var(--color-4);
-  }
-}
-
 .wizard-relay-remove {
   background: none;
   border: none;
@@ -351,20 +336,6 @@
 
 .wizard-relay-row--selected {
   border: 1px solid var(--color-4);
-}
-
-.wizard-inbox-relay-label {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: $gap;
-  cursor: pointer;
-  margin: 0;
-  width: 100%;
-
-  input[type="checkbox"] {
-    accent-color: var(--color-4);
-  }
 }
 
 // ===========================================
@@ -616,21 +587,6 @@
 
 .wizard-backup-confirmation {
   margin: $gap * 2 0;
-
-  .checkbox-label {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: calc($gap / 2);
-    cursor: pointer;
-    color: var(--color-5);
-
-    input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--color-4);
-    }
-  }
 }
 
 .wizard-credentials-box {

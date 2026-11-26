@@ -114,6 +114,7 @@ const logger = SystemLogger.getInstance();
 // =============================================================================
 
 import { escapeHtml, escapeHtmlAttr } from '../helpers/escapeHtml';
+import { NnDropdown } from '../components/ui/NnDropdown';
 import { ICON_TRASH_16 } from '../helpers/svgIcons';
 import { getTag } from '../helpers/tagUtils';
 
@@ -3730,6 +3731,7 @@ export class NewBookmarkModal {
   private modalService: ModalService;
   private folderService: BookmarkFolderServiceImpl;
   private options: NewBookmarkModalOptions;
+  private folderDropdown: NnDropdown | null = null;
 
   constructor(options: NewBookmarkModalOptions) {
     this.modalService = ModalService.getInstance();
@@ -3747,6 +3749,10 @@ export class NewBookmarkModal {
       showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
+      onClose: () => {
+        this.folderDropdown?.destroy();
+        this.folderDropdown = null;
+      },
     });
 
     setTimeout(() => {
@@ -3761,8 +3767,6 @@ export class NewBookmarkModal {
   private renderContent(): HTMLElement {
     const container = document.createElement('div');
     container.className = 'new-bookmark-modal';
-
-    const folders = this.folderService.getFolders();
 
     container.innerHTML = `
       <div class="new-bookmark-modal__content">
@@ -3790,12 +3794,8 @@ export class NewBookmarkModal {
         </div>
 
         <div class="form-group">
-          <label for="new-bookmark-folder-select">${_('Save to')}</label>
-          <select id="new-bookmark-folder-select" class="input">
-            <option value="">${_('Root Level')}</option>
-            ${folders.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}
-            <option value="__new__">${_('+ Create new folder...')}</option>
-          </select>
+          <label>${_('Save to')}</label>
+          <div data-folder-select-mount></div>
         </div>
 
         <div class="form-group new-bookmark-modal__new-folder-group" style="display: none;">
@@ -3831,9 +3831,6 @@ export class NewBookmarkModal {
     const descriptionInput = document.getElementById(
       'new-bookmark-description-input'
     ) as HTMLInputElement;
-    const folderSelect = document.getElementById(
-      'new-bookmark-folder-select'
-    ) as HTMLSelectElement;
     const newFolderGroup = document.querySelector(
       '.new-bookmark-modal__new-folder-group'
     ) as HTMLElement;
@@ -3843,16 +3840,32 @@ export class NewBookmarkModal {
     const cancelBtn = document.getElementById('new-bookmark-cancel-btn');
     const saveBtn = document.getElementById('new-bookmark-save-btn');
 
-    if (!urlInput || !folderSelect || !cancelBtn || !saveBtn) return;
+    if (!urlInput || !cancelBtn || !saveBtn) return;
 
-    folderSelect.addEventListener('change', () => {
-      if (folderSelect.value === '__new__') {
-        newFolderGroup.style.display = 'block';
-        newFolderInput?.focus();
-      } else {
-        newFolderGroup.style.display = 'none';
-      }
+    this.folderDropdown?.destroy();
+    const folderOptions = [
+      { value: '', label: _('Root Level') },
+      ...this.folderService.getFolders().map(f => ({
+        value: f.id,
+        label: escapeHtml(f.name),
+      })),
+      { value: '__new__', label: _('+ Create new folder...') },
+    ];
+    this.folderDropdown = new NnDropdown({
+      options: folderOptions,
+      selectedValue: '',
+      onChange: value => {
+        if (value === '__new__') {
+          newFolderGroup.style.display = 'block';
+          newFolderInput?.focus();
+        } else {
+          newFolderGroup.style.display = 'none';
+        }
+      },
     });
+    document
+      .querySelector('[data-folder-select-mount]')
+      ?.appendChild(this.folderDropdown.getElement());
 
     const handleSave = () => {
       const url = urlInput.value.trim();
@@ -3871,7 +3884,7 @@ export class NewBookmarkModal {
         return;
       }
 
-      const folderId = folderSelect.value;
+      const folderId = this.folderDropdown?.getValue() || '';
       const newFolderName =
         folderId === '__new__' ? newFolderInput?.value.trim() : undefined;
 

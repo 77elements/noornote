@@ -48,6 +48,14 @@ const FREQUENCY_OPTIONS = [
   { value: 'year', label: 'per year' },
 ];
 
+// Listing status values + UI labels (kind 30402 marketplace listing).
+const STATUS_VALUES = ['active', 'sold', 'inactive'];
+const STATUS_LABELS: Record<string, string> = {
+  active: 'Active',
+  sold: 'Sold',
+  inactive: 'Inactive',
+};
+
 type TabMode = 'edit' | 'preview';
 
 /** Optional exit seam: Focus UI (v2) closes the composer column instead of a classic router navigation. */
@@ -82,6 +90,7 @@ export class ListingEditorView extends View {
   private mentionAutocomplete: MentionAutocomplete | null = null;
   private currencyDropdown: NnDropdown | null = null;
   private frequencyDropdown: NnDropdown | null = null;
+  private statusDropdown: NnDropdown | null = null;
 
   // State
   private currentTab: TabMode = 'edit';
@@ -271,13 +280,6 @@ export class ListingEditorView extends View {
   }
 
   private renderEditMode(): string {
-    const statusOptions = ['active', 'sold', 'inactive'];
-    const statusLabels: Record<string, string> = {
-      active: _('Active'),
-      sold: _('Sold'),
-      inactive: _('Inactive'),
-    };
-
     return `
       <div class="article-editor__form">
         <div class="form__row">
@@ -358,10 +360,8 @@ export class ListingEditorView extends View {
               this.isEditMode
                 ? `
               <div class="form__row">
-                <label for="listing-status">${_('Status')}</label>
-                <select id="listing-status" class="input" data-field="status">
-                  ${statusOptions.map(s => `<option value="${s}" ${this.status === s ? 'selected' : ''}>${statusLabels[s] || s}</option>`).join('')}
-                </select>
+                <label>${_('Status')}</label>
+                <div data-status-mount></div>
               </div>
             `
                 : ''
@@ -509,9 +509,6 @@ export class ListingEditorView extends View {
           case 'identifier':
             this.identifier = target.value;
             break;
-          case 'status':
-            this.status = target.value;
-            break;
         }
 
         this.updateButtonStates();
@@ -529,6 +526,7 @@ export class ListingEditorView extends View {
   private mountPriceDropdowns(): void {
     this.currencyDropdown?.destroy();
     this.frequencyDropdown?.destroy();
+    this.statusDropdown?.destroy();
 
     const currencyMount = this.container.querySelector<HTMLElement>(
       '[data-currency-mount]'
@@ -558,6 +556,25 @@ export class ListingEditorView extends View {
         },
       });
       frequencyMount.appendChild(this.frequencyDropdown.getElement());
+    }
+
+    const statusMount = this.container.querySelector<HTMLElement>(
+      '[data-status-mount]'
+    );
+    if (statusMount) {
+      this.statusDropdown?.destroy();
+      this.statusDropdown = new NnDropdown({
+        options: STATUS_VALUES.map(value => ({
+          value,
+          label: _(STATUS_LABELS[value] ?? value),
+        })),
+        selectedValue: this.status,
+        onChange: value => {
+          this.status = value;
+          this.updateButtonStates();
+        },
+      });
+      statusMount.appendChild(this.statusDropdown.getElement());
     }
   }
 
@@ -799,6 +816,10 @@ export class ListingEditorView extends View {
     if (this.frequencyDropdown) {
       this.frequencyDropdown.destroy();
       this.frequencyDropdown = null;
+    }
+    if (this.statusDropdown) {
+      this.statusDropdown.destroy();
+      this.statusDropdown = null;
     }
     this.container.innerHTML = '';
   }

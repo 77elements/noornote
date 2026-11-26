@@ -49,8 +49,8 @@
 }
 
 // ========================================
-// Legacy Mixins (für schrittweise Migration)
-// TODO: Alle Verwendungen durch neue Mixins ersetzen
+// Legacy down-mixins (max-width) — migrate usages to the min-width mixins;
+// do not add new usages (max-width queries are forbidden, mobile-first).
 // ========================================
 @mixin mobile-down {
   @media (max-width: $breakpoint-tablet - 1px) {

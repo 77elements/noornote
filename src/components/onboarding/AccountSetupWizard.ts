@@ -1928,7 +1928,7 @@ export class AccountSetupWizard {
           </div>
 
           <div class="wizard-backup-confirmation">
-            <label class="checkbox-label">
+            <label class="nn-checkbox">
               <input type="checkbox" data-action="confirm-backup" ${this.backupConfirmed ? 'checked' : ''} />
               <span>${_('I have downloaded and saved my backup')}</span>
             </label>

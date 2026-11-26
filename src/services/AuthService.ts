@@ -827,11 +827,11 @@ export class AuthService {
           If you keep it running, you can log back in without entering your password.
         </p>
         <div style="margin-bottom: 1.5rem;">
-          <label style="display: grid; grid-auto-flow: column; align-items: center; gap: 0.5rem; cursor: pointer; margin-bottom: 0.75rem;">
+          <label class="nn-checkbox nn-checkbox--plain" style="margin-bottom: 0.75rem;">
             <input type="checkbox" id="quit-signer-checkbox" ${lastPreference ? 'checked' : ''}>
             <span>${_('Quit Key Signer as well?')}</span>
           </label>
-          <label style="display: grid; grid-auto-flow: column; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <label class="nn-checkbox nn-checkbox--plain">
             <input type="checkbox" id="remember-checkbox">
             <span>${_("Remember and don't ask again")}</span>
           </label>

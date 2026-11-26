@@ -69,7 +69,7 @@ export class FolderCard {
         showMount
           ? `
         <div class="mounts">
-          <label class="mount" data-mount="profile" title="${_('Show this folder inline on your Profile View')}">
+          <label class="mount nn-checkbox nn-checkbox--plain" data-mount="profile" title="${_('Show this folder inline on your Profile View')}">
             <span>${_('Profile')}</span>
             <input type="checkbox" ${isMounted ? 'checked' : ''} />
           </label>

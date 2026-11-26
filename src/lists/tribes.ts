@@ -85,6 +85,7 @@ import { PlatformService } from '../services/PlatformService';
 import { escapeHtml, escapeHtmlAttr } from '../helpers/escapeHtml';
 import { ICON_TRASH_16 } from '../helpers/svgIcons';
 import { MoveDropdown } from '../components/ui/MoveDropdown';
+import { NnDropdown } from '../components/ui/NnDropdown';
 import { getTag } from '../helpers/tagUtils';
 
 const logger = SystemLogger.getInstance();
@@ -2918,9 +2919,6 @@ export class TribeManager {
    */
   private addNewMember(): void {
     const allTribes = getFolders();
-    const tribeOptions = allTribes
-      .map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`)
-      .join('');
 
     const container = document.createElement('div');
     container.className = 'new-bookmark-modal';
@@ -2940,10 +2938,8 @@ export class TribeManager {
         </div>
 
         <div class="form-group">
-          <label for="tribe-select">${_('Tribe')}</label>
-          <select id="tribe-select" class="input">
-            ${allTribes.length === 0 ? `<option value="">${_('No tribes available')}</option>` : tribeOptions}
-          </select>
+          <label>${_('Tribe')}</label>
+          <div data-tribe-select-mount></div>
         </div>
 
         <div class="new-bookmark-modal__actions">
@@ -2957,6 +2953,8 @@ export class TribeManager {
       </div>
     `;
 
+    let tribeDropdown: NnDropdown | null = null;
+
     this.modalService.show({
       title: _('Add Members to Tribe'),
       content: container,
@@ -2964,19 +2962,38 @@ export class TribeManager {
       showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
+      onClose: () => {
+        tribeDropdown?.destroy();
+        tribeDropdown = null;
+      },
     });
 
     setTimeout(async () => {
       const input = document.getElementById(
         'tribe-member-input'
       ) as HTMLTextAreaElement;
-      const tribeSelect = document.getElementById(
-        'tribe-select'
-      ) as HTMLSelectElement;
       const cancelBtn = document.getElementById('tribe-member-cancel-btn');
       const saveBtn = document.getElementById('tribe-member-save-btn');
 
       input?.focus();
+
+      const tribeMount = container.querySelector<HTMLElement>(
+        '[data-tribe-select-mount]'
+      );
+      if (tribeMount) {
+        tribeDropdown = new NnDropdown({
+          options:
+            allTribes.length === 0
+              ? [{ value: '', label: _('No tribes available') }]
+              : allTribes.map(t => ({
+                  value: t.id,
+                  label: escapeHtml(t.name),
+                })),
+          selectedValue: '',
+          onChange: () => {},
+        });
+        tribeMount.appendChild(tribeDropdown.getElement());
+      }
 
       const { MentionAutocomplete } = await import(
         '../components/mentions/MentionAutocomplete'
@@ -2987,7 +3004,7 @@ export class TribeManager {
       mentionAutocomplete.init();
 
       const handleSave = async () => {
-        const selectedTribeId = tribeSelect?.value;
+        const selectedTribeId = tribeDropdown?.getValue() || '';
         const inputValue = input?.value.trim();
 
         if (!selectedTribeId || !inputValue) {
