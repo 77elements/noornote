@@ -286,10 +286,6 @@ export class App {
           currentUser.npub
         );
         await ModuleLoader.getInstance().awaitReady();
-
-        // Restore the secondary pane (scc) from ?scc= now that the layout,
-        // modules and session are ready (lists/views need a logged-in user).
-        this.viewMountingService.getMainLayout()?.restoreSccFromUrl();
       }
     }
 

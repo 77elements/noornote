@@ -24,7 +24,6 @@ import {
 } from './transport/NostrTransport';
 import { ModuleLoader } from '../core/ModuleLoader';
 import { AddonLoader } from '../addons/AddonLoader';
-import { ViewMountingService } from './ViewMountingService';
 import { isFocusUiActive } from '../helpers/focusUiSetting';
 import {
   evaluateLoadGuard,
@@ -47,7 +46,7 @@ export interface DevLoadSnapshot {
   timeoutsActive: number;
   modules: { loaded: string[]; registered: number };
   addons: { loaded: string[]; registered: number };
-  v1: { mainLayoutMounted: boolean; primaryContentChildren: number };
+  v1: { primaryContentChildren: number };
   sections: Record<string, unknown>;
 }
 
@@ -185,7 +184,6 @@ function gatherSnapshot(): DevLoadSnapshot {
 
   const modules = ModuleLoader.getInstance().listLoadState();
   const addons = AddonLoader.getInstance().listLoadState();
-  const mainLayout = ViewMountingService.getInstance().getMainLayout();
   const primaryContent = document.querySelector('.primary-content');
 
   const sectionData: Record<string, unknown> = {};
@@ -216,7 +214,6 @@ function gatherSnapshot(): DevLoadSnapshot {
       registered: addons.length,
     },
     v1: {
-      mainLayoutMounted: mainLayout !== null,
       primaryContentChildren: primaryContent?.childElementCount ?? 0,
     },
     sections: sectionData,

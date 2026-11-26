@@ -49,10 +49,10 @@ import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../services/PerAccountLocalStorage';
-import { NotificationsBadgeManager } from '../components/layout/managers/NotificationsBadgeManager';
-import { DMBadgeManager } from '../components/layout/managers/DMBadgeManager';
-import { HamburgerBadgeManager } from '../components/layout/managers/HamburgerBadgeManager';
-import { ListsCountManager } from '../components/layout/managers/ListsCountManager';
+import { NotificationsBadgeManager } from '../components/badges/NotificationsBadgeManager';
+import { DMBadgeManager } from '../components/badges/DMBadgeManager';
+import { HamburgerBadgeManager } from '../components/badges/HamburgerBadgeManager';
+import { ListsCountManager } from '../components/badges/ListsCountManager';
 import {
   FOCUS_DOMAINS,
   type FocusDomainDef,

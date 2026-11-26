@@ -23,9 +23,7 @@ export const mediaSurface = async (): Promise<FocusDomainSurface> => {
   const surface = new FocusListDetailSurface({
     listRoute: '/media',
     createList: async () => {
-      const { SccMediaFeed } = await import(
-        '../components/layout/partials/SccMediaFeed'
-      );
+      const { SccMediaFeed } = await import('../components/feeds/SccMediaFeed');
       const { encodeNevent } = await import('../services/NostrToolsAdapter');
       const { getViewNavigationController } = await import(
         '../services/ViewNavigationController'

@@ -12,7 +12,7 @@ import { AuthService } from '../../services/AuthService';
 import { SystemLogger } from '../../services/SystemLogger';
 import { Router } from '../../services/Router';
 import { PlatformService } from '../../services/PlatformService';
-import { LayoutService } from '../../services/LayoutService';
+import { readScreenSizeSentinel } from '../../helpers/screenSize';
 import { getFocusUiAuthHost } from '../../helpers/focusUiAuthHost';
 import QRCode from 'qrcode';
 
@@ -103,8 +103,7 @@ export class AuthComponent {
     // (responsive devtools). The login UI then collapses the QR section
     // and offers a deep-link Amber button instead.
     const isMobileLayout =
-      platform.isAndroid ||
-      LayoutService.getInstance().getCurrentMode() === 'phone';
+      platform.isAndroid || readScreenSizeSentinel() === 'phone';
     // Single Amber button — same label everywhere. Handler branches on
     // platform: Capacitor APK uses the NIP-55 plugin (direct intent),
     // mobile-web uses the nostrconnect:// deep-link (Amber registered as

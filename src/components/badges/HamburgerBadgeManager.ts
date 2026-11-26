@@ -7,11 +7,11 @@
  * @used-by MainLayout
  */
 
-import { TypedEventBus } from '../../../core/TypedEventBus';
-import { AuthService } from '../../../services/AuthService';
-import { ModuleLoader } from '../../../core/ModuleLoader';
-import type { NotificationsModuleApi } from '../../../modules/notifications/contracts';
-import type { DMsModuleApi } from '../../../modules/dms/contracts';
+import { TypedEventBus } from '../../core/TypedEventBus';
+import { AuthService } from '../../services/AuthService';
+import { ModuleLoader } from '../../core/ModuleLoader';
+import type { NotificationsModuleApi } from '../../modules/notifications/contracts';
+import type { DMsModuleApi } from '../../modules/dms/contracts';
 
 export class HamburgerBadgeManager {
   private eventBus: TypedEventBus;

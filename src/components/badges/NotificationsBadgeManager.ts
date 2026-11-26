@@ -8,10 +8,10 @@
  * NotificationsOrchestrator loaded lazily to keep it out of main bundle.
  */
 
-import { TypedEventBus } from '../../../core/TypedEventBus';
-import { AuthService } from '../../../services/AuthService';
-import { ModuleLoader } from '../../../core/ModuleLoader';
-import type { NotificationsModuleApi } from '../../../modules/notifications/contracts';
+import { TypedEventBus } from '../../core/TypedEventBus';
+import { AuthService } from '../../services/AuthService';
+import { ModuleLoader } from '../../core/ModuleLoader';
+import type { NotificationsModuleApi } from '../../modules/notifications/contracts';
 
 export class NotificationsBadgeManager {
   private eventBus: TypedEventBus;

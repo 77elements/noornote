@@ -1,17 +1,17 @@
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
-import { _ } from '../../../i18n';
-import { getAllFollowedPubkeys } from '../../../lists/follows';
-import { fetchEvents } from '../../../lists/relays';
-import { PictureNoteProcessor } from '../../ui/note-processing/PictureNoteProcessor';
-import { VideoNoteProcessor } from '../../ui/note-processing/VideoNoteProcessor';
-import { UserProfileService } from '../../../services/UserProfileService';
-import { Router } from '../../../services/Router';
-import { InfiniteScroll } from '../../ui/InfiniteScroll';
-import { hexToNpub } from '../../../helpers/nip19';
-import { formatTimestamp } from '../../../helpers/formatTimestamp';
-import { escapeHtml, escapeHtmlAttr } from '../../../helpers/escapeHtml';
-import { getTag } from '../../../helpers/tagUtils';
-import type { MediaContent } from '../../../helpers/renderMediaContent';
+import { _ } from '../../i18n';
+import { getAllFollowedPubkeys } from '../../lists/follows';
+import { fetchEvents } from '../../lists/relays';
+import { PictureNoteProcessor } from '../ui/note-processing/PictureNoteProcessor';
+import { VideoNoteProcessor } from '../ui/note-processing/VideoNoteProcessor';
+import { UserProfileService } from '../../services/UserProfileService';
+import { Router } from '../../services/Router';
+import { InfiniteScroll } from '../ui/InfiniteScroll';
+import { hexToNpub } from '../../helpers/nip19';
+import { formatTimestamp } from '../../helpers/formatTimestamp';
+import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
+import { getTag } from '../../helpers/tagUtils';
+import type { MediaContent } from '../../helpers/renderMediaContent';
 
 const BATCH_SIZE = 12;
 
