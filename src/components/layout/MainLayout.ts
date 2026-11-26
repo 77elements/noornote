@@ -54,9 +54,8 @@ import { ArticleTimeline } from '../article/ArticleTimeline';
 import { SccMediaFeed } from './partials/SccMediaFeed';
 import { SccRecipeFeed } from './partials/SccRecipeFeed';
 import { ListsMenuPartial } from './partials/ListsMenuPartial';
-import { ListsCountManager } from './managers/ListsCountManager';
 import { NavWheelPartial } from './partials/NavWheelPartial';
-import { applyNavMode, isNavWheelActive } from '../../helpers/navModeSetting';
+import { applyNavMode } from '../../helpers/navModeSetting';
 import {
   isFocusUiActive,
   isFocusDomainHidden,
@@ -164,7 +163,6 @@ export class MainLayout {
   private navWheel: NavWheelPartial | null = null;
   private hamburgerBadgeManager: HamburgerBadgeManager | null = null;
   private listsMenu: ListsMenuPartial | null = null;
-  private listsCountManager: ListsCountManager | null = null;
   private currentListView: ListViewPartial | null = null;
   /**
    * Tracks an open external user-list (a target's follows/followers) so syncScc
@@ -221,7 +219,6 @@ export class MainLayout {
     // circle — the classic scc/aside instance stays unconstructed, so a
     // search is not double-executed (its listeners would race the object's)
     // and no ?scc= is written over the shell's URL.
-    if (!isFocusUiEnabled()) void this.initializeGlobalSearchView();
     this.setupActiveNavigation();
     this.setupBackBar();
     this.initializeViewTabManager();
@@ -278,44 +275,6 @@ export class MainLayout {
     });
   }
 
-  /**
-   * Initialize managers (Bookmark, Follow, Mute, Tribe, Badge, Lists Menu)
-   *
-   * Focus UI (v2): skipped — these managers are v1 sidebar machinery; the
-   * v2 objects create their own manager instances when opened. Re-created
-   * by the settings:focus-ui-changed bridge on the way back to classic.
-   */
-  private async loadListManagers(): Promise<void> {
-    if (isFocusUiEnabled() || this.followManager) return;
-    const [{ FollowListManager }, { MuteListManager }] = await Promise.all([
-      import('../../lists/follows'),
-      import('../../lists/mutes'),
-    ]);
-    this.followManager = new FollowListManager(this.element);
-    this.muteManager = new MuteListManager(this.element);
-
-    // Bookmarks addon: lazy-load only when enabled
-    const { isBookmarksEnabled } = await import('../../addons/bookmarks/index');
-    if (isBookmarksEnabled()) {
-      const { BookmarkManager } = await import('../../lists/bookmarks');
-      this.bookmarkManager = new BookmarkManager(this.element);
-
-      // Read-state sync (unread counter) — no-op unless the sync toggle in
-      // the bookmarks addon settings is on (docs/todos/unread-bookmarks.md).
-      const { BookmarkReadStateService } = await import(
-        '../../services/BookmarkReadStateService'
-      );
-      await BookmarkReadStateService.getInstance().start();
-    }
-
-    // Tribes addon: lazy-load only when enabled
-    const { isTribesEnabled } = await import('../../addons/tribes/index');
-    if (isTribesEnabled()) {
-      const { TribeManager } = await import('../../lists/tribes');
-      this.tribeManager = new TribeManager(this.element);
-    }
-  }
-
   private initializeManagers(): void {
     // Navigation mode gate: `classic-nav` on <html> decides wheel vs. list.
     applyNavMode();
@@ -328,19 +287,8 @@ export class MainLayout {
     // widget for the hidden-objects load promise).
     registerLoadHudTrigger();
 
-    // Lazy-load list managers (they pull in heavy deps)
-    void this.loadListManagers();
-
     // Nav wheel (default nav mode) into the sidebar top slot
     this.mountNavWheel();
-
-    // Notification + DM badges live inside the visible nav container
-    this.setupBadgeManagers();
-
-    // Classic-Menu switch: badge nodes swap between wheel and classic list
-    this.eventBus.on('settings:nav-mode-changed', () => {
-      this.setupBadgeManagers();
-    });
 
     // Initialize DMToastNotifier — toasts on incoming DMs (unknown senders
     // land in the Unknown tab; known senders only bump the sidebar diode).
@@ -387,17 +335,6 @@ export class MainLayout {
       } else {
         listsMenuContainer.appendChild(menuEl);
       }
-    }
-
-    // Item counters on the Lists submenu (bookmarks/follows/mutes/tribes).
-    // Scope = whole layout: the manager also drives the bookmark unread
-    // diodes on the nav wheel's Lists item and the /lists overview tile.
-    // Created AFTER the accordion is in the DOM so its first update finds
-    // the count span.
-    // Focus UI (v2): the sidebar (and its counters) is display:none — the
-    // shell mounts its own ListsCountManager on the diodes. Skip here.
-    if (!isFocusUiEnabled()) {
-      this.listsCountManager = new ListsCountManager(this.element);
     }
 
     // Addons: always-visible sidebar entry
@@ -814,7 +751,7 @@ export class MainLayout {
 
   /**
    * Re-initialize addon list managers after auth is available.
-   * On startup, loadListManagers() may run before auth completes,
+   * On startup the sidebar entries may render before auth completes,
    * causing PerAccountLocalStorage to return defaults (disabled).
    */
   private async initializeAddonsAfterAuth(): Promise<void> {
@@ -849,34 +786,9 @@ export class MainLayout {
   }
 
   /**
-   * Initialize global search view
-   * Mounts in scc (default/right-pane mode) or intercepts events for pcc rendering (tablet mode)
-   */
-  private async initializeGlobalSearchView(): Promise<void> {
-    const { GlobalSearchView } = await import('../search/GlobalSearchView');
-    this.globalSearchView = new GlobalSearchView();
-    // The search tab activates/closes inside GlobalSearchView; let it trigger the
-    // single ?scc= writer here so search state is persisted like the other tabs.
-    this.globalSearchView.onSccChange = () => this.syncScc();
-
-    // Mount in secondary content unless tablet/mobile mode
-    if (this.layoutService.isSecondaryVisible()) {
-      const secondaryContent = this.element.querySelector(
-        '.secondary-content-body'
-      );
-      if (secondaryContent) {
-        secondaryContent.appendChild(this.globalSearchView.getElement());
-      }
-    }
-
-    // Intercept search events for tablet mode to render in pcc
-    this.setupSearchEventInterceptors();
-  }
-
-  /**
    * SCC mount/unmount on layout mode changes. Registered synchronously in
-   * the constructor (NOT inside the async initializeGlobalSearchView) so a
-   * mode switch can never slip through before the listener exists.
+   * the constructor so a mode switch can never slip through before the
+   * listener exists.
    *
    * Hidden must mean NOT mounted: in tablet/phone modes the scc default
    * content is torn down (the feeds would otherwise keep fetching and
@@ -926,134 +838,16 @@ export class MainLayout {
 
     // Focus shell: the classic chrome (incl. the scc column) is fully
     // display:none while active — the default tab content must not stay
-    // mounted underneath. Remount on the way back to the classic interface.
-    // v1 machinery (badge/count/list managers) follows the same gate:
-    // destroyed under v2 (no double EventBus/relay traffic with the
-    // shell's own managers), re-created on the way back.
+    // mounted underneath.
     this.eventBus.on(
       'settings:focus-ui-changed',
       (data: { enabled: boolean }) => {
         if (data.enabled) {
           this.unmountSccDefaultContent();
           this.teardownClassicListManagers();
-        } else {
-          this.mountSystemLogPanel();
-          this.activateSccDefault(getSccDefaultTab());
-          this.setupBadgeManagers();
-          this.recreateListsCountManager();
-          void this.loadListManagers();
         }
       }
     );
-  }
-
-  /**
-   * Setup search event interceptors for tablet mode
-   * Intercepts search events with HIGH PRIORITY (before GlobalSearchView)
-   * In tablet mode: Prevents GlobalSearchView from processing tab creation, renders in pcc instead
-   */
-  private setupSearchEventInterceptors(): void {
-    // NOTE: TypedEventBus processes listeners in registration order
-    // These are registered FIRST (in MainLayout constructor) before GlobalSearchView
-
-    // Intercept global search (Cmd+K → search query) with high priority
-    this.eventBus.on('globalSearch:start', (data: { query: string }) => {
-      if (!this.layoutService.isSecondaryVisible()) {
-        // Wide/Mobile mode: Render search in primary content
-        this.renderSearchInPrimaryContent('global', data.query);
-      }
-      // Default/Right-pane mode: Let GlobalSearchView handle it (via its own listener)
-    });
-
-    // Intercept hashtag search (click on hashtag)
-    this.eventBus.on('hashtagSearch:start', (data: { hashtag: string }) => {
-      if (!this.layoutService.isSecondaryVisible()) {
-        // Wide/Mobile mode: Render search in primary content
-        this.renderSearchInPrimaryContent('hashtag', data.hashtag);
-      }
-      // Default/Right-pane mode: Let GlobalSearchView handle it (via its own listener)
-    });
-
-    // Intercept profile search (profile search component)
-    this.eventBus.on(
-      'profileSearch:complete',
-      (data: {
-        query: string;
-        results: { pubkey: string }[];
-        meta: string;
-      }) => {
-        if (!this.layoutService.isSecondaryVisible()) {
-          // Wide/Mobile mode: Render search in primary content
-          this.renderSearchInPrimaryContent('profile', data.query);
-        }
-        // Default/Right-pane mode: Let GlobalSearchView handle it (via its own listener)
-      }
-    );
-  }
-
-  /**
-   * Render search results in primary content (tablet mode only)
-   */
-  private renderSearchInPrimaryContent(
-    searchType: 'global' | 'hashtag' | 'profile',
-    query: string
-  ): void {
-    const primaryContent = this.element.querySelector('.primary-content');
-    if (!primaryContent) return;
-
-    // Clear primary content
-    primaryContent.innerHTML = '';
-
-    // Create container for search
-    const searchContainer = document.createElement('div');
-    searchContainer.className = 'search-view-primary';
-
-    // Add header with title and back button
-    const header = document.createElement('div');
-    header.className = 'search-view-primary__header';
-
-    const title =
-      searchType === 'hashtag'
-        ? `#${query}`
-        : searchType === 'profile'
-          ? _('Profile: %s', query)
-          : _('Search: %s', query);
-
-    // Create back button with direct event handler
-    const backBtn = document.createElement('button');
-    backBtn.type = 'button';
-    backBtn.className = 'btn-icon search-view-primary__back';
-    backBtn.title = _('Back to timeline');
-    backBtn.innerHTML = `
-      <svg width="24" height="24"><use href="#icon-back"/></svg>
-    `;
-    backBtn.addEventListener('click', () => {
-      Router.getInstance().navigate('/');
-    });
-
-    const titleEl = document.createElement('h1');
-    titleEl.className = 'search-view-primary__title';
-    titleEl.textContent = title;
-
-    header.appendChild(backBtn);
-    header.appendChild(titleEl);
-
-    // Add content container
-    const content = document.createElement('div');
-    content.className = 'search-view-primary__content';
-
-    searchContainer.appendChild(header);
-    searchContainer.appendChild(content);
-    primaryContent.appendChild(searchContainer);
-
-    // Mount GlobalSearchView content in pcc
-    if (this.globalSearchView) {
-      const searchElement = this.globalSearchView.getElement();
-      content.appendChild(searchElement);
-
-      // Ensure search content is visible (remove tab-content class behavior)
-      searchElement.classList.add('tab-content--active');
-    }
   }
 
   /**
@@ -1175,12 +969,6 @@ export class MainLayout {
 
     // Wheel counterpart (wheel has its own viewClass→item mapping)
     this.navWheel?.setActive(viewClass);
-
-    // The nav wheel's Lists diode lives in this persistent DOM, so this
-    // pre-mount moment is fine for it. The /lists overview tile is NOT — it
-    // is built fresh by an async factory AFTER this event; its diode
-    // re-syncs via 'lists:overview-mounted' (ListsOverviewView.resume()).
-    if (viewClass === 'lov') void this.listsCountManager?.updateCounts();
   }
 
   /**
@@ -1661,8 +1449,7 @@ export class MainLayout {
   /**
    * Focus UI (v2) teardown: the classic sidebar machinery stops while the
    * shell is active (the shell runs its own managers on the diodes).
-   * Destroys what exists; re-created by setupBadgeManagers /
-   * recreateListsCountManager / loadListManagers on the way back.
+   * Destroys what exists.
    *
    * NOT stopped here: BookmarkReadStateService — it is part of the bookmark
    * diode (cross-device read-marker sync) and keeps running under v2
@@ -1673,8 +1460,6 @@ export class MainLayout {
     this.dmBadgeManager?.destroy();
     this.badgeManager = null;
     this.dmBadgeManager = null;
-    this.listsCountManager?.destroy();
-    this.listsCountManager = null;
     this.followManager?.destroy();
     this.followManager = null;
     this.muteManager?.destroy();
@@ -1683,46 +1468,6 @@ export class MainLayout {
     this.bookmarkManager = null;
     this.tribeManager?.destroy();
     this.tribeManager = null;
-  }
-
-  /** Re-create the sidebar Lists-counter manager (focus-ui switch-back). */
-  private recreateListsCountManager(): void {
-    if (this.listsCountManager || isFocusUiEnabled()) return;
-    this.listsCountManager = new ListsCountManager(this.element);
-  }
-
-  /**
-   * (Re-)create the notifications/DM badge managers targeting the badge
-   * elements of the VISIBLE nav container. Called on boot and whenever the
-   * Classic-Menu switch flips (the wheel and the classic list each carry
-   * their own badge nodes).
-   */
-  private setupBadgeManagers(): void {
-    this.badgeManager?.destroy();
-    this.dmBadgeManager?.destroy();
-    this.badgeManager = null;
-    this.dmBadgeManager = null;
-
-    // Focus UI (v2): the shell mounts its own badge managers on the
-    // shell diodes — the hidden classic sidebar must not run duplicates
-    // (double EventBus traffic, double relay fetches).
-    if (isFocusUiEnabled()) return;
-
-    const scope = isNavWheelActive() ? '.nn-wheel' : '.primary-nav';
-
-    const badgeElement = this.element.querySelector(
-      `${scope} .notifications-badge`
-    ) as HTMLElement | null;
-    if (badgeElement) {
-      this.badgeManager = new NotificationsBadgeManager(badgeElement);
-    }
-
-    const dmBadgeElement = this.element.querySelector(
-      `${scope} .dm-badge`
-    ) as HTMLElement | null;
-    if (dmBadgeElement) {
-      this.dmBadgeManager = new DMBadgeManager(dmBadgeElement);
-    }
   }
 
   /**
@@ -3475,11 +3220,6 @@ export class MainLayout {
     // Destroy managers
     if (this.bookmarkManager) {
       this.bookmarkManager.destroy();
-    }
-
-    if (this.listsCountManager) {
-      this.listsCountManager.destroy();
-      this.listsCountManager = null;
     }
 
     if (this.badgeManager) {

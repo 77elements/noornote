@@ -29,8 +29,6 @@ import {
   isHighlightHiddenFor,
   setHighlightHiddenFor,
 } from '../../helpers/highlightSetting';
-import { ProfileEditModal } from '../profile/ProfileEditModal';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
 import { QRCodeModal } from '../qrcode/QRCodeModal';
 import { decodeNip19 } from '../../services/NostrToolsAdapter';
@@ -942,15 +940,8 @@ export class ProfileView extends View {
       if (!isAuthenticated) return;
 
       // Focus UI (v2): the flat profile editor view (/profile/edit) —
-      // same seam as the note composer. Classic: the modal.
-      if (isFocusUiEnabled()) {
-        delegateToFocusUi('profile-edit');
-        return;
-      }
-
-      // Open profile edit modal
-      const profileEditModal = ProfileEditModal.getInstance();
-      void profileEditModal.show();
+      // same seam as the note composer.
+      delegateToFocusUi('profile-edit');
     });
   }
 

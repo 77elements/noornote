@@ -16,7 +16,6 @@ import { Router } from './Router';
 import { NavigationDispatcher } from './NavigationDispatcher';
 import { ViewLifecycleManager } from './ViewLifecycleManager';
 import { SystemLogger } from './SystemLogger';
-import { isFocusUiEnabled } from '../helpers/focusUiSetting';
 import { _ } from '../i18n';
 
 /**
@@ -33,14 +32,6 @@ const FOCUS_UI_ALLOWED_VIEWS = new Set([
   'not-logged-in',
   'profile-setup',
 ]);
-
-/**
- * Views that exist only under the Focus UI (the flat composers). The
- * classic interface renders its own composers (PostNoteModal /
- * ReplyModal) — a classic navigation onto these routes must not mount
- * the v2 view (interface separation, v1 look = release parity).
- */
-const FOCUS_UI_ONLY_VIEWS = new Set(['new-note', 'note-reply']);
 
 type ViewFactory = (
   param?: string
@@ -87,11 +78,9 @@ export class ViewMountingService {
    */
   public async mountView(viewType: string, param?: string): Promise<void> {
     // Focus UI (v2): the shell owns the screen — classic views never mount
-    // (their constructors fetch feeds). Hard switch: v1 behavior untouched
-    // when the flag is off; auth/onboarding views stay available. The
-    // mirror gate: v2-only views (flat composers) never mount in classic.
-    if (isFocusUiEnabled() && !FOCUS_UI_ALLOWED_VIEWS.has(viewType)) return;
-    if (!isFocusUiEnabled() && FOCUS_UI_ONLY_VIEWS.has(viewType)) return;
+    // (their constructors fetch feeds). Auth/onboarding views stay
+    // available (FOCUS_UI_ALLOWED_VIEWS).
+    if (!FOCUS_UI_ALLOWED_VIEWS.has(viewType)) return;
     const primaryContent = document.querySelector('.primary-content');
     if (!primaryContent) return;
 

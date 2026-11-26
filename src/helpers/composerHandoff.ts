@@ -10,7 +10,6 @@ import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import type { HighlightSource } from '../components/post/PostNoteModal';
 import { encodeNaddr } from '../services/NostrToolsAdapter';
 import { encodeNeventWithHints } from './encodeNeventWithHints';
-import { isFocusUiEnabled } from './focusUiSetting';
 import { delegateToFocusUi } from './focusUiNavigation';
 
 export interface PendingReplyParent {
@@ -81,9 +80,8 @@ function canonicalReplyRef(fallback: string, event?: NostrEvent): string {
 
 /**
  * Open the note composer with an optional prefill/highlight request.
- * Focus UI: stash the request and open the flat composer view via the
- * focus navigation seam (/timeline/new-note). Classic: the PostNoteModal
- * (unchanged v1 behavior).
+ * Stashes the request and opens the flat composer view via the focus
+ * navigation seam (/timeline/new-note).
  */
 export function openNoteComposer(
   request: string | PendingComposerRequest = {}
@@ -94,23 +92,16 @@ export function openNoteComposer(
     // park the cursor at the very start.
     request = { initialContent: `\n\n${request}`, cursorAtStart: true };
   }
-  if (isFocusUiEnabled()) {
-    setPendingComposerRequest(
-      typeof request === 'string' ? { initialContent: request } : request
-    );
-    delegateToFocusUi('new-note');
-    return;
-  }
-  void import('../components/post/PostNoteModal').then(({ PostNoteModal }) =>
-    PostNoteModal.getInstance().show(request as string | PendingComposerRequest)
+  setPendingComposerRequest(
+    typeof request === 'string' ? { initialContent: request } : request
   );
+  delegateToFocusUi('new-note');
 }
 
 /**
  * Open the reply composer for a parent event (NIP-10 reply or NIP-22
- * comment — decided inside the composer). Focus UI: the flat reply view
- * at /note/:ref/reply (or /article/:naddr/reply) via the focus seam.
- * Classic: the ReplyModal (classic interface look).
+ * comment — decided inside the composer): the flat reply view at
+ * /note/:ref/reply (or /article/:naddr/reply) via the focus seam.
  *
  * @param parentRef - Parent reference as the caller has it (hex id,
  *   nevent/note/naddr); canonicalized for the URL when the event is at hand.
@@ -123,18 +114,12 @@ export function openReplyComposer(
   initialContent?: string
 ): void {
   const ref = canonicalReplyRef(parentRef, parentEvent);
-  if (isFocusUiEnabled()) {
-    setPendingComposerRequest({
-      ...(initialContent ? { initialContent } : {}),
-      replyParent: {
-        ref,
-        ...(parentEvent ? { event: parentEvent } : {}),
-      },
-    });
-    delegateToFocusUi('note-reply', ref);
-    return;
-  }
-  void import('../components/reply/ReplyModal').then(({ ReplyModal }) =>
-    ReplyModal.getInstance().show(ref, parentEvent, initialContent)
-  );
+  setPendingComposerRequest({
+    ...(initialContent ? { initialContent } : {}),
+    replyParent: {
+      ref,
+      ...(parentEvent ? { event: parentEvent } : {}),
+    },
+  });
+  delegateToFocusUi('note-reply', ref);
 }

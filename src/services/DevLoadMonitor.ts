@@ -25,7 +25,7 @@ import {
 import { ModuleLoader } from '../core/ModuleLoader';
 import { AddonLoader } from '../addons/AddonLoader';
 import { ViewMountingService } from './ViewMountingService';
-import { isFocusUiActive, isFocusUiEnabled } from '../helpers/focusUiSetting';
+import { isFocusUiActive } from '../helpers/focusUiSetting';
 import {
   evaluateLoadGuard,
   resolveExpectationsForHiddenState,
@@ -198,7 +198,7 @@ function gatherSnapshot(): DevLoadSnapshot {
   });
 
   return {
-    focusUi: isFocusUiEnabled(),
+    focusUi: true,
     focusUiActive: isFocusUiActive(),
     relaySubscriptions: transport.getLiveSubscriptionSnapshot(),
     intervals: Array.from(trackedIntervals.values()).map(entry => ({

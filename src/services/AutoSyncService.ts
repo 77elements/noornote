@@ -94,7 +94,7 @@ export class AutoSyncService {
   // Flag to prevent sync loops
   private isSyncing: Set<ListType> = new Set();
 
-  // Focus UI (v2) pause — see pauseForFocusUi/resumeFromFocusUi.
+  // Focus UI (v2) pause — see pauseForFocusUi.
   private focusUiPaused = false;
 
   private constructor() {
@@ -151,14 +151,6 @@ export class AutoSyncService {
     this.clearAllTimers();
     this.stopPeriodicSync();
     this.cancelStartupSync();
-  }
-
-  /** Leave the Focus UI (v2): re-arm the easy-mode sync (idempotent). */
-  public resumeFromFocusUi(): void {
-    this.focusUiPaused = false;
-    if (this.authService.getCurrentUser() && isEasyMode()) {
-      this.scheduleStartupSync();
-    }
   }
 
   /**

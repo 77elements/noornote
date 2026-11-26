@@ -47,7 +47,6 @@ import {
   isClassicMenuEnabled,
   setClassicMenuEnabled,
 } from '../../helpers/navModeSetting';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { ModuleLoader } from '../../core/ModuleLoader';
 import type { SettingsModuleApi } from '../../modules/settings/contracts';
 import { _, availableLanguages, getUiLocale, setUiLocale } from '../../i18n';
@@ -132,7 +131,7 @@ export class UISettingsSection extends SettingsSection {
           </div>
         </section>
 
-        <section class="section${isFocusUiEnabled() ? ' is-hidden' : ''}" id="layout-mode-section">
+        <section class="section is-hidden" id="layout-mode-section">
           <div class="setting">
             <span class="setting__label">${_('Layout Mode')}</span>
             <div class="setting__control layout-mode-dropdown-container"></div>
