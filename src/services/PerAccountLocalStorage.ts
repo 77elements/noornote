@@ -145,8 +145,8 @@ export const StorageKeys = {
   // satellites (circle move/hide, stack tools, widget move) render
   // hidden. Per-account view preference.
   FOCUS_UI_ARRANGE_POSITIONS: 'noornote_focus_ui_arrange_positions_map',
-  // Global back bar (per-account): true (default) = show the .nn-back-bar Back
-  // button above the primary content bottom edge. See helpers/backBarSetting.ts.
+  // Legacy (v1 global back bar, consumers removed): the stored value is
+  // kept untouched — migration rule, keys are never renamed.
   BACK_BAR_ENABLED: 'noornote_back_bar_enabled_map',
 
   // Privacy (per-account)

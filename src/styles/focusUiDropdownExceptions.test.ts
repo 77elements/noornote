@@ -1,11 +1,11 @@
 /**
  * v2 Focus-UI dropdown exception — regression guard for the reaction pills.
  *
- * What broke: the shell's v2 outline aesthetic (`html.ui--focus .nn-dropdown`
- * → 2px accent ring on every dropdown trigger) reached the reaction pulldown
- * pills rendered by buildEmojiMenu(). The pills' own v1 badge-row already
- * paints a 1px hover border — the ring doubled it into a two-ring hover
- * state, and even the idle pill carried the foreign 2px ring.
+ * What broke: the shell's v2 outline aesthetic (`.nn-dropdown` → 2px accent
+ * ring on every dropdown trigger) reached the reaction pulldown pills
+ * rendered by buildEmojiMenu(). The pills' own v1 badge-row already paints
+ * a 1px hover border — the ring doubled it into a two-ring hover state,
+ * and even the idle pill carried the foreign 2px ring.
  *
  * The exception is keyed to the COMPONENT (.reaction-menu), not to a host
  * container: buildEmojiMenu() is the single creation site and the same
@@ -50,7 +50,7 @@ describe('v2 dropdown exception for reaction pulldowns (compiled cascade)', () =
     const v2Ring = rules().find(
       r =>
         r.selector ===
-          'html.ui--focus .nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) .nn-dropdown__trigger' &&
+          '.nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) .nn-dropdown__trigger' &&
         r.body.includes('border: 2px solid var(--color-4)')
     );
     expect(
@@ -59,7 +59,7 @@ describe('v2 dropdown exception for reaction pulldowns (compiled cascade)', () =
     ).toBeTruthy();
   });
 
-  it('reaction menu triggers keep the v1 recipe (no ring under the shell gate)', () => {
+  it('reaction menu triggers keep the v1 recipe (no ring)', () => {
     // A selector may legitimately carry the exclusion itself (:not(.reaction-menu))
     // — strip it before testing whether a rule TARGETS reaction menus.
     const ringed = rules().filter(
@@ -67,7 +67,6 @@ describe('v2 dropdown exception for reaction pulldowns (compiled cascade)', () =
         r.selector
           .replace(/:not\(\.reaction-menu\)/g, '')
           .includes('.reaction-menu') &&
-        r.selector.includes('html.ui--focus') &&
         r.selector.includes('.nn-dropdown__trigger') &&
         r.body.includes('border: 2px')
     );
@@ -76,8 +75,7 @@ describe('v2 dropdown exception for reaction pulldowns (compiled cascade)', () =
 
   it('icon dropdown variants keep the v2 look (exception must not touch them)', () => {
     const iconRule = rules().find(
-      r =>
-        r.selector === 'html.ui--focus .nn-dropdown--icon .nn-dropdown__trigger'
+      r => r.selector === '.nn-dropdown--icon .nn-dropdown__trigger'
     );
     expect(
       iconRule,
@@ -89,11 +87,11 @@ describe('v2 dropdown exception for reaction pulldowns (compiled cascade)', () =
     expect(iconRule?.selector).not.toContain(':not(');
   });
 
-  it('every shell-gated dropdown trigger/menu rule either excludes reactions or is the icon variant', () => {
+  it('every ringed dropdown trigger/menu rule either excludes reactions or is the icon variant', () => {
     const offenders = rules()
       .filter(
         r =>
-          r.selector.includes('html.ui--focus') &&
+          r.body.includes('border: 2px') &&
           (r.selector.includes('.nn-dropdown__trigger') ||
             r.selector.includes('.nn-dropdown__menu'))
       )
@@ -101,7 +99,7 @@ describe('v2 dropdown exception for reaction pulldowns (compiled cascade)', () =
       .filter(r => !r.selector.includes('.nn-dropdown--icon'));
     expect(
       offenders.map(r => r.selector),
-      'a v2-scoped dropdown rule reaches reaction menus — the pill hover border would double again'
+      'a ringed dropdown rule reaches reaction menus — the pill hover border would double again'
     ).toEqual([]);
   });
 });
