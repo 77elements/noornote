@@ -667,6 +667,26 @@
   @extend .btn--circle;
 }
 
+// Light circle variant: class="btn-v2 btn-v2--circle btn-v2--light" —
+// the ghost read of the ISL action buttons (.isl-action) as a v2
+// circle: no ring (stays ring-free even when --outline rides along),
+// glyph in --color-3, hover = the ISL wash (faint magenta tint +
+// accent glyph — "hovered or already interacted").
+.btn-v2--light {
+  border: none;
+  background: transparent;
+  color: var(--color-3);
+  // The variant owns the animated background — the hover wash eases in.
+  transition: $transition-colors;
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-4);
+    background: var(--bg-accent);
+  }
+}
+
 // Filled circle variant: solid interactive color, dark glyph — the
 // magenta chip look (timeline header exit, fv-header close,
 // scroll-to-top, write FAB). The fill stays stable on hover: the

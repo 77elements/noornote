@@ -97,7 +97,12 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
   position: relative; // anchor for the brand watermark
   // Top 0: the sticky SV header carries the top spacing (its own
   // $gap padding) — a stage padding-top would double it.
-  padding: 0 1rem 1rem 1rem;
+  // Bottom roomy (2rem phone/tablet, 3rem desktop): keeps every view's
+  // last row clear of the closed ED-b drawer tab overlaying the stage.
+  padding: 0 $gap calc($gap * 2) $gap;
+  @include desktop {
+    padding: 0 $gap calc($gap * 3) $gap;
+  }
   // Focused: the stage becomes a viewport-fixed box — the focused column
   // gets the SAME scroll mechanics as the classic PCC (the view's own
   // .timeline-view__timeline is the internal scroll container with
@@ -107,9 +112,13 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
     height: 100dvh;
     box-sizing: border-box;
     overflow: hidden;
-    // FV: 1rem all around (user-specified) — the bottom 1rem also keeps
-    // the closed drawer tab clear of the content.
-    padding: 1rem;
+    // FV: $gap all around (user-specified) — the roomy bottom (2rem
+    // phone/tablet, 3rem desktop) keeps the closed drawer tab clear of
+    // the content (e.g. the composer's bottom button row).
+    padding: $gap $gap calc($gap * 2) $gap;
+    @include desktop {
+      padding: $gap $gap calc($gap * 3) $gap;
+    }
     // Column grid: the focused grid takes the space BELOW the shell top
     // edge (the single minmax(0, 1fr) row) instead of 100% of the
     // stage's content box — with block flow, grid height 100% + its
@@ -141,7 +150,14 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
   display: grid;
   place-items: center;
   overflow-y: auto;
-  padding: 2rem 1rem;
+  // Absolute (inset: 0) — the stage's own padding does NOT reach in
+  // here, so the slot carries the same roomy bottom (2rem phone/tablet,
+  // 3rem desktop): the auth card's bottom link stays clear of the
+  // ED-b drawer tab overlaying the stage.
+  padding: 2rem $gap calc($gap * 2) $gap;
+  @include desktop {
+    padding: 2rem $gap calc($gap * 3) $gap;
+  }
   @include custom-scrollbar;
 
   // The auth cards are classic-styled markup (.view-content--login /
@@ -157,19 +173,36 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
   }
 }
 
-// Filled auth slot: drop the SV chrome (header + circles) — the auth
-// layout is the only content; watermark + background remain visible.
-// Same fixed-viewport treatment as the focused state: with the SV chrome
-// hidden the stage has NO in-flow height (the auth slot is absolute) —
-// without the height the slot collapses to the padding box and clips
-// the card to a sliver (paint + hit-testing die with it).
-.focus-stage:has(.focus-stage__auth:not(:empty)) {
-  height: 100dvh;
-  box-sizing: border-box;
-
-  > .sv-header,
-  > .focus-main-layout {
+// Filled auth slot: drop ALL chrome — the auth layout is the only
+// content; watermark + background remain visible. Same fixed-viewport
+// treatment as the focused state: with the SV chrome hidden the stage
+// has NO in-flow height (the auth slot is absolute) — without the
+// height the slot collapses to the padding box and clips the card to a
+// sliver (paint + hit-testing die with it).
+.focus-shell:has(.focus-stage__auth:not(:empty)) {
+  // The ED-b is a shell child (object settings drawer, rides the bottom
+  // rim with its tab) — its tab would cover the auth card's bottom link.
+  > .focus-drawer {
     display: none;
+  }
+
+  .focus-stage {
+    height: 100dvh;
+    box-sizing: border-box;
+
+    // SV chrome + parked slide-ins: the utility header, the circle grid,
+    // the settings sidebar WITH its lasche (parked at the rim, visible
+    // on the auth card), the phone riding tab, the swipe-dismiss overlay
+    // — and the SV hint bubble (hint is SV-only; it can survive into
+    // /login when it was created before the unauthenticated redirect).
+    > .sv-header,
+    > .focus-main-layout,
+    > .focus-settings-sidebar,
+    > .focus-drawer-tab,
+    > .focus-sidebar-overlay,
+    > .focus-sv-hint {
+      display: none;
+    }
   }
 }
 

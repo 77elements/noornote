@@ -294,36 +294,18 @@
   }
 }
 
-// The two composer buttons whose markup stays classic (the .btn-icon
-// molecule is v1) wear the btn-v2 ring skin (plain declarations;
-// @extend cannot cross module files). The toolbar row itself is a
-// v2-only construct too: icons AND the chrome trio (client tag, relay
-// selector, expiry clock) share ONE seamless gap-spaced row.
-.post-note-client-tag__toggle,
-.note-draft__delete {
-  // .btn-v2--circle geometry: fixed 2rem box, perfect circle.
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border-radius: 50%;
-  // .btn-v2--outline skin: the 2px accent ring on the solid surface.
-  border: 2px solid var(--color-4);
-  background-color: var(--color-1);
-  color: var(--color-4);
-  cursor: pointer;
+// Client-tag toggle active state (a per-post override is set): the
+// outline circle inverts to the filled accent — same active read as the
+// sv-header gear's .is-active. The markup itself carries the
+// btn-v2/--outline/--circle family classes (an earlier duplicated skin
+// here lost the cascade to the later-loaded .btn-icon molecule — the
+// family classes are the single source now).
+.post-note-client-tag--active .post-note-client-tag__toggle {
+  background-color: var(--color-4);
+  color: var(--color-1);
 
-  &:hover,
-  &:active,
-  &:focus {
-    color: var(--color-5);
-    background-color: var(--color-1);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  &:hover {
+    color: var(--color-1);
   }
 }
 

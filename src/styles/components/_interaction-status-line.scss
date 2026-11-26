@@ -37,26 +37,24 @@
   justify-self: end;
 }
 
-.isl-action {
-  display: grid;
+.isl .isl-action {
+  // Skin + shape ride the btn-v2 family (btn-v2 btn-v2--circle
+  // btn-v2--light): ghost colors, hover wash, cursor, centered box.
+  // The doubled selector keeps the pill LAYOUT above the family's
+  // fixed 2rem circle box (molecules load later — the counter makes
+  // the action wider than tall): auto size, the ISL line rhythm (the
+  // family's 2rem line box would inflate the count), pill padding +
+  // stadium radius (not the circle's 50% ellipse — the box is not
+  // square).
   // 20px click area around the 18px icon, plus auto-sized counter beside it.
   grid-template-columns: 20px auto;
-  align-items: center;
   gap: calc($gap / 4);
   // Pill: rounded click area around every action (Noor jadīd).
   padding: calc($gap / 2) calc($gap * 0.75);
-  border: none;
+  width: auto;
+  height: auto;
+  line-height: 1;
   border-radius: $radius-full;
-  color: var(--color-3);
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  // One accent: magenta text + a faint magenta wash = "hovered or already
-  // interacted", nothing else.
-  &:hover {
-    color: var(--color-4);
-    background: var(--bg-accent);
-  }
 
   &:active {
     transform: scale(0.95);

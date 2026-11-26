@@ -60,7 +60,7 @@ export interface NnDropdownOptions {
   dataAttributes?: Record<string, string>;
   /**
    * Sprite symbol id (e.g. 'icon-globe') → the ICON-ONLY trigger variant
-   * (.nn-dropdown--icon): the trigger collapses to a square icon button,
+   * (.nn-dropdown--icon): the trigger renders as the 2rem v2 circle,
    * the arrow disappears and the selection label stays in the DOM
    * visually hidden — screen readers keep the state and the
    * setValue/setCustomLabel paths work unchanged. Omit for the labeled
