@@ -182,7 +182,7 @@ export class InfiniteScroll {
    */
   showLoading(): void {
     if (this.loadingIndicator) {
-      this.loadingIndicator.style.display = 'flex';
+      this.loadingIndicator.style.display = 'grid';
     }
   }
 

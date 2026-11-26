@@ -9,9 +9,11 @@
 @use 'sass:color';
 
 .isl {
-  // Pills clustered to the left with a fixed gap; Analytics is pushed to the
-  // right edge via margin-left:auto (see .isl-analytics).
-  display: flex;
+  // Pills clustered left in content-sized tracks; the 5th column is a 1fr
+  // filler that pushes .isl-analytics / .isl-bookmark to the right edge
+  // (justify-self: end, see below).
+  display: grid;
+  grid-template-columns: repeat(4, max-content) minmax(0, 1fr);
   align-items: center;
   gap: calc($gap / 2);
   padding: 0.5rem 0 0 0;
@@ -57,13 +59,11 @@
 .isl-icon {
   @extend %icon-sm;
   line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   // 20px click target around the 18px icon — 1px ring of hit-zone.
   width: 20px;
   height: 20px;
-  flex-shrink: 0;
 
   svg {
     width: 18px;
@@ -92,9 +92,10 @@
   }
 }
 
-// Analytics + Bookmark: round icon buttons pushed to the right edge. The first
-// of the two absorbs the free space (margin-left:auto); the second then has no
-// free space left, so they sit together at the right with the row's gap.
+// Analytics + Bookmark: round icon buttons pinned to the right edge —
+// they sit in the row's 1fr filler column, justify-self: end pushes them
+// there; a following bookmark lands in the next auto track, hugging the
+// analytics button at the row's gap.
 .isl-analytics,
 .isl-bookmark {
   grid-template-columns: none;
@@ -102,18 +103,11 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  margin-inline-start: auto;
+  justify-self: end;
 
   &:hover {
     color: var(--color-4);
   }
-}
-
-// When the bookmark follows analytics, only analytics absorbs the free space
-// (margin-left:auto). The bookmark then hugs it at the right with the row gap,
-// instead of flexbox splitting the free space across both auto margins.
-.isl-analytics + .isl-bookmark {
-  margin-inline-start: 0;
 }
 
 // Active state (user has already interacted) — same single magenta accent.
@@ -260,4 +254,4 @@
   content-visibility: visible;
 }
 
-// Mobile keeps the same flex space-between layout — already responsive.
+// Mobile keeps the same grid row layout — already responsive.

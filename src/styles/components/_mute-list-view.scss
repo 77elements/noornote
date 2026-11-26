@@ -18,15 +18,19 @@
 
 // Button action groups
 .mute-list-actions {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: $gap;
   margin-top: $gap * 1.5;
 
   &__group {
-    display: flex;
-    gap: calc($gap / 2);
-    flex-wrap: wrap;
+    // Wrapping button row: inline pattern (grid cannot wrap) — buttons are
+    // inline-level, spacing via margins (gap replacement).
+    display: block;
+
+    > * + * {
+      margin-inline-start: calc($gap / 2);
+    }
   }
 }
 
@@ -56,24 +60,24 @@
 }
 
 .mute-list-items {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
 .mute-list-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   padding: 0;
   margin-bottom: calc($gap / 2);
 }
 
 .mute-list-item__info {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
-  flex: 1;
 }
 
 .mute-list-item__lock {
@@ -91,9 +95,8 @@
 }
 
 .mute-list-item__thread-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 32px;
   height: 32px;
   background: color-mix(in srgb, var(--color-2) 90%, white);
@@ -118,12 +121,6 @@
   }
 }
 
-.unmute-btn,
-.unmute-user-btn,
-.unmute-thread-btn {
-  flex-shrink: 0;
-}
-
 // Sections (Users / Threads)
 .mute-list-section {
   margin-bottom: $gap * 2;
@@ -139,7 +136,8 @@
   }
 
   &__title {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     @extend %h4;
@@ -154,9 +152,8 @@
   }
 
   &__count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-content: center;
     min-width: 20px;
     height: 20px;
     padding: 0 6px;

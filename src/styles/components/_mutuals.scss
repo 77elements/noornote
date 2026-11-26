@@ -58,10 +58,13 @@
 
 // Follow item badges container
 .follow-item__badges {
-  display: flex;
-  align-items: center;
-  gap: calc($gap / 2);
-  flex-wrap: wrap;
+  display: block;
+
+  > * {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 calc($gap / 2) calc($gap / 2) 0;
+  }
 }
 
 // Article notification label in follow list
@@ -75,12 +78,15 @@
 .follows-sort-controls {
   @include pb.progress-bar-container();
 
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $gap;
+  display: block;
   padding: calc($gap / 2) 0;
   @extend %small;
+
+  > * {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 $gap $gap 0;
+  }
 
   a {
     color: var(--color-4);
@@ -155,8 +161,10 @@
 
 // Check for changes section
 .follows-check-changes {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
+  justify-content: start;
   gap: $gap;
   @extend %small;
 
@@ -282,9 +290,11 @@
   }
 
   &__actions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: end;
     gap: calc($gap / 2);
     margin-top: $gap;
-    justify-content: flex-end;
   }
 }

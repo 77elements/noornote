@@ -40,7 +40,8 @@
   }
 
   &__meta {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
   }
@@ -63,7 +64,6 @@
   }
 
   &__led {
-    flex-shrink: 0;
     width: 10px;
     height: 10px;
     border-radius: $radius-full;
@@ -87,15 +87,14 @@
   // ▲▼ reorder — visible on ALL platforms (user decision 2026-09-19: desktop
   // users who don't get along with drag & drop can use the buttons too).
   // Right-aligned via the .l-row--right molecule (text-align); the buttons
-  // are inline-flex, so the sibling margin provides the gap.
+  // are inline-grid, so the sibling margin provides the gap.
   &__move {
     margin-top: calc($gap / 2);
   }
 
   &__move-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-grid;
+    place-content: center;
     width: 2rem;
     height: 2rem;
     padding: 0;

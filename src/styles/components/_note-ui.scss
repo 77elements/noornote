@@ -74,7 +74,8 @@
 
   // Reply indicator (shows parent author) - DEPRECATED, use thread-context-indicator
   .reply-indicator {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     color: $color-3;
@@ -92,7 +93,6 @@
       border-radius: $radius-full;
       object-fit: cover;
       background: var(--color-3);
-      flex-shrink: 0;
     }
 
     .reply-username {
@@ -103,8 +103,8 @@
 
   // Thread context indicator (shows root, "...", and direct parent)
   .thread-context-indicator {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 4);
     margin-bottom: calc($gap * 0.75);
 
@@ -132,7 +132,7 @@
 // Reusable thread context content styling
 .thread-context-content {
   @extend %small;
-  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -148,11 +148,12 @@
 // ↳ "in reply to" marker (SNV reply threads only) — muted like the band.
 .thread-context-arrow {
   color: var(--color-3);
-  flex-shrink: 0;
 }
 
 .thread-context-item {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
   gap: calc($gap / 2);
   // Thin band with a dim left accent line (no background pill) — the Noor jadÄ«d
@@ -212,8 +213,8 @@
 
   // Poll options container
   .poll-options {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
     margin: calc($gap * 0.75) 0;
   }
@@ -249,9 +250,9 @@
 // Poll option (standalone - no specificity)
 .poll-option {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   padding: calc($gap / 2) calc($gap * 0.75);
   background: color-mix(in srgb, var(--color-3) 30%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-4) 20%, transparent);
@@ -289,7 +290,6 @@
 .poll-option-text {
   position: relative;
   z-index: 1;
-  flex: 1;
   font-weight: 500;
 }
 
@@ -297,7 +297,8 @@
 .poll-option-stats {
   position: relative;
   z-index: 1;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 4);
   color: $color-3;
@@ -348,7 +349,8 @@
 // Repost header (standalone)
 .repost-header {
   @extend %small;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   color: var(--color-3);
@@ -358,7 +360,7 @@
 
 // Repost icon (standalone)
 .repost-icon {
-  display: flex;
+  display: grid;
   align-items: center;
   width: 16px;
   height: 20px;
@@ -423,12 +425,13 @@
 }
 
 .zap-receipt {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 
   &__header {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
   }
@@ -443,15 +446,23 @@
   }
 
   &__details {
-    display: flex;
-    align-items: center;
-    gap: calc($gap / 2);
-    flex-wrap: wrap;
+    // Wrapping mention/reaction row: inline pattern (grid cannot wrap) —
+    // all children are inline-level, spacing via margins (gap replacement).
+    display: block;
+
+    > * {
+      vertical-align: middle;
+    }
+
+    > * + * {
+      margin-inline-start: calc($gap / 2);
+    }
   }
 
   // One reaction entry (emoji + reactor mention) in the reaction line
   &__reaction {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
   }
@@ -502,9 +513,9 @@
 }
 
 .unsupported-kind {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  align-content: start;
+  justify-items: center;
   gap: calc($gap / 2);
   text-align: center;
 

@@ -827,16 +827,16 @@ export class AuthService {
           If you keep it running, you can log back in without entering your password.
         </p>
         <div style="margin-bottom: 1.5rem;">
-          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-bottom: 0.75rem;">
+          <label style="display: grid; grid-auto-flow: column; align-items: center; gap: 0.5rem; cursor: pointer; margin-bottom: 0.75rem;">
             <input type="checkbox" id="quit-signer-checkbox" ${lastPreference ? 'checked' : ''}>
             <span>${_('Quit Key Signer as well?')}</span>
           </label>
-          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+          <label style="display: grid; grid-auto-flow: column; align-items: center; gap: 0.5rem; cursor: pointer;">
             <input type="checkbox" id="remember-checkbox">
             <span>${_("Remember and don't ask again")}</span>
           </label>
         </div>
-        <div style="display: flex; gap: 1rem; justify-content: center;">
+        <div style="display: grid; grid-auto-flow: column; gap: 1rem; justify-content: center;">
           <button class="btn btn--passive" data-action="cancel">${_('Cancel')}</button>
           <button class="btn" data-action="quit" style="min-width: 200px;">${_('Quit NoorNote')}</button>
         </div>

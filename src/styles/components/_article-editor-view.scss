@@ -17,7 +17,8 @@
 
   // Header with back button and title
   &__header {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: $gap;
     margin-bottom: $gap;
@@ -25,9 +26,11 @@
 
   // Toolbar with tabs and relay selector
   &__toolbar {
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     justify-content: space-between;
+    align-items: center;
     gap: $gap;
     margin-bottom: $gap;
   }
@@ -161,15 +164,19 @@
     padding: $gap * 3;
   }
 
+  // Tag pills — wrapping row of inline pills, spacing via margins
   &__preview-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc($gap / 2);
+    display: block;
     margin-top: $gap * 1.5;
     padding-top: $gap;
+    margin-inline-end: calc($gap / -4);
+    margin-bottom: calc($gap / -2);
   }
 
   &__preview-tag {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 calc($gap / 4) calc($gap / 2) 0;
     padding: calc($gap / 4) calc($gap / 2);
     background: var(--bg-accent);
     color: var(--color-4);
@@ -179,12 +186,9 @@
 
   // Cover image input with upload button (button from %editor-form-shell)
   &__cover-input {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: calc($gap / 2);
-
-    .input {
-      flex: 1;
-    }
   }
 
   // Recipe mode (zap.cooking-compatible recipe article): switch, template
@@ -210,7 +214,7 @@
   }
 
   // Chip row: buttons flow inline and wrap like words (natural document
-  // flow — grid auto-fill can't wrap intrinsic-size tracks, flex is banned).
+  // flow — grid auto-fill can't wrap intrinsic-size tracks, so inline pattern).
   &__recipe-chips {
     .btn {
       margin: 0 calc($gap / 2) calc($gap / 2) 0;
@@ -228,7 +232,9 @@
 
 // Markdown formatting toolbar
 .md-toolbar {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
   gap: calc($gap / 4);
   margin-bottom: calc($gap / 2);
 }

@@ -18,16 +18,22 @@
   }
 }
 
-// Timeline view needs flex layout for scrollable timeline area
+// Timeline view: optional FV header row + optional tab header row on top,
+// the timeline itself always last and filling the rest.
 .view-content--timeline {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: repeat(2, auto) minmax(0, 1fr);
   overflow: hidden; // Prevent primary-content from scrolling, let child scroll
+
+  > :last-child {
+    grid-row: 3; // the timeline fills the 1fr row regardless of header count
+  }
 }
 
 // Conversation view: fixed header/input with scrollable messages
+// (header | messages | disappearing-zone | input).
 .view-content--conversation {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   overflow: hidden;
 }

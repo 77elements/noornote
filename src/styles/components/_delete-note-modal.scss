@@ -7,13 +7,13 @@
 @use '../base/typography' as *;
 
 .delete-note-modal {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap * 1.5);
 
   &__content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 
@@ -32,8 +32,10 @@
   }
 
   &__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: end;
     gap: $gap;
     padding-top: $gap;
   }
@@ -45,7 +47,12 @@
     gap: $gap;
 
     &__actions {
-      flex-direction: column-reverse;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-flow: row;
+
+      > :last-child {
+        order: -1; // primary button on top (was column-reverse)
+      }
     }
   }
 }

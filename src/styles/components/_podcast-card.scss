@@ -8,20 +8,13 @@
  */
 
 @use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
 
 .podcast-card {
-  display: flex;
-  align-items: stretch;
-  gap: $gap;
-  margin: $gap 0;
-  padding: calc($gap / 2);
-  border-radius: $radius-xl;
-  background: var(--color-2);
-  text-align: start;
+  @include media-card-shell;
 }
 
 .podcast-card__media {
-  flex: 0 0 auto;
   width: 72px;
   height: 72px;
   border-radius: $radius-xl;
@@ -36,20 +29,17 @@
   }
 
   &--empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     font-size: 2rem;
     line-height: 1;
   }
 }
 
 .podcast-card__content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  align-content: center;
   gap: calc($gap / 4);
-  flex: 1;
   min-width: 0;
 }
 
@@ -74,9 +64,9 @@
 }
 
 .podcast-card__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  justify-items: start;
+  align-content: start;
   gap: calc($gap / 2);
   margin-top: calc($gap / 4);
 }

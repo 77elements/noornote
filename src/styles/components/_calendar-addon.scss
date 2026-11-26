@@ -6,8 +6,8 @@
 @use '../abstracts/mixins' as *;
 
 .calendar-addon {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 }
 
 // Abstand zwischen dem Grid und der Import/Export-Sektion.
@@ -20,7 +20,8 @@
 }
 
 .calendar-addon__toolbar-nav {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   justify-content: center;
   align-items: center;
   gap: calc($gap / 2);
@@ -69,9 +70,9 @@
 }
 
 .calendar-addon__invite {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: calc($gap / 2);
   padding: calc($gap / 4) 0;
 }
@@ -120,8 +121,8 @@
 }
 
 .calendar-addon__chips {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 8);
   margin-top: calc($gap / 8);
 }
@@ -224,16 +225,16 @@
 /* --- Detail modal --- */
 
 .calendar-addon-detail {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: $gap;
 }
 
 .calendar-addon-detail__when {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
-  flex-wrap: wrap;
 }
 
 .calendar-addon-detail__date {
@@ -254,7 +255,8 @@
 
 // Booked appointment banner (green, dark text) — clearly not a free slot.
 .calendar-addon-detail__booked-banner {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   margin-bottom: $gap;
@@ -272,7 +274,7 @@
 }
 
 .calendar-addon-detail__row {
-  margin: 0; // flex gap handles the rhythm (global p adds its own margin)
+  margin: 0; // container gap handles the rhythm (global p adds its own margin)
   color: var(--color-5);
   line-height: 1.5;
 
@@ -282,16 +284,17 @@
 }
 
 .calendar-addon-detail__desc {
-  margin: 0; // flex gap handles the rhythm (global p adds its own margin)
+  margin: 0; // container gap handles the rhythm (global p adds its own margin)
   color: var(--color-5);
   line-height: 1.5;
   white-space: pre-wrap;
 }
 
 .calendar-addon-detail__hashtags {
-  display: flex;
-  gap: calc($gap / 4);
-  flex-wrap: wrap;
+  // Wrap via the inline pattern (grid cannot wrap): the badges are
+  // inline-level already and the markup's inter-chip spaces provide
+  // the small chip spacing.
+  display: block;
 }
 
 .calendar-addon-detail__actions {
@@ -305,8 +308,8 @@
 /* --- RSVP bar (phase 2) --- */
 
 .calendar-addon-detail__rsvp {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
@@ -318,10 +321,15 @@
 }
 
 .calendar-addon-detail__rsvp-buttons {
-  display: flex;
-  justify-content: center;
-  gap: calc($gap / 2);
-  flex-wrap: wrap;
+  // Centered + wrapping button row: inline pattern (grid cannot wrap) —
+  // the buttons are inline-level, margins top the markup spaces up to
+  // the old row gap.
+  display: block;
+  text-align: center;
+
+  > * + * {
+    margin-inline-start: calc($gap / 4);
+  }
 }
 
 .calendar-addon-detail__rsvp-empty {
@@ -332,8 +340,8 @@
 /* --- Editor modal (phase 2) --- */
 
 .calendar-addon-editor {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
@@ -346,8 +354,8 @@
 }
 
 .calendar-card__info {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 8);
   min-width: 0;
 }
@@ -379,7 +387,8 @@
 }
 
 .calendar-collections__row {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
 }
@@ -402,8 +411,8 @@
 }
 
 .calendar-collections__pick-label {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   min-width: 0;
   gap: calc($gap / 8);
 }
@@ -426,14 +435,16 @@
   }
 
   &__day {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     margin-bottom: calc($gap / 2);
   }
 
   &__day-label {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     min-width: calc($gap * 4);

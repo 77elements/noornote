@@ -8,12 +8,14 @@
 @use '../base/typography' as *;
 
 .user-status {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: 10px;
 
   .user-info {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
 
@@ -39,9 +41,10 @@
 // Mobile responsive
 @media (max-width: 768px) {
   .user-status {
-    flex-direction: column;
+    grid-auto-flow: row;
+    justify-items: end;
+    align-content: start;
     gap: calc($gap / 4);
-    align-items: flex-end;
 
     .user-info .user-display {
       max-width: 120px;

@@ -3,7 +3,7 @@
  * Agnostic layout patterns that arrange child elements.
  * No visual styling — purely structural.
  *
- * Preferred usage (reuse these — never hand-roll a flex row for button bars):
+ * Preferred usage (reuse these — never hand-roll a raw row for button bars):
  *   .l-spread        Header bar: title left, action(s) right (space-between).
  *   .l-row--right    A single action aligned to the right (e.g. one "New" / "Save" button).
  *   .l-row--center   Centered content (e.g. a single centered button or text).
@@ -31,11 +31,13 @@
 }
 
 // ========================================
-// Spread: flex row, space-between
+// Spread: content-sized columns, space-between
 // ========================================
 
 .l-spread {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
   justify-content: space-between;
   gap: $gap;
@@ -63,20 +65,22 @@
 }
 
 .l-row--split {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: calc($gap / 2);
 
   > :first-child {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
   }
 
   > :last-child {
-    margin-inline-start: auto;
-    display: flex;
+    justify-self: end;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
   }
@@ -145,8 +149,8 @@
 
   &__tile-info {
     padding: calc($gap / 2);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: 2px;
   }
 

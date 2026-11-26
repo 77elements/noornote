@@ -82,9 +82,17 @@
     }
 
     .textinput-overlay__chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
+      // Wrapping chip row: inline pattern (grid cannot wrap) — chips are
+      // inline-level, spacing via margins (gap replacement).
+      display: block;
+
+      > * {
+        vertical-align: middle;
+      }
+
+      > * + * {
+        margin-inline-start: calc($gap / 4);
+      }
 
       &:not(.is-populated) {
         display: none;
@@ -92,7 +100,8 @@
     }
 
     .textinput-overlay__chip {
-      display: inline-flex;
+      display: inline-grid;
+      grid-auto-flow: column;
       align-items: center;
       gap: 4px;
       padding: 2px 4px 2px 8px;
@@ -136,8 +145,8 @@
 // also be reused standalone in other contexts.
 .textinput-overlay__panel {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 
   &.is-hidden {
     display: none;
@@ -158,12 +167,13 @@
   }
 
   .textinput-overlay__form {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: calc($gap / 2);
   }
 
   .input {
-    flex: 1;
+    min-width: 0;
   }
 
   .textinput-overlay__status {
@@ -209,7 +219,9 @@
   }
 
   &__header-row {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     justify-content: space-between;
     align-items: center;
     gap: $gap;
@@ -226,8 +238,8 @@
   }
 
   &__list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
   }
 
   // Item extends .ui-list__item - styles inherited

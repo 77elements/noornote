@@ -37,8 +37,8 @@
   pointer-events: auto;
   width: 300px;
   height: 450px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
   background: $marble-gradient;
   backdrop-filter: blur(10px) saturate(1.2);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
@@ -67,7 +67,6 @@
   gap: calc($gap / 4);
   padding: calc($gap / 2) $gap;
   overflow-x: auto;
-  flex-shrink: 0;
 
   // Hide scrollbar
   &::-webkit-scrollbar {
@@ -79,7 +78,6 @@
   padding: calc($gap / 2);
   @extend %icon-md;
   border-bottom: none;
-  flex-shrink: 0;
   opacity: 0.5;
 
   &:hover {
@@ -94,7 +92,7 @@
 
 // Grid container (scrollable)
 .emoji-picker-grid-container {
-  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: $gap;
   @include custom-scrollbar;
@@ -136,9 +134,8 @@
   cursor: pointer;
   transition: all 0.2s ease;
   aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
 
   // Constrain custom (NIP-30) emoji images to the regular emoji button size
   .custom-emoji {

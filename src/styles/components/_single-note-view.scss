@@ -39,7 +39,7 @@
       margin-bottom: calc($gap / 2);
     }
 
-    // Item row: title/author left, forward icon right (grid — no flexbox).
+    // Item row: title/author left, forward icon right (grid).
     .ui-list__item {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -66,8 +66,9 @@
 
   // Footer
   .snv-footer {
-    display: flex;
-    justify-content: flex-start;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
     padding-top: $gap;
     margin-top: $gap;
     border-top: 1px solid var(--color-2);
@@ -109,10 +110,9 @@
 // Loading State
 // ========================================
 .snv-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   min-height: 400px;
   gap: $gap;
 
@@ -141,10 +141,9 @@
 // Error State
 // ========================================
 .snv-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   min-height: 400px;
   gap: $gap;
 
@@ -252,7 +251,8 @@
 
   // Link to the original quote-repost: magenta, led by a repost icon.
   &__link {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
     @extend %small;
@@ -266,7 +266,6 @@
   }
 
   &__icon {
-    flex-shrink: 0;
     width: 14px;
     height: 14px;
   }

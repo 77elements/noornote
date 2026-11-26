@@ -11,9 +11,8 @@
 
 // Trigger button (3-dot icon)
 .dropdown-menu-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-content: center;
   width: 26px;
   height: 26px;
   padding: 0;

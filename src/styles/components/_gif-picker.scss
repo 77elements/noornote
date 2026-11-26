@@ -2,7 +2,7 @@
  * GIF Picker Component Styles
  * Popup/overlay picker for gifs.nostr.build search — mirrors the emoji picker
  * (overlay + positioned container + search), with a masonry grid built from
- * CSS multi-columns (block flow, no flex) and API-driven aspect ratios.
+ * CSS multi-columns (block flow) and API-driven aspect ratios.
  */
 
 @use 'sass:color';

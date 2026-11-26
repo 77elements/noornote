@@ -1668,7 +1668,7 @@ export class AccountSetupWizard {
     const content = document.createElement('div');
     content.innerHTML = `
       <p>${_('Are you sure? All your inputs and your keypair will be discarded.')}</p>
-      <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+      <div style="display: grid; grid-auto-flow: column; gap: 12px; justify-content: end; margin-top: 24px;">
         <button class="btn btn--passive" data-action="no">${_("No, don't cancel")}</button>
         <button class="btn" data-action="yes">${_('Yes')}</button>
       </div>

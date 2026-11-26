@@ -4,8 +4,8 @@
 
 .post-note-modal,
 .post-note-composer {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 
   // When poll is active, reduce textarea height
@@ -70,8 +70,8 @@
 
   // The v2 composer as grid: the body row (textarea / preview / drafts)
   // fills, every optional block (highlight quote, media strip, poll) and
-  // the action block auto-size below it. Overrides the shared flex rule
-  // scoped to this view; the v1 modal keeps its flex flow.
+  // the action block auto-size below it. Overrides the shared stack rule
+  // scoped to this view; the v1 modal keeps the simple stacked flow.
   .post-note-composer {
     display: grid;
     grid-template-rows: minmax(min-content, 1fr);
@@ -211,18 +211,22 @@
   }
 }
 
-// Header (Tabs + Relay Selector in same row, wraps on mobile)
+// Header (Tabs + Relay Selector in same row). Grid cannot wrap — on phone
+// the Tabs component collapses the row into its dropdown (data-tabs-collapse),
+// so the row always fits and a wrap safety net is not needed.
 .post-note-header {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
   justify-content: space-between;
   gap: calc($gap / 2) $gap;
-  flex-wrap: wrap;
 }
 
 // Relay Selector (lives in modal__header)
 .post-note-relay-selector {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   white-space: nowrap;
@@ -290,15 +294,16 @@
   }
 }
 
-// v2 flex-row deltas for the client tag (scoped — the classic interface
-// keeps the v1 base above): the flex toolbar row ignores whitespace
-// text nodes, so the control goes inline-flex; the collapsed input
+// v2 row deltas for the client tag (scoped — the classic interface
+// keeps the v1 base above): the control rides in the toolbar row, so
+// it goes inline-grid; the collapsed input
 // drops to a zero footprint (no border) and the transition collapses to
 // the shorthand (the per-property list form would duplicate under the
 // all-shorthand and invalidate).
 html.ui--focus {
   .post-note-client-tag {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
 
     &__input {
@@ -320,7 +325,7 @@ html.ui--focus {
 // .btn-icon hover paint is re-asserted per state so the ring keeps its
 // flat surface. The toolbar row itself is a v2-only construct too:
 // icons AND the chrome trio (client tag, relay selector, expiry clock)
-// share ONE seamless flex-gap row — the classic interface keeps the
+// share ONE seamless gap-spaced row — the classic interface keeps the
 // inline-block flow with header margins.
 html.ui--focus {
   .post-note-client-tag__toggle,
@@ -352,10 +357,25 @@ html.ui--focus {
   }
 
   .post-note-toolbar {
-    display: flex;
-    align-items: center;
-    gap: calc($gap / 2);
-    flex-wrap: wrap;
+    display: block;
+
+    // Grid cannot wrap — the toolbar row wraps via the inline pattern:
+    // items flow inline, spacing via margins (gap replacement).
+    > * {
+      vertical-align: middle;
+      margin-inline-end: calc($gap / 2);
+    }
+
+    > :last-child {
+      margin-inline-end: 0;
+    }
+
+    // Block-level children would break the inline flow — keep the
+    // chrome trio members inline here.
+    .post-note-relay-selector,
+    .post-note-expiry {
+      display: inline-grid;
+    }
   }
 
   // The chrome trio drops its header margins in the row — the row's gap
@@ -464,13 +484,15 @@ svg.upload-progress {
 }
 
 .post-note-options {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
 }
 
 // NIP-40 "expires after" dropdown in the composer (NnDropdown molecule)
 .post-note-expiry {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   padding: 0 $gap calc($gap / 2);
 
@@ -591,8 +613,8 @@ svg.upload-progress {
 }
 
 .scheduled-post {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 
   &__empty {
@@ -602,7 +624,8 @@ svg.upload-progress {
   }
 
   &__meta {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: $gap;
     @extend %small;
@@ -623,8 +646,9 @@ svg.upload-progress {
   }
 
   &__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
   }
 }
 
@@ -633,7 +657,8 @@ svg.upload-progress {
 // BEM children generate per parent class.
 .post-note-schedule-hint,
 .post-note-expiry-hint {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: calc($gap / 2);
   padding: calc($gap / 2) $gap;
@@ -647,12 +672,8 @@ svg.upload-progress {
   }
 
   &__icon {
-    display: flex;
+    display: grid;
     align-items: center;
-  }
-
-  &__text {
-    flex: 1;
   }
 
   &__clear {
@@ -672,7 +693,8 @@ svg.upload-progress {
 // Rosa button styling for "New Post" in Sidebar
 .sidebar .new-post-btn {
   width: 100%;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
   padding: $gap;
@@ -719,9 +741,9 @@ svg.upload-progress {
 // ============================================================================
 
 .post-note-modal__media-strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 56px);
   gap: calc($gap / 2);
-  flex-wrap: wrap;
   min-height: 0;
 
   &:empty {
@@ -735,7 +757,6 @@ svg.upload-progress {
   height: 56px;
   border-radius: $radius-xl;
   overflow: visible; // allow the tag overlay to break out
-  flex-shrink: 0;
 }
 
 .post-note-modal__media-thumb-img {

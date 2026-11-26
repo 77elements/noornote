@@ -27,22 +27,21 @@
   }
 
   &__head {
-    align-items: flex-start;
+    align-items: start;
   }
 
   // Right side of the head row: unread diode + tile icon (Bookmarks tile)
   &__meta {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
-    flex-shrink: 0;
   }
 
   &__icon {
     width: 20px;
     height: 20px;
     color: var(--color-4);
-    flex-shrink: 0;
   }
 
   &__desc {

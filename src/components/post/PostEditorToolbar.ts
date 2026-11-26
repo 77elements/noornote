@@ -112,7 +112,7 @@ export class PostEditorToolbar {
 
     // bare: no .post-note-toolbar root — the markup lands flat in the
     // caller's container (the v2 footer row). The hidden file input keeps
-    // its inline display:none, so the l-row--split > :first-child flex
+    // its inline display:none, so the l-row--split > :first-child grid
     // rule cannot make it visible.
     if (this.config.bare) return inner;
 

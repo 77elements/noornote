@@ -29,16 +29,17 @@
   }
 
   .article-title-row {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     gap: $gap;
     margin-bottom: $gap;
 
     &__actions {
-      display: flex;
+      display: grid;
+      grid-auto-flow: column;
       align-items: center;
       gap: calc($gap / 2);
-      flex-shrink: 0;
     }
   }
 
@@ -48,7 +49,6 @@
     line-height: 1.2;
     color: var(--color-5);
     margin: 0;
-    flex: 1;
   }
 
   .article-summary {
@@ -251,10 +251,9 @@
 
 // Loading state
 .article-view-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   min-height: 400px;
   gap: $gap;
 
@@ -275,10 +274,9 @@
 
 // Error state
 .article-view-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   min-height: 400px;
   gap: $gap;
 

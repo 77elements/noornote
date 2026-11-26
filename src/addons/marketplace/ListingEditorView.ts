@@ -287,8 +287,8 @@ export class ListingEditorView extends View {
 
         <div class="form__row">
           <label for="listing-price">${_('Price *')}</label>
-          <div class="listing-editor__price-row">
-            <input type="text" id="listing-price" class="input" placeholder="50" value="${escapeHtml(this.price)}" data-field="price" style="flex: 1;" />
+          <div class="listing-editor__price-row" style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto;">
+            <input type="text" id="listing-price" class="input" placeholder="50" value="${escapeHtml(this.price)}" data-field="price" />
             <div data-currency-mount class="listing-editor__currency-select"></div>
             <div data-frequency-mount class="listing-editor__frequency-select"></div>
           </div>

@@ -585,7 +585,7 @@ export class RelaySettingsSection extends SettingsSection {
             <strong>${url}</strong>
           </p>
         </div>
-        <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
+        <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
           <button class="btn" data-action="cancel">${_('Cancel')}</button>
           <button class="btn btn--danger" data-action="confirm">${_('Remove')}</button>
         </div>

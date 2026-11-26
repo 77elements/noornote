@@ -82,7 +82,7 @@ export class VideoPlayerService {
       '<svg width="20" height="20" style="color:white"><use href="#icon-download"/></svg>';
     dlButton.title = 'Download';
     dlButton.style.cssText =
-      'position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.5);border:none;border-radius:50%;padding:8px;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center;';
+      'position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.5);border:none;border-radius:50%;padding:8px;cursor:pointer;z-index:10;display:grid;place-content:center;';
     dlButton.addEventListener('click', async e => {
       e.stopPropagation();
       const src = video.currentSrc || video.src;

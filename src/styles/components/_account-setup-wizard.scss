@@ -20,9 +20,9 @@
   z-index: 1000;
   background: var(--color-1);
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  justify-items: center;
+  align-content: start;
   padding: $gap * 3 $gap * 2;
 }
 
@@ -53,9 +53,10 @@
 // ===========================================
 
 .wizard-progress {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
-  justify-content: center;
   margin-bottom: $gap * 3;
   width: 100%;
   max-width: 400px;
@@ -67,7 +68,7 @@
   width: 14px;
   height: 14px;
   border-radius: $radius-full;
-  flex-shrink: 0;
+  justify-self: center;
 
   &--completed {
     background: var(--color-6);
@@ -85,8 +86,8 @@
 }
 
 .wizard-progress-line {
-  flex: 1;
   height: 2px;
+  width: 100%;
   background: var(--color-2);
 }
 
@@ -147,11 +148,11 @@
 // USERNAME SUGGESTIONS
 // ===========================================
 
+/* Username suggestion chips — wrapping row of inline pills, spacing via margins */
 .wizard-username-suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc($gap / 2);
-  margin-bottom: $gap;
+  display: block;
+  margin-bottom: calc($gap / 2);
+  margin-inline-end: calc($gap / -4);
 }
 
 .wizard-username-regenerate {
@@ -160,6 +161,9 @@
 }
 
 .wizard-suggestion-chip {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 calc($gap / 4) calc($gap / 2) 0;
   padding: calc($gap / 2) $gap * 1.5;
   border: 1px solid var(--color-3);
   border-radius: $radius-full;
@@ -186,7 +190,7 @@
 // ===========================================
 
 .wizard-avatar-upload-section {
-  display: flex;
+  display: grid;
   justify-content: center;
   margin: $gap * 2 0;
 
@@ -251,12 +255,14 @@
 }
 
 .wizard-nav-left {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: $gap;
 }
 
 .wizard-nav-right {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: $gap;
 }
 
@@ -265,14 +271,15 @@
 // ===========================================
 
 .wizard-relay-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   margin-bottom: $gap * 1.5;
 }
 
 .wizard-relay-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: $gap;
   padding: $gap;
@@ -281,7 +288,6 @@
 }
 
 .wizard-relay-url {
-  flex: 1;
   font-weight: 600;
   min-width: 0;
   overflow: hidden;
@@ -290,13 +296,14 @@
 }
 
 .wizard-relay-toggles {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: $gap;
-  flex-shrink: 0;
 }
 
 .wizard-relay-toggle {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 4);
   cursor: pointer;
@@ -317,7 +324,6 @@
   cursor: pointer;
   padding: 0 calc($gap / 4);
   line-height: 1;
-  flex-shrink: 0;
 
   &:hover {
     color: $color-red;
@@ -325,13 +331,10 @@
 }
 
 .wizard-relay-add {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: calc($gap / 2);
   margin-bottom: $gap * 1.5;
-
-  .input {
-    flex: 1;
-  }
 }
 
 .wizard-relay-suggest {
@@ -340,8 +343,8 @@
 }
 
 .wizard-inbox-relay-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   margin-bottom: $gap * 1.5;
 }
@@ -351,7 +354,8 @@
 }
 
 .wizard-inbox-relay-label {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: $gap;
   cursor: pointer;
@@ -360,7 +364,6 @@
 
   input[type="checkbox"] {
     accent-color: var(--color-4);
-    flex-shrink: 0;
   }
 }
 
@@ -554,11 +557,11 @@
 }
 
 .wizard-input-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: calc($gap / 2);
 
   .input {
-    flex: 1;
     border-radius: $radius-2xl;
   }
 }
@@ -576,8 +579,8 @@
 }
 
 .wizard-keypair-display {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: $gap * 1.5;
   margin: $gap * 2 0;
 }
@@ -587,7 +590,8 @@
 }
 
 .wizard-keypair-actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: $gap;
   margin: $gap * 1.5 0;
 }
@@ -614,7 +618,8 @@
   margin: $gap * 2 0;
 
   .checkbox-label {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     cursor: pointer;

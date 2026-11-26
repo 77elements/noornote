@@ -15,15 +15,17 @@
 @use '../abstracts/variables' as *;
 
 .nn-pager {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: calc($gap / 2);
 
   &__content {
-    flex: 1;
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
     justify-content: center;
+    align-items: center;
     gap: calc($gap / 2);
     min-width: 0;
   }

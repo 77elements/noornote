@@ -67,7 +67,7 @@ export interface FetchNostrEventsResult {
 }
 
 /**
- * Fetch Nostr events from relays with flexible filtering
+ * Fetch Nostr events from relays with configurable filtering
  * Uses NostrTransport (NDK-based) - auto-dedupe, auto-verify
  */
 export async function fetchNostrEvents(

@@ -246,9 +246,8 @@ $transition-colors: color $transition-fast, background-color $transition-fast, b
 
 %chevron-up-down {
   @extend %chevron-base;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
+  display: inline-grid;
+  justify-items: center;
   line-height: 0.25;
   font-size: 1.7em;
   &::before {

@@ -13,7 +13,8 @@
 
   // Header with back button and title
   &__header {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: $gap;
     margin-bottom: $gap * 1.5;
@@ -21,9 +22,10 @@
 
   // Toolbar with relay selector
   &__toolbar {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: end;
     gap: $gap;
     margin-bottom: $gap;
     padding-bottom: $gap;
@@ -31,10 +33,8 @@
 
   // Upload zone
   &__upload-zone {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     gap: $gap;
     padding: $gap * 3;
     border: 2px dashed var(--border-color);
@@ -85,7 +85,8 @@
   }
 
   &__video-info {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
     align-items: center;
     gap: calc($gap / 2);
     padding: calc($gap * 0.75) $gap;
@@ -108,9 +109,8 @@
 
   &__toggle-kind,
   &__remove-video {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     width: 28px;
     height: 28px;
     padding: 0;
@@ -128,7 +128,8 @@
   }
 
   &__remove-video {
-    margin-inline-start: auto;
+    grid-column: 4;
+    justify-self: end;
 
     &:hover {
       color: var(--color-error, #e53e3e);
@@ -138,12 +139,9 @@
 
   // Thumbnail input with upload button
   &__thumb-input {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: calc($gap / 2);
-
-    .input {
-      flex: 1;
-    }
   }
 
   // Footer with toolbar and actions is inherited from %editor-form-shell.

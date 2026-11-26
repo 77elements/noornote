@@ -11,7 +11,9 @@
   margin: calc($gap * 0.75) 0;
 
   &__scroll {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
     gap: calc($gap / 4);
     overflow-x: auto;
     padding-bottom: calc($gap / 4);
@@ -29,14 +31,14 @@
 
   &__badge {
     position: relative;
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
     padding: calc($gap / 4) calc($gap / 2);
     background-color: var(--color-2);
     border-radius: $radius-full;
     white-space: nowrap;
-    flex-shrink: 0;
   }
 
   // Tiny reaction overlay ("💜2👍") bottom-right of a pill whose zap receipt
@@ -45,7 +47,8 @@
     position: absolute;
     right: calc($gap / 6);
     bottom: calc($gap / 8);
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 8);
     font-size: 0.625rem;
@@ -84,12 +87,10 @@
     height: 20px;
     border-radius: $radius-full;
     object-fit: cover;
-    flex-shrink: 0;
 
     &--anonymous {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-content: center;
       background-color: var(--color-2);
       color: var(--color-5);
     }
@@ -97,8 +98,7 @@
 
   &__own-anon {
     position: relative;
-    display: inline-flex;
-    flex-shrink: 0;
+    display: inline-grid;
   }
 
   &__own-lock {

@@ -174,7 +174,7 @@ describe('InfiniteScroll', () => {
     ) as HTMLElement;
 
     is.showLoading();
-    expect(loading.style.display).toBe('flex');
+    expect(loading.style.display).toBe('grid');
     is.hideLoading();
     expect(loading.style.display).toBe('none');
   });

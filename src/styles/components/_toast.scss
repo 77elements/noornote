@@ -13,8 +13,8 @@
   top: $gap;
   right: $gap;
   z-index: 10000;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   pointer-events: none;
   max-width: 400px;
@@ -34,7 +34,8 @@
 
 // Individual toast
 .toast {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: calc($gap / 2);
   padding: $gap;
@@ -111,17 +112,15 @@
 
 // Icon
 .toast__icon {
-  flex-shrink: 0;
   width: calc($gap * 1.5);
   height: calc($gap * 1.5);
   border-radius: $radius-full;
-  @include flex-center;
+  @include grid-center;
   font-weight: bold;
 }
 
 // Message
 .toast__message {
-  flex: 1;
   // The theme's text color — color-6 (the success accent) drowned on the
   // light marble gradient in light themes; the type signal stays with the
   // border stripe + icon bubble.
@@ -132,7 +131,6 @@
 
 // Close button
 .toast__close {
-  flex-shrink: 0;
   width: calc($gap * 1.25);
   height: calc($gap * 1.25);
   background: none;
@@ -143,7 +141,7 @@
   cursor: pointer;
   border-radius: $radius-xl;
   transition: all 0.2s ease;
-  @include flex-center;
+  @include grid-center;
 
   &:hover {
     background: var(--color-2);
@@ -157,13 +155,11 @@
 
 // Inline action button (e.g. "Open drafts") — reuses .btn.btn--passive.btn--mini
 .toast__action {
-  flex-shrink: 0;
   white-space: nowrap;
 }
 
 // Loading spinner icon (paired with .pulsate on the message)
 .toast__spinner {
-  flex-shrink: 0;
   color: var(--color-4);
 }
 

@@ -6,8 +6,8 @@
 @use '../abstracts/variables' as *;
 
 .live-stream-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   margin: $gap 0;
   border: none;
   border-radius: $radius-xl;
@@ -55,9 +55,10 @@
   }
 
   &--placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
   }
 
   &--player {
@@ -102,8 +103,8 @@
 }
 
 .live-stream-card__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   padding: $gap;
 }
@@ -132,20 +133,20 @@
 }
 
 .live-stream-card__chat {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: calc($gap / 2);
   align-items: stretch;
 
   .live-stream-card__chat-input {
-    flex: 1;
     min-width: 0;
   }
 }
 
 .live-stream-card__zap-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  align-content: start;
+  justify-items: center;
   gap: calc($gap / 4);
 }
 
@@ -155,7 +156,8 @@
 }
 
 .live-stream-card__zap {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 3);
   padding: calc($gap / 3) calc($gap / 2);

@@ -73,8 +73,7 @@
     .presets { margin-bottom: 20px; }
     .presets button { background: #6272a4; margin-bottom: 5px; }
     .presets button:hover { background: #7c8db5; }
-    .row { display: flex; gap: 15px; }
-    .row .form-group { flex: 1; }
+    .row { display: grid; gap: 15px; grid-auto-flow: column; grid-auto-columns: 1fr; }
     .tag-info { background: #44475a; padding: 10px; border-radius: 4px; margin-top: 10px; font-size: 12px; }
     .summary { background: #44475a; padding: 15px; border-radius: 4px; margin-bottom: 15px; }
     .summary h3 { margin: 0 0 10px 0; color: #ff79c6; }

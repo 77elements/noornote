@@ -41,7 +41,6 @@
   @include compact-dropdown-item(var(--bg-accent));
 
   svg {
-    flex-shrink: 0;
     opacity: 0.7;
   }
 }

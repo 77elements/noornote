@@ -11,14 +11,17 @@
   margin-top: $gap;
 
   &__header {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     justify-content: space-between;
     align-items: center;
     margin-bottom: $gap;
   }
 
   &__title {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     font-weight: 600;
@@ -57,13 +60,13 @@
   &__option {
     width: 100%;
     margin-bottom: calc($gap / 2);
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: calc($gap / 2);
     align-items: center;
   }
 
   &__option-input {
-    flex: 1;
     background: var(--color-1);
     border: 1px solid var(--color-2);
     border-radius: $radius-xl;
@@ -77,7 +80,6 @@
   }
 
   &__option-remove {
-    flex-shrink: 0;
     width: calc($gap * 1.5);
     height: calc($gap * 1.5);
     background: none;
@@ -87,9 +89,8 @@
     @extend %icon-sm;
     line-height: 1;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     transition: all 0.2s ease;
 
     &:hover {
@@ -163,12 +164,13 @@
     border: 1px solid $bg-warning;
     border-radius: $radius-xl;
     margin-top: $gap;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: calc($gap / 2);
+    align-items: start;
   }
 
   &__notice-icon {
-    flex-shrink: 0;
     @extend %icon-sm;
   }
 

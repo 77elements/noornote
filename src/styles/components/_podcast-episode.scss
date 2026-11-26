@@ -22,7 +22,7 @@
     align-self: start;
 
     &--placeholder {
-      @include flex-center;
+      @include grid-center;
       background: var(--color-2);
       color: var(--color-3);
       font-size: 2rem;
@@ -35,7 +35,8 @@
 
   &__meta {
     @extend %small;
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     color: var(--color-3);

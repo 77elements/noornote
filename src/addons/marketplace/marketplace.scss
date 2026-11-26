@@ -37,23 +37,24 @@
 }
 
 .marketplace-view__header-row {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
   justify-content: space-between;
   gap: $gap;
 }
 
 .marketplace-view__header-actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: calc($gap / 2);
 }
 
 // ─── Tag Filter Bar ──────────────────────────────────────────────
 
 .marketplace-timeline__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc($gap / 3);
+  display: block;
   margin-bottom: 0;
 
   &:empty {
@@ -64,8 +65,11 @@
 .marketplace-filter {
   &__chip {
     @extend %small;
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
+    vertical-align: middle;
+    margin: 0 calc($gap / 3) calc($gap / 3) 0;
     gap: calc($gap / 4);
     padding: calc($gap / 4) calc($gap * 0.75);
     border-radius: $radius-full;
@@ -123,10 +127,9 @@
 
   &__empty,
   &__error {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
+    justify-items: center;
     padding: calc($gap * 3) $gap;
     color: var(--color-5);
     text-align: center;
@@ -245,19 +248,17 @@
   }
 
   &__location {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
     color: var(--color-3);
     margin-bottom: $gap;
-
-    svg {
-      flex-shrink: 0;
-    }
   }
 
   &__seller {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     margin-bottom: $gap;
@@ -271,7 +272,8 @@
   }
 
   &__actions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: $gap;
     margin-bottom: calc($gap * 1.5);
@@ -285,8 +287,8 @@
     padding: calc($gap / 4);
     border-radius: $radius-xl;
     transition: $transition-fast;
-    display: flex;
-    align-items: center;
+    display: grid;
+    place-content: center;
 
     &:hover {
       opacity: 0.8;
@@ -329,12 +331,13 @@
   }
 
   &__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc($gap / 2);
+    display: block;
   }
 
   &__tag {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 calc($gap / 2) calc($gap / 2) 0;
     color: var(--color-3);
     background: var(--color-1);
     padding: calc($gap / 4) calc($gap / 2);
@@ -342,14 +345,16 @@
   }
 
   &__share {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     gap: $gap;
     margin-top: calc($gap * 1.5);
     padding-top: calc($gap * 1.5);
     border-top: 1px solid rgba(255, 255, 255, 0.06);
 
     .btn-icon {
-      display: flex;
+      display: inline-grid;
+      grid-auto-flow: column;
       align-items: center;
       gap: calc($gap / 4);
       color: var(--color-3);
@@ -372,16 +377,18 @@
   }
 
   &__loading {
-    @include flex-center;
-    flex-direction: column;
+    display: grid;
+    place-content: center;
+    justify-items: center;
     padding: calc($gap * 4);
     color: var(--color-3);
   }
 
   &__not-found,
   &__error {
-    @include flex-center;
-    flex-direction: column;
+    display: grid;
+    place-content: center;
+    justify-items: center;
     padding: calc($gap * 4);
     color: var(--color-3);
     gap: $gap;
@@ -396,7 +403,8 @@
 }
 
 .timeline-listing-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: $gap;
   padding: $gap;
   border: 1px solid var(--color-3);
@@ -415,7 +423,6 @@
   }
 
   &__image {
-    flex-shrink: 0;
     width: 120px;
     height: 120px;
     border-radius: $radius-xl;
@@ -435,12 +442,12 @@
   }
 
   &__body {
-    flex: 1;
     min-width: 0;
   }
 
   &__seller {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     margin-bottom: calc($gap / 4);
@@ -478,7 +485,8 @@
   }
 
   &__actions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     gap: calc($gap / 2);
     margin-top: calc($gap / 2);
 
@@ -504,8 +512,8 @@
 }
 
 .frequency-selector {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   margin-top: calc($gap / 2);
 
@@ -517,7 +525,8 @@
 // ─── Listing Editor ──────────────────────────────────────────────
 
 .listing-editor__price-row {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: calc($gap / 2);
 
   .listing-editor__currency-select,
@@ -528,14 +537,15 @@
 }
 
 .listing-editor__images {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
 .listing-editor__image-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 80px);
+  justify-content: start;
   gap: calc($gap / 2);
 }
 
@@ -564,20 +574,15 @@
 }
 
 .listing-editor__image-add {
-  display: flex;
-  gap: calc($gap / 4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
+  gap: calc($gap / 4);
 
-  // The 100%-width input must not squeeze the row buttons (flex-shrink
-  // would eat the circle's 2rem box) — the buttons hold their size, the
-  // input takes the remaining space.
+  // The 100%-width input must not squeeze the row buttons — the buttons
+  // hold their size, the input takes the remaining space (1fr track).
   > .input {
-    flex: 1;
     min-width: 0;
-  }
-
-  > button {
-    flex-shrink: 0;
   }
 
   // Glyph size lives here — the markup carries no width/height
@@ -597,25 +602,25 @@
 // ─── My Listings (Seller Dashboard) ─────────────────────────────
 
 .my-listings__list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
 }
 
 .my-listings__row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: $gap;
   padding: calc($gap * 0.75) $gap;
 }
 
 .my-listings__row-content {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: calc($gap * 0.75);
   min-width: 0;
-  flex: 1;
   cursor: pointer;
 }
 
@@ -624,24 +629,30 @@
   height: 48px;
   border-radius: $radius-xl;
   object-fit: cover;
-  flex-shrink: 0;
   background: var(--color-1);
 
   &--empty {
-    @include flex-center;
+    @include grid-center;
     color: var(--color-3);
   }
 }
 
 .my-listings__info {
-  display: flex;
-  align-items: center;
-  gap: calc($gap * 0.75);
+  display: block;
   min-width: 0;
-  flex-wrap: wrap;
+
+  > * {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  > * + * {
+    margin-left: calc($gap * 0.75);
+  }
 }
 
 .my-listings__title {
+  max-width: 100%;
   font-weight: 600;
   color: var(--color-5);
   @include text-truncate;
@@ -664,9 +675,9 @@
 }
 
 .my-listings__actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: calc($gap / 4);
-  flex-shrink: 0;
 }
 
 // Focus UI (v2): the focus-view-header's Post Listing button owns listing

@@ -14,9 +14,8 @@
   width: 100vw;
   height: 100vh;
   z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
 
   &__background {
     position: absolute;
@@ -32,18 +31,16 @@
     position: relative;
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     z-index: 1;
   }
 
   &__image-container {
     max-width: 90vw;
     max-height: 90vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
   }
 
   &__image {
@@ -63,7 +60,8 @@
     position: absolute;
     top: $gap;
     right: $gap;
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     gap: calc($gap / 2);
     z-index: 2;
   }
@@ -80,9 +78,8 @@
     background-color: color-mix(in srgb, var(--color-1) 80%, transparent); // 80% opacity
     color: var(--color-6);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     transition: all 0.2s ease;
     z-index: 2;
 

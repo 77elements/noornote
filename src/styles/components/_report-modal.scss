@@ -7,8 +7,8 @@
 @use '../base/typography' as *;
 
 .report-modal {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap * 1.5);
 
   &__info {
@@ -22,8 +22,8 @@
   }
 
   &__section {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 
@@ -34,14 +34,15 @@
   }
 
   &__options {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 
   &__option {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
     gap: $gap;
     padding: $gap;
     cursor: pointer;
@@ -54,10 +55,9 @@
   }
 
   &__option-content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 4);
-    flex: 1;
   }
 
   &__option-label {
@@ -87,8 +87,9 @@
   }
 
   &__char-count {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
     @extend %small;
   }
 
@@ -97,15 +98,17 @@
   }
 
   &__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
     gap: $gap;
     padding-top: $gap;
   }
 
   &__notice {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
     gap: $gap;
     padding: $gap;
     border-inline-start: 3px solid var(--color-4);
@@ -113,7 +116,6 @@
     line-height: 1.5;
 
     svg {
-      flex-shrink: 0;
       margin-top: calc($gap / 4);
     }
 
@@ -123,9 +125,9 @@
   }
 
   &__success {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    align-content: start;
+    justify-items: center;
     gap: calc($gap * 1.5);
     padding: calc($gap * 2);
     text-align: center;
@@ -151,7 +153,12 @@
     }
 
     &__actions {
-      flex-direction: column-reverse;
+      grid-auto-flow: row;
+      justify-content: stretch;
+
+      > :last-child {
+        order: -1;
+      }
     }
   }
 }

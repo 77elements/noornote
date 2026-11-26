@@ -16,13 +16,15 @@
 // ============================================
 
 .wallet-balance-left {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 4);
 }
 
 .wallet-balance-right {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
 }
 
@@ -74,9 +76,11 @@
 
 // Balance summary card
 .wallet-tx-balance {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  place-content: center;
   align-items: center;
-  justify-content: center;
   gap: calc($gap / 2);
   padding: $gap;
   margin-bottom: $gap;
@@ -105,7 +109,8 @@
 // Transaction row content (inside .ui-list__item)
 .wallet-tx--incoming,
 .wallet-tx--outgoing {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: calc($gap * 3 / 4);
 }
@@ -114,11 +119,9 @@
   width: 32px;
   height: 32px;
   border-radius: $radius-full;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   font-size: 1rem;
-  flex-shrink: 0;
 
   .wallet-tx--incoming & {
     background-color: rgba($color-success, 0.15);
@@ -135,7 +138,6 @@
 .wallet-tx__avatar {
   width: 32px;
   height: 32px;
-  flex-shrink: 0;
 }
 
 .wallet-tx__sender {
@@ -149,10 +151,9 @@
 }
 
 .wallet-tx__info {
-  flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: 2px;
 }
 
@@ -170,9 +171,8 @@
 
 .wallet-tx__amounts {
   text-align: end;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: 2px;
 }
 

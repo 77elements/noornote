@@ -83,14 +83,17 @@
   }
 
   &__header {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     align-items: center;
     justify-content: space-between;
     margin-bottom: calc($gap * 0.75);
   }
 
   &__nav {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     gap: calc($gap / 2);
   }
 
@@ -142,7 +145,9 @@
   }
 
   &__track {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
     gap: $gap;
 
     // Track items keep their natural width (set by the consumer) and
@@ -150,7 +155,6 @@
     // pairs with the viewport's `scroll-snap-type` so each card lands
     // flush against the left edge.
     > * {
-      flex: 0 0 auto;
       scroll-snap-align: start;
     }
   }

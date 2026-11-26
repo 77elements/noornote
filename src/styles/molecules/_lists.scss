@@ -45,9 +45,11 @@
 // List Sync Controls (Bookmarks, Follows, Mutes)
 // ========================================
 .list-sync-controls {
-  display: flex;
+  // Wrap-row of content-sized buttons: auto-fill max-content tracks size
+  // each column to its button and wrap when the width runs out.
+  display: grid;
+  grid-template-columns: repeat(auto-fill, max-content);
   gap: calc($gap / 2);
-  flex-wrap: wrap;
   padding: $gap 0;
 }
 
@@ -67,7 +69,8 @@
 // Bookmark Item
 // ========================================
 .bookmark-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: $gap;
   padding: $gap;
@@ -79,7 +82,6 @@
   }
 
   &__content-wrapper {
-    flex: 1;
     cursor: pointer;
   }
 
@@ -87,7 +89,8 @@
     font-weight: 600;
     color: var(--color-5);
     margin-bottom: calc($gap / 4);
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
   }
@@ -110,10 +113,8 @@
     cursor: pointer;
     color: color-mix(in srgb, var(--color-5) 40%, black);
     transition: color 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    display: grid;
+    place-content: center;
 
     &:hover {
       color: var(--color-4);
@@ -131,8 +132,8 @@
 .follows-header {
   @include pb.progress-bar-container();
   background: var(--color-1);
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, max-content);
   align-items: center;
   justify-content: space-between;
   gap: calc($gap / 2) $gap;
@@ -158,7 +159,8 @@
 
 .follows-filter {
   label {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
     @extend %small;
@@ -178,21 +180,18 @@
 }
 
 .follow-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: $gap;
   padding: $gap 0;
 
   &__content-wrapper {
-    flex: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: $gap;
     cursor: pointer;
-  }
-
-  &__avatar {
-    flex-shrink: 0;
   }
 
   &__info {
@@ -202,7 +201,8 @@
   &__username {
     font-weight: 600;
     color: var(--color-5);
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
   }
@@ -226,46 +226,32 @@
       color: $color-warning;
     }
   }
-
-  &__unfollow-btn {
-    flex-shrink: 0;
-  }
 }
 
 // ========================================
 // Mute Item
 // ========================================
 .mute-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: $gap;
 
   &__content-wrapper {
-    flex: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: $gap;
     cursor: pointer;
   }
 
-  &__avatar {
-    flex-shrink: 0;
-  }
-
-  &__info {
-    flex: 1;
-  }
-
   &__username {
     font-weight: 600;
     color: var(--color-5);
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
-  }
-
-  &__unmute-btn {
-    flex-shrink: 0;
   }
 
   // Thread-specific styles
@@ -276,22 +262,21 @@
   }
 
   &__thread-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     width: 36px;
     height: 36px;
     background: color-mix(in srgb, var(--color-2) 90%, white);
     border-radius: $radius-xl;
     color: $color-warning;
-    flex-shrink: 0;
   }
 
   &__event-id {
     font-family: monospace;
     @extend %small;
     color: var(--color-3);
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
   }
@@ -300,7 +285,8 @@
     @extend %small;
     color: var(--color-5);
     line-height: 1.4;
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     word-break: break-word;
@@ -328,8 +314,8 @@
 // External Follows List (read-only view)
 // ========================================
 .external-follows-header {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, max-content);
   align-items: center;
   justify-content: space-between;
   gap: calc($gap / 2) $gap;
@@ -343,9 +329,8 @@
 }
 
 .external-follows-search {
-  flex: 1;
-  min-width: 150px;
-  max-width: 250px;
+  width: 250px;
+  max-width: 100%;
   padding: calc($gap / 2);
   border: 1px solid var(--color-3);
   border-radius: $radius-xl;
@@ -368,10 +353,5 @@
     @extend %small;
     color: var(--color-3);
     padding: calc($gap / 4) calc($gap / 2);
-  }
-
-  &__follow-btn,
-  &__unfollow-btn {
-    flex-shrink: 0;
   }
 }

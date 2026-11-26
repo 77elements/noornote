@@ -36,7 +36,8 @@
 
   &__eyebrow {
     @extend %small;
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
     margin-bottom: calc($gap / 2);
@@ -67,9 +68,8 @@
 
   &__icon {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     width: 3rem;
     height: 3rem;
     overflow: hidden;
@@ -115,57 +115,51 @@
 
   &__meta {
     @extend %small;
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc($gap / 2);
+    // Wrapping meta row: inline pattern (grid cannot wrap) — the meta bits
+    // are inline-level, spacing via margins (gap replacement).
+    display: block;
     margin-top: calc($gap / 4);
     color: var(--color-5);
+
+    > * + * {
+      margin-inline-start: calc($gap / 2);
+    }
   }
 
   &__meta-bit {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
-
-    svg {
-      flex-shrink: 0;
-    }
   }
 
   &__actions {
-    display: flex;
-    gap: calc($gap / 2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: calc($gap / 2);
   }
 
   &__open {
-    flex: 1;
     justify-content: center;
-
-    svg {
-      flex-shrink: 0;
-    }
   }
 
   &__copy {
     position: relative;
-    flex-shrink: 0;
 
     // Default state shows the copy icon; the check shows on `[data-armada-copied]`.
     .armada-invite__copy-check {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       opacity: 0;
       color: var(--color-6);
     }
 
     .armada-invite__copy-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
     }
 
     &[data-armada-copied] {

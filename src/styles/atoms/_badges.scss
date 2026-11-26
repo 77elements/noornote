@@ -15,9 +15,8 @@
 // Base Badge
 // ========================================
 .badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-content: center;
   padding: 0 calc($gap / 4);
   border-radius: $radius-xl;
   @extend %small;
@@ -71,15 +70,14 @@
 }
 
 // Large variant: the circle diodes (nn-wheel parity) — 30px, the count
-// centers via flex (inline-flex comes from the atom; the managers only
+// centers via grid (inline-grid comes from the atom; the managers only
 // toggle visibility).
 .diode--big {
-  display: inline-flex;
+  display: inline-grid;
   min-width: 30px;
   height: 30px;
   padding: 0;
-  justify-content: center;
-  align-items: center;
+  place-content: center;
   line-height: 1;
   @include compact;
   font-weight: 700;

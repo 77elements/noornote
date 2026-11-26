@@ -7,7 +7,8 @@
 
 // Bookmarks list header: "Mark as read" button grouped with the +New dropdown
 .bookmark-header-actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
 }

@@ -10,8 +10,8 @@
 
 // Notifications View child elements
 .notifications-view__list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: 0;
 }
 
@@ -43,12 +43,10 @@
 // Type icon sits in a rounded square; the per-type color + a solid tint of it
 // (set below) make the notification kind readable at a glance.
 .notification-item__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 40px;
   height: 40px;
-  flex-shrink: 0;
   border-radius: $radius-xl;
   background: var(--color-2);
   @extend %h3;
@@ -61,39 +59,41 @@
 }
 
 .notification-item__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   min-width: 0; // Allow text truncation
 }
 
 .notification-item__header {
-  display: flex;
-  gap: calc($gap / 2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
+  gap: calc($gap / 2);
 }
 
 .notification-item__user-identity {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
-  flex-shrink: 0;
 }
 
 // Anonymous actor label (NIP-88 poll votes, anonymous zaps — actor not exposed).
-// Inline-flex + nowrap keeps the lock SVG glued to the "Someone" text so the
+// Anonymous actor label (NIP-88 poll votes, anonymous zaps — actor not exposed).
+// Inline-grid + nowrap keeps the lock SVG glued to the "Someone" text so the
+// narrow notification-item__user-identity slot can't break them across lines.
+// Anonymous actor label (NIP-88 poll votes, anonymous zaps — actor not exposed).
+// Inline-grid + nowrap keeps the lock SVG glued to the "Someone" text so the
 // narrow notification-item__user-identity slot can't break them across lines.
 .notification-item__anonymous {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
   font-weight: 600;
   color: var(--color-5);
-
-  svg {
-    flex-shrink: 0;
-  }
 }
 
 .notification-item__zaps:empty {
@@ -102,12 +102,14 @@
 
 .notification-item__info {
   @extend %small;
-  display: flex;
-  align-items: baseline;
-  gap: calc($gap / 4);
-  flex-wrap: wrap;
-  flex: 1;
+  // Wrapping action/timestamp line: inline pattern (grid cannot wrap) —
+  // children flow inline on the shared baseline, spacing via margins.
+  display: block;
   min-width: 0;
+
+  > * + * {
+    margin-inline-start: calc($gap / 4);
+  }
 }
 
 .notification-item__action {
@@ -160,7 +162,9 @@
 
 // Hashtag notification footer
 .notification-item__footer {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   justify-content: space-between;
   gap: $gap;
   margin-top: calc($gap / 4);

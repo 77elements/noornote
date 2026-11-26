@@ -8,17 +8,15 @@
 @use '../base/typography' as *;
 
 .system-logger {
-  display: flex;
-  flex-direction: column;
   height: 100%;
   overflow: hidden;
+  display: grid;
+  grid-template-rows: calc(50% - $gap) calc(50% - $gap);
 
-  // Global section (top, 50% height)
+  // Global section (top half)
   &__global {
-    flex-shrink: 0;
-    height: calc(50% - $gap);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     margin-bottom: $gap * 2;
     padding-top: $gap;
     overflow: hidden;
@@ -27,11 +25,9 @@
   &__global-header {
     padding: calc($gap / 4) calc($gap / 2);
     font-weight: 600;
-    flex-shrink: 0;
   }
 
   &__global-content {
-    flex: 1;
     overflow-y: auto;
     padding: calc($gap / 2);
     @extend %small;
@@ -47,23 +43,19 @@
     width: 100%;
   }
 
-  // Page section (bottom, 50% height)
+  // Page section (bottom half)
   &__page {
-    flex-shrink: 0;
-    height: calc(50% - $gap);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
   }
 
   &__page-header {
     padding: calc($gap / 4) calc($gap / 2);
     font-weight: 600;
-    flex-shrink: 0;
   }
 
   &__page-content {
-    flex: 1;
     overflow-y: auto;
     padding: calc($gap / 2);
     @extend %small;

@@ -12,9 +12,8 @@
   width: 100%;
   height: 100%;
   z-index: 9999; // Above everything
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   background: var(--color-1);
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -24,9 +23,9 @@
   }
 
   &__content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    justify-items: center;
+    align-content: start;
     text-align: center;
     padding: $gap * 2;
     max-width: 400px;

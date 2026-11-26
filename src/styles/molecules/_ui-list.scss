@@ -10,8 +10,8 @@
 // List Container
 // ========================================
 .ui-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
 }
 
 // ========================================

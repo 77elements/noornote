@@ -26,7 +26,8 @@
   overflow-y: auto;
 
   .bookmark-list__track {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: baseline;
     gap: calc($gap / 2);
     padding: calc($gap / 4) calc($gap / 2);
@@ -50,7 +51,6 @@
   }
 
   .bookmark-list__track-title {
-    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

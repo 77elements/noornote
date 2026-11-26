@@ -23,16 +23,14 @@
   padding: 0.5rem 0 0.5rem 0.5rem;
 
   &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     width: 2.5rem;
     height: 2.5rem;
     overflow: hidden;
     background: color-mix(in srgb, var(--color-4) 15%, transparent);
     border-radius: $radius-xl;
     color: var(--color-4);
-    flex-shrink: 0;
 
     svg { width: 1.25rem; height: 1.25rem; }
 
@@ -64,7 +62,6 @@
   }
 
   &__remove {
-    flex-shrink: 0;
     opacity: 0.5;
     transition: opacity $transition-fast;
 
@@ -85,9 +82,8 @@
 }
 
 // Invite-link input fills the row, Add button stays pinned right
-// (.l-row--split: first child left, last child right).
+// (.l-row--split: input in the 1fr column, button pinned right).
 .armada-add-input {
-  flex: 1;
   min-width: 0;
 }
 

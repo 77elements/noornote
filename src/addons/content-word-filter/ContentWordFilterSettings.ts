@@ -96,7 +96,7 @@ function renderWordList(contentEl: HTMLElement): void {
         ${words
           .map(
             word => `
-          <div class="ui-list__item" style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="ui-list__item" style="display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-between; align-items: center;">
             <span>${escapeHtml(word)}</span>
             <button class="btn btn--mini btn--danger" data-action="remove-word" data-word="${escapeHtmlAttr(word)}">${_('Remove')}</button>
           </div>

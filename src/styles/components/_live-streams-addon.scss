@@ -1,6 +1,6 @@
 // Live Streams addon — addon page stream list, sidebar widget, detail view.
 // The list uses the shared nn-card molecules; the widget reuses the shared
-// .sidebar-widget chrome. Grid only, no flexbox in new code.
+// .sidebar-widget chrome. Grid only — rows are grid, never anything else.
 @use '../abstracts/variables' as *;
 @use '../base/typography' as *;
 
@@ -153,10 +153,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-  }
-
-  &__btn {
-    flex-shrink: 0;
   }
 }
 

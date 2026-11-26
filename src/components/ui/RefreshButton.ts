@@ -121,7 +121,7 @@ export class RefreshButton {
    * Show the button
    */
   public show(): void {
-    this.element.style.display = 'flex';
+    this.element.style.display = 'grid';
   }
 
   /**

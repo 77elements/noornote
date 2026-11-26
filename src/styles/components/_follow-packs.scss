@@ -87,8 +87,8 @@
   }
 
   &__detail-info {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 
@@ -117,10 +117,14 @@
   }
 
   &__detail-actions {
-    display: flex;
-    gap: calc($gap / 2);
-    flex-wrap: wrap;
+    // Wrapping button row: inline pattern (grid cannot wrap) — buttons are
+    // inline-level, spacing via margins (gap replacement).
+    display: block;
     margin-top: calc($gap / 2);
+
+    > * + * {
+      margin-inline-start: calc($gap / 2);
+    }
   }
 
   // ===== Members (list style) =====
@@ -136,31 +140,28 @@
   }
 
   &__member-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: $gap;
   }
 
   &__member-content {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: calc($gap / 2);
     min-width: 0;
     cursor: pointer;
-    flex: 1;
-  }
-
-  &__member-avatar {
-    flex-shrink: 0;
   }
 
   &__member-info {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
     align-items: baseline;
     gap: calc($gap / 2);
     min-width: 0;
-    flex: 1;
   }
 
   &__member-name {
@@ -168,7 +169,6 @@
     color: var(--color-5);
     @include text-truncate;
     min-width: 0;
-    flex: 0 1 auto;
   }
 
   // "last active: 3m ago" beside the name; hugs the name (doesn't stretch to the
@@ -177,15 +177,10 @@
     @extend %small;
     color: var(--color-3);
     white-space: nowrap;
-    flex-shrink: 0;
 
     &:empty {
       display: none;
     }
-  }
-
-  &__member-action-btn {
-    flex-shrink: 0;
   }
 
   // ===== Edit =====
@@ -199,24 +194,25 @@
   }
 
   &__edit-add-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: calc($gap / 2);
-    align-items: flex-start;
+    align-items: start;
 
     .user-search-input {
-      flex: 1;
+      min-width: 0;
     }
   }
 
   &__edit-add-btn {
-    flex-shrink: 0;
-    align-self: flex-start;
+    align-self: start;
     margin-top: 0;
   }
 
   &__edit-actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
     gap: calc($gap / 2);
     margin-top: $gap;
     padding-top: $gap;
@@ -230,8 +226,8 @@
   }
 
   &__timeline-content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 

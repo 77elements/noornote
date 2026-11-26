@@ -8,14 +8,15 @@
 
 // View child elements
 .tribe-view__header {
-  flex-shrink: 0;
   padding: $gap;
   border-bottom: 1px solid var(--color-2);
   background: var(--color-1);
 }
 
 .tribe-view__tabs-container {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
   justify-content: space-between;
   gap: $gap;
@@ -31,7 +32,6 @@
   border-radius: $radius-xl;
   transition: $transition-colors;
   white-space: nowrap;
-  flex-shrink: 0;
 
   &:hover {
     background: var(--bg-accent);
@@ -40,15 +40,14 @@
 }
 
 .tribe-view__timeline {
-  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   @include custom-scrollbar;
 }
 
 .tribe-view__error {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
   padding: calc($gap * 4);
   color: var(--color-3);
   text-align: center;

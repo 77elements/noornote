@@ -7,18 +7,19 @@
 @use '../base/typography' as *;
 
 .zap-modal {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap * 1.5);
 
   &__content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap * 1.5);
   }
 
   &__amount-display {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: baseline;
     justify-content: center;
     gap: calc($gap / 2);
@@ -68,8 +69,8 @@
   }
 
   &__field {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
   }
 

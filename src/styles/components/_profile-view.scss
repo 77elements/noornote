@@ -45,17 +45,23 @@
 
 // Search trigger now lives inline as the 8th icon in the .profile-npub row.
 .textinput-overlay-mount {
-  display: inline-flex;
+  display: inline-grid;
 }
 
-// Follow / Mute / Edit action row (centered).
+// Follow / Mute / Edit action row (centered). Wrapping row of inline items,
+// spacing via margins (inline pattern).
 .profile-actions {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: calc($gap / 2);
-  margin: $gap 0;
+  text-align: center;
+  margin: $gap calc($gap / -4) calc($gap / -2);
+
+  > * {
+    vertical-align: middle;
+    margin: 0 calc($gap / 4) calc($gap / 2);
+  }
+
+  .follow-dropdown-container {
+    display: inline-block;
+  }
 }
 
 .profile-banner-fallback {
@@ -77,14 +83,14 @@
 
 .profile-avatar-wrapper {
   margin-bottom: $gap;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  justify-items: center;
+  align-content: start;
   gap: calc($gap / 2);
   position: relative;
 
   .badge {
-    align-self: center;
+    justify-self: center;
   }
 
   // Relationship badges (Follows you / Has muted you) and their avatar ring must
@@ -155,21 +161,24 @@
 
 // Profile Identifiers (Lightning + npub)
 .profile-identifiers {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   justify-content: space-between;
   align-items: center;
   gap: $gap;
   margin: $gap 0;
 
   @include tablet-down {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-auto-flow: row;
+    justify-items: start;
     gap: calc($gap / 2);
   }
 }
 
 .profile-lightning {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   align-items: center;
   justify-content: center;
   gap: calc($gap / 2);
@@ -182,7 +191,6 @@
   width: 16px;
   height: 16px;
   color: $color-bitcoin-orange; // Bitcoin orange
-  flex-shrink: 0;
 }
 
 // Lightning address text (standalone)
@@ -191,21 +199,24 @@
 }
 
 // Centered icon row (Copy, QR, Tribe, Badge, DM, Lightning-QR, Zap, Search).
+// Wrapping row of inline items, spacing via margins (inline pattern).
 .profile-npub {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: calc($gap / 2);
-  margin: $gap 0 calc($gap / 2);
+  display: block;
+  text-align: center;
+  margin: $gap calc($gap / -4) 0;
   position: relative;
+
+  > * {
+    vertical-align: middle;
+    margin: 0 calc($gap / 4) calc($gap / 2);
+  }
 
   // The search trigger's wrapper chain collapses so its link sits inline as an
   // icon — and drops the wrapper's own pill background.
   .textinput-overlay-mount,
   .textinput-overlay,
   .textinput-overlay__trigger {
-    display: inline-flex;
+    display: inline-grid;
     padding: 0;
     background: transparent;
     position: static; // so the overlay anchors to .profile-npub, not the icon
@@ -233,8 +244,9 @@
     border: 1px solid var(--color-2);
     border-radius: $radius-full;
     color: var(--color-5);
-    display: grid;
+    display: inline-grid;
     place-items: center;
+    vertical-align: middle;
 
     svg {
       width: 18px;
@@ -267,9 +279,8 @@
   padding: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
 
   svg {
     width: 14px;
@@ -385,20 +396,24 @@
   white-space: nowrap;
 }
 
-// Profile Stats (Following, Relays, Muted)
+// Profile Stats (Following, Relays, Muted). Wrapping centered row of inline
+// items, spacing via margins (inline pattern).
 .profile-stats {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: calc($gap * 2);
-  margin: $gap 0;
+  display: block;
+  text-align: center;
+  margin: $gap calc(-1 * $gap) calc(-1 * $gap);
+
+  > * {
+    vertical-align: top;
+    margin: 0 $gap calc($gap * 2);
+  }
 }
 
 // Stat item (standalone)
 .stat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: inline-grid;
+  justify-items: center;
+  align-content: start;
 
   &--clickable {
     cursor: pointer;
@@ -435,7 +450,8 @@
   display: inline-block;
 
   .mute-btn-dropdown {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
   }
@@ -466,10 +482,6 @@
 
 .mute-dropdown-item {
   @include compact-dropdown-item;
-
-  svg {
-    flex-shrink: 0;
-  }
 }
 
 .profile-joined-date {
@@ -545,7 +557,9 @@
 }
 
 .profile-list-header {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   justify-content: space-between;
   align-items: center;
   margin-bottom: calc($gap / 2);
@@ -558,9 +572,8 @@
 }
 
 .profile-list-drag-handle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 24px;
   height: 24px;
   background: none;
@@ -586,15 +599,16 @@
 }
 
 .profile-list-items {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: calc($gap / 2);
   margin-bottom: calc($gap / 2);
 }
 
 .profile-list-item {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
   gap: calc($gap / 2);
   padding: calc($gap / 2);
   background: var(--color-2);
@@ -606,21 +620,18 @@
   }
 
   &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     width: 20px;
     height: 20px;
-    flex-shrink: 0;
     color: var(--color-4);
   }
 
   &__content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: 2px;
     min-width: 0;
-    flex: 1;
   }
 
   &__url {
@@ -667,10 +678,9 @@
 .profile-loading,
 .profile-error,
 .profile-muted {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-content: center;
+  justify-items: center;
   min-height: 400px;
   padding: $gap * 2;
   text-align: center;
@@ -680,9 +690,9 @@
 .profile-muted {
   .profile-muted__content {
     max-width: 600px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    justify-items: center;
+    align-content: start;
     gap: $gap;
   }
 
@@ -699,7 +709,8 @@
   }
 
   .profile-muted__actions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     gap: $gap;
     margin-top: $gap;
   }

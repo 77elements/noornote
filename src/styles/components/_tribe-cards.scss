@@ -13,12 +13,7 @@
 .nn-card[data-tribe-member] {
   min-height: 80px;
 
-  .avatar {
-    flex-shrink: 0;
-  }
-
-  .avatar-img {
-    width: 40px;
+  .avatar-img {    width: 40px;
     height: 40px;
     border-radius: $radius-full;
     object-fit: cover;
@@ -41,11 +36,10 @@
   }
 
   .info {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: 2px;
     min-width: 0;
-    flex: 1;
   }
 
   .username {
@@ -71,16 +65,15 @@
   }
 
   .actions {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 4);
-    flex-shrink: 0;
   }
 
   button.delete {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     width: 32px;
     height: 32px;
     background: none;

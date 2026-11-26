@@ -131,12 +131,13 @@
 
 // Input Group (input + button)
 .auth-input-group {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: $gap;
   margin-bottom: calc($gap / 2);
 
   .input {
-    flex: 1;
+    min-width: 0;
   }
 }
 
@@ -146,11 +147,10 @@
   margin-bottom: $gap;
 
   &__qr {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    place-content: center;
     margin-bottom: calc($gap / 2);
     min-height: 200px;
-    align-items: center;
   }
 
   &__loading {
@@ -200,12 +200,13 @@
 
 // Smart Input (single field)
 .auth-smart-input {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: $gap;
   margin-bottom: $gap;
 
   .input {
-    flex: 1;
+    min-width: 0;
   }
 }
 
@@ -223,8 +224,8 @@
 }
 
 .keypair-display {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   gap: $gap * 1.5;
   margin-bottom: $gap * 2;
 }
@@ -234,16 +235,18 @@
 }
 
 .keypair-input-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: calc($gap / 2);
 
   .input {
-    flex: 1;
+    min-width: 0;
   }
 }
 
 .keypair-actions {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   gap: $gap;
   margin-bottom: $gap * 2;
 }
@@ -270,7 +273,8 @@
   margin-bottom: $gap * 2;
 
   .checkbox-label {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
     align-items: center;
     gap: calc($gap / 2);
     cursor: pointer;
@@ -307,8 +311,8 @@
 
 .import-noorsigner-modal {
   &__content {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: $gap;
   }
 
@@ -318,8 +322,8 @@
   }
 
   &__field {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-content: start;
     gap: calc($gap / 2);
 
     label {
@@ -337,8 +341,9 @@
   }
 
   &__actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: end;
     gap: $gap;
     margin-top: $gap;
   }
@@ -349,12 +354,20 @@
 // ===========================================
 
 .web-onboarding-progress {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc($gap / 2);
+  // Centered + wrapping step row: inline pattern (grid cannot wrap) —
+  // steps and connector lines flow inline, spacing via margins.
+  display: block;
+  text-align: center;
   margin-bottom: $gap * 2;
-  flex-wrap: wrap;
+
+  > * {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  > * + * {
+    margin-inline-start: calc($gap / 2);
+  }
 }
 
 .web-onboarding-step {
@@ -454,7 +467,9 @@
 }
 
 .web-onboarding-nav {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   justify-content: space-between;
   gap: $gap;
   padding-top: $gap * 2;

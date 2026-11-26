@@ -100,7 +100,7 @@ export class ListsCountManager {
       if (unread > 0) {
         diode.textContent = String(unread);
         // Show = clear the inline display (stylesheet default: the base
-        // pill is an inline span, --big is inline-flex via the atom).
+        // pill is an inline span, --big is inline-grid via the atom).
         diode.style.display = '';
       } else {
         diode.textContent = '';

@@ -120,7 +120,7 @@ export class ModalService {
     }
 
     // Show modal
-    this.container.style.display = 'flex';
+    this.container.style.display = 'grid';
 
     // Setup event handlers
     this.setupEventHandlers(showCloseButton, closeOnOverlay, closeOnEsc);
