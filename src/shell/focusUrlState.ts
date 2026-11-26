@@ -253,6 +253,9 @@ export function parseFocusUrl(
       case 'about':
         // The About object (v2): the classic AboutView hosted by the shell.
         return { defId: 'about', kind: 'list' };
+      case 'whats-new':
+        // The What's New object (v2): release notes hosted by the shell.
+        return { defId: 'whats-new', kind: 'list' };
       case 'my-listings':
         // '/my-listings' is the marketplace dashboard (detail of the
         // marketplace object — the surface swaps the manager view in).

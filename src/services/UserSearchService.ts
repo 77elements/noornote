@@ -6,7 +6,7 @@
  * 2. Remote: NIP-50 profile search via relays (async, streamed)
  *
  * @service UserSearchService
- * @used-by SearchSpotlight
+ * @used-by the search surfaces (GlobalSearchView)
  */
 
 import { FollowStorageAdapter } from '../lists/follows';

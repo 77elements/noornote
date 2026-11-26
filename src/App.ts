@@ -6,6 +6,7 @@
 
 import { MainLayout } from './components/layout/MainLayout';
 import { Router } from './services/Router';
+import { KeyboardShortcutManager } from './services/KeyboardShortcutManager';
 import { NavigationDispatcher } from './services/NavigationDispatcher';
 import { AppState } from './services/AppState';
 import { AuthService } from './services/AuthService';
@@ -1245,6 +1246,8 @@ export class App {
     });
     this.setupExternalLinkHandler();
     this.setupHashtagClickHandler();
+    this.setupMentionLinkHandler();
+    this.setupSearchShortcut();
     void this.setupDeepLinkHandler();
 
     // Mouse-selection driven NIP-84 highlight trigger (desktop only).
@@ -1454,6 +1457,37 @@ export class App {
       const tag = (hashtagEl as HTMLElement).dataset.tag;
       if (tag) {
         this.eventBus.emit('hashtagSearch:start', { hashtag: tag });
+      }
+    });
+  }
+
+  /**
+   * Cmd+K / Ctrl+K: the Search object (v2 start view) owns search — the
+   * shortcut navigates to its URL and the stage focuses it.
+   */
+  private setupSearchShortcut(): void {
+    KeyboardShortcutManager.getInstance().registerSearchModalCallback(() => {
+      Router.getInstance().navigate('/search');
+    });
+  }
+
+  /**
+   * Raw <a href="/profile/…"> links (rendered note content) navigate via
+   * the Router — under the Focus UI the stage re-derives its state from
+   * the URL and morphs to the Profile object. The .sidebar exclude keeps
+   * the classic sidebar's own profile link handlers from double-firing.
+   */
+  private setupMentionLinkHandler(): void {
+    document.addEventListener('click', e => {
+      const target = e.target as HTMLElement;
+      const link = target.closest('a[href^="/profile/"]') as HTMLAnchorElement;
+      if (!link) return;
+      if (link.closest('.sidebar')) return;
+
+      e.preventDefault();
+      const href = link.getAttribute('href');
+      if (href) {
+        Router.getInstance().navigate(href);
       }
     });
   }

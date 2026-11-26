@@ -2,6 +2,9 @@
 // sibling of .current-datetime-display (inside the scrollable flow, clear of
 // the fixed "New Post" button). Stays visible until the user reloads; no
 // dismiss by design.
+// The `--v2` modifier (focusStage) pins the same banner as a fixed top bar
+// over the stage — the classic sidebar slot it used is hidden under the
+// Focus UI.
 
 @use '../abstracts/variables' as *;
 
@@ -19,5 +22,21 @@
 
   &__reload {
     width: auto;
+  }
+
+  &--v2 {
+    position: fixed;
+    top: $gap;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    margin: 0;
+    min-width: 320px;
+    box-shadow: 0 4px 16px $alpha-medium;
+
+    .web-update-banner__text {
+      margin-bottom: calc($gap / 4);
+      display: block;
+    }
   }
 }

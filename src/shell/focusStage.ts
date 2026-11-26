@@ -49,6 +49,7 @@ import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../services/PerAccountLocalStorage';
+import { WebUpdateCheck } from '../services/WebUpdateCheck';
 import { NotificationsBadgeManager } from '../components/badges/NotificationsBadgeManager';
 import { DMBadgeManager } from '../components/badges/DMBadgeManager';
 import { HamburgerBadgeManager } from '../components/badges/HamburgerBadgeManager';
@@ -588,6 +589,11 @@ export class FocusStage {
 
     window.addEventListener('resize', this.onResize);
     window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+
+    // Web-deploy "App updated." banner (v2): the service owns detection,
+    // the stage owns the DOM (fixed top bar over the stage — the classic
+    // sidebar slot it used is hidden). Web only, dev-skipped in the service.
+    WebUpdateCheck.getInstance().start(() => this.mountWebUpdateBanner());
     // The SV is the boot surface — the hint rides every SV entry.
     this.maybeShowSvHint();
     // Hidden set changed (a circle was hidden via its hide button or
@@ -884,6 +890,26 @@ export class FocusStage {
     return [...valid, ...ids.filter(id => !valid.includes(id))];
   }
 
+  /**
+   * "App updated." fixed top bar (v2) — a newer deployed web build was
+   * detected. Non-dismissable by design (one clean reload resolves it).
+   * The `--v2` modifier pins it over the stage; base styles shared with
+   * the classic sidebar banner.
+   */
+  private mountWebUpdateBanner(): void {
+    if (this.root.querySelector('.web-update-banner')) return;
+    const banner = document.createElement('div');
+    banner.className = 'web-update-banner web-update-banner--v2';
+    banner.innerHTML = `
+      <span class="web-update-banner__text">${_('App updated.')}</span>
+      <button type="button" class="btn btn--mini web-update-banner__reload">${_('Reload')}</button>
+    `;
+    banner
+      .querySelector('.web-update-banner__reload')
+      ?.addEventListener('click', () => window.location.reload());
+    this.root.appendChild(banner);
+  }
+
   /** Full teardown (shell unmount): destroy every cached surface. */
   destroy(): void {
     this.drawerTabOcclusionTeardown?.();
@@ -910,6 +936,10 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.majlisSettingsSubId);
       this.majlisSettingsSubId = null;
     }
+    // Stop the web-deploy check + drop the banner (fresh mount re-creates
+    // both; the service's sticky detection state is reset by destroy()).
+    WebUpdateCheck.getInstance().destroy();
+    this.root.querySelector('.web-update-banner')?.remove();
     if (this.btcWidgetSubId) {
       TypedEventBus.getInstance().off(this.btcWidgetSubId);
       this.btcWidgetSubId = null;

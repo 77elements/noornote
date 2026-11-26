@@ -29,6 +29,7 @@ import { focusRecipesSurface } from './focusRecipesSurface';
 import { mediaSurface } from './focusMediaSurface';
 import { mutesSurface } from './focusMutesSurface';
 import { aboutSurface } from './focusAboutSurface';
+import { whatsNewSurface } from './focusWhatsNewSurface';
 import { profileSurface } from './focusProfileSurface';
 import { tribesSurface } from './focusTribesSurface';
 import { notificationsSurface } from './focusNotificationsSurface';
@@ -830,5 +831,17 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // static page itself. No seam views, no settings, no edges.
     viewTypes: ['about'],
     createSurface: aboutSurface,
+  },
+  {
+    id: 'whats-new',
+    label: _("What's New"),
+    icon: 'icon-sparkles',
+    route: '/whats-new',
+    // The classic WhatsNewView as its own object (AFTER the About circle):
+    // release highlight + notes of the current version — the sidebar
+    // widget it linked from is classic chrome. Static page: no seam
+    // views, no settings, no edges.
+    viewTypes: ['whats-new'],
+    createSurface: whatsNewSurface,
   },
 ];

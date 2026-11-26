@@ -31,13 +31,10 @@ import { AuthStateManager } from '../../services/AuthStateManager';
 import { AuthService } from '../../services/AuthService';
 import { TypedEventBus } from '../../core/TypedEventBus';
 import type { LayoutChangedPayload } from '../../core/events';
-import { WebUpdateCheck } from '../../services/WebUpdateCheck';
 // WalletBalanceDisplay is owned by src/addons/wallet-balance/runtime.ts and
 // managed by the AddonLoader. MainLayout only provides the mount point
 // (.wallet-balance-container, see this.element template).
-// SearchSpotlight loaded lazily on Cmd+K (Step 6 bundle optimization)
-type SearchSpotlight = import('../navigation/SearchSpotlight').SearchSpotlight;
-import { KeyboardShortcutManager } from '../../services/KeyboardShortcutManager';
+
 // GlobalSearchView loaded lazily (Step 6 bundle optimization)
 type GlobalSearchView = import('../search/GlobalSearchView').GlobalSearchView;
 // List managers loaded lazily (Step 3 bundle optimization)
@@ -128,8 +125,6 @@ export class MainLayout {
   private userStatus: AccountSwitcher | null = null;
   private fontSizeSwitcher: FontSizeSwitcher | null = null;
   private themeSwitcher: ThemeSwitcher | null = null;
-  private searchSpotlight: SearchSpotlight | null = null;
-  private keyboardShortcutManager!: KeyboardShortcutManager;
   private authComponent: AuthComponent | null = null; // Store reference to trigger logout
   private onboardingComponent: OnboardingComponent | null = null;
   private appState: AppState;
@@ -145,7 +140,6 @@ export class MainLayout {
   private backBarHistoryHandler: EventListener | null = null;
   /** TypedEventBus subscription id for settings:back-bar-changed. */
   private backBarSettingSubId: string | null = null;
-  private mentionClickHandler: ((e: MouseEvent) => void) | null = null;
   private globalSearchView: GlobalSearchView | null = null;
   private bookmarkManager: BookmarkManager | null = null;
   private followManager: FollowListManager | null = null;
@@ -177,7 +171,6 @@ export class MainLayout {
   private viewTabManager: ViewTabManager | null = null;
   private viewTabEventSubscriptions: string[] = [];
   private sidebarTabsWheelCleanup: (() => void) | null = null;
-  private webUpdateBannerActive = false; // newer deployed build detected (WebUpdateCheck)
   private layoutService: LayoutService;
   private pullToRefresh: PullToRefresh | null = null;
   private sccDefaultDropdown: NnDropdown | null = null;
@@ -201,12 +194,10 @@ export class MainLayout {
     this.setupScrollListener();
     this.setupTabSwitching();
     this.setupSccModeHandler();
-    this.setupMentionLinks();
     this.initializeContent();
     this.setupAuthStateListener();
     this.initializeManagers();
     // wallet-balance is managed by AddonLoader + src/addons/wallet-balance/runtime.ts
-    this.setupKeyboardShortcuts();
     this.setupSpacebarScroll();
     // v2 Focus UI: the Search object hosts the search surface in its own
     // circle — the classic scc/aside instance stays unconstructed, so a
@@ -217,7 +208,6 @@ export class MainLayout {
     this.initializeViewTabManager();
     void this.initializeDateTimeCalendar();
     this.startDateTimeUpdates();
-    this.initWebUpdateCheck();
   }
 
   /**
@@ -256,16 +246,6 @@ export class MainLayout {
       activeElement instanceof HTMLTextAreaElement ||
       (activeElement instanceof HTMLElement && activeElement.isContentEditable)
     );
-  }
-
-  /**
-   * Setup keyboard shortcuts
-   */
-  private setupKeyboardShortcuts(): void {
-    this.keyboardShortcutManager = KeyboardShortcutManager.getInstance();
-    this.keyboardShortcutManager.registerSearchModalCallback(() => {
-      void this.openSearchModal();
-    });
   }
 
   private initializeManagers(): void {
@@ -960,17 +940,6 @@ export class MainLayout {
   }
 
   /**
-   * Open search modal
-   */
-  private async openSearchModal(): Promise<void> {
-    if (!this.searchSpotlight) {
-      const { SearchSpotlight } = await import('../navigation/SearchSpotlight');
-      this.searchSpotlight = new SearchSpotlight();
-    }
-    this.searchSpotlight.open();
-  }
-
-  /**
    * Setup auth state listener to sync user status with login/logout
    */
   private setupAuthStateListener(): void {
@@ -1028,34 +997,6 @@ export class MainLayout {
     });
   }
 
-  /**
-   * Setup mention links (profile links in note content) to use router
-   * Uses event delegation to catch all clicks on <a href="/profile/..."> and other internal links
-   */
-  private setupMentionLinks(): void {
-    this.mentionClickHandler = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-
-      // Check if clicked element or its parent is an internal link
-      const link = target.closest('a[href^="/profile/"]') as HTMLAnchorElement;
-      if (!link) return;
-
-      // Exclude sidebar links - they have their own handlers
-      if (link.closest('.sidebar')) return;
-
-      e.preventDefault();
-      const href = link.getAttribute('href');
-      if (href) {
-        Router.getInstance().navigate(href);
-      }
-    };
-    document.addEventListener('click', this.mentionClickHandler);
-  }
-
-  /**
-   * Setup navigation links to use router instead of page reload
-   */
-  /** Collapse/expand the left nav sidebar to an icon-only rail; persisted per account. */
   private setupSidebarCollapse(): void {
     const toggle = this.element.querySelector(
       '.sidebar-collapse-toggle'
@@ -1262,28 +1203,6 @@ export class MainLayout {
       const handleProfile = (e: MouseEvent) => this.handleProfileNavClick(e);
       profileLink.addEventListener('click', handleProfile);
       profileLink.addEventListener('auxclick', handleProfile as EventListener); // Middle-click
-    }
-
-    // Search: header icon button (wheel mode, replaces the old logo spot)
-    // and the classic-mode nav link share the same handler.
-    const searchTrigger = this.element.querySelector(
-      '.sidebar .sidebar-search-btn'
-    );
-    if (searchTrigger) {
-      searchTrigger.addEventListener('click', e => {
-        e.preventDefault();
-        void this.openSearchModal();
-      });
-    }
-
-    const searchLink = this.element.querySelector(
-      '.sidebar .primary-nav__link--search'
-    );
-    if (searchLink) {
-      searchLink.addEventListener('click', e => {
-        e.preventDefault();
-        void this.openSearchModal();
-      });
     }
 
     // What's New widget — x-button dismisses it for the current version;
@@ -2084,51 +2003,12 @@ export class MainLayout {
   }
 
   /**
-   * Web-only: start the deployed-build check. The service owns detection only — the DOM
-   * lives here (services must not touch components). On detection the banner is inserted
-   * under the sidebar logo and stays until the user reloads.
-   */
-  private initWebUpdateCheck(): void {
-    WebUpdateCheck.getInstance().start(() => {
-      this.webUpdateBannerActive = true;
-      this.mountWebUpdateBanner();
-    });
-  }
-
-  /**
-   * Insert the "App updated" banner directly after the nav wheel (top of the
-   * sidebar, above the widgets). Guarded: only when a newer build was
-   * detected, only once per position, re-inserted after sidebar re-renders
-   * (updateSidebar wipes innerHTML).
-   */
-  private mountWebUpdateBanner(): void {
-    if (!this.webUpdateBannerActive) return;
-    if (this.element.querySelector('.web-update-banner')) return;
-    const banner = document.createElement('div');
-    banner.className = 'web-update-banner';
-    banner.innerHTML = `
-      <span class="web-update-banner__text">${_('App updated.')}</span>
-      <button type="button" class="btn btn--mini web-update-banner__reload">${_('Reload')}</button>
-    `;
-    banner
-      .querySelector('.web-update-banner__reload')
-      ?.addEventListener('click', () => window.location.reload());
-    const wheel = this.element.querySelector('.nn-wheel');
-    if (wheel) {
-      wheel.insertAdjacentElement('afterend', banner);
-    } else {
-      this.element.querySelector('.sidebar-content')?.appendChild(banner);
-    }
-  }
-
-  /**
    * Update sidebar content
    */
   public updateSidebar(content: string): void {
     const sidebar = this.element.querySelector('.sidebar-content');
     if (sidebar) {
       sidebar.innerHTML = content;
-      this.mountWebUpdateBanner();
     }
   }
 
@@ -3136,8 +3016,6 @@ export class MainLayout {
    */
   public destroy(): void {
     this.stopDateTimeUpdates();
-    WebUpdateCheck.getInstance().destroy();
-    this.webUpdateBannerActive = false;
 
     if (this.spacebarScrollHandler) {
       window.removeEventListener('keydown', this.spacebarScrollHandler);
@@ -3163,11 +3041,6 @@ export class MainLayout {
     if (this.backBarSettingSubId) {
       this.eventBus.off(this.backBarSettingSubId);
       this.backBarSettingSubId = null;
-    }
-
-    if (this.mentionClickHandler) {
-      document.removeEventListener('click', this.mentionClickHandler);
-      this.mentionClickHandler = null;
     }
 
     // Unsubscribe from auth state
@@ -3203,10 +3076,6 @@ export class MainLayout {
     }
 
     // wallet-balance teardown handled by AddonLoader via user:logout.
-
-    if (this.searchSpotlight) {
-      this.searchSpotlight.destroy();
-    }
 
     if (this.pullToRefresh) {
       this.pullToRefresh.destroy();
