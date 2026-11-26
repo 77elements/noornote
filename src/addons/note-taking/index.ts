@@ -10,7 +10,6 @@ import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../../services/PerAccountLocalStorage';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 
 export function isNoteTakingEnabled(): boolean {
   return PerAccountLocalStorage.getInstance().get<boolean>(
@@ -37,7 +36,6 @@ export function setNoteTakingEnabled(enabled: boolean): void {
  * the "mirror > now" comparison self-expires, so no timer is needed.
  */
 export function isNoteTakingAutoLoaded(): boolean {
-  if (!isFocusUiEnabled()) return isNoteTakingEnabled();
   const maxReminderAt = PerAccountLocalStorage.getInstance().get<number>(
     StorageKeys.NOTE_TAKING_MAX_REMINDER_AT,
     0

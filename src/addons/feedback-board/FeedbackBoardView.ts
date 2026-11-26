@@ -9,7 +9,6 @@
 
 import { View } from '../../components/views/View';
 import { AddonLoader } from '../AddonLoader';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { SettingsSection } from '../../components/settings/SettingsSection';
 import { Switch } from '../../components/ui/Switch';
 import { NnDropdown } from '../../components/ui/NnDropdown';
@@ -99,15 +98,12 @@ export class FeedbackBoardAddonView extends View {
   private openCardMenu: HTMLElement | null = null;
   private cardMenuOutsideHandler: (() => void) | null = null;
   private typeDropdown: NnDropdown | null = null;
-  /** v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand). */
-  private readonly v2OnDemand = isFocusUiEnabled();
 
   constructor() {
     super();
     this.service = FeedbackBoardService.getInstance();
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('feedback-board');
-    }
+    // v2 on-demand object lifecycle: entering the object loads the addon.
+    void AddonLoader.getInstance().ensureLoaded('feedback-board');
     this.container = document.createElement('div');
     this.container.className =
       'view-content view-content--addon view-content--addon-feedback-board';
@@ -153,7 +149,7 @@ export class FeedbackBoardAddonView extends View {
     // v2 on-demand release: unload after the object is left — unless the
     // addon is user-enabled (its always-on reason; the toggle lives in
     // this view).
-    if (this.v2OnDemand && !isFeedbackBoardEnabled()) {
+    if (!isFeedbackBoardEnabled()) {
       void AddonLoader.getInstance().deactivateOnDemand('feedback-board');
     }
   }

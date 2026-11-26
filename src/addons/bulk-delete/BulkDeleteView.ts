@@ -24,7 +24,6 @@ import { ToastService } from '../../services/ToastService';
 import { ModalService } from '../../services/ModalService';
 import { AuthService } from '../../services/AuthService';
 import { AddonLoader } from '../AddonLoader';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { SystemLogger } from '../../services/SystemLogger';
 import { ModuleLoader } from '../../core/ModuleLoader';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
@@ -38,7 +37,6 @@ import {
 import { InfiniteScroll } from '../../components/ui/InfiniteScroll';
 import { getViewNavigationController } from '../../services/ViewNavigationController';
 import type { TimelineConfig } from '../../components/timeline/TimelineConfig';
-import { isBulkDeleteEnabled, setBulkDeleteEnabled } from './index';
 import type { TimelineModuleApi } from '../../modules/timeline/contracts';
 import type { PostsModuleApi } from '../../modules/posts/contracts';
 import type { ProfileModuleApi } from '../../modules/profile/contracts';
@@ -84,8 +82,6 @@ export class BulkDeleteView extends View {
   private contentEl: HTMLElement | null = null;
   private enableSwitch: Switch | null = null;
   private toggleSubId: string | null = null;
-  /** v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand). */
-  private v2OnDemand = false;
 
   private range: DateRangeResult | null = null;
   private notes: NostrEvent[] = [];
@@ -118,51 +114,14 @@ export class BulkDeleteView extends View {
     this.container.className =
       'view-content view-content--addon view-content--addon-bulk-delete';
 
-    // v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand) —
-    // pure on-demand: a tool has no always-on reason, and entering the
-    // object IS enabling (no switch in v2). Released in destroy().
-    this.v2OnDemand = isFocusUiEnabled();
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('bulk-delete');
-    }
-
-    const enabled = isBulkDeleteEnabled();
-
-    if (!this.v2OnDemand) {
-      this.enableSwitch = new Switch({
-        label: '',
-        checked: enabled,
-        onChange: checked => {
-          setBulkDeleteEnabled(checked);
-          TypedEventBus.getInstance().emit('bulk-delete:addon-toggle', {
-            enabled: checked,
-          });
-          ToastService.show(
-            checked
-              ? _('%s enabled', _('Bulk delete'))
-              : _('%s disabled', _('Bulk delete')),
-            'success'
-          );
-          if (checked) this.mountContent();
-          else this.unmountContent();
-        },
-      });
-    }
+    // v2 on-demand object lifecycle — pure on-demand: a tool has no
+    // always-on reason, and entering the object IS enabling (no switch
+    // in v2). Released in destroy().
+    void AddonLoader.getInstance().ensureLoaded('bulk-delete');
 
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Bulk delete')}</h1>
-        ${
-          this.v2OnDemand
-            ? ''
-            : `<section class="section">
-          <div class="setting">
-            <span class="setting__label">${_('Enable Bulk delete')}</span>
-            <div class="setting__control">${this.enableSwitch?.render() ?? ''}</div>
-            <p class="setting__desc">${_('Pick a time range or search your own posts, then select them and delete in bulk. Each deletion is a NIP-09 request broadcast to relays in the background, relays may honor it or not. Deletion is not guaranteed and cannot be undone.')}</p>
-          </div>
-        </section>`
-        }
         <div data-addon-content="bulk-delete"></div>
       </div>
     `;
@@ -173,7 +132,7 @@ export class BulkDeleteView extends View {
       '[data-addon-content="bulk-delete"]'
     );
 
-    if (enabled || this.v2OnDemand) this.mountContent();
+    this.mountContent();
 
     if (this.enableSwitch) {
       this.toggleSubId = TypedEventBus.getInstance().on(
@@ -216,9 +175,7 @@ export class BulkDeleteView extends View {
     this.container.innerHTML = '';
     // v2 on-demand release: leaving the object ALWAYS releases the addon —
     // a tool has no always-on reason.
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().deactivateOnDemand('bulk-delete');
-    }
+    void AddonLoader.getInstance().deactivateOnDemand('bulk-delete');
   }
 
   private mountContent(): void {

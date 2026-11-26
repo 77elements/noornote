@@ -41,7 +41,7 @@ import {
   type ReminderPrayers,
 } from './index';
 import { AddonLoader } from '../AddonLoader';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
+
 import {
   DiyanetService,
   type DiyanetPlace,
@@ -146,8 +146,6 @@ export class NostrMajlisAddonView extends View {
 
   private renderToken = 0;
   private disposed = false;
-  /** v2 on-demand object lifecycle (see LiveStreamsAddonView.v2OnDemand). */
-  private readonly v2OnDemand = isFocusUiEnabled();
 
   /** Wired by focusTabbedObjectSurface: user tab switches sync the URL. */
   onTabChange?: (tabId: string) => void;
@@ -161,9 +159,7 @@ export class NostrMajlisAddonView extends View {
     // v2 on-demand: the object loads the addon regardless of the stored
     // preference — the enable switch and the tabs render either way.
     // Released again in destroy().
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('nostr-majlis');
-    }
+    void AddonLoader.getInstance().ensureLoaded('nostr-majlis');
     this.render();
   }
 
@@ -240,11 +236,7 @@ export class NostrMajlisAddonView extends View {
   }
 
   private stale(token: number): boolean {
-    return (
-      this.disposed ||
-      token !== this.renderToken ||
-      (!isNostrMajlisEnabled() && !this.v2OnDemand)
-    );
+    return this.disposed || token !== this.renderToken;
   }
 
   private renderSalah(): void {
@@ -263,11 +255,6 @@ export class NostrMajlisAddonView extends View {
     const tabsBar = this.container.querySelector(
       '[data-el="majlis-tabs"]'
     ) as HTMLElement | null;
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      if (tabsBar) tabsBar.hidden = true;
-      slot.innerHTML = '';
-      return;
-    }
     if (tabsBar) tabsBar.hidden = false;
 
     slot.innerHTML = `
@@ -316,10 +303,6 @@ export class NostrMajlisAddonView extends View {
     ) as HTMLElement | null;
     if (!slot) return;
     this.disposeHolidayReminders();
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      slot.innerHTML = '';
-      return;
-    }
 
     slot.innerHTML = `
       <section class="section">
@@ -440,10 +423,6 @@ export class NostrMajlisAddonView extends View {
     if (!slot) return;
     this.notifySwitch?.destroy();
     this.notifySwitch = null;
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      slot.innerHTML = '';
-      return;
-    }
 
     this.notifySwitch = new Switch({
       label: _('Notify on activity'),
@@ -491,10 +470,6 @@ export class NostrMajlisAddonView extends View {
     const token = ++this.quranToken;
     this.quranSwitch?.destroy();
     this.quranSwitch = null;
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      slot.innerHTML = '';
-      return;
-    }
 
     this.quranSwitch = new Switch({
       label: '',
@@ -1413,7 +1388,7 @@ export class NostrMajlisAddonView extends View {
     this.notifySwitch = null;
     // v2 on-demand: leaving the object releases the addon — unless an
     // always-on reason survives (one of the two widgets active).
-    if (this.v2OnDemand && !isNostrMajlisAutoLoaded()) {
+    if (!isNostrMajlisAutoLoaded()) {
       void AddonLoader.getInstance().deactivateOnDemand('nostr-majlis');
     }
     this.container.innerHTML = '';

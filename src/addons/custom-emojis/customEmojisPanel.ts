@@ -28,7 +28,7 @@ export const createCustomEmojisSettings = (): SettingsPanel => {
       // No settings section in on-demand mode (no toggle) — an empty
       // .section would render as a dark pill above the management UI.
       el.innerHTML = `<div data-addon-content="custom-emojis"></div>`;
-      settings = new CustomEmojisSettings(true);
+      settings = new CustomEmojisSettings();
       settings.mount(el);
       // On-demand: the runtime is loaded with the composer session —
       // this is idempotent (no-op when already loaded).

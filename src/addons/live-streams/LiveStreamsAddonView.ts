@@ -31,7 +31,6 @@ import {
   setLiveStreamsSidebarWidget,
   isLiveStreamsAutoLoaded,
 } from './index';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { fetchLiveStreamsPage, type LiveStreamItem } from './streams';
 import type { LiveStreamsRuntime } from './runtime';
 import { _ } from '../../i18n';
@@ -53,9 +52,6 @@ export class LiveStreamsAddonView extends View {
   private nextUntil: number | undefined;
   private loading = false;
   private hasEnded = false;
-
-  /** v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand). */
-  private readonly v2OnDemand = isFocusUiEnabled();
 
   constructor() {
     super();
@@ -89,7 +85,7 @@ export class LiveStreamsAddonView extends View {
         <h1>${_('Live Streams')}</h1>
         <section class="section">
           <div class="setting">
-            <span class="setting__label">${isFocusUiEnabled() ? _('Enable Live Streams in Timeline') : _('Enable Live Streams')}</span>
+            <span class="setting__label">${_('Enable Live Streams in Timeline')}</span>
             <div class="setting__control"></div>
             <p class="setting__desc">${_('Play NIP-53 live streams inline right from the timeline, no need to leave NoorNote. Uses hls.js; large providers like zap.stream are supported out of the box. Currently running streams are listed below.')}</p>
           </div>
@@ -112,10 +108,8 @@ export class LiveStreamsAddonView extends View {
     // v2 on-demand: the object loads the addon regardless of the stored
     // preference — the widget switch (the always-on reason) and the list
     // render either way. Released again in destroy().
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('live-streams');
-      if (!enabled) void this.mountContent();
-    }
+    void AddonLoader.getInstance().ensureLoaded('live-streams');
+    if (!enabled) void this.mountContent();
 
     this.toggleSubId = TypedEventBus.getInstance().on(
       'live-streams:addon-toggle',
@@ -337,7 +331,7 @@ export class LiveStreamsAddonView extends View {
     this.container.innerHTML = '';
     // v2 on-demand: leaving the object releases the addon — unless an
     // always-on reason survives (sidebar widget on, background pin).
-    if (this.v2OnDemand && !isLiveStreamsAutoLoaded()) {
+    if (!isLiveStreamsAutoLoaded()) {
       void AddonLoader.getInstance().deactivateOnDemand('live-streams');
     }
   }
