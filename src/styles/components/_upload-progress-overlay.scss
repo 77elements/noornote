@@ -38,7 +38,7 @@
   height: 1.5rem;
   display: grid;
   place-items: center;
-  font-size: 1.25rem;
+  font-size: 19px;
   line-height: 1;
 }
 
@@ -59,14 +59,14 @@
 }
 
 .upload-progress-overlay__message {
-  font-size: 0.9rem;
+  font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .upload-progress-overlay__percent {
-  font-size: 0.85rem;
+  font-size: 14px;
   color: var(--color-3);
   font-variant-numeric: tabular-nums;
 }

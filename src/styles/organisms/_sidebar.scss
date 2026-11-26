@@ -221,8 +221,8 @@ html.sidebar-collapsed:not(.layout--phone) {
     padding: calc($gap / 2);
   }
 
-  // Accordion triggers are icon + bare text → drop the text (font-size:0), but force the icon
-  // size back (font-size:0 otherwise shrinks the Lists/Addons svgs, which size off the font).
+  // Accordion triggers are icon + bare text → drop the text (collapsed to zero), but force the icon
+  // size back (the zero-collapse otherwise shrinks the Lists/Addons svgs, which size off the font).
   .primary-nav__accordion-trigger {
     font-size: 0;
 

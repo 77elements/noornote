@@ -236,7 +236,7 @@
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--color-2) 80%, white);
+    background: color-mix(in srgb, var(--color-2) 80%, $color-white);
 
     svg {
       opacity: 1;
@@ -311,7 +311,7 @@
   }
 
   &--emoji {
-    font-size: 2rem;
+    font-size: 27px;
     background: transparent;
   }
 }

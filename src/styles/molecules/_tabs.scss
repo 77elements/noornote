@@ -124,7 +124,7 @@
     gap: calc($gap / 2);
 
     &:hover {
-      background: color-mix(in srgb, var(--color-2) 90%, white);
+      background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     }
   }
 

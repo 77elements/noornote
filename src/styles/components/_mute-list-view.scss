@@ -99,7 +99,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  background: color-mix(in srgb, var(--color-2) 90%, white);
+  background: color-mix(in srgb, var(--color-2) 90%, $color-white);
   border-radius: $radius-xl;
   color: $color-warning;
 
@@ -132,7 +132,7 @@
   &__header {
     margin-bottom: $gap;
     padding-bottom: calc($gap / 2);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-2) 80%, white);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-2) 80%, $color-white);
   }
 
   &__title {

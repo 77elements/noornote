@@ -43,7 +43,7 @@
 // inside the same green pill than a count — deliberately lower-key, a spam
 // wave must never look like important mail.
 .badge--green.dm-badge--spam {
-  font-size: 0.625rem;
+  font-size: 9px;
   padding: 0 calc($gap / 4);
   min-width: 16px;
 }
@@ -101,7 +101,7 @@
 // Spam hint ("SP"): smaller, deliberately low-key — a spam wave must
 // never look like important mail.
 .diode--spam {
-  font-size: 0.625rem;
+  font-size: 9px;
   padding: 0 calc($gap / 4);
   min-width: 16px;
 }

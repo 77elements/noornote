@@ -4,16 +4,18 @@
 
 @use '../abstracts/variables' as *;
 
-// Note accent colors (solid, theme-independent - keep keys in sync with noteColors.ts)
+// Note accent colors (theme-independent - keep keys in sync with noteColors.ts).
+// Values are tokens from _variables.scss ($color-yellow/$color-teal were
+// added for the picker — one distinct token per picker option).
 $note-taking-colors: (
-  'red': #e57373,
-  'orange': #ffb74d,
-  'yellow': #fff176,
-  'green': #81c784,
-  'teal': #4db6ac,
-  'blue': #64b5f6,
-  'purple': #ba68c8,
-  'pink': #f06292,
+  'red': $color-red,
+  'orange': $color-warning,
+  'yellow': $color-yellow,
+  'green': $color-success,
+  'teal': $color-teal,
+  'blue': $color-info,
+  'purple': $color-3,
+  'pink': $color-4,
 );
 
 @each $key, $val in $note-taking-colors {
@@ -62,7 +64,7 @@ $note-taking-colors: (
   border-radius: $radius-pill;
   background: var(--color-2);
   color: var(--color-5);
-  font-size: 0.72rem;
+  font-size: 11px;
 }
 
 .note-taking__views {

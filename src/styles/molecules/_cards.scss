@@ -104,7 +104,7 @@
   }
 
   &.drag-over {
-    background: color-mix(in srgb, var(--color-2) 80%, white);
+    background: color-mix(in srgb, var(--color-2) 80%, $color-white);
     box-shadow: 0 0 0 2px var(--color-4);
   }
 

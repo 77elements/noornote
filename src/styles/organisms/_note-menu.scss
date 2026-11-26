@@ -48,7 +48,7 @@
   background: $marble-gradient;
   backdrop-filter: blur(10px) saturate(1.2);
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  border: 1px solid color-mix(in srgb, var(--color-2) 80%, white);
+  border: 1px solid color-mix(in srgb, var(--color-2) 80%, $color-white);
   border-radius: $radius-pill;
   box-shadow: $box-shadow;
   z-index: 1000;
@@ -89,7 +89,7 @@
 .note-menu-divider {
   height: 1px;
   margin: calc($gap / 2) 0;
-  background: color-mix(in srgb, var(--color-2) 80%, white);
+  background: color-mix(in srgb, var(--color-2) 80%, $color-white);
 }
 
 // Menu container in note header

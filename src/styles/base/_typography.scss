@@ -11,9 +11,9 @@
 // Font-size scaling (small / default / large)
 // Parent-selector overrides via .font-size--small / .font-size--large on <html>
 // ========================================
-$scale-small: (48px: 40px, 27px: 23px, 23px: 19px, 19px: 16px, 16px: 14px, 14px: 12px, 12px: 10px, 9px: 8px);
-$scale-large: (48px: 56px, 27px: 32px, 23px: 27px, 19px: 23px, 16px: 19px, 14px: 16px, 12px: 14px, 9px: 10px);
-$scale-x-large: (48px: 64px, 27px: 38px, 23px: 32px, 19px: 27px, 16px: 23px, 14px: 19px, 12px: 16px, 9px: 12px);
+$scale-small: (48px: 40px, 35px: 30px, 27px: 23px, 23px: 19px, 19px: 16px, 16px: 14px, 14px: 12px, 12px: 10px, 9px: 8px);
+$scale-large: (48px: 56px, 35px: 41px, 27px: 32px, 23px: 27px, 19px: 23px, 16px: 19px, 14px: 16px, 12px: 14px, 9px: 10px);
+$scale-x-large: (48px: 64px, 35px: 49px, 27px: 38px, 23px: 32px, 19px: 27px, 16px: 23px, 14px: 19px, 12px: 16px, 9px: 12px);
 
 @mixin scaled-font-size($size) {
   font-size: $size;

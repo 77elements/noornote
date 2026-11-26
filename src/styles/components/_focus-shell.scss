@@ -2228,14 +2228,14 @@ main.focus-content.focus-fly-v2,
   max-height: 30vh; // ~30% of the monitor — room for the event feed
   overflow-y: auto;
   padding: 6px 8px;
-  border: 1px solid rgba(74, 222, 128, 40%);
+  border: 1px solid rgba($color-6, 0.4);
   border-radius: 6px;
-  background: #000;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 60%);
+  background: $color-black;
+  box-shadow: 0 4px 16px rgba($color-black, 0.6);
   font-family: $font-family-mono;
   @include tiny;
   line-height: 1.5;
-  color: #4ade80;
+  color: $color-6;
   user-select: text;
   z-index: $z-tooltip; // must never be occluded — it is the demo surface
 
@@ -2245,7 +2245,7 @@ main.focus-content.focus-fly-v2,
     align-items: center;
     gap: 8px;
     padding: 0 0 4px;
-    border-bottom: 1px solid rgba(74, 222, 128, 30%);
+    border-bottom: 1px solid rgba($color-6, 0.3);
   }
 
   .load-hud__title {
@@ -2265,7 +2265,7 @@ main.focus-content.focus-fly-v2,
     padding: 0;
     border: 0;
     background: none;
-    color: #86efac;
+    color: $color-6;
     font: inherit;
     @include scaled-font-size(16px);
     line-height: 1;
@@ -2281,28 +2281,28 @@ main.focus-content.focus-fly-v2,
   .load-hud__row--head {
     margin-top: 4px;
     font-weight: 700;
-    color: #86efac;
+    color: $color-6;
   }
 
   .load-hud__row--sub {
     padding-left: 8px;
-    color: #4ade80;
+    color: $color-6;
   }
 
   // Narrated event feed: one block per detected change, newest first.
   .load-hud__ev {
     padding: 2px 0 0 8px;
-    border-top: 1px solid rgba(74, 222, 128, 15%);
+    border-top: 1px solid rgba($color-6, 0.15);
 
     .load-hud__ev-line {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #4ade80;
+      color: $color-6;
     }
 
     .load-hud__ev-line:first-child {
-      color: #86efac;
+      color: $color-6;
     }
   }
 }

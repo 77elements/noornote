@@ -94,7 +94,7 @@
 
   &__detail-title {
     @include heading-base;
-    font-size: 1.3rem;
+    font-size: 19px;
     margin: 0;
   }
 
@@ -102,11 +102,11 @@
     color: var(--color-5);
     opacity: 0.8;
     margin: 0;
-    font-size: 0.9rem;
+    font-size: 14px;
   }
 
   &__detail-meta {
-    font-size: 0.85rem;
+    font-size: 14px;
     opacity: 0.7;
 
     > * {

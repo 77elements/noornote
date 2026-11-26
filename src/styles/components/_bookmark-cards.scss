@@ -97,7 +97,7 @@
 
   .timestamp {
     @extend %small;
-    color: color-mix(in srgb, var(--color-5) 40%, black);
+    color: color-mix(in srgb, var(--color-5) 40%, $color-black);
   }
 
   .delete {
@@ -164,7 +164,7 @@
 // centered icon-name-count layout, hover-revealed actions + mounts).
 .nn-card[data-folder] {
   min-height: 120px;
-  background: color-mix(in srgb, var(--color-2) 90%, white);
+  background: color-mix(in srgb, var(--color-2) 90%, $color-white);
   border: 2px dashed var(--color-3);
 
   .nn-card__content {
@@ -305,7 +305,7 @@
 // like navigation chrome rather than a peer to the regular folder cards.
 .nn-card[data-up-nav] {
   min-height: 120px;
-  background: color-mix(in srgb, var(--color-1) 90%, white);
+  background: color-mix(in srgb, var(--color-1) 90%, $color-white);
   border: 1px solid var(--color-3);
 
   .nn-card__content {
@@ -335,11 +335,11 @@
 
   .hint {
     @extend %small;
-    color: color-mix(in srgb, var(--color-3) 80%, black);
+    color: color-mix(in srgb, var(--color-3) 80%, $color-black);
   }
 
   &:hover {
-    background: color-mix(in srgb, var(--color-1) 84%, white);
+    background: color-mix(in srgb, var(--color-1) 84%, $color-white);
     border-color: var(--color-4);
 
     .label,
@@ -413,7 +413,7 @@
 // Drag placeholder
 .bookmark-card-placeholder {
   border-radius: $radius-xl;
-  background: color-mix(in srgb, var(--color-2) 90%, black);
+  background: color-mix(in srgb, var(--color-2) 90%, $color-black);
   border: 2px dashed var(--color-3);
   opacity: 0.5;
 }

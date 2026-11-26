@@ -6,11 +6,11 @@
 @use '../abstracts/variables' as *;
 
 %icon-sm {
-  font-size: 20px;
+  font-size: 19px;
 }
 
 @mixin icon-sm {
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .icon-sm {
@@ -18,11 +18,11 @@
 }
 
 %icon-md {
-  font-size: 24px;
+  font-size: 23px;
 }
 
 @mixin icon-md {
-  font-size: 24px;
+  font-size: 23px;
 }
 
 .icon-md {

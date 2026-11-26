@@ -526,7 +526,7 @@ svg.upload-progress {
 // "Post expires on …" line under expiring notes (opt-in UI setting)
 .note-expiry-notice {
   color: var(--color-3);
-  font-size: 0.85rem;
+  font-size: 14px;
   margin-top: calc($gap / 3);
 }
 
@@ -804,7 +804,7 @@ svg.upload-progress {
   border-radius: $radius-full;
   background: var(--color-4);
   color: var(--color-1);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 16px;
   text-align: center;

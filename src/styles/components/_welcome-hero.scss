@@ -37,12 +37,13 @@
   color: var(--color-4);
 }
 
-// Wordmark sized so its cap height (~26px at 36px font) matches the SVG
+// Wordmark sized so its cap height (~26px at 35px font) matches the SVG
 // "N" ink height: the nn-logo glyph spans 323/642 of its viewBox, i.e.
-// ~26px inside the 52px box — both N's read the same size.
+// ~26px inside the 52px box — both N's read the same size. 35px is a
+// dedicated scale entry (all 4 font-size maps) for this optical pairing.
 .welcome-hero__wordmark {
   color: var(--color-4);
-  font-size: 35px;
+  @include scaled-font-size(35px);
   font-weight: 900;
   letter-spacing: -1px;
   // Optical kerning: pull the wordmark into the SVG "N" and lift it so

@@ -51,10 +51,10 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 13px;
+    font-size: 14px;
 
     &:hover {
-      background: color-mix(in srgb, var(--color-2) 90%, white);
+      background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     }
   }
 }

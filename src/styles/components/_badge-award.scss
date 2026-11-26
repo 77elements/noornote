@@ -95,7 +95,7 @@
     &--emoji {
       display: grid;
       place-items: center;
-      font-size: 1.5rem;
+      font-size: 23px;
       background: var(--color-2);
     }
   }
@@ -157,6 +157,6 @@
   }
 
   &__emoji {
-    font-size: 2.5rem;
+    font-size: 48px;
   }
 }

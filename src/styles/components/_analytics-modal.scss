@@ -50,7 +50,7 @@
 
   &:hover {
     text-decoration: underline;
-    color: color-mix(in srgb, var(--color-4) 80%, white);
+    color: color-mix(in srgb, var(--color-4) 80%, $color-white);
   }
 }
 

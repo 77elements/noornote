@@ -59,7 +59,7 @@
     white-space: nowrap;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--color-2) 94%, white);
+      background-color: color-mix(in srgb, var(--color-2) 94%, $color-white);
     }
 
     &:focus {
@@ -155,17 +155,17 @@
     white-space: nowrap;
 
     &:hover {
-      background: color-mix(in srgb, var(--color-2) 90%, white);
+      background: color-mix(in srgb, var(--color-2) 90%, $color-white);
     }
 
     &--selected {
-      background: color-mix(in srgb, var(--color-2) 84%, white);
+      background: color-mix(in srgb, var(--color-2) 84%, $color-white);
       font-weight: 500;
       color: var(--color-4);
     }
 
     &--selected:hover {
-      background: color-mix(in srgb, var(--color-2) 80%, white);
+      background: color-mix(in srgb, var(--color-2) 80%, $color-white);
     }
   }
 

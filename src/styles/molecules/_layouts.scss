@@ -137,7 +137,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background: rgba(0, 0, 0, 0.5);
+    background: $alpha-medium;
     border-radius: $radius-full;
     width: 40px;
     height: 40px;
@@ -156,7 +156,7 @@
 
   &__tile-title {
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: 14px;
     color: var(--color-5);
     display: -webkit-box;
     -webkit-line-clamp: 2;

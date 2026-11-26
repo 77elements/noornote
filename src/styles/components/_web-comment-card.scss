@@ -21,7 +21,7 @@
   &--empty {
     display: grid;
     place-content: center;
-    font-size: 2rem;
+    font-size: 27px;
     line-height: 1;
   }
 }
@@ -34,7 +34,7 @@
 }
 
 .web-comment-card__kicker {
-  font-size: 0.7rem;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -43,7 +43,7 @@
 
 .web-comment-card__title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 16px;
   font-weight: 600;
   color: var(--color-5);
   line-height: 1.25;

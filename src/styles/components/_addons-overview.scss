@@ -30,7 +30,7 @@
 .addons-overview__hint {
   margin: 0 0 $gap;
   color: var(--color-3);
-  font-size: 0.9em;
+  font-size: 14px;
 }
 
 .addon-tile {
@@ -81,7 +81,7 @@
 
   &__desc {
     color: var(--color-3);
-    font-size: 0.9em;
+    font-size: 14px;
   }
 
   // ▲▼ reorder — visible on ALL platforms (user decision 2026-09-19: desktop
@@ -119,7 +119,7 @@
 // Drag placeholder (mirrors .bookmark-card-placeholder, nn-card radius).
 .addon-tile-placeholder {
   border-radius: $radius-pill;
-  background: color-mix(in srgb, var(--color-2) 90%, black);
+  background: color-mix(in srgb, var(--color-2) 90%, $color-black);
   border: 2px dashed var(--color-3);
   opacity: 0.5;
 }

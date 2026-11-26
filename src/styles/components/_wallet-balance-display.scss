@@ -90,12 +90,12 @@
 }
 
 .wallet-tx-balance__sats {
-  font-size: 1.4rem;
+  font-size: 23px;
   color: var(--color-5);
 }
 
 .wallet-tx-balance__sats-icon {
-  font-size: 1.4rem;
+  font-size: 23px;
   color: var(--color-5);
   vertical-align: text-bottom;
 }
@@ -103,7 +103,7 @@
 .wallet-tx-balance__fiat {
   color: var(--color-5);
   opacity: 0.6;
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 // Transaction row content (inside .ui-list__item)
@@ -121,7 +121,7 @@
   border-radius: $radius-full;
   display: grid;
   place-items: center;
-  font-size: 1rem;
+  font-size: 16px;
 
   .wallet-tx--incoming & {
     background-color: rgba($color-success, 0.15);
@@ -147,7 +147,7 @@
 .wallet-tx__zap-msg {
   font-style: italic;
   opacity: 0.6;
-  font-size: 0.8rem;
+  font-size: 12px;
 }
 
 .wallet-tx__info {
@@ -159,14 +159,14 @@
 
 .wallet-tx__desc {
   color: var(--color-5);
-  font-size: 0.875rem;
+  font-size: 14px;
   @include text-truncate;
 }
 
 .wallet-tx__time {
   color: var(--color-5);
   opacity: 0.4;
-  font-size: 0.75rem;
+  font-size: 12px;
 }
 
 .wallet-tx__amounts {
@@ -177,7 +177,7 @@
 }
 
 .wallet-tx__sats {
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 600;
 
   .wallet-tx--incoming & {
@@ -190,7 +190,7 @@
 }
 
 .wallet-tx__fiat {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: var(--color-5);
   opacity: 0.5;
 }

@@ -42,10 +42,10 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba($color-black, 0.6);
     display: grid;
     place-content: center;
-    color: white;
+    color: $color-white;
 
     svg {
       margin-inline-start: 3px;

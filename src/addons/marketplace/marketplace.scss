@@ -350,7 +350,7 @@
     gap: $gap;
     margin-top: calc($gap * 1.5);
     padding-top: calc($gap * 1.5);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid rgba($color-white, 0.06);
 
     .btn-icon {
       display: inline-grid;
@@ -358,7 +358,7 @@
       align-items: center;
       gap: calc($gap / 4);
       color: var(--color-3);
-      font-size: 0.875rem;
+      font-size: 14px;
 
       &:hover {
         color: var(--color-4);
@@ -373,7 +373,7 @@
   &__reviews-header {
     margin-bottom: $gap;
     padding-bottom: calc($gap / 2);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba($color-white, 0.06);
   }
 
   &__loading {
@@ -460,7 +460,7 @@
     padding: 1px calc($gap / 2);
     border-radius: $radius-full;
     font-weight: 600;
-    font-size: 0.7rem;
+    font-size: 11px;
   }
 
   &__title {
@@ -568,7 +568,7 @@
   position: absolute;
   top: 2px;
   right: 2px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba($color-black, 0.6);
   border-radius: $radius-full;
   padding: 2px;
 }
