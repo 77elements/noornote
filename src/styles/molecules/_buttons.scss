@@ -560,9 +560,23 @@ html.ui--focus {
   .profile-npub .profile-dm-btn,
   .profile-npub .lightning-qr-btn,
   .profile-npub .profile-zap-btn,
+  .profile-npub .textinput-overlay__link,
   .user-hover-card__actions .copy-btn {
     @extend .btn-v2--outline;
     @extend .btn--circle;
+
+    // The profile's own icon-button base (_profile-view.scss) boxes its
+    // buttons at 38px with min-width: 38px — that floor wins the width
+    // back over the circle's 2rem and turns the 50% radius into an
+    // ellipse (38×32). Zero it here; the other members have no
+    // min-width, so this is a no-op for them.
+    min-width: 0;
+
+    // v1's hover glass flash (`background: var(--color-3)`, same
+    // specificity, later file) would break the flat v2 surface on hover.
+    &:hover {
+      background-color: var(--color-1);
+    }
 
     &.copied {
       background-color: var(--color-4);
@@ -571,6 +585,35 @@ html.ui--focus {
       svg {
         color: var(--color-1);
       }
+    }
+  }
+
+  // ========================================
+  // v2 Hover-Card actions row — inline, no flex
+  // ========================================
+  // v1 owns a flex row (its own file). The v2 scope re-lays the row out
+  // inline so the 2rem copy circle sits on one line with the pills:
+  // block container + text-align end, inline children, middle alignment
+  // (mixed inline-grid/inline-flex boxes would offset on baselines).
+  .user-hover-card__actions {
+    display: block;
+    text-align: end;
+
+    > * + * {
+      margin-inline-start: 10px;
+    }
+
+    > * {
+      vertical-align: middle;
+    }
+
+    .mute-dropdown-container {
+      display: inline-block;
+    }
+
+    .mute-dropdown-menu {
+      left: auto;
+      right: 0;
     }
   }
 

@@ -67,25 +67,18 @@
   }
 
   &__actions {
-    // No flexbox: the buttons are inline-blocks on one text line,
-    // right-aligned via .l-row--right (text-align: end). The dropdown
-    // wrapper must flow inline too. Spacing via inline-start margins —
-    // templated HTML has no reliable inter-button whitespace.
+    display: flex;
+    justify-content: flex-end;
+    gap: calc($gap / 2);
     margin-top: calc($gap / 2);
 
-    > * + * {
-      margin-inline-start: 10px;
-    }
-
-    // One line for mixed boxes (v2 circle = inline-grid, v1 pill =
-    // inline-flex): baseline alignment would offset them — middle keeps
-    // the row on one optical line.
-    > * {
-      vertical-align: middle;
-    }
-
-    .mute-dropdown-container {
-      display: inline-block;
+    // Copy button: same height as the mute/follow pills (row stretch),
+    // kept a circle via aspect-ratio 1 — the circle inscribes the height.
+    .copy-btn {
+      border-radius: 50%;
+      align-self: stretch;
+      aspect-ratio: 1;
+      width: auto;
     }
 
     // ProfileFollowManager button styles inherited from molecules/_follow-dropdown.scss
@@ -97,13 +90,5 @@
       left: auto;
       right: 0;
     }
-  }
-
-  // Copy pill: v1 row harmony — same height as the mute/follow pills.
-  // The v2 scope restyles this hook as a 2rem v2 circle (buttons
-  // molecule, higher specificity — always wins here).
-  .copy-btn {
-    padding: calc($gap / 2) $gap;
-    border-radius: 50%;
   }
 }

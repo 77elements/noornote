@@ -151,7 +151,7 @@ export class UserHoverCard {
         </div>
       </div>
       ${truncatedAbout ? `<div class="user-hover-card__bio">${npubToUsername(escapeHtml(truncatedAbout), 'html-multi', (hex: string) => ContentProcessor.getInstance().getNonBlockingProfile(hex))}</div>` : ''}
-      ${!isOwnProfile ? `<div class="user-hover-card__actions l-row--right" data-pubkey="${pubkey}"></div>` : ''}
+      ${!isOwnProfile ? `<div class="user-hover-card__actions" data-pubkey="${pubkey}"></div>` : ''}
     `;
   }
 
