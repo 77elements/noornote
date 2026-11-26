@@ -3,7 +3,6 @@ import type { RelayHealthMetrics } from '../services/RelayHealthMonitor';
 import type { NotificationEvent } from '../services/orchestration/NotificationsOrchestrator';
 import type { ArticleNotification } from '../services/ArticleNotificationService';
 import type { DMMessage } from '../services/dm/DMStore';
-import type { ViewTab } from '../services/ViewTabManager';
 import type { PersonalEmoji } from '../addons/custom-emojis/EmojiService';
 import type { UploadStatus } from '../services/media/compression-types';
 
@@ -139,13 +138,6 @@ export interface ProfileMountsChangedPayload {
 
 // ── Layout / Settings ────────────────────────────────────────
 
-export interface LayoutChangedPayload {
-  mode: string;
-  previousMode: string;
-  screenSize?: string;
-  forced?: boolean;
-}
-
 /** Data Saver EFFECTIVE state flipped — payload: { enabled }. Fired by the
  *  switch toggle AND by breakpoint tier crossings (the tier gate in
  *  DataSaverService vetoes the stored flag above the phone tier). Consumers
@@ -170,27 +162,6 @@ export interface FontSizeChangedPayload {
 
 export interface ConnectivityStatusPayload {
   online: boolean;
-}
-
-// ── View Tabs ────────────────────────────────────────────────
-
-export interface ViewTabOpenedPayload {
-  tab: ViewTab;
-}
-
-export interface ViewTabClosedPayload {
-  tabId: string;
-}
-
-export interface ViewTabSwitchedPayload {
-  tabId: string;
-}
-
-export interface ViewTabLabelUpdatedPayload {
-  tabId: string;
-  label: string;
-  pubkey?: string;
-  profilePicUrl?: string;
 }
 
 // ── Search ───────────────────────────────────────────────────
@@ -475,7 +446,6 @@ export interface AppEvents {
   'connectivity:prolonged-offline': void;
 
   // ── Layout / Settings ──────────────────────
-  'layout:changed': LayoutChangedPayload;
   /** Breakpoint tier crossing (phone <768 | tablet <1024 | desktop) — fired on EVERY tier change, see ScreenSizeChangedPayload. */
   'layout:screen-size': ScreenSizeChangedPayload;
   'font-size:changed': FontSizeChangedPayload;
@@ -502,12 +472,6 @@ export interface AppEvents {
    *  wallet object's "Open Zap Settings" link) — optional in-panel
    *  scroll target (CSS selector, e.g. the NWC string field). */
   'focus:global-settings-open': { scrollTo?: string };
-
-  // ── View Tabs ──────────────────────────────
-  'view-tab:opened': ViewTabOpenedPayload;
-  'view-tab:closed': ViewTabClosedPayload;
-  'view-tab:switched': ViewTabSwitchedPayload;
-  'view-tab:label-updated': ViewTabLabelUpdatedPayload;
 
   // ── Media Upload ────────────────────────────
   'media-upload:status': UploadStatus;

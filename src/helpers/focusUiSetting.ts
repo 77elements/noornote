@@ -9,12 +9,10 @@
  * modes (default / right-pane / wide / phone) have NO effect — the shell
  * owns the layout and is responsive on its own.
  *
- * Gating works via the `ui--focus` class on <html> (set by applyFocusUi)
- * plus the layout-class skip in LayoutService.applyLayoutClass() (reads
- * isFocusUiActive).
+ * Gating works via the `ui--focus` class on <html> (set by applyFocusUi).
  */
 
-import { mountFocusShell, unmountFocusShell } from '../shell/focusShell';
+import { mountFocusShell } from '../shell/focusShell';
 import { isDomainHidden } from '../shell/hiddenObjectsStore';
 import { TypedEventBus } from '../core/TypedEventBus';
 import { isBookmarksEnabled } from '../addons/bookmarks/index';
@@ -55,16 +53,6 @@ export function registerLoadHudTrigger(): void {
       void import('../shell/loadHud').then(m => m.openLoadHud());
     }
   });
-}
-
-/**
- * Tombstone during the v1 dismantling sweep: the stored flag/URL-param
- * era is over — the answer is always "on". Kept as a function so the
- * ~30 consumer files can drop their dead branches one commit at a time;
- * deleted when the last call site is gone.
- */
-export function isFocusUiEnabled(): boolean {
-  return true;
 }
 
 /**
@@ -141,13 +129,12 @@ export const isScheduledPostsUiActive = addonUiGate(
  * run their v2 setup once.
  */
 export function applyFocusUi(): void {
-  const enabled = isFocusUiEnabled();
-  const changed =
-    document.documentElement.classList.contains('ui--focus') !== enabled;
-  document.documentElement.classList.toggle('ui--focus', enabled);
-  if (enabled) mountFocusShell();
-  else unmountFocusShell();
+  const changed = !document.documentElement.classList.contains('ui--focus');
+  document.documentElement.classList.add('ui--focus');
+  mountFocusShell();
   if (changed) {
-    TypedEventBus.getInstance().emit('settings:focus-ui-changed', { enabled });
+    TypedEventBus.getInstance().emit('settings:focus-ui-changed', {
+      enabled: true,
+    });
   }
 }

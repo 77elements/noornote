@@ -31,7 +31,6 @@ import {
   isDataSaverEnabled,
   setDataSaverEnabled,
 } from '../services/DataSaverService';
-import { ViewMountingService } from '../services/ViewMountingService';
 import { Router } from '../services/Router';
 import { TypedEventBus } from '../core/TypedEventBus';
 import { FocusStage } from './focusStage';
@@ -44,8 +43,6 @@ const SHELL_ID = 'focus-shell';
 const CLICK_SLOP_PX = 6;
 /** Live stage instance — cleaned up on shell unmount. */
 let stage: FocusStage | null = null;
-/** Active switcher bar (settings sidebar) — destroyed on shell unmount. */
-let switchBar: { destroy(): void } | null = null;
 
 /** Drawer id — ED-b (bottom) only; the old ED-t died with the settings
  * sidebar absorbing its content. See AGENTS.md abbreviations. */
@@ -282,9 +279,7 @@ class EdgeDrawer {
  * takes over). Placement is the stage's business — the switchers ride
  * between the slide-in panel and the focused stack's ui-settings section.
  */
-function mountSwitchBar(place: (els: HTMLElement[]) => void): {
-  destroy(): void;
-} {
+function mountSwitchBar(place: (els: HTMLElement[]) => void): void {
   const bus = TypedEventBus.getInstance();
   let placed: HTMLElement[] = [];
 
@@ -341,7 +336,7 @@ function mountSwitchBar(place: (els: HTMLElement[]) => void): {
     accountSwitcher = null;
   };
 
-  const loginSub = bus.on('user:login', data => {
+  bus.on('user:login', data => {
     if (accountSwitcher) {
       accountSwitcher.updateUser({ npub: data.npub, pubkey: data.pubkey });
     } else {
@@ -354,28 +349,15 @@ function mountSwitchBar(place: (els: HTMLElement[]) => void): {
     placed = [];
   };
 
-  const logoutSub = bus.on('user:logout', () => {
+  bus.on('user:logout', () => {
     unplace();
     place([]);
   });
-
-  return {
-    destroy(): void {
-      bus.off(loginSub);
-      bus.off(logoutSub);
-      unplace();
-      place([]);
-    },
-  };
 }
 
 /** Mount the Focus Shell with the ED-b settings drawer. */
 export function mountFocusShell(): void {
   if (document.getElementById(SHELL_ID)) return;
-  // Focus UI switch mid-session: stop + remove the (about-to-be-hidden)
-  // classic view — it would otherwise keep its orchestrator polling and
-  // live subscriptions running under v2 (v1-silencing rule).
-  ViewMountingService.getInstance().unmountCurrentView();
   const shell = document.createElement('div');
   shell.id = SHELL_ID;
   shell.className = 'focus-shell';
@@ -468,7 +450,7 @@ export function mountFocusShell(): void {
 
   // The switcher bar rides the ui-settings section — handed to the stage
   // for placement/riding.
-  switchBar = mountSwitchBar(els =>
+  mountSwitchBar(els =>
     // The Data Saver row joins the switcher bar's ui-settings guests — but
     // only when the bar actually places rows (logout places [] to clear).
     stageInstance.mountSettingsGuests(
@@ -511,14 +493,4 @@ export function mountFocusShell(): void {
   setFocusUiNavHandler(
     (viewType, param) => stage?.handleFocusNav(viewType, param) ?? false
   );
-}
-
-/** Remove the Focus Shell (idempotent); tears down the stage surfaces. */
-export function unmountFocusShell(): void {
-  setFocusUiNavHandler(null);
-  switchBar?.destroy();
-  switchBar = null;
-  stage?.destroy();
-  stage = null;
-  document.getElementById(SHELL_ID)?.remove();
 }

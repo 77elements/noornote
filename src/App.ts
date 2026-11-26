@@ -4,7 +4,6 @@
  * GLUE ONLY -- no business logic. All logic lives in services.
  */
 
-import { MainLayout } from './components/layout/MainLayout';
 import { Router } from './services/Router';
 import { KeyboardShortcutManager } from './services/KeyboardShortcutManager';
 import { NavigationDispatcher } from './services/NavigationDispatcher';
@@ -93,8 +92,6 @@ export class App {
     // keyboard switch `loadmon` (dev Load HUD).
     applyFocusUi();
     registerLoadHudTrigger();
-
-    this.setupUI();
 
     this.setupEventListeners();
 
@@ -1237,14 +1234,6 @@ export class App {
 
   // ─── UI & Event Listeners ────────────────────────────────────────────
 
-  private setupUI(): void {
-    if (!this.appElement) return;
-
-    const mainLayout = new MainLayout();
-    this.appElement.appendChild(mainLayout.getElement());
-    this.viewMountingService.setMainLayout(mainLayout);
-  }
-
   private setupEventListeners(): void {
     document.addEventListener('visibilitychange', () => {
       void this.handleVisibilityChange();
@@ -1263,23 +1252,10 @@ export class App {
       void this.postLoginService.handleLogin(data);
     });
 
-    this.eventBus.on('relays:updated', () => {
-      this.viewMountingService.destroyTimelineCache();
-      const viewState = this.appState.getState('view');
-      if (viewState?.currentView === 'timeline') {
-        void this.viewMountingService.mountView('timeline');
-      }
-    });
-
     this.eventBus.on('user:logout', () => {
       closeAllPerAccountDatabases();
       destroyDiagnosticLogger();
       this.postLoginService.resetLoginState();
-      this.viewMountingService.destroyAllCaches();
-      const primaryContent = document.querySelector('.primary-content');
-      if (primaryContent) {
-        primaryContent.innerHTML = '';
-      }
       this.router.navigate('/login');
     });
 

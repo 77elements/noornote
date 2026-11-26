@@ -10,7 +10,6 @@
 import { Router } from './Router';
 import { AppState } from './AppState';
 import { TypedEventBus } from '../core/TypedEventBus';
-import { ViewMountingService } from './ViewMountingService';
 import { isFocusDomainHidden } from '../helpers/focusUiSetting';
 
 export class PostLoginService {
@@ -18,7 +17,6 @@ export class PostLoginService {
 
   private router = Router.getInstance();
   private appState = AppState.getInstance();
-  private viewMountingService = ViewMountingService.getInstance();
   /**
    * Event-bus subscription for the runtime v2↔v1 interface switch. The
    * v2 background gates (article polling, mention-profile preload) are
@@ -103,11 +101,6 @@ export class PostLoginService {
 
         const { CacheManager } = await import('./CacheManager');
         CacheManager.getInstance().clearUserSpecificCaches();
-
-        this.viewMountingService.destroyTimelineCache();
-        if (currentPath === '/' || currentPath === '/timeline') {
-          void this.viewMountingService.mountView('timeline');
-        }
       }
       localStorage.setItem('noornote_last_logged_in_pubkey', data.pubkey);
 
