@@ -378,8 +378,7 @@ export class InteractionStatusLine {
         <span class="isl-count">${formatCount(this.stats.likes)}</span>
       </button>
 
-      ${analyticsHtml}
-      ${bookmarkHtml}
+      <div class="isl-right">${analyticsHtml}${bookmarkHtml}</div>
     `;
 
     if (isPhoneTier) {

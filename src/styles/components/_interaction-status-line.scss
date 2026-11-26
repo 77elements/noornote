@@ -9,14 +9,32 @@
 @use 'sass:color';
 
 .isl {
-  // Pills clustered left in content-sized tracks; the 5th column is a 1fr
-  // filler that pushes .isl-analytics / .isl-bookmark to the right edge
-  // (justify-self: end, see below).
+  // Pills clustered left in content-sized tracks; the trailing 1fr column
+  // carries .isl-right (analytics + bookmark) pushed to the right edge via
+  // justify-self: end.
   display: grid;
-  grid-template-columns: repeat(4, max-content) minmax(0, 1fr);
+  // 5 pill tracks (reply, zap, repost, quote, like). On the phone tier the
+  // repost/quote pair is merged into one .isl-repost-menu dropdown, leaving
+  // track 5 empty (0-width) — .isl-right still lands in the 1fr column.
+  grid-template-columns: repeat(5, max-content) minmax(0, 1fr);
   align-items: center;
   gap: calc($gap / 2);
   padding: 0.5rem 0 0 0;
+}
+
+// Right cluster: analytics + bookmark ride in the 1fr filler column, packed
+// side by side and pinned to the row's right edge. Empty (both icons gated
+// off) it simply renders nothing. grid-column: -2 pins it to the LAST
+// explicit column (the 1fr filler) on both tiers — on the phone tier only
+// 4 pills exist (repost/quote merged into the .isl-repost-menu dropdown),
+// so auto-placement would otherwise drop the wrapper into track 5.
+.isl-right {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: calc($gap / 2);
+  grid-column: -2;
+  justify-self: end;
 }
 
 .isl-action {
