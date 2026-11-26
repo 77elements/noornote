@@ -20,7 +20,6 @@ export const StorageKeys = {
   USER_EVENT_IDS: 'noornote_user_event_ids_map',
   USER_EVENT_ANCESTRY: 'noornote_user_event_ancestry_map',
   ZAP_DEFAULTS: 'noornote_zap_defaults_map',
-  VIEW_TABS_RIGHT_PANE: 'noornote_view_tabs_right_pane_map', // DEPRECATED - use LAYOUT_MODE
 
   // List storage (per-account)
   BOOKMARKS: 'noornote_bookmarks_map',
@@ -90,14 +89,6 @@ export const StorageKeys = {
   // 1 = direct follows only; 2 = friends-of-friends; 3 = friends-of-friends-of-friends.
   ARTICLE_FEED_FOAF_DEGREE_MAIN: 'noornote_article_feed_foaf_degree_main_map',
   ARTICLE_FEED_FOAF_DEGREE_SCC: 'noornote_article_feed_foaf_degree_scc_map',
-  LAYOUT_MODE: 'noornote_layout_mode_map', // 'default' | 'right-pane' | 'wide'
-  // Legacy (v1 classic menu switch, consumers removed): the stored value is
-  // kept untouched — migration rule, keys are never renamed.
-  CLASSIC_MENU: 'noornote_classic_menu_map',
-  // Focus UI (per-account): false (default) = classic interface, true = v2
-  // Focus Shell. While on, the classic layout modes have no effect.
-  // See helpers/focusUiSetting.ts.
-  FOCUS_UI: 'noornote_focus_ui_map',
   // Focus UI (per-account): user-defined order of the FS grid circles —
   // array of domain ids; unknown ids append in registry order, stale ones
   // are dropped (focusStage.loadOrder). Set by drag & drop on the circles'
@@ -145,9 +136,6 @@ export const StorageKeys = {
   // satellites (circle move/hide, stack tools, widget move) render
   // hidden. Per-account view preference.
   FOCUS_UI_ARRANGE_POSITIONS: 'noornote_focus_ui_arrange_positions_map',
-  // Legacy (v1 global back bar, consumers removed): the stored value is
-  // kept untouched — migration rule, keys are never renamed.
-  BACK_BAR_ENABLED: 'noornote_back_bar_enabled_map',
 
   // Privacy (per-account)
   CLIENT_TAG_ENABLED: 'noornote_client_tag_enabled_map', // boolean opt-in: add a `client` tag to signed events
@@ -411,12 +399,6 @@ export const StorageKeys = {
 
 export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
 
-export type LayoutMode =
-  | 'default'
-  | 'right-pane'
-  | 'right-pane-rss'
-  | 'wide'
-  | 'phone';
 export type FontSizeScale = 'small' | 'default' | 'large' | 'x-large';
 
 // Notification priority: 1 = highest (pulsing), 2 = medium (solid), 3 = lowest (hollow)
@@ -454,56 +436,6 @@ export class PerAccountLocalStorage {
     if (!pubkey) return defaultValue;
 
     return this.getForPubkey(key, pubkey, defaultValue);
-  }
-
-  /**
-   * Get layout mode with automatic migration from legacy VIEW_TABS_RIGHT_PANE
-   */
-  public getLayoutMode(): LayoutMode {
-    const pubkey = this.getCurrentPubkey();
-    if (!pubkey) return 'default';
-
-    // Check if LAYOUT_MODE already exists
-    const layoutMode = this.getForPubkey<string>(
-      StorageKeys.LAYOUT_MODE,
-      pubkey,
-      'default'
-    );
-
-    // Migration: 'mobile' was renamed to 'phone' in v0.3.8
-    if (layoutMode === 'mobile') {
-      this.setForPubkey(StorageKeys.LAYOUT_MODE, pubkey, 'phone');
-      return 'phone';
-    }
-
-    // If already set to non-default, return it
-    if (layoutMode !== 'default') {
-      return layoutMode as LayoutMode;
-    }
-
-    // Migration: Check old VIEW_TABS_RIGHT_PANE setting
-    const legacyRightPaneEnabled = this.getForPubkey<boolean>(
-      StorageKeys.VIEW_TABS_RIGHT_PANE,
-      pubkey,
-      false
-    );
-
-    if (legacyRightPaneEnabled) {
-      // Migrate: true → 'right-pane'
-      const migratedMode: LayoutMode = 'right-pane';
-      this.setForPubkey(StorageKeys.LAYOUT_MODE, pubkey, migratedMode);
-      return migratedMode;
-    }
-
-    // Default case: false → 'default'
-    return 'default';
-  }
-
-  /**
-   * Set layout mode
-   */
-  public setLayoutMode(mode: LayoutMode): void {
-    this.set(StorageKeys.LAYOUT_MODE, mode);
   }
 
   /**
