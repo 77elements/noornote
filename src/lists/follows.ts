@@ -1231,7 +1231,7 @@ export class ProfileFollowManager {
     // Already following - show unfollow button
     if (this.isFollowingState) {
       return `
-        <button class="btn-v2 btn-v2--outline follow-action-btn follow-action-btn--unfollow" data-action="unfollow">
+        <button class="btn-v2 btn-v2--filled follow-action-btn follow-action-btn--unfollow" data-action="unfollow">
           Unfollow
         </button>
       `;
@@ -1240,7 +1240,7 @@ export class ProfileFollowManager {
     // Not following - show follow button (with dropdown if private follows enabled)
     if (!isPrivateFollowsEnabled()) {
       return `
-        <button class="btn-v2 btn-v2--filled follow-action-btn" data-action="follow">
+        <button class="btn-v2 btn-v2--outline follow-action-btn" data-action="follow">
           Follow
         </button>
       `;
@@ -1248,7 +1248,7 @@ export class ProfileFollowManager {
 
     return `
       <div class="follow-dropdown-container">
-        <button class="btn-v2 btn-v2--filled follow-action-btn" id="follow-btn-dropdown">
+        <button class="btn-v2 btn-v2--outline follow-action-btn" id="follow-btn-dropdown">
           Follow
           <svg width="12" height="12" style="margin-inline-start: 4px;"><use href="#icon-chevron-down"/></svg>
         </button>
