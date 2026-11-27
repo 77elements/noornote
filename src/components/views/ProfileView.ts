@@ -994,13 +994,7 @@ export class ProfileView extends View {
       </label>
     `;
 
-    return (
-      muteButton +
-      softMuteButton +
-      articleNotifCheckbox +
-      showReactionsCheckbox +
-      highlightsCheckbox
-    );
+    return `${muteButton}${softMuteButton}<div class="profile-actions__toggles">${articleNotifCheckbox}${showReactionsCheckbox}${highlightsCheckbox}</div>`;
   }
 
   /**
