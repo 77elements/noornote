@@ -999,7 +999,7 @@ export class App {
       true
     );
     this.registerRoute(
-      '/follower-notification',
+      '/follower-alerts',
       'addon-follower-notification',
       'addon-follower-notification',
       'adv',

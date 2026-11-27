@@ -28,9 +28,24 @@
     }
   }
 
+  &__item {
+    // Identity left, tag pinned to the row end — .ui-list__item carries no
+    // layout of its own, so the row template lives here. The identity must
+    // NOT stretch: as a stretched grid item its auto columns grow and the
+    // username drifts away from the avatar.
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+
+    .user-identity {
+      justify-self: start;
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
   &__tag {
-    // Sits at the end of the .ui-list__item row (which already lays out its children).
-    margin-inline-start: auto;
+    // Sits at the end of the .follower-notification__item row.
     padding-inline-start: calc($gap / 2);
     font-size: 14px;
     white-space: nowrap;

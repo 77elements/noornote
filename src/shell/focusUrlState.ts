@@ -63,7 +63,7 @@ const ADDON_LIST_ROUTES: Record<string, string> = {
   'hashtag-subscriptions': 'hashtag-subscriptions',
   'bulk-delete': 'bulk-delete',
   'nostr-majlis': 'majlis',
-  'follower-notification': 'follower-notification',
+  'follower-notification': 'follower-alerts',
   'group-chats': 'group-chats',
   faces: 'faces',
   'wallet-balance': 'wallet-balance',

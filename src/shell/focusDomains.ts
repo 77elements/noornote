@@ -728,7 +728,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Follower Alerts'),
     icon: 'icon-bell',
     addon: true,
-    route: '/follower-notification',
+    route: '/follower-alerts',
     // On-demand addon object: entering the object loads the addon,
     // leaving it unloads again (ephemeral surface) — unless the
     // notification system is user-enabled (always-on reason, guarded in
