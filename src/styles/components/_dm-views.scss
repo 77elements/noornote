@@ -49,20 +49,13 @@
   }
 }
 
-.messages-view__compose-btn {
+// The fv-header lead cluster (headerLead): quill (composer) + dots
+// (options menu) — both content-sized circle buttons.
+.messages-view__lead {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
-
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-.messages-view__menu-trigger {
-  margin-inline-start: 0;
 }
 
 // Spam-mode toggle (Unknown tab). Active state = btn-v2--danger.

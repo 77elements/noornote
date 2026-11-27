@@ -1676,6 +1676,12 @@ export class FocusStage {
         this.mountContentHeader(el, def.id);
       }
     });
+    // An async surface view landed after the header asked for its lead
+    // (the action cell was built on an empty surface): one rebuild —
+    // the lead hook now finds the view.
+    el.addEventListener('focus:surface-header', () => {
+      if (this.activeId === def.id) this.mountContentHeader(el, def.id);
+    });
     backBtn.addEventListener('click', e => {
       e.stopPropagation();
       this.objectBack(def);

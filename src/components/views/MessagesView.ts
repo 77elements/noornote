@@ -71,6 +71,13 @@ export class MessagesView extends View {
   private progressBar: ProgressBarHelper | null = null;
   private isFetchingDMs: boolean = false;
   private menuElement: HTMLElement | null = null;
+  /** The options trigger rides the fv-header's action cell (headerLead)
+   * — outside the view container, so the menu positioning keeps a
+   * direct reference (a container query would never find it). */
+  private menuTrigger: HTMLElement | null = null;
+  /** Tooltips of the header lead cluster (disposed on rebuild +
+   * destroy — the trigger element dies with every header rebuild). */
+  private headerTooltipDisposers: Array<() => void> = [];
   /** Unknown-tab bulk selection: pubkeys of loaded conversations ticked for delete & mute. */
   private selectedUnknown: Set<string> = new Set();
   /** Disposer for the spam-mode button tooltip. */
@@ -180,12 +187,6 @@ export class MessagesView extends View {
             <button class="btn-v2 btn-v2--filled messages-view__spam-btn" data-spam-btn hidden>
               ${_('Spam mode')}
             </button>
-            <button class="btn-v2 btn-v2--filled messages-view__compose-btn">
-              ${_('New Message')}
-            </button>
-            <button class="dropdown-menu-trigger messages-view__menu-trigger" aria-label="${_('Message options')}">
-              <svg width="16" height="16"><use href="#icon-menu-dots"/></svg>
-            </button>
           </div>
         </div>
         <div class="messages-view__tabs">
@@ -239,12 +240,6 @@ export class MessagesView extends View {
    * Setup event listeners
    */
   private setupEventListeners(): void {
-    // Setup compose button
-    const composeBtn = this.container.querySelector(
-      '.messages-view__compose-btn'
-    );
-    composeBtn?.addEventListener('click', () => this.openComposeModal());
-
     // Spam-attack shield toggle (Unknown tab only)
     const spamBtn = this.container.querySelector(
       '[data-spam-btn]'
@@ -282,15 +277,6 @@ export class MessagesView extends View {
     this.container
       .querySelector('[data-action="delete-selected"]')
       ?.addEventListener('click', () => void this.handleDeleteSelected());
-
-    // Setup menu trigger
-    const menuTrigger = this.container.querySelector(
-      '.messages-view__menu-trigger'
-    );
-    menuTrigger?.addEventListener('click', e => {
-      e.stopPropagation();
-      this.toggleMenu();
-    });
 
     // Setup tab click handlers using TabsHelper
     setupTabClickHandlers(this.container, tabId =>
@@ -887,6 +873,48 @@ export class MessagesView extends View {
   }
 
   /**
+   * fv-header lead (FocusDomainSurfaceView hook): the write affordance
+   * (quill → the DM composer) and the options menu (dots) ride the
+   * header's action cell. The cluster is built FRESH per mount — the
+   * stage appends parentless elements without a restore record, so a
+   * rebuilt header (mode/tier/detail) simply asks for a new generation.
+   */
+  headerLead(): HTMLElement | null {
+    this.headerTooltipDisposers.forEach(d => d());
+    this.headerTooltipDisposers = [];
+    const lead = document.createElement('div');
+    lead.className = 'messages-view__lead';
+    const compose = document.createElement('button');
+    compose.type = 'button';
+    compose.className = 'btn-v2 btn-v2--outline btn-v2--circle';
+    compose.setAttribute('aria-label', _('New Message'));
+    compose.innerHTML = `<svg aria-hidden="true"><use href="#icon-quill"/></svg>`;
+    compose.addEventListener('click', e => {
+      e.stopPropagation();
+      this.openComposeModal();
+    });
+    const menuTrigger = document.createElement('button');
+    menuTrigger.type = 'button';
+    menuTrigger.className = 'btn-v2 btn-v2--circle btn-v2--light';
+    menuTrigger.setAttribute('aria-label', _('Message options'));
+    menuTrigger.innerHTML = `<svg aria-hidden="true"><use href="#icon-menu-dots"/></svg>`;
+    menuTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      this.toggleMenu();
+    });
+    lead.appendChild(compose);
+    lead.appendChild(menuTrigger);
+    this.menuTrigger = menuTrigger;
+    this.headerTooltipDisposers.push(
+      Tooltip.attach(compose, _('New Message'), { placement: 'bottom' }),
+      Tooltip.attach(menuTrigger, _('Message options'), {
+        placement: 'bottom',
+      })
+    );
+    return lead;
+  }
+
+  /**
    * Open the flat DM composer (v2 focus seam — /messages/new-message).
    */
   private openComposeModal(): void {
@@ -1016,9 +1044,7 @@ export class MessagesView extends View {
    * Position menu below trigger
    */
   private positionMenu(): void {
-    const trigger = this.container.querySelector(
-      '.messages-view__menu-trigger'
-    ) as HTMLElement;
+    const trigger = this.menuTrigger;
     if (!trigger || !this.menuElement) return;
 
     const triggerRect = trigger.getBoundingClientRect();
@@ -1083,6 +1109,9 @@ export class MessagesView extends View {
     this.closeMenu();
     this.spamTooltipDisposer?.();
     this.spamTooltipDisposer = null;
+    this.headerTooltipDisposers.forEach(d => d());
+    this.headerTooltipDisposers = [];
+    this.menuTrigger = null;
     // Leaving the DM section resets the persisted tab (next fresh entry lands
     // on Known); list ↔ conversation navigation keeps it.
     clearDmTabIfLeaving(this.router.getCurrentPath());

@@ -30,6 +30,13 @@ export interface FocusSurfaceFrame {
   swapToList(el: HTMLElement): void;
   /** Broadcast detail visibility (drives the object's back action). */
   setBackVisible(visible: boolean): void;
+  /**
+   * Ask the stage for an fv-header rebuild (bubbles
+   * 'focus:surface-header' from the slot) — for async view arrivals
+   * that land AFTER the header asked for their lead (empty action
+   * cell).
+   */
+  requestHeaderRebuild(): void;
   /** Drop all references (the surface destroys its views itself). */
   destroy(): void;
 }
@@ -73,6 +80,11 @@ export function createFocusSurfaceFrame(): FocusSurfaceFrame {
           bubbles: true,
           detail: { visible },
         })
+      );
+    },
+    requestHeaderRebuild: () => {
+      slot?.dispatchEvent(
+        new CustomEvent('focus:surface-header', { bubbles: true })
       );
     },
     destroy: () => {

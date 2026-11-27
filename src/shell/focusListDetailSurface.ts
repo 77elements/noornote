@@ -168,6 +168,10 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.listPromise = config.createList().then(list => {
       this.list = list;
       this.frame.swapToList(list.getElement());
+      // The list may resolve AFTER the stage built the fv-header (the
+      // action cell asked while this.list was still null → empty lead).
+      // One rebuild request once the element exists.
+      this.frame.requestHeaderRebuild();
     });
   }
 
@@ -304,15 +308,16 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
   }
 
   /**
-   * The current detail's fv-header lead (e.g. the composer's tab
-   * selector pill); null while the list state is shown or the detail
-   * offers none. Structural cast — the hook is optional on views.
+   * The active state's fv-header lead: the LIST's lead while the list
+   * state is shown (e.g. Messages' quill + options dots), the detail's
+   * lead otherwise (e.g. the composer's tab selector pill). Structural
+   * cast — the hook is optional on views.
    */
   headerLead(): HTMLElement | null {
-    const detail = this.detail as {
+    const active = (this.detail ?? this.list) as {
       headerLead?: () => HTMLElement | null;
     } | null;
-    return detail?.headerLead?.() ?? null;
+    return active?.headerLead?.() ?? null;
   }
 
   /** Open the configured secondary (composer) detail in the column. */
