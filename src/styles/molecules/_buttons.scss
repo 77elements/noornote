@@ -333,9 +333,10 @@
 .mute-btn-dropdown {
   @extend .btn-v2--outline;
 
+  // Flat v2 surface on hover (the extended outline variant's text lift
+  // to --color-5 applies untouched).
   &:hover {
     background-color: var(--color-1);
-    color: var(--color-4);
   }
 
   svg {
