@@ -8,6 +8,14 @@ interface Window {
   __noornote_scc_param?: string;
   /** Captured ?q= search deep link before the router strips it (Search object). */
   __noornote_search_param?: string;
+  /** Profile search handoff: the PV "search in this user's timeline" flow
+   * stashes its result payload before navigating to the Search object —
+   * consumed there on attach (no persistent search listener under the shell). */
+  __noornote_profile_search?: {
+    query: string;
+    results: import('@nostr-dev-kit/ndk').NostrEvent[];
+    meta: string;
+  };
   /** Captured relay param pre-router (deep-link handling in App.ts). */
   __noornote_relay_param?: string;
   /** Dev-console debug handles (diagnose helpers, dev builds only). */

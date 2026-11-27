@@ -30,6 +30,7 @@ import {
   setHighlightHiddenFor,
 } from '../../helpers/highlightSetting';
 import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
+import { isFocusDomainHidden } from '../../helpers/focusUiSetting';
 import { QRCodeModal } from '../qrcode/QRCodeModal';
 import { decodeNip19 } from '../../services/NostrToolsAdapter';
 import { linkifyUrls } from '../../helpers/linkifyUrls';
@@ -128,6 +129,8 @@ export class ProfileView extends View {
 
   // Search component
   private searchComponent: ProfileSearchComponent | null = null;
+  /** The search trigger's nn-tooltip disposer (unmount + destroy path). */
+  private searchTooltipDispose: (() => void) | null = null;
 
   // Profile lists component (mounted bookmark folders)
   private profileListsComponent: ProfileListsComponent | null = null;
@@ -208,6 +211,7 @@ export class ProfileView extends View {
 
     // Listen for user switches
     this.setupUserSwitchListener();
+    this.setupObjectsHiddenListener();
 
     // Listen for calendar system changes
     this.setupCalendarSystemListener();
@@ -250,6 +254,20 @@ export class ProfileView extends View {
         }
       }
     );
+    this.eventBusSubscriptions.push(id);
+  }
+
+  /**
+   * Soft dependency (hidden-objects graph): the profile object is always
+   * visible (login/identity), but its "search in this user's timeline"
+   * icon needs the Search object — while Search is hidden the icon must
+   * not appear. One constructor-time subscription; the mount state is
+   * applied live (hide/unhide in ED-b) and per render.
+   */
+  private setupObjectsHiddenListener(): void {
+    const id = this.eventBus.on('focus:objects-hidden-changed', () => {
+      this.syncSearchComponent();
+    });
     this.eventBusSubscriptions.push(id);
   }
 
@@ -423,8 +441,8 @@ export class ProfileView extends View {
         }
       );
 
-      // Initialize search component
-      this.initializeSearchComponent();
+      // Mount the search trigger (respects the Search object's hidden state)
+      this.syncSearchComponent();
 
       // Mount timeline with author filter
       await this.mountTimeline();
@@ -1989,9 +2007,26 @@ export class ProfileView extends View {
   }
 
   /**
-   * Initialize search component
+   * Apply the search trigger's mount state: mounted only while the
+   * Search object is visible (soft dependency — see
+   * setupObjectsHiddenListener).
    */
-  private initializeSearchComponent(): void {
+  private syncSearchComponent(): void {
+    this.unmountSearchComponent();
+    if (!isFocusDomainHidden('search')) this.mountSearchComponent();
+  }
+
+  /** Tear the trigger down: component destroy (doc listeners + DOM) + tooltip. */
+  private unmountSearchComponent(): void {
+    if (this.searchComponent) {
+      this.searchComponent.destroy();
+      this.searchComponent = null;
+    }
+    this.searchTooltipDispose?.();
+    this.searchTooltipDispose = null;
+  }
+
+  private mountSearchComponent(): void {
     // Create search component with the existing search behaviour moved into
     // the onSubmit closure — the component itself is now behaviour-agnostic.
     this.searchComponent = new ProfileSearchComponent({
@@ -2011,11 +2046,15 @@ export class ProfileView extends View {
             onProgress: message => helpers.showStatus(message, 'info'),
           });
 
-          this.eventBus.emit('profileSearch:complete', {
+          // v2: no persistent search view listens here — stash the
+          // payload and open the Search object; its attach consumes the
+          // handoff and renders the results (result click → SNV).
+          window.__noornote_profile_search = {
             query: searchTerms,
             results: result.events,
             meta: `${result.matchCount} match${result.matchCount !== 1 ? 'es' : ''} found (searched ${result.totalNotes} note${result.totalNotes !== 1 ? 's' : ''} from ${result.dateRange.start} to ${result.dateRange.end})`,
-          });
+          };
+          Router.getInstance().navigate('/search');
 
           helpers.hideStatus();
           helpers.setButtonState('idle');
@@ -2043,7 +2082,7 @@ export class ProfileView extends View {
       const label = searchLink?.getAttribute('title');
       if (searchLink && label) {
         searchLink.removeAttribute('title');
-        this.tooltipDisposers.push(Tooltip.attach(searchLink, label));
+        this.searchTooltipDispose = Tooltip.attach(searchLink, label);
       }
     }
   }
@@ -2721,9 +2760,7 @@ export class ProfileView extends View {
     if (this.timeline) {
       this.timeline.destroy();
     }
-    if (this.searchComponent) {
-      this.searchComponent.destroy();
-    }
+    this.unmountSearchComponent();
     if (this.profileListsComponent) {
       this.profileListsComponent.destroy();
     }

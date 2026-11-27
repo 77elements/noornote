@@ -211,6 +211,18 @@ export const focusSearchSurface = async (): Promise<FocusDomainSurface> => {
         input.value = q;
         runSearch();
       }
+      // Profile search handoff: the PV "search in this user's timeline"
+      // flow stashed its result payload before navigating here. The
+      // mounted GlobalSearchView is subscribed — emitting hands the
+      // results over (result click → /note/:nevent → SNV).
+      const profileSearch = window.__noornote_profile_search;
+      if (profileSearch) {
+        delete window.__noornote_profile_search;
+        TypedEventBus.getInstance().emit(
+          'profileSearch:complete',
+          profileSearch
+        );
+      }
       input?.focus();
     },
     detach: () => container.remove(),
