@@ -127,10 +127,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc($gap / 2) $gap;
-
-  @include mobile-down {
-    margin-bottom: calc($gap / 2);
-  }
+  margin-bottom: $gap;
 }
 
 .follows-stats {
