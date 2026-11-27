@@ -475,6 +475,14 @@ main.focus-content {
   display: none;
   z-index: $z-back-bar;
 
+  // Disabled (dependency block / locked): the icon stays as explanatory
+  // chrome — the nn-tooltip carries the WHY, the click guard in
+  // focusStage ignores presses.
+  &[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
   @media (hover: hover) {
     .focus-main-layout:not(.is-focused)
       main.focus-content:not(main.focus-content--active):hover

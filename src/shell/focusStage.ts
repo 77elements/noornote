@@ -80,7 +80,7 @@ import {
   hiddenIdsForSet,
   matchingObjectSet,
 } from './focusObjectSets';
-import { canHideObject } from './focusDependencyGraph';
+import { canHideObject, hideBlockReason } from './focusDependencyGraph';
 import { FV_HEADER_ROW_CLASS } from './fvHeader';
 import { reportDependencyError } from './dependencyError';
 import {
@@ -845,17 +845,22 @@ export class FocusStage {
     }
 
     // A requirer got hidden/unhidden — the hide affordances of the
-    // remaining circles flip with it.
+    // remaining circles flip with it. The button STAYS visible: the
+    // disabled state (aria-disabled + styling) explains WHY it can't
+    // hide — the dynamic tooltip carries the reason (getter re-reads
+    // this.hiddenIds on every show, no re-attach needed).
     for (const [id, el] of this.objects) {
       const btn = el.querySelector(
         "[data-focus-action='hide']"
       ) as HTMLElement | null;
       if (!btn) continue;
-      btn.hidden = !canHideObject(
+      const blocked = !canHideObject(
         id,
         FOCUS_DOMAINS.map(d => d.id),
         this.hiddenIds
       );
+      if (blocked) btn.setAttribute('aria-disabled', 'true');
+      else btn.removeAttribute('aria-disabled');
     }
 
     if (!membershipChanged) return;
@@ -1540,6 +1545,15 @@ export class FocusStage {
     const el = document.createElement('main');
     el.className = 'focus-content';
     el.dataset.domainId = def.id;
+    // The hide affordance renders ALWAYS: blocked objects carry it as
+    // disabled explanatory chrome (aria-disabled → styling + click
+    // guard + the reason tooltip) — the STATE is set at build time, the
+    // requirer-change loop below re-syncs it live.
+    const hideBlocked = !canHideObject(
+      def.id,
+      FOCUS_DOMAINS.map(d => d.id),
+      this.hiddenIds
+    );
     el.innerHTML = `
       <button type="button" class="focus-content__hit">
         ${def.icon ? `<svg class="focus-content__icon"><use href="#${def.icon}"/></svg>` : ''}
@@ -1549,13 +1563,7 @@ export class FocusStage {
         <svg aria-hidden="true"><use href="#icon-move"/></svg>
       </button>
       <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__hide" data-focus-action="hide" aria-label="${_('Hide')}"${
-        canHideObject(
-          def.id,
-          FOCUS_DOMAINS.map(d => d.id),
-          this.hiddenIds
-        )
-          ? ''
-          : ' hidden'
+        hideBlocked ? ' aria-disabled="true"' : ''
       }>
         <svg aria-hidden="true"><use href="#icon-eye-closed"/></svg>
       </button>
@@ -1610,6 +1618,9 @@ export class FocusStage {
     ) as HTMLElement | null;
     hideBtn?.addEventListener('click', e => {
       e.stopPropagation();
+      // Disabled state (dependency block or locked): the affordance is
+      // explanatory chrome — the tooltip carries the why, no hide runs.
+      if (hideBtn.getAttribute('aria-disabled') === 'true') return;
       if (this.morphing || def.id === this.activeId) return;
       // v2 eye candy (focusHideFlight.ts): the ED-b opens first, then a
       // clone of the circle flies into its compact chip. Pure overlay —
@@ -1729,20 +1740,59 @@ export class FocusStage {
     // reuse them. Disposers tracked for the destroy contract.
     const tips: Array<[string, HTMLElement | null]> = [
       [_('Reorder'), moveBtn],
-      [
-        _(
-          'Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom.'
-        ),
-        hideBtn,
-      ],
       [_('Back'), backBtn],
       [_('Scroll to top'), scrollTopBtn],
     ];
     for (const [text, btn] of tips) {
       if (btn) this.tooltipDisposers.push(Tooltip.attach(btn, text));
     }
+    // The hide affordance's tooltip is DYNAMIC (getter evaluated on
+    // every show): the hide explanation while the object is hideable,
+    // the dependency-graph block reason when it's disabled — requirer
+    // hides flip the text with no re-attach.
+    if (hideBtn) {
+      this.tooltipDisposers.push(
+        Tooltip.attach(hideBtn, () => this.hideAffordanceText(def.id))
+      );
+    }
     this.objects.set(def.id, el);
     return el;
+  }
+
+  /**
+   * The hide affordance's tooltip text — evaluated on EVERY show (the
+   * Tooltip getter contract): the hide explanation while the object is
+   * hideable; locked ids their fixed reason; everything else the
+   * requiring objects by label (the user's "hide X first" chain).
+   */
+  private hideAffordanceText(id: string): string {
+    const label = FOCUS_DOMAINS.find(d => d.id === id)?.label ?? id;
+    const reason = hideBlockReason(
+      id,
+      FOCUS_DOMAINS.map(d => d.id),
+      this.hiddenIds
+    );
+    if (!reason) {
+      return _(
+        'Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom.'
+      );
+    }
+    if (reason.kind === 'locked') {
+      return id === 'profile'
+        ? _('The profile belongs to every login — it can’t be hidden.')
+        : id === 'about'
+          ? _('The legal information must stay reachable — it can’t be hidden.')
+          : _('This object can’t be hidden.');
+    }
+    const requirers = reason.requirers
+      .map(r => FOCUS_DOMAINS.find(d => d.id === r)?.label ?? r)
+      .join(', ');
+    return _(
+      '%s can’t be hidden, because %s depends on it. If you want to hide it, hide %s first.',
+      label,
+      requirers,
+      requirers
+    );
   }
 
   /**

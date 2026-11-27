@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   canHideObject,
   FOCUS_HIDE_EFFECTS,
+  hideBlockReason,
   hideImpact,
   sanitizeHiddenIds,
   visibleDomainIds,
@@ -70,6 +71,44 @@ describe('canHideObject', () => {
 
   it('keeps notifications blocked while articles alone is visible', () => {
     expect(canHideObject('notifications', ALL_IDS, ['social'])).toBe(false);
+  });
+});
+
+describe('hideBlockReason', () => {
+  it('reports locked domains with their fixed reason', () => {
+    const reason = hideBlockReason('profile', ALL_IDS, []);
+    expect(reason?.kind).toBe('locked');
+    expect(reason && reason.kind === 'locked' && reason.reason).toContain(
+      'Login'
+    );
+  });
+
+  it('names the visible requirers of a required domain', () => {
+    const reason = hideBlockReason('notifications', ALL_IDS, []);
+    expect(reason).toEqual({
+      kind: 'required',
+      requirers: ['social', 'articles', 'media', 'recipes'],
+    });
+  });
+
+  it('shrinks the requirer list as requirers hide', () => {
+    const hidden = ['social', 'articles'];
+    expect(hideBlockReason('notifications', ALL_IDS, hidden)).toEqual({
+      kind: 'required',
+      requirers: ['media', 'recipes'],
+    });
+  });
+
+  it('returns null for a hideable domain', () => {
+    expect(hideBlockReason('bulk-delete', ALL_IDS, [])).toBeNull();
+    expect(
+      hideBlockReason('notifications', ALL_IDS, [
+        'social',
+        'articles',
+        'media',
+        'recipes',
+      ])
+    ).toBeNull();
   });
 });
 

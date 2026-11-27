@@ -84,6 +84,30 @@ export function visibleDomainIds(
 }
 
 /**
+ * Why an object can't be hidden RIGHT NOW — the tooltip contract of the
+ * circles' disabled hide affordance. Locked ids carry their fixed
+ * reason, everything else lists the currently visible requirers. Null
+ * = hideable.
+ */
+export type HideBlockReason =
+  | { kind: 'locked'; reason: string }
+  | { kind: 'required'; requirers: string[] };
+
+export function hideBlockReason(
+  id: string,
+  allDomainIds: readonly string[],
+  hiddenIds: readonly string[]
+): HideBlockReason | null {
+  if (id in LOCKED_DOMAINS) {
+    return { kind: 'locked', reason: LOCKED_DOMAINS[id] as string };
+  }
+  const requirers = visibleDomainIds(allDomainIds, hiddenIds).filter(visible =>
+    FOCUS_DOMAIN_REQUIRES[visible]?.includes(id)
+  );
+  return requirers.length > 0 ? { kind: 'required', requirers } : null;
+}
+
+/**
  * Pure: the domain's hide affordance visibility for a given hidden set —
  * not rendered (false) while a visible domain requires the object or the
  * object is locked/already hidden.
@@ -93,10 +117,9 @@ export function canHideObject(
   allDomainIds: readonly string[],
   hiddenIds: readonly string[]
 ): boolean {
-  if (id in LOCKED_DOMAINS) return false;
-  if (hiddenIds.includes(id)) return false;
-  return !visibleDomainIds(allDomainIds, hiddenIds).some(visible =>
-    FOCUS_DOMAIN_REQUIRES[visible]?.includes(id)
+  return (
+    hideBlockReason(id, allDomainIds, hiddenIds) === null &&
+    !hiddenIds.includes(id)
   );
 }
 
