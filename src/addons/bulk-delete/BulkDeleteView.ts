@@ -181,9 +181,12 @@ export class BulkDeleteView extends View {
   private mountContent(): void {
     if (!this.contentEl) return;
     this.contentEl.innerHTML = `
-      <div class="l-row--right bulk-delete__bar">
-        <button class="btn-v2 btn-v2--filled" data-action="pick-search">${_('Select by search term')}</button>
-        <button class="btn-v2 btn-v2--filled" data-action="pick-range">${_('Select time range')}</button>
+      <div class="l-row--split bulk-delete__bar">
+        <div>
+          <button class="btn-v2 btn-v2--filled" data-action="pick-search">${_('Select by search term')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="pick-range">${_('Select time range')}</button>
+        </div>
+        <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-selected" disabled>${_('Delete selected (%s)', '0')}</button>
       </div>
       <div class="l-row--split bulk-delete__range-row">
         <span class="bulk-delete__range" data-range></span>
@@ -191,7 +194,6 @@ export class BulkDeleteView extends View {
       </div>
       <div class="ui-list" data-list></div>
       <div class="bulk-delete__footer" data-footer hidden>
-        <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-selected" disabled>${_('Delete selected (%s)', '0')}</button>
         <div class="bulk-delete__progress" data-progress></div>
       </div>
     `;
@@ -415,6 +417,7 @@ export class BulkDeleteView extends View {
     const result = await pickDateRange({
       title: _('Select Time Range'),
       confirmLabel: _('Show Notes'),
+      showCloseButton: false,
     });
     if (!result) return;
     this.range = result;
@@ -829,7 +832,7 @@ export class BulkDeleteView extends View {
         content: container,
         width: '380px',
         height: 'auto',
-        showCloseButton: true,
+        showCloseButton: false,
         closeOnOverlay: true,
         closeOnEsc: true,
         onClose: () => {
