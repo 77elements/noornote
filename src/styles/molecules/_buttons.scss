@@ -275,39 +275,24 @@
 // profile-icon glass pills. The copied flash reads as the v2 feedback
 // language (filled chip): the higher-specificity v2 rule would
 // otherwise mute the v1 .copied state into invisibility.
-.profile-npub .copy-btn,
-.profile-npub .qr-btn,
-.profile-npub .tribe-btn,
-.profile-npub .profile-book-btn,
-.profile-npub .profile-badge-btn,
-.profile-npub .profile-dm-btn,
-.profile-npub .lightning-qr-btn,
-.profile-npub .profile-zap-btn,
-.profile-npub .textinput-overlay__link,
+// The hover card's copy button renders as a v2 circle while its markup
+// keeps the v1 class (the JS hook contract) — the actions row sizes it
+// to the pills' height via aspect-ratio (_user-hover-card.scss). The
+// profile npub row's icons carry btn-v2 classes directly now.
 .user-hover-card__actions .copy-btn {
   @extend .btn-v2--outline;
   @extend .btn-v2--circle;
+}
 
-  // The profile's own icon-button base (_profile-view.scss) boxes its
-  // buttons at 38px with min-width: 38px — that floor wins the width
-  // back over the circle's 2rem and turns the 50% radius into an
-  // ellipse (38×32). Zero it here; the other members have no
-  // min-width, so this is a no-op for them.
-  min-width: 0;
+// Copied flash (copy npub): a momentary filled chip, the shared v2
+// feedback language. Fires on both copy circles (profile npub row +
+// hover card); the class toggle stays on the v1 hook class.
+.copy-btn.copied {
+  background-color: var(--color-4);
+  border-color: var(--color-4);
 
-  // v1's hover glass flash (`background: var(--color-3)`, same
-  // specificity, later file) would break the flat v2 surface on hover.
-  &:hover {
-    background-color: var(--color-1);
-  }
-
-  &.copied {
-    background-color: var(--color-4);
-    border-color: var(--color-4);
-
-    svg {
-      color: var(--color-1);
-    }
+  svg {
+    color: var(--color-1);
   }
 }
 

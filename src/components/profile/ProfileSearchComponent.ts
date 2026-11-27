@@ -162,7 +162,7 @@ export class ProfileSearchComponent {
 
     container.innerHTML = `
       <div class="textinput-overlay__trigger">
-        <a href="#" class="textinput-overlay__link" title="${escapeHtmlAttr(this.options.triggerTitle)}">
+        <a href="#" class="btn-v2 btn-v2--outline btn-v2--circle textinput-overlay__link" title="${escapeHtmlAttr(this.options.triggerTitle)}">
           <svg width="18" height="18"><use href="#${escapeHtmlAttr(this.options.triggerIconId)}"/></svg>
         </a>
       </div>

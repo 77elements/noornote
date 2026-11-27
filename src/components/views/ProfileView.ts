@@ -688,23 +688,23 @@ export class ProfileView extends View {
             <div class="profile-joined-date" id="profile-joined-date"></div>
 
             <div class="profile-npub">
-              <button class="copy-btn" data-copy="${escapeHtml(this.npub)}" title="${_('Copy npub')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle copy-btn" data-copy="${escapeHtml(this.npub)}" title="${_('Copy npub')}">
                 <svg width="18" height="18"><use href="#icon-copy-24"/></svg>
               </button>
-              <button class="qr-btn" title="${_('npub QR Code')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle qr-btn" title="${_('npub QR Code')}">
                 <svg width="18" height="18"><use href="#icon-qr-code"/></svg>
               </button>
               ${this.renderTribeButton()}
-              <button class="profile-book-btn" title="${_('Book a meeting')}" style="display:none">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-book-btn" title="${_('Book a meeting')}" style="display:none">
                 <svg width="18" height="18"><use href="#icon-calendar"/></svg>
               </button>
-              <button class="profile-badge-btn" title="${_('Award Badge')}" style="display:none">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-badge-btn" title="${_('Award Badge')}" style="display:none">
                 <svg width="18" height="18"><use href="#icon-badge"/></svg>
               </button>
               ${
                 !isOwnProfile
                   ? `
-              <button class="profile-dm-btn"${isBunker ? ' disabled' : ''} title="${isBunker ? _('Switch to NoorSigner or browser extension to send messages') : _('Send message')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-dm-btn"${isBunker ? ' disabled' : ''} title="${isBunker ? _('Switch to NoorSigner or browser extension to send messages') : _('Send message')}">
                 <svg width="18" height="18"><use href="#icon-message"/></svg>
               </button>
               `
@@ -713,10 +713,10 @@ export class ProfileView extends View {
               ${
                 lud16 && !isOwnProfile
                   ? `
-              <button class="lightning-qr-btn" title="${_('Lightning QR Code')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle lightning-qr-btn" title="${_('Lightning QR Code')}">
                 <svg width="18" height="18"><use href="#icon-lightning-qr"/></svg>
               </button>
-              <button class="profile-zap-btn" title="${_('Zap this user')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-zap-btn" title="${_('Zap this user')}">
                 <svg width="18" height="18"><use href="#icon-lightning-filled"/></svg>
               </button>
               `
@@ -1027,7 +1027,7 @@ export class ProfileView extends View {
     }
 
     return `
-      <button class="tribe-btn" title="${_('Add to Tribe')}" style="display:none">
+      <button class="btn-v2 btn-v2--outline btn-v2--circle tribe-btn" title="${_('Add to Tribe')}" style="display:none">
         <svg width="16" height="16"><use href="#icon-tribe-profile"/></svg>
       </button>
       <div class="tribe-dropdown-mount"></div>
