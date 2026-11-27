@@ -60,7 +60,7 @@ const ADDON_LIST_ROUTES: Record<string, string> = {
   analytics: 'analytics',
   badges: 'badges',
   'feedback-board': 'feedback-board',
-  'hashtag-subscriptions': 'hashtag-subscriptions',
+  'hashtag-subscriptions': 'hashtag-alerts',
   'bulk-delete': 'bulk-delete',
   'nostr-majlis': 'majlis',
   'follower-notification': 'follower-alerts',

@@ -64,10 +64,14 @@ export const FOCUS_DOMAIN_REQUIRES: Readonly<
   // unverified). If stream replies prove to not exist in practice, the
   // edge can be dropped.
   'live-streams': ['notifications'],
+  // Hashtag alerts: the Search button hands the hashtag to the search
+  // object (/search — /hashtag-alerts' flow returns there on subscribe);
+  // subscription notes arrive as notifications.
+  'hashtag-subscriptions': ['search', 'notifications'],
   // Remaining addon objects (custom-emojis, note-taking, scheduled-posts,
-  // analytics, badges, feedback-board, hashtag-subscriptions, bulk-delete,
-  // majlis, follower-notification, group-chats, wallet-balance,
-  // word-filter, faces): no edges — solo objects.
+  // analytics, badges, feedback-board, bulk-delete, majlis,
+  // follower-notification, group-chats, wallet-balance, word-filter,
+  // faces): no edges — solo objects.
 };
 
 /** Pure: the ids currently visible = registry minus hidden (locked ids

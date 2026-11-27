@@ -7,24 +7,18 @@
  */
 
 import { SettingsSection } from '../../components/settings/SettingsSection';
-import { Switch } from '../../components/ui/Switch';
 import { ToastService } from '../../services/ToastService';
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { Router } from '../../services/Router';
 
 import { _ } from '../../i18n';
 import { escapeHtmlAttr } from '../../helpers/escapeHtml';
-import {
-  isHashtagSubscriptionsEnabled,
-  setHashtagSubscriptionsEnabled,
-} from './index';
 
 // Lazy-loaded types
 type HashtagNotificationServiceType =
   import('./HashtagNotificationService').HashtagNotificationService;
 
 export class HashtagSubscriptionsSettings extends SettingsSection {
-  private enableSwitch: Switch | null = null;
   private eventBus: TypedEventBus;
   private hashtagService: HashtagNotificationServiceType | null = null;
   private subscriptionEventId: string | null = null;
@@ -42,40 +36,10 @@ export class HashtagSubscriptionsSettings extends SettingsSection {
       '[data-addon-content="hashtag-subscriptions"]'
     ) as HTMLElement | null;
 
-    const enabled = isHashtagSubscriptionsEnabled();
-
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: enabled,
-      onChange: async checked => {
-        setHashtagSubscriptionsEnabled(checked);
-        // Notify the AddonLoader — it owns the polling lifecycle via the
-        // addon runtime. On toggle ON it will load the runtime and start
-        // polling; on toggle OFF it will call service.destroy() which
-        // stopsPolling and releases the singleton.
-        this.eventBus.emit('hashtag-subscriptions:addon-toggle', {
-          enabled: checked,
-        });
-        if (checked) {
-          await this.loadService();
-          ToastService.show(_('%s enabled', _('Hashtag Alerts')), 'success');
-        } else {
-          ToastService.show(_('%s disabled', _('Hashtag Alerts')), 'success');
-        }
-        if (contentZone) this.renderContent(contentZone, checked);
-      },
-    });
-
-    contentContainer.innerHTML = `
-      <div class="setting">
-        <span class="setting__label">${_('Enable Hashtag Alerts')}</span>
-        <div class="setting__control">${this.enableSwitch.render()}</div>
-        <p class="setting__desc">${_('Subscribe to any hashtag or word and get notified when someone posts a note containing it.')}</p>
-      </div>
-    `;
-    this.enableSwitch.setupEventListeners(contentContainer);
-
-    if (enabled && contentZone) {
+    // v2: no enable switch (v1 relic) — the addon turns on/off by
+    // hide/unhide; AddonLoader owns the runtime/polling lifecycle.
+    // Mounted = on: render the subscriptions UI right away.
+    if (contentZone) {
       void this.loadService().then(() => this.renderContent(contentZone, true));
     }
 
@@ -83,9 +47,7 @@ export class HashtagSubscriptionsSettings extends SettingsSection {
     this.subscriptionEventId = this.eventBus.on(
       'hashtag-subscription:updated',
       () => {
-        if (isHashtagSubscriptionsEnabled() && contentZone) {
-          this.renderSubscriptionsList(contentZone);
-        }
+        if (contentZone) this.renderSubscriptionsList(contentZone);
       }
     );
   }
@@ -186,7 +148,7 @@ export class HashtagSubscriptionsSettings extends SettingsSection {
               </div>
             </label>
           </div>
-          <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="unsubscribe-hashtag" data-hashtag="${hashtag}">
+          <button class="btn-v2 btn-v2--filled" data-action="unsubscribe-hashtag" data-hashtag="${hashtag}">
             ${_('Unsubscribe')}
           </button>
         </div>
@@ -227,6 +189,5 @@ export class HashtagSubscriptionsSettings extends SettingsSection {
     if (this.subscriptionEventId) {
       this.eventBus.off(this.subscriptionEventId);
     }
-    this.enableSwitch = null;
   }
 }

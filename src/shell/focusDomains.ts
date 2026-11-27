@@ -666,7 +666,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Hashtag Alerts'),
     icon: 'icon-tag',
     addon: true,
-    route: '/hashtag-subscriptions',
+    route: '/hashtag-alerts',
     createSurface: focusAddonObjectSurface({
       load: async () => {
         const { HashtagSubscriptionsAddonView } = await import(
