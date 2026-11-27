@@ -29,7 +29,7 @@ import { NnDropdown } from './NnDropdown';
 import { TypedEventBus } from '../../core/TypedEventBus';
 import type { CustomEmojiEntry } from '../emoji/EmojiPicker';
 import { AuthGuard } from '../../services/AuthGuard';
-import { isCustomEmojisEnabled } from '../../addons/custom-emojis/index';
+import { isCustomEmojisUiActive } from '../../helpers/focusUiSetting';
 
 interface ZapData {
   zapperPubkey: string;
@@ -453,10 +453,12 @@ export class ZapsList {
     if (!receipt?.id) return;
     if (!AuthGuard.requireAuth('react to zap')) return;
 
-    // Load the user's NIP-30 custom emoji pack when the addon is on, so the
-    // picker shows the same Custom tab as the direct like flow (LikeManager).
+    // Load the user's NIP-30 custom emoji pack only when the addon
+    // affordance is active (flag on AND object not hidden — same gate as
+    // the direct like flow, LikeManager), so the picker shows the same
+    // Custom tab without syncing a hidden feature.
     let customEmojis: CustomEmojiEntry[] | undefined;
-    if (isCustomEmojisEnabled()) {
+    if (isCustomEmojisUiActive()) {
       try {
         const { EmojiService } = await import(
           '../../addons/custom-emojis/EmojiService'

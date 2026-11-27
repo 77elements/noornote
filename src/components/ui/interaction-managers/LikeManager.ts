@@ -11,7 +11,7 @@ import { RelayConfig } from '../../../services/RelayConfig';
 import { ToastService } from '../../../services/ToastService';
 import { _ } from '../../../i18n';
 import { EmojiPicker, type CustomEmojiEntry } from '../../emoji/EmojiPicker';
-import { isCustomEmojisEnabled } from '../../../addons/custom-emojis/index';
+import { isCustomEmojisUiActive } from '../../../helpers/focusUiSetting';
 import {
   BaseInteractionManager,
   BaseInteractionConfig,
@@ -94,9 +94,11 @@ export class LikeManager extends BaseInteractionManager<LikeManagerConfig> {
       return;
     }
 
-    // Custom emojis (NIP-30) — only loaded when the addon is enabled
+    // Custom emojis (NIP-30) — only loaded when the addon affordance is
+    // active: flag on AND the Custom Emojis object not hidden (a hidden
+    // object's pack never loads, so the picker shows no Custom tab).
     let customEmojis: CustomEmojiEntry[] | undefined;
-    if (isCustomEmojisEnabled()) {
+    if (isCustomEmojisUiActive()) {
       try {
         const { EmojiService } = await import(
           '../../../addons/custom-emojis/EmojiService'
