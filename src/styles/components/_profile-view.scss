@@ -62,6 +62,12 @@
   .follow-dropdown-container {
     display: inline-block;
   }
+
+  // The pill checkboxes (article alerts, reactions, highlights) size to
+  // their label instead of stretching over the full row.
+  > .nn-checkbox {
+    width: max-content;
+  }
 }
 
 .profile-banner-fallback {
