@@ -878,21 +878,17 @@ aside.focus-sidebar {
   }
 }
 
-// The timeline header's TWO rows in the focused column's flow (row 1
-// of the column grid, the scroller below in row 2) — row 1 gathers the
-// scattered surface controls (exit + refresh pill + scroll-to-top as
-// portaled guests), row 2 the object chrome (gear + feed dropdowns,
-// filled by mountContentHeader). One base gap between the rows; the
-// column's stage padding offsets the block, so no insets of its own.
-// Sticky keeps the block pinned — a no-op while no column ancestor
-// scrolls (the scroller lives in row 2), and it needs no background:
-// nothing slides beneath. The drawer is operated by its riding tab
-// (see .focus-drawer-tab).
-// THE structural exception (only the social object's list state rides
-// it, on every breakpoint — see FocusDomainDef.timelineHeader): row 1
-// the tools (exit + refresh pill + scroll-to-top), row 2 the object
-// chrome (feed dropdowns + gear + quill). Every other FV carries the
-// generic .fv-header below.
+// The timeline header — THE structural exception (only the social
+// object's list state rides it, on every breakpoint — see
+// FocusDomainDef.timelineHeader). ONE sticky block, TWO rows: row 1 is
+// the STANDARD .fv-header (the unified contract — nav cluster + quill,
+// mounted INTO this wrapper), row 2 the object split (the surface's
+// feed dropdowns left, the refresh pill right). One base gap between
+// the rows; the column's stage padding offsets the block, so no insets
+// of its own. Sticky keeps the block pinned — a no-op while no column
+// ancestor scrolls (the scroller lives below), and it needs no
+// background: nothing slides beneath. The drawer is operated by its
+// riding tab (see .focus-drawer-tab).
 .fv-header-timeline {
   position: sticky;
   top: 0;
@@ -901,10 +897,8 @@ aside.focus-sidebar {
   grid-template-rows: auto auto;
   gap: $gap;
   // Grid item against the column: without this, the default min-width:auto
-  // sizes the row to its widest nowrap content (the tabs' button row) — the
-  // header blows out of the column, every child inside stays content-sized
-  // (scrollWidth === clientWidth) and the Tabs fit-check can never see an
-  // overflow → the timeline tabs stay expanded on a fresh phone load.
+  // sizes the row to its widest nowrap content — the header blows out of
+  // the column and inner content stays content-sized.
   min-width: 0;
   // The rows' empty stretches never block touches — only controls do.
   pointer-events: none;
@@ -913,136 +907,28 @@ aside.focus-sidebar {
     pointer-events: auto;
   }
 
-  // Row 1: three fixed columns — exit on the non-drawer edge, refresh
-  // pill center, scroll-to-top on the drawer edge. Hidden guests (pill
-  // without new notes, scroll-top at the top) leave their column empty
-  // instead of shifting the row.
-  .fv-header-timeline__tools {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-
-    // DESKTOP ONLY: flush packing — NO reserved tracks. Hidden guests
-    // (the scroll-top at the top, the pill without new notes, the back
-    // after an SV entry) drop out and the visible controls sit flush;
-    // the grid below desktop HELD the empty side track (the hole at the
-    // row's edge) and stays untouched there. Three content-sized slots
-    // lead (exit, back, pill/link — an empty slot collapses to zero
-    // width), the minmax(0, 1fr) track pins the scroll-top to the
-    // drawer-side edge.
-    @include desktop {
-      grid-template-columns: repeat(3, auto) minmax(0, 1fr);
-      gap: calc($gap * 0.5);
-
-      .fv-header-timeline__back {
-        grid-column: 2;
-        grid-row: 1;
-      }
-
-      .refresh-new-notes,
-      .timeline-look-for-notes-link {
-        grid-column: 3;
-      }
-
-      > .focus-content__scroll-top {
-        grid-column: 4;
-      }
-
-      // Sidebar LEFT (preference): the drawer pulls from the left edge
-      // — the whole row mirrors (the exit swaps edges with the
-      // scroll-top, the back stays inner). Explicit column swaps, the
-      // same model as the phone grid's mirror below.
-      .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
-        grid-column: 4;
-        justify-self: end;
-      }
-
-      .focus-stage.is-sidebar-left & .fv-header-timeline__back {
-        grid-column: 3;
-      }
-
-      .focus-stage.is-sidebar-left & .refresh-new-notes,
-      .focus-stage.is-sidebar-left & .timeline-look-for-notes-link {
-        grid-column: 2;
-      }
-    }
+  // Row 1: the standard fv-header. Its own tablet-down sticky stands
+  // down — the WRAPPER carries the sticky for both rows (two sticky
+  // siblings would pin to the same top: 0 and overlap).
+  > .fv-header {
+    position: static;
   }
-
-  // The exit sits on the edge AWAY from the sidebar drawer (left by
-  // default — sidebar-side preference mirrored), the scroll-top takes
-  // the drawer-side slot. Common rule: the close is always the
-  // outermost control of the row.
-  .fv-header-timeline__exit {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: start;
-  }
-
-  // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the exit moves to the opposite (right) edge and the scroll-top
-  // takes the left slot.
-  .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
-    grid-column: 3;
-    justify-self: end;
-  }
-
-  .focus-stage.is-sidebar-left & .focus-content__scroll-top {
-    grid-column: 1;
-    justify-self: start;
-  }
-
-  // Middle slot: the look-for-notes link (shown first, morphs into the
-  // refresh pill when new notes wait — mutually exclusive, both pinned
-  // to row 1). The pill is a chip matched to the row height; the link
-  // stays a plain text link, just centered on the row.
-  .refresh-new-notes {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    align-self: center;
-  }
-
-  .timeline-look-for-notes-link {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    align-self: center;
-    // The pill sizes itself: text + 0.5rem padding (the old 21px box +
-    // line-height centering is gone — with border-box the padding would
-    // have left a 5px content box and pushed the text out of the pill).
-    padding: 0.5rem;
-    border-radius: $radius-xl;
-    background: var(--color-1);
-  }
-
-  // Scroll-to-top: the round circle — the drawer-side slot (the exit
-  // takes the opposite one, sidebar-side preference).
-  .focus-content__scroll-top {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  // The refresh pill (btn-v2--filled) is the one filled element in the
-  // row — the scroll-top and exit read as peers via the outlined
-  // circle molecule (btn-v2--outline btn-v2--circle owns their look).
 
   // Row 2: the object chrome — the row itself is the split (the
   // l-row--split molecule: first child pinned left, last child right).
-  // LEFT cell: the surface's two feed dropdowns; RIGHT cell: the object
-  // gear (both cells always exist — an empty gear cell keeps the
-  // dropdowns cell from ALSO matching :last-child, which would drag it
-  // to the row's end edge).
+  // LEFT cell: the surface's two feed dropdowns; RIGHT cell: the
+  // refresh pill (+ its look-for-notes twin).
   .fv-header-timeline__object {
     min-width: 0;
     margin-bottom: calc($gap * 0.25);
 
     // The dropdowns cell grows over the remaining row (the 1fr track —
-    // the gear cell keeps its content size, nothing ever wraps out of
-    // the row). No wrapping by default: the tab selector stays on the
-    // line beside the Latest dropdown (constrained) — the wrap for the
-    // long-value case is stage-toggled via .is-wrapped (a CSS wrap here
-    // and the fit-check measurement would fight over the same element).
+    // the refresh cell keeps its content size, nothing ever wraps out
+    // of the row). No wrapping by default: the tab selector stays on
+    // the line beside the Latest dropdown (constrained) — the wrap for
+    // the long-value case is stage-toggled via .is-wrapped (a CSS wrap
+    // here and the fit-check measurement would fight over the same
+    // element).
     > .fv-header-timeline__dropdowns {
       min-width: 0;
       // Overrides the split molecule's content-sized first track AND
@@ -1065,6 +951,27 @@ aside.focus-sidebar {
       &.is-wrapped {
         grid-template-columns: minmax(0, 1fr);
         justify-items: start;
+      }
+    }
+
+    // RIGHT cell: the refresh pill and the look-for-notes link (shown
+    // first, morphs into the pill when new notes wait — mutually
+    // exclusive states, both content-sized and pinned to the row's end
+    // edge by the molecule).
+    .fv-header-timeline__refresh {
+      display: grid;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: calc($gap / 2);
+
+      .timeline-look-for-notes-link {
+        // The pill sizes itself: text + 0.5rem padding (the old 21px box
+        // + line-height centering is gone — with border-box the padding
+        // would have left a 5px content box and pushed the text out of
+        // the pill).
+        padding: 0.5rem;
+        border-radius: $radius-xl;
+        background: var(--color-1);
       }
     }
   }

@@ -2751,70 +2751,35 @@ export class FocusStage {
       // In the column now — clicks must never reach the grid (no object
       // opens underneath).
       bar.addEventListener('click', ev => ev.stopPropagation());
-      const tools = document.createElement('div');
-      tools.className = 'fv-header-timeline__tools';
-      tools.setAttribute('data-fv-header-timeline-tools', '');
-      const exit = document.createElement('button');
-      exit.type = 'button';
-      exit.className =
-        'btn-v2 btn-v2--outline btn-v2--circle fv-header-timeline__exit';
-      exit.setAttribute('data-fv-header-timeline-exit', '');
-      exit.setAttribute('aria-label', _('Close'));
-      exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
-      exit.addEventListener('click', () => void this.close());
-      tools.appendChild(exit);
-      // The timeline back: DESKTOP TIER ONLY — on the phone the tools
-      // row keeps its exact original set (no DOM, no listener below the
-      // desktop tier). The uniform rule (backCanAct) shows it only when
-      // the user arrived from somewhere other than the SV (its normal
-      // entry — Close already leads there). The focus:surface-back
-      // listener keeps it synced (the bar re-homes INSIDE the object's
-      // column element).
-      if (this.stageTier() === 'desktop') {
-        const back = document.createElement('button');
-        back.type = 'button';
-        back.className =
-          'btn-v2 btn-v2--outline btn-v2--circle fv-header-timeline__back';
-        back.setAttribute('data-focus-action', 'back');
-        back.setAttribute('aria-label', _('Back'));
-        const hostDef = FOCUS_DOMAINS.find(
-          d => d.id === active.dataset.domainId
-        );
-        back.hidden = !(hostDef && this.backCanAct(hostDef));
-        back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
-        back.addEventListener('click', e => {
-          e.stopPropagation();
-          // The bar serves the timelineHeader defs only (today: social)
-          // — resolved from the hosting column, not captured at build.
-          const hostId = active.dataset.domainId;
-          const hostDefClick = FOCUS_DOMAINS.find(d => d.id === hostId);
-          if (hostDefClick) this.objectBack(hostDefClick);
-        });
-        tools.appendChild(back);
-      }
-      const objectRow = document.createElement('div');
-      // The row IS the split (molecule): the surface's feed dropdowns in
-      // the left cell, the object gear in the right (the variant build
-      // in mountContentHeader fills the cells per focus).
-      objectRow.className = 'fv-header-timeline__object l-row--split';
-      objectRow.setAttribute('data-fv-header-timeline-object', '');
-      bar.appendChild(tools);
-      bar.appendChild(objectRow);
       this.timelineHeader = bar;
-      this.timelineHeaderTools = tools;
-      this.timelineHeaderObjectRow = objectRow;
     }
+    const bar = this.timelineHeader;
+    // One sticky block, TWO rows: row 1 = the standard fv-header
+    // (mountFvHeader prepends it), row 2 = the object row rebuilt here —
+    // the split: the surface's feed dropdowns left, the refresh pill
+    // right (cells filled by the variant build in mountContentHeader).
+    bar.replaceChildren();
+    const objectRow = document.createElement('div');
+    objectRow.className = 'fv-header-timeline__object l-row--split';
+    objectRow.setAttribute('data-fv-header-timeline-object', '');
+    const refreshCell = document.createElement('div');
+    refreshCell.className = 'fv-header-timeline__refresh';
+    objectRow.appendChild(refreshCell);
+    bar.appendChild(objectRow);
+    this.timelineHeaderObjectRow = objectRow;
+    this.timelineHeaderTools = refreshCell;
     // (Re-)home above the surface slot — row 1 of the column grid.
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
-    slot?.insertAdjacentElement('beforebegin', this.timelineHeader);
+    slot?.insertAdjacentElement('beforebegin', bar);
   }
 
   /**
-   * Move the focused surface's scattered top controls into the timeline
-   * header's tools row: the scroll-to-top action and — when the surface
-   * has one — the refresh control (the timeline's new-notes pill).
-   * Element moves keep every listener wired; the originals are
-   * remembered for teardown.
+   * Move the focused surface's refresh controls into the timeline
+   * header's RIGHT split cell: the new-notes pill and — when the
+   * surface has one — the stuck-polling look-for-notes link (mutually
+   * exclusive states). The scroll-to-top does NOT ride here anymore —
+   * the fv-header's nav slot owns it. Element moves keep every listener
+   * wired; the originals are remembered for teardown.
    */
   private portalTimelineHeaderControls(activeId: string): void {
     if (!this.timelineHeader) return;
@@ -2823,10 +2788,10 @@ export class FocusStage {
     const refresh = host.querySelector(
       '.refresh-new-notes'
     ) as HTMLElement | null;
-    const scrollTop = host.querySelector(
-      "[data-focus-action='scroll-top']"
+    const link = host.querySelector(
+      '.timeline-look-for-notes-link'
     ) as HTMLElement | null;
-    for (const guest of [refresh, scrollTop]) {
+    for (const guest of [refresh, link]) {
       this.portalTimelineHeaderGuest(guest);
     }
     this.syncTimelineHeaderRefresh(host);
@@ -2933,7 +2898,11 @@ export class FocusStage {
     return true;
   }
 
-  private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
+  private mountFvHeader(
+    active: HTMLElement,
+    def: FocusDomainDef,
+    into?: HTMLElement
+  ): void {
     const bar = document.createElement('div');
     // The unified contract (fvHeader.ts): the l-row--split molecule
     // carries the two-cluster row — the control cluster on one side,
@@ -3043,9 +3012,15 @@ export class FocusStage {
       composerCell.appendChild(lead);
     }
     bar.appendChild(composerCell);
-    // Home above the surface slot — row 1 of the column grid.
-    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
-    slot?.insertAdjacentElement('beforebegin', bar);
+    // Home: INSIDE the timeline header wrapper (its row 1 — prepended
+    // before the object row) or standalone above the surface slot —
+    // row 1 of the column grid.
+    if (into) {
+      into.prepend(bar);
+    } else {
+      const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+      slot?.insertAdjacentElement('beforebegin', bar);
+    }
     this.fvHeader = bar;
   }
   /** Teardown of the generic fv-header: lead guests back to their
@@ -3396,9 +3371,13 @@ export class FocusStage {
     // The cell IS the portal home — both dropdowns pack left inside it
     // (the timeline object row is the split: dropdowns left, gear
     // right). Fixed class — the cell's styling never toggles.
+    // The cell IS the portal home — it LEADS the split row (dropdowns
+    // left, the refresh cell right). Fixed class — the cell's styling
+    // never toggles. Prepend: the refresh cell exists already, the
+    // dropdowns cell always takes the FIRST (left) track.
     const row = document.createElement('div');
     row.className = 'fv-header-timeline__dropdowns';
-    section.appendChild(row);
+    section.prepend(row);
     // Layout-driven wrap re-measures (resize, rotation, keyboard).
     if (typeof ResizeObserver !== 'undefined') {
       this.dropdownCellRo?.disconnect();
@@ -3729,46 +3708,19 @@ export class FocusStage {
       this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false;
     if (def.timelineHeader && !detailOpen) {
       this.mountTimelineHeader(active);
-      // The timeline header's second row: one generation at a time.
-      // (The dropdown guests are back on the surface already —
-      // nothing portaled is lost here.)
+      // Row 1 INSIDE the wrapper: the STANDARD fv-header (nav: gear,
+      // scroll-top slot, back slot, close — action: the quill). No
+      // timeline-specific chrome anymore.
+      if (!this.timelineHeader) return;
+      this.mountFvHeader(active, def, this.timelineHeader);
+      // Row 2 (mountTimelineHeader built it fresh): the surface's two
+      // feed dropdowns LEFT, the refresh pill RIGHT. The scroll-to-top
+      // does NOT ride here — the fv-header's nav slot owns it.
       const row = this.timelineHeaderObjectRow;
       if (!row) return;
-      row.replaceChildren();
-      // The row is the split (mountTimelineHeader): the surface's two
-      // feed dropdowns take the LEFT cell, the object gear the RIGHT
-      // one. Both cells always exist — an empty gear cell keeps the
-      // dropdowns cell from also matching :last-child (the molecule
-      // would drag it to the row's end edge).
       this.mountSurfaceDropdowns(row, activeId);
-      // The object gear cell (the split's second side) — the write
-      // affordance LEADS it (write before gear, the same voice as every
-      // header placement). List state only: the branch IS the list
-      // state.
-      const gearCell = document.createElement('div');
-      gearCell.className = 'fv-header-timeline__gear';
-      if (def.primaryAction) {
-        const quill = document.createElement('button');
-        quill.type = 'button';
-        quill.className = 'btn-v2 btn-v2--outline btn-v2--circle';
-        quill.setAttribute('aria-label', def.primaryAction.label);
-        quill.innerHTML = `<svg aria-hidden="true"><use href="#icon-quill"/></svg>`;
-        quill.addEventListener('click', ev => {
-          ev.stopPropagation();
-          def.primaryAction!.run();
-        });
-        this.tooltipDisposers.push(
-          Tooltip.attach(quill, def.primaryAction.label, {
-            placement: 'bottom',
-          })
-        );
-        gearCell.appendChild(quill);
-      }
-      const gear = this.createObjectGear(def);
-      if (gear) gearCell.appendChild(gear);
-      row.appendChild(gearCell);
-      // The timeline's scattered top controls ride the tools row
-      // (refresh pill, scroll-to-top).
+      // The refresh guests ride the right cell (observer re-syncs —
+      // the surface builds its controls asynchronously).
       this.portalTimelineHeaderControls(activeId);
       return;
     }
