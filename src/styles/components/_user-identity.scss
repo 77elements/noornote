@@ -57,7 +57,11 @@
 
     > * {
       display: inline-block;
-      vertical-align: baseline;
+      // text-bottom, NOT baseline: these children clip (overflow: hidden for
+      // ellipsis), and a clipped inline-block's baseline sits at its bottom
+      // margin edge — baseline alignment would hang every clipped child low
+      // and knock the row off the shared text line.
+      vertical-align: text-bottom;
       margin-inline-end: calc($gap / 4);
     }
   }
