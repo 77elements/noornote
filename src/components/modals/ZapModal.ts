@@ -148,7 +148,7 @@ export class ZapModal {
             <button type="button" class="btn-v2 btn-v2--outline" id="zap-cancel-btn">${_('Cancel')}</button>
             <button type="button" class="btn-v2 btn-v2--filled" id="zap-send-btn">
               <span class="btn__text">${_('Zap')}</span>
-              <span class="btn__loading" style="display: none;">${_('Sending...')}</span>
+              <span class="btn__loading pulsate"><svg aria-hidden="true"><use href="#icon-spinner"/></svg>${_('Sending...')}</span>
             </button>
           </div>
         </div>
@@ -284,8 +284,6 @@ export class ZapModal {
 
     // Show loading state — disable button immediately to prevent double-tap
     this.isSending = true;
-    sendBtn.disabled = true;
-    sendBtn.classList.add('btn--sending');
     this.setLoadingState(sendBtn, true);
 
     try {
@@ -300,8 +298,6 @@ export class ZapModal {
       )) ?? { success: false };
 
       this.isSending = false;
-      sendBtn.disabled = false;
-      sendBtn.classList.remove('btn--sending');
       this.setLoadingState(sendBtn, false);
 
       if (result.success) {
@@ -317,8 +313,6 @@ export class ZapModal {
     } catch (error) {
       this.systemLogger.error('ZapModal', 'Failed to send zap:', error);
       this.isSending = false;
-      sendBtn.disabled = false;
-      sendBtn.classList.remove('btn--sending');
       this.setLoadingState(sendBtn, false);
       // Error toast already shown by ZapService via ErrorService
     }
@@ -328,20 +322,10 @@ export class ZapModal {
    * Set loading state on send button
    */
   private setLoadingState(btn: HTMLButtonElement, loading: boolean): void {
-    const btnText = btn.querySelector('.btn__text') as HTMLElement;
-    const btnLoading = btn.querySelector('.btn__loading') as HTMLElement;
-
-    if (btnText && btnLoading) {
-      if (loading) {
-        btnText.style.display = 'none';
-        btnLoading.style.display = 'inline';
-        btn.disabled = true;
-      } else {
-        btnText.style.display = 'inline';
-        btnLoading.style.display = 'none';
-        btn.disabled = false;
-      }
-    }
+    // The .btn-v2--processing class owns the text↔loading swap (SCSS);
+    // disabled stays the caller's double-tap guard.
+    btn.classList.toggle('btn-v2--processing', loading);
+    btn.disabled = loading;
   }
 
   /**

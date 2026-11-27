@@ -968,7 +968,7 @@ aside.focus-sidebar {
         grid-row: 1;
       }
 
-      .btn--refresh-new-notes,
+      .refresh-new-notes,
       .timeline-look-for-notes-link {
         grid-column: 3;
       }
@@ -990,7 +990,7 @@ aside.focus-sidebar {
         grid-column: 3;
       }
 
-      .focus-stage.is-sidebar-left & .btn--refresh-new-notes,
+      .focus-stage.is-sidebar-left & .refresh-new-notes,
       .focus-stage.is-sidebar-left & .timeline-look-for-notes-link {
         grid-column: 2;
       }
@@ -1024,12 +1024,11 @@ aside.focus-sidebar {
   // refresh pill when new notes wait — mutually exclusive, both pinned
   // to row 1). The pill is a chip matched to the row height; the link
   // stays a plain text link, just centered on the row.
-  .btn--refresh-new-notes {
+  .refresh-new-notes {
     grid-column: 2;
     grid-row: 1;
     justify-self: center;
-    height: 42px;
-    padding: 0 calc($gap * 0.75);
+    align-self: center;
   }
 
   .timeline-look-for-notes-link {
@@ -1053,19 +1052,9 @@ aside.focus-sidebar {
     justify-self: end;
   }
 
-  // Solid magenta chip with black content (the .btn language) — the
-  // refresh pill. The scroll-top and exit read as peers via the
-  // outlined circle molecule (btn-v2--outline btn-v2--circle owns
-  // their look; the refresh pill stays the one filled element).
-  .btn--refresh-new-notes {
-    background: var(--color-4);
-    color: var(--color-1);
-    border: none;
-
-    &:hover {
-      color: var(--color-1);
-    }
-  }
+  // The refresh pill (btn-v2--filled) is the one filled element in the
+  // row — the scroll-top and exit read as peers via the outlined
+  // circle molecule (btn-v2--outline btn-v2--circle owns their look).
 
   // Row 2: the object chrome — the row itself is the split (the
   // l-row--split molecule: first child pinned left, last child right).

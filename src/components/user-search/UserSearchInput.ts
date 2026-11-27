@@ -5,7 +5,7 @@
  *
  * @component UserSearchInput
  * @purpose Reusable user picker for DMs, mentions, etc.
- * @used-by DMComposeModal
+ * @used-by NewMessageView
  */
 
 import { ModuleLoader } from '../../core/ModuleLoader';

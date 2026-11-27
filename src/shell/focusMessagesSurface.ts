@@ -28,6 +28,19 @@ export const messagesSurface = async (): Promise<FocusDomainSurface> => {
       );
       return new ConversationView(pubkey, { onExit: () => surface.back() });
     },
+    // The flat DM composer (New Message → /messages/new-message):
+    // a param-less second detail in the same column; send/cancel return
+    // to the conversation list via the surface's back action.
+    secondary: {
+      navViewType: 'new-message',
+      route: '/messages/new-message',
+      createDetail: async () => {
+        const { NewMessageView } = await import(
+          '../components/views/NewMessageView'
+        );
+        return new NewMessageView({ onClose: () => surface.back() });
+      },
+    },
   });
   return surface.asSurface();
 };

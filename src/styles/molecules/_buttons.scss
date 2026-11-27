@@ -211,46 +211,6 @@
 }
 
 // ========================================
-// Refresh Button Modifier
-// ========================================
-
-// Refresh with new notes (with avatars)
-.btn--refresh-new-notes {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: calc($gap / 2);
-}
-
-// Stacked avatars container
-.btn--refresh-new-notes__avatars {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  margin-inline-end: calc($gap / 4);
-}
-
-// Individual avatar (stacked with negative margin)
-.btn--refresh-new-notes__avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: $radius-full;
-  background-size: cover;
-  background-position: center;
-  background-color: var(--color-3);
-  margin-inline-start: -8px; // Overlap previous avatar
-
-  &:first-child {
-    margin-inline-start: 0; // No overlap for first avatar
-  }
-}
-
-// Text in refresh button
-.btn--refresh-new-notes__text {
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 // ========================================
 // v2 Button (icon + label)
 // ========================================
@@ -344,6 +304,32 @@
   background-color: $color-success;
 }
 
+// Processing state: the user waits for the action to run (zap send, DM
+// send, …). The default label swaps for a spinner + context text. Markup
+// contract: <span class="btn__text">…</span> + <span class="btn__loading">
+// <spinner svg/> …</span> inside the button — the class alone flips them,
+// the caller only sets disabled (the double-tap guard).
+.btn-v2--processing {
+  .btn__text {
+    display: none;
+  }
+}
+
+// The processing line: hidden by default, shown by the state class.
+// The descendant selectors outrank the shared `.btn-v2 span`
+// inline-block below; the state rule comes last so it wins the tie.
+.btn-v2 .btn__loading {
+  display: none;
+
+  svg {
+    margin-inline-end: calc($gap / 4);
+  }
+}
+
+.btn-v2--processing .btn__loading {
+  display: inline;
+}
+
 // Shared: smooth hover. Icon and label as inline-blocks on one text
 // line.
 .btn-v2,
@@ -362,6 +348,45 @@
 
   span {
     display: inline-block;
+  }
+}
+
+// Refresh-new-notes pill (the btn-v2--filled chip the RefreshButton
+// morphs into): this class carries only what the generic v2 styles
+// don't cover — the avatar-stack grid inside the pill and the ring
+// compensation for the filled geometry (32px total).
+.refresh-new-notes {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: calc($gap / 2);
+  line-height: calc(2rem - 4px);
+
+  // Stacked author avatars (24px, overlapping).
+  &__avatars {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    margin-inline-end: calc($gap / 4);
+  }
+
+  &__avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: $radius-full;
+    background-size: cover;
+    background-position: center;
+    background-color: var(--color-3);
+    margin-inline-start: -8px; // Overlap previous avatar
+
+    &:first-child {
+      margin-inline-start: 0; // No overlap for first avatar
+    }
+  }
+
+  &__text {
+    font-weight: 500;
+    white-space: nowrap;
   }
 }
 

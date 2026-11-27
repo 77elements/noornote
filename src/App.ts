@@ -644,6 +644,17 @@ export class App {
       undefined,
       true
     );
+    // The flat DM composer (v2-only, like /timeline/new-note): classic
+    // navigates home — the v1 DM modal is gone.
+    this.registerRoute(
+      '/messages/new-message',
+      'new-message',
+      'new-message',
+      'nmv',
+      true,
+      undefined,
+      true
+    );
     this.registerRoute(
       '/notifications',
       'notifications',

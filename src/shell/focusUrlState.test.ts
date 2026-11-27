@@ -33,6 +33,15 @@ describe('parseFocusUrl', () => {
       defId: 'messages',
       kind: 'list',
     });
+    expect(parseFocusUrl('/messages/new-message')).toEqual({
+      defId: 'messages',
+      kind: 'secondary',
+    });
+    expect(parseFocusUrl('/messages/npub1abc')).toEqual({
+      defId: 'messages',
+      kind: 'detail',
+      param: 'npub1abc',
+    });
     expect(parseFocusUrl('/lists')).toBe(null);
     expect(parseFocusUrl('/lists/bookmarks')).toEqual({
       defId: 'bookmarks',

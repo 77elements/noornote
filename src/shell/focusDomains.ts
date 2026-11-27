@@ -364,7 +364,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Messages'),
     icon: 'icon-email',
     route: '/messages',
-    viewTypes: ['messages'],
+    viewTypes: ['messages', 'new-message'],
     createSurface: messagesSurface,
   },
   {

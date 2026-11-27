@@ -111,6 +111,11 @@ export function parseFocusUrl(
         }
         return null;
       case 'messages':
+        // '/messages/new-message' is the DM composer (secondary detail);
+        // every other second segment is a conversation param (pubkey).
+        if (tail === 'new-message') {
+          return { defId: 'messages', kind: 'secondary' };
+        }
         return { defId: 'messages', kind: 'detail', param: tail };
       case 'timeline':
         // '/timeline/new-note' is the note composer (secondary detail);

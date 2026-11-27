@@ -34,7 +34,7 @@ import {
   persistDmTab,
   readInitialDmTab,
 } from '../../helpers/DmTabPersistence';
-import { DMComposeModal } from '../modals/DMComposeModal';
+import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
 
 const BATCH_SIZE = 15;
 
@@ -888,11 +888,12 @@ export class MessagesView extends View {
   }
 
   /**
-   * Open compose modal for new message
+   * Open the flat DM composer (v2 focus seam — /messages/new-message).
    */
   private openComposeModal(): void {
-    const modal = new DMComposeModal();
-    modal.show();
+    if (!delegateToFocusUi('new-message')) {
+      this.router.navigate('/messages/new-message');
+    }
   }
 
   /**

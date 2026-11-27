@@ -2849,7 +2849,7 @@ export class FocusStage {
     const host = this.objects.get(activeId);
     if (!host) return;
     const refresh = host.querySelector(
-      '.btn--refresh-new-notes'
+      '.refresh-new-notes'
     ) as HTMLElement | null;
     const scrollTop = host.querySelector(
       "[data-focus-action='scroll-top']"
@@ -2885,7 +2885,7 @@ export class FocusStage {
   private syncTimelineHeaderRefresh(host: HTMLElement): void {
     if (!this.timelineHeader) return;
     for (const selector of [
-      '.btn--refresh-new-notes',
+      '.refresh-new-notes',
       '.timeline-look-for-notes-link',
     ]) {
       const guest = host.querySelector(selector) as HTMLElement | null;

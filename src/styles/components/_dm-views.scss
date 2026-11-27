@@ -713,14 +713,26 @@
 }
 
 /* ================================
-   DM Compose Modal
+   New Message View (flat DM composer)
    ================================ */
 
-.dm-compose-modal {
-  &__content {
-    display: grid;
-    align-content: start;
-    gap: $gap;
+// The flat DM composer at /messages/new-message — NewNoteView's layout
+// model: the grid stretches over the full height between the stage
+// header and the bottom edge, the textarea takes the free space, the
+// action row rests on the bottom edge.
+.new-message-view {
+  max-width: 650px;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+  gap: $gap;
+
+  &__title {
+    @extend %h1;
+
+    font-weight: 600;
+    color: var(--color-5);
+    margin: 0;
   }
 
   &__field {
@@ -743,7 +755,6 @@
     line-height: 1.5;
     background: var(--color-1);
     color: var(--color-5);
-    min-height: 100px;
 
     &::placeholder {
       color: var(--color-3);
@@ -760,7 +771,6 @@
     grid-auto-flow: column;
     justify-content: end;
     gap: calc($gap / 2);
-    margin-top: calc($gap / 2);
   }
 }
 
