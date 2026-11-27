@@ -886,7 +886,7 @@ export class MessagesView extends View {
     lead.className = 'messages-view__lead';
     const compose = document.createElement('button');
     compose.type = 'button';
-    compose.className = 'btn-v2 btn-v2--outline btn-v2--circle';
+    compose.className = 'btn-v2 btn-v2--filled btn-v2--circle';
     compose.setAttribute('aria-label', _('New Message'));
     compose.innerHTML = `<svg aria-hidden="true"><use href="#icon-quill"/></svg>`;
     compose.addEventListener('click', e => {

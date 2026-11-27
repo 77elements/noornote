@@ -3055,7 +3055,7 @@ export class FocusStage {
     ) {
       const write = document.createElement('button');
       write.type = 'button';
-      write.className = 'btn-v2 btn-v2--outline btn-v2--circle';
+      write.className = 'btn-v2 btn-v2--filled btn-v2--circle';
       write.setAttribute('aria-label', def.primaryAction.label);
       write.innerHTML = `<svg aria-hidden="true"><use href="#icon-quill"/></svg>`;
       write.addEventListener('click', ev => {

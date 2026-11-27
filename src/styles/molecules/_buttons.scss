@@ -308,7 +308,7 @@
   text-align: end;
 
   > * + * {
-    margin-inline-start: 10px;
+    margin-inline-start: calc($gap / 2);
   }
 
   > * {
