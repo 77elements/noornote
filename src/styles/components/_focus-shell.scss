@@ -1426,6 +1426,23 @@ aside.focus-sidebar section.inspectors {
     width: 100%;
   }
 
+  // The generic form__row--oneline template hands the control track
+  // minmax(0, 1fr) — full width, right for inputs. In these narrow
+  // sidebar rows it stretched the dropdown triggers (Account/Theme/
+  // Workspace). Drop the template here so every row behaves like the
+  // sidebar-side-switcher row: label left, control flush right at its
+  // own content width.
+  > .form__row--oneline {
+    grid-template-columns: none;
+  }
+
+  // Content-sized triggers need the label cap back (the shell-wide
+  // max-width: none override below was for the stretched rows) — a long
+  // account name must not blow the narrow panel open.
+  > .form__row--oneline .account-switcher .nn-dropdown__label {
+    max-width: 120px;
+  }
+
   // Same muted label look as the switchers' own labels — the form__row
   // label style is the v1 pink. margin-bottom: 0 beats the form__row
   // label rule on specificity (it would offset the centered label).
