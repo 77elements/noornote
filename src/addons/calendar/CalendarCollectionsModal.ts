@@ -58,7 +58,7 @@ export class CalendarCollectionsModal {
         <span class="calendar-collections__meta">${tn('%s event', '%s events', collection.eventRefs.length, String(collection.eventRefs.length))}</span>
         <span class="l-row">
           <button class="btn-v2 btn-v2--outline" type="button" data-action="edit">${_('Edit')}</button>
-          <button class="btn btn--danger btn--mini" type="button" data-action="delete">${_('Delete')}</button>
+          <button class="btn-v2 btn-v2--filled btn-v2--danger" type="button" data-action="delete">${_('Delete')}</button>
         </span>
       `;
       row

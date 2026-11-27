@@ -186,7 +186,7 @@ export class HashtagSubscriptionsSettings extends SettingsSection {
               </div>
             </label>
           </div>
-          <button class="btn btn--mini btn--danger" data-action="unsubscribe-hashtag" data-hashtag="${hashtag}">
+          <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="unsubscribe-hashtag" data-hashtag="${hashtag}">
             ${_('Unsubscribe')}
           </button>
         </div>

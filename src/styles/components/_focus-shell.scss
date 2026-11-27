@@ -645,7 +645,7 @@ main.focus-content .diode {
   // RESERVED back slot between the scroll-top and the exit: the space
   // is held in BOTH states (the detail state re-parents its button into
   // it, the list state keeps the space) — the cluster never reflows
-  // across the flip. 2rem = the .btn--circle footprint. Phone drops
+  // across the flip. 2rem = the v2 circle footprint. Phone drops
   // empty slots via its own tablet-down rule; DESKTOP joins that model
   // (drop-out below) — the always-held slot was the visible gap there.
   .fv-header__slot--back {
@@ -695,7 +695,7 @@ main.focus-content .diode {
 .post-focus-object {
   // Hidden base, scoped to the object host — one notch above the
   // molecule (buttons load after this file; a flat display: none would
-  // lose to .btn--circle's inline-grid).
+  // lose to the v2 circle's inline-grid).
   .focus-content > & {
     display: none;
   }

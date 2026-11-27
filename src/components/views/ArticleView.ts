@@ -159,7 +159,7 @@ export class ArticleView extends View {
                   <svg width="14" height="14"><use href="#icon-edit"/></svg>
                   Edit
                 </button>
-                <button class="btn btn--medium btn--danger" data-action="delete-article" title="${_('Delete article')}">${_('Delete')}</button>
+                <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-article" title="${_('Delete article')}">${_('Delete')}</button>
               </div>
             `
                   : ''

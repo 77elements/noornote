@@ -191,7 +191,7 @@ export class BulkDeleteView extends View {
       </div>
       <div class="ui-list" data-list></div>
       <div class="bulk-delete__footer" data-footer hidden>
-        <button class="btn btn--danger" data-action="delete-selected" disabled>${_('Delete selected (%s)', '0')}</button>
+        <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-selected" disabled>${_('Delete selected (%s)', '0')}</button>
         <div class="bulk-delete__progress" data-progress></div>
       </div>
     `;

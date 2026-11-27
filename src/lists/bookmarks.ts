@@ -3814,7 +3814,7 @@ export class NewBookmarkModal {
           <button type="button" class="btn-v2 btn-v2--outline" id="new-bookmark-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="new-bookmark-save-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="new-bookmark-save-btn">
             ${_('Save')}
           </button>
         </div>
@@ -3991,7 +3991,7 @@ export class EditBookmarkModal {
           <button type="button" class="btn-v2 btn-v2--outline" id="edit-bookmark-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="edit-bookmark-save-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="edit-bookmark-save-btn">
             ${_('Save')}
           </button>
         </div>

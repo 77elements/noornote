@@ -97,7 +97,7 @@ export class ZapModal {
 
     const presetButtonsHtml = PRESET_AMOUNTS.map(
       p =>
-        `<button type="button" class="btn btn--mini zap-modal__preset${p.value === defaults.amount ? ' zap-modal__preset--active' : ''}" data-amount="${p.value}">${p.display}</button>`
+        `<button type="button" class="btn-v2 ${p.value === defaults.amount ? 'btn-v2--filled' : 'btn-v2--outline'} zap-modal__preset" data-amount="${p.value}">${p.display}</button>`
     ).join('');
 
     // Silent Zap switch: throwaway-key Anonymous mode. Always available — works
@@ -194,11 +194,13 @@ export class ZapModal {
         const amount = (btn as HTMLElement).dataset.amount;
         if (amount) {
           amountInput.value = amount;
-          // Update active state
-          presetButtons.forEach(b =>
-            b.classList.remove('zap-modal__preset--active')
-          );
-          btn.classList.add('zap-modal__preset--active');
+          // Update active state (active chip = filled, the v2 idiom).
+          presetButtons.forEach(b => {
+            b.classList.remove('btn-v2--filled');
+            b.classList.add('btn-v2--outline');
+          });
+          btn.classList.add('btn-v2--filled');
+          btn.classList.remove('btn-v2--outline');
         }
       });
     });
@@ -211,7 +213,8 @@ export class ZapModal {
           (btn as HTMLElement).dataset.amount || '0',
           10
         );
-        btn.classList.toggle('zap-modal__preset--active', presetVal === val);
+        btn.classList.toggle('btn-v2--filled', presetVal === val);
+        btn.classList.toggle('btn-v2--outline', presetVal !== val);
       });
     });
 

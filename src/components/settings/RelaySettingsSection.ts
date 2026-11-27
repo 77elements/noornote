@@ -453,8 +453,10 @@ export class RelaySettingsSection extends SettingsSection {
       if (e.key === 'Enter') void this.handleAddRelay(contentContainer);
     });
 
-    // Relay type toggle buttons
-    const typeButtons = contentContainer.querySelectorAll('.relay-types .btn');
+    // Relay type toggle buttons (the v2 pills carry data-type).
+    const typeButtons = contentContainer.querySelectorAll(
+      '.relay-types [data-type]'
+    );
     typeButtons.forEach(btn => {
       btn.addEventListener('click', e => this.handleToggleRelayType(e));
     });
@@ -571,10 +573,13 @@ export class RelaySettingsSection extends SettingsSection {
 
     if (relay.types.includes(type)) {
       relay.types = relay.types.filter(t => t !== type);
-      btn.classList.add('btn--passive');
+      // Visual flip: ON = filled chip, OFF = outline (the v2 idiom).
+      btn.classList.remove('btn-v2--filled');
+      btn.classList.add('btn-v2--outline');
     } else {
       relay.types.push(type);
-      btn.classList.remove('btn--passive');
+      btn.classList.remove('btn-v2--outline');
+      btn.classList.add('btn-v2--filled');
     }
 
     await this.saveAndPublish();
@@ -600,7 +605,7 @@ export class RelaySettingsSection extends SettingsSection {
         </div>
         <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
           <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn btn--danger" data-action="confirm">${_('Remove')}</button>
+          <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="confirm">${_('Remove')}</button>
         </div>
       `,
       width: '500px',

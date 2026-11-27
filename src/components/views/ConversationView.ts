@@ -827,13 +827,15 @@ export class ConversationView extends View {
       '.modal-disappearing__apply'
     )!;
 
-    // Active unit button keeps the solid `.btn` look; inactive ones get
-    // `.btn--passive` so the segmented-control state is visible at a glance.
+    // Active unit button keeps the solid chip (btn-v2--filled); inactive
+    // ones flip to the outline so the segmented-control state is visible
+    // at a glance.
     const refreshUnits = (): void => {
       unitButtons.forEach(b => {
         const isActive = b.dataset.unit === state.unit;
         b.setAttribute('aria-checked', isActive ? 'true' : 'false');
-        b.classList.toggle('btn--passive', !isActive);
+        b.classList.toggle('btn-v2--filled', isActive);
+        b.classList.toggle('btn-v2--outline', !isActive);
       });
       // Adjust the number-input max based on the unit so the floor/ceiling
       // can't be trivially exceeded.

@@ -161,7 +161,7 @@ export class ListSettingsSection extends SettingsSection {
                 <h4>${_('Reset Tribes')}</h4>
                 <p>${_("Delete all tribe data (folders and members). Use if tribe tabs are broken or you can't delete a tribe.")}</p>
               </div>
-              <button class="btn btn--danger" data-action="reset-tribes">${_('Reset Tribes')}</button>
+              <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="reset-tribes">${_('Reset Tribes')}</button>
             </div>
 
             <div class="danger-zone__action">
@@ -169,7 +169,7 @@ export class ListSettingsSection extends SettingsSection {
                 <h4>${_('Reset Bookmarks')}</h4>
                 <p>${_('Delete all bookmark data (items and folders).')}</p>
               </div>
-              <button class="btn btn--danger" data-action="reset-bookmarks">${_('Reset Bookmarks')}</button>
+              <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="reset-bookmarks">${_('Reset Bookmarks')}</button>
             </div>
 
             <div class="danger-zone__action">
@@ -177,7 +177,7 @@ export class ListSettingsSection extends SettingsSection {
                 <h4>${_('Reset Mutes')}</h4>
                 <p>${_('Delete your mute list (muted users and threads).')}</p>
               </div>
-              <button class="btn btn--danger" data-action="reset-mutes">${_('Reset Mutes')}</button>
+              <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="reset-mutes">${_('Reset Mutes')}</button>
             </div>
 
             <div class="danger-zone__action">
@@ -185,7 +185,7 @@ export class ListSettingsSection extends SettingsSection {
                 <h4>${_('Reset Follows')}</h4>
                 <p>${_('Delete your follow list. <strong>Make a backup first!</strong>')}</p>
               </div>
-              <button class="btn btn--danger" data-action="reset-follows">${_('Reset Follows')}</button>
+              <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="reset-follows">${_('Reset Follows')}</button>
             </div>
           </div>
         </div>
@@ -323,7 +323,7 @@ export class ListSettingsSection extends SettingsSection {
 
           <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
             <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
-            <button class="btn btn--danger" data-action="confirm">${_('I Made a Backup, Reset Follows')}</button>
+            <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="confirm">${_('I Made a Backup, Reset Follows')}</button>
           </div>
         </div>
       `,
@@ -365,7 +365,7 @@ export class ListSettingsSection extends SettingsSection {
 
           <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
             <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
-            <button class="btn btn--danger" data-action="confirm">${_('Reset %s', options.listName)}</button>
+            <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="confirm">${_('Reset %s', options.listName)}</button>
           </div>
         </div>
       `,

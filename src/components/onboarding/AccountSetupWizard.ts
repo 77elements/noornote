@@ -2740,7 +2740,7 @@ IMPORTANT:
       this.followedPubkeys.has(pk)
     );
     const followAllBtn = document.createElement('button');
-    followAllBtn.className = `btn btn--large ${allFollowed ? 'btn--passive' : ''}`;
+    followAllBtn.className = `btn-v2 ${allFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
     followAllBtn.textContent = allFollowed
       ? _('Following All')
       : _('Follow All (%s)', pack.userPubkeys.length);
@@ -2775,7 +2775,7 @@ IMPORTANT:
       `;
 
       const followBtn = document.createElement('button');
-      followBtn.className = `btn btn--medium follow-packs__member-action-btn ${isFollowed ? 'btn--passive' : ''}`;
+      followBtn.className = `btn-v2 ${isFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
       followBtn.textContent = isFollowed ? _('Following') : _('Follow');
       followBtn.addEventListener('click', e => {
         e.stopPropagation();

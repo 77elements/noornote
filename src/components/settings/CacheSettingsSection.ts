@@ -371,7 +371,7 @@ export class CacheSettingsSection extends SettingsSection {
         </div>
         <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
           <button class="btn-v2 btn-v2--filled modal-cancel-btn" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn btn--danger modal-confirm-btn" data-action="confirm">${confirmLabel}</button>
+          <button class="btn-v2 btn-v2--filled btn-v2--danger modal-confirm-btn" data-action="confirm">${confirmLabel}</button>
         </div>
       `,
       width: '500px',

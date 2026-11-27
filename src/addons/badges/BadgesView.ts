@@ -354,7 +354,7 @@ export class BadgesView extends View {
       </div>
       <div>
         <button class="btn-v2 btn-v2--outline" data-action="edit-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Edit')}</button>
-        <button class="btn btn--mini btn--danger" data-action="delete-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Delete')}</button>
+        <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Delete')}</button>
       </div>
     </div>`;
   }

@@ -65,7 +65,7 @@
   margin-inline-start: 0;
 }
 
-// Spam-mode toggle (Unknown tab). Active state = .btn--danger from atoms.
+// Spam-mode toggle (Unknown tab). Active state = btn-v2--danger.
 .messages-view__spam-btn {
   white-space: nowrap;
 }
@@ -115,10 +115,6 @@
   display: grid;
   justify-content: center;
   padding: calc($gap * 1.5);
-
-  .btn:disabled {
-    cursor: default;
-  }
 }
 
 .messages-view__loading,
@@ -698,7 +694,7 @@
     text-align: end;
   }
 
-  // Segmented unit toggle: three .btn .btn--mini buttons in a grid row.
+  // Segmented unit toggle: v2 pills in a grid row.
   // Active state is a class swap (drop .btn--passive) — no custom button CSS.
   &__units {
     display: grid;

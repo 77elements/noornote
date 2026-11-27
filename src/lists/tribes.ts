@@ -2747,7 +2747,7 @@ export class TribeManager {
         </div>
         <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
           <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn btn--danger" data-action="confirm">${_('Delete')}</button>
+          <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="confirm">${_('Delete')}</button>
         </div>
       `,
       width: '400px',

@@ -209,7 +209,7 @@ export class MessagesView extends View {
           <div class="tab-content${this.activeTab === 'unknown' ? ' tab-content--active' : ''}" data-tab-content="unknown">
             <div class="messages-view__bulk-bar l-row--split" data-bulk-bar hidden>
               <a href="#" data-action="select-all-loaded">${_('Select all visible')}</a>
-              <button class="btn btn--danger btn--medium" data-action="delete-selected" disabled>
+              <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-selected" disabled>
                 ${_('Delete selected (%s)', '0')}
               </button>
             </div>
@@ -866,8 +866,7 @@ export class MessagesView extends View {
     btn.hidden = this.activeTab !== 'unknown';
     const active = DMToastNotifier.isSpamModeActive();
     btn.textContent = active ? _('Spam mode active') : _('Spam mode');
-    btn.classList.toggle('btn--danger', active);
-    btn.classList.toggle('btn--medium', !active);
+    btn.classList.toggle('btn-v2--danger', active);
   }
 
   /**

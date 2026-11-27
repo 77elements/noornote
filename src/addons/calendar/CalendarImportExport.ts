@@ -120,7 +120,7 @@ export class CalendarImportExportManager {
                 ${_('Your calendar was cleared on this device. %s still on your relays, publishing the deletions makes the wipe permanent. Until then, reloading this page brings everything back.', tn('%s item is', '%s items are', this.pendingResetCount, String(this.pendingResetCount)))}
               </p>
               <div class="l-row--center calendar-io__actions">
-                <button class="btn btn--danger" data-io-publish-reset ${
+                <button class="btn-v2 btn-v2--filled btn-v2--danger" data-io-publish-reset ${
                   this.wiping ? 'disabled' : ''
                 }>
                   <svg width="20" height="20"><use href="#icon-trash"/></svg>
@@ -133,7 +133,7 @@ export class CalendarImportExportManager {
               ${_('Clears your calendar on this device only, events, booking slots, saved and private events. Like unsaved changes in a desktop app: your relays still have everything until you publish the wipe.')}
             </p>
             <div class="l-row--center calendar-io__actions">
-              <button class="btn btn--danger" data-io-reset>
+              <button class="btn-v2 btn-v2--filled btn-v2--danger" data-io-reset>
                 <svg width="20" height="20"><use href="#icon-trash"/></svg> ${_('Reset calendar')}
               </button>
             </div>`

@@ -159,7 +159,7 @@ export class CalendarEventEditor {
       <div class="calendar-addon-editor__actions l-row--end-pair">
         ${
           this.existing
-            ? `<button class="btn btn--danger btn--medium" type="button" data-action="delete">${_('Delete')}</button>`
+            ? `<button class="btn-v2 btn-v2--filled btn-v2--danger" type="button" data-action="delete">${_('Delete')}</button>`
             : ''
         }
         <button class="btn-v2 btn-v2--filled" type="button" data-action="save">${this.existing ? _('Save changes') : _('Create event')}</button>

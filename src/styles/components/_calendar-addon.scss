@@ -43,10 +43,6 @@
   margin-bottom: $gap;
 }
 
-.calendar-addon__toolbar-actions .btn + .btn {
-  margin-inline-start: calc($gap / 2);
-}
-
 .calendar-addon__loading,
 .calendar-addon__empty {
   color: var(--color-3);
@@ -299,10 +295,6 @@
 
 .calendar-addon-detail__actions {
   padding-top: calc($gap / 2);
-}
-
-.calendar-addon-detail__actions .btn + .btn {
-  margin-inline-start: calc($gap / 2);
 }
 
 /* --- RSVP bar (phase 2) --- */

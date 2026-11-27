@@ -81,7 +81,7 @@ export class DeleteNoteModal {
         <button class="btn-v2 btn-v2--outline modal-cancel-btn" data-action="cancel">
           Cancel
         </button>
-        <button class="btn btn--danger modal-confirm-btn" data-action="delete">
+        <button class="btn-v2 btn-v2--filled btn-v2--danger modal-confirm-btn" data-action="delete">
           Delete Note
         </button>
       </div>

@@ -234,13 +234,6 @@
   grid-template-columns: repeat(auto-fit, minmax(0, max-content));
   justify-content: start;
   gap: calc($gap / 2);
-
-  // Compact pills — shrink-to-fit so several fit on one line.
-  .btn {
-    width: auto;
-    padding-inline: calc($gap / 2);
-    white-space: nowrap;
-  }
 }
 
 .feedback-board__archive-info {

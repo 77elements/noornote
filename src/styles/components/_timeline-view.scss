@@ -26,33 +26,6 @@
   gap: calc($gap / 2);
 }
 
-// The edit link beside the tabs row: phone hides it — its action rides
-// as the last option of the tabs dropdown (tab--dropdown-only), the
-// Latest filter takes its spot; from tablet-big up the link shows.
-// Double class beats the later-imported .btn display rule.
-.timeline-view__edit-link.btn {
-  background: none;
-  border: none;
-  color: var(--color-4);
-  cursor: pointer;
-  font-weight: 500;
-  padding: calc($gap / 2) $gap;
-  border-radius: $radius-xl;
-  transition: $transition-colors;
-  white-space: nowrap;
-
-  display: none;
-
-  @include tablet-big {
-    display: inline-grid; // .btn base
-  }
-
-  &:hover {
-    background: var(--bg-accent);
-    color: var(--color-5);
-  }
-}
-
 // Phone: the Latest filter rides IN the tabs row, directly right of the
 // tabs dropdown (Timeline re-hangs it there below tablet-big). The row
 // spans the full container width, but both dropdowns keep their natural
