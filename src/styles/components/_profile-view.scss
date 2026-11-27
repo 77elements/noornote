@@ -63,9 +63,12 @@
     display: inline-block;
   }
 
-  // The pill checkboxes (article alerts, reactions, highlights) size to
-  // their label instead of stretching over the full row.
+  // The pill checkboxes (article alerts, reactions, highlights) sit
+  // side by side on one wrapping row (inline pattern — the `> *`
+  // margins space the pills), sized to their label. The label↔circle
+  // gap comes from the nn-checkbox base.
   > .nn-checkbox {
+    display: inline-grid;
     width: max-content;
   }
 }

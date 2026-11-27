@@ -293,6 +293,10 @@ label {
 .nn-checkbox {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  // The control circle keeps a quarter-gap to the label text — the
+  // tracks would otherwise touch (base template and content-sized
+  // pills alike).
+  column-gap: calc($gap / 4);
   align-items: center;
   padding: calc($gap * 0.75) calc($gap * 1.25);
   @extend %bg-section;
