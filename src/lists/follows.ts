@@ -2145,7 +2145,7 @@ export class FollowListManager {
           ${this.extended?.renderCheckForChangesHtml() ?? ''}
         </div>
         <div class="follows-sort-controls">
-          <a href="#" class="follows-sort-controls__load-all">${_('Load all')}</a>
+          <button type="button" class="btn-v2 btn-v2--outline follows-sort-controls__load-all">${_('Load all')}</button>
           ${
             this.extended
               ? `
@@ -2165,9 +2165,9 @@ export class FollowListManager {
           ${
             this.extended
               ? `
-          <label class="nn-checkbox nn-checkbox--small" data-non-mutuals>
+          <label class="nn-checkbox" data-non-mutuals>
             <input type="checkbox" data-non-mutuals-toggle ${this.showOnlyNonMutuals ? 'checked' : ''} ${this.isFullyLoaded ? '' : 'disabled'}>
-            ${_('Non-mutuals only')}
+            ${_('Non-mutuals')}
           </label>
           `
               : ''

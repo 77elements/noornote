@@ -262,7 +262,7 @@ export class BookingManager {
       .map(
         (day, index) => `
         <div class="booking-manager__day" data-day-row="${index}">
-          <label class="nn-checkbox nn-checkbox--label-left nn-checkbox--small booking-manager__day-label">
+          <label class="nn-checkbox nn-checkbox--label-left booking-manager__day-label">
             <span>${_(WEEKDAY_LABELS[index] ?? '')}</span>
             <input type="checkbox" data-day-enabled="${index}" ${day.enabled ? 'checked' : ''} />
           </label>

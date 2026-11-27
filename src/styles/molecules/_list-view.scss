@@ -24,12 +24,5 @@
   &__content {
     grid-row: 2; // back/title live INSIDE __header here, not as grid rows
     padding: $gap;
-
-    // List containers
-    .bookmarks-list,
-    .follows-list,
-    .mutes-list {
-      padding: $gap 0;
-    }
   }
 }

@@ -606,8 +606,11 @@ export class FocusPrivateListSettings extends FocusSettingsPanel {
   }
 }
 
-export const followsSettings = (): FocusSettingsView =>
-  new FocusPrivateListSettings({
+export class FocusFollowsSettings extends FocusSettingsPanel {
+  // Two composed one-toggle panels (the private-lists machinery, toasts
+  // and caution lines included): the NIP-51 follows encryption + the
+  // NIP-78 private petnames notes (no caution — not a NIP-51 feature).
+  private readonly followsPanel = new FocusPrivateListSettings({
     hook: 'private-follows',
     label: _('Use private follows (NIP-51)'),
     description: _(
@@ -617,6 +620,45 @@ export const followsSettings = (): FocusSettingsView =>
     isEnabled: () => isPrivateFollowsEnabled(),
     setEnabled: setPrivateFollowsEnabled,
   });
+
+  private readonly petnamesPanel = new FocusPrivateListSettings({
+    hook: 'private-petnames',
+    label: _('Private petnames'),
+    description: _(
+      'Adds a note icon next to each profile where you can store an encrypted, private note about that user (NIP-78). Notes are NIP-44 self-encrypted, only you can read them, and they are never published unencrypted. This is separate from public petnames, which live in your contact list and are visible to everyone.'
+    ),
+    listName: _('petnames'),
+    isEnabled: () => PetnameService.getInstance().isPrivateNotesEnabled(),
+    setEnabled: enabled =>
+      PetnameService.getInstance().setPrivateNotesEnabled(enabled),
+    caution: false,
+  });
+
+  protected render(): string {
+    return `
+      <div data-panel="follows"></div>
+      <div data-panel="petnames"></div>
+    `;
+  }
+
+  protected bind(el: HTMLElement): void {
+    const followsHost = el.querySelector(
+      '[data-panel="follows"]'
+    ) as HTMLElement;
+    const petnamesHost = el.querySelector(
+      '[data-panel="petnames"]'
+    ) as HTMLElement;
+    this.followsPanel.mount(followsHost);
+    this.petnamesPanel.mount(petnamesHost);
+    this.teardown(() => {
+      this.followsPanel.destroy();
+      this.petnamesPanel.destroy();
+    });
+  }
+}
+
+export const followsSettings = (): FocusSettingsView =>
+  new FocusFollowsSettings();
 
 export const mutesSettings = (): FocusSettingsView =>
   new FocusPrivateListSettings({
