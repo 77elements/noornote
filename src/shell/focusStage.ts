@@ -278,6 +278,13 @@ export class FocusStage {
   /** The generic one-line FV header (gear + close), built in phone mode
    * for every FV that is not the timeline's list state. */
   private fvHeader: HTMLElement | null = null;
+  /** The scroll-top's original spot (object root chrome row), recorded
+   * when the fv-header re-parents it — the restore contract. */
+  private scrollTopGuests: Array<{
+    el: HTMLElement;
+    parent: HTMLElement;
+    next: Element | null;
+  }> = [];
   /** fv-header lead guests (e.g. the composer's tab selector riding the
    * sidebar-edge cluster): recorded original DOM spots, restored on
    * header teardown — the same contract as the dropdown guests. */
@@ -2941,18 +2948,28 @@ export class FocusStage {
     backSlot.appendChild(back);
     // The scroll-to-top action: the object's PERMANENT instance re-parents
     // into its own slot — the floating satellite (headerless v1
-    // affordance, absolute top-right of the column) would land exactly on
-    // this cluster and cover the close. An empty slot drops out (the
-    // base .fv-header rule) — no gap while the button is hidden.
-    // unmountFvHeader returns it to the object root — the same element
-    // identity the wide header's rescue and the timeline header's guests
-    // keep.
+    // affordance) would land exactly on this cluster and cover the
+    // close. An empty slot drops out (the base .fv-header rule) — no
+    // gap while the button is hidden. unmountFvHeader returns it to its
+    // RECORDED original spot — the same element identity the wide
+    // header's rescue and the timeline header's guests keep.
     const scrollSlot = document.createElement('div');
     scrollSlot.className = 'fv-header__slot fv-header__slot--scroll';
     const scrollTop = active.querySelector(
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
-    if (scrollTop) scrollSlot.appendChild(scrollTop);
+    if (scrollTop?.parentElement) {
+      // Record the ORIGINAL spot once (first mount — later mounts find
+      // the button elsewhere, the record must keep the chrome row).
+      if (!this.scrollTopGuests.some(g => g.el === scrollTop)) {
+        this.scrollTopGuests.push({
+          el: scrollTop,
+          parent: scrollTop.parentElement,
+          next: scrollTop.nextElementSibling,
+        });
+      }
+      scrollSlot.appendChild(scrollTop);
+    }
     // The close X: pins the OUTER edge in every mirror state (the common
     // header rule — the settings stay innermost).
     const close = document.createElement('button');
@@ -3036,9 +3053,24 @@ export class FocusStage {
       else parent.appendChild(el);
     }
     this.fvHeaderLeadGuests = [];
+    // The scroll-top back to its RECORDED original spot (the object
+    // root's chrome row, where createObject built it) — NOT a bare
+    // column-end append: as a direct child of the column it would sit
+    // in the retired satellite styling scope and the next header build
+    // would re-parent it from the WRONG generation.
     this.fvHeader
       ?.querySelectorAll("[data-focus-action='scroll-top']")
-      .forEach(b => b.closest('main.focus-content')?.appendChild(b));
+      .forEach(b => {
+        const rec = this.scrollTopGuests.find(g => g.el === b);
+        if (rec) {
+          if (rec.next && rec.next.parentElement === rec.parent)
+            rec.parent.insertBefore(b, rec.next);
+          else rec.parent.appendChild(b);
+        } else {
+          b.closest('main.focus-content')?.appendChild(b);
+        }
+      });
+    this.scrollTopGuests = [];
     this.fvHeader?.remove();
     this.fvHeader = null;
   }
@@ -3722,10 +3754,33 @@ export class FocusStage {
       // The refresh guests ride the right cell (observer re-syncs —
       // the surface builds its controls asynchronously).
       this.portalTimelineHeaderControls(activeId);
+      this.resyncScrollTop(active, activeId, detailOpen);
       return;
     }
     // Every other state/object: the unified fv-header (nav + action).
     this.mountFvHeader(active, def);
+    this.resyncScrollTop(active, activeId, detailOpen);
+  }
+
+  /** The scroll-to-top state after a header rebuild: a mode/tier/detail
+   * rebuild fires NO scroll event — the button's hidden flag (and the
+   * scroller reference) must match the scroller's CURRENT position
+   * immediately, or the action stays invisible until the user scrolls
+   * again. Details always start at the top (hidden). */
+  private resyncScrollTop(
+    active: HTMLElement,
+    activeId: string,
+    detailOpen: boolean
+  ): void {
+    const st = this.scrollTopState.get(activeId);
+    if (!st) return;
+    if (detailOpen) {
+      st.btn.hidden = true;
+      return;
+    }
+    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+    st.source = this.findMainScroller(slot);
+    st.btn.hidden = !(st.source && st.source.scrollTop > SCROLL_TOP_THRESHOLD);
   }
 
   /** The trio rows: built ONCE into the sidebar's notifiers section —

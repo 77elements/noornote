@@ -547,26 +547,6 @@ main.focus-content .diode {
   cursor: pointer;
 }
 
-// Phone: the scroll-top floats at the active object's top-right — the
-// retired overlay wrapper's spot, same geometry. The display override
-// must re-assert the molecule's [hidden] trap (author display beats
-// the UA's [hidden]; the nested rule restores it).
-@include tablet-down {
-  .focus-main-layout.is-focused main.focus-content--active {
-    > .focus-content__scroll-top {
-      display: inline-block;
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: $z-back-bar;
-
-      &[hidden] {
-        display: none;
-      }
-    }
-  }
-}
-
 // Scroll-to-top reuses the back arrow rotated 90° right (left arrow → up
 // arrow with shaft).
 // The object settings gears (stack header / timeline header row /
@@ -920,7 +900,6 @@ aside.focus-sidebar {
   // refresh pill (+ its look-for-notes twin).
   .fv-header-timeline__object {
     min-width: 0;
-    margin-bottom: calc($gap * 0.25);
 
     // The dropdowns cell grows over the remaining row (the 1fr track —
     // the refresh cell keeps its content size, nothing ever wraps out
