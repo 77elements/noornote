@@ -65,14 +65,21 @@
   padding: calc($gap / 2);
 }
 
-.bulk-delete__footer {
-  margin-top: $gap;
-  padding-top: $gap;
-}
-
 .bulk-delete__progress {
   margin: 0;
   padding: $gap 0;
+  text-align: end;
+}
+
+// The shared .loading-spinner is a centered block — shrink + inline it
+// for the one-line progress head (animation rides the global `spin`
+// keyframes from the timeline component styles).
+.bulk-delete__progress .loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 calc($gap / 2) 0 0;
+  vertical-align: -2px;
 }
 
 .bulk-delete__progress-head {
