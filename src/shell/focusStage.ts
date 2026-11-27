@@ -514,7 +514,7 @@ export class FocusStage {
     svHeader.setAttribute('data-sv-header', '');
     const svResetOrder = document.createElement('button');
     svResetOrder.type = 'button';
-    svResetOrder.className = 'sv-header__reset-order';
+    svResetOrder.className = 'btn-v2 btn-v2--outline';
     svResetOrder.dataset.settingsResetOrder = '';
     svResetOrder.textContent = _('Restore default order');
     svResetOrder.addEventListener('click', () => this.resetCircleOrder());

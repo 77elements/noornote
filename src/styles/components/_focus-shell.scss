@@ -207,9 +207,8 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
 }
 
 // SV header row (unfocused only): utility controls right-aligned — the
-// circle-order reset as a plain text link (same voice as the meta
-// footer's About link), the global settings gear far right; the left
-// side stays empty for now (future SV title/guests).
+// circle-order reset as an outline button, the global settings gear far
+// right; the left side stays empty for now (future SV title/guests).
 .sv-header {
   // Grid row: one auto column per child, packed to the row's
   // inline end — same right-aligned utility row as before, grid-native.
@@ -224,22 +223,11 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
 
   // Sticky: the SV scrolls the document (unfocused stage = normal flow)
   // — the utility row stays put while the circles scroll beneath it.
-  // Opaque page background so nothing ghosts through; z above the
-  // circles' unread badges ($z-back-bar), below the dropdown tier.
+  // Transparent (page background shows through), z above the circles'
+  // unread badges ($z-back-bar), below the dropdown tier.
   position: sticky;
   top: 0;
   z-index: $z-sv-header;
-  background: var(--color-1);
-
-  .sv-header__reset-order {
-    @extend %small;
-    color: var(--color-4);
-    cursor: pointer;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 
   // The gear is a toggle: active while the ED-b settings drawer is open
   // (same contract as the stack header's gear). The whole row hides in
