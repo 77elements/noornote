@@ -85,7 +85,7 @@ function renderWordList(contentEl: HTMLElement): void {
   const words = getFilterWords();
 
   contentEl.innerHTML = `
-    <div class="form__row form__row--oneline" style="margin-bottom: calc(var(--gap, 1rem) / 2)">
+    <div class="input-add-row">
       <input type="text" class="input" placeholder="${_('Enter word to filter')}" data-action="word-input" />
       <button class="btn-v2 btn-v2--filled" data-action="add-word">${_('Add')}</button>
     </div>
@@ -98,7 +98,7 @@ function renderWordList(contentEl: HTMLElement): void {
             word => `
           <div class="ui-list__item" style="display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-between; align-items: center;">
             <span>${escapeHtml(word)}</span>
-            <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="remove-word" data-word="${escapeHtmlAttr(word)}">${_('Remove')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="remove-word" data-word="${escapeHtmlAttr(word)}">${_('Remove')}</button>
           </div>
         `
           )

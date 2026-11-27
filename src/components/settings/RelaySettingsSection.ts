@@ -263,7 +263,7 @@ export class RelaySettingsSection extends SettingsSection {
 
         ${this.renderConnectionBudgetHint()}
         <section class="section">
-          <div class="relay-add-form">
+          <div class="input-add-row">
             <input
               type="text"
               class="input"

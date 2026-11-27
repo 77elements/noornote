@@ -153,11 +153,12 @@
 }
 
 // Add new relay form
-.relay-add-form {
+.input-add-row {
   display: grid;
-  grid-auto-flow: column;
-  // Rows pinned to the v2 button rhythm (32px incl. border) — the input
-  // follows the button height instead of inflating the row.
+  // Input stretches (minmax(0, 1fr)), the Add button keeps its content
+  // width. Rows pinned to the v2 button rhythm (32px incl. border) —
+  // the input follows the button height instead of inflating the row.
+  grid-template-columns: minmax(0, 1fr) max-content;
   grid-auto-rows: 2rem;
   gap: $gap;
   margin-bottom: $gap;
@@ -542,10 +543,6 @@
 @media (max-width: 768px) {
   .relay-types {
     grid-auto-columns: 1fr;
-  }
-
-  .relay-add-form {
-    grid-auto-flow: row;
   }
 
   .settings-grid {
