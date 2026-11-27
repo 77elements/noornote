@@ -6,10 +6,16 @@
  * weekly/monthly — they surface here instead of drowning under the daily posters
  * in the main feed (inspired by Notedeck's "Contacts (last notes)").
  *
- * Read-only: derived from the follow list, no polling, no storage, no list sync.
+ * Read-only: derived from the follow list, no storage, no list sync.
  * It deliberately does NOT touch the main Timeline component — it reuses the
  * decoupled building blocks (state manager, renderer, ISL stats, infinite scroll)
  * so the sensitive feed machinery stays untouched.
+ *
+ * New-notes pill: the SAME contract the main timeline runs — a 60s poll
+ * (timeline module API) watches for newer notes across the follows and
+ * shows the .refresh-new-notes pill (portaled into the FV header's tools
+ * row); clicking it re-runs the full load per BOTH dropdowns' current
+ * values. No permanent manual reload button.
  *
  * Data: FeedOrchestrator.loadLatestPerAuthor() fetches one-note-per-author across
  * all follows up front (batched per-author limit:1 filters) and returns the full
@@ -25,6 +31,7 @@ import { AppState } from '../../services/AppState';
 import { RelayConfig } from '../../services/RelayConfig';
 import { InfiniteScroll } from '../ui/InfiniteScroll';
 import { NnDropdown } from '../ui/NnDropdown';
+import { RefreshButton } from '../ui/RefreshButton';
 import {
   getSavedFeedMode,
   saveFeedMode,
@@ -57,9 +64,15 @@ export class LastNotesPerFollow extends View {
   private scrollPositionManager: ScrollPositionManager;
   private infiniteScroll: InfiniteScroll;
   private viewDropdown: NnDropdown | null = null;
+  /** The new-notes pill (the .refresh-new-notes guest the FV header's
+   * tools row portals) — the ONE reload affordance of this surface. */
+  private refreshButton: RefreshButton | null = null;
 
   /** Full sorted result (one note per author); the display is paginated from this. */
   private allEvents: NostrEvent[] = [];
+  /** The follow list the current result was built from — the poll's
+   * author set (refreshed on every load). */
+  private followingPubkeys: string[] = [];
   /** How many of allEvents are currently rendered. */
   private shownCount = 0;
   private loading = false;
@@ -92,10 +105,7 @@ export class LastNotesPerFollow extends View {
       rootMargin: '0px 0px 1200px 0px',
     });
 
-    this.element
-      .querySelector('[data-action="refresh"]')
-      ?.addEventListener('click', () => void this.load());
-
+    this.setupRefreshButton();
     this.setupViewDropdown();
 
     void this.load();
@@ -163,7 +173,8 @@ export class LastNotesPerFollow extends View {
       <div class="timeline-header">
         <div class="timeline-view-selector"></div>
         <div class="timeline-controls">
-          <button class="btn-v2 btn-v2--filled btn--refresh" type="button" data-action="refresh">${_('Refresh')}</button>
+          <!-- The RefreshButton (.refresh-new-notes) mounts here — the
+               FV header's tools row portals it out of this home. -->
         </div>
       </div>
 
@@ -189,7 +200,6 @@ export class LastNotesPerFollow extends View {
       return;
     }
     this.loading = true;
-    this.setRefreshDisabled(true);
 
     // Reset list + DOM.
     this.allEvents = [];
@@ -209,6 +219,7 @@ export class LastNotesPerFollow extends View {
       const followingPubkeys = await this.userService.getUserFollowing(
         this.userPubkey
       );
+      this.followingPubkeys = followingPubkeys;
       if (followingPubkeys.length === 0) {
         this.uiStateHandler.hideSkeletonLoaders();
         this.uiStateHandler.showEmptyState();
@@ -264,12 +275,58 @@ export class LastNotesPerFollow extends View {
       );
     } finally {
       this.loading = false;
-      this.setRefreshDisabled(false);
       if (this.pendingLoad) {
         this.pendingLoad = false;
         void this.load();
+      } else {
+        // Fresh poll cycle per the just-loaded state (startPolling
+        // internally stops the previous one first — no duplicates).
+        this.startNewNotesPolling();
       }
     }
+  }
+
+  /** The 60s new-notes poll (the main timeline's contract, 'authors'
+   * kind): the timeline module watches for notes newer than the loaded
+   * result across the follows and shows the .refresh-new-notes pill;
+   * its click re-runs the full load. Restarts on every load — the
+   * fresh relay filter, feed mode and newest timestamp apply. */
+  private startNewNotesPolling(): void {
+    const newest = this.allEvents.reduce(
+      (max, e) => Math.max(max, e.created_at),
+      0
+    );
+    const api = this.timelineApi;
+    if (!api || newest === 0 || this.followingPubkeys.length === 0) return;
+    const selectedRelay =
+      AppState.getInstance().getState('timeline').selectedRelay;
+    api.startPolling(
+      this.followingPubkeys,
+      newest,
+      info => {
+        void this.refreshButton?.update(info.count, info.authorPubkeys);
+      },
+      selectedRelay ? false : getSavedFeedMode() === 'latest-replies',
+      60000, // first cycle after 60s — the module owns the interval
+      selectedRelay,
+      undefined, // mute filter applies (no exempt)
+      true, // word filter applies, same as the feed
+      false, // no own-web-comments in the poll
+      'authors'
+    );
+  }
+
+  /** The new-notes pill: parked in the surface's .timeline-controls (its
+   * portal home), hidden by default — the poll shows it when new notes
+   * wait. Click reloads per both dropdowns' current values. */
+  private setupRefreshButton(): void {
+    this.refreshButton = new RefreshButton({
+      newNotesCount: 0,
+      authorPubkeys: [],
+      onClick: () => void this.load(),
+    });
+    const controls = this.element.querySelector('.timeline-controls');
+    if (controls) controls.appendChild(this.refreshButton.getElement());
   }
 
   private setupInfiniteScroll(): void {
@@ -314,13 +371,6 @@ export class LastNotesPerFollow extends View {
     if (this.shownCount >= this.allEvents.length) this.infiniteScroll.pause();
   }
 
-  private setRefreshDisabled(disabled: boolean): void {
-    const btn = this.element.querySelector(
-      '[data-action="refresh"]'
-    ) as HTMLButtonElement | null;
-    if (btn) btn.disabled = disabled;
-  }
-
   public getElement(): HTMLElement {
     return this.element;
   }
@@ -342,6 +392,11 @@ export class LastNotesPerFollow extends View {
   }
 
   public destroy(): void {
+    // The poll dies with the surface (single module polling slot — the
+    // next surface's timeline owns it after this).
+    this.timelineApi?.stopPolling();
+    this.refreshButton?.destroy();
+    this.refreshButton = null;
     this.viewDropdown?.destroy();
     this.viewDropdown = null;
     this.infiniteScroll.destroy();

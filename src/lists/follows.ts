@@ -2138,7 +2138,7 @@ export class FollowListManager {
       // Render container with sticky header, controls and list
       container.innerHTML = `
         ${this.renderControlButtons()}
-        <div class="follows-header l-spread">
+        <div class="follows-header l-row--split">
           <h2 class="small follows-stats">
             ${_('Following: %s', this.totalFollowing)}${this.extended ? ` | ${_('Mutuals:')} <span class="mutual-count">...</span> (<span class="mutual-percentage">...</span>%)` : ''}
           </h2>

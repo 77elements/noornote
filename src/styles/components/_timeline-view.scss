@@ -12,10 +12,9 @@
 
 .timeline-view__header {
   // The surface NEVER carries the tabs row — the focus shell owns the
-  // tab selector. Phone: the row portals into the flat cell (feed
-  // switching also rides the swipe). Wide: the NATIVE secondary
-  // dropdown rides the content header — the surface row would be a
-  // duplicate.
+  // tab selector: the NATIVE secondary dropdown rides the timeline
+  // header's dropdowns cell on every breakpoint (the plain row stays
+  // here as the hidden switching engine).
   display: none;
 }
 
@@ -41,8 +40,10 @@
 // v2: the native secondary selector's surface home (TimelineView builds
 // it next to the tabs row) — hidden here; it renders ONLY portaled into
 // the wide fv-header row (the phone header keeps the
-// collapsed-tabs dropdown in its flat cell). Direct-child scope: the
-// collapsed artifact inside .tabs (narrow-surface fallback) is
+// v2: the native secondary selector's surface home (TimelineView builds
+// it next to the tabs row) — hidden here; it renders ONLY portaled into
+// the timeline header's dropdowns cell (every breakpoint). Direct-child
+// scope: the collapsed artifact inside .tabs (never rendered) is
 // unaffected.
 .timeline-view__tabs-container > .timeline-secondary-dropdown {
   display: none;

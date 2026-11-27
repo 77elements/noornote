@@ -52,7 +52,7 @@ export function renderListHeader(
     : dropdownBlock;
 
   return `
-    <div class="l-spread">
+    <div class="l-row--split">
       <h2>${escapeHtml(title)}</h2>
       ${rightBlock}
     </div>

@@ -1,10 +1,10 @@
 // Follower Notification addon — settings panel (toggle lives in the shared .setting block).
-// Reuses .section / .ui-list / .ui-list__item / .btn--passive / .l-spread / .form__note.
+// Reuses .section / .ui-list / .ui-list__item / .btn--passive / .l-row--split / .form__note.
 
 @use '../abstracts/variables' as *;
 
 .follower-notification {
-  .l-spread {
+  .l-row--split {
     margin-bottom: $gap;
   }
 

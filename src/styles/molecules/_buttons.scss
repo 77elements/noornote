@@ -59,9 +59,9 @@
 }
 
 // Filled variant: the dense primary action — solid interactive color,
-// dark text (the magenta chip look, same as --circle-filled), same
-// geometry as --outline. Hover lifts the glyph/label to peach — the
-// visible cue on an otherwise stable fill.
+// dark text (the magenta chip look), same geometry as --outline.
+// Hover lifts the glyph/label to peach — the visible cue on an
+// otherwise stable fill.
 .btn-v2--filled {
   padding: 0 10px;
   // Same 2px ring as --outline — in the fill's own color (no visible
@@ -402,24 +402,6 @@
   &.btn-v2--outline:hover {
     background-color: var(--color-1);
     color: var(--color-4);
-  }
-}
-
-// Filled circle variant: solid interactive color, dark glyph — the
-// magenta chip look (timeline header exit, fv-header close,
-// scroll-to-top, write FAB). Hover lifts the glyph to peach, same cue
-// as the filled pill.
-.btn-v2--circle-filled {
-  @extend .btn-v2--circle;
-
-  border: none;
-  background: var(--color-4);
-  color: var(--color-1);
-
-  &:hover,
-  &:active,
-  &:focus {
-    color: var(--color-5);
   }
 }
 

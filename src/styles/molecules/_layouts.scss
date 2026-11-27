@@ -4,13 +4,14 @@
  * No visual styling — purely structural.
  *
  * Preferred usage (reuse these — never hand-roll a raw row for button bars):
- *   .l-spread        Header bar: title left, action(s) right (space-between).
+ *   .l-row--split    THE two-group row: first child (left group) pinned left,
+ *                    last child (right group) pinned right — never wraps.
+ *                    (e.g. header bar: title left, action right; modal footer
+ *                    with icon actions left + primary button right).
  *   .l-row--right    A single action aligned to the right (e.g. one "New" / "Save" button).
  *   .l-row--center   Centered content (e.g. a single centered button or text).
  *   .l-row--end-pair A PAIR of buttons aligned to the right (Cancel + Save).
- *   .l-row--split    Two groups: first child pinned left, last child pinned right
- *                    (e.g. modal footer with icon actions left + primary button right).
- *   For .l-row--split / .l-spread wrap each side in its own element (`<div>`),
+ *   For .l-row--split wrap each side in its own element (`<div>`),
  *   even if a side has only one button.
  */
 
@@ -19,7 +20,6 @@
 @use '../base/typography' as *;
 
 // Headings inside any layout container drop their default margin-bottom
-.l-spread,
 .l-row,
 .l-row--right,
 .l-row--center,
@@ -28,19 +28,6 @@
   h1, h2, h3, h4, h5, h6 {
     margin-bottom: 0;
   }
-}
-
-// ========================================
-// Spread: content-sized columns, space-between
-// ========================================
-
-.l-spread {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: $gap;
 }
 
 // ========================================
@@ -64,21 +51,22 @@
   gap: 10px;
 }
 
+// Split: THE one two-group row — the left group pinned to the start
+// edge, the right group to the end edge (the old .l-spread was the same
+// molecule and is gone). Column flow + space-between can NEVER wrap:
+// the row stays one line at any width (each side wrapped in its own
+// element carries the multiple-elements-per-cell case via its own
+// column-flow grid).
 .l-row--split {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   align-items: center;
+  justify-content: space-between;
   gap: calc($gap / 2);
 
-  > :first-child {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: calc($gap / 2);
-  }
-
+  > :first-child,
   > :last-child {
-    justify-self: end;
     display: grid;
     grid-auto-flow: column;
     align-items: center;

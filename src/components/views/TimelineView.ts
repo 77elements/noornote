@@ -251,45 +251,46 @@ export class TimelineView extends View {
 
     // Edit tribes action — split by interface: classic shows the link
     // beside the row (at every breakpoint — no dropdown carries the
-    // action there); the Focus UI skips the link (the Tribes object is
-    // one grid circle away) and rides the action as the LAST option of
-    // the tabs dropdown instead.
-    if (isTribesUiActive()) {
+    // action there); the Focus UI rides the action as the LAST option
+    // of the native secondary dropdown instead (the Tribes object is
+    // one grid circle away).
+    if (isTribesUiActive() && !isFocusUiActive()) {
+      const editLink = document.createElement('button');
+      editLink.className = 'btn-v2 btn-v2--outline timeline-view__edit-link';
+      editLink.textContent = _('Edit tribes');
+      editLink.addEventListener('click', () =>
+        this.eventBus.emit('list:open', { listType: 'tribes' })
+      );
+      tabsContainer.appendChild(editLink);
+    }
+
+    // v2: the native secondary selector — the focus header's tab
+    // dropdown, built as a real NnDropdown (NOT the collapsed-tabs
+    // artifact: the surface keeps its plain tab row as the switching
+    // engine, the header carries the native dropdown on EVERY
+    // breakpoint). Hidden at this surface home (CSS), portaled into the
+    // timeline header's dropdowns cell.
+    if (isFocusUiActive()) {
       const openTribes = (): void => {
         this.eventBus.emit('list:open', { listType: 'tribes' });
       };
-      if (!isFocusUiActive()) {
-        const editLink = document.createElement('button');
-        editLink.className = 'btn-v2 btn-v2--outline timeline-view__edit-link';
-        editLink.textContent = _('Edit tribes');
-        editLink.addEventListener('click', openTribes);
-        tabsContainer.appendChild(editLink);
-      } else {
-        // A dropdown-only .tab: hidden in expanded rows (CSS), the Tabs
-        // component lists it after the real tabs while collapsed. Built
-        // at every v2 breakpoint so the option survives tab-row rebuilds
-        // no matter when they run.
-        const editTab = document.createElement('button');
-        editTab.className = 'tab tab--dropdown-only';
-        editTab.textContent = _('Edit tribes');
-        editTab.addEventListener('click', openTribes);
-        tabsWrapper.appendChild(editTab);
-      }
-    }
-
-    // v2: the native secondary selector — the wide focus header's tab
-    // dropdown, built as a real NnDropdown from the start (NOT the
-    // collapsed-tabs artifact: the surface keeps its plain tab row on
-    // wide, the focus stage no longer portals this row). Hidden at this
-    // surface home (CSS), portaled into the wide fv-header row;
-    // the phone header keeps the collapsed-tabs dropdown in its flat
-    // cell.
-    if (isFocusUiActive()) {
       this.secondaryDropdown?.destroy();
       this.secondaryDropdown = new NnDropdown({
-        options: this.tabs.map(tab => ({ value: tab.id, label: tab.name })),
+        options: [
+          ...this.tabs.map(tab => ({ value: tab.id, label: tab.name })),
+          // The tribes action as the last option (the classic link's v2
+          // replacement) — the sentinel value can never collide with a
+          // tab id (tribe folder ids are hex).
+          ...(isTribesUiActive()
+            ? [{ value: '__edit-tribes', label: _('Edit tribes') }]
+            : []),
+        ],
         selectedValue: this.currentTabId,
         onChange: value => {
+          if (value === '__edit-tribes') {
+            openTribes();
+            return;
+          }
           // Selecting an option clicks the real tab — the caller's own
           // listener does the switching, the dropdown only mirrors
           // (same contract as the Tabs component's collapsed dropdown).

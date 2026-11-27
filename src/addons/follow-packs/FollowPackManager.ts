@@ -319,7 +319,7 @@ export class FollowPackManager {
     header.innerHTML = `
       ${coverHtml}
       <div class="follow-packs__detail-info">
-        <div class="l-spread">
+        <div class="l-row--split">
           <h2 class="follow-packs__detail-title">${escapeHtml(pack.title)}</h2>
           ${this.onOpenDetail ? '' : `<button class="btn-v2 btn-v2--outline follow-packs__back-btn">&larr; Back</button>`}
         </div>
@@ -472,7 +472,7 @@ export class FollowPackManager {
     const header = document.createElement('div');
     header.className = 'follow-packs__edit-header';
     header.innerHTML = `
-      <div class="l-spread">
+      <div class="l-row--split">
         <h2 class="follow-packs__detail-title">${heading}</h2>
         <button class="btn-v2 btn-v2--outline follow-packs__back-btn">${_('Cancel')}</button>
       </div>
@@ -974,7 +974,7 @@ export class FollowPackManager {
 
     // Header
     const header = document.createElement('div');
-    header.className = 'l-spread follow-packs__section-header';
+    header.className = 'l-row--split follow-packs__section-header';
     header.innerHTML = `
       <h2>${escapeHtml(pack.title)}</h2>
       <button class="btn-v2 btn-v2--outline follow-packs__back-btn">&larr; Back</button>

@@ -1863,7 +1863,7 @@ export class MuteListManager {
       if (hasUsers) {
         html += `
           <div class="mute-section">
-            <div class="mute-section__header l-spread">
+            <div class="mute-section__header l-row--split">
               <h2 class="small">${_('Muted Users')}</h2>
               <span class="badge">${this.allItemsWithProfiles.length}</span>
             </div>
@@ -1875,7 +1875,7 @@ export class MuteListManager {
       if (hasThreads) {
         html += `
           <div class="mute-section">
-            <div class="mute-section__header l-spread">
+            <div class="mute-section__header l-row--split">
               <h2 class="small">${_('Muted Threads')}</h2>
               <span class="badge">${this.mutedThreads.length}</span>
             </div>

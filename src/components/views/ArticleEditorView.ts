@@ -513,7 +513,7 @@ export class ArticleEditorView extends View {
                 ${_('Published at')}
                 <span class="form__note">(${_("set a past date for older articles you're re-publishing")})</span>
               </label>
-              <div class="l-spread">
+              <div class="l-row--split">
                 <span data-published-at-label>${this.renderPublishedAtLabel()}</span>
                 <div>
                   <button type="button" class="${this.btnClasses('passive')}" data-action="pick-published-at">${_('Pick date')}</button>

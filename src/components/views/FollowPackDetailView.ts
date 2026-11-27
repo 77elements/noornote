@@ -100,7 +100,7 @@ export class FollowPackDetailView extends View {
         <div class="follow-packs__detail-header">
           ${coverHtml}
           <div class="follow-packs__detail-info">
-            <div class="l-spread">
+            <div class="l-row--split">
               <h2 class="follow-packs__detail-title">${escapeHtml(pack.title)}</h2>
             </div>
             ${pack.description ? `<p class="follow-packs__detail-desc">${escapeHtml(pack.description)}</p>` : ''}

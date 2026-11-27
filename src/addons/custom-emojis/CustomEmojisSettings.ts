@@ -279,7 +279,7 @@ export class CustomEmojisSettings extends SettingsSection {
       .map(
         (pack, packIdx) => `
       <div class="custom-emojis__remote-pack" data-pack-index="${packIdx}">
-        <div class="l-spread">
+        <div class="l-row--split">
           <h3>${escapeHtml(pack.name)} <small>(${pack.emojis.length})</small></h3>
           <button class="btn-v2 btn-v2--outline" data-import-all="${packIdx}">${_('Import all')}</button>
         </div>

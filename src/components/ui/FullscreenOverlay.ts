@@ -52,7 +52,7 @@ export class FullscreenOverlay {
     inner.style.maxWidth = this.maxWidth;
 
     const header = document.createElement('header');
-    header.className = 'fullscreen-overlay__header l-spread';
+    header.className = 'fullscreen-overlay__header l-row--split';
 
     const titleEl = document.createElement('h1');
     titleEl.className = 'fullscreen-overlay__title';
