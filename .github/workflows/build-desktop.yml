@@ -131,6 +131,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: noornote-${{ matrix.os }}-${{ matrix.arch }}
+          # Artifacts are redundant copies (the workflow attaches the same
+          # files to the GitHub Release) — short retention keeps the
+          # Actions-storage quota of private repos (0.5 GB) from filling.
+          retention-days: 7
           path: |
             dist-electron/*.dmg
             dist-electron/*.deb
