@@ -26,6 +26,10 @@ import { ToastService } from '../services/ToastService';
 import { ProgressBarHelper } from '../helpers/ProgressBarHelper';
 import { extractDisplayName } from '../helpers/extractDisplayName';
 import {
+  PerAccountLocalStorage,
+  StorageKeys,
+} from '../services/PerAccountLocalStorage';
+import {
   renderUserMention,
   setupUserMentionHandlers,
 } from '../helpers/UserMentionHelper';
@@ -37,6 +41,23 @@ export interface FollowItemForExtended {
   mutualState: MutualState;
   profile?: UserProfile;
 }
+
+/** Persisted mutual verdict: state + verification timestamp (ms). */
+interface MutualCacheEntry {
+  s: MutualState;
+  t: number;
+}
+
+/**
+ * Persisted TTL for mutual verdicts. Deliberately much longer than the
+ * service's 30-min RAM cache (anti-stampede): "does X follow me back"
+ * changes slowly, so a warm cache must survive reloads and days — the
+ * safety nets stay the unknown-retry, the 90-day stale-snapshot guard
+ * and the "Mutual changes" check.
+ */
+const MUTUAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/** Hard cap: entries older than this are pruned on save, not refreshed. */
+const MUTUAL_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export class FollowsExtendedFeatures {
   private followVerification: FollowVerificationService;
@@ -107,15 +128,42 @@ export class FollowsExtendedFeatures {
     batch: FollowItemForExtended[]
   ): Promise<void> {
     if (batch.length === 0) return;
-    const pubkeys = batch.map(item => item.pubkey);
+
+    // Warm persisted cache: fresh definitive verdicts render instantly —
+    // no relay hit (the 24h list cache; see MUTUAL_CACHE_TTL_MS).
+    const cache = this.loadMutualCache();
+    const now = Date.now();
+    const needVerify: FollowItemForExtended[] = [];
+    for (const item of batch) {
+      const entry = cache[item.pubkey];
+      if (
+        entry &&
+        now - entry.t < MUTUAL_CACHE_TTL_MS &&
+        entry.s !== 'unknown'
+      ) {
+        item.mutualState = entry.s;
+      } else {
+        needVerify.push(item);
+      }
+    }
+    if (needVerify.length === 0) return;
+
+    const pubkeys = needVerify.map(item => item.pubkey);
     const verdicts = await this.followVerification.verifyFollowsBackBatch(
       pubkeys,
       { concurrency: 5 }
     );
-    for (const item of batch) {
+    let cacheChanged = false;
+    for (const item of needVerify) {
       const state = verdicts.get(item.pubkey)?.status ?? 'unknown';
       item.mutualState = state;
+      // Never cache 'unknown' — parity with the service's RAM cache.
+      if (state !== 'unknown') {
+        cache[item.pubkey] = { s: state, t: now };
+        cacheChanged = true;
+      }
     }
+    if (cacheChanged) this.saveMutualCache(cache);
   }
 
   /**
@@ -150,6 +198,10 @@ export class FollowsExtendedFeatures {
       // Still unknown — leave the "checking…" badge; it'll retry on next render.
       if (!verdict || verdict.status === 'unknown') continue;
       item.mutualState = verdict.status;
+      // Definitive verdict — persist so the next view open renders warm.
+      const cache = this.loadMutualCache();
+      cache[item.pubkey] = { s: verdict.status, t: Date.now() };
+      this.saveMutualCache(cache);
       if (!container.isConnected) return; // list closed mid-reverify
       const row = container.querySelector(
         `.follow-item[data-pubkey="${item.pubkey}"]`
@@ -162,6 +214,30 @@ export class FollowsExtendedFeatures {
   }
 
   // ========== Rendering Helpers ==========
+
+  /**
+   * Persisted mutual-verdict cache (per-account localStorage). Reads are
+   * cheap (one map per call, callers hold it across a batch); saves prune
+   * entries past the hard cap so removed/unfollowed pubkeys age out.
+   */
+  private loadMutualCache(): Record<string, MutualCacheEntry> {
+    return PerAccountLocalStorage.getInstance().get<
+      Record<string, MutualCacheEntry>
+    >(StorageKeys.FOLLOWS_MUTUAL_CACHE, {});
+  }
+
+  private saveMutualCache(cache: Record<string, MutualCacheEntry>): void {
+    const now = Date.now();
+    for (const pk of Object.keys(cache)) {
+      if (cache[pk] && now - cache[pk].t > MUTUAL_CACHE_MAX_AGE_MS) {
+        delete cache[pk];
+      }
+    }
+    PerAccountLocalStorage.getInstance().set(
+      StorageKeys.FOLLOWS_MUTUAL_CACHE,
+      cache
+    );
+  }
 
   /**
    * Render the mutual badge HTML for a follow item, tri-state.

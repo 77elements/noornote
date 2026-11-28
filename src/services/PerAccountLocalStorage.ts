@@ -353,6 +353,8 @@ export const StorageKeys = {
   // Service data (per-account)
   PROFILE_MOUNTS: 'noornote_profile_mounts_map',
   LIST_SYNC_MODE: 'noornote_list_sync_mode_map',
+  /** Persisted follows mutual-verdict cache (FollowsExtendedFeatures). */
+  FOLLOWS_MUTUAL_CACHE: 'noornote_follows_mutual_cache_map',
   EMOJI_FREQUENTLY_USED: 'noornote_emoji_frequently_used_map',
   /** Picked-GIF metadata (url → imeta fields) for publish-time NIP-92 tags. */
   GIF_META_CACHE: 'noornote_gif_meta_cache_map',

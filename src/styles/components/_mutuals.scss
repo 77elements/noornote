@@ -119,19 +119,11 @@
     color: var(--color-3);
   }
 
-  &__load-all {
-    // State hooks on the btn-v2--outline button (markup carries both
-    // class sets): pulsate while loading, muted ghost when done —
-    // opacity beats the button's own color cascade.
-    &--loading {
-      animation: pulsate 2.5s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    &--done {
-      opacity: 0.4;
-      pointer-events: none;
-    }
+  // Progressive auto-load % (replaces the former "Load all" button) —
+  // dezent, same voice as the other control labels.
+  &__progress {
+    @extend %small;
+    color: var(--color-3);
   }
 
   &__sort {

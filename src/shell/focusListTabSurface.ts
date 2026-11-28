@@ -33,6 +33,12 @@ export interface FocusListTabManagerLike {
   renderListTab(container: HTMLElement): Promise<void> | void;
   /** ED-b list-sync bridge (see ListSyncMode.runListSyncAction). */
   handleSyncUiAction(action: ListSyncUiAction): void;
+  /**
+   * Progressive loaders that abort on detach (RAM principle) resume
+   * here — called on every cached re-attach. Optional: only managers
+   * with an auto-load implement it (follows).
+   */
+  resumeAutoLoad?(): void;
   destroy(): void;
 }
 
@@ -128,6 +134,8 @@ export const createListTabSurface = (
           if (header) slot.appendChild(header);
           if (content) slot.appendChild(content);
           registerBridge();
+          // A progressive auto-load that aborted on detach continues here.
+          manager?.resumeAutoLoad?.();
           return;
         }
         if (!Ctor) {

@@ -156,15 +156,16 @@
   &__username {
     font-weight: 600;
     color: var(--color-5);
-    display: grid;
-    grid-auto-flow: column;
-    // Content-sized columns, packed to the start: the petname (+), the
-    // note icon and badges must sit NEXT TO the username — auto-flow
-    // column alone let the row's free stretch distribute the items.
-    grid-auto-columns: max-content;
-    justify-content: start;
-    align-items: center;
-    gap: calc($gap / 2);
+    // Inline flow instead of a non-wrapping grid row: long usernames +
+    // petnames must wrap to the next line instead of forcing a
+    // horizontal scrollbar (the template's whitespace between the text
+    // node and the spans provides the natural word gaps).
+    overflow-wrap: anywhere;
+
+    > * {
+      display: inline-block;
+      margin: 0.125rem 0.5rem 0.125rem 0;
+    }
   }
 
   &__petname-edit {
