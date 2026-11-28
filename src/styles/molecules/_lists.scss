@@ -103,6 +103,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc($gap / 2) $gap;
+  padding-bottom: calc($gap / 2);
   margin-bottom: $gap;
 }
 

@@ -176,26 +176,16 @@
 
 }
 
-// Check for changes section
+// "Mutual changes" section — outline button + last-check stamp
 .follows-check-changes {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
   justify-content: start;
   gap: $gap;
-  @extend %small;
-
-  &__link {
-    color: var(--color-4);
-    text-decoration: none;
-    cursor: pointer;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 
   &__last-check {
+    @extend %small;
     color: var(--color-3);
   }
 }

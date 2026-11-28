@@ -47,7 +47,6 @@ export class FollowsExtendedFeatures {
   private eventBus: TypedEventBus;
 
   // State
-  public mutualCount: number = 0;
   public zapStatsLoaded: boolean = false;
 
   constructor() {
@@ -116,53 +115,41 @@ export class FollowsExtendedFeatures {
     for (const item of batch) {
       const state = verdicts.get(item.pubkey)?.status ?? 'unknown';
       item.mutualState = state;
-      if (state === 'follows') {
-        this.mutualCount++;
-      }
     }
   }
 
   /**
    * After a batch renders, re-verify any items still 'unknown' in the
-   * background (forceRefresh) and patch their badges + the mutual count once a
-   * definitive verdict arrives. Lets the list converge to the correct state
-   * within a session instead of waiting for a manual re-render. Safe to call on
-   * a detached/closed list: row lookups no-op and isConnected is checked.
+   * background (forceRefresh) and patch their badges once a definitive
+   * verdict arrives. Lets the list converge to the correct state within a
+   * session instead of waiting for a manual re-render. Safe to call on a
+   * detached/closed list: row lookups no-op and isConnected is checked.
    *
-   * @param batch        The items that were just rendered.
-   * @param container    The list DOM root holding the rendered rows.
-   * @param onStatsDirty Called when mutualCount changes, so the caller can
-   *                     refresh the stats header.
+   * @param batch     The items that were just rendered.
+   * @param container The list DOM root holding the rendered rows.
    */
   public scheduleUnknownReverify(
     batch: FollowItemForExtended[],
-    container: HTMLElement,
-    onStatsDirty: () => void
+    container: HTMLElement
   ): void {
     const unknowns = batch.filter(item => item.mutualState === 'unknown');
     if (unknowns.length === 0) return;
-    void this.reverifyUnknowns(unknowns, container, onStatsDirty);
+    void this.reverifyUnknowns(unknowns, container);
   }
 
   private async reverifyUnknowns(
     unknowns: FollowItemForExtended[],
-    container: HTMLElement,
-    onStatsDirty: () => void
+    container: HTMLElement
   ): Promise<void> {
     const verdicts = await this.followVerification.verifyFollowsBackBatch(
       unknowns.map(u => u.pubkey),
       { forceRefresh: true, concurrency: 3 }
     );
-    let countChanged = false;
     for (const item of unknowns) {
       const verdict = verdicts.get(item.pubkey);
       // Still unknown — leave the "checking…" badge; it'll retry on next render.
       if (!verdict || verdict.status === 'unknown') continue;
       item.mutualState = verdict.status;
-      if (verdict.status === 'follows') {
-        this.mutualCount++;
-        countChanged = true;
-      }
       if (!container.isConnected) return; // list closed mid-reverify
       const row = container.querySelector(
         `.follow-item[data-pubkey="${item.pubkey}"]`
@@ -171,9 +158,6 @@ export class FollowsExtendedFeatures {
       if (badge) {
         badge.outerHTML = this.renderMutualBadge(verdict.status);
       }
-    }
-    if (countChanged && container.isConnected) {
-      onStatsDirty();
     }
   }
 
@@ -245,7 +229,7 @@ export class FollowsExtendedFeatures {
   }
 
   /**
-   * Render the "Check for changes" link HTML.
+   * Render the "Mutual changes" button HTML.
    */
   public renderCheckForChangesHtml(): string {
     const lastCheckTimestamp = this.mutualChangeStorage.getLastCheckTimestamp();
@@ -255,7 +239,7 @@ export class FollowsExtendedFeatures {
 
     return `
       <div class="follows-check-changes">
-        <a href="#" class="follows-check-changes__link">${_('Check for changes')}</a>
+        <button type="button" class="btn-v2 btn-v2--outline follows-check-changes__link">${_('Mutual changes')}</button>
         <span class="follows-check-changes__last-check">${_('Last: %s', lastCheckText)}</span>
       </div>
     `;
@@ -265,11 +249,7 @@ export class FollowsExtendedFeatures {
    * Render the stats header HTML.
    */
   public renderStatsHtml(totalFollowing: number): string {
-    const percentage =
-      totalFollowing === 0
-        ? 0
-        : Math.round((this.mutualCount / totalFollowing) * 100);
-    return `${_('Following: %s', totalFollowing)} | ${_('Mutuals:')} <span class="mutual-count">${this.mutualCount}</span> (<span class="mutual-percentage">${percentage}</span>%)`;
+    return `${_('Following: %s', totalFollowing)}`;
   }
 
   /**
@@ -324,7 +304,8 @@ export class FollowsExtendedFeatures {
       const result = await this.mutualChangeDetector.detect(
         (checked, total) => {
           if (checkLink) {
-            checkLink.textContent = `Checking ${checked} of ${total} follows`;
+            // Compact progress — the button must not grow/wrap mid-check.
+            checkLink.textContent = `${checked}/${total}`;
           }
           if (progressBar) {
             progressBar.update((checked / total) * 100);
@@ -352,7 +333,7 @@ export class FollowsExtendedFeatures {
     } finally {
       progressBar?.complete();
       if (checkLink) {
-        checkLink.textContent = _('Check for changes');
+        checkLink.textContent = _('Mutual changes');
         (checkLink as HTMLElement).style.pointerEvents = '';
       }
     }
@@ -524,7 +505,6 @@ export class FollowsExtendedFeatures {
    * Reset state (on user switch / logout).
    */
   public reset(): void {
-    this.mutualCount = 0;
     this.zapStatsLoaded = false;
   }
 }

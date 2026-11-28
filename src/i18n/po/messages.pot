@@ -101,7 +101,7 @@ msgstr ""
 msgid "%s can’t be hidden, because %s depends on it. If you want to hide it, hide %s first."
 msgstr ""
 
-#: src/lists/follows-extended.ts:400
+#: src/lists/follows-extended.ts:380
 msgid "%s change detected"
 msgid_plural "%s changes detected"
 msgstr[0] ""
@@ -437,7 +437,7 @@ msgid_plural "%s users"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2820
+#: src/lists/follows.ts:2784
 msgid "%s user follows <strong>%s</strong>"
 msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] ""
@@ -500,7 +500,7 @@ msgstr ""
 msgid "<p class=\"auth-hint\">QR code unavailable</p>"
 msgstr ""
 
-#: src/lists/follows.ts:2803
+#: src/lists/follows.ts:2767
 msgid "<strong>%s</strong> follows %s user"
 msgid_plural "<strong>%s</strong> follows %s users"
 msgstr[0] ""
@@ -551,7 +551,7 @@ msgid "⏳ Waiting for password..."
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1511
-#: src/lists/follows.ts:2402
+#: src/lists/follows.ts:2386
 msgid "⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads your follow list can see it."
 msgstr ""
 
@@ -564,11 +564,11 @@ msgid "🔑 Use NoorSigner"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1576
-#: src/lists/follows.ts:2431
+#: src/lists/follows.ts:2415
 msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr ""
 
-#: src/lists/follows.ts:2363
+#: src/lists/follows.ts:2347
 #: src/lists/mutes.ts:2108
 msgid "🔒 Private"
 msgstr ""
@@ -742,8 +742,8 @@ msgstr ""
 msgid "Add Members to Tribe"
 msgstr ""
 
-#: src/lists/follows.ts:2362
-#: src/lists/follows.ts:2444
+#: src/lists/follows.ts:2346
+#: src/lists/follows.ts:2428
 msgid "Add private note"
 msgstr ""
 
@@ -905,7 +905,7 @@ msgstr ""
 msgid "All day"
 msgstr ""
 
-#: src/lists/follows.ts:2676
+#: src/lists/follows.ts:2640
 msgid "All loaded"
 msgstr ""
 
@@ -1805,7 +1805,7 @@ msgstr ""
 msgid "Changeable anytime under Settings &rarr; Relays."
 msgstr ""
 
-#: src/lists/follows-extended.ts:465
+#: src/lists/follows-extended.ts:445
 msgid "Changes marked as seen"
 msgstr ""
 
@@ -1821,11 +1821,6 @@ msgstr ""
 msgid "Chat in invite-only groups and follow Armada communities."
 msgstr ""
 
-#: src/lists/follows-extended.ts:258
-#: src/lists/follows-extended.ts:355
-msgid "Check for changes"
-msgstr ""
-
 #: src/components/views/AboutView.ts:155
 msgid "Check for updates"
 msgstr ""
@@ -1839,11 +1834,11 @@ msgstr ""
 msgid "Check now"
 msgstr ""
 
-#: src/lists/follows-extended.ts:195
+#: src/lists/follows-extended.ts:179
 msgid "checking…"
 msgstr ""
 
-#: src/lists/follows-extended.ts:314
+#: src/lists/follows-extended.ts:294
 #: src/services/UpdateCheckService.ts:109
 msgid "Checking..."
 msgstr ""
@@ -1948,7 +1943,7 @@ msgstr ""
 
 #: src/components/ui/ImageViewer.ts:221
 #: src/components/ui/NoteMenu.ts:581
-#: src/lists/follows-extended.ts:447
+#: src/lists/follows-extended.ts:427
 #: src/services/ToastService.ts:218
 #: src/shell/focusStage.ts:2667
 #: src/shell/focusStage.ts:3034
@@ -2516,7 +2511,7 @@ msgstr ""
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
 #: src/helpers/datePickerModal.ts:323
 #: src/helpers/datePickerModal.ts:86
-#: src/lists/follows.ts:2151
+#: src/lists/follows.ts:2149
 msgid "Date"
 msgstr ""
 
@@ -3092,7 +3087,7 @@ msgid "e.g. Alhamdulillah"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1515
-#: src/lists/follows.ts:2406
+#: src/lists/follows.ts:2390
 msgid "e.g. Bob from work"
 msgstr ""
 
@@ -3199,8 +3194,8 @@ msgid "Edit note"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1555
-#: src/lists/follows.ts:2362
-#: src/lists/follows.ts:2444
+#: src/lists/follows.ts:2346
+#: src/lists/follows.ts:2428
 msgid "Edit private note"
 msgstr ""
 
@@ -3596,7 +3591,7 @@ msgstr ""
 msgid "Failed to award badge"
 msgstr ""
 
-#: src/lists/follows-extended.ts:351
+#: src/lists/follows-extended.ts:331
 msgid "Failed to check for changes"
 msgstr ""
 
@@ -3670,7 +3665,7 @@ msgstr ""
 msgid "Failed to fetch invoice"
 msgstr ""
 
-#: src/lists/follows.ts:3270
+#: src/lists/follows.ts:3234
 msgid "Failed to follow"
 msgstr ""
 
@@ -3686,7 +3681,7 @@ msgstr ""
 msgid "Failed to generate QR code"
 msgstr ""
 
-#: src/lists/follows.ts:2970
+#: src/lists/follows.ts:2934
 msgid "Failed to load"
 msgstr ""
 
@@ -3712,7 +3707,7 @@ msgstr ""
 msgid "Failed to load follow pack"
 msgstr ""
 
-#: src/lists/follows.ts:2225
+#: src/lists/follows.ts:2220
 msgid "Failed to load follows"
 msgstr ""
 
@@ -3932,12 +3927,12 @@ msgstr ""
 msgid "Failed to toggle autostart"
 msgstr ""
 
-#: src/lists/follows.ts:3302
+#: src/lists/follows.ts:3266
 msgid "Failed to unfollow"
 msgstr ""
 
 #: src/lists/follows.ts:1441
-#: src/lists/follows.ts:2553
+#: src/lists/follows.ts:2517
 msgid "Failed to unfollow user"
 msgstr ""
 
@@ -4056,8 +4051,8 @@ msgid_plural "Files: %s items, not stored locally"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2160
-#: src/lists/follows.ts:2926
+#: src/lists/follows.ts:2158
+#: src/lists/follows.ts:2890
 msgid "Filter by name..."
 msgstr ""
 
@@ -4094,8 +4089,8 @@ msgstr ""
 #: src/components/follow-packs/renderFollowPackMembers.ts:84
 #: src/components/onboarding/AccountSetupWizard.ts:2583
 #: src/components/onboarding/AccountSetupWizard.ts:2779
-#: src/lists/follows.ts:3215
-#: src/lists/follows.ts:3273
+#: src/lists/follows.ts:3179
+#: src/lists/follows.ts:3237
 msgid "Follow"
 msgstr ""
 
@@ -4165,7 +4160,7 @@ msgstr ""
 msgid "Follow users to see their recipes here."
 msgstr ""
 
-#: src/lists/follows.ts:3267
+#: src/lists/follows.ts:3231
 msgid "Followed (local)"
 msgstr ""
 
@@ -4213,13 +4208,13 @@ msgstr ""
 msgid "Following All"
 msgstr ""
 
-#: src/lists/follows-extended.ts:272
-#: src/lists/follows.ts:2140
+#: src/lists/follows-extended.ts:252
+#: src/lists/follows.ts:2139
 msgid "Following: %s"
 msgstr ""
 
 #: src/lists/follows.ts:1359
-#: src/lists/follows.ts:3256
+#: src/lists/follows.ts:3220
 msgid "Following..."
 msgstr ""
 
@@ -4987,11 +4982,11 @@ msgstr ""
 msgid "Last updated %s"
 msgstr ""
 
-#: src/lists/follows-extended.ts:259
+#: src/lists/follows-extended.ts:243
 msgid "Last: %s"
 msgstr ""
 
-#: src/lists/follows-extended.ts:336
+#: src/lists/follows-extended.ts:316
 msgid "Last: Just now"
 msgstr ""
 
@@ -5178,7 +5173,7 @@ msgstr ""
 msgid "Load a .po file to see your translations in the running app. The preview lasts for this app session (it survives reloads) and overrides your saved language until you remove it."
 msgstr ""
 
-#: src/lists/follows.ts:2145
+#: src/lists/follows.ts:2143
 msgid "Load all"
 msgstr ""
 
@@ -5256,12 +5251,12 @@ msgstr ""
 msgid "Loading Follow Packs..."
 msgstr ""
 
-#: src/lists/follows.ts:2817
+#: src/lists/follows.ts:2781
 msgid "Loading followers..."
 msgstr ""
 
 #: src/lists/follows.ts:2114
-#: src/lists/follows.ts:2800
+#: src/lists/follows.ts:2764
 msgid "Loading follows..."
 msgstr ""
 
@@ -5301,7 +5296,7 @@ msgstr ""
 msgid "Loading more events..."
 msgstr ""
 
-#: src/lists/follows.ts:2204
+#: src/lists/follows.ts:2199
 msgid "Loading more follows..."
 msgstr ""
 
@@ -5329,7 +5324,7 @@ msgid "Loading more transactions…"
 msgstr ""
 
 #: src/components/ui/InfiniteScroll.ts:35
-#: src/lists/follows.ts:3044
+#: src/lists/follows.ts:3008
 msgid "Loading more..."
 msgstr ""
 
@@ -5445,7 +5440,7 @@ msgstr ""
 #: src/components/ui/UserStatus.ts:42
 #: src/components/views/ListingReadView.ts:130
 #: src/components/views/ProfileView.ts:574
-#: src/lists/follows.ts:2636
+#: src/lists/follows.ts:2600
 msgid "Loading..."
 msgstr ""
 
@@ -5658,7 +5653,7 @@ msgstr ""
 msgid "Mark as read"
 msgstr ""
 
-#: src/lists/follows-extended.ts:446
+#: src/lists/follows-extended.ts:426
 msgid "Mark as Seen"
 msgstr ""
 
@@ -5991,21 +5986,21 @@ msgstr ""
 msgid "Mutes reset. Reloading..."
 msgstr ""
 
-#: src/lists/follows-extended.ts:191
+#: src/lists/follows-extended.ts:175
 msgid "Mutual"
 msgstr ""
 
-#: src/lists/follows-extended.ts:398
+#: src/lists/follows-extended.ts:242
+#: src/lists/follows-extended.ts:335
+msgid "Mutual changes"
+msgstr ""
+
+#: src/lists/follows-extended.ts:378
 msgid "Mutual Changes Detected"
 msgstr ""
 
 #: src/components/settings/NotificationPrioritySection.ts:88
 msgid "Mutual Unfollows"
-msgstr ""
-
-#: src/lists/follows-extended.ts:272
-#: src/lists/follows.ts:2140
-msgid "Mutuals:"
 msgstr ""
 
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:73
@@ -6036,7 +6031,7 @@ msgstr ""
 msgid "Network error. Please check your connection."
 msgstr ""
 
-#: src/lists/follows-extended.ts:254
+#: src/lists/follows-extended.ts:238
 msgid "Never"
 msgstr ""
 
@@ -6222,7 +6217,7 @@ msgstr ""
 msgid "No censorship"
 msgstr ""
 
-#: src/lists/follows-extended.ts:345
+#: src/lists/follows-extended.ts:325
 msgid "No changes detected"
 msgstr ""
 
@@ -6290,7 +6285,7 @@ msgstr ""
 msgid "No follow packs found. You can skip this step and find people later."
 msgstr ""
 
-#: src/lists/follows.ts:2818
+#: src/lists/follows.ts:2782
 msgid "No followers found"
 msgstr ""
 
@@ -6536,7 +6531,7 @@ msgstr ""
 msgid "No, don't cancel"
 msgstr ""
 
-#: src/lists/follows.ts:2167
+#: src/lists/follows.ts:2165
 msgid "Non-mutuals"
 msgstr ""
 
@@ -6695,7 +6690,7 @@ msgstr ""
 msgid "Not available: this relay publishes no NIP-11 info document (or CORS blocks it from the browser)."
 msgstr ""
 
-#: src/lists/follows-extended.ts:193
+#: src/lists/follows-extended.ts:177
 msgid "Not following back"
 msgstr ""
 
@@ -7587,7 +7582,7 @@ msgid "Private mutes (NIP-51) allow you to mute users without publicly revealing
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1575
-#: src/lists/follows.ts:2430
+#: src/lists/follows.ts:2414
 msgid "Private Note"
 msgstr ""
 
@@ -9036,7 +9031,7 @@ msgid "Set Password"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1510
-#: src/lists/follows.ts:2401
+#: src/lists/follows.ts:2385
 msgid "Set Petname"
 msgstr ""
 
@@ -9445,7 +9440,7 @@ msgstr ""
 msgid "Someone posted to %s"
 msgstr ""
 
-#: src/lists/follows.ts:2150
+#: src/lists/follows.ts:2148
 msgid "Sort by:"
 msgstr ""
 
@@ -10075,7 +10070,7 @@ msgstr[1] ""
 msgid "This URL is already bookmarked"
 msgstr ""
 
-#: src/lists/follows.ts:2801
+#: src/lists/follows.ts:2765
 msgid "This user doesn't follow anyone yet"
 msgstr ""
 
@@ -10423,17 +10418,17 @@ msgstr ""
 #: src/components/follow-packs/renderFollowPackMembers.ts:65
 #: src/components/follow-packs/renderFollowPackMembers.ts:97
 #: src/lists/follows.ts:1444
-#: src/lists/follows.ts:2373
-#: src/lists/follows.ts:3234
-#: src/lists/follows.ts:3305
+#: src/lists/follows.ts:2357
+#: src/lists/follows.ts:3198
+#: src/lists/follows.ts:3269
 msgid "Unfollow"
 msgstr ""
 
-#: src/lists/follows.ts:3299
+#: src/lists/follows.ts:3263
 msgid "Unfollowed (local)"
 msgstr ""
 
-#: src/lists/follows.ts:2527
+#: src/lists/follows.ts:2494
 msgid "Unfollowed successfully"
 msgstr ""
 
@@ -10442,7 +10437,7 @@ msgid "Unfollowed successfully (local)"
 msgstr ""
 
 #: src/lists/follows.ts:1410
-#: src/lists/follows.ts:3289
+#: src/lists/follows.ts:3253
 msgid "Unfollowing..."
 msgstr ""
 
@@ -11043,7 +11038,7 @@ msgid "Write"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1580
-#: src/lists/follows.ts:2435
+#: src/lists/follows.ts:2419
 msgid "Write anything you want to remember about this user…"
 msgstr ""
 
@@ -11380,7 +11375,7 @@ msgstr ""
 #: src/addons/analytics/AnalyticsAddonView.ts:546
 #: src/components/settings/NotificationPrioritySection.ts:79
 #: src/components/views/NotificationsView.ts:127
-#: src/lists/follows.ts:2153
+#: src/lists/follows.ts:2151
 #: src/shell/focusSettings.ts:941
 msgid "Zaps"
 msgstr ""
@@ -11403,14 +11398,14 @@ msgstr ""
 msgid "Zaps sent"
 msgstr ""
 
-#: src/lists/follows-extended.ts:209
+#: src/lists/follows-extended.ts:193
+#: src/lists/follows-extended.ts:199
 #: src/lists/follows-extended.ts:215
-#: src/lists/follows-extended.ts:231
-#: src/lists/follows-extended.ts:237
+#: src/lists/follows-extended.ts:221
 msgid "Zaps: In (%s) %s | Out (%s) %s"
 msgstr ""
 
-#: src/lists/follows-extended.ts:204
+#: src/lists/follows-extended.ts:188
 msgid "Zaps: Loading..."
 msgstr ""
 

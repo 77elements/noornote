@@ -2136,9 +2136,7 @@ export class FollowListManager {
       // Render container with sticky header, controls and list
       container.innerHTML = `
         <div class="follows-header l-row--split">
-          <h2 class="small follows-stats">
-            ${_('Following: %s', this.totalFollowing)}${this.extended ? ` | ${_('Mutuals:')} <span class="mutual-count">...</span> (<span class="mutual-percentage">...</span>%)` : ''}
-          </h2>
+          <span class="follows-stats">${_('Following: %s', this.totalFollowing)}</span>
           ${this.extended?.renderCheckForChangesHtml() ?? ''}
         </div>
         <div class="follows-sort-controls">
@@ -2194,9 +2192,6 @@ export class FollowListManager {
 
       // Load first batch
       await this.loadBatch(list as HTMLElement);
-
-      // Update stats
-      this.updateStats(container);
 
       // Setup infinite scroll if there are more items
       if (this.hasMore) {
@@ -2269,10 +2264,7 @@ export class FollowListManager {
       // Re-verify any still-'unknown' mutual verdicts in the background so the
       // list converges to the correct state within the session.
       if (this.extended) {
-        this.extended.scheduleUnknownReverify(batch, listElement, () => {
-          const c = listElement.closest('[data-tab-content]');
-          if (c) this.updateStats(c as HTMLElement);
-        });
+        this.extended.scheduleUnknownReverify(batch, listElement);
       }
 
       // Update offset
@@ -2281,14 +2273,6 @@ export class FollowListManager {
       // Check if there are more items
       if (this.currentOffset >= this.allItemsWithProfiles.length) {
         this.hasMore = false;
-      }
-
-      // Update stats
-      const container = listElement.closest(
-        '[data-tab-content]'
-      ) as HTMLElement;
-      if (container) {
-        this.updateStats(container);
       }
     } catch (error) {
       console.error('Failed to load batch:', error);
@@ -2483,23 +2467,6 @@ export class FollowListManager {
   }
 
   /**
-   * Update stats display (mutual count and percentage only)
-   */
-  private updateStats(container: HTMLElement): void {
-    const mutualCount = this.extended?.mutualCount ?? 0;
-    const percentage =
-      this.totalFollowing === 0
-        ? 0
-        : Math.round((mutualCount / this.totalFollowing) * 100);
-
-    const countEl = container.querySelector('.mutual-count');
-    const percentEl = container.querySelector('.mutual-percentage');
-
-    if (countEl) countEl.textContent = String(mutualCount);
-    if (percentEl) percentEl.textContent = String(percentage);
-  }
-
-  /**
    * Handle unfollow (remove item)
    * Updates browser storage (localStorage) - use "Save to file" / "Sync to Relays" to persist
    */
@@ -2529,9 +2496,6 @@ export class FollowListManager {
       // Optimistic in-place removal — no list reload.
       itemElement.remove();
 
-      if (item.mutualState === 'follows' && this.extended) {
-        this.extended.mutualCount--;
-      }
       this.totalFollowing--;
       this.allItemsWithProfiles = this.allItemsWithProfiles.filter(
         f => f.pubkey !== item.pubkey
