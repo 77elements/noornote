@@ -21,10 +21,24 @@
 
 import type { FocusDomainSurface } from './focusDomains';
 import { createFocusViewHeader } from '../helpers/focusViewHeader';
+import {
+  registerListSyncTarget,
+  unregisterListSyncTarget,
+  type ListSyncListType,
+  type ListSyncUiAction,
+} from '../helpers/ListSyncMode';
 
 /** Structural contract shared by the classic list managers. */
 export interface FocusListTabManagerLike {
   renderListTab(container: HTMLElement): Promise<void> | void;
+  /** ED-b list-sync bridge (see ListSyncMode.runListSyncAction). */
+  handleSyncUiAction(action: ListSyncUiAction): void;
+  /**
+   * Progressive loaders that abort on detach (RAM principle) resume
+   * here — called on every cached re-attach. Optional: only managers
+   * with an auto-load implement it (follows).
+   */
+  resumeAutoLoad?(): void;
   destroy(): void;
 }
 
@@ -59,6 +73,19 @@ export interface FocusListTabSurfaceConfig {
    * semantics (bookmarks: fetched on profile mount).
    */
   syncListType?: 'follows' | 'mutes' | 'tribes';
+  /**
+   * List identity for the ED-b list-sync panel — the surface registers
+   * the mounted manager in the ListSyncMode bridge on attach and
+   * unregisters on detach/destroy, so panel actions reach exactly the
+   * handlers the former in-view sync section bound.
+   */
+  listType: ListSyncListType;
+  /**
+   * Selector of a manager-rendered control that rides the fv-header's
+   * `__action` cell (portaled + observer-synced by the stage) — see
+   * FocusDomainSurfaceView.headerLeadSelector.
+   */
+  headerLeadSelector?: string;
 }
 
 export const createListTabSurface = (
@@ -85,6 +112,15 @@ export const createListTabSurface = (
 
   return config.loadManager().then(Ctor => {
     const syncListType = config.syncListType;
+    // ED-b list-sync bridge — the manager is reachable exactly while the
+    // surface is on stage (attach registers, detach/destroy unregisters).
+    const registerBridge = (): void => {
+      if (manager) {
+        registerListSyncTarget(config.listType, action =>
+          manager?.handleSyncUiAction(action)
+        );
+      }
+    };
     return {
       attach(slot: HTMLElement): void {
         // On-open pull — the v2 replacement for the paused startup/
@@ -103,6 +139,9 @@ export const createListTabSurface = (
         if (header || content) {
           if (header) slot.appendChild(header);
           if (content) slot.appendChild(content);
+          registerBridge();
+          // A progressive auto-load that aborted on detach continues here.
+          manager?.resumeAutoLoad?.();
           return;
         }
         if (!Ctor) {
@@ -121,20 +160,28 @@ export const createListTabSurface = (
         }
         content = buildContent(slot);
         manager = new Ctor(slot);
+        registerBridge();
         void manager.renderListTab(content);
       },
       detach() {
         // Content stays cached — the manager instance is preserved.
+        unregisterListSyncTarget(config.listType);
         header?.remove();
         content?.remove();
       },
       view: {
         destroy(): void {
+          unregisterListSyncTarget(config.listType);
           manager?.destroy();
           manager = null;
           header = null;
           content = null;
         },
+        // The manager-rendered "+ New" dropdown rides the fv-header's
+        // __action cell (selector-synced — see FocusDomainSurfaceView).
+        ...(config.headerLeadSelector
+          ? { headerLeadSelector: config.headerLeadSelector }
+          : {}),
       },
     };
   });

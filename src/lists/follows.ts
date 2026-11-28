@@ -43,10 +43,7 @@ import type { MutualState } from '../services/FollowVerificationService';
 import { SyncConfirmationModal } from '../components/modals/SyncConfirmationModal';
 import { switchTabWithContent } from '../helpers/TabsHelper';
 import { getSccDefaultTab } from '../helpers/sccDefaultTab';
-import {
-  renderListSyncButtons,
-  bindListSyncButtons,
-} from '../helpers/ListSyncMode';
+import type { ListSyncUiAction } from '../helpers/ListSyncMode';
 import { PlatformService } from '../services/PlatformService';
 import {
   UserProfileService,
@@ -59,7 +56,6 @@ import { Router } from '../services/Router';
 import { hexToNpub } from '../helpers/nip19';
 import { extractDisplayName } from '../helpers/extractDisplayName';
 import { InfiniteScroll } from '../components/ui/InfiniteScroll';
-import { ProgressBarHelper } from '../helpers/ProgressBarHelper';
 import { ArticleNotificationService } from '../services/ArticleNotificationService';
 
 const logger = SystemLogger.getInstance();
@@ -1458,7 +1454,6 @@ export class FollowListManager {
   private eventBus: TypedEventBus;
   private authService: AuthService;
   private containerElement: HTMLElement;
-  private infiniteScroll: InfiniteScroll | null = null;
   private allItemsWithProfiles: FollowItemWithProfile[] = [];
   private currentOffset: number = 0;
   private hasMore: boolean = true;
@@ -1597,40 +1592,6 @@ export class FollowListManager {
    */
   private switchToSystemLogsTab(): void {
     switchTabWithContent(this.containerElement, getSccDefaultTab());
-  }
-
-  /**
-   * Handle load more (infinite scroll trigger) (inlined from BaseListManager)
-   */
-  private async handleLoadMore(): Promise<void> {
-    // containerElement IS the .follows-list element (observe(list)) —
-    // querySelector only searches descendants, so a blind query would return
-    // null and silently kill every load-more trigger.
-    const list = this.containerElement.classList.contains('follows-list')
-      ? this.containerElement
-      : this.containerElement.querySelector('.follows-list');
-    if (!list || this.isLoading || !this.hasMore) return;
-    await this.loadBatch(list as HTMLElement);
-  }
-
-  /**
-   * Render control buttons based on sync mode (inlined from BaseListManager)
-   */
-  private renderControlButtons(): string {
-    return renderListSyncButtons();
-  }
-
-  /**
-   * Bind sync button handlers (inlined from BaseListManager)
-   */
-  private bindSyncButtons(container: HTMLElement): void {
-    bindListSyncButtons(container, {
-      onSyncFromRelays: () => this.handleSyncFromRelays(container),
-      onSyncToRelays: () => this.handleSyncToRelays(),
-      onSaveToFile: () => this.handleSaveToFile(),
-      onRestoreFromFile: () => this.handleRestoreFromFile(container),
-      onSwitchMode: () => this.renderListTab(container),
-    });
   }
 
   // ===== Sync Helper Methods (inlined from ListSyncManager) =====
@@ -1778,6 +1739,28 @@ export class FollowListManager {
   /**
    * Handle Sync from Relays
    */
+  /**
+   * Run a sync action on behalf of the ED-b list-sync panel (see
+   * ListSyncMode.runListSyncAction) — the same handlers the former
+   * in-view sync section bound.
+   */
+  public handleSyncUiAction(action: ListSyncUiAction): void {
+    switch (action) {
+      case 'sync-from-relays':
+        void this.handleSyncFromRelays(this.containerElement);
+        break;
+      case 'sync-to-relays':
+        void this.handleSyncToRelays();
+        break;
+      case 'save-to-file':
+        void this.handleSaveToFile();
+        break;
+      case 'restore-from-file':
+        void this.handleRestoreFromFile(this.containerElement);
+        break;
+    }
+  }
+
   private async handleSyncFromRelays(container: HTMLElement): Promise<void> {
     try {
       ToastService.show(_('Fetching from relays...'), 'info');
@@ -1987,12 +1970,7 @@ export class FollowListManager {
   /**
    * Cleanup (inlined from BaseListManager)
    */
-  public destroy(): void {
-    if (this.infiniteScroll) {
-      this.infiniteScroll.destroy();
-      this.infiniteScroll = null;
-    }
-  }
+  public destroy(): void {}
 
   /**
    * Initialize browser storage (placeholder for consistency)
@@ -2078,12 +2056,6 @@ export class FollowListManager {
     // Initialize browser storage from file on first render
     await this.initializeBrowserStorage();
 
-    // Clean up existing infinite scroll
-    if (this.infiniteScroll) {
-      this.infiniteScroll.destroy();
-      this.infiniteScroll = null;
-    }
-
     // Reset state
     this.allItemsWithProfiles = [];
     this.currentOffset = 0;
@@ -2120,12 +2092,11 @@ export class FollowListManager {
       const itemsWithProfiles = await this.getAllItemsWithProfiles();
 
       if (itemsWithProfiles.length === 0) {
-        container.innerHTML = `${this.renderControlButtons()}
+        container.innerHTML = `
           <div class="follows-list-empty-state">
             <p>${_('No follows yet')}</p>
           </div>
         `;
-        this.bindSyncButtons(container);
         return;
       }
 
@@ -2137,15 +2108,12 @@ export class FollowListManager {
 
       // Render container with sticky header, controls and list
       container.innerHTML = `
-        ${this.renderControlButtons()}
         <div class="follows-header l-row--split">
-          <h2 class="small follows-stats">
-            ${_('Following: %s', this.totalFollowing)}${this.extended ? ` | ${_('Mutuals:')} <span class="mutual-count">...</span> (<span class="mutual-percentage">...</span>%)` : ''}
-          </h2>
+          <span class="follows-stats">${_('Following: %s', this.totalFollowing)}</span>
           ${this.extended?.renderCheckForChangesHtml() ?? ''}
         </div>
         <div class="follows-sort-controls">
-          <button type="button" class="btn-v2 btn-v2--outline follows-sort-controls__load-all">${_('Load all')}</button>
+          ${this.allItemsWithProfiles.length > this.BATCH_SIZE ? '<span class="follows-sort-controls__progress"></span>' : ''}
           ${
             this.extended
               ? `
@@ -2177,9 +2145,6 @@ export class FollowListManager {
         ${this.extended ? '<div class="mutual-changes-modal" style="display: none;"></div>' : ''}
       `;
 
-      // Bind sync button handlers
-      this.bindSyncButtons(container);
-
       // Bind filter toggle
       const filterToggle = container.querySelector(
         '[data-non-mutuals-toggle]'
@@ -2201,25 +2166,9 @@ export class FollowListManager {
       // Load first batch
       await this.loadBatch(list as HTMLElement);
 
-      // Update stats
-      this.updateStats(container);
-
-      // Setup infinite scroll if there are more items
-      if (this.hasMore) {
-        this.infiniteScroll = new InfiniteScroll(() => this.handleLoadMore(), {
-          loadingMessage: _('Loading more follows...'),
-        });
-        // The list scrolls inside an inner overflow container (e.g. the
-        // focus surface's .tab-content), not the page: with the default
-        // viewport root the container clips the sentinel, so the observer
-        // never fires. The root is resolved LAZILY — at detached surface
-        // render time the contextual overflow rule doesn't match yet, so
-        // the eager resolution would fall back to the viewport and the
-        // observer would never fire after attachment.
-        this.infiniteScroll.observe(list as HTMLElement, () =>
-          findClipRoot(list as HTMLElement)
-        );
-      }
+      // Progressive auto-load: the remaining batches follow batch-wise
+      // (same pacing as a scroll-triggered load), the % climbs to 100.
+      void this.autoLoadAll(container);
 
       // Start loading zap stats asynchronously (don't await)
       const allPubkeys = this.allItemsWithProfiles.map(item => item.pubkey);
@@ -2245,10 +2194,6 @@ export class FollowListManager {
 
     this.isLoading = true;
 
-    if (this.currentOffset > 0 && this.infiniteScroll) {
-      this.infiniteScroll.showLoading();
-    }
-
     try {
       // Get next batch
       const batch = this.allItemsWithProfiles.slice(
@@ -2258,9 +2203,6 @@ export class FollowListManager {
 
       if (batch.length === 0) {
         this.hasMore = false;
-        if (this.infiniteScroll) {
-          this.infiniteScroll.hideLoading();
-        }
         return;
       }
 
@@ -2275,10 +2217,7 @@ export class FollowListManager {
       // Re-verify any still-'unknown' mutual verdicts in the background so the
       // list converges to the correct state within the session.
       if (this.extended) {
-        this.extended.scheduleUnknownReverify(batch, listElement, () => {
-          const c = listElement.closest('[data-tab-content]');
-          if (c) this.updateStats(c as HTMLElement);
-        });
+        this.extended.scheduleUnknownReverify(batch, listElement);
       }
 
       // Update offset
@@ -2288,21 +2227,10 @@ export class FollowListManager {
       if (this.currentOffset >= this.allItemsWithProfiles.length) {
         this.hasMore = false;
       }
-
-      // Update stats
-      const container = listElement.closest(
-        '[data-tab-content]'
-      ) as HTMLElement;
-      if (container) {
-        this.updateStats(container);
-      }
     } catch (error) {
       console.error('Failed to load batch:', error);
     } finally {
       this.isLoading = false;
-      if (this.infiniteScroll) {
-        this.infiniteScroll.hideLoading();
-      }
     }
   }
 
@@ -2313,20 +2241,12 @@ export class FollowListManager {
     listElement: HTMLElement,
     batch: FollowItemWithProfile[]
   ): void {
-    const sentinel = listElement.querySelector('.infinite-scroll-sentinel');
-
     for (const item of batch) {
       if (this.showOnlyNonMutuals && item.mutualState === 'follows') {
         continue;
       }
 
-      const followItemDiv = this.createFollowItemElement(item);
-
-      if (sentinel) {
-        listElement.insertBefore(followItemDiv, sentinel);
-      } else {
-        listElement.appendChild(followItemDiv);
-      }
+      listElement.appendChild(this.createFollowItemElement(item));
     }
   }
 
@@ -2460,11 +2380,7 @@ export class FollowListManager {
     const list = container.querySelector('.follows-list');
     if (!list) return;
 
-    const sentinel = list.querySelector('.infinite-scroll-sentinel');
     list.innerHTML = '';
-    if (sentinel) {
-      list.appendChild(sentinel);
-    }
 
     for (const item of this.allItemsWithProfiles.slice(0, this.currentOffset)) {
       if (this.showOnlyNonMutuals && item.mutualState === 'follows') {
@@ -2478,31 +2394,8 @@ export class FollowListManager {
         }
       }
 
-      const followItemDiv = this.createFollowItemElement(item);
-
-      if (sentinel) {
-        list.insertBefore(followItemDiv, sentinel);
-      } else {
-        list.appendChild(followItemDiv);
-      }
+      list.appendChild(this.createFollowItemElement(item));
     }
-  }
-
-  /**
-   * Update stats display (mutual count and percentage only)
-   */
-  private updateStats(container: HTMLElement): void {
-    const mutualCount = this.extended?.mutualCount ?? 0;
-    const percentage =
-      this.totalFollowing === 0
-        ? 0
-        : Math.round((mutualCount / this.totalFollowing) * 100);
-
-    const countEl = container.querySelector('.mutual-count');
-    const percentEl = container.querySelector('.mutual-percentage');
-
-    if (countEl) countEl.textContent = String(mutualCount);
-    if (percentEl) percentEl.textContent = String(percentage);
   }
 
   /**
@@ -2535,9 +2428,6 @@ export class FollowListManager {
       // Optimistic in-place removal — no list reload.
       itemElement.remove();
 
-      if (item.mutualState === 'follows' && this.extended) {
-        this.extended.mutualCount--;
-      }
       this.totalFollowing--;
       this.allItemsWithProfiles = this.allItemsWithProfiles.filter(
         f => f.pubkey !== item.pubkey
@@ -2575,15 +2465,6 @@ export class FollowListManager {
    * Bind sort control event handlers
    */
   private bindSortControls(container: HTMLElement): void {
-    // Load all link
-    const loadAllLink = container.querySelector(
-      '.follows-sort-controls__load-all'
-    );
-    loadAllLink?.addEventListener('click', e => {
-      e.preventDefault();
-      void this.handleLoadAll(container);
-    });
-
     // Sort by Date link
     const sortDateLink = container.querySelector(
       '.follows-sort-controls__sort-date'
@@ -2627,65 +2508,72 @@ export class FollowListManager {
   }
 
   /**
-   * Load all items in background
+   * Progressive auto-load — replaces the former "Load all" button. Runs
+   * on view open after the first batch: the remaining batches follow
+   * batch-wise, exactly like a scroll-triggered load (sequentially
+   * awaited + a short pause — never hammering the relays, the list can
+   * hold 3000-4000 follows). The % span in the controls row climbs to
+   * 100 and is removed on completion; sort/filter controls stay
+   * disabled until then (updateSortControlsUI).
+   *
+   * Aborts when the view detaches (user navigates away — RAM principle:
+   * no relay work for a view nobody looks at) and resumes from the
+   * current offset on re-attach (resumeAutoLoad, via the surface's
+   * onReattach hook).
    */
-  private async handleLoadAll(container: HTMLElement): Promise<void> {
+  private async autoLoadAll(container: HTMLElement): Promise<void> {
     if (this.isLoadingAll || this.isFullyLoaded) return;
-
     this.isLoadingAll = true;
 
-    // Update link text to show loading
-    const loadAllLink = container.querySelector(
-      '.follows-sort-controls__load-all'
-    );
-    if (loadAllLink) {
-      loadAllLink.textContent = _('Loading...');
-      loadAllLink.classList.add('follows-sort-controls__load-all--loading');
-    }
-
-    // Start progress bar
-    const sortControls = container.querySelector(
-      '.follows-sort-controls'
-    ) as HTMLElement;
-    const progressBar = sortControls
-      ? new ProgressBarHelper(sortControls)
-      : null;
-    progressBar?.start();
-
     const list = container.querySelector('.follows-list') as HTMLElement;
-    if (!list) return;
+    if (!list) {
+      this.isLoadingAll = false;
+      return;
+    }
 
     const totalItems = this.allItemsWithProfiles.length;
 
-    // Load all remaining batches
-    while (this.hasMore && !this.isLoading) {
-      await this.loadBatch(list);
+    try {
+      while (this.hasMore && !this.isLoading) {
+        // View detached — pause; resumeAutoLoad picks this up on re-attach.
+        if (!container.isConnected) return;
 
-      // Update progress bar
-      if (progressBar && totalItems > 0) {
-        const progress = (this.currentOffset / totalItems) * 100;
-        progressBar.update(progress);
+        await this.loadBatch(list);
+
+        // Progress % (loadBatch advances currentOffset)
+        const progressEl = container.querySelector(
+          '.follows-sort-controls__progress'
+        );
+        if (progressEl && totalItems > 0) {
+          const progress = Math.round((this.currentOffset / totalItems) * 100);
+          progressEl.textContent = `${progress}%`;
+        }
+
+        // Small delay to prevent UI freezing
+        await new Promise(resolve => setTimeout(resolve, 50));
       }
-
-      // Small delay to prevent UI freezing
-      await new Promise(resolve => setTimeout(resolve, 50));
+    } finally {
+      this.isLoadingAll = false;
     }
+
+    if (this.hasMore) return; // aborted on detach — not complete yet
 
     this.isFullyLoaded = true;
-    this.isLoadingAll = false;
 
-    // Complete progress bar with fade-out
-    progressBar?.complete();
-
-    // Update UI
-    if (loadAllLink) {
-      loadAllLink.textContent = _('All loaded');
-      loadAllLink.classList.remove('follows-sort-controls__load-all--loading');
-      loadAllLink.classList.add('follows-sort-controls__load-all--done');
-    }
+    // The progress indicator had its moment — remove it.
+    container.querySelector('.follows-sort-controls__progress')?.remove();
 
     // Enable sort controls
     this.updateSortControlsUI(container);
+  }
+
+  /**
+   * Resume the progressive auto-load after a mid-load detach: the
+   * surface re-attaches the cached nodes and calls this — the loop
+   * continues from the persisted currentOffset.
+   */
+  public resumeAutoLoad(): void {
+    void this.autoLoadAll(this.containerElement);
   }
 
   /**

@@ -26,6 +26,10 @@ import { ToastService } from '../services/ToastService';
 import { ProgressBarHelper } from '../helpers/ProgressBarHelper';
 import { extractDisplayName } from '../helpers/extractDisplayName';
 import {
+  PerAccountLocalStorage,
+  StorageKeys,
+} from '../services/PerAccountLocalStorage';
+import {
   renderUserMention,
   setupUserMentionHandlers,
 } from '../helpers/UserMentionHelper';
@@ -38,6 +42,23 @@ export interface FollowItemForExtended {
   profile?: UserProfile;
 }
 
+/** Persisted mutual verdict: state + verification timestamp (ms). */
+interface MutualCacheEntry {
+  s: MutualState;
+  t: number;
+}
+
+/**
+ * Persisted TTL for mutual verdicts. Deliberately much longer than the
+ * service's 30-min RAM cache (anti-stampede): "does X follow me back"
+ * changes slowly, so a warm cache must survive reloads and days — the
+ * safety nets stay the unknown-retry, the 90-day stale-snapshot guard
+ * and the "Mutual changes" check.
+ */
+const MUTUAL_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/** Hard cap: entries older than this are pruned on save, not refreshed. */
+const MUTUAL_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 export class FollowsExtendedFeatures {
   private followVerification: FollowVerificationService;
   private mutualChangeDetector: MutualChangeDetector;
@@ -47,7 +68,6 @@ export class FollowsExtendedFeatures {
   private eventBus: TypedEventBus;
 
   // State
-  public mutualCount: number = 0;
   public zapStatsLoaded: boolean = false;
 
   constructor() {
@@ -108,61 +128,80 @@ export class FollowsExtendedFeatures {
     batch: FollowItemForExtended[]
   ): Promise<void> {
     if (batch.length === 0) return;
-    const pubkeys = batch.map(item => item.pubkey);
+
+    // Warm persisted cache: fresh definitive verdicts render instantly —
+    // no relay hit (the 24h list cache; see MUTUAL_CACHE_TTL_MS).
+    const cache = this.loadMutualCache();
+    const now = Date.now();
+    const needVerify: FollowItemForExtended[] = [];
+    for (const item of batch) {
+      const entry = cache[item.pubkey];
+      if (
+        entry &&
+        now - entry.t < MUTUAL_CACHE_TTL_MS &&
+        entry.s !== 'unknown'
+      ) {
+        item.mutualState = entry.s;
+      } else {
+        needVerify.push(item);
+      }
+    }
+    if (needVerify.length === 0) return;
+
+    const pubkeys = needVerify.map(item => item.pubkey);
     const verdicts = await this.followVerification.verifyFollowsBackBatch(
       pubkeys,
       { concurrency: 5 }
     );
-    for (const item of batch) {
+    let cacheChanged = false;
+    for (const item of needVerify) {
       const state = verdicts.get(item.pubkey)?.status ?? 'unknown';
       item.mutualState = state;
-      if (state === 'follows') {
-        this.mutualCount++;
+      // Never cache 'unknown' — parity with the service's RAM cache.
+      if (state !== 'unknown') {
+        cache[item.pubkey] = { s: state, t: now };
+        cacheChanged = true;
       }
     }
+    if (cacheChanged) this.saveMutualCache(cache);
   }
 
   /**
    * After a batch renders, re-verify any items still 'unknown' in the
-   * background (forceRefresh) and patch their badges + the mutual count once a
-   * definitive verdict arrives. Lets the list converge to the correct state
-   * within a session instead of waiting for a manual re-render. Safe to call on
-   * a detached/closed list: row lookups no-op and isConnected is checked.
+   * background (forceRefresh) and patch their badges once a definitive
+   * verdict arrives. Lets the list converge to the correct state within a
+   * session instead of waiting for a manual re-render. Safe to call on a
+   * detached/closed list: row lookups no-op and isConnected is checked.
    *
-   * @param batch        The items that were just rendered.
-   * @param container    The list DOM root holding the rendered rows.
-   * @param onStatsDirty Called when mutualCount changes, so the caller can
-   *                     refresh the stats header.
+   * @param batch     The items that were just rendered.
+   * @param container The list DOM root holding the rendered rows.
    */
   public scheduleUnknownReverify(
     batch: FollowItemForExtended[],
-    container: HTMLElement,
-    onStatsDirty: () => void
+    container: HTMLElement
   ): void {
     const unknowns = batch.filter(item => item.mutualState === 'unknown');
     if (unknowns.length === 0) return;
-    void this.reverifyUnknowns(unknowns, container, onStatsDirty);
+    void this.reverifyUnknowns(unknowns, container);
   }
 
   private async reverifyUnknowns(
     unknowns: FollowItemForExtended[],
-    container: HTMLElement,
-    onStatsDirty: () => void
+    container: HTMLElement
   ): Promise<void> {
     const verdicts = await this.followVerification.verifyFollowsBackBatch(
       unknowns.map(u => u.pubkey),
       { forceRefresh: true, concurrency: 3 }
     );
-    let countChanged = false;
     for (const item of unknowns) {
       const verdict = verdicts.get(item.pubkey);
       // Still unknown — leave the "checking…" badge; it'll retry on next render.
       if (!verdict || verdict.status === 'unknown') continue;
       item.mutualState = verdict.status;
-      if (verdict.status === 'follows') {
-        this.mutualCount++;
-        countChanged = true;
-      }
+      // Definitive verdict — persist so the next view open renders warm.
+      const cache = this.loadMutualCache();
+      cache[item.pubkey] = { s: verdict.status, t: Date.now() };
+      this.saveMutualCache(cache);
       if (!container.isConnected) return; // list closed mid-reverify
       const row = container.querySelector(
         `.follow-item[data-pubkey="${item.pubkey}"]`
@@ -172,12 +211,33 @@ export class FollowsExtendedFeatures {
         badge.outerHTML = this.renderMutualBadge(verdict.status);
       }
     }
-    if (countChanged && container.isConnected) {
-      onStatsDirty();
-    }
   }
 
   // ========== Rendering Helpers ==========
+
+  /**
+   * Persisted mutual-verdict cache (per-account localStorage). Reads are
+   * cheap (one map per call, callers hold it across a batch); saves prune
+   * entries past the hard cap so removed/unfollowed pubkeys age out.
+   */
+  private loadMutualCache(): Record<string, MutualCacheEntry> {
+    return PerAccountLocalStorage.getInstance().get<
+      Record<string, MutualCacheEntry>
+    >(StorageKeys.FOLLOWS_MUTUAL_CACHE, {});
+  }
+
+  private saveMutualCache(cache: Record<string, MutualCacheEntry>): void {
+    const now = Date.now();
+    for (const pk of Object.keys(cache)) {
+      if (cache[pk] && now - cache[pk].t > MUTUAL_CACHE_MAX_AGE_MS) {
+        delete cache[pk];
+      }
+    }
+    PerAccountLocalStorage.getInstance().set(
+      StorageKeys.FOLLOWS_MUTUAL_CACHE,
+      cache
+    );
+  }
 
   /**
    * Render the mutual badge HTML for a follow item, tri-state.
@@ -201,18 +261,18 @@ export class FollowsExtendedFeatures {
    */
   public renderZapBadge(pubkey: string): string {
     if (!this.zapStatsLoaded) {
-      return `<span class="zap-stats-badge zap-stats-badge--loading" data-pubkey="${pubkey}">${_('Zaps: Loading...')}</span>`;
+      return `<span class="zap-stats-badge zap-stats-badge--loading" data-pubkey="${pubkey}">${_('⚡ Loading...')}</span>`;
     }
 
     const stats = this.zapStatsService.getStats(pubkey);
     if (!stats) {
-      return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('Zaps: In (%s) %s | Out (%s) %s', 0, 0, 0, 0)}</span>`;
+      return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('⚡ In %s | Out %s', 0, 0)}</span>`;
     }
 
     const inSats = this.zapStatsService.formatSats(stats.incomingSats);
     const outSats = this.zapStatsService.formatSats(stats.outgoingSats);
 
-    return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('Zaps: In (%s) %s | Out (%s) %s', stats.incomingCount, inSats, stats.outgoingCount, outSats)}</span>`;
+    return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('⚡ In %s | Out %s', inSats, outSats)}</span>`;
   }
 
   /**
@@ -228,24 +288,18 @@ export class FollowsExtendedFeatures {
       badge.classList.remove('zap-stats-badge--loading');
 
       if (!stats) {
-        badge.textContent = _('Zaps: In (%s) %s | Out (%s) %s', 0, 0, 0, 0);
+        badge.textContent = _('⚡ In %s | Out %s', 0, 0);
         return;
       }
 
       const inSats = this.zapStatsService.formatSats(stats.incomingSats);
       const outSats = this.zapStatsService.formatSats(stats.outgoingSats);
-      badge.textContent = _(
-        'Zaps: In (%s) %s | Out (%s) %s',
-        stats.incomingCount,
-        inSats,
-        stats.outgoingCount,
-        outSats
-      );
+      badge.textContent = _('⚡ In %s | Out %s', inSats, outSats);
     });
   }
 
   /**
-   * Render the "Check for changes" link HTML.
+   * Render the "Mutual changes" button HTML.
    */
   public renderCheckForChangesHtml(): string {
     const lastCheckTimestamp = this.mutualChangeStorage.getLastCheckTimestamp();
@@ -255,7 +309,7 @@ export class FollowsExtendedFeatures {
 
     return `
       <div class="follows-check-changes">
-        <a href="#" class="follows-check-changes__link">${_('Check for changes')}</a>
+        <button type="button" class="btn-v2 btn-v2--outline follows-check-changes__link">${_('Mutual changes')}</button>
         <span class="follows-check-changes__last-check">${_('Last: %s', lastCheckText)}</span>
       </div>
     `;
@@ -265,11 +319,7 @@ export class FollowsExtendedFeatures {
    * Render the stats header HTML.
    */
   public renderStatsHtml(totalFollowing: number): string {
-    const percentage =
-      totalFollowing === 0
-        ? 0
-        : Math.round((this.mutualCount / totalFollowing) * 100);
-    return `${_('Following: %s', totalFollowing)} | ${_('Mutuals:')} <span class="mutual-count">${this.mutualCount}</span> (<span class="mutual-percentage">${percentage}</span>%)`;
+    return `${_('Following: %s', totalFollowing)}`;
   }
 
   /**
@@ -324,7 +374,8 @@ export class FollowsExtendedFeatures {
       const result = await this.mutualChangeDetector.detect(
         (checked, total) => {
           if (checkLink) {
-            checkLink.textContent = `Checking ${checked} of ${total} follows`;
+            // Compact progress — the button must not grow/wrap mid-check.
+            checkLink.textContent = `${checked}/${total}`;
           }
           if (progressBar) {
             progressBar.update((checked / total) * 100);
@@ -352,7 +403,7 @@ export class FollowsExtendedFeatures {
     } finally {
       progressBar?.complete();
       if (checkLink) {
-        checkLink.textContent = _('Check for changes');
+        checkLink.textContent = _('Mutual changes');
         (checkLink as HTMLElement).style.pointerEvents = '';
       }
     }
@@ -524,7 +575,6 @@ export class FollowsExtendedFeatures {
    * Reset state (on user switch / logout).
    */
   public reset(): void {
-    this.mutualCount = 0;
     this.zapStatsLoaded = false;
   }
 }

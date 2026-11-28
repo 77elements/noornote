@@ -95,7 +95,12 @@ export class BackgroundPlayer {
   }
 
   public async resume(): Promise<void> {
-    if (!this.pinned || !this.audio) return;
+    if (!this.pinned) return;
+    // After a reload the pin is restored WITHOUT an audio element (the
+    // metadata alone survives; autoplay policy keeps it muted anyway).
+    // The play click IS the gesture — re-attach here, then play.
+    if (!this.audio) await this.attach(this.pinned);
+    if (!this.audio) return;
     try {
       await this.audio.play();
       this.playing = true;

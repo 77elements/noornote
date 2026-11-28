@@ -2222,6 +2222,47 @@ export class ProfileView extends View {
         if (entry) loadSection(tab, entry.loader);
       });
     });
+
+    // Soft dependency live-wired: the booking page switch flips the
+    // calendar tab on an OPEN profile view instantly (the section load
+    // state is cached per view instance — without this the stale tab
+    // would survive until the next reload). Own profile only: the switch
+    // exists solely in the account's own booking manager.
+    const bookingSubId = this.eventBus.on(
+      'calendar:booking-page-changed',
+      ({ enabled }) => {
+        const currentUser = this.authService.getCurrentUser()?.pubkey;
+        if (!currentUser || currentUser !== this.pubkey) return;
+        const calTab = tabRow.querySelector('.tab[data-tab="calendar"]');
+        if (!calTab) return;
+        if (!enabled) {
+          calTab.setAttribute('hidden', '');
+          const activeSection = this.container.querySelector(
+            '.profile-section[data-section="calendar"]'
+          ) as HTMLElement | null;
+          if (activeSection && !activeSection.hidden) activate('notes');
+          return;
+        }
+        const calEntry = sections.find(s => s.tab === 'calendar');
+        if (!calEntry) return;
+        if (!loadState.has('calendar')) {
+          loadSection('calendar', calEntry.loader);
+        } else {
+          // Already loaded: reveal only when the section actually has
+          // visible content (same no-empty-tabs rule as loadSection).
+          const section = this.container.querySelector(
+            '.profile-section[data-section="calendar"]'
+          );
+          const hasItems =
+            !!section &&
+            [...section.children].some(
+              c => (c as HTMLElement).style.display !== 'none'
+            );
+          if (hasItems) calTab.removeAttribute('hidden');
+        }
+      }
+    );
+    this.eventBusSubscriptions.push(bookingSubId);
   }
 
   /**
@@ -2238,6 +2279,37 @@ export class ProfileView extends View {
     if (!mount) return;
 
     try {
+      // Soft dependency (dependency graph): the PV calendar tab needs the
+      // calendar object ACTIVE and the booking page enabled. Own profile:
+      // the addon flag covers both shells (v1 Enable switch / v2 hidden
+      // store drives the same flag) and the LOCALLY persisted switch
+      // position is the instant truth (no relay lag) — null falls back
+      // to the published config. Foreign profiles gate on the owner's
+      // published kind-30078 config. OFF or hidden → no tab, no fetch.
+      const isOwnProfile =
+        this.authService.getCurrentUser()?.pubkey === this.pubkey;
+      const { BookingService } = await import(
+        '../../addons/calendar/BookingService'
+      );
+      if (isOwnProfile) {
+        const { isCalendarEnabled } = await import('../../addons/calendar');
+        if (!isCalendarEnabled()) return;
+        const localEnabled =
+          BookingService.getInstance().getLocalBookingPageEnabled();
+        if (localEnabled === false) return;
+        if (localEnabled === null) {
+          const config = await BookingService.getInstance()
+            .fetchConfigForPubkey(this.pubkey)
+            .catch(() => null);
+          if (!config?.enabled) return;
+        }
+      } else {
+        const config = await BookingService.getInstance()
+          .fetchConfigForPubkey(this.pubkey)
+          .catch(() => null);
+        if (!config?.enabled) return;
+      }
+
       const { NostrTransport } = await import(
         '../../services/transport/NostrTransport'
       );

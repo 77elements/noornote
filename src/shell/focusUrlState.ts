@@ -163,6 +163,13 @@ export function parseFocusUrl(
       case 'follow-pack':
         // '/follow-pack/:naddr' is a follow pack detail (FollowPacks).
         return { defId: 'follow-packs', kind: 'detail', param: tail };
+      case 'follow-packs':
+        // '/follow-packs/new' is the pack composer (secondary detail);
+        // every other second segment is unknown.
+        if (tail === 'new') {
+          return { defId: 'follow-packs', kind: 'secondary' };
+        }
+        return null;
       case 'nostr-majlis':
         // '/nostr-majlis/:tab' deep-links a majlis tab (canonical short
         // form of /addons/nostr-majlis/:tab).

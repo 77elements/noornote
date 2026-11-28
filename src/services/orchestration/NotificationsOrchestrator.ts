@@ -29,7 +29,11 @@ import type { RelayConfig } from '../RelayConfig';
 import { PerAccountLocalStorage, StorageKeys } from '../PerAccountLocalStorage';
 import { NoteService } from '../NoteService';
 import { SoftMuteService } from '../SoftMuteService';
-import { SusSpamService } from '../SusSpamService';
+import {
+  SusSpamService,
+  MUTE_RECYCLE_THRESHOLD,
+  MUTE_RECYCLE_COUNT,
+} from '../SusSpamService';
 import { AuthGuard } from '../AuthGuard';
 import { USER_CONTENT_KINDS } from '../../types/nostr';
 import { getCacheSize } from '../../helpers/LRUCache';
@@ -1705,6 +1709,42 @@ export class NotificationsOrchestrator extends Orchestrator {
       ...SusSpamService.getInstance().getSusPubkeys(),
       ...this.susSpamNotifications.map(n => n.event.pubkey),
     ]);
+
+    // Fall-specific recycling: when the existing mute list plus the
+    // incoming mutes would reach the ~1000-entry NIP-51 practice limit,
+    // unmute the OLDEST spam mutes first (registry-compared — real user
+    // mutes are never in the registry, so they are never touched). They
+    // also leave the authors set: they are forgotten, and if a bot
+    // spams again it is re-classified fresh. No periodic recycling.
+    const existingMutes = this.muteOrchestrator.getAllMutedUsers();
+    if (existingMutes.length + authors.size >= MUTE_RECYCLE_THRESHOLD) {
+      const recycled = SusSpamService.getInstance().getOldestSusMutes(
+        MUTE_RECYCLE_COUNT,
+        new Set(existingMutes)
+      );
+      for (const pubkey of recycled) {
+        try {
+          await this.muteOrchestrator.unmuteUserCompletely(pubkey);
+          authors.delete(pubkey);
+        } catch (error) {
+          this.systemLogger.error(
+            'NotificationsOrchestrator',
+            `Failed to recycle sus mute: ${String(error)}`
+          );
+          diagLog('lists', 'Sus-spam recycle unmute FAILED', {
+            pubkey,
+            error: String(error),
+          });
+        }
+      }
+      if (recycled.length > 0) {
+        diagLog('lists', 'Sus-spam recycling applied', {
+          recycled: recycled.length,
+          muteListBefore: existingMutes.length,
+          incoming: authors.size + recycled.length,
+        });
+      }
+    }
 
     let muted = 0;
     for (const pubkey of authors) {

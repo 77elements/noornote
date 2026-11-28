@@ -108,7 +108,9 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // ~18 s calibration window. +1 (2026-11-24): faces (profile-recognition)
   // joined as a focus object — visible circle = machinery ON, the
   // profile-blinking interval runs while the recognition window is active.
-  maxIntervals: 26,
+  // +1 (2026-11-28): RelayConfig.ts — 30-min relay-list
+  // consent check (see knownIntervalOrigins rationale).
+  maxIntervals: 27,
   knownIntervalOrigins: [
     {
       pattern: 'main.ts',
@@ -153,6 +155,16 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
       pattern: 'GroupChatsGroupClient',
       reason: 'Per-group client fetch loops (always-on while user-enabled)',
       max: 2,
+    },
+    {
+      pattern: 'RelayConfig.ts',
+      reason:
+        'Relay-list consent check (30 min): the published NIP-65/NIP-17 ' +
+        'lists must be re-checked while logged in so changes from other ' +
+        'clients/devices surface the consent dialog instead of silently ' +
+        'overwriting (or being silently missed) — user decision ' +
+        '2026-11-28. Single interval, cleared on logout.',
+      max: 1,
     },
   ],
   transientIntervalOrigins: [

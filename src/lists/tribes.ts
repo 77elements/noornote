@@ -63,10 +63,7 @@ import {
 } from '../services/UserProfileService';
 import { Router } from '../services/Router';
 import { encodeNpub } from '../services/NostrToolsAdapter';
-import {
-  renderListSyncButtons,
-  bindListSyncButtons,
-} from '../helpers/ListSyncMode';
+import type { ListSyncUiAction } from '../helpers/ListSyncMode';
 import { NewFolderModal } from '../components/modals/NewFolderModal';
 import { EditFolderModal } from '../components/modals/EditFolderModal';
 import {
@@ -2358,14 +2355,10 @@ export class TribeManager {
 
     // Build HTML structure
     container.innerHTML = `
-      ${this.renderSyncControls()}
       ${this.renderHeader(folder)}
       ${isInFolder ? this.renderBreadcrumb(folder) : ''}
       <div class="grid-3-col"></div>
     `;
-
-    // Bind sync buttons
-    this.bindSyncButtons(container);
 
     // Bind header buttons
     this.bindHeaderButtons(container);
@@ -2373,13 +2366,6 @@ export class TribeManager {
     // Render grid content
     const grid = container.querySelector('.grid-3-col') as HTMLElement;
     await this.renderGridContent(grid);
-  }
-
-  /**
-   * Render sync controls based on sync mode (Manual vs Easy)
-   */
-  private renderSyncControls(): string {
-    return renderListSyncButtons();
   }
 
   private renderHeader(folder: TribeFolder | undefined): string {
@@ -3098,19 +3084,6 @@ export class TribeManager {
   }
 
   /**
-   * Bind sync buttons
-   */
-  private bindSyncButtons(container: HTMLElement): void {
-    bindListSyncButtons(container, {
-      onSyncFromRelays: () => this.handleSyncFromRelays(container),
-      onSyncToRelays: () => this.handleSyncToRelays(),
-      onSaveToFile: () => this.handleSaveToFile(),
-      onRestoreFromFile: () => this.handleRestoreFromFile(container),
-      onSwitchMode: () => this.renderCurrentView(container),
-    });
-  }
-
-  /**
    * Bind header buttons (New dropdown)
    */
   private bindHeaderButtons(container: HTMLElement): void {
@@ -3134,6 +3107,28 @@ export class TribeManager {
       dropdown?.classList.remove('nn-dropdown--open');
       this.addNewMember();
     });
+  }
+
+  /**
+   * Run a sync action on behalf of the ED-b list-sync panel (see
+   * ListSyncMode.runListSyncAction) — the same handlers the former
+   * in-view sync section bound.
+   */
+  public handleSyncUiAction(action: ListSyncUiAction): void {
+    switch (action) {
+      case 'sync-from-relays':
+        void this.handleSyncFromRelays(this.containerElement);
+        break;
+      case 'sync-to-relays':
+        void this.handleSyncToRelays();
+        break;
+      case 'save-to-file':
+        void this.handleSaveToFile();
+        break;
+      case 'restore-from-file':
+        void this.handleRestoreFromFile(this.containerElement);
+        break;
+    }
   }
 
   /**

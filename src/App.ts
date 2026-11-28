@@ -5,6 +5,7 @@
  */
 
 import { Router } from './services/Router';
+import { resolveIntendedUrl } from './helpers/resolveIntendedUrl';
 import { KeyboardShortcutManager } from './services/KeyboardShortcutManager';
 import { NavigationDispatcher } from './services/NavigationDispatcher';
 import { AppState } from './services/AppState';
@@ -19,6 +20,8 @@ import { OfflineOverlay } from './components/system/OfflineOverlay';
 import { CollapsibleManager } from './components/ui/note-features/CollapsibleManager';
 import { TextSelectionToolbar } from './components/ui/TextSelectionToolbar';
 import { DMToastNotifier } from './services/dm/DMToastNotifier';
+import { RelayConsentModal } from './components/relays/RelayConsentModal';
+import { RelayConfig } from './services/RelayConfig';
 import { FontSizeService } from './services/FontSizeService';
 import { ThemeService } from './services/ThemeService';
 import {
@@ -74,6 +77,13 @@ export class App {
     this.router = Router.getInstance();
     this.appState = AppState.getInstance();
     this.authService = AuthService.getInstance();
+    // Relay-list consent: register the RelayConfig login listener BEFORE
+    // the auth session restore resolves — loadSession() emits
+    // 'user:login' during initializeSession (fire-and-forget in the
+    // AuthService constructor), and a later first getInstance() (lazy,
+    // via NostrTransport) would miss it entirely: the relay-list sync
+    // would never run on session-restore boots.
+    RelayConfig.getInstance();
     this.eventBus = TypedEventBus.getInstance();
     this.systemLogger = SystemLogger.getInstance();
     this.viewMountingService = ViewMountingService.getInstance();
@@ -130,6 +140,13 @@ export class App {
         DMToastNotifier.getInstance();
       }
     });
+
+    // Relay-list consent dialog (no silent kind-10002/10050 overwrite):
+    // singleton listening for 'relays:consent-required' from RelayConfig's
+    // scheduled syncs (login, ~15s, every 30 min). Instance lives for the
+    // app's lifetime; reset() drops the listener for clean re-init.
+    RelayConsentModal.reset();
+    RelayConsentModal.getInstance();
 
     // Offline publish queue (M6.1): must exist before any publish can fail —
     // listens for `publish:failed-all` and persists signed events for retry.
@@ -224,20 +241,23 @@ export class App {
       ? `/relay/${encodeURIComponent(relayParam)}`
       : null;
     // sessionStorage survives an in-process reload; getPersistedURL is the mobile (Capacitor)
-    // cold-start fallback (localStorage, recency-gated) for when Android killed the backgrounded process.
-    const lastURL = this.router.getLastURL() ?? this.router.getPersistedURL();
+    // cold-start fallback (localStorage, recency-gated) for when Android killed the backgrounded
+    // process. Restore is MOBILE-only ("remember where I left" — see
+    // docs/features/remember-where-i-left-phone.md): web and desktop run on real multitasking
+    // OSes and start fresh; the address bar is the truth there.
+    const lastURL = platform.isCapacitor
+      ? (this.router.getLastURL() ?? this.router.getPersistedURL())
+      : null;
     // In Electron prod, window.location.pathname is the on-disk file path of dist/index.html
     // (never matches an SPA route). Honor pathname only in true web builds; native deep links
     // arrive via electronAPI.onDeepLink / Capacitor app URL events.
-    const browserPath = PlatformService.getInstance().isBrowser
-      ? window.location.pathname
-      : '/';
-    // A specific address-bar path (web) is the user's explicit intent and must beat the stored
-    // lastURL — otherwise pasting /note/X after landing on /login or /welcome keeps the stale
-    // path and the user is stuck. lastURL stays the fallback for root '/' restore and Electron
-    // (where browserPath is always '/').
-    const intendedURL =
-      relayPath || (browserPath !== '/' ? browserPath : null) || lastURL;
+    const browserPath = platform.isBrowser ? window.location.pathname : '/';
+    const intendedURL = resolveIntendedUrl({
+      relayPath,
+      browserPath,
+      lastURL,
+      isMobile: platform.isCapacitor,
+    });
 
     // Wait for auth initialization with safety timeout
     let authTimedOut = false;

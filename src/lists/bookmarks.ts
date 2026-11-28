@@ -49,11 +49,7 @@ export interface RootOrderItem<T extends string = string> {
 import { encodeNevent } from '../services/NostrToolsAdapter';
 import { formatBookmarkTimestamp } from '../helpers/formatTimestamp';
 import { applyFolderAssignments } from '../helpers/FolderAssignmentHelper';
-import {
-  renderListSyncButtons,
-  bindListSyncButtons,
-  isEasyMode,
-} from '../helpers/ListSyncMode';
+import { isEasyMode, type ListSyncUiAction } from '../helpers/ListSyncMode';
 import {
   SyncConfirmationModal,
   type MovedItemInfo,
@@ -4502,21 +4498,15 @@ export class BookmarkManager {
       : null;
 
     container.innerHTML = `
-      ${this.renderSyncControls()}
       ${this.renderHeader(folder)}
       ${isInFolder ? this.renderBreadcrumb(folder) : ''}
       <div class="grid-3-col"></div>
     `;
 
-    this.bindSyncButtons(container);
     this.bindHeaderButtons(container);
 
     const grid = container.querySelector('.grid-3-col') as HTMLElement;
     await this.renderGridContent(grid);
-  }
-
-  private renderSyncControls(): string {
-    return renderListSyncButtons();
   }
 
   private renderHeader(folder: { id: string; name: string } | null): string {
@@ -4531,7 +4521,7 @@ export class BookmarkManager {
     if (readSyncOn) {
       const unread = getUnreadBookmarkCount();
       const passive = unread === 0;
-      headerActionsHtml = `<button class="btn-v2 btn-v2--${passive ? 'outline' : 'filled'}" data-action="mark-read"${passive ? ' disabled' : ''}>${_('Mark as read')}</button>`;
+      headerActionsHtml = `<button class="btn-v2 btn-v2--outline" data-action="mark-read"${passive ? ' disabled' : ''}>${_('Mark all bookmarks as read')}</button>`;
     }
 
     return renderListHeader(
@@ -5245,14 +5235,26 @@ export class BookmarkManager {
     modal.show();
   }
 
-  private bindSyncButtons(container: HTMLElement): void {
-    bindListSyncButtons(container, {
-      onSyncFromRelays: () => this.handleSyncFromRelays(container),
-      onSyncToRelays: () => this.handleSyncToRelays(),
-      onSaveToFile: () => this.handleSaveToFile(),
-      onRestoreFromFile: () => this.handleRestoreFromFile(container),
-      onSwitchMode: () => this.renderCurrentView(container),
-    });
+  /**
+   * Run a sync action on behalf of the ED-b list-sync panel (see
+   * ListSyncMode.runListSyncAction) — the same handlers the former
+   * in-view sync section bound.
+   */
+  public handleSyncUiAction(action: ListSyncUiAction): void {
+    switch (action) {
+      case 'sync-from-relays':
+        void this.handleSyncFromRelays(this.containerElement);
+        break;
+      case 'sync-to-relays':
+        void this.handleSyncToRelays();
+        break;
+      case 'save-to-file':
+        void this.handleSaveToFile();
+        break;
+      case 'restore-from-file':
+        void this.handleRestoreFromFile(this.containerElement);
+        break;
+    }
   }
 
   /**
@@ -5266,7 +5268,7 @@ export class BookmarkManager {
     ) as HTMLButtonElement | null;
     if (!btn) return;
     const passive = getUnreadBookmarkCount() === 0;
-    btn.className = `btn-v2 btn-v2--${passive ? 'outline' : 'filled'}`;
+    btn.className = 'btn-v2 btn-v2--outline';
     btn.disabled = passive;
   }
 

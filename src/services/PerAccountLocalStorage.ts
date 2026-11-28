@@ -88,6 +88,7 @@ export const StorageKeys = {
   HIDE_HIGHLIGHTS_USERS: 'noornote_hide_ext_quotes_users_map', // Record<authorPubkey, true>: per-user override — hide that author's highlights
   SHOW_EXPIRY_NOTICE: 'noornote_show_expiry_notice', // boolean: show "Post expires on …" line under NIP-40 expiring notes (default off)
   SHOW_REACTIONS: 'noornote_show_reactions', // boolean: show followed users' kind:7 reactions as feed entries in the TV
+  OBJECT_ANIMATIONS: 'noornote_object_animations', // boolean: play the v2 hide/unhide object flights (default on)
   // "Search only in local caches" (per-account): true = the Search object's
   // search runs ONLY against the local MiniSearch indexes (NoteService LRU +
   // DMStore plaintext) — no relay/Primal request leaves the device (private).
@@ -348,11 +349,17 @@ export const StorageKeys = {
   WALLET_BALANCE_VISIBLE: 'noornote_wallet_balance_visible_map',
   WALLET_BALANCE_LAST_MSATS: 'noornote_wallet_balance_last_msats_map',
   BOOKING_MY_BOOKINGS: 'noornote_booking_my_bookings_map',
+  /** Booking page switch — persists IMMEDIATELY on toggle (the app-wide
+   *  switch contract); "Save & publish slots" publishes the config and
+   *  the slot events, the flag is this device's instant truth. */
+  BOOKING_PAGE_ENABLED: 'noornote_booking_page_enabled_map',
   SCHEDULED_POSTS_ENABLED: 'noornote_scheduled_posts_enabled_map',
 
   // Service data (per-account)
   PROFILE_MOUNTS: 'noornote_profile_mounts_map',
   LIST_SYNC_MODE: 'noornote_list_sync_mode_map',
+  /** Persisted follows mutual-verdict cache (FollowsExtendedFeatures). */
+  FOLLOWS_MUTUAL_CACHE: 'noornote_follows_mutual_cache_map',
   EMOJI_FREQUENTLY_USED: 'noornote_emoji_frequently_used_map',
   /** Picked-GIF metadata (url → imeta fields) for publish-time NIP-92 tags. */
   GIF_META_CACHE: 'noornote_gif_meta_cache_map',

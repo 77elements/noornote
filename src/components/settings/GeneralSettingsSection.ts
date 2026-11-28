@@ -10,6 +10,10 @@
 
 import { _, availableLanguages, getUiLocale, setUiLocale } from '../../i18n';
 import {
+  isObjectAnimationsEnabled,
+  setObjectAnimationsEnabled,
+} from '../../helpers/objectAnimationsSetting';
+import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../../services/PerAccountLocalStorage';
@@ -28,6 +32,7 @@ export class GeneralSettingsSection extends SettingsSection {
   private languageDropdown: NnDropdown | null = null;
   private calendarDropdown: NnDropdown | null = null;
   private autoUpdateSwitch: Switch | null = null;
+  private objectAnimationsSwitch: Switch | null = null;
 
   constructor() {
     super('general-settings');
@@ -73,6 +78,14 @@ export class GeneralSettingsSection extends SettingsSection {
       `
           : ''
       }
+
+      <div class="setting">
+        <span class="setting__label">${_('Object animations')}</span>
+        <div class="setting__control" id="object-animations-switch-container"></div>
+        <p class="setting__desc">
+          ${_('Plays the animated hide/unhide flights of objects. Switch off to hide and unhide instantly, without the flights.')}
+        </p>
+      </div>
     `;
 
     this.bindListeners(contentContainer);
@@ -142,6 +155,35 @@ export class GeneralSettingsSection extends SettingsSection {
       calendarDropdownContainer.appendChild(this.calendarDropdown.getElement());
     }
 
+    // Object animations (hide/unhide flights). Read fresh at every
+    // flight entry — no event needed, the toggle just flips storage.
+    const objectAnimationsContainer = contentContainer.querySelector(
+      '#object-animations-switch-container'
+    );
+    if (objectAnimationsContainer) {
+      this.objectAnimationsSwitch = new Switch({
+        label: '',
+        checked: isObjectAnimationsEnabled(),
+        onChange: checked => {
+          setObjectAnimationsEnabled(checked);
+          ToastService.show(
+            checked
+              ? _('Object animations are on again')
+              : _(
+                  'Object animations are off — objects hide and unhide instantly'
+                ),
+            'success'
+          );
+        },
+      });
+
+      objectAnimationsContainer.innerHTML =
+        this.objectAnimationsSwitch.render();
+      this.objectAnimationsSwitch.setupEventListeners(
+        objectAnimationsContainer as HTMLElement
+      );
+    }
+
     // Update settings (Desktop only — the settings module API is absent elsewhere)
     const autoUpdateContainer = contentContainer.querySelector(
       '#auto-update-switch-container'
@@ -191,6 +233,10 @@ export class GeneralSettingsSection extends SettingsSection {
     if (this.autoUpdateSwitch) {
       this.autoUpdateSwitch.destroy();
       this.autoUpdateSwitch = null;
+    }
+    if (this.objectAnimationsSwitch) {
+      this.objectAnimationsSwitch.destroy();
+      this.objectAnimationsSwitch = null;
     }
   }
 }

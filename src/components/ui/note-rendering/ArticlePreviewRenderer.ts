@@ -435,7 +435,7 @@ export class ArticlePreviewRenderer {
     wrapper.className = 'live-stream-card__zap-wrapper';
 
     const zapBtn = document.createElement('button');
-    zapBtn.className = 'live-stream-card__zap';
+    zapBtn.className = 'btn-v2 btn-v2--outline live-stream-card__zap';
     zapBtn.setAttribute('data-action', 'stream-zap');
     zapBtn.innerHTML = `
       <span class="isl-icon"><svg width="18" height="18"><use href="#icon-zap"/></svg></span>

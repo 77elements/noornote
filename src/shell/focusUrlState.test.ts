@@ -236,6 +236,10 @@ describe('parseFocusUrl', () => {
       defId: 'follow-packs',
       kind: 'list',
     });
+    expect(parseFocusUrl('/follow-packs/new')).toEqual({
+      defId: 'follow-packs',
+      kind: 'secondary',
+    });
     expect(parseFocusUrl('/calendar')).toEqual({
       defId: 'calendar',
       kind: 'list',

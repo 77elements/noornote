@@ -1694,6 +1694,13 @@ aside.focus-sidebar section.meta {
     border: 0;
     border-top: 1px solid var(--color-3);
   }
+
+  // List-sync section (ED-b): the action rows under the mode-toggle
+  // .setting — one $gap between consecutive rows, same rhythm as the
+  // .setting above it (whose margin-bottom carries the first gap).
+  .l-row--right + .l-row--right {
+    margin-top: $gap;
+  }
 }
 
 // Hidden Features (ED-b, tab-open): the compact restorable list of

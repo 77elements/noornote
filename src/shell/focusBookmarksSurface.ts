@@ -37,4 +37,8 @@ export const bookmarksSurface = (): Promise<FocusDomainSurface> =>
       className: 'view-content view-content--lists',
       innerHTML: `<div class="bookmarks-empty-state"><p>${_('Enable Bookmarks in Settings.')}</p></div>`,
     },
+    listType: 'bookmarks',
+    // The "+ New" dropdown (folder/bookmark) rides the fv-header's
+    // __action cell instead of the in-content header row.
+    headerLeadSelector: '[data-list-header-dropdown]',
   });

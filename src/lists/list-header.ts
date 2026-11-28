@@ -53,7 +53,7 @@ export function renderListHeader(
 
   return `
     <div class="l-row--split">
-      <h2>${escapeHtml(title)}</h2>
+      <h1>${escapeHtml(title)}</h1>
       ${rightBlock}
     </div>
   `;

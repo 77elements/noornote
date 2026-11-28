@@ -33,30 +33,6 @@
 }
 
 // ========================================
-// List Sync Controls (Bookmarks, Follows, Mutes)
-// ========================================
-.list-sync-controls {
-  // Wrap-row of content-sized buttons: auto-fill max-content tracks size
-  // each column to its button and wrap when the width runs out.
-  display: grid;
-  grid-template-columns: repeat(auto-fill, max-content);
-  gap: calc($gap / 2);
-  padding: $gap 0;
-}
-
-.list-sync-info {
-  padding-bottom: calc($gap / 2);
-  margin: 0;
-  @extend %small;
-  color: var(--color-3);
-  text-align: start;
-
-  &--easy {
-    padding: $gap 0;
-  }
-}
-
-// ========================================
 // Bookmark Item
 // ========================================
 .bookmark-item {
@@ -127,6 +103,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc($gap / 2) $gap;
+  padding-bottom: calc($gap / 2);
   margin-bottom: $gap;
 }
 
@@ -179,15 +156,16 @@
   &__username {
     font-weight: 600;
     color: var(--color-5);
-    display: grid;
-    grid-auto-flow: column;
-    // Content-sized columns, packed to the start: the petname (+), the
-    // note icon and badges must sit NEXT TO the username — auto-flow
-    // column alone let the row's free stretch distribute the items.
-    grid-auto-columns: max-content;
-    justify-content: start;
-    align-items: center;
-    gap: calc($gap / 2);
+    // Inline flow instead of a non-wrapping grid row: long usernames +
+    // petnames must wrap to the next line instead of forcing a
+    // horizontal scrollbar (the template's whitespace between the text
+    // node and the spans provides the natural word gaps).
+    overflow-wrap: anywhere;
+
+    > * {
+      display: inline-block;
+      margin: 0.125rem 0.5rem 0.125rem 0;
+    }
   }
 
   &__petname-edit {
