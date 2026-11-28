@@ -89,3 +89,6 @@ electron/gif-api-key.json
 src/i18n/locales/*.json
 !src/i18n/locales/.gitkeep
 meshcat-current.yml
+
+# internal release tooling (protected files, synced via ~/sync.sh)
+deployment/release.sh
