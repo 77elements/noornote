@@ -13,6 +13,7 @@
 
 import { Switch } from '../components/ui/Switch';
 import { NnDropdown } from '../components/ui/NnDropdown';
+import { KeySignerClient } from '../services/KeySignerClient';
 import { NotificationPrioritySection } from '../components/settings/NotificationPrioritySection';
 import { confirmResetBookmarkReadState } from '../services/confirmResetBookmarkReadState';
 import { BookmarkReadStateService } from '../services/BookmarkReadStateService';
@@ -474,7 +475,7 @@ export class FocusBookmarksSettings extends FocusSettingsPanel {
             .join('')}
           <div class="setting">
             <div class="setting__control">
-              <button class="btn btn--medium" data-focus-setting="reset-read-state">${_('Reset read state')}</button>
+              <button class="btn-v2 btn-v2--filled" data-focus-setting="reset-read-state">${_('Reset read state')}</button>
             </div>
             <p class="setting__desc">
               ${_('Marks ALL bookmarks as unread again (also on your other devices after their next sync).')}
@@ -605,8 +606,11 @@ export class FocusPrivateListSettings extends FocusSettingsPanel {
   }
 }
 
-export const followsSettings = (): FocusSettingsView =>
-  new FocusPrivateListSettings({
+export class FocusFollowsSettings extends FocusSettingsPanel {
+  // Two composed one-toggle panels (the private-lists machinery, toasts
+  // and caution lines included): the NIP-51 follows encryption + the
+  // NIP-78 private petnames notes (no caution — not a NIP-51 feature).
+  private readonly followsPanel = new FocusPrivateListSettings({
     hook: 'private-follows',
     label: _('Use private follows (NIP-51)'),
     description: _(
@@ -616,6 +620,45 @@ export const followsSettings = (): FocusSettingsView =>
     isEnabled: () => isPrivateFollowsEnabled(),
     setEnabled: setPrivateFollowsEnabled,
   });
+
+  private readonly petnamesPanel = new FocusPrivateListSettings({
+    hook: 'private-petnames',
+    label: _('Private petnames'),
+    description: _(
+      'Adds a note icon next to each profile where you can store an encrypted, private note about that user (NIP-78). Notes are NIP-44 self-encrypted, only you can read them, and they are never published unencrypted. This is separate from public petnames, which live in your contact list and are visible to everyone.'
+    ),
+    listName: _('petnames'),
+    isEnabled: () => PetnameService.getInstance().isPrivateNotesEnabled(),
+    setEnabled: enabled =>
+      PetnameService.getInstance().setPrivateNotesEnabled(enabled),
+    caution: false,
+  });
+
+  protected render(): string {
+    return `
+      <div data-panel="follows"></div>
+      <div data-panel="petnames"></div>
+    `;
+  }
+
+  protected bind(el: HTMLElement): void {
+    const followsHost = el.querySelector(
+      '[data-panel="follows"]'
+    ) as HTMLElement;
+    const petnamesHost = el.querySelector(
+      '[data-panel="petnames"]'
+    ) as HTMLElement;
+    this.followsPanel.mount(followsHost);
+    this.petnamesPanel.mount(petnamesHost);
+    this.teardown(() => {
+      this.followsPanel.destroy();
+      this.petnamesPanel.destroy();
+    });
+  }
+}
+
+export const followsSettings = (): FocusSettingsView =>
+  new FocusFollowsSettings();
 
 export const mutesSettings = (): FocusSettingsView =>
   new FocusPrivateListSettings({
@@ -798,6 +841,10 @@ export class GlobalSettingsPanel implements FocusSettingsView {
     // mount into (SettingsSection.getContentContainer queries
     // #<sectionId>-content within its parent).
     el.innerHTML = `
+      <section class="general" data-global-section="general">
+        <h2 class="focus-settings__section-title">${_('General')}</h2>
+        <div id="general-settings-content" class="settings-sub-page__content"></div>
+      </section>
       <section class="relays" data-global-section="relays">
         <h2 class="focus-settings__section-title">${_('Relays')}</h2>
         <div id="relay-settings-content" class="settings-sub-page__content"></div>
@@ -813,17 +860,29 @@ export class GlobalSettingsPanel implements FocusSettingsView {
       <section class="cache" data-global-section="cache">
         <h2 class="focus-settings__section-title">${_('Cache')}</h2>
         <div id="cache-settings-content" class="settings-sub-page__content"></div>
+      </section>
+      <section class="key-signer" data-global-section="key-signer">
+        <h2 class="focus-settings__section-title">${_('Key Signer')}</h2>
+        <div id="key-signer-content" class="settings-sub-page__content"></div>
+      </section>
+      <section class="privacy" data-global-section="privacy">
+        <h2 class="focus-settings__section-title">${_('Privacy')}</h2>
+        <div id="privacy-settings-content" class="settings-sub-page__content"></div>
       </section>`;
     void this.mountSections(el);
   }
 
   private async mountSections(host: HTMLElement): Promise<void> {
-    const [relays, media, zaps, cache] = await Promise.all([
-      import('../components/settings/RelaySettingsSection'),
-      import('../components/settings/MediaServerSection'),
-      import('../components/settings/NWCSettingsSection'),
-      import('../components/settings/CacheSettingsSection'),
-    ]);
+    const [general, relays, media, zaps, cache, keySigner, privacy] =
+      await Promise.all([
+        import('../components/settings/GeneralSettingsSection'),
+        import('../components/settings/RelaySettingsSection'),
+        import('../components/settings/MediaServerSection'),
+        import('../components/settings/NWCSettingsSection'),
+        import('../components/settings/CacheSettingsSection'),
+        import('../components/settings/KeySignerSection'),
+        import('../components/settings/PrivacySettingsSection'),
+      ]);
     // The drawer may have closed while the chunks were loading.
     if (this.host !== host) return;
     const defs: Array<
@@ -835,16 +894,34 @@ export class GlobalSettingsPanel implements FocusSettingsView {
         string,
       ]
     > = [
+      [general.GeneralSettingsSection, '[data-global-section="general"]'],
       [relays.RelaySettingsSection, '[data-global-section="relays"]'],
       [media.MediaServerSection, '[data-global-section="media"]'],
       [zaps.NWCSettingsSection, '[data-global-section="zaps"]'],
       [cache.CacheSettingsSection, '[data-global-section="cache"]'],
+      [privacy.PrivacySettingsSection, '[data-global-section="privacy"]'],
     ];
     for (const [Ctor, selector] of defs) {
       const wrap = host.querySelector(selector) as HTMLElement | null;
       if (!wrap) continue;
       const section = new Ctor();
       await Promise.resolve(section.mount(wrap));
+      if (this.host !== host) {
+        section.unmount();
+        return;
+      }
+      this.mounted.push(section);
+    }
+    // KeySigner: takes its client via constructor (classic KeySignerView
+    // shape), so it mounts outside the generic no-arg defs loop.
+    const keySignerWrap = host.querySelector(
+      '[data-global-section="key-signer"]'
+    ) as HTMLElement | null;
+    if (keySignerWrap) {
+      const section = new keySigner.KeySignerSection(
+        KeySignerClient.getInstance()
+      );
+      await Promise.resolve(section.mount(keySignerWrap));
       if (this.host !== host) {
         section.unmount();
         return;

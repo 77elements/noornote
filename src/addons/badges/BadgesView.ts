@@ -2,7 +2,6 @@ import { View } from '../../components/views/View';
 import { BadgeService, type OwnBadgeDefinition } from './BadgeService';
 import { isBadgesEnabled, setBadgesEnabled } from './index';
 import { AddonLoader } from '../AddonLoader';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { Switch } from '../../components/ui/Switch';
 import { ToastService } from '../../services/ToastService';
 import { TypedEventBus } from '../../core/TypedEventBus';
@@ -13,8 +12,6 @@ import { _ } from '../../i18n';
 export class BadgesView extends View {
   private container: HTMLElement;
   private badgeService: BadgeService | null = null;
-  /** v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand). */
-  private readonly v2OnDemand = isFocusUiEnabled();
 
   constructor() {
     super();
@@ -22,9 +19,8 @@ export class BadgesView extends View {
     this.container.className =
       'view-content view-content--addon view-content--addon-badges';
     this.render();
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('badges');
-    }
+    // v2 on-demand object lifecycle: entering the object loads the addon.
+    void AddonLoader.getInstance().ensureLoaded('badges');
   }
 
   public getElement(): HTMLElement {
@@ -36,7 +32,7 @@ export class BadgesView extends View {
     // v2 on-demand release: unload after the object is left — unless the
     // addon is user-enabled (its always-on reason; the toggle lives in
     // this view).
-    if (this.v2OnDemand && !isBadgesEnabled()) {
+    if (!isBadgesEnabled()) {
       void AddonLoader.getInstance().deactivateOnDemand('badges');
     }
   }
@@ -71,11 +67,11 @@ export class BadgesView extends View {
           </div>
           <div class="l-row--split">
             <div>
-              <button type="button" class="btn btn--passive" data-action="upload-image">${_('Upload image…')}</button>
+              <button type="button" class="btn-v2 btn-v2--outline" data-action="upload-image">${_('Upload image…')}</button>
               <input type="file" accept="image/*" style="display:none" data-role="file-input" />
               <span data-role="upload-status"></span>
             </div>
-            <button class="btn" data-action="create-badge">${_('Save to Badge Gallery')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="create-badge">${_('Save to Badge Gallery')}</button>
           </div>
         </section>
         <section class="section">
@@ -357,8 +353,8 @@ export class BadgesView extends View {
         <div class="badge-award__recipients" data-awardees-slug="${escapeHtmlAttr(def.slug)}"><span class="pulsate">${_('Loading…')}</span></div>
       </div>
       <div>
-        <button class="btn btn--mini btn--passive" data-action="edit-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Edit')}</button>
-        <button class="btn btn--mini btn--danger" data-action="delete-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Delete')}</button>
+        <button class="btn-v2 btn-v2--outline" data-action="edit-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Edit')}</button>
+        <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-badge" data-slug="${escapeHtmlAttr(def.slug)}">${_('Delete')}</button>
       </div>
     </div>`;
   }

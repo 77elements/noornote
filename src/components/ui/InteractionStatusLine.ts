@@ -328,14 +328,14 @@ export class InteractionStatusLine {
     container.dataset.noteId = this.config.noteId;
 
     const analyticsHtml = this.config.onAnalytics
-      ? `<button class="isl-action isl-analytics" type="button" data-action="analytics" title="${_('Analytics')}">
+      ? `<button class="btn-v2 btn-v2--circle btn-v2--light isl-action isl-analytics" type="button" data-action="analytics" title="${_('Analytics')}">
            <span class="isl-icon"><svg width="18" height="18"><use href="#icon-trending-up"/></svg></span>
          </button>`
       : '';
 
     // Public bookmark toggle (addon-gated). Private bookmarks stay in the note menu.
     const bookmarkHtml = isBookmarksUiActive()
-      ? `<button class="isl-action isl-bookmark" type="button" data-action="bookmark" title="${_('Bookmark')}">
+      ? `<button class="btn-v2 btn-v2--circle btn-v2--light isl-action isl-bookmark" type="button" data-action="bookmark" title="${_('Bookmark')}">
            <span class="isl-icon"><svg width="18" height="18"><use href="#icon-bookmark-24"/></svg></span>
          </button>`
       : '';
@@ -349,37 +349,36 @@ export class InteractionStatusLine {
     const repostQuoteHtml = isPhoneTier
       ? ''
       : `
-      <button class="isl-action isl-repost" type="button" data-action="repost" title="${_('Repost')}">
+      <button class="btn-v2 btn-v2--circle btn-v2--light isl-action isl-repost" type="button" data-action="repost" title="${_('Repost')}">
         <span class="isl-icon"><svg width="18" height="18"><use href="#icon-repost"/></svg></span>
         <span class="isl-count">${formatCount(this.stats.reposts)}</span>
       </button>
 
-      <button class="isl-action isl-quote" type="button" data-action="quote" title="${_('Quoted Repost')}">
+      <button class="btn-v2 btn-v2--circle btn-v2--light isl-action isl-quote" type="button" data-action="quote" title="${_('Quoted Repost')}">
         <span class="isl-icon">❝</span>
         <span class="isl-count">${formatCount(this.stats.quotedReposts)}</span>
       </button>
     `;
 
     container.innerHTML = `
-      <button class="isl-action isl-reply" type="button" data-action="reply" title="${_('Reply')}">
+      <button class="btn-v2 btn-v2--circle btn-v2--light isl-action isl-reply" type="button" data-action="reply" title="${_('Reply')}">
         <span class="isl-icon"><svg width="18" height="18"><use href="#icon-thread-bubble"/></svg></span>
         <span class="isl-count">${formatCount(this.stats.replies)}</span>
       </button>
 
-      <button class="isl-action isl-zap" type="button" data-action="zap" title="${_('Zap')}">
+      <button class="btn-v2 btn-v2--circle btn-v2--light isl-action isl-zap" type="button" data-action="zap" title="${_('Zap')}">
         <span class="isl-icon"><svg width="18" height="18"><use href="#icon-zap"/></svg></span>
         <span class="isl-count">${formatCount(this.stats.zaps)}</span>
       </button>
 
       ${repostQuoteHtml}
 
-      <button class="isl-action isl-like" type="button" data-action="like" title="${_('Like')}">
+      <button class="btn-v2 btn-v2--circle btn-v2--light isl-action isl-like" type="button" data-action="like" title="${_('Like')}">
         <span class="isl-icon">♡</span>
         <span class="isl-count">${formatCount(this.stats.likes)}</span>
       </button>
 
-      ${analyticsHtml}
-      ${bookmarkHtml}
+      <div class="isl-right">${analyticsHtml}${bookmarkHtml}</div>
     `;
 
     if (isPhoneTier) {

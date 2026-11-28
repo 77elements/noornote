@@ -10,6 +10,7 @@ import { Router } from '../../services/Router';
 import { setupCarouselNavigation } from '../../helpers/CarouselHelper';
 import { getImageViewer } from '../ui/ImageViewer';
 import { PublicTimelineComponent } from './PublicTimelineComponent';
+import { getFocusUiAuthHost } from '../../helpers/focusUiAuthHost';
 import { _ } from '../../i18n';
 
 export class OnboardingComponent {
@@ -21,11 +22,20 @@ export class OnboardingComponent {
   }
 
   /**
+   * Render root for the onboarding screens: the shell's stage slot under
+   * v2 (helpers/focusUiAuthHost.ts), the classic `.primary-content`
+   * container otherwise.
+   */
+  private renderTarget(): HTMLElement | null {
+    return getFocusUiAuthHost() ?? document.querySelector('.primary-content');
+  }
+
+  /**
    * Show the marketing landing page (Hero + Public Timeline)
    * Renders into PCC (.primary-content)
    */
   public showWelcomeScreen(): void {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     // Cleanup previous timeline if any
@@ -64,8 +74,8 @@ export class OnboardingComponent {
           </div>
 
           <div class="welcome-hero__cta">
-            <button class="btn btn--large" data-action="new-to-nostr">${_('Create my account')}</button>
-            <button class="btn btn--large btn--passive" data-action="has-key">${_('I already have a key')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="new-to-nostr">${_('Create my account')}</button>
+            <button class="btn-v2 btn-v2--outline" data-action="has-key">${_('I already have a key')}</button>
           </div>
           <p class="welcome-hero__note">${_('Ready in 2 minutes. No email. No phone number.')}</p>
         </section>
@@ -97,7 +107,7 @@ export class OnboardingComponent {
    * Setup listeners for welcome view CTA buttons
    */
   private setupWelcomeViewListeners(): void {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     // "Create my account" button → Start wizard directly
@@ -194,9 +204,9 @@ export class OnboardingComponent {
             </div>
           </div>
           <div class="nn-pager">
-            <button class="btn-icon" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
+            <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
             <span class="nn-pager__dots"></span>
-            <button class="btn-icon" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
+            <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
           </div>
         </div>
       </div>

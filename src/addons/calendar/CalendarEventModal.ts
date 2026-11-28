@@ -27,11 +27,10 @@ import { openNoteComposer } from '../../helpers/composerHandoff';
 const RSVP_ACTIONS_RAW: Array<{
   status: RSVPStatusValue;
   label: string;
-  css: string;
 }> = [
-  { status: 'accepted', label: 'Going', css: 'btn--success' }, // i18n-ok (translated at use site: RSVP_ACTIONS_RAW.map)
-  { status: 'tentative', label: 'Maybe', css: 'btn--passive' }, // i18n-ok (translated at use site: RSVP_ACTIONS_RAW.map)
-  { status: 'declined', label: "Can't go", css: 'btn--danger' }, // i18n-ok (translated at use site: RSVP_ACTIONS_RAW.map)
+  { status: 'accepted', label: 'Going' }, // i18n-ok (translated at use site: RSVP_ACTIONS_RAW.map)
+  { status: 'tentative', label: 'Maybe' }, // i18n-ok
+  { status: 'declined', label: "Can't go" }, // i18n-ok
 ];
 /** Translated at use time (module const may not call _()). */
 const rsvpActions = () =>
@@ -118,19 +117,19 @@ export class CalendarEventModal {
         <div class="l-row">
           ${
             isOwn
-              ? `<button class="btn btn--passive btn--medium" type="button" data-action="edit">${_('Edit')}</button>
-          <button class="btn btn--danger btn--medium" type="button" data-action="delete">${_('Delete')}</button>
-          <button class="btn btn--passive btn--medium" type="button" data-action="share">${_('Share in TL')}</button>`
+              ? `<button class="btn-v2 btn-v2--outline" type="button" data-action="edit">${_('Edit')}</button>
+          <button class="btn-v2 btn-v2--filled btn-v2--danger" type="button" data-action="delete">${_('Delete')}</button>
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="share">${_('Share in TL')}</button>`
               : this.event.isPrivate
                 ? ''
-                : `<button class="btn ${this.saved ? 'btn--danger' : 'btn--passive'} btn--medium" type="button" data-action="save-toggle">
+                : `<button class="btn-v2 ${this.saved ? 'btn-v2--filled btn-v2--danger' : 'btn-v2--outline'}" type="button" data-action="save-toggle">
               ${this.saved ? _('Remove') : _('+ Add to my cal')}
             </button>
-          <button class="btn btn--passive btn--medium" type="button" data-action="share">${_('Share in TL')}</button>`
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="share">${_('Share in TL')}</button>`
           }
         </div>
         <div class="l-row">
-          <button class="btn btn--passive btn--medium" type="button" data-action="ics">${_('Download .ics')}</button>
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="ics">${_('Download .ics')}</button>
         </div>
       </div>
     `;
@@ -251,7 +250,7 @@ export class CalendarEventModal {
         ${rsvpActions()
           .map(
             action => `
-        <button class="btn btn--passive btn--mini" type="button" data-rsvp="${action.status}"
+        <button class="btn-v2 btn-v2--outline" type="button" data-rsvp="${action.status}"
           ${summary.mine === action.status ? 'disabled' : ''}>
           ${summary.mine === action.status ? '✓ ' : ''}${action.label}
         </button>`
@@ -383,7 +382,7 @@ export class CalendarEventModal {
         ${rsvpActions()
           .map(
             action => `
-        <button class="btn btn--passive btn--mini" type="button" data-rsvp="${action.status}"
+        <button class="btn-v2 btn-v2--outline" type="button" data-rsvp="${action.status}"
           ${mine === action.status ? 'disabled' : ''}>
           ${mine === action.status ? '✓ ' : ''}${action.label}
         </button>`
@@ -489,8 +488,7 @@ export class CalendarEventModal {
     );
     if (btn) {
       btn.textContent = this.saved ? _('Remove') : _('+ Add to my cal');
-      btn.classList.toggle('btn--danger', this.saved);
-      btn.classList.toggle('btn--passive', !this.saved);
+      btn.className = `btn-v2 btn-v2--${this.saved ? 'filled btn-v2--danger' : 'outline'}`;
     }
     // Let the (possibly open) grid reload immediately.
     TypedEventBus.getInstance().emit('calendar:saved-changed', {});

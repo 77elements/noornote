@@ -83,8 +83,8 @@ export class FileMetadataProcessor {
         : '';
       const safeUrl = safeHttpUrl(url);
       html += safeUrl
-        ? `<div class="file-metadata-download"><a href="${escapeHtmlAttr(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn">&#x1F4CE; ${escapeHtml(fileName)}${sizeStr}</a></div>`
-        : `<div class="file-metadata-download"><span class="btn btn--disabled">&#x1F4CE; ${escapeHtml(fileName)}${sizeStr}</span></div>`;
+        ? `<div class="file-metadata-download"><a href="${escapeHtmlAttr(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">&#x1F4CE; ${escapeHtml(fileName)}${sizeStr}</a></div>`
+        : `<div class="file-metadata-download"><span class="btn-v2 btn-v2--filled btn-v2--locked">&#x1F4CE; ${escapeHtml(fileName)}${sizeStr}</span></div>`;
     }
 
     processedContent.html = html + processedContent.html;

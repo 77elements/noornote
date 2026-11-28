@@ -77,7 +77,7 @@ export class VideoPlayerService {
     video.dataset.fsInitialized = 'true';
 
     const dlButton = document.createElement('button');
-    dlButton.className = 'btn btn--square';
+    dlButton.className = 'btn-v2 btn-v2--circle btn-v2--filled';
     dlButton.innerHTML =
       '<svg width="20" height="20" style="color:white"><use href="#icon-download"/></svg>';
     dlButton.title = 'Download';

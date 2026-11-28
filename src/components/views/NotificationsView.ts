@@ -21,8 +21,15 @@ import { ModuleLoader } from '../../core/ModuleLoader';
 import type { NotificationsModuleApi } from '../../modules/notifications/contracts';
 import { setupTabClickHandlers, switchTab } from '../../helpers/TabsHelper';
 import { createFocusViewHeader } from '../../helpers/focusViewHeader';
+import { ToastService } from '../../services/ToastService';
 
-type TabType = 'all' | 'mentions' | 'reactions' | 'zaps' | 'replies';
+type TabType =
+  | 'all'
+  | 'mentions'
+  | 'reactions'
+  | 'zaps'
+  | 'replies'
+  | 'sus-spam';
 
 export class NotificationsView extends View {
   private container: HTMLElement;
@@ -88,6 +95,10 @@ export class NotificationsView extends View {
     this.badgeUpdateSubId = this.eventBus.on(
       'notifications:badge-update',
       () => {
+        // Sus tab label is rendered before the orchestrator's initial fetch
+        // lands (bucket still empty → "Sus Spam (0)") — keep it in sync here.
+        this.updateSusSpamTabLabel();
+
         const list = this.container.querySelector('.notifications-view__list');
         const showingEmpty = !!list?.querySelector(
           '.notifications-view__empty'
@@ -115,11 +126,22 @@ export class NotificationsView extends View {
         <button class="tab" data-tab="reactions">${_('Reactions')}</button>
         <button class="tab" data-tab="zaps">${_('Zaps')}</button>
         <button class="tab" data-tab="replies">${_('Replies')}</button>
+        <button class="tab" data-tab="sus-spam" data-sus-tab>${_('Sus Spam')} (${this.notificationsApi?.getSusSpamCount() ?? 0})</button>
+      </div>
+      <div class="notifications-view__sus-actions" data-sus-actions hidden>
+        <button class="btn-v2 btn-v2--filled btn-v2--danger" data-sus-delete-all>${_('Delete & mute all')}</button>
       </div>
       <div class="notifications-view__content">
         <div class="notifications-view__list"></div>
       </div>
     `;
+
+    // Sus Spam: "Delete all" mutes every sus author (NIP-51) + clears the bucket.
+    this.container
+      .querySelector('[data-sus-delete-all]')
+      ?.addEventListener('click', () => {
+        void this.handleDeleteAllSusSpam();
+      });
 
     // Shared heading hook: h1.fv.fv--notifications — screen-reader-only
     // in classic (v1), the focus shell's domain heading on v2
@@ -250,6 +272,12 @@ export class NotificationsView extends View {
       return;
     }
 
+    // Sus Spam tab: render the sus bucket (no pagination, no relay fetch).
+    if (this.activeTab === 'sus-spam') {
+      await this.loadSusSpamBatch(list);
+      return;
+    }
+
     // Show loading indicator + log based on whether this is initial load
     if (this.isInitialLoad()) {
       this.systemLogger.info(
@@ -348,6 +376,11 @@ export class NotificationsView extends View {
       if (notification.meta) {
         itemOptions.meta = notification.meta;
       }
+      // Replies get the manual "Mark as spam" footer (All + Replies tabs)
+      if (notification.type === 'reply') {
+        itemOptions.onMarkSpam = () =>
+          this.handleMarkSpam(notification.event.pubkey);
+      }
       const item = new NotificationItem(itemOptions);
 
       this.notificationItems.push(item);
@@ -367,6 +400,99 @@ export class NotificationsView extends View {
     this.hideLoadingIndicator();
 
     this.isLoading = false;
+  }
+
+  /**
+   * Sus Spam tab: render the sus bucket (spam-bot replies), newest first.
+   * No pagination and no relay fetch — the bucket is memory-only and capped
+   * by the orchestrator's MAX_NOTIFICATIONS.
+   */
+  private async loadSusSpamBatch(list: Element): Promise<void> {
+    this.hasMoreNotifications = false;
+
+    const notifications =
+      this.notificationsApi?.getSusSpamNotifications() ?? [];
+    if (notifications.length === 0) {
+      list.innerHTML = `<div class="notifications-view__empty">${_('No sus spam')}</div>`;
+      this.isLoading = false;
+      return;
+    }
+
+    // Batch-fetch ALL profiles BEFORE rendering (same as the main tabs)
+    const pubkeys = new Set(notifications.map(n => n.event.pubkey));
+    await this.userProfileService.getUserProfiles(Array.from(pubkeys));
+
+    const sentinel = list.querySelector('.infinite-scroll-sentinel');
+    notifications.forEach(notification => {
+      const itemOptions: NotificationItemOptions = {
+        event: notification.event,
+        type: notification.type,
+        timestamp: notification.timestamp,
+        isSusSpam: true,
+        onNotSpam: () => this.handleNotSpam(notification.event.pubkey),
+      };
+      const item = new NotificationItem(itemOptions);
+
+      this.notificationItems.push(item);
+
+      if (sentinel) {
+        list.insertBefore(item.getElement(), sentinel);
+      } else {
+        list.appendChild(item.getElement());
+      }
+    });
+
+    this.isLoading = false;
+  }
+
+  /**
+   * "Not spam" (autor-weit): author is whitelisted; their notifications
+   * return to the main list. Repaint happens via sus-spam:changed →
+   * notifications:filtered → resetAndReload.
+   */
+  private handleNotSpam(pubkey: string): void {
+    this.notificationsApi?.notSpam(pubkey);
+  }
+
+  /**
+   * "Mark as spam" (manual): author joins the sus registry; the notification
+   * re-buckets into the Sus Spam tab ("Delete all" from there). Repaint via
+   * sus-spam:changed → notifications:filtered → resetAndReload.
+   */
+  private handleMarkSpam(pubkey: string): void {
+    this.notificationsApi?.markSpam(pubkey);
+  }
+
+  /**
+   * "Delete all": mute every sus author (NIP-51 via the notifications
+   * module) + clear the bucket. Optimistic: the repaint runs on the
+   * notifications:filtered event, the toast confirms the outcome.
+   */
+  private async handleDeleteAllSusSpam(): Promise<void> {
+    const muted = (await this.notificationsApi?.clearSusSpamByMuting()) ?? 0;
+    if (muted > 0) {
+      ToastService.show(_('Sus authors muted'), 'success');
+    }
+  }
+
+  /**
+   * "Sus Spam (n)" tab label — n = current sus bucket size.
+   */
+  private updateSusSpamTabLabel(): void {
+    const tab = this.container.querySelector('[data-sus-tab]');
+    if (tab) {
+      tab.textContent = `${_('Sus Spam')} (${this.notificationsApi?.getSusSpamCount() ?? 0})`;
+    }
+  }
+
+  /**
+   * Sus actions row ("Delete all") is only visible on the Sus Spam tab.
+   */
+  private updateSusActionsVisibility(): void {
+    const actions = this.container.querySelector('[data-sus-actions]');
+    if (actions instanceof HTMLElement) {
+      actions.hidden = this.activeTab !== 'sus-spam';
+    }
   }
 
   /**
@@ -422,19 +548,22 @@ export class NotificationsView extends View {
    * Get notification type from active tab
    */
   private getNotificationTypeFromTab(): NotificationType | undefined {
-    if (this.activeTab === 'all') {
+    if (this.activeTab === 'all' || this.activeTab === 'sus-spam') {
       return undefined;
     }
 
     // Map tab type to notification type
-    const typeMap: Record<Exclude<TabType, 'all'>, NotificationType> = {
+    const typeMap: Record<
+      Exclude<TabType, 'all' | 'sus-spam'>,
+      NotificationType
+    > = {
       mentions: 'mention',
       reactions: 'reaction',
       zaps: 'zap',
       replies: 'reply',
     };
 
-    return typeMap[this.activeTab as Exclude<TabType, 'all'>];
+    return typeMap[this.activeTab as Exclude<TabType, 'all' | 'sus-spam'>];
   }
 
   /**
@@ -473,6 +602,10 @@ export class NotificationsView extends View {
     this.currentOffset = 0;
     this.hasMoreNotifications = true;
 
+    // Sus tab: refresh the count label + Delete-all visibility
+    this.updateSusSpamTabLabel();
+    this.updateSusActionsVisibility();
+
     // Load first batch
     void this.loadNotificationsBatch();
   }
@@ -483,6 +616,10 @@ export class NotificationsView extends View {
   private async handleNewNotification(
     notification: NotificationEvent
   ): Promise<void> {
+    // Sus Spam tab shows only the sus bucket — live normal notifications
+    // must not render here (sus arrivals repaint via notifications:filtered).
+    if (this.activeTab === 'sus-spam') return;
+
     // Update cache with new notification
     const allNotifications =
       this.notificationsApi?.getAllNotificationEvents() ?? [];
@@ -513,6 +650,10 @@ export class NotificationsView extends View {
     };
     if (notification.meta) {
       itemOptions.meta = notification.meta;
+    }
+    // Live-arriving replies get the manual "Mark as spam" footer too
+    if (notification.type === 'reply') {
+      itemOptions.onMarkSpam = () => this.handleMarkSpam(pubkey);
     }
     const item = new NotificationItem(itemOptions);
 

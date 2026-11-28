@@ -116,8 +116,8 @@ export class ProfileEditor {
         <div class="profile-avatar-section">${this.avatarUploader.render()}</div>
         ${this.renderForm()}
         <div class="profile-edit-actions">
-          <button class="btn btn--passive" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn" data-action="save" disabled>
+          <button class="btn-v2 btn-v2--outline" data-action="cancel">${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="save" disabled>
             <span data-save-text>${_('Sync to Relays')}</span>
             <span data-save-spinner style="display: none;">${_('Saving...')}</span>
           </button>

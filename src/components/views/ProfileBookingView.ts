@@ -203,7 +203,7 @@ export class ProfileBookingView extends View {
           <p class="form__note">
             ${_('%s does not offer a booking page right now.', escapeHtml(ownerName))}
           </p>
-          <div class="l-row--right"><button class="btn btn--passive" data-back>${_('Back to profile')}</button></div>
+          <div class="l-row--right"><button class="btn-v2 btn-v2--outline" data-back>${_('Back to profile')}</button></div>
       
         </div>
     `;
@@ -223,7 +223,7 @@ export class ProfileBookingView extends View {
 
     const nav = `
       <div class="nn-pager">
-        <button class="btn-icon" type="button" data-week-prev ${
+        <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-week-prev ${
           this.weekIndex === 0 ? 'disabled' : ''
         } aria-label="${_('Previous week')}">
           <svg width="18" height="18"><use href="#icon-caret-left"/></svg>
@@ -231,7 +231,7 @@ export class ProfileBookingView extends View {
         <div class="nn-pager__content">
           ${weekStarts.length > 0 ? escapeHtml(this.weekRangeLabel(weekStarts[this.weekIndex]!)) : ''}
         </div>
-        <button class="btn-icon" type="button" data-week-next ${
+        <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-week-next ${
           this.weekIndex >= weekStarts.length - 1 ? 'disabled' : ''
         } aria-label="${_('Next week')}">
           <svg width="18" height="18"><use href="#icon-caret-right"/></svg>
@@ -268,7 +268,7 @@ export class ProfileBookingView extends View {
       ${nav}
       ${grid}
       ${selectedSlot ? this.renderBookingForm(selectedSlot.data) : ''}
-      <div class="l-row--right"><button class="btn btn--passive" data-back>${_('Back to profile')}</button></div>
+      <div class="l-row--right"><button class="btn-v2 btn-v2--outline" data-back>${_('Back to profile')}</button></div>
     `;
 
     this.wireNav(weekStarts);
@@ -317,8 +317,8 @@ export class ProfileBookingView extends View {
             <div class="profile-booking__cancel-form">
               <input class="input input--mini" data-cancel-reason placeholder="${_('Reason (optional)')}" maxlength="200" />
               <div class="profile-booking__cancel-actions">
-                <button class="btn btn--mini" data-cancel-confirm="${escapeHtmlAttr(slot.data.dTag)}">${_('Confirm')}</button>
-                <button class="btn btn--passive btn--mini" data-cancel-abort>${_('Keep')}</button>
+                <button class="btn-v2 btn-v2--filled" data-cancel-confirm="${escapeHtmlAttr(slot.data.dTag)}">${_('Confirm')}</button>
+                <button class="btn-v2 btn-v2--outline" data-cancel-abort>${_('Keep')}</button>
               </div>
             </div>`;
           }
@@ -494,8 +494,8 @@ export class ProfileBookingView extends View {
           </p>
         </div>
         <div class="l-row--end-pair">
-          <button class="btn btn--passive" data-cancel-book>${_('Cancel')}</button>
-          <button class="btn" data-confirm-book ${this.booking ? 'disabled' : ''}>
+          <button class="btn-v2 btn-v2--outline" data-cancel-book>${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-confirm-book ${this.booking ? 'disabled' : ''}>
             ${this.booking ? _('Booking…') : _('Confirm booking')}
           </button>
         </div>
@@ -610,8 +610,8 @@ export class ProfileBookingView extends View {
       </p>
       ${techDetails}
       <div class="l-row">
-        <button class="btn btn--passive" data-ics>${_('Add to calendar (.ics)')}</button>
-        <button class="btn btn--passive" data-done>${_('Done')}</button>
+        <button class="btn-v2 btn-v2--outline" data-ics>${_('Add to calendar (.ics)')}</button>
+        <button class="btn-v2 btn-v2--outline" data-done>${_('Done')}</button>
       </div>
     `;
     this.container

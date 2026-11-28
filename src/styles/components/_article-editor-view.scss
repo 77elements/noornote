@@ -6,6 +6,7 @@
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
 @use '../base/typography' as *;
+@use '../abstracts/utilities' as *;
 @use '../molecules/editor-shell' as *;
 
 .article-editor {
@@ -115,7 +116,8 @@
       font-style: italic;
     }
 
-    ul, ol {
+    ul,
+    ol {
       margin: 0 0 $gap;
       padding-inline-start: $gap * 1.5;
     }
@@ -137,7 +139,8 @@
       margin: $gap 0;
     }
 
-    th, td {
+    th,
+    td {
       border: 1px solid var(--color-2);
       padding: calc($gap / 2);
       text-align: start;
@@ -216,9 +219,7 @@
   // Chip row: buttons flow inline and wrap like words (natural document
   // flow — grid auto-fill can't wrap intrinsic-size tracks, so inline pattern).
   &__recipe-chips {
-    .btn {
-      margin: 0 calc($gap / 2) calc($gap / 2) 0;
-    }
+    margin: 0 calc($gap / 2) calc($gap / 2) 0;
   }
 }
 
@@ -240,6 +241,26 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// The form rows speak the note-composer voice — placeholders carry the
+// field names, the labels stay for screen readers only (the a11y
+// association stays intact). The Published-at row keeps its state span
+// visible (data-published-at-label); the slug input's title attribute
+// carries the identifier warning.
+.article-editor .form__row > label {
+  @extend %visually-hidden;
+}
+
+// The relay globe sits in the footer's split row — the row's gap does
+// the spacing; the base margin (modal-header spacing next to the
+// client-tag icon) would double it.
+.article-editor .post-note-relay-selector {
+  margin-inline-start: 0;
 }

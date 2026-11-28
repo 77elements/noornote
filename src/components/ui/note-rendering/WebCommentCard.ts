@@ -49,7 +49,7 @@ export function renderWebCommentCard(event: NostrEvent): HTMLElement | null {
     <div class="web-comment-card__content">
       <span class="web-comment-card__kicker">${_('Commenting on')}</span>
       <h3 class="web-comment-card__title">${escapeHtml(domain || url)}</h3>
-      <a class="btn btn--mini web-comment-card__open" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">${_('Open page →')}</a>
+      <a class="btn-v2 btn-v2--filled web-comment-card__open" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">${_('Open page →')}</a>
     </div>
   `;
 

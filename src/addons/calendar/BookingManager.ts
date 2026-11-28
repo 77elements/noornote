@@ -262,7 +262,7 @@ export class BookingManager {
       .map(
         (day, index) => `
         <div class="booking-manager__day" data-day-row="${index}">
-          <label class="nn-checkbox nn-checkbox--label-left nn-checkbox--small booking-manager__day-label">
+          <label class="nn-checkbox nn-checkbox--label-left booking-manager__day-label">
             <span>${_(WEEKDAY_LABELS[index] ?? '')}</span>
             <input type="checkbox" data-day-enabled="${index}" ${day.enabled ? 'checked' : ''} />
           </label>
@@ -307,7 +307,7 @@ export class BookingManager {
                        ? `<span class="badge">+${slot.participants.length}</span>`
                        : ''
                    }
-                   <button class="btn btn--passive btn--mini" data-cancel-booking="${escapeHtmlAttr(
+                   <button class="btn-v2 btn-v2--outline" data-cancel-booking="${escapeHtmlAttr(
                      slot.data.dTag
                    )}">${_('Cancel')}</button>`
                   : `<span class="badge badge--accent">${_('Free')}</span>`;
@@ -325,7 +325,7 @@ export class BookingManager {
               <span>${escapeHtml(toLocalDateStr(v.startMs, c.tzOffsetMinutes))} → ${escapeHtml(
                 toLocalDateStr(v.endMs - DAY, c.tzOffsetMinutes)
               )}</span>
-              <button class="btn btn--passive btn--mini" data-vacation-remove="${index}">${_('Remove')}</button>
+              <button class="btn-v2 btn-v2--outline" data-vacation-remove="${index}">${_('Remove')}</button>
             </div>`
           )
           .join('')}</div>`
@@ -335,7 +335,7 @@ export class BookingManager {
       <h2>${_('Booking page')}</h2>
       <p class="form__note">
         ${_('Let people book appointments in your free time. Your availability is public (the slots are regular NIP-52 calendar events); bookings arrive as a private message. Page:')} <a href="/profile/${escapeHtmlAttr(npub)}/book" data-booking-link>${escapeHtmlAttr(bookingUrl)}</a>
-        <button class="btn-icon" data-booking-copy title="${escapeHtmlAttr(_('Copy link'))}">
+        <button class="btn-v2 btn-v2--circle btn-v2--light" data-booking-copy title="${escapeHtmlAttr(_('Copy link'))}">
           <svg width="18" height="18"><use href="#icon-copy-24"/></svg>
         </button>
       </p>
@@ -374,10 +374,10 @@ export class BookingManager {
       <div class="l-row booking-manager__vacation-add">
         <input class="input datepicker" type="date" data-vacation-from aria-label="${escapeHtmlAttr(_('Vacation from'))}" />
         <input class="input datepicker" type="date" data-vacation-to aria-label="${escapeHtmlAttr(_('Vacation to'))}" />
-        <button class="btn btn--passive" data-vacation-add>${_('Add')}</button>
+        <button class="btn-v2 btn-v2--outline" data-vacation-add>${_('Add')}</button>
       </div>
       <div class="l-row--right">
-        <button class="btn" data-booking-save>${_('Save & publish slots')}</button>
+        <button class="btn-v2 btn-v2--filled" data-booking-save>${_('Save & publish slots')}</button>
       </div>
       <h3>${_('Your slots')}</h3>
       ${slotList}
@@ -597,7 +597,7 @@ export class BookingManager {
               <span>${escapeHtml(toLocalDateStr(v.startMs, tz))} → ${escapeHtml(
                 toLocalDateStr(v.endMs - DAY, tz)
               )}</span>
-              <button class="btn btn--passive btn--mini" data-vacation-remove="${index}">${_('Remove')}</button>
+              <button class="btn-v2 btn-v2--outline" data-vacation-remove="${index}">${_('Remove')}</button>
             </div>`
           )
           .join('')}</div>`

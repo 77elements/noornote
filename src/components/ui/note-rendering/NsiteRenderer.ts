@@ -79,12 +79,12 @@ export class NsiteRenderer {
         <div class="nsite-card__actions">
           ${
             url
-              ? `<a href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer" class="btn btn--medium">↗ Open website</a>`
+              ? `<a href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">↗ Open website</a>`
               : ''
           }
           ${
             source && /^https?:\/\//.test(source)
-              ? `<a href="${escapeHtmlAttr(source)}" target="_blank" rel="noopener noreferrer" class="btn btn--passive btn--medium">${_('Source code ↗')}</a>`
+              ? `<a href="${escapeHtmlAttr(source)}" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--outline">${_('Source code ↗')}</a>`
               : ''
           }
         </div>
@@ -92,7 +92,7 @@ export class NsiteRenderer {
           aggregateHash
             ? `<div class="nsite-card__hash">
                 <span class="nsite-card__hash-value">${escapeHtml(aggregateHash.slice(0, 16))}…</span>
-                <button class="btn-icon nsite-card__hash-copy" data-hash="${escapeHtmlAttr(aggregateHash)}" aria-label="${_('Copy site hash')}" title="${_('Copy full aggregate hash')}">
+                <button class="btn-v2 btn-v2--circle btn-v2--light nsite-card__hash-copy" data-hash="${escapeHtmlAttr(aggregateHash)}" aria-label="${_('Copy site hash')}" title="${_('Copy full aggregate hash')}">
                   <svg width="14" height="14"><use href="#icon-copy"/></svg>
                 </button>
               </div>`

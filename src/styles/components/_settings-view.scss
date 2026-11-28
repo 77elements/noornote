@@ -39,8 +39,8 @@
   }
 }
 
-// Remove bottom margin from title inside l-spread
-.l-spread .settings-title {
+// Remove bottom margin from title inside l-row--split
+.l-row--split .settings-title {
   margin-bottom: 0;
 }
 
@@ -153,11 +153,19 @@
 }
 
 // Add new relay form
-.relay-add-form {
+.input-add-row {
   display: grid;
-  grid-auto-flow: column;
+  // Input stretches (minmax(0, 1fr)), the Add button keeps its content
+  // width. Rows pinned to the v2 button rhythm (32px incl. border) —
+  // the input follows the button height instead of inflating the row.
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-auto-rows: 2rem;
   gap: $gap;
   margin-bottom: $gap;
+
+  .input {
+    padding: 0 calc($gap * 0.75);
+  }
 }
 
 // Relay list
@@ -537,10 +545,6 @@
     grid-auto-columns: 1fr;
   }
 
-  .relay-add-form {
-    grid-auto-flow: row;
-  }
-
   .settings-grid {
     grid-template-columns: 1fr;
   }
@@ -658,6 +662,16 @@
   gap: $gap;
   margin-bottom: $gap * 2;
   padding-top: $gap;
+
+  // Compact control pair: input + Search both bottom out at a 32px
+  // total height (the settings-form molecules default to the big
+  // touch-target sizes).
+  .input,
+  .hashtag-search-btn {
+    height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
 // Override ui-list__item layout for subscription items

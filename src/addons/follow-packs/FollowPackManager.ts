@@ -185,7 +185,7 @@ export class FollowPackManager {
       const teaser = document.createElement('div');
       teaser.className = 'follow-packs__teaser';
       teaser.innerHTML = `
-        <button class="btn follow-packs__btn-create">${_('Create New Follow Pack')}</button>
+        <button class="btn-v2 btn-v2--filled follow-packs__btn-create">${_('Create New Follow Pack')}</button>
       `;
       wrapper.appendChild(teaser);
 
@@ -239,7 +239,7 @@ export class FollowPackManager {
         </div>
         ${
           this.authService.isCurrentUser(pack.authorPubkey)
-            ? `<div class="l-row--right"><button class="btn btn--small btn--passive follow-packs__btn-card-share" title="${escapeHtmlAttr(_('Share this pack to your timeline'))}">${_('Share')}</button></div>`
+            ? `<div class="l-row--right"><button class="btn-v2 btn-v2--outline follow-packs__btn-card-share" title="${escapeHtmlAttr(_('Share this pack to your timeline'))}">${_('Share')}</button></div>`
             : ''
         }
       </div>
@@ -319,24 +319,24 @@ export class FollowPackManager {
     header.innerHTML = `
       ${coverHtml}
       <div class="follow-packs__detail-info">
-        <div class="l-spread">
+        <div class="l-row--split">
           <h2 class="follow-packs__detail-title">${escapeHtml(pack.title)}</h2>
-          ${this.onOpenDetail ? '' : `<button class="follow-packs__back-btn btn btn--medium btn--passive">&larr; Back</button>`}
+          ${this.onOpenDetail ? '' : `<button class="btn-v2 btn-v2--outline follow-packs__back-btn">&larr; Back</button>`}
         </div>
         ${pack.description ? `<p class="follow-packs__detail-desc">${escapeHtml(pack.description)}</p>` : ''}
         <div class="follow-packs__detail-meta">
           <span class="follow-packs__detail-author-label">by </span>
           <span class="follow-packs__detail-author-mention"></span>
-          <button class="follow-packs__dm-btn btn-icon" title="${escapeHtmlAttr(_('Send DM'))}">
+          <button class="follow-packs__dm-btn btn-v2 btn-v2--circle btn-v2--light" title="${escapeHtmlAttr(_('Send DM'))}">
             <svg width="16" height="16"><use href="#icon-email"/></svg>
           </button>
           <span>${pack.userPubkeys.length} people</span>
         </div>
         <div class="follow-packs__detail-actions">
-          <button class="btn follow-packs__btn-follow-all">${_('Follow All')}</button>
-          <button class="btn btn--passive follow-packs__btn-see-notes">${_('See Notes')}</button>
-          ${isOwner ? `<button class="btn btn--secondary follow-packs__btn-edit">${_('Edit List')}</button>` : ''}
-          ${isOwner ? `<button class="btn btn--passive follow-packs__btn-share" title="${escapeHtmlAttr(_('Share this pack to your timeline'))}">${_('Share in TL')}</button>` : ''}
+          <button class="btn-v2 btn-v2--filled follow-packs__btn-follow-all">${_('Follow All')}</button>
+          <button class="btn-v2 btn-v2--outline follow-packs__btn-see-notes">${_('See Notes')}</button>
+          ${isOwner ? `<button class="btn-v2 btn-v2--outline follow-packs__btn-edit">${_('Edit List')}</button>` : ''}
+          ${isOwner ? `<button class="btn-v2 btn-v2--outline follow-packs__btn-share" title="${escapeHtmlAttr(_('Share this pack to your timeline'))}">${_('Share in TL')}</button>` : ''}
         </div>
       </div>
     `;
@@ -472,9 +472,9 @@ export class FollowPackManager {
     const header = document.createElement('div');
     header.className = 'follow-packs__edit-header';
     header.innerHTML = `
-      <div class="l-spread">
+      <div class="l-row--split">
         <h2 class="follow-packs__detail-title">${heading}</h2>
-        <button class="follow-packs__back-btn btn btn--medium btn--passive">${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--outline follow-packs__back-btn">${_('Cancel')}</button>
       </div>
     `;
     wrapper.appendChild(header);
@@ -501,7 +501,7 @@ export class FollowPackManager {
           <input type="text" class="input" data-field="coverImage"
                  value="${escapeHtmlAttr(this.editCoverImage)}" placeholder="https://..." />
           <input type="file" accept="image/*" style="display:none" data-cover-file-input />
-          <button type="button" class="btn btn--secondary follow-packs__edit-add-btn" data-cover-upload title="${escapeHtmlAttr(_('Upload image'))}">
+          <button type="button" class="btn-v2 btn-v2--outline follow-packs__edit-add-btn" data-cover-upload title="${escapeHtmlAttr(_('Upload image'))}">
             <svg width="16" height="16"><use href="#icon-upload"/></svg>
           </button>
         </div>
@@ -606,7 +606,7 @@ export class FollowPackManager {
     addRow.appendChild(userSearch.getElement());
 
     const addBtn = document.createElement('button');
-    addBtn.className = 'btn follow-packs__edit-add-btn';
+    addBtn.className = 'btn-v2 btn-v2--filled follow-packs__edit-add-btn';
     addBtn.textContent = _('Add');
     addBtn.disabled = true;
     addRow.appendChild(addBtn);
@@ -634,7 +634,7 @@ export class FollowPackManager {
     const actions = document.createElement('div');
     actions.className = 'follow-packs__edit-actions';
     actions.innerHTML = `
-      <button class="btn follow-packs__btn-publish">${publishLabel}</button>
+      <button class="btn-v2 btn-v2--filled follow-packs__btn-publish">${publishLabel}</button>
     `;
     wrapper.appendChild(actions);
 
@@ -732,7 +732,7 @@ export class FollowPackManager {
             <div class="follow-packs__member-name">${escapeHtml(name)}</div>
           </div>
         </div>
-        <button class="follow-packs__member-action-btn btn btn--passive btn--medium"
+        <button class="btn-v2 btn-v2--outline follow-packs__member-action-btn"
                 data-pubkey="${pubkey}">${_('Remove')}</button>
       `;
 
@@ -974,10 +974,10 @@ export class FollowPackManager {
 
     // Header
     const header = document.createElement('div');
-    header.className = 'l-spread follow-packs__section-header';
+    header.className = 'l-row--split follow-packs__section-header';
     header.innerHTML = `
       <h2>${escapeHtml(pack.title)}</h2>
-      <button class="follow-packs__back-btn btn btn--medium btn--passive">&larr; Back</button>
+      <button class="btn-v2 btn-v2--outline follow-packs__back-btn">&larr; Back</button>
     `;
     wrapper.appendChild(header);
 

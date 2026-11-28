@@ -28,11 +28,16 @@
  *
  * The build stays red until every occurrence is migrated to a token/component.
  */
+import { existsSync } from "fs";
+
 const lsScss = Bun.spawnSync(["git", "ls-files", "*.scss"]);
 const scssFiles = lsScss.stdout
   .toString()
   .split("\n")
-  .filter(file => file.endsWith(".scss"));
+  .filter(file => file.endsWith(".scss"))
+  // Skip index entries whose file no longer exists on disk (staged/
+  // unstaged deletions — git ls-files is stale until the next commit).
+  .filter(file => existsSync(file));
 const lsTs = Bun.spawnSync(["git", "ls-files", "*.ts"]);
 const tsFiles = lsTs.stdout
   .toString()
@@ -42,7 +47,10 @@ const tsFiles = lsTs.stdout
       file.startsWith("src/") &&
       file.endsWith(".ts") &&
       !file.endsWith(".test.ts")
-  );
+  )
+  // Skip index entries whose file no longer exists on disk (staged/
+  // unstaged deletions — git ls-files is stale until the next commit).
+  .filter(file => existsSync(file));
 
 const COLOR_SOURCE = "src/styles/abstracts/_variables.scss";
 const TYPO_SOURCE = "src/styles/base/_typography.scss";

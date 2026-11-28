@@ -129,13 +129,10 @@
 }
 
 // Thread context item (standalone - no specificity)
-// Reusable thread context content styling
+// Reusable thread context content styling. Plain inline text — the row
+// (.thread-context-item) owns nowrap + the single ellipsis.
 .thread-context-content {
   @extend %small;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--color-3);
 }
 
@@ -151,17 +148,31 @@
 }
 
 .thread-context-item {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: auto;
-  align-items: center;
-  gap: calc($gap / 2);
+  // Inline row (NOT a grid): the migration's auto-flow column stretched its
+  // auto tracks across the full row width — short context rows spread their
+  // arrow/avatar/content apart instead of packing left. The inline pattern
+  // packs naturally and the row itself carries the single ellipsis.
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   // Thin band with a dim left accent line (no background pill) — the Noor jadÄ«d
   // thread-context language, reused across TV, SNV and notifications.
   padding: calc($gap / 8) 0 calc($gap / 8) calc($gap * 0.75);
   border-inline-start: 2px solid var(--color-2);
   cursor: pointer;
   transition: all 0.2s ease;
+
+  .thread-context-arrow {
+    margin-inline-end: calc($gap / 2);
+  }
+
+  .profile-pic--mini {
+    // Global img rules force block — the avatar must ride the text line.
+    display: inline-block;
+    vertical-align: text-bottom;
+    margin-inline-end: calc($gap / 2);
+  }
 
   &:hover {
     border-inline-start-color: var(--color-3);
@@ -347,12 +358,16 @@
 }
 
 // Repost header (standalone)
+// Inline row (NOT a grid): the migration's auto-flow column stretched its
+// auto tracks — icon left, name centered, "reposted" pushed right. Inline
+// packs everything left-dense again; the row carries the single ellipsis.
 .repost-header {
   @extend %small;
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: calc($gap / 2);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
   color: var(--color-3);
   // Bottom-only: the outer repost card's 16px padding provides the top inset.
   margin: 0 0 calc($gap * 0.75);
@@ -360,8 +375,9 @@
 
 // Repost icon (standalone)
 .repost-icon {
-  display: grid;
-  align-items: center;
+  display: inline-block;
+  vertical-align: text-bottom;
+  margin-inline-end: calc($gap / 2);
   width: 16px;
   height: 20px;
   line-height: 20px;
@@ -375,7 +391,7 @@
 
 // Repost header alignment
 .repost-header .user-mention {
-  line-height: 20px;
+  margin-inline-end: calc($gap / 2);
 }
 
 .repost-label {
@@ -579,24 +595,3 @@
 // Right Pane (RSS Mode): compact the timeline (TV) into a scannable list — text clamped to 3
 // lines, no media, no action bar. The note opened in the right pane (scc) stays full. The
 // `layout--rss` marker is set by LayoutService; it otherwise behaves exactly like right-pane.
-.layout--rss .timeline {
-  .note-media,
-  .note-video-wrap,
-  .youtube-embed-wrapper,
-  .quote-box {
-    display: none;
-  }
-
-  .event-content {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .isl,
-  .show-more-link {
-    display: none;
-  }
-}

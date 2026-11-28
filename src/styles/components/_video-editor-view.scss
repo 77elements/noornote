@@ -136,7 +136,6 @@
     }
   }
 
-
   // Thumbnail input with upload button
   &__thumb-input {
     display: grid;
@@ -145,4 +144,11 @@
   }
 
   // Footer with toolbar and actions is inherited from %editor-form-shell.
+}
+
+// The relay globe sits in the footer's split row — the row's gap does
+// the spacing; the base margin (modal-header spacing next to the
+// client-tag icon) would double it.
+.video-editor .post-note-relay-selector {
+  margin-inline-start: 0;
 }

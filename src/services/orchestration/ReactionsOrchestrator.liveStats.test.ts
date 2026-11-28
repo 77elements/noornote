@@ -99,6 +99,11 @@ vi.mock('../../lists/mutes', async () => {
   return mutesMock;
 });
 
+vi.mock('../SusSpamService', async () => {
+  const { susSpamMock } = await import('./orchestratorTestMocks');
+  return susSpamMock;
+});
+
 const { verificationMock } = vi.hoisted(() => ({
   verificationMock: {
     verifyEvent: vi.fn(

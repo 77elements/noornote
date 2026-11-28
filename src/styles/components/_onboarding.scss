@@ -80,10 +80,6 @@
   text-align: center;
   margin: $gap;
 
-  .btn {
-    border-radius: $radius-2xl;
-  }
-
   .auth-hint {
     margin-top: $gap;
     color: var(--color-3);
@@ -397,10 +393,6 @@
 .web-onboarding-action {
   text-align: center;
   margin: $gap * 2 0;
-
-  .btn {
-    min-width: 200px;
-  }
 }
 
 .web-onboarding-info {

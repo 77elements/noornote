@@ -24,7 +24,6 @@ import { ToastService } from '../../services/ToastService';
 import { ModalService } from '../../services/ModalService';
 import { AuthService } from '../../services/AuthService';
 import { AddonLoader } from '../AddonLoader';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { SystemLogger } from '../../services/SystemLogger';
 import { ModuleLoader } from '../../core/ModuleLoader';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
@@ -38,7 +37,6 @@ import {
 import { InfiniteScroll } from '../../components/ui/InfiniteScroll';
 import { getViewNavigationController } from '../../services/ViewNavigationController';
 import type { TimelineConfig } from '../../components/timeline/TimelineConfig';
-import { isBulkDeleteEnabled, setBulkDeleteEnabled } from './index';
 import type { TimelineModuleApi } from '../../modules/timeline/contracts';
 import type { PostsModuleApi } from '../../modules/posts/contracts';
 import type { ProfileModuleApi } from '../../modules/profile/contracts';
@@ -84,8 +82,6 @@ export class BulkDeleteView extends View {
   private contentEl: HTMLElement | null = null;
   private enableSwitch: Switch | null = null;
   private toggleSubId: string | null = null;
-  /** v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand). */
-  private v2OnDemand = false;
 
   private range: DateRangeResult | null = null;
   private notes: NostrEvent[] = [];
@@ -108,6 +104,9 @@ export class BulkDeleteView extends View {
   private summary: { total: number; contacted: number; sent: number } | null =
     null;
   private lastHost: { host: string; ok: boolean } | null = null;
+  /** Last observed relay count of the silent broadcast — the closure
+   * line's number once the summary cleared (job fully resolved). */
+  private lastRelayTotal = 0;
   private progressRaf = 0;
   private pollTimer = 0;
   private progressUnsub: (() => void) | null = null;
@@ -118,51 +117,14 @@ export class BulkDeleteView extends View {
     this.container.className =
       'view-content view-content--addon view-content--addon-bulk-delete';
 
-    // v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand) —
-    // pure on-demand: a tool has no always-on reason, and entering the
-    // object IS enabling (no switch in v2). Released in destroy().
-    this.v2OnDemand = isFocusUiEnabled();
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('bulk-delete');
-    }
-
-    const enabled = isBulkDeleteEnabled();
-
-    if (!this.v2OnDemand) {
-      this.enableSwitch = new Switch({
-        label: '',
-        checked: enabled,
-        onChange: checked => {
-          setBulkDeleteEnabled(checked);
-          TypedEventBus.getInstance().emit('bulk-delete:addon-toggle', {
-            enabled: checked,
-          });
-          ToastService.show(
-            checked
-              ? _('%s enabled', _('Bulk delete'))
-              : _('%s disabled', _('Bulk delete')),
-            'success'
-          );
-          if (checked) this.mountContent();
-          else this.unmountContent();
-        },
-      });
-    }
+    // v2 on-demand object lifecycle — pure on-demand: a tool has no
+    // always-on reason, and entering the object IS enabling (no switch
+    // in v2). Released in destroy().
+    void AddonLoader.getInstance().ensureLoaded('bulk-delete');
 
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Bulk delete')}</h1>
-        ${
-          this.v2OnDemand
-            ? ''
-            : `<section class="section">
-          <div class="setting">
-            <span class="setting__label">${_('Enable Bulk delete')}</span>
-            <div class="setting__control">${this.enableSwitch?.render() ?? ''}</div>
-            <p class="setting__desc">${_('Pick a time range or search your own posts, then select them and delete in bulk. Each deletion is a NIP-09 request broadcast to relays in the background, relays may honor it or not. Deletion is not guaranteed and cannot be undone.')}</p>
-          </div>
-        </section>`
-        }
         <div data-addon-content="bulk-delete"></div>
       </div>
     `;
@@ -173,7 +135,7 @@ export class BulkDeleteView extends View {
       '[data-addon-content="bulk-delete"]'
     );
 
-    if (enabled || this.v2OnDemand) this.mountContent();
+    this.mountContent();
 
     if (this.enableSwitch) {
       this.toggleSubId = TypedEventBus.getInstance().on(
@@ -216,27 +178,25 @@ export class BulkDeleteView extends View {
     this.container.innerHTML = '';
     // v2 on-demand release: leaving the object ALWAYS releases the addon —
     // a tool has no always-on reason.
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().deactivateOnDemand('bulk-delete');
-    }
+    void AddonLoader.getInstance().deactivateOnDemand('bulk-delete');
   }
 
   private mountContent(): void {
     if (!this.contentEl) return;
     this.contentEl.innerHTML = `
-      <div class="l-row--right bulk-delete__bar">
-        <button class="btn" data-action="pick-search">${_('Select by search term')}</button>
-        <button class="btn" data-action="pick-range">${_('Select time range')}</button>
+      <div class="l-row--split bulk-delete__bar">
+        <div>
+          <button class="btn-v2 btn-v2--filled" data-action="pick-search">${_('Select by search term')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="pick-range">${_('Select time range')}</button>
+        </div>
+        <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-selected" disabled>${_('Delete selected (%s)', '0')}</button>
       </div>
+      <div class="bulk-delete__progress" data-progress></div>
       <div class="l-row--split bulk-delete__range-row">
         <span class="bulk-delete__range" data-range></span>
         <a href="#" data-action="select-all">${_('Select all visible')}</a>
       </div>
       <div class="ui-list" data-list></div>
-      <div class="bulk-delete__footer" data-footer hidden>
-        <button class="btn btn--danger" data-action="delete-selected" disabled>${_('Delete selected (%s)', '0')}</button>
-        <div class="bulk-delete__progress" data-progress></div>
-      </div>
     `;
 
     this.contentEl
@@ -458,6 +418,7 @@ export class BulkDeleteView extends View {
     const result = await pickDateRange({
       title: _('Select Time Range'),
       confirmLabel: _('Show Notes'),
+      showCloseButton: false,
     });
     if (!result) return;
     this.range = result;
@@ -724,9 +685,6 @@ export class BulkDeleteView extends View {
     const list = this.contentEl?.querySelector(
       '[data-list]'
     ) as HTMLElement | null;
-    const footer = this.contentEl?.querySelector(
-      '[data-footer]'
-    ) as HTMLElement | null;
     if (!list) return;
 
     if (this.loading && this.notes.length === 0) {
@@ -735,7 +693,6 @@ export class BulkDeleteView extends View {
           ? _('Searching your posts…')
           : _('Loading your notes...');
       list.innerHTML = `<div class="bulk-delete__empty pulsate">${msg}</div>`;
-      if (footer) footer.hidden = true;
       return;
     }
     if (this.notes.length === 0) {
@@ -746,12 +703,10 @@ export class BulkDeleteView extends View {
             ? _('No posts found in this range.')
             : _('No posts found.');
       list.innerHTML = `<div class="bulk-delete__empty">${msg}</div>`;
-      if (footer) footer.hidden = true;
       return;
     }
 
     list.innerHTML = this.notes.map(n => this.renderRow(n)).join('');
-    if (footer) footer.hidden = false;
     this.updateDeleteButton();
   }
 
@@ -862,8 +817,8 @@ export class BulkDeleteView extends View {
           <input type="text" class="input" data-search-input placeholder="${_('Search terms...')}" value="${escapeHtml(initial)}" />
         </div>
         <div class="date-range-selector__actions">
-          <button class="btn btn--secondary" data-search-cancel>${_('Cancel')}</button>
-          <button class="btn" data-search-confirm>${_('Search')}</button>
+          <button class="btn-v2 btn-v2--outline" data-search-cancel>${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-search-confirm>${_('Search')}</button>
         </div>
       `;
 
@@ -872,7 +827,7 @@ export class BulkDeleteView extends View {
         content: container,
         width: '380px',
         height: 'auto',
-        showCloseButton: true,
+        showCloseButton: false,
         closeOnOverlay: true,
         closeOnEsc: true,
         onClose: () => {
@@ -1012,6 +967,7 @@ export class BulkDeleteView extends View {
     const postsApi = ModuleLoader.getInstance().getApi<PostsModuleApi>('posts');
     const next = await (postsApi?.getDeleteProgressSummary() ??
       Promise.resolve(null));
+    if (next) this.lastRelayTotal = next.total;
     if (this.summary !== null && next === null) this.justCompleted = true;
     this.summary = next;
     this.scheduleProgressRender();
@@ -1044,10 +1000,12 @@ export class BulkDeleteView extends View {
     const firstPassRunning =
       (!!s && s.contacted < s.total) || (this.dispatching && !s);
     if (firstPassRunning) {
+      // The inline runner (shared .loading-spinner, scoped sizing below)
+      // marks the broadcast as active — it disappears with completion.
       const head =
         this.deleteNoteCount > 0
-          ? `<p class="bulk-delete__progress-head pulsate">${_('Deleting %s…', tn('%s post', '%s posts', this.deleteNoteCount, String(this.deleteNoteCount)))}</p>`
-          : `<p class="bulk-delete__progress-head pulsate">${_('Broadcasting deletion in the background…')}</p>`;
+          ? `<p class="bulk-delete__progress-head pulsate"><span class="loading-spinner bulk-delete__spinner"></span>${_('Deleting %s…', tn('%s post', '%s posts', this.deleteNoteCount, String(this.deleteNoteCount)))}</p>`
+          : `<p class="bulk-delete__progress-head pulsate"><span class="loading-spinner bulk-delete__spinner"></span>${_('Broadcasting deletion in the background…')}</p>`;
       let relayLine = '';
       if (this.lastHost && s) {
         const dotClass = this.lastHost.ok
@@ -1061,12 +1019,12 @@ export class BulkDeleteView extends View {
 
     // First pass done for a delete this view started → closure (dead relays still retry silently).
     if (s && this.deleteNoteCount > 0) {
-      el.innerHTML = `<p class="bulk-delete__progress-head">${_('Deletion broadcast sent.')}</p>`;
+      el.innerHTML = `<p class="bulk-delete__progress-head">${_('Deletion request sent to %s relays.', tn('%s relay', '%s relays', s.total))}</p>`;
       return;
     }
 
     el.innerHTML = this.justCompleted
-      ? `<p class="bulk-delete__progress-head">${_('Deletion broadcast complete.')}</p>`
+      ? `<p class="bulk-delete__progress-head">${_('Deletion request sent to %s relays.', tn('%s relay', '%s relays', this.lastRelayTotal))}</p>`
       : '';
   }
 }

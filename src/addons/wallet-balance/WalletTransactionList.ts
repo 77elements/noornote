@@ -95,7 +95,7 @@ export class WalletTransactionList {
         <p class="wallet-tx-list__placeholder">${_('Wallet not connected')}</p>
         <div class="wallet-tx-list__connect-hint">
           <p>${_('Connect your Lightning wallet to see your balance and transactions here.')}</p>
-          <button type="button" class="btn btn--passive" data-action="open-zap-settings">${_('Open Zap Settings')}</button>
+          <button type="button" class="btn-v2 btn-v2--outline" data-action="open-zap-settings">${_('Open Zap Settings')}</button>
         </div>
       `;
       return;

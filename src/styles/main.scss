@@ -119,7 +119,6 @@
 @use 'components/welcome-hero';
 @use 'components/relay-browser';
 @use 'components/addons-view';
-@use 'components/addons-overview';
 @use 'components/lists-overview';
 @use 'components/profile-booking';
 @use 'components/follow-packs';
@@ -148,17 +147,14 @@
 
 // 4. Molecules - Combinations of atoms
 @use 'molecules/layouts';
-@use 'molecules/back-bar';
 @use 'molecules/buttons';
 @use 'molecules/sections';
-@use 'molecules/nav-list';
 @use 'molecules/carousel';
 @use 'molecules/pager';
 @use 'molecules/tabs';
 @use 'molecules/ui-list';
 @use 'molecules/forms';
 @use 'molecules/cards';
-@use 'molecules/navigation';
 @use 'molecules/media';
 @use 'molecules/messages';
 @use 'molecules/follow-dropdown';
@@ -166,20 +162,13 @@
 @use 'molecules/nn-ui-toggle';
 @use 'molecules/editor-shell';
 @use 'molecules/lists';
-@use 'molecules/user-login-bar';
-@use 'molecules/mobile-header';
 @use 'molecules/list-view';
 @use 'molecules/search-view';
 @use 'molecules/sidebar-widget';
 
 // 5. Organisms - Complex UI sections
-@use 'organisms/sidebar';
-@use 'organisms/nav-wheel';
 @use 'organisms/note-header';
 @use 'organisms/note-menu';
-
-// 6. Templates - Page-level layouts
-@use 'templates/main-layout';
 
 // 7. Utilities - Helper classes
 @use 'abstracts/utilities';

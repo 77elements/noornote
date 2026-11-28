@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { parseFocusUrl, stripSccQueryParam } from './focusUrlState';
+import {
+  parseFocusUrl,
+  parseDetachedUrl,
+  stripSccQueryParam,
+} from './focusUrlState';
 
 /**
  * Regression tests for the focus URL → state mapper (v2 history sync):
@@ -29,10 +33,33 @@ describe('parseFocusUrl', () => {
       defId: 'messages',
       kind: 'list',
     });
-    expect(parseFocusUrl('/lists')).toEqual({
+    expect(parseFocusUrl('/messages/new-message')).toEqual({
+      defId: 'messages',
+      kind: 'secondary',
+    });
+    expect(parseFocusUrl('/messages/npub1abc')).toEqual({
+      defId: 'messages',
+      kind: 'detail',
+      param: 'npub1abc',
+    });
+    expect(parseFocusUrl('/lists')).toBe(null);
+    expect(parseFocusUrl('/lists/bookmarks')).toEqual({
       defId: 'bookmarks',
       kind: 'list',
     });
+    expect(parseFocusUrl('/lists/tribes')).toEqual({
+      defId: 'tribes',
+      kind: 'list',
+    });
+    expect(parseFocusUrl('/lists/follows')).toEqual({
+      defId: 'follows',
+      kind: 'list',
+    });
+    expect(parseFocusUrl('/lists/muted')).toEqual({
+      defId: 'muted',
+      kind: 'list',
+    });
+    // Legacy one-segment aliases keep parsing old links.
     expect(parseFocusUrl('/tribes')).toEqual({
       defId: 'tribes',
       kind: 'list',
@@ -49,6 +76,7 @@ describe('parseFocusUrl', () => {
       defId: 'muted',
       kind: 'list',
     });
+    expect(parseFocusUrl('/lists/unknown')).toBe(null);
     expect(parseFocusUrl('/live-streams')).toEqual({
       defId: 'live-streams',
       kind: 'list',
@@ -163,6 +191,18 @@ describe('parseFocusUrl', () => {
     expect(parseFocusUrl('/profile/edit')).toEqual({
       defId: 'profile',
       kind: 'secondary',
+    });
+  });
+
+  it('maps the article composer secondaries (new + edit mode)', () => {
+    expect(parseFocusUrl('/articles/post')).toEqual({
+      defId: 'articles',
+      kind: 'secondary',
+    });
+    expect(parseFocusUrl('/articles/edit/naddr1abc')).toEqual({
+      defId: 'articles',
+      kind: 'secondary',
+      param: 'naddr1abc',
     });
   });
 
@@ -313,6 +353,46 @@ describe('parseFocusUrl', () => {
     expect(parseFocusUrl('/addons')).toBeNull();
     expect(parseFocusUrl('/mutes')).toBeNull();
     expect(parseFocusUrl('/')).toBeNull();
+  });
+
+  /**
+   * Ownerless detached details (zapstore app, epub reader, booking page,
+   * relay browser) own no focus object — their deep links parse via
+   * parseDetachedUrl and render detached in the active column. The
+   * encoded params decode like the classic route callbacks.
+   */
+  it('maps the detached-detail deep links', () => {
+    expect(
+      parseDetachedUrl(
+        '/zapstore/naddr1qvzqqqr7pvpzpaf8e7tsecnquapxzg2t7cfw3a66t8d3sd0d0eq9xvnv8aj7y'
+      )
+    ).toEqual({
+      viewType: 'zapstore',
+      param:
+        'naddr1qvzqqqr7pvpzpaf8e7tsecnquapxzg2t7cfw3a66t8d3sd0d0eq9xvnv8aj7y',
+    });
+    expect(
+      parseDetachedUrl('/reader/https%3A%2F%2Fexample.com%2Fbook.epub')
+    ).toEqual({
+      viewType: 'epub-reader',
+      param: 'https://example.com/book.epub',
+    });
+    expect(parseDetachedUrl('/relay/wss%3A%2F%2Fnos.lol')).toEqual({
+      viewType: 'relay-browser',
+      param: 'wss://nos.lol',
+    });
+    expect(parseDetachedUrl('/profile/npub1abc/book')).toEqual({
+      viewType: 'profile-booking',
+      param: 'npub1abc',
+    });
+  });
+
+  it('returns null for non-detached paths', () => {
+    expect(parseDetachedUrl('/timeline')).toBeNull();
+    expect(parseDetachedUrl('/profile/npub1abc')).toBeNull();
+    expect(parseDetachedUrl('/profile/npub1abc/edit')).toBeNull();
+    expect(parseDetachedUrl('/reader')).toBeNull();
+    expect(parseDetachedUrl('/zapstore/naddr1abc/extra')).toBeNull();
   });
 
   /**

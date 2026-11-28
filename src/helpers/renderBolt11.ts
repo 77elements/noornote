@@ -34,7 +34,7 @@ function renderBolt11Card(match: Bolt11Match): string {
       <span class="bolt11-invoice__label">${_('Lightning Invoice')}</span>
     </div>
     <div class="bolt11-invoice__amount">${amountStr} sats</div>
-    <button class="btn bolt11-invoice__pay" type="button">${_('Pay')}</button>
+    <button class="btn-v2 btn-v2--filled bolt11-invoice__pay" type="button">${_('Pay')}</button>
   </div>`;
 }
 

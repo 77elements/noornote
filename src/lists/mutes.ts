@@ -1319,13 +1319,13 @@ export class MuteListView extends View {
 
         <div class="mute-list-actions">
           <div class="mute-list-actions__group">
-            <button class="btn btn--mini" id="sync-from-relays-btn">${_('Sync from Relays')}</button>
-            <button class="btn btn--mini" id="sync-to-relays-btn">${_('Sync to Relays')}</button>
+            <button class="btn-v2 btn-v2--filled" id="sync-from-relays-btn">${_('Sync from Relays')}</button>
+            <button class="btn-v2 btn-v2--filled" id="sync-to-relays-btn">${_('Sync to Relays')}</button>
           </div>
 
           <div class="mute-list-actions__group">
-            <button class="btn btn--mini btn--passive" id="save-to-file-btn">${_('Save to File')}</button>
-            <button class="btn btn--mini btn--passive" id="restore-from-file-btn">${_('Restore from File')}</button>
+            <button class="btn-v2 btn-v2--outline" id="save-to-file-btn">${_('Save to File')}</button>
+            <button class="btn-v2 btn-v2--outline" id="restore-from-file-btn">${_('Restore from File')}</button>
           </div>
         </div>
       </div>
@@ -1431,7 +1431,7 @@ export class MuteListView extends View {
               <a href="/profile/${npub}" class="mention-link mention-link--bg" data-profile-pubkey="${pubkey}">
                 <img class="profile-pic profile-pic--mini" src="${escapeHtmlAttr(avatarUrl)}" alt="${escapeHtmlAttr(username)}" width="18" height="18" loading="lazy" decoding="async" />${escapeHtml(username)}</a></span>${lockIcon}
           </div>
-          <button class="btn btn--passive btn--medium unmute-user-btn" data-pubkey="${pubkey}">
+          <button class="btn-v2 btn-v2--outline unmute-user-btn" data-pubkey="${pubkey}">
             ${_('Unmute')}
           </button>
         </div>
@@ -1471,7 +1471,7 @@ export class MuteListView extends View {
             </div>
             <span class="mute-list-item__event-id" title="${eventId}">${shortId}${lockIcon}</span>
           </div>
-          <button class="btn btn--passive btn--medium unmute-thread-btn" data-event-id="${eventId}">
+          <button class="btn-v2 btn-v2--outline unmute-thread-btn" data-event-id="${eventId}">
             ${_('Unmute')}
           </button>
         </div>
@@ -1863,7 +1863,7 @@ export class MuteListManager {
       if (hasUsers) {
         html += `
           <div class="mute-section">
-            <div class="mute-section__header l-spread">
+            <div class="mute-section__header l-row--split">
               <h2 class="small">${_('Muted Users')}</h2>
               <span class="badge">${this.allItemsWithProfiles.length}</span>
             </div>
@@ -1875,7 +1875,7 @@ export class MuteListManager {
       if (hasThreads) {
         html += `
           <div class="mute-section">
-            <div class="mute-section__header l-spread">
+            <div class="mute-section__header l-row--split">
               <h2 class="small">${_('Muted Threads')}</h2>
               <span class="badge">${this.mutedThreads.length}</span>
             </div>
@@ -2102,7 +2102,7 @@ export class MuteListManager {
             </div>
           </div>
         </div>
-        <button class="mute-item__unmute-btn btn btn--passive btn--medium" data-pubkey="${item.pubkey}">
+        <button class="btn-v2 btn-v2--outline mute-item__unmute-btn" data-pubkey="${item.pubkey}">
           Unmute
         </button>
       `;
@@ -2150,7 +2150,7 @@ export class MuteListManager {
             </div>
           </div>
         </div>
-        <button class="mute-item__unmute-btn btn btn--passive btn--medium" data-event-id="${thread.eventId}">
+        <button class="btn-v2 btn-v2--outline mute-item__unmute-btn" data-event-id="${thread.eventId}">
           Unmute
         </button>
       `;
@@ -2273,7 +2273,7 @@ export class ProfileMuteManager {
     if (this.muteOrch.isPrivateMutesEnabled()) {
       return `
         <div class="mute-dropdown-container">
-          <button class="btn btn--passive mute-btn-dropdown" id="mute-btn-dropdown">
+          <button class="btn-v2 btn-v2--outline mute-btn-dropdown" id="mute-btn-dropdown">
             Mute
             <svg width="12" height="12" style="margin-inline-start: 4px;"><use href="#icon-chevron-down"/></svg>
           </button>
@@ -2292,7 +2292,7 @@ export class ProfileMuteManager {
     }
 
     return `
-      <button class="btn btn--passive mute-btn" data-action="mute">
+      <button class="btn-v2 btn-v2--outline mute-btn" data-action="mute">
         Mute
       </button>
     `;
@@ -2380,7 +2380,7 @@ export class ProfileMuteManager {
           <h2>${_('Profile of a user you have muted')}</h2>
           <p>${_("You've muted %s.", escapeHtmlFn(username))}</p>
           <div class="profile-muted__actions">
-            <button class="btn profile-muted__unmute" data-pubkey="${this.targetPubkey}">
+            <button class="btn-v2 btn-v2--filled profile-muted__unmute" data-pubkey="${this.targetPubkey}">
               ${_('Unmute')}
             </button>
           </div>

@@ -8,6 +8,7 @@
  * NO exceptions — the build stays red until every occurrence is migrated
  * to Grid/inline pattern.
  */
+import { existsSync } from "fs";
 const ls = Bun.spawnSync(["git", "ls-files", "*.scss", "*.ts"]);
 const files = ls.stdout
   .toString()
@@ -16,7 +17,10 @@ const files = ls.stdout
     file =>
       file.endsWith(".scss") ||
       (file.endsWith(".ts") && !file.endsWith(".test.ts"))
-  );
+  )
+  // Skip index entries whose file no longer exists on disk (staged/
+  // unstaged deletions — git ls-files is stale until the next commit).
+  .filter(file => existsSync(file));
 
 const hits: string[] = [];
 for (const file of files) {

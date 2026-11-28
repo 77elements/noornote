@@ -415,7 +415,7 @@ export class Timeline extends View {
           <!-- Custom dropdown will be mounted here -->
         </div>
         <div class="timeline-controls">
-          <button class="btn btn--refresh" type="button" data-action="refresh">${_('Refresh')}</button>
+          <!-- The RefreshButton (refresh-new-notes) mounts here -->
         </div>
       </div>
 
@@ -598,13 +598,11 @@ export class Timeline extends View {
     // Register with lifecycle manager for cleanup
     this.lifecycleManager.setRefreshButton(this.refreshButton);
 
-    // Replace the old refresh button with new one
+    // Mount the refresh button into the controls cell (its portal home —
+    // the FV header's tools row portals it out of here).
     const controls = this.element.querySelector('.timeline-controls');
     if (controls) {
-      const oldRefreshBtn = controls.querySelector('[data-action="refresh"]');
-      if (oldRefreshBtn) {
-        oldRefreshBtn.replaceWith(this.refreshButton.getElement());
-      }
+      controls.appendChild(this.refreshButton.getElement());
     }
 
     // Setup "Look for new notes" link

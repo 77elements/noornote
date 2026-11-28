@@ -1506,7 +1506,7 @@ export class AccountSetupWizard {
 
     // Cancel button — always visible on all steps
     const cancelBtn = document.createElement('button');
-    cancelBtn.className = 'btn btn--large btn--passive';
+    cancelBtn.className = 'btn-v2 btn-v2--outline';
     cancelBtn.textContent = _('Cancel');
     cancelBtn.addEventListener('click', () => this.cancelWizard());
     navLeft.appendChild(cancelBtn);
@@ -1514,7 +1514,7 @@ export class AccountSetupWizard {
     if (!isFirst) {
       // Restart button (only show after first step)
       const restartBtn = document.createElement('button');
-      restartBtn.className = 'btn btn--large btn--passive';
+      restartBtn.className = 'btn-v2 btn-v2--outline';
       restartBtn.textContent = _('Restart');
       restartBtn.addEventListener('click', () => this.restartWizard());
       navLeft.appendChild(restartBtn);
@@ -1522,7 +1522,7 @@ export class AccountSetupWizard {
 
     if (showSkip) {
       const skipBtn = document.createElement('button');
-      skipBtn.className = 'btn btn--large btn--passive';
+      skipBtn.className = 'btn-v2 btn-v2--outline';
       skipBtn.textContent = _('Skip');
       skipBtn.addEventListener('click', () => this.goToNextStep());
       navLeft.appendChild(skipBtn);
@@ -1534,14 +1534,14 @@ export class AccountSetupWizard {
 
     if (!isFirst) {
       const prevBtn = document.createElement('button');
-      prevBtn.className = 'btn btn--square-elg btn--passive';
+      prevBtn.className = 'btn-v2 btn-v2--circle btn-v2--outline';
       prevBtn.textContent = '<';
       prevBtn.addEventListener('click', () => this.goToPreviousStep());
       navRight.appendChild(prevBtn);
     }
 
     const nextBtn = document.createElement('button');
-    nextBtn.className = 'btn btn--square-elg';
+    nextBtn.className = 'btn-v2 btn-v2--circle btn-v2--filled';
     nextBtn.textContent = '>';
     // Set initial state based on validation (after a microtask to let render complete)
     if (isRequired && !step.confirmSkip) {
@@ -1669,8 +1669,8 @@ export class AccountSetupWizard {
     content.innerHTML = `
       <p>${_('Are you sure? All your inputs and your keypair will be discarded.')}</p>
       <div style="display: grid; grid-auto-flow: column; gap: 12px; justify-content: end; margin-top: 24px;">
-        <button class="btn btn--passive" data-action="no">${_("No, don't cancel")}</button>
-        <button class="btn" data-action="yes">${_('Yes')}</button>
+        <button class="btn-v2 btn-v2--outline" data-action="no">${_("No, don't cancel")}</button>
+        <button class="btn-v2 btn-v2--filled" data-action="yes">${_('Yes')}</button>
       </div>
     `;
 
@@ -1799,7 +1799,7 @@ export class AccountSetupWizard {
               <label>${_('Private Key (nsec) - KEEP THIS SECRET!')}</label>
               <div class="wizard-input-row">
                 <input type="text" class="input input--monospace" value="${this.currentKeypair.nsec}" readonly data-key="nsec" />
-                <button class="btn btn--large" data-action="copy-nsec">${_('Copy')}</button>
+                <button class="btn-v2 btn-v2--filled" data-action="copy-nsec">${_('Copy')}</button>
               </div>
             </div>
 
@@ -1807,13 +1807,13 @@ export class AccountSetupWizard {
               <label>${_('Public Key (npub) - Your username')}</label>
               <div class="wizard-input-row">
                 <input type="text" class="input input--monospace" value="${this.currentKeypair.npub}" readonly data-key="npub" />
-                <button class="btn btn--large" data-action="copy-npub">${_('Copy')}</button>
+                <button class="btn-v2 btn-v2--filled" data-action="copy-npub">${_('Copy')}</button>
               </div>
             </div>
           </div>
 
           <div class="wizard-keypair-actions">
-            <button class="btn btn--passive" data-action="regenerate">${_('Regenerate Keys')}</button>
+            <button class="btn-v2 btn-v2--outline" data-action="regenerate">${_('Regenerate Keys')}</button>
           </div>
         `;
 
@@ -1921,7 +1921,7 @@ export class AccountSetupWizard {
           </div>
 
           <div class="wizard-extension-action">
-            <button class="btn btn--large" data-action="download-backup">
+            <button class="btn-v2 btn-v2--filled" data-action="download-backup">
               ${_('Download Backup')}
             </button>
             <p class="wizard-hint">${_('Save this file in a secure location')}</p>
@@ -2070,7 +2070,7 @@ IMPORTANT:
           </div>
 
           <div class="wizard-extension-action">
-            <button class="btn btn--large" data-action="import-noorsigner">
+            <button class="btn-v2 btn-v2--filled" data-action="import-noorsigner">
               ${_('Import to NoorSigner')}
             </button>
             <p class="wizard-hint">${_("You'll set a password in the next dialog")}</p>
@@ -2162,7 +2162,7 @@ IMPORTANT:
 
         el.innerHTML += `
           <div class="wizard-extension-action">
-            <a href="https://chromewebstore.google.com/detail/sidecar-a-classy-nostr-si/moimlikilhheabdafocpmneehpblhiln" target="_blank" rel="noopener noreferrer" class="btn btn--large">
+            <a href="https://chromewebstore.google.com/detail/sidecar-a-classy-nostr-si/moimlikilhheabdafocpmneehpblhiln" target="_blank" rel="noopener noreferrer" class="btn-v2 btn-v2--filled">
               ${_('Install Sidecar')}
             </a>
             <p class="wizard-hint">${_('Opens the Chrome Web Store in a new tab')}</p>
@@ -2208,9 +2208,9 @@ IMPORTANT:
               </div>
             </div>
             <div class="nn-pager">
-              <button class="btn-icon" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
+              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
               <span class="nn-pager__dots"></span>
-              <button class="btn-icon" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
+              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
             </div>
           </div>
         `;
@@ -2273,7 +2273,7 @@ IMPORTANT:
 
         el.innerHTML += `
           <div class="wizard-extension-action">
-            <button class="btn btn--large" data-action="login-extension">
+            <button class="btn-v2 btn-v2--filled" data-action="login-extension">
               ${_('Login with Extension')}
             </button>
             <p class="wizard-hint">${_('Sidecar will ask you to confirm')}</p>
@@ -2391,7 +2391,8 @@ IMPORTANT:
 
         // Suggest more button
         const suggestBtn = document.createElement('button');
-        suggestBtn.className = 'btn btn--passive wizard-username-regenerate';
+        suggestBtn.className =
+          'btn-v2 btn-v2--outline wizard-username-regenerate';
         suggestBtn.textContent = _('Suggest more usernames');
         suggestBtn.addEventListener('click', () => renderChips());
         el.appendChild(suggestBtn);
@@ -2485,7 +2486,7 @@ IMPORTANT:
 
         // Regenerate button
         const regenBtn = document.createElement('button');
-        regenBtn.className = 'btn btn--passive wizard-avatar-regenerate';
+        regenBtn.className = 'btn-v2 btn-v2--outline wizard-avatar-regenerate';
         regenBtn.textContent = _('Show different avatars');
         regenBtn.addEventListener('click', () => {
           this.avatarChoices = generateRandomAvatars(8);
@@ -2707,7 +2708,7 @@ IMPORTANT:
 
     // Back button
     const backBtn = document.createElement('button');
-    backBtn.className = 'btn btn--passive';
+    backBtn.className = 'btn-v2 btn-v2--outline';
     backBtn.textContent = _('Back to packs');
     backBtn.addEventListener('click', () => {
       this.followPackView = 'grid';
@@ -2739,7 +2740,7 @@ IMPORTANT:
       this.followedPubkeys.has(pk)
     );
     const followAllBtn = document.createElement('button');
-    followAllBtn.className = `btn btn--large ${allFollowed ? 'btn--passive' : ''}`;
+    followAllBtn.className = `btn-v2 ${allFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
     followAllBtn.textContent = allFollowed
       ? _('Following All')
       : _('Follow All (%s)', pack.userPubkeys.length);
@@ -2774,7 +2775,7 @@ IMPORTANT:
       `;
 
       const followBtn = document.createElement('button');
-      followBtn.className = `btn btn--medium follow-packs__member-action-btn ${isFollowed ? 'btn--passive' : ''}`;
+      followBtn.className = `btn-v2 ${isFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
       followBtn.textContent = isFollowed ? _('Following') : _('Follow');
       followBtn.addEventListener('click', e => {
         e.stopPropagation();
@@ -2905,7 +2906,7 @@ IMPORTANT:
             <li>${_('You\'ll land on the Rizful verification page. Confirm by clicking "Verify Account" there')}</li>
             <li>${_('Come back here and click the "Open Rizful" button below')}</li>
           </ol>
-          <button class="btn btn--large" data-action="open-rizful">${_('Open Rizful')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="open-rizful">${_('Open Rizful')}</button>
         `;
         el.appendChild(openSection);
 
@@ -2940,7 +2941,7 @@ IMPORTANT:
           <p><strong>${_('Step 2:')}</strong> ${_('Paste your one-time code from Rizful below.')}</p>
           <div class="wizard-relay-add">
             <input type="text" class="input" id="wizard-rizful-code" placeholder="${_('Paste one-time code')}" />
-            <button class="btn btn--large" data-action="redeem-code">${_('Connect')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="redeem-code">${_('Connect')}</button>
           </div>
           <div class="wizard-lightning-status" data-lightning-status></div>
         `;
@@ -3054,8 +3055,8 @@ IMPORTANT:
             ${this.profileData.lud16 ? `<p class="wizard-done-bio">⚡ ${escapeHtml(this.profileData.lud16)}</p>` : ''}
           </div>
           <div class="wizard-nav l-row--split" style="border-top: none;">
-            <button class="btn btn--large btn--passive" data-wizard-action="prev"><</button>
-            <button class="btn btn--large" data-wizard-action="finish"${this.publishing ? ' disabled' : ''}>
+            <button class="btn-v2 btn-v2--outline" data-wizard-action="prev"><</button>
+            <button class="btn-v2 btn-v2--filled" data-wizard-action="finish"${this.publishing ? ' disabled' : ''}>
               <span data-finish-text>${_('Save & Go to Timeline')}</span>
               <span data-finish-spinner style="display: none;">${_('Publishing...')}</span>
             </button>

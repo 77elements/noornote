@@ -52,7 +52,7 @@ export class FullscreenOverlay {
     inner.style.maxWidth = this.maxWidth;
 
     const header = document.createElement('header');
-    header.className = 'fullscreen-overlay__header l-spread';
+    header.className = 'fullscreen-overlay__header l-row--split';
 
     const titleEl = document.createElement('h1');
     titleEl.className = 'fullscreen-overlay__title';
@@ -67,12 +67,12 @@ export class FullscreenOverlay {
     exitBtn.type = 'button';
     exitBtn.dataset.fullscreenExit = '';
     if (this.exitAsIcon) {
-      exitBtn.className = 'btn btn--square-sm btn--passive';
+      exitBtn.className = 'btn-v2 btn-v2--circle btn-v2--outline';
       exitBtn.setAttribute('aria-label', this.exitLabel);
       exitBtn.title = this.exitLabel;
       exitBtn.textContent = '×';
     } else {
-      exitBtn.className = 'btn btn--passive btn--medium';
+      exitBtn.className = 'btn-v2 btn-v2--outline';
       exitBtn.textContent = this.exitLabel;
     }
     exitBtn.addEventListener('click', () => this.unmount());

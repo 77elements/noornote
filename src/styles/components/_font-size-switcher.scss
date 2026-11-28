@@ -28,20 +28,3 @@
   }
 
 }
-
-// Data Saver toggle (Android only, in sidebar)
-.data-saver-toggle {
-  display: none;
-
-  .layout--tablet &,
-  .layout--phone & {
-    display: block;
-    padding-top: calc($gap / 2);
-    border-top: 1px solid var(--surface-tint);
-  }
-
-  .switch-text {
-    @extend %small;
-    color: var(--color-3);
-  }
-}

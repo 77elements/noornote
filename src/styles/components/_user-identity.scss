@@ -66,10 +66,18 @@
     @include compact;
     font-weight: 700;
     margin-inline-end: calc($gap / 2);
+    // NO ellipsis here: a clipped inline-block's baseline is its bottom
+    // margin edge, which knocks the clipped child off the shared text line
+    // (the ss4 misalignment). Long names/handles wrap to a second line
+    // instead — the old wrapping-row behavior. The avatar centers against
+    // the whole info block via the container's align-items, so wrapped
+    // lines stay gap-free.
+    overflow: visible;
   }
 
   .user-identity__handle {
     color: var(--color-3);
+    overflow: visible;
   }
 }
 

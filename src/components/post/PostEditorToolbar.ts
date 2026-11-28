@@ -38,13 +38,6 @@ export interface PostEditorToolbarConfig {
    */
   onDemandCustomEmojis?: boolean;
   /**
-   * Button chrome: 'v1' (default) renders the classic .btn-icon row with
-   * the GIF/POLL text labels — the classic interface look. 'v2' renders
-   * the btn-v2 circle molecule with sprite glyphs (flat composer only —
-   * btn-v2 is a v2-only atom and must never leak into classic surfaces).
-   */
-  chrome?: 'v1' | 'v2';
-  /**
    * Rootless render: NO .post-note-toolbar wrapper — the hidden file
    * input and the icon buttons land flat in the caller's container
    * (v2 article composer: the footer IS the one l-row--split row, the
@@ -75,15 +68,11 @@ export class PostEditorToolbar {
    * Render toolbar HTML
    */
   public render(): string {
-    const v2 = this.config.chrome === 'v2';
-    const icon = (cls: string): string => (v2 ? cls : 'btn-icon');
     const showPoll = this.config.showPoll !== false; // Default: true
     const pollButtonHtml = showPoll
-      ? v2
-        ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="poll" title="${_('Create poll')}">
+      ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="poll" title="${_('Create poll')}">
           <svg width="20" height="20"><use href="#icon-bar-chart"/></svg>
         </button>`
-        : `<button class="btn-icon" data-action="poll" title="${_('Create poll')}">POLL</button>`
       : '';
     const scheduleButtonHtml = this.config.showSchedule
       ? this.scheduleButtonHtml()
@@ -91,19 +80,17 @@ export class PostEditorToolbar {
 
     const inner = `
       <input type="file" accept="image/*,video/*,audio/*" multiple style="display: none;" data-file-input />
-      <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="upload" title="${_('Upload media')}">
+      <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="upload" title="${_('Upload media')}">
         <svg width="20" height="20"><use href="#icon-upload"/></svg>
       </button>
-      <button class="${icon('btn-v2 btn-v2--outline btn-v2--circle')}" data-action="emoji" title="${_('Insert emoji')}">
+      <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="emoji" title="${_('Insert emoji')}">
         <svg width="20" height="20"><use href="#icon-emoji"/></svg>
       </button>
       ${
         this.config.onGifSelected
-          ? v2
-            ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
+          ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
           <svg width="20" height="20"><use href="#icon-image-play"/></svg>
         </button>`
-            : `<button class="btn-icon" data-action="gif" title="${_('Add a GIF')}">GIF</button>`
           : ''
       }
       ${pollButtonHtml}
@@ -121,11 +108,7 @@ export class PostEditorToolbar {
 
   /** The schedule button markup (render + live gate toggle share it). */
   private scheduleButtonHtml(): string {
-    const cls =
-      this.config.chrome === 'v2'
-        ? 'btn-v2 btn-v2--outline btn-v2--circle'
-        : 'btn-icon';
-    return `<button class="${cls}" data-action="schedule" title="${_('Schedule post')}">
+    return `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="schedule" title="${_('Schedule post')}">
           <svg width="20" height="20"><use href="#icon-calendar"/></svg>
         </button>`;
   }

@@ -116,7 +116,7 @@ export class ScheduledPostsList {
         </div>
         <div class="scheduled-post__preview">${escapeHtml(preview || _('(empty)'))}</div>
         <div class="scheduled-post__actions">
-          <button class="btn btn--passive btn--medium" data-action="cancel">${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--outline" data-action="cancel">${_('Cancel')}</button>
         </div>
       </div>
     `;

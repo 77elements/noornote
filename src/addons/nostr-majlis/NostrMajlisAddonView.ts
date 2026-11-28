@@ -41,7 +41,7 @@ import {
   type ReminderPrayers,
 } from './index';
 import { AddonLoader } from '../AddonLoader';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
+
 import {
   DiyanetService,
   type DiyanetPlace,
@@ -146,8 +146,6 @@ export class NostrMajlisAddonView extends View {
 
   private renderToken = 0;
   private disposed = false;
-  /** v2 on-demand object lifecycle (see LiveStreamsAddonView.v2OnDemand). */
-  private readonly v2OnDemand = isFocusUiEnabled();
 
   /** Wired by focusTabbedObjectSurface: user tab switches sync the URL. */
   onTabChange?: (tabId: string) => void;
@@ -161,9 +159,7 @@ export class NostrMajlisAddonView extends View {
     // v2 on-demand: the object loads the addon regardless of the stored
     // preference — the enable switch and the tabs render either way.
     // Released again in destroy().
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('nostr-majlis');
-    }
+    void AddonLoader.getInstance().ensureLoaded('nostr-majlis');
     this.render();
   }
 
@@ -240,11 +236,7 @@ export class NostrMajlisAddonView extends View {
   }
 
   private stale(token: number): boolean {
-    return (
-      this.disposed ||
-      token !== this.renderToken ||
-      (!isNostrMajlisEnabled() && !this.v2OnDemand)
-    );
+    return this.disposed || token !== this.renderToken;
   }
 
   private renderSalah(): void {
@@ -263,11 +255,6 @@ export class NostrMajlisAddonView extends View {
     const tabsBar = this.container.querySelector(
       '[data-el="majlis-tabs"]'
     ) as HTMLElement | null;
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      if (tabsBar) tabsBar.hidden = true;
-      slot.innerHTML = '';
-      return;
-    }
     if (tabsBar) tabsBar.hidden = false;
 
     slot.innerHTML = `
@@ -316,18 +303,14 @@ export class NostrMajlisAddonView extends View {
     ) as HTMLElement | null;
     if (!slot) return;
     this.disposeHolidayReminders();
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      slot.innerHTML = '';
-      return;
-    }
 
     slot.innerHTML = `
       <section class="section">
         <h2 class="h4" data-el="holiday-year"></h2>
         <div class="ui-list nm-holidays" data-el="holiday-table"></div>
         <div class="l-row--split">
-          <button class="btn btn--passive" data-action="prev-year">${_('Previous year')}</button>
-          <button class="btn btn--passive" data-action="next-year">${_('Next year')}</button>
+          <button class="btn-v2 btn-v2--outline" data-action="prev-year">${_('Previous year')}</button>
+          <button class="btn-v2 btn-v2--outline" data-action="next-year">${_('Next year')}</button>
         </div>
         <p class="setting__desc">${_('Dates are calculated (Umm al-Qura calendar); local moon-sighting may shift Ramadan and the Eids by a day.')}</p>
       </section>
@@ -440,10 +423,6 @@ export class NostrMajlisAddonView extends View {
     if (!slot) return;
     this.notifySwitch?.destroy();
     this.notifySwitch = null;
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      slot.innerHTML = '';
-      return;
-    }
 
     this.notifySwitch = new Switch({
       label: _('Notify on activity'),
@@ -459,7 +438,7 @@ export class NostrMajlisAddonView extends View {
       <section class="section">
         <div class="l-row--split">
           <div>${this.notifySwitch.render()}</div>
-          <div><button class="btn btn--primary" data-action="create-dhikr">${_('Create new dhikr')}</button></div>
+          <div><button class="btn-v2 btn-v2--filled" data-action="create-dhikr">${_('Create new dhikr')}</button></div>
         </div>
         <div class="nm-dhikr-list" data-el="dhikr-list"></div>
       </section>
@@ -491,10 +470,6 @@ export class NostrMajlisAddonView extends View {
     const token = ++this.quranToken;
     this.quranSwitch?.destroy();
     this.quranSwitch = null;
-    if (!isNostrMajlisEnabled() && !this.v2OnDemand) {
-      slot.innerHTML = '';
-      return;
-    }
 
     this.quranSwitch = new Switch({
       label: '',
@@ -583,7 +558,7 @@ export class NostrMajlisAddonView extends View {
         const phrase = `${escapeHtml(r.phrase)}${complete ? ' 🎉' : ''}${r.description ? `<span class="nm-dhikr__desc">${escapeHtml(r.description)}</span>` : ''}`;
         const action = complete
           ? '✅'
-          : `<button class="btn btn--passive btn--mini" data-action="commit" data-addr="${escapeHtml(r.addr)}">${_('Commit')}</button>`;
+          : `<button class="btn-v2 btn-v2--outline" data-action="commit" data-addr="${escapeHtml(r.addr)}">${_('Commit')}</button>`;
         const flags = `${hidden ? `<span class="nm-dhikr__flag">${_('hidden')}</span>` : ''}${banned ? `<span class="nm-dhikr__flag">${_('excluded')}</span>` : ''}`;
         return `<tr class="${hidden || banned ? 'is-moderated' : ''}">
         <td>${phrase}</td>
@@ -615,13 +590,13 @@ export class NostrMajlisAddonView extends View {
   ): string {
     const addr = escapeHtml(r.addr);
     const pk = escapeHtml(r.author);
-    const edit = `<button class="btn btn--passive btn--mini" data-action="edit" data-addr="${addr}">${_('Edit')}</button>`;
+    const edit = `<button class="btn-v2 btn-v2--outline" data-action="edit" data-addr="${addr}">${_('Edit')}</button>`;
     const hide = hidden
-      ? `<button class="btn btn--passive btn--mini" data-action="unhide" data-addr="${addr}">${_('Un-hide')}</button>`
-      : `<button class="btn btn--passive btn--mini" data-action="hide" data-addr="${addr}">${_('Delete')}</button>`;
+      ? `<button class="btn-v2 btn-v2--outline" data-action="unhide" data-addr="${addr}">${_('Un-hide')}</button>`
+      : `<button class="btn-v2 btn-v2--outline" data-action="hide" data-addr="${addr}">${_('Delete')}</button>`;
     const ban = banned
-      ? `<button class="btn btn--passive btn--mini" data-action="unban" data-pubkey="${pk}">${_('Re-include')}</button>`
-      : `<button class="btn btn--passive btn--mini" data-action="ban" data-pubkey="${pk}">${_('Exclude author')}</button>`;
+      ? `<button class="btn-v2 btn-v2--outline" data-action="unban" data-pubkey="${pk}">${_('Re-include')}</button>`
+      : `<button class="btn-v2 btn-v2--outline" data-action="ban" data-pubkey="${pk}">${_('Exclude author')}</button>`;
     return `<div class="nm-dhikr__actions">${edit}${hide}${ban}</div>`;
   }
 
@@ -910,7 +885,7 @@ export class NostrMajlisAddonView extends View {
       '[data-el="actions"]'
     ) as HTMLElement | null;
     if (actions)
-      actions.innerHTML = `<div class="l-row--right"><button class="btn btn--passive" data-action="fetch">${_('Fetch Prayer Times')}</button></div>`;
+      actions.innerHTML = `<div class="l-row--right"><button class="btn-v2 btn-v2--outline" data-action="fetch">${_('Fetch Prayer Times')}</button></div>`;
     actions
       ?.querySelector('[data-action="fetch"]')
       ?.addEventListener('click', () => void this.onFetch());
@@ -1413,7 +1388,7 @@ export class NostrMajlisAddonView extends View {
     this.notifySwitch = null;
     // v2 on-demand: leaving the object releases the addon — unless an
     // always-on reason survives (one of the two widgets active).
-    if (this.v2OnDemand && !isNostrMajlisAutoLoaded()) {
+    if (!isNostrMajlisAutoLoaded()) {
       void AddonLoader.getInstance().deactivateOnDemand('nostr-majlis');
     }
     this.container.innerHTML = '';

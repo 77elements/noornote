@@ -5,11 +5,11 @@
  * Local logs are filtered by current Router view
  */
 
-import { Router } from './Router';
 import { escapeHtml } from '../helpers/escapeHtml';
 import { diagLog } from './DiagnosticLogger';
 import { PlatformService } from './PlatformService';
 import { _ } from '../i18n';
+import type { Router } from './Router';
 
 export type LogLevel = 'info' | 'debug' | 'warn' | 'error' | 'success';
 export type LogCategory = 'global' | 'page';
@@ -106,9 +106,18 @@ export class SystemLogger {
   private setupViewChangeListener(): void {
     // Re-render page logs when view changes (also initializes router if needed)
     window.addEventListener('router:view-changed', () => {
-      // Initialize router on first view change if not yet set
+      // Initialize router on first view change if not yet set. Dynamic
+      // import ON PURPOSE: the static edge SystemLogger → Router closes
+      // the boot cycle Router → AuthStateManager → AuthService →
+      // PerAccountListStorageMigration → lists/* → SystemLogger → Router,
+      // which made every module-init SystemLogger.getInstance() in
+      // lists/* TDZ-fragile against import-order changes.
       if (!this.router) {
-        this.router = Router.getInstance();
+        void import('./Router').then(({ Router }) => {
+          this.router = Router.getInstance();
+          this.scheduleRender('page');
+        });
+        return;
       }
       this.scheduleRender('page');
     });

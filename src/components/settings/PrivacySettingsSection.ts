@@ -134,7 +134,7 @@ export class PrivacySettingsSection extends SettingsSection {
         : `<p class="setting__desc ${config.id}-warning"><strong>${_('Caution:')}</strong> ${_("Not all Nostr clients support NIP-51 yet. If you use other clients that don't support NIP-51, you won't be able to see your private %s.", config.listName)}</p>`;
     const viewButton = config.viewButtonLabel
       ? `<div class="l-row l-row--right">
-          <button class="btn btn--medium" id="view-${config.id}-btn">${config.viewButtonLabel}</button>
+          <button class="btn-v2 btn-v2--filled" id="view-${config.id}-btn">${config.viewButtonLabel}</button>
         </div>`
       : '';
     return `
@@ -267,8 +267,8 @@ export class PrivacySettingsSection extends SettingsSection {
           <p><strong>${_('Warning:')}</strong> ${warning}</p>
         </div>
         <div style="display: grid; grid-auto-flow: column; gap: 0.5rem; justify-content: end; margin-top: 1.5rem;">
-          <button class="btn" data-action="cancel">${_('Cancel')}</button>
-          <button class="btn" data-action="confirm">${_('Migrate')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="cancel">${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="confirm">${_('Migrate')}</button>
         </div>
       `,
       width: '500px',

@@ -17,7 +17,7 @@ import { applyAuthorRelationshipRing } from '../../../helpers/applyAuthorRelatio
 import { SystemLogger } from '../../../services/SystemLogger';
 import { UserProfileService } from '../../../services/UserProfileService';
 import { RelayConfig } from '../../../services/RelayConfig';
-import { LayoutService } from '../../../services/LayoutService';
+import { readScreenSizeSentinel } from '../../../helpers/screenSize';
 import { escapeHtml } from '../../../helpers/escapeHtml';
 import {
   fetchQuotedRepostCandidates,
@@ -239,7 +239,9 @@ export class ThreadManager {
       // Cap the visual indentation: 7 levels on desktop, 4 on the phone layout
       // (narrow column). Deeper replies keep their real depth + ↳ context band,
       // they just stop indenting so the thread never runs off the right edge.
-      const maxIndentDepth = LayoutService.getInstance().isPhone() ? 4 : 7;
+      // Phone tier: shallower reply indent (the column is narrow).
+      const maxIndentDepth =
+        (readScreenSizeSentinel() ?? 'desktop') === 'phone' ? 4 : 7;
       const cappedDepth = Math.min(depth, maxIndentDepth);
       noteElement.style.marginLeft = `${cappedDepth * 1.5}rem`;
       noteElement.classList.add(`reply-depth-${Math.min(depth, 5)}`);

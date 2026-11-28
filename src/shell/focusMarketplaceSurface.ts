@@ -68,7 +68,6 @@ export const marketplaceSurface = async (): Promise<FocusDomainSurface> => {
           '../addons/marketplace/ListingEditorView'
         );
         return new ListingEditorView(param, {
-          chrome: 'v2',
           onClose: naddr => {
             if (naddr) void surface.openDetail(naddr);
             else surface.back();

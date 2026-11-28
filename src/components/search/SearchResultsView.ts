@@ -13,6 +13,7 @@ import { isHashtagSubscriptionsEnabled } from '../../addons/hashtag-subscription
 import { AddonLoader } from '../../addons/AddonLoader';
 import type { HashtagSubscriptionsRuntime } from '../../addons/hashtag-subscriptions/runtime';
 import { TypedEventBus } from '../../core/TypedEventBus';
+import { Router } from '../../services/Router';
 
 export interface SearchResultsConfig {
   title: string;
@@ -146,13 +147,20 @@ export class SearchResultsView {
    */
   private async loadSubscribeButton(headerRow: HTMLElement): Promise<void> {
     this.subscribeButton = document.createElement('button');
-    this.subscribeButton.className = 'btn btn--medium';
+    this.subscribeButton.className = 'btn-v2 btn-v2--filled';
     this.updateSubscribeButton();
 
     this.subscribeButton.addEventListener('click', () => {
       const service = this.getHashtagService();
       if (this.config.hashtag && service) {
+        const wasSubscribed = service.isSubscribed(this.config.hashtag);
         service.toggle(this.config.hashtag);
+        // The alerts flow: Subscribe here → back to /hashtag-alerts, where
+        // the subscription is visible (and manageable). Unsubscribe stays.
+        if (!wasSubscribed) {
+          Router.getInstance().navigate('/hashtag-alerts');
+          return;
+        }
         this.updateSubscribeButton();
       }
     });

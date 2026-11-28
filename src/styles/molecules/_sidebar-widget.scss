@@ -13,9 +13,8 @@
 // inside keep their own behavior), so the sidebar instances get the pointer
 // affordance. Addon-page widget instances are display-only — not covered here.
 // The Live Streams widget navigates to the clicked stream's detail page instead.
-.wallet-balance-container .sidebar-widget,
-[data-sidebar-widget="btc-price"] .sidebar-widget,
-[data-sidebar-widget="nostr-majlis"] .sidebar-widget,
+[data-sidebar-widget='btc-price'] .sidebar-widget,
+[data-sidebar-widget='nostr-majlis'] .sidebar-widget,
 .live-streams-widget {
   cursor: pointer;
 }
@@ -36,9 +35,15 @@
     align-items: center;
     gap: calc($gap / 2);
 
-    > span:first-child { text-align: start; }
-    > span:nth-child(2) { text-align: center; }
-    > span:last-child { text-align: end; }
+    > span:first-child {
+      text-align: start;
+    }
+    > span:nth-child(2) {
+      text-align: center;
+    }
+    > span:last-child {
+      text-align: end;
+    }
   }
 
   // Label left, value + action (e.g. refresh icon) right — the BTC price line.
@@ -131,17 +136,18 @@
     cursor: pointer;
     text-decoration: underline;
 
-    &:hover { color: var(--color-3); }
+    &:hover {
+      color: var(--color-3);
+    }
   }
 }
 
-// Engraved edges (focus UI only): the stamped-in rim look of the brand
-// watermark's #nn-engrave filter (focusShell.ts) at widget scale — dark
-// wall on the inner top edge, light catch on the inner bottom edge.
-// Inset shadows instead of the SVG filter: on a full HTML box the filter
-// would rim every text glyph inside too, and the filter element only
-// exists in the focus shell DOM.
-html.ui--focus .sidebar-widget {
+// Engraved edges: the stamped-in rim look of the brand watermark's
+// #nn-engrave filter (focusShell.ts) at widget scale — dark wall on the
+// inner top edge, light catch on the inner bottom edge. Inset shadows
+// instead of the SVG filter: on a full HTML box the filter would rim
+// every text glyph inside too.
+.sidebar-widget {
   box-shadow:
     inset 0 1.5px 1px rgba($color-black, 0.2),
     inset 0 -1.5px 1px rgba($color-white, 0.07);

@@ -2,19 +2,11 @@ import { View } from '../../components/views/View';
 import { ProfileRecognitionSettings } from './ProfileRecognitionSettings';
 import { AddonLoader } from '../AddonLoader';
 import { isProfileRecognitionEnabled } from './index';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { _ } from '../../i18n';
 
 export class ProfileRecognitionAddonView extends View {
   private container: HTMLElement;
   private settings: ProfileRecognitionSettings | null = null;
-  /**
-   * v2 on-demand object lifecycle (see GroupChatsAddonView): loads on
-   * enter, releases on leave — unless the recognition window is active
-   * (the user's chosen window is an always-on reason: the blinking
-   * indicators must keep running while the object is closed).
-   */
-  private readonly v2OnDemand = isFocusUiEnabled();
 
   constructor() {
     super();
@@ -23,9 +15,7 @@ export class ProfileRecognitionAddonView extends View {
       'view-content view-content--addon view-content--addon-profile-recognition';
     // v2 on-demand: the object loads the addon regardless of the stored
     // preference — the settings render either way. Released in destroy().
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('profile-recognition');
-    }
+    void AddonLoader.getInstance().ensureLoaded('profile-recognition');
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Faces')}</h1>
@@ -52,7 +42,7 @@ export class ProfileRecognitionAddonView extends View {
     this.container.innerHTML = '';
     // v2 on-demand release: unload after the object is left — unless the
     // recognition window is active (its always-on reason).
-    if (this.v2OnDemand && !isProfileRecognitionEnabled()) {
+    if (!isProfileRecognitionEnabled()) {
       void AddonLoader.getInstance().deactivateOnDemand('profile-recognition');
     }
   }

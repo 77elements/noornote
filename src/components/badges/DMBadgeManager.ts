@@ -6,11 +6,11 @@
  * @used-by MainLayout
  */
 
-import { TypedEventBus } from '../../../core/TypedEventBus';
-import { AuthService } from '../../../services/AuthService';
-import { ModuleLoader } from '../../../core/ModuleLoader';
-import { DMToastNotifier } from '../../../services/dm/DMToastNotifier';
-import type { DMsModuleApi } from '../../../modules/dms/contracts';
+import { TypedEventBus } from '../../core/TypedEventBus';
+import { AuthService } from '../../services/AuthService';
+import { ModuleLoader } from '../../core/ModuleLoader';
+import { DMToastNotifier } from '../../services/dm/DMToastNotifier';
+import type { DMsModuleApi } from '../../modules/dms/contracts';
 
 export class DMBadgeManager {
   private eventBus: TypedEventBus;

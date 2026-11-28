@@ -9,19 +9,19 @@
  */
 
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
-import { _ } from '../../../i18n';
-import { getAllFollowedPubkeys } from '../../../lists/follows';
-import { fetchEvents } from '../../../lists/relays';
-import { Router } from '../../../services/Router';
-import { InfiniteScroll } from '../../ui/InfiniteScroll';
-import { encodeNaddr } from '../../../services/NostrToolsAdapter';
-import { hexToNpub } from '../../../helpers/nip19';
-import { formatTimestamp } from '../../../helpers/formatTimestamp';
-import { escapeHtml, escapeHtmlAttr } from '../../../helpers/escapeHtml';
-import { getTag } from '../../../helpers/tagUtils';
-import { loadAuthorMention } from '../../../helpers/authorMention';
-import { diagLog } from '../../../services/DiagnosticLogger';
-import { RECIPE_DISCOVERY_TAG } from '../../../helpers/recipeTemplate';
+import { _ } from '../../i18n';
+import { getAllFollowedPubkeys } from '../../lists/follows';
+import { fetchEvents } from '../../lists/relays';
+import { Router } from '../../services/Router';
+import { InfiniteScroll } from '../ui/InfiniteScroll';
+import { encodeNaddr } from '../../services/NostrToolsAdapter';
+import { hexToNpub } from '../../helpers/nip19';
+import { formatTimestamp } from '../../helpers/formatTimestamp';
+import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
+import { getTag } from '../../helpers/tagUtils';
+import { loadAuthorMention } from '../../helpers/authorMention';
+import { diagLog } from '../../services/DiagnosticLogger';
+import { RECIPE_DISCOVERY_TAG } from '../../helpers/recipeTemplate';
 
 const BATCH_SIZE = 10;
 const AUTHOR_BATCH_SIZE = 150;

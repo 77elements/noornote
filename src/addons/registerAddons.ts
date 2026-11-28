@@ -44,7 +44,6 @@ import {
 import { isGroupChatsEnabled, isArmadaEnabled } from './group-chats/index';
 import { isAnalyticsEnabled } from './analytics/index';
 import { isCalendarEnabled } from './calendar/index';
-import { isFocusUiEnabled } from '../helpers/focusUiSetting';
 
 export function registerCoreAddons(): void {
   const loader = AddonLoader.getInstance();
@@ -70,15 +69,11 @@ export function registerCoreAddons(): void {
   loader.register({
     id: 'live-streams',
     isEnabled: isLiveStreamsEnabled,
-    // v2 (Focus UI): the runtime loads at login only while an always-on
-    // reason is active (sidebar widget shown, background stream pinned —
-    // isLiveStreamsAutoLoaded). The TV renders embedded players via
-    // dynamic import, which does not need the runtime.
-    // v1: the master switch alone governs (classic sidebar behavior).
+    // The runtime loads at login only while an always-on reason is active
+    // (sidebar widget shown, background stream pinned). The TV renders
+    // embedded players via dynamic import, which does not need the runtime.
     bootLoad: () =>
-      !isFocusUiEnabled()
-        ? isLiveStreamsEnabled()
-        : isLiveStreamsSidebarWidget() || hasLiveStreamsBackgroundPin(),
+      isLiveStreamsSidebarWidget() || hasLiveStreamsBackgroundPin(),
     load: () => import('./live-streams/runtime').then(m => m.default),
   });
 
@@ -93,18 +88,15 @@ export function registerCoreAddons(): void {
     isEnabled: isFollowerNotificationEnabled,
     // Always-on whenever user-enabled — ON means the follower scan keeps
     // running while the object is closed (the switch is the preference).
-    // v1 (no Focus UI): always governed by the switch alone.
-    bootLoad: () => !isFocusUiEnabled() || isFollowerNotificationEnabled(),
+    bootLoad: () => isFollowerNotificationEnabled(),
     load: () => import('./follower-notification/runtime').then(m => m.default),
   });
 
   loader.register({
     id: 'feedback-board',
     isEnabled: isFeedbackBoardEnabled,
-    // v2: pure on-demand — the runtime has no background timers, it acts
-    // only while the board view is mounted (its own header says so).
-    // v1: login-managed as before.
-    bootLoad: () => !isFocusUiEnabled(),
+    // Pure on-demand — the runtime has no background timers, it acts only
+    // while the board view is mounted (its own header says so).
     load: () => import('./feedback-board/runtime').then(m => m.default),
   });
 
@@ -146,10 +138,9 @@ export function registerCoreAddons(): void {
   loader.register({
     id: 'badges',
     isEnabled: isBadgesEnabled,
-    // v2: pure on-demand — the runtime has no background jobs, and the
-    // core consumers (profile badges, notification items) import
-    // BadgeService directly. v1: login-managed as before.
-    bootLoad: () => !isFocusUiEnabled(),
+    // Pure on-demand — the runtime has no background jobs, and the core
+    // consumers (profile badges, notification items) import BadgeService
+    // directly.
     load: () => import('./badges/runtime').then(m => m.default),
   });
 
@@ -166,9 +157,8 @@ export function registerCoreAddons(): void {
   loader.register({
     id: 'bulk-delete',
     isEnabled: isBulkDeleteEnabled,
-    // Pure on-demand in the Focus UI: a tool has no always-on reason, and
-    // entering the object IS enabling (no switch in v2).
-    bootLoad: () => !isFocusUiEnabled(),
+    // Pure on-demand: a tool has no always-on reason, and entering the
+    // object IS enabling (no switch).
     load: () => import('./bulk-delete/runtime').then(m => m.default),
   });
 
@@ -187,18 +177,16 @@ export function registerCoreAddons(): void {
     isEnabled: isGroupChatsEnabled,
     // Always-on whenever Nostrord or Armada is user-enabled — ON means the
     // community polling keeps running while the object is closed.
-    bootLoad: () =>
-      !isFocusUiEnabled() || isGroupChatsEnabled() || isArmadaEnabled(),
+    bootLoad: () => isGroupChatsEnabled() || isArmadaEnabled(),
     load: () => import('./group-chats/runtime').then(m => m.default),
   });
 
   loader.register({
     id: 'analytics',
     isEnabled: isAnalyticsEnabled,
-    // Pure on-demand in the Focus UI: analytics is visit-driven (relay
-    // sweeps only run while the user looks at the page — by design), and
-    // entering the object IS enabling (no switch in v2).
-    bootLoad: () => !isFocusUiEnabled(),
+    // Pure on-demand: analytics is visit-driven (relay sweeps only run
+    // while the user looks at the page — by design), and entering the
+    // object IS enabling (no switch).
     load: () => import('./analytics/runtime').then(m => m.default),
   });
 

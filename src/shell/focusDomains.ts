@@ -29,6 +29,7 @@ import { focusRecipesSurface } from './focusRecipesSurface';
 import { mediaSurface } from './focusMediaSurface';
 import { mutesSurface } from './focusMutesSurface';
 import { aboutSurface } from './focusAboutSurface';
+import { whatsNewSurface } from './focusWhatsNewSurface';
 import { profileSurface } from './focusProfileSurface';
 import { tribesSurface } from './focusTribesSurface';
 import { notificationsSurface } from './focusNotificationsSurface';
@@ -363,7 +364,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Messages'),
     icon: 'icon-email',
     route: '/messages',
-    viewTypes: ['messages'],
+    viewTypes: ['messages', 'new-message'],
     createSurface: messagesSurface,
   },
   {
@@ -371,7 +372,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     pullToRefresh: true,
     label: _('Bookmarks'),
     icon: 'icon-bookmark',
-    route: '/lists',
+    route: '/lists/bookmarks',
     createSurface: bookmarksSurface,
     createSettings: bookmarksSettings,
   },
@@ -380,7 +381,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     pullToRefresh: true,
     label: _('Tribes'),
     icon: 'icon-tribe',
-    route: '/tribes',
+    route: '/lists/tribes',
     viewTypes: ['tribes'],
     createSurface: tribesSurface,
     // Always-on (never on-demand), no settings — the object has no gear.
@@ -393,7 +394,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     pullToRefresh: true,
     label: _('Follows'),
     icon: 'icon-follows',
-    route: '/follow-list',
+    route: '/lists/follows',
     viewTypes: [],
     createSurface: followsSurface,
     createSettings: followsSettings,
@@ -406,7 +407,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Muted'),
     icon: 'icon-mute',
     addon: true,
-    route: '/muted',
+    route: '/lists/muted',
     createSurface: mutesSurface,
     createSettings: mutesSettings,
   },
@@ -665,7 +666,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Hashtag Alerts'),
     icon: 'icon-tag',
     addon: true,
-    route: '/hashtag-subscriptions',
+    route: '/hashtag-alerts',
     createSurface: focusAddonObjectSurface({
       load: async () => {
         const { HashtagSubscriptionsAddonView } = await import(
@@ -727,7 +728,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     label: _('Follower Alerts'),
     icon: 'icon-bell',
     addon: true,
-    route: '/follower-notification',
+    route: '/follower-alerts',
     // On-demand addon object: entering the object loads the addon,
     // leaving it unloads again (ephemeral surface) — unless the
     // notification system is user-enabled (always-on reason, guarded in
@@ -830,5 +831,17 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // static page itself. No seam views, no settings, no edges.
     viewTypes: ['about'],
     createSurface: aboutSurface,
+  },
+  {
+    id: 'whats-new',
+    label: _("What's New"),
+    icon: 'icon-sparkles',
+    route: '/whats-new',
+    // The classic WhatsNewView as its own object (AFTER the About circle):
+    // release highlight + notes of the current version — the sidebar
+    // widget it linked from is classic chrome. Static page: no seam
+    // views, no settings, no edges.
+    viewTypes: ['whats-new'],
+    createSurface: whatsNewSurface,
   },
 ];

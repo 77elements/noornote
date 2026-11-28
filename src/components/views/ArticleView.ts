@@ -18,6 +18,7 @@ import type { ZapsModuleApi } from '../../modules/zaps/contracts';
 import { SnvZapsListController } from './managers/SnvZapsListController';
 import { AuthService } from '../../services/AuthService';
 import { Router } from '../../services/Router';
+import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
 import { NavigationDispatcher } from '../../services/NavigationDispatcher';
 import { encodeNaddr } from '../../services/NostrToolsAdapter';
 import { AnalyticsModal } from '../analytics/AnalyticsModal';
@@ -154,11 +155,11 @@ export class ArticleView extends View {
                 isOwnArticle
                   ? `
               <div class="article-title-row__actions">
-                <button class="btn btn--medium btn--passive" data-action="edit-article" title="${_('Edit article')}">
+                <button class="btn-v2 btn-v2--outline" data-action="edit-article" title="${_('Edit article')}">
                   <svg width="14" height="14"><use href="#icon-edit"/></svg>
                   Edit
                 </button>
-                <button class="btn btn--medium btn--danger" data-action="delete-article" title="${_('Delete article')}">${_('Delete')}</button>
+                <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-article" title="${_('Delete article')}">${_('Delete')}</button>
               </div>
             `
                   : ''
@@ -261,6 +262,10 @@ export class ArticleView extends View {
           identifier: metadata.identifier,
           relays: [],
         });
+        // v2: the editor reuses the articles surface's composer as its
+        // secondary detail (edit mode via param); classic full-page
+        // route stays as the fallback (seam not mounted).
+        if (delegateToFocusUi('edit-article', naddr)) return;
         Router.getInstance().navigate(`/edit-article/${naddr}`);
       });
 

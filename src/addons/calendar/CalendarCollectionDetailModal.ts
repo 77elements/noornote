@@ -45,14 +45,14 @@ export class CalendarCollectionDetailModal {
         <div class="l-row">
           ${
             isOwn
-              ? `<button class="btn btn--passive btn--medium" type="button" data-action="edit">${_('Edit calendar')}</button>`
-              : `<button class="btn ${
+              ? `<button class="btn-v2 btn-v2--outline" type="button" data-action="edit">${_('Edit calendar')}</button>`
+              : `<button class="btn-v2 ${
                   CalendarDataService.getInstance().isCollectionSubscribed(
                     this.collection.coordinate
                   )
-                    ? 'btn--danger'
-                    : 'btn--passive'
-                } btn--medium" type="button" data-action="subscribe">
+                    ? 'btn-v2--filled btn-v2--danger'
+                    : 'btn-v2--outline'
+                }" type="button" data-action="subscribe">
               ${
                 CalendarDataService.getInstance().isCollectionSubscribed(
                   this.collection.coordinate
@@ -196,8 +196,7 @@ export class CalendarCollectionDetailModal {
     if (btn) {
       const nowSubscribed = data.isCollectionSubscribed(coordinate);
       btn.textContent = nowSubscribed ? 'Unsubscribe' : '+ Subscribe';
-      btn.classList.toggle('btn--danger', nowSubscribed);
-      btn.classList.toggle('btn--passive', !nowSubscribed);
+      btn.className = `btn-v2 btn-v2--${nowSubscribed ? 'filled btn-v2--danger' : 'outline'}`;
     }
   }
 

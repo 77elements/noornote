@@ -42,16 +42,23 @@ import {
   isBtcPriceSidebarWidget,
 } from '../addons/btc-price/index';
 import { isWalletBalanceEnabled } from '../addons/wallet-balance/index';
-import { parseFocusUrl, type FocusUrlState } from './focusUrlState';
+import {
+  parseFocusUrl,
+  parseDetachedUrl,
+  type DetachedUrlState,
+  type FocusUrlState,
+} from './focusUrlState';
 import { isSelfNav, pushFocusUrl } from './focusHistorySync';
+import { setFocusUiAuthHost } from '../helpers/focusUiAuthHost';
 import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../services/PerAccountLocalStorage';
-import { NotificationsBadgeManager } from '../components/layout/managers/NotificationsBadgeManager';
-import { DMBadgeManager } from '../components/layout/managers/DMBadgeManager';
-import { HamburgerBadgeManager } from '../components/layout/managers/HamburgerBadgeManager';
-import { ListsCountManager } from '../components/layout/managers/ListsCountManager';
+import { WebUpdateCheck } from '../services/WebUpdateCheck';
+import { NotificationsBadgeManager } from '../components/badges/NotificationsBadgeManager';
+import { DMBadgeManager } from '../components/badges/DMBadgeManager';
+import { HamburgerBadgeManager } from '../components/badges/HamburgerBadgeManager';
+import { ListsCountManager } from '../components/badges/ListsCountManager';
 import {
   FOCUS_DOMAINS,
   type FocusDomainDef,
@@ -73,10 +80,12 @@ import {
   hiddenIdsForSet,
   matchingObjectSet,
 } from './focusObjectSets';
-import { canHideObject } from './focusDependencyGraph';
+import { canHideObject, hideBlockReason } from './focusDependencyGraph';
+import { FV_HEADER_ROW_CLASS } from './fvHeader';
 import { reportDependencyError } from './dependencyError';
 import {
   DETACHED_DETAILS,
+  DETACHED_ROUTES,
   type DetachedDetailComponent,
 } from './detachedDetails';
 import { HiddenFeaturesPanel } from './hiddenFeaturesPanel';
@@ -90,6 +99,17 @@ import {
 
 /** URL of the home grid (no domain focused). */
 const HOME_ROUTE = '/';
+
+/** Auth/onboarding routes — stage-hosted auth card states (the
+ * .focus-stage__auth slot), not domain surfaces. syncFromUrl accepts them
+ * as "restored" so it never fights the Router's unauthenticated redirect
+ * (a parseFocusUrl miss would otherwise rewrite the URL home mid-login). */
+const AUTH_ROUTES = new Set([
+  '/login',
+  '/welcome',
+  '/createnewaccount',
+  '/setup',
+]);
 
 /** Morph duration/easing — single source for open and close. */
 const MORPH_MS = 380;
@@ -198,6 +218,11 @@ export class FocusStage {
   private hiddenSubId: string | null = null;
   /** live-streams:widget-toggle subscription (mount → destroy contract). */
   private widgetToggleSubId: string | null = null;
+  /** user:login subscription (mount → destroy contract): drops the auth
+   * card once an account is in — the stage returns to its SV/FV state. */
+  private loginSubId: string | null = null;
+  /** Auth/onboarding slot (mount → destroy contract, see mount()). */
+  private authHost: HTMLElement | null = null;
   /** live-streams:background-player subscription (mini player widget). */
   private pinSubId: string | null = null;
   /** nostr-majlis:settings-changed subscription (majlis widgets). */
@@ -236,12 +261,6 @@ export class FocusStage {
   private drawerTabOcclusionRaf = 0;
   /** Window listeners of the occlusion re-check — torn down in destroy(). */
   private drawerTabOcclusionTeardown: (() => void) | null = null;
-  /** The focused column's ONE header row (object gear, feed dropdowns,
-   * wide: write action + exit). Lives in the content column — the sidebar
-   * carries NO object-specific content anymore. */
-  private contentHeader: HTMLElement | null = null;
-  /** The phone FAB (the object's write action as a round plus button). */
-  private contentFab: HTMLElement | null = null;
   /** The stack header's gear (active object's settings): opens the ED-b
    * drawer. Re-created per focus; carries the is-active drawer state. */
   private stackSettingsBtn: HTMLElement | null = null;
@@ -259,6 +278,13 @@ export class FocusStage {
   /** The generic one-line FV header (gear + close), built in phone mode
    * for every FV that is not the timeline's list state. */
   private fvHeader: HTMLElement | null = null;
+  /** The scroll-top's original spot (object root chrome row), recorded
+   * when the fv-header re-parents it — the restore contract. */
+  private scrollTopGuests: Array<{
+    el: HTMLElement;
+    parent: HTMLElement;
+    next: Element | null;
+  }> = [];
   /** fv-header lead guests (e.g. the composer's tab selector riding the
    * sidebar-edge cluster): recorded original DOM spots, restored on
    * header teardown — the same contract as the dropdown guests. */
@@ -273,10 +299,9 @@ export class FocusStage {
     parent: HTMLElement;
     next: Element | null;
   }> = [];
-  /** The object-specific dropdown row: the surface's tab selector (the
-   * collapsed .tabs row carries it) + the Latest filter — portaled into
-   * the header row's lead (wide) / flat cell (phone); the surfaces keep
-   * owning their machinery. */
+  /** The object-specific dropdown row: the surface's Latest filter + the
+   * native tab selector — portaled into the timeline header's dropdowns
+   * cell (every breakpoint); the surfaces keep owning their machinery. */
   private dropdownRow: HTMLElement | null = null;
   /** Phone timeline-header cell: watches the cell for layout-driven
    * wrap re-measures (viewport resize, rotation). */
@@ -427,7 +452,7 @@ export class FocusStage {
       const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
       if (!def) return;
       const active = this.objects.get(def.id) as HTMLElement;
-      this.mountContentHeader(active, def.id, mode);
+      this.mountContentHeader(active, def.id);
       return;
     }
     const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
@@ -490,7 +515,7 @@ export class FocusStage {
     svHeader.setAttribute('data-sv-header', '');
     const svResetOrder = document.createElement('button');
     svResetOrder.type = 'button';
-    svResetOrder.className = 'sv-header__reset-order';
+    svResetOrder.className = 'btn-v2 btn-v2--outline';
     svResetOrder.dataset.settingsResetOrder = '';
     svResetOrder.textContent = _('Restore default order');
     svResetOrder.addEventListener('click', () => this.resetCircleOrder());
@@ -553,8 +578,29 @@ export class FocusStage {
     }
     this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
+
+    // Auth/onboarding slot (seam: helpers/focusUiAuthHost.ts): the classic
+    // auth screens render here while the shell owns the screen — the stage
+    // background + brand watermark stay the visual anchor underneath. An
+    // empty slot is display:none (:empty CSS) so the SV shows; a filled
+    // one replaces the SV chrome (CSS :has). Cleared on user:login and on
+    // every stage surface change.
+    const authHost = document.createElement('div');
+    authHost.className = 'focus-stage__auth';
+    this.root.appendChild(authHost);
+    this.authHost = authHost;
+    setFocusUiAuthHost(authHost);
+    this.loginSubId = TypedEventBus.getInstance().on('user:login', () => {
+      authHost.replaceChildren();
+    });
+
     window.addEventListener('resize', this.onResize);
     window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+
+    // Web-deploy "App updated." banner (v2): the service owns detection,
+    // the stage owns the DOM (fixed top bar over the stage — the classic
+    // sidebar slot it used is hidden). Web only, dev-skipped in the service.
+    WebUpdateCheck.getInstance().start(() => this.mountWebUpdateBanner());
     // The SV is the boot surface — the hint rides every SV entry.
     this.maybeShowSvHint();
     // Hidden set changed (a circle was hidden via its hide button or
@@ -650,10 +696,15 @@ export class FocusStage {
    * the back action is armed and the history follows the owner's detail
    * route — so the global back button unwinds the detached state via
    * syncFromUrl (which restores the stash instead of navigating).
+   *
+   * `skipHistoryPush`: the URL already carries the detail route (the
+   * call comes FROM syncFromUrl — deep link / back-forward). Pushing
+   * again would duplicate the history entry.
    */
   private async openDetachedDetail(
     viewType: string,
-    param?: string
+    param?: string,
+    opts?: { skipHistoryPush?: boolean }
   ): Promise<void> {
     const factory = DETACHED_DETAILS[viewType];
     const activeId = this.activeId;
@@ -684,15 +735,12 @@ export class FocusStage {
     if (scrollTop) scrollTop.btn.hidden = true;
     if (backBtn) backBtn.hidden = false;
     // History follows the owner's detail route — back unwinds via
-    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes;
-    // the ownerless meta page keeps its plain classic route.
-    const route =
-      viewType === 'article'
-        ? `/article/${param}`
-        : viewType === 'about'
-          ? '/about'
-          : `/note/${param}`;
-    pushFocusUrl(route);
+    // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes
+    // (DETACHED_ROUTES); the ownerless meta page keeps its plain classic
+    // route.
+    if (!opts?.skipHistoryPush) {
+      pushFocusUrl((DETACHED_ROUTES[viewType] ?? (p => `/note/${p}`))(param));
+    }
   }
 
   /** Tear the detached detail down and restore the stashed column content. */
@@ -797,17 +845,22 @@ export class FocusStage {
     }
 
     // A requirer got hidden/unhidden — the hide affordances of the
-    // remaining circles flip with it.
+    // remaining circles flip with it. The button STAYS visible: the
+    // disabled state (aria-disabled + styling) explains WHY it can't
+    // hide — the dynamic tooltip carries the reason (getter re-reads
+    // this.hiddenIds on every show, no re-attach needed).
     for (const [id, el] of this.objects) {
       const btn = el.querySelector(
         "[data-focus-action='hide']"
       ) as HTMLElement | null;
       if (!btn) continue;
-      btn.hidden = !canHideObject(
+      const blocked = !canHideObject(
         id,
         FOCUS_DOMAINS.map(d => d.id),
         this.hiddenIds
       );
+      if (blocked) btn.setAttribute('aria-disabled', 'true');
+      else btn.removeAttribute('aria-disabled');
     }
 
     if (!membershipChanged) return;
@@ -851,6 +904,26 @@ export class FocusStage {
     return [...valid, ...ids.filter(id => !valid.includes(id))];
   }
 
+  /**
+   * "App updated." fixed top bar (v2) — a newer deployed web build was
+   * detected. Non-dismissable by design (one clean reload resolves it).
+   * The `--v2` modifier pins it over the stage; base styles shared with
+   * the classic sidebar banner.
+   */
+  private mountWebUpdateBanner(): void {
+    if (this.root.querySelector('.web-update-banner')) return;
+    const banner = document.createElement('div');
+    banner.className = 'web-update-banner web-update-banner--v2';
+    banner.innerHTML = `
+      <span class="web-update-banner__text">${_('App updated.')}</span>
+      <button type="button" class="btn-v2 btn-v2--filled web-update-banner__reload">${_('Reload')}</button>
+    `;
+    banner
+      .querySelector('.web-update-banner__reload')
+      ?.addEventListener('click', () => window.location.reload());
+    this.root.appendChild(banner);
+  }
+
   /** Full teardown (shell unmount): destroy every cached surface. */
   destroy(): void {
     this.drawerTabOcclusionTeardown?.();
@@ -863,6 +936,12 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.widgetToggleSubId);
       this.widgetToggleSubId = null;
     }
+    if (this.loginSubId) {
+      TypedEventBus.getInstance().off(this.loginSubId);
+      this.loginSubId = null;
+    }
+    setFocusUiAuthHost(null);
+    this.authHost = null;
     if (this.pinSubId) {
       TypedEventBus.getInstance().off(this.pinSubId);
       this.pinSubId = null;
@@ -871,6 +950,10 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.majlisSettingsSubId);
       this.majlisSettingsSubId = null;
     }
+    // Stop the web-deploy check + drop the banner (fresh mount re-creates
+    // both; the service's sticky detection state is reset by destroy()).
+    WebUpdateCheck.getInstance().destroy();
+    this.root.querySelector('.web-update-banner')?.remove();
     if (this.btcWidgetSubId) {
       TypedEventBus.getInstance().off(this.btcWidgetSubId);
       this.btcWidgetSubId = null;
@@ -933,14 +1016,31 @@ export class FocusStage {
    * Returns false when the URL is not shell-owned (classic routes) —
    * the caller leaves those alone.
    */
+  /** Drop the auth/onboarding card (leaving the auth flow — see mount()). */
+  private clearAuthView(): void {
+    this.authHost?.replaceChildren();
+  }
+
   async syncFromUrl(path: string): Promise<boolean> {
     if (this.morphing) return true; // a morph is running — do not fight it
+    if (AUTH_ROUTES.has(path)) return true; // auth card state — see AUTH_ROUTES
+    // Leaving the auth flow (or any non-auth route change): drop the card.
+    this.clearAuthView();
     if (path === HOME_ROUTE) {
       if (this.activeId) this.close();
       return true;
     }
     const state = parseFocusUrl(path, this.activeId);
-    if (!state) return false;
+    if (!state) {
+      // No owning object: ownerless detached details (zapstore app, epub
+      // reader, booking page, relay browser — parseDetachedUrl) host in
+      // the active column, mirroring handleFocusNav's fallback — from
+      // the SV the first visible object takes the focus. The URL already
+      // carries the detail route, no history push.
+      const detached = parseDetachedUrl(path);
+      if (!detached) return false;
+      return this.syncDetachedFromUrl(detached);
+    }
     const def = FOCUS_DOMAINS.find(d => d.id === state.defId);
     if (!def?.createSurface) return false;
     if (this.hiddenIds.includes(def.id)) {
@@ -966,6 +1066,31 @@ export class FocusStage {
       return true;
     }
     await this.switchTo(def, undefined, state);
+    return true;
+  }
+
+  /** Host an ownerless detached detail from a URL sync (deep link /
+   * back-forward): the active object's column, else the first visible
+   * object after switching to it — the same fallback handleFocusNav
+   * uses for seam-driven ownerless pages (About …). */
+  private async syncDetachedFromUrl(
+    detached: DetachedUrlState
+  ): Promise<boolean> {
+    if (this.detached) this.closeDetachedDetail();
+    if (this.activeId) {
+      await this.openDetachedDetail(detached.viewType, detached.param, {
+        skipHistoryPush: true,
+      });
+      return true;
+    }
+    const fallback = FOCUS_DOMAINS.find(
+      d => !this.hiddenIds.includes(d.id) && d.createSurface
+    );
+    if (!fallback) return false;
+    await this.switchTo(fallback);
+    await this.openDetachedDetail(detached.viewType, detached.param, {
+      skipHistoryPush: true,
+    });
     return true;
   }
 
@@ -1360,6 +1485,9 @@ export class FocusStage {
    * (ViewNavigationController) then navigates the classic way.
    */
   handleFocusNav(viewType: string, param?: string): boolean {
+    // A surface switch ends the auth flow (sidebar interaction while the
+    // auth card is up) — drop the card.
+    this.clearAuthView();
     if (this.activeId) {
       const surface = this.surfaces.get(this.activeId);
       if (surface?.view?.handleFocusNav?.(viewType, param)) return true;
@@ -1417,6 +1545,15 @@ export class FocusStage {
     const el = document.createElement('main');
     el.className = 'focus-content';
     el.dataset.domainId = def.id;
+    // The hide affordance renders ALWAYS: blocked objects carry it as
+    // disabled explanatory chrome (aria-disabled → styling + click
+    // guard + the reason tooltip) — the STATE is set at build time, the
+    // requirer-change loop below re-syncs it live.
+    const hideBlocked = !canHideObject(
+      def.id,
+      FOCUS_DOMAINS.map(d => d.id),
+      this.hiddenIds
+    );
     el.innerHTML = `
       <button type="button" class="focus-content__hit">
         ${def.icon ? `<svg class="focus-content__icon"><use href="#${def.icon}"/></svg>` : ''}
@@ -1426,13 +1563,7 @@ export class FocusStage {
         <svg aria-hidden="true"><use href="#icon-move"/></svg>
       </button>
       <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle focus-content__hide" data-focus-action="hide" aria-label="${_('Hide')}"${
-        canHideObject(
-          def.id,
-          FOCUS_DOMAINS.map(d => d.id),
-          this.hiddenIds
-        )
-          ? ''
-          : ' hidden'
+        hideBlocked ? ' aria-disabled="true"' : ''
       }>
         <svg aria-hidden="true"><use href="#icon-eye-closed"/></svg>
       </button>
@@ -1487,6 +1618,9 @@ export class FocusStage {
     ) as HTMLElement | null;
     hideBtn?.addEventListener('click', e => {
       e.stopPropagation();
+      // Disabled state (dependency block or locked): the affordance is
+      // explanatory chrome — the tooltip carries the why, no hide runs.
+      if (hideBtn.getAttribute('aria-disabled') === 'true') return;
       if (this.morphing || def.id === this.activeId) return;
       // v2 eye candy (focusHideFlight.ts): the ED-b opens first, then a
       // clone of the circle flies into its compact chip. Pure overlay —
@@ -1504,12 +1638,6 @@ export class FocusStage {
     const backBtn = el.querySelector(
       "[data-focus-action='back']"
     ) as HTMLElement;
-    // Per-surface flip tracker for the wide header rebuild below: the
-    // write action lives on the list state only, so the wide header row
-    // regenerates when the detail state flips — composer or note detail
-    // open (button gone) ↔ list (button back). Null = boot, the header
-    // was just built with the correct state (no first-event rebuild).
-    let lastDetailOpen: boolean | null = null;
     el.addEventListener('focus:surface-back', e => {
       const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
       // Every back button of this object — the header row's instance
@@ -1549,30 +1677,21 @@ export class FocusStage {
           );
         }
       }
-      // Phone: the header variant follows the detail state — the
-      // timeline header rides only the list state; details (SNV,
-      // composer) and every other FV carry the generic header. (Wide
-      // keeps its one header row.) The surface's state is settled
-      // BEFORE the event (swap, then setBackVisible) — the variant
-      // query in mountContentHeader reads it synchronously.
-      if (this.stageMode() === 'phone' && this.activeId === def.id) {
-        this.mountContentHeader(el, def.id, 'phone');
+      // The header variant follows the detail state on EVERY
+      // breakpoint — the timeline header rides only the list state;
+      // details (SNV, composer) and every other FV carry the generic
+      // header. The surface's state is settled BEFORE the event (swap,
+      // then setBackVisible) — the variant query in mountContentHeader
+      // reads it synchronously.
+      if (this.activeId === def.id) {
+        this.mountContentHeader(el, def.id);
       }
-      // Wide: the header row is stable across detail swaps, but the
-      // write action gates on the list state — rebuild on the flip only
-      // (the event's own visibility flag IS the detail state). Domains
-      // without a write action never need this.
-      const detailOpen = !!detail?.visible;
-      if (
-        this.stageMode() === 'tablet' &&
-        this.activeId === def.id &&
-        def.primaryAction &&
-        lastDetailOpen !== null &&
-        lastDetailOpen !== detailOpen
-      ) {
-        this.mountContentHeader(el, def.id, 'tablet');
-      }
-      lastDetailOpen = detailOpen;
+    });
+    // An async surface view landed after the header asked for its lead
+    // (the action cell was built on an empty surface): one rebuild —
+    // the lead hook now finds the view.
+    el.addEventListener('focus:surface-header', () => {
+      if (this.activeId === def.id) this.mountContentHeader(el, def.id);
     });
     backBtn.addEventListener('click', e => {
       e.stopPropagation();
@@ -1621,20 +1740,59 @@ export class FocusStage {
     // reuse them. Disposers tracked for the destroy contract.
     const tips: Array<[string, HTMLElement | null]> = [
       [_('Reorder'), moveBtn],
-      [
-        _(
-          'Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom.'
-        ),
-        hideBtn,
-      ],
       [_('Back'), backBtn],
       [_('Scroll to top'), scrollTopBtn],
     ];
     for (const [text, btn] of tips) {
       if (btn) this.tooltipDisposers.push(Tooltip.attach(btn, text));
     }
+    // The hide affordance's tooltip is DYNAMIC (getter evaluated on
+    // every show): the hide explanation while the object is hideable,
+    // the dependency-graph block reason when it's disabled — requirer
+    // hides flip the text with no re-attach.
+    if (hideBtn) {
+      this.tooltipDisposers.push(
+        Tooltip.attach(hideBtn, () => this.hideAffordanceText(def.id))
+      );
+    }
     this.objects.set(def.id, el);
     return el;
+  }
+
+  /**
+   * The hide affordance's tooltip text — evaluated on EVERY show (the
+   * Tooltip getter contract): the hide explanation while the object is
+   * hideable; locked ids their fixed reason; everything else the
+   * requiring objects by label (the user's "hide X first" chain).
+   */
+  private hideAffordanceText(id: string): string {
+    const label = FOCUS_DOMAINS.find(d => d.id === id)?.label ?? id;
+    const reason = hideBlockReason(
+      id,
+      FOCUS_DOMAINS.map(d => d.id),
+      this.hiddenIds
+    );
+    if (!reason) {
+      return _(
+        'Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom.'
+      );
+    }
+    if (reason.kind === 'locked') {
+      return id === 'profile'
+        ? _('The profile belongs to every login — it can’t be hidden.')
+        : id === 'about'
+          ? _('The legal information must stay reachable — it can’t be hidden.')
+          : _('This object can’t be hidden.');
+    }
+    const requirers = reason.requirers
+      .map(r => FOCUS_DOMAINS.find(d => d.id === r)?.label ?? r)
+      .join(', ');
+    return _(
+      '%s can’t be hidden, because %s depends on it. If you want to hide it, hide %s first.',
+      label,
+      requirers,
+      requirers
+    );
   }
 
   /**
@@ -1711,6 +1869,11 @@ export class FocusStage {
     // log stream) too — they must not ride along into a focused view.
     if (this.settingsView || this.hiddenPanelView || this.logPanelView)
       this.drawer?.close();
+    // Entering a focus closes the SV slide-in (the wrapper hosts the
+    // sidebar on the start view): its is-open couples the dismiss
+    // overlay via :has() — a dormant-but-still-open wrapper would
+    // orphan the overlay on the target view.
+    if (this.settingsOpen) this.toggleSettingsSidebar();
     // Object-to-object switch: capture the old object up front — it is
     // torn down inside the mutation phase below, so one FLIP pass
     // animates the old object back to its circle while the new one
@@ -1861,7 +2024,19 @@ export class FocusStage {
     }
 
     let morphDone: Promise<unknown> = Promise.resolve();
-    if (first) morphDone = this.flipAll(first); // null = takeover, no FLIP
+    if (first) {
+      // Watchdog: an animation whose `finished` never settles (window
+      // hidden / tab frozen mid-morph) must not stick `morphing` forever
+      // — every later click would die on the guard. The race times out
+      // silently; the animation itself keeps running (cosmetic only).
+      let watchdog: number | undefined;
+      morphDone = Promise.race([
+        this.flipAll(first),
+        new Promise<undefined>(r => {
+          watchdog = window.setTimeout(r, MORPH_MS + 400);
+        }),
+      ]).finally(() => window.clearTimeout(watchdog));
+    }
 
     await morphDone;
     if (this.activeId !== def.id) {
@@ -2285,11 +2460,10 @@ export class FocusStage {
     const aside = this.stackAside;
     if (!aside) return;
     const active = this.objects.get(activeId) as HTMLElement;
-    // The content column's chrome — phone builds the header variant
-    // (timeline header vs generic one), wide the header row (dropdown
-    // guests back first — the old observer disconnects, a fresh one
-    // re-portals below).
-    this.mountContentHeader(active, activeId, mode);
+    // The content column's chrome — the variant build (timeline header
+    // vs generic one; dropdown guests back first — the old observer
+    // disconnects, a fresh one re-portals below).
+    this.mountContentHeader(active, activeId);
     // The trio rows stay visible in EVERY focus — the active domain's
     // row too (user decision 2026-11-25: the trio never self-hides; the
     // row is the constant exit/entry back into the view). Only HIDDEN
@@ -2315,7 +2489,18 @@ export class FocusStage {
       // root (the aside lives inside the grid — no sibling slot there),
       // swipe dismiss bound for the focus's lifetime.
       this.stackDismiss?.();
+      // Heal any stale drawer-open classes the aside carried across a
+      // focus/tier change (is-open set on the SV, where the tab toggle is
+      // a class-only no-op) — the state flag below is the truth.
+      if (!this.sidebarOpen) {
+        aside.classList.remove('is-open');
+        this.root.classList.remove('is-stack-open');
+      }
       this.sidebarOpen = false;
+      // The dormant wrapper must not stay is-open either — its :has()
+      // coupling would keep the dismiss overlay alive over the target
+      // view with no visible drawer beside it.
+      if (this.settingsOpen) this.toggleSettingsSidebar();
       this.stackDismiss = this.attachSidebarDismiss(
         aside,
         () => this.sidebarSide,
@@ -2457,6 +2642,11 @@ export class FocusStage {
    */
   private maybeShowSvHint(): void {
     if (this.svHintEl) return;
+    // No SV hint on auth/onboarding routes — the card owns the stage and
+    // the circles it explains are hidden. Route check (not slot check):
+    // at mount time the slot is still empty, the auth screen renders
+    // after the Router's unauthenticated redirect.
+    if (AUTH_ROUTES.has(Router.getInstance().getCurrentPath())) return;
     if (
       PerAccountLocalStorage.getInstance().get<boolean>(
         StorageKeys.FOCUS_UI_SV_HINT_DONT_SHOW,
@@ -2608,14 +2798,14 @@ export class FocusStage {
     });
   }
 
-  /** Mount the phone timeline header (the .fv-header-timeline, the
-   * EXCEPTION — only the social object's list state) and home it ABOVE
-   * the surface slot — row 1 of the focused column's grid, in flow (no
-   * fixed, no padding reserve anywhere). Two rows, one base gap: row 1
-   * the tools (exit + refresh pill + scroll-to-top as portaled guests),
-   * row 2 the object chrome (filled by the variant build in
-   * mountContentHeader). The drawer has its own riding tab (see
-   * drawerHandle). */
+  /** Mount the timeline header (the .fv-header-timeline, THE
+   * exception — only the social object's list state, on every
+   * breakpoint) and home it ABOVE the surface slot — row 1 of the
+   * focused column's grid, in flow (no fixed, no padding reserve
+   * anywhere). Two rows, one base gap: row 1 the tools (exit +
+   * refresh pill + scroll-to-top as portaled guests), row 2 the object
+   * chrome (filled by the variant build in mountContentHeader). The
+   * drawer has its own riding tab (see drawerHandle). */
   private mountTimelineHeader(active: HTMLElement): void {
     if (!this.timelineHeader) {
       const bar = document.createElement('div');
@@ -2624,82 +2814,47 @@ export class FocusStage {
       // In the column now — clicks must never reach the grid (no object
       // opens underneath).
       bar.addEventListener('click', ev => ev.stopPropagation());
-      const tools = document.createElement('div');
-      tools.className = 'fv-header-timeline__tools';
-      tools.setAttribute('data-fv-header-timeline-tools', '');
-      const exit = document.createElement('button');
-      exit.type = 'button';
-      exit.className =
-        'btn-v2 btn-v2--outline btn-v2--circle fv-header-timeline__exit';
-      exit.setAttribute('data-fv-header-timeline-exit', '');
-      exit.setAttribute('aria-label', _('Close'));
-      exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
-      exit.addEventListener('click', () => void this.close());
-      tools.appendChild(exit);
-      // The timeline back: DESKTOP TIER ONLY — on the phone the tools
-      // row keeps its exact original set (no DOM, no listener below the
-      // desktop tier). The uniform rule (backCanAct) shows it only when
-      // the user arrived from somewhere other than the SV (its normal
-      // entry — Close already leads there). The focus:surface-back
-      // listener keeps it synced (the bar re-homes INSIDE the object's
-      // column element).
-      if (this.stageTier() === 'desktop') {
-        const back = document.createElement('button');
-        back.type = 'button';
-        back.className =
-          'btn-v2 btn-v2--outline btn-v2--circle fv-header-timeline__back';
-        back.setAttribute('data-focus-action', 'back');
-        back.setAttribute('aria-label', _('Back'));
-        const hostDef = FOCUS_DOMAINS.find(
-          d => d.id === active.dataset.domainId
-        );
-        back.hidden = !(hostDef && this.backCanAct(hostDef));
-        back.innerHTML = `<svg aria-hidden="true"><use href="#icon-back"/></svg>`;
-        back.addEventListener('click', e => {
-          e.stopPropagation();
-          // The bar serves the timelineHeader defs only (today: social)
-          // — resolved from the hosting column, not captured at build.
-          const hostId = active.dataset.domainId;
-          const hostDefClick = FOCUS_DOMAINS.find(d => d.id === hostId);
-          if (hostDefClick) this.objectBack(hostDefClick);
-        });
-        tools.appendChild(back);
-      }
-      const objectRow = document.createElement('div');
-      // The row IS the split (molecule): the surface's feed dropdowns in
-      // the left cell, the object gear in the right (the variant build
-      // in mountContentHeader fills the cells per focus).
-      objectRow.className = 'fv-header-timeline__object l-row--split';
-      objectRow.setAttribute('data-fv-header-timeline-object', '');
-      bar.appendChild(tools);
-      bar.appendChild(objectRow);
       this.timelineHeader = bar;
-      this.timelineHeaderTools = tools;
-      this.timelineHeaderObjectRow = objectRow;
     }
+    const bar = this.timelineHeader;
+    // One sticky block, TWO rows: row 1 = the standard fv-header
+    // (mountFvHeader prepends it), row 2 = the object row rebuilt here —
+    // the split: the surface's feed dropdowns left, the refresh pill
+    // right (cells filled by the variant build in mountContentHeader).
+    bar.replaceChildren();
+    const objectRow = document.createElement('div');
+    objectRow.className = 'fv-header-timeline__object l-row--split';
+    objectRow.setAttribute('data-fv-header-timeline-object', '');
+    const refreshCell = document.createElement('div');
+    refreshCell.className = 'fv-header-timeline__refresh';
+    objectRow.appendChild(refreshCell);
+    bar.appendChild(objectRow);
+    this.timelineHeaderObjectRow = objectRow;
+    this.timelineHeaderTools = refreshCell;
     // (Re-)home above the surface slot — row 1 of the column grid.
     const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
-    slot?.insertAdjacentElement('beforebegin', this.timelineHeader);
+    slot?.insertAdjacentElement('beforebegin', bar);
   }
 
   /**
-   * Move the focused surface's scattered top controls into the timeline
-   * header's tools row: the scroll-to-top action and — when the surface
-   * has one — the refresh control (the timeline's new-notes pill).
-   * Element moves keep every listener wired; the originals are
-   * remembered for teardown.
+   * Move the focused surface's refresh controls into the timeline
+   * header's RIGHT split cell: the new-notes pill and — when the
+   * surface has one — the stuck-polling look-for-notes link (mutually
+   * exclusive states). The scroll-to-top does NOT ride here anymore —
+   * the fv-header's nav slot owns it. Element moves keep every listener
+   * wired; the originals are remembered for teardown.
    */
   private portalTimelineHeaderControls(activeId: string): void {
     if (!this.timelineHeader) return;
     const host = this.objects.get(activeId);
     if (!host) return;
     const refresh = host.querySelector(
-      '.btn--refresh-new-notes'
+      '.refresh-new-notes'
     ) as HTMLElement | null;
-    const scrollTop = host.querySelector(
-      "[data-focus-action='scroll-top']"
+    const link = host.querySelector(
+      '.timeline-look-for-notes-link'
     ) as HTMLElement | null;
-    for (const guest of [refresh, scrollTop]) {
+    for (const guest of [refresh, link]) {
       this.portalTimelineHeaderGuest(guest);
     }
     this.syncTimelineHeaderRefresh(host);
@@ -2730,7 +2885,7 @@ export class FocusStage {
   private syncTimelineHeaderRefresh(host: HTMLElement): void {
     if (!this.timelineHeader) return;
     for (const selector of [
-      '.btn--refresh-new-notes',
+      '.refresh-new-notes',
       '.timeline-look-for-notes-link',
     ]) {
       const guest = host.querySelector(selector) as HTMLElement | null;
@@ -2806,17 +2961,23 @@ export class FocusStage {
     return true;
   }
 
-  private mountFvHeader(active: HTMLElement, def: FocusDomainDef): void {
+  private mountFvHeader(
+    active: HTMLElement,
+    def: FocusDomainDef,
+    into?: HTMLElement
+  ): void {
     const bar = document.createElement('div');
-    // The layout molecule carries the two-cluster spread (l-spread on the
-    // element): ONE control cluster (gear, scroll-top, back, close) plus
-    // the lead-only cell (the composer's tab selector) on the opposite
-    // end — empty whenever the current detail has no lead. The sidebar
-    // mirror is ONE container flip in the CSS (the state gate), no
-    // per-state cell reordering.
-    bar.className = 'fv-header l-spread';
-    // In the column now — clicks must never reach the grid (no object
-    // opens underneath).
+    // The unified contract (fvHeader.ts): the l-row--split molecule
+    // carries the two-cluster row — the control cluster on one side,
+    // the composer cell on the other, ALWAYS both cells (the composer
+    // side stays empty when the object has no write action or a detail
+    // is open). The sidebar mirror is ONE container flip in the CSS
+    // (the state gate), no per-state cell reordering.
+    bar.className = FV_HEADER_ROW_CLASS;
+    // Clicks must never reach the grid (no object opens underneath);
+    // the timeline view's global dropdown closer treats the header as
+    // in-header chrome (same contract the timeline header keeps).
+    bar.setAttribute('data-fv-header', '');
     bar.addEventListener('click', ev => ev.stopPropagation());
     // The object gear (per-object settings) — same toggle contract as
     // the timeline header's gear and the wide header's. INNERMOST of the
@@ -2824,7 +2985,7 @@ export class FocusStage {
     // content, the close always outermost.
     const gear = this.createObjectGear(def);
     const endCell = document.createElement('div');
-    endCell.className = 'fv-header__end';
+    endCell.className = 'fv-header__nav';
     if (gear) endCell.appendChild(gear);
     const backSlot = document.createElement('div');
     backSlot.className = 'fv-header__slot fv-header__slot--back';
@@ -2843,23 +3004,33 @@ export class FocusStage {
     backSlot.appendChild(back);
     // The scroll-to-top action: the object's PERMANENT instance re-parents
     // into its own slot — the floating satellite (headerless v1
-    // affordance, absolute top-right of the column) would land exactly on
-    // this cluster and cover the close. An empty slot drops out (the
-    // base .fv-header rule) — no gap while the button is hidden.
-    // unmountFvHeader returns it to the object root — the same element
-    // identity the wide header's rescue and the timeline header's guests
-    // keep.
+    // affordance) would land exactly on this cluster and cover the
+    // close. An empty slot drops out (the base .fv-header rule) — no
+    // gap while the button is hidden. unmountFvHeader returns it to its
+    // RECORDED original spot — the same element identity the wide
+    // header's rescue and the timeline header's guests keep.
     const scrollSlot = document.createElement('div');
     scrollSlot.className = 'fv-header__slot fv-header__slot--scroll';
     const scrollTop = active.querySelector(
       "[data-focus-action='scroll-top']"
     ) as HTMLElement | null;
-    if (scrollTop) scrollSlot.appendChild(scrollTop);
+    if (scrollTop?.parentElement) {
+      // Record the ORIGINAL spot once (first mount — later mounts find
+      // the button elsewhere, the record must keep the chrome row).
+      if (!this.scrollTopGuests.some(g => g.el === scrollTop)) {
+        this.scrollTopGuests.push({
+          el: scrollTop,
+          parent: scrollTop.parentElement,
+          next: scrollTop.nextElementSibling,
+        });
+      }
+      scrollSlot.appendChild(scrollTop);
+    }
     // The close X: pins the OUTER edge in every mirror state (the common
     // header rule — the settings stay innermost).
     const close = document.createElement('button');
     close.type = 'button';
-    close.className = 'btn-v2 btn-v2--circle-filled fv-header__close';
+    close.className = 'btn-v2 btn-v2--outline btn-v2--circle fv-header__close';
     close.setAttribute('aria-label', _('Close'));
     close.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
     close.addEventListener('click', () => void this.close());
@@ -2870,13 +3041,34 @@ export class FocusStage {
     endCell.appendChild(backSlot);
     endCell.appendChild(close);
     bar.appendChild(endCell);
-    // Sidebar-edge cell: the current detail's optional lead (e.g. the
-    // composer's tab selector pill) — empty for every other view. The
-    // cell mirrors with the sidebar side like every fv-header control.
+    // The composer cell (the split's OTHER side, ALWAYS present — the
+    // unified contract keeps an empty cell in the row): the write
+    // affordance as the QUILL on the object's list state; the current
+    // detail's optional lead (e.g. the composer's tab selector pill)
+    // rides the same cell while a detail is open. The cell mirrors
+    // with the sidebar side like every fv-header control.
+    const composerCell = document.createElement('div');
+    composerCell.className = 'fv-header__action';
+    if (
+      def.primaryAction &&
+      !this.surfaces.get(def.id)?.view?.isDetailOpen?.()
+    ) {
+      const write = document.createElement('button');
+      write.type = 'button';
+      write.className = 'btn-v2 btn-v2--filled btn-v2--circle';
+      write.setAttribute('aria-label', def.primaryAction.label);
+      write.innerHTML = `<svg aria-hidden="true"><use href="#icon-quill"/></svg>`;
+      write.addEventListener('click', ev => {
+        ev.stopPropagation();
+        def.primaryAction!.run();
+      });
+      this.tooltipDisposers.push(
+        Tooltip.attach(write, def.primaryAction.label, { placement: 'bottom' })
+      );
+      composerCell.appendChild(write);
+    }
     const lead = this.surfaces.get(def.id)?.view?.headerLead?.() ?? null;
     if (lead) {
-      const sideCell = document.createElement('div');
-      sideCell.className = 'fv-header__side';
       // Portal the guest, remembering its original spot (ONE entry
       // per element — refreshed on re-portal, the same dedup the
       // dropdown guests use).
@@ -2890,12 +3082,18 @@ export class FocusStage {
         if (existing) Object.assign(existing, rec);
         else this.fvHeaderLeadGuests.push(rec);
       }
-      sideCell.appendChild(lead);
-      bar.appendChild(sideCell);
+      composerCell.appendChild(lead);
     }
-    // Home above the surface slot — row 1 of the column grid.
-    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
-    slot?.insertAdjacentElement('beforebegin', bar);
+    bar.appendChild(composerCell);
+    // Home: INSIDE the timeline header wrapper (its row 1 — prepended
+    // before the object row) or standalone above the surface slot —
+    // row 1 of the column grid.
+    if (into) {
+      into.prepend(bar);
+    } else {
+      const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+      slot?.insertAdjacentElement('beforebegin', bar);
+    }
     this.fvHeader = bar;
   }
   /** Teardown of the generic fv-header: lead guests back to their
@@ -2911,9 +3109,24 @@ export class FocusStage {
       else parent.appendChild(el);
     }
     this.fvHeaderLeadGuests = [];
+    // The scroll-top back to its RECORDED original spot (the object
+    // root's chrome row, where createObject built it) — NOT a bare
+    // column-end append: as a direct child of the column it would sit
+    // in the retired satellite styling scope and the next header build
+    // would re-parent it from the WRONG generation.
     this.fvHeader
       ?.querySelectorAll("[data-focus-action='scroll-top']")
-      .forEach(b => b.closest('main.focus-content')?.appendChild(b));
+      .forEach(b => {
+        const rec = this.scrollTopGuests.find(g => g.el === b);
+        if (rec) {
+          if (rec.next && rec.next.parentElement === rec.parent)
+            rec.parent.insertBefore(b, rec.next);
+          else rec.parent.appendChild(b);
+        } else {
+          b.closest('main.focus-content')?.appendChild(b);
+        }
+      });
+    this.scrollTopGuests = [];
     this.fvHeader?.remove();
     this.fvHeader = null;
   }
@@ -3233,43 +3446,31 @@ export class FocusStage {
   }
 
   /**
-   * The surface's feed dropdowns ride the header: phone (timeline) gets
-   * the .tabs row itself portaled (its collapsed state IS the tab
-   * selector, the Tabs component keeps managing it in place) plus the
-   * Latest filter; wide gets the Latest filter and the timeline's NATIVE
-   * secondary selector — tab rows never portal on wide (v2 desktop
-   * carries the v1 tab rows; the row stays on its surface, the observer
-   * just catches rebuilds to purge stale leftovers). Portaled with a
-   * restore contract; the row sits one line below the write action.
+   * The surface's feed dropdowns ride the timeline header's dropdowns
+   * cell on EVERY breakpoint: the Latest filter + the timeline's NATIVE
+   * secondary selector (TimelineView builds it as a real NnDropdown —
+   * tab rows never portal, the collapsed-tabs artifact stays home).
+   * Portaled with a restore contract; the observer catches surface
+   * rebuilds to re-portal the fresh instances.
    */
-  private mountSurfaceDropdowns(
-    section: HTMLElement,
-    activeId: string,
-    flatCell = false
-  ): void {
+  private mountSurfaceDropdowns(section: HTMLElement, activeId: string): void {
     const host = this.objects.get(activeId);
     if (!host) return;
+    // The cell IS the portal home — both dropdowns pack left inside it
+    // (the timeline object row is the split: dropdowns left, gear
+    // right). Fixed class — the cell's styling never toggles.
+    // The cell IS the portal home — it LEADS the split row (dropdowns
+    // left, the refresh cell right). Fixed class — the cell's styling
+    // never toggles. Prepend: the refresh cell exists already, the
+    // dropdowns cell always takes the FIRST (left) track.
     const row = document.createElement('div');
-    if (flatCell) {
-      // Phone timeline header: the cell IS the portal home — both
-      // dropdowns pack left inside it (the object row itself is the
-      // split: dropdowns left, gear right). Fixed class — the cell's
-      // styling never toggles.
-      row.className = 'fv-header-timeline__dropdowns';
-      section.appendChild(row);
-      // Layout-driven wrap re-measures (resize, rotation, keyboard).
-      if (typeof ResizeObserver !== 'undefined') {
-        this.dropdownCellRo?.disconnect();
-        this.dropdownCellRo = new ResizeObserver(() => this.syncDropdownWrap());
-        this.dropdownCellRo.observe(row);
-      }
-    } else {
-      // Wide content header: the row LEADS the grid (track 1) — both
-      // dropdowns pack left, the header's gap track follows. Fixed
-      // class, no split/right toggling (the old fill-track placement
-      // is gone).
-      row.className = 'fv-header__dropdowns';
-      section.appendChild(row);
+    row.className = 'fv-header-timeline__dropdowns';
+    section.prepend(row);
+    // Layout-driven wrap re-measures (resize, rotation, keyboard).
+    if (typeof ResizeObserver !== 'undefined') {
+      this.dropdownCellRo?.disconnect();
+      this.dropdownCellRo = new ResizeObserver(() => this.syncDropdownWrap());
+      this.dropdownCellRo.observe(row);
     }
     this.dropdownRow = row;
     this.syncSurfaceDropdowns(host);
@@ -3286,8 +3487,6 @@ export class FocusStage {
   private syncSurfaceDropdowns(host: HTMLElement): void {
     const row = this.dropdownRow;
     if (!row) return;
-    const phoneCell = row.classList.contains('fv-header-timeline__dropdowns');
-    const tabs = host.querySelector('.tabs') as HTMLElement | null;
     const latest = host.querySelector(
       '.timeline-primary-dropdown'
     ) as HTMLElement | null;
@@ -3299,65 +3498,35 @@ export class FocusStage {
     if (latest && latest.parentElement !== row) {
       this.portalDropdownGuest(latest, true);
     }
-    // The native secondary (the wide header's tab selector — TimelineView
-    // builds it as a real NnDropdown): WIDE only, second in the row. The
-    // phone flat cell keeps the collapsed-tabs dropdown (it rides inside
-    // the portaled .tabs row); the native one stays hidden at its
-    // surface home there.
-    if (!phoneCell) {
-      // Direct-child scope: the collapsed-tabs artifact carries the same
-      // identity class (the phone Latest parks beside it via the marker
-      // transfer) — only the NATIVE selector is a direct child of the
-      // tabs container, so a wide collapse must never get portaled here.
-      const secondary = host.querySelector(
-        '.timeline-view__tabs-container > .timeline-secondary-dropdown'
-      ) as HTMLElement | null;
-      const portaledSecondary = row.querySelector(
-        ':scope > .timeline-secondary-dropdown'
-      );
-      // NOTE: no "secondary gone" purge here — once portaled, the native
-      // lives OUTSIDE host, so a host lookup can never see it again; a
-      // purge keyed on that lookup would kill the live guest on the next
-      // observer tick. Replacement (surface rebuilt its header) is
-      // handled by the branch above: the fresh native removes the old
-      // portaled one on arrival.
-      if (secondary && secondary !== portaledSecondary) {
-        portaledSecondary?.remove();
-        this.portalDropdownGuest(secondary);
-      }
-    }
-    const portaledTabs = row.querySelector('.tabs');
-    if (phoneCell) {
-      // Phone flat cell: the collapsed-tabs dropdown IS the tab selector
-      // — the row portals (timeline phone header), the Tabs component
-      // keeps managing it in place. The collapse-to-dropdown transform
-      // stays the mobile tab mechanism everywhere (user contract).
-      if (tabs && tabs !== portaledTabs) {
-        portaledTabs?.remove();
-        this.portalDropdownGuest(tabs);
-      }
-    } else if (portaledTabs && portaledTabs !== tabs) {
-      // Wide: tab rows NEVER portal — every surface keeps its own tab
-      // row (the collapsed-in-header "All" dropdown regression; v2
-      // desktop carries the v1 tab rows, dropdowns there are native
-      // NnDropdowns only). A portaled leftover here is a replaced row
-      // (the surface rebuilt its header while the old row sat portaled)
-      // — detach it: the Tabs wiring self-cleans on its isConnected
-      // check, the guest purge below drops the dead entry.
-      portaledTabs.remove();
+    // The native secondary (TimelineView builds it as a real NnDropdown
+    // — the tab selector, EVERY breakpoint). Direct-child scope: the
+    // collapsed-tabs artifact carries the same identity class (nested
+    // inside the surface's hidden .tabs row) — only the NATIVE selector
+    // is a direct child of the tabs container.
+    const secondary = host.querySelector(
+      '.timeline-view__tabs-container > .timeline-secondary-dropdown'
+    ) as HTMLElement | null;
+    const portaledSecondary = row.querySelector(
+      ':scope > .timeline-secondary-dropdown'
+    );
+    // NOTE: no "secondary gone" purge here — once portaled, the native
+    // lives OUTSIDE host, so a host lookup can never see it again; a
+    // purge keyed on that lookup would kill the live guest on the next
+    // observer tick. Replacement (surface rebuilt its header) is
+    // handled by the branch below: the fresh native removes the old
+    // portaled one on arrival.
+    if (secondary && secondary !== portaledSecondary) {
+      portaledSecondary?.remove();
+      this.portalDropdownGuest(secondary);
     }
     // Replacement purge: guest entries whose element left the DOM (the
     // replaced portaled guest was removed) would re-insert a detached
     // zombie on teardown — prune them.
     this.dropdownGuests = this.dropdownGuests.filter(g => g.el.isConnected);
-    // Phone flat cell: re-measure the long-value wrap after every
-    // portal (a fresh tab row lands with its trigger still unbuilt —
-    // retry frames cover the fit-check's async collapse).
-    if (phoneCell) {
-      this.dropdownWrapRaf = requestAnimationFrame(() =>
-        this.syncDropdownWrap()
-      );
-    }
+    // Re-measure the long-value wrap after every portal (a fresh
+    // secondary lands with its trigger already built — retry frames
+    // cover late NnDropdown construction).
+    this.dropdownWrapRaf = requestAnimationFrame(() => this.syncDropdownWrap());
   }
 
   /** Move one dropdown into the row, remembering its original spot.
@@ -3374,49 +3543,57 @@ export class FocusStage {
     else this.dropdownRow.appendChild(el);
   }
 
-  /** Phone timeline-header cell: the long-value wrap. The fit-check
-   * sizes the
-   * collapsed trigger to the space BESIDE the Latest dropdown; when
-   * that space can't hold the trigger's label, the cell wraps and the
-   * tab selector drops to its own clean line (left-aligned,
-   * content-sized) instead of the nowrap label painting out of the
-   * squeezed pill. Measured, not media-queried — the decision is the
-   * rendered widths: the label's natural text extent (a Range reads it
-   * squeezed AND stretched) + the trigger's chrome vs the cell width.
-   * Runs on cell resizes (RO) and after every portal (sync); retry
-   * frames cover the fit-check's async collapse (the trigger exists a
-   * frame or two after the fresh tab row lands). */
+  /** Timeline-header object row: the wrap decision lives on the REFRESH
+   * cell — the dropdowns pair (Latest + tab selector) stays side-by-side
+   * on EVERY breakpoint, it never breaks. When the row can't hold the
+   * pair + the refresh pill on one line, the pill drops to its own line
+   * (right-aligned) instead of squeezing the tab selector's label.
+   * Measured, not media-queried — the decision is the rendered widths:
+   * the label's natural text extent (a Range reads it squeezed AND
+   * stretched) + the trigger's chrome + the Latest pill + the refresh
+   * cell vs the row width. Runs on cell resizes (RO) and after every
+   * portal (sync); retry frames cover late NnDropdown construction. */
   private syncDropdownWrap(retries = 4): void {
     const cell = this.dropdownRow;
     if (!cell) return;
     // A fresh measurement supersedes any pending retry frame (the RO
     // and the sync schedule can both fire — no overlapping chains).
     cancelAnimationFrame(this.dropdownWrapRaf);
-    const tabs = cell.querySelector(':scope > .tabs') as HTMLElement | null;
+    const row = cell.parentElement as HTMLElement | null;
     const latest = cell.querySelector(
       ':scope > .timeline-primary-dropdown'
     ) as HTMLElement | null;
-    const trigger = tabs?.querySelector(
-      '.nn-dropdown__trigger'
-    ) as HTMLElement | null;
+    const trigger = cell
+      .querySelector(':scope > .timeline-secondary-dropdown')
+      ?.querySelector('.nn-dropdown__trigger') as HTMLElement | null;
     const label = trigger?.querySelector(
       '.nn-dropdown__label'
     ) as HTMLElement | null;
-    if (!tabs || !latest || !trigger || !label) {
-      // Expanded tab row (trigger not built yet) or no Latest dropdown:
-      // the fit-check owns the space — no wrap.
-      cell.classList.remove('is-wrapped');
-    } else {
+    const refresh = row?.querySelector(
+      ':scope > .fv-header-timeline__refresh'
+    ) as HTMLElement | null;
+    if (!row || !latest || !trigger || !label || !refresh) {
+      // Refresh not built (yet) or no Latest dropdown: no wrap decision.
+      row?.classList.remove('is-refresh-wrapped');
+    } else if (row.clientWidth > 0) {
+      // Hidden-row guard: a 0-width row (transient detached state while
+      // the surface re-enters) would decide "wrapped" from garbage —
+      // leave the state alone, the RO re-runs this on the real attach.
       const range = document.createRange();
       range.selectNodeContents(label);
       const labelW = range.getBoundingClientRect().width;
       // Chrome = padding + arrow + the trigger's internal gap —
       // everything the stretched label doesn't fill.
       const chrome = trigger.offsetWidth - label.clientWidth;
-      // =$gap/2 — the cell's gap (see .fv-header-timeline__dropdowns).
+      // =$gap/2 — the split row's gap (see .l-row--split).
       const GAP = 8;
-      const need = latest.offsetWidth + GAP + labelW + chrome;
-      cell.classList.toggle('is-wrapped', need > cell.clientWidth + 1);
+      const need =
+        latest.offsetWidth +
+        GAP +
+        (labelW + chrome) +
+        GAP +
+        refresh.offsetWidth;
+      row.classList.toggle('is-refresh-wrapped', need > row.clientWidth + 1);
     }
     if (retries > 0) {
       this.dropdownWrapRaf = requestAnimationFrame(() =>
@@ -3601,45 +3778,19 @@ export class FocusStage {
   }
 
   /**
-   * The focused column's object chrome — moved OUT of the sidebar.
-   * WIDE: one header row above the surface slot (gear, the surface's
-   * two feed dropdowns, the write action, the exit X). PHONE: the
-   * header variant — the timeline header (tools row + object chrome)
-   * for the social list state, the generic one-line header (gear +
-   * close) for every other FV — the write action becomes the FAB, the
-   * drawer is operated by its riding tab. Rebuilt per focus/mode AND
-   * per phone detail swap (the variant follows the list ↔ detail
-   * state).
+   * The focused column's object chrome — moved OUT of the sidebar. ONE
+   * contract on every breakpoint: the timeline header (tools row +
+   * object chrome) for the social list state, the generic one-line
+   * fv-header (nav + action cells) for every other FV and state —
+   * the write affordance is the quill, the drawer is operated by its
+   * riding tab. Rebuilt per focus/mode AND per detail swap (the
+   * variant follows the list ↔ detail state).
    */
-  /** Rescue the per-object back/scroll-top buttons out of the dying
-   * header back into their owner's object root — the buttons are
-   * permanent residents of the object (listeners, tooltip and the
-   * scroll state ride the elements), the header is disposable. Runs
-   * before EVERY header removal: rebuilds AND the focus teardown (a
-   * header removal must never destroy them). */
-  private rescueActionButtons(): void {
-    this.contentHeader
-      ?.querySelectorAll(
-        "[data-focus-action='back'], [data-focus-action='scroll-top']"
-      )
-      .forEach(b => b.closest('main.focus-content')?.appendChild(b));
-  }
-
-  private mountContentHeader(
-    active: HTMLElement,
-    activeId: string,
-    mode: FocusStageMode
-  ): void {
-    // Re-place (mode change, hidden change, phone detail swap): the
-    // previous generation dies with this call — one in the column at a
-    // time. This includes BOTH phone header variants (the timeline
-    // header and the generic one) — the variant choice below rebuilds
-    // the right one.
-    this.rescueActionButtons();
-    this.contentHeader?.remove();
-    this.contentHeader = null;
-    this.contentFab?.remove();
-    this.contentFab = null;
+  private mountContentHeader(active: HTMLElement, activeId: string): void {
+    // Re-place (mode change, hidden change, detail swap): the previous
+    // generation dies with this call — one header in the column at a
+    // time (the timeline header AND the generic one — the variant
+    // choice below rebuilds the right one).
     this.unmountTimelineHeader();
     this.unmountFvHeader();
     // Dropdown guests back to the surface BEFORE the rebuild — the old
@@ -3647,143 +3798,56 @@ export class FocusStage {
     this.unmountSurfaceDropdowns();
     const def = FOCUS_DOMAINS.find(d => d.id === activeId);
     if (!def) return;
-    const action = def.primaryAction;
-    // The write action lives on the object's LIST state only (its root
-    // route, e.g. /timeline): details never carry it — the button exists
-    // to enter the composer, which is pointless above an open detail and
-    // wrong on a note detail. Read synchronously (state is settled
-    // before the focus:surface-back event, see below).
-    const listState = !(
-      this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false
-    );
-    if (mode === 'phone') {
-      // Variant rule: the timeline header (tools row + object chrome)
-      // rides ONLY the social list state; every other FV — the social
-      // details (SNV, composer) and all other objects — carries the
-      // generic one-line header (gear + close).
-      const detailOpen =
-        this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false;
-      if (def.timelineHeader && !detailOpen) {
-        this.mountTimelineHeader(active);
-        // The timeline header's second row: one generation at a time.
-        // (The dropdown guests are back on the surface already —
-        // nothing portaled is lost here.)
-        const row = this.timelineHeaderObjectRow;
-        if (!row) return;
-        row.replaceChildren();
-        // The row is the split (mountTimelineHeader): the surface's two
-        // feed dropdowns take the LEFT cell, the object gear the RIGHT
-        // one. Both cells always exist — an empty gear cell keeps the
-        // dropdowns cell from also matching :last-child (the molecule
-        // would drag it to the row's end edge).
-        this.mountSurfaceDropdowns(row, activeId, true);
-        const gearCell = document.createElement('div');
-        gearCell.className = 'fv-header-timeline__gear';
-        const gear = this.createObjectGear(def);
-        if (gear) gearCell.appendChild(gear);
-        row.appendChild(gearCell);
-        // The timeline's scattered top controls ride the tools row
-        // (refresh pill, scroll-to-top).
-        this.portalTimelineHeaderControls(activeId);
-      } else {
-        this.mountFvHeader(active, def);
-      }
-      // The write action as a floating round plus button at the
-      // content column's outer bottom edge (mirrored with the sidebar
-      // side, see .post-focus-object).
-      if (action && listState) {
-        const fab = document.createElement('button');
-        fab.type = 'button';
-        fab.className = 'btn-v2 btn-v2--circle-filled post-focus-object';
-        fab.setAttribute('data-post-focus-object', '');
-        fab.setAttribute('aria-label', action.label);
-        fab.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg>`;
-        fab.addEventListener('click', ev => {
-          ev.stopPropagation();
-          action.run();
-        });
-        active.appendChild(fab);
-        this.contentFab = fab;
-      }
+    // Variant rule (ONE contract on EVERY breakpoint): the timeline
+    // header (tools row + object chrome) rides ONLY the social list
+    // state; every other FV — the social details (SNV, composer) and
+    // all other objects — carries the generic one-line header (nav +
+    // action cells).
+    const detailOpen =
+      this.surfaces.get(activeId)?.view?.isDetailOpen?.() ?? false;
+    if (def.timelineHeader && !detailOpen) {
+      this.mountTimelineHeader(active);
+      // Row 1 INSIDE the wrapper: the STANDARD fv-header (nav: gear,
+      // scroll-top slot, back slot, close — action: the quill). No
+      // timeline-specific chrome anymore.
+      if (!this.timelineHeader) return;
+      this.mountFvHeader(active, def, this.timelineHeader);
+      // Row 2 (mountTimelineHeader built it fresh): the surface's two
+      // feed dropdowns LEFT, the refresh pill RIGHT. The scroll-to-top
+      // does NOT ride here — the fv-header's nav slot owns it.
+      const row = this.timelineHeaderObjectRow;
+      if (!row) return;
+      this.mountSurfaceDropdowns(row, activeId);
+      // The refresh guests ride the right cell (observer re-syncs —
+      // the surface builds its controls asynchronously).
+      this.portalTimelineHeaderControls(activeId);
+      this.resyncScrollTop(active, activeId, detailOpen);
       return;
     }
-    // Wide: the column's ONE header row — the row sits above the
-    // surface slot, so nothing scrolls beneath it (no background, no
-    // sticky, no box-model exception anywhere). The layout system
-    // carries the two-group split (l-row--split): the dropdowns cell
-    // leads left, the action cluster rides right.
-    const header = document.createElement('div');
-    header.className = 'fv-header l-row--split';
-    header.setAttribute('data-fv-header', '');
-    // Clicks must never reach the grid (no object opens underneath).
-    header.addEventListener('click', ev => ev.stopPropagation());
-    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
-    slot?.insertAdjacentElement('beforebegin', header);
-    this.contentHeader = header;
-    // The surface's two feed dropdowns LEAD the row (left cluster).
-    this.mountSurfaceDropdowns(header, activeId);
-    // The right cluster cell (l-row--split's last child — pinned right).
-    // Cluster order (the common header rule): new action buttons mount
-    // INTO this cell inserted BEFORE the scroll-top anchor — they appear
-    // left of the scroll-top, among the circles; then the chrome order
-    // runs gear (innermost) → scroll-top → back → exit (outermost).
-    const actions = document.createElement('div');
-    actions.className = 'fv-header__actions';
-    header.appendChild(actions);
-    // The write action opens the cluster (the full btn-v2 label fits
-    // beside the circles).
-    if (action && listState) {
-      const write = document.createElement('button');
-      write.type = 'button';
-      write.className = 'btn-v2 btn-v2--outline fv-header__write';
-      write.innerHTML = `<svg aria-hidden="true"><use href="#icon-plus"/></svg> <span>${action.label}</span>`;
-      write.addEventListener('click', ev => {
-        ev.stopPropagation();
-        action.run();
-      });
-      this.tooltipDisposers.push(
-        Tooltip.attach(write, action.label, { placement: 'bottom' })
-      );
-      actions.appendChild(write);
+    // Every other state/object: the unified fv-header (nav + action).
+    this.mountFvHeader(active, def);
+    this.resyncScrollTop(active, activeId, detailOpen);
+  }
+
+  /** The scroll-to-top state after a header rebuild: a mode/tier/detail
+   * rebuild fires NO scroll event — the button's hidden flag (and the
+   * scroller reference) must match the scroller's CURRENT position
+   * immediately, or the action stays invisible until the user scrolls
+   * again. Details always start at the top (hidden). */
+  private resyncScrollTop(
+    active: HTMLElement,
+    activeId: string,
+    detailOpen: boolean
+  ): void {
+    const st = this.scrollTopState.get(activeId);
+    if (!st) return;
+    if (detailOpen) {
+      st.btn.hidden = true;
+      return;
     }
-    // The object gear (per-object settings) — same toggle contract the
-    // phone headers' gears have. INNERMOST circle of the cluster: the
-    // common header rule keeps the settings closest to the content,
-    // the close always outermost.
-    const gear = this.createObjectGear(def);
-    if (gear) actions.appendChild(gear);
-    // The scroll-top circle: the object's PERMANENT instance (listeners
-    // and tooltip live on the element, re-parenting keeps them);
-    // rescueActionButtons() returns it to the object root on rebuilds
-    // and teardown. Sits between the gear and the back slot.
-    const scrollTopBtn = active.querySelector(
-      "[data-focus-action='scroll-top']"
-    );
-    if (scrollTopBtn) actions.appendChild(scrollTopBtn);
-    // The back slot follows: left of the exit. NO reservation — a slot
-    // without a visible child drops out (the base .fv-header rule), so
-    // the visible buttons always sit flush. The back shows per the
-    // uniform rule (detail open, or the stack offers a step back).
-    const backSlot = document.createElement('span');
-    backSlot.className = 'fv-header__slot fv-header__slot--back';
-    const backBtn = active.querySelector("[data-focus-action='back']");
-    if (backBtn) backSlot.appendChild(backBtn);
-    actions.appendChild(backSlot);
-    // The exit X (back to the SV grid) closes the row — phone carries
-    // it in the timeline header's tools row or the generic header's
-    // close slot (the drawer tab owns the sidebar).
-    const exit = document.createElement('button');
-    exit.type = 'button';
-    exit.className =
-      'btn-v2 btn-v2--outline btn-v2--circle focus-sidebar__close';
-    exit.setAttribute('data-focus-exit', '');
-    exit.setAttribute('aria-label', _('Close'));
-    exit.innerHTML = `<svg aria-hidden="true"><use href="#icon-close"/></svg>`;
-    exit.addEventListener('click', ev => {
-      ev.stopPropagation();
-      void this.close();
-    });
-    actions.appendChild(exit);
+    const slot = active.querySelector('[data-focus-slot]') as HTMLElement;
+    st.source = this.findMainScroller(slot);
+    st.btn.hidden = !(st.source && st.source.scrollTop > SCROLL_TOP_THRESHOLD);
   }
 
   /** The trio rows: built ONCE into the sidebar's notifiers section —
@@ -3821,6 +3885,10 @@ export class FocusStage {
         id === 'bookmarks' ? ' data-list-unread="bookmarks"' : '';
       row.innerHTML = `<svg aria-hidden="true">${def.icon ? `<use href="#${def.icon}"/>` : ''}</svg> <span>${def.label}</span> <span class="diode" data-focus-trio-diode${diodeAttrs}></span>`;
       row.addEventListener('click', () => {
+        // Navigation from the drawer closes it — the tap target is the
+        // view behind, not the drawer itself (same-domain step-backs too:
+        // the row is a nav control, the drawer never rides along).
+        if (this.sidebarOpen) this.toggleStackDrawer();
         // Same-domain trio click: a stacked detail (SNV …) steps back to
         // the list — "show me this object" beats "stay buried in the
         // detail". OWN button handler by design: the object-root click
@@ -3877,17 +3945,8 @@ export class FocusStage {
     if (!aside || !wrapper) return;
     // The surface's dropdowns back into the timeline (restore contract).
     this.unmountSurfaceDropdowns();
-    // The per-object back/scroll-top buttons out of the header first —
-    // they are permanent residents of the object root, the header is
-    // per-focus and dies here.
-    this.rescueActionButtons();
-    // The column's header row + FAB are per-focus — they die here.
-    this.contentHeader?.remove();
-    this.contentHeader = null;
-    this.contentFab?.remove();
-    this.contentFab = null;
-    // Phone header guests (refresh, scroll-to-top) back to the surface;
-    // both header variants die with the focus.
+    // The header dies with the focus (the generic one's unmount returns
+    // the permanent scroll-top to the object root).
     this.unmountTimelineHeader();
     this.unmountFvHeader();
     this.stackDismiss?.();

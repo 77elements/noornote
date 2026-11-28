@@ -59,10 +59,10 @@ export class EditFolderModal {
           autocomplete="off"
         />
         <div class="edit-folder-modal__actions">
-          <button type="button" class="btn btn--passive" id="edit-folder-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="edit-folder-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="edit-folder-save-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="edit-folder-save-btn">
             ${_('Save')}
           </button>
         </div>

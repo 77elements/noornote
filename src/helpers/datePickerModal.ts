@@ -30,6 +30,8 @@ export interface PickDateRangeOptions {
   initialFrom?: Date;
   initialTo?: Date;
   confirmLabel?: string;
+  /** The corner × (Cancel already closes). Default: true. */
+  showCloseButton?: boolean;
 }
 
 function formatDateForInput(date: Date): string {
@@ -87,8 +89,8 @@ export function pickDate(options: PickDateOptions = {}): Promise<Date | null> {
       </div>
       <div class="date-range-selector__error" data-pick-error style="display: none;"></div>
       <div class="date-range-selector__actions">
-        <button class="btn btn--secondary" data-pick-cancel>${_('Cancel')}</button>
-        <button class="btn" data-pick-confirm>${confirmLabel}</button>
+        <button class="btn-v2 btn-v2--outline" data-pick-cancel>${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--filled" data-pick-confirm>${confirmLabel}</button>
       </div>
     `;
 
@@ -186,8 +188,8 @@ export function pickDateRange(
       </div>
       <div class="date-range-selector__error" data-range-error style="display: none;"></div>
       <div class="date-range-selector__actions">
-        <button class="btn btn--secondary" data-range-cancel>${_('Cancel')}</button>
-        <button class="btn" data-range-confirm>${confirmLabel}</button>
+        <button class="btn-v2 btn-v2--outline" data-range-cancel>${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--filled" data-range-confirm>${confirmLabel}</button>
       </div>
     `;
 
@@ -196,7 +198,7 @@ export function pickDateRange(
       content: container,
       width: '380px',
       height: 'auto',
-      showCloseButton: true,
+      showCloseButton: options.showCloseButton !== false,
       closeOnOverlay: true,
       closeOnEsc: true,
       onClose: () => {
@@ -328,8 +330,8 @@ export function pickDateTime(
         </div>
         <div class="date-range-selector__error" data-pick-error style="display: none;"></div>
         <div class="date-range-selector__actions">
-          <button class="btn btn--secondary" data-pick-cancel>${_('Cancel')}</button>
-          <button class="btn" data-pick-confirm>${confirmLabel}</button>
+          <button class="btn-v2 btn-v2--outline" data-pick-cancel>${_('Cancel')}</button>
+          <button class="btn-v2 btn-v2--filled" data-pick-confirm>${confirmLabel}</button>
         </div>
       </div>
     `;

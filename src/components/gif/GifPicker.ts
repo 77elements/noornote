@@ -493,7 +493,7 @@ export class GifPicker {
 
     if (showRetry) {
       const retry = document.createElement('button');
-      retry.className = 'btn btn--passive btn--mini';
+      retry.className = 'btn-v2 btn-v2--outline';
       retry.textContent = _('Retry');
       retry.addEventListener('click', () => {
         void this.runSearch(this.searchInput?.value || STARTER_QUERIES[0]!);

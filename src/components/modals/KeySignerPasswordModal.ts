@@ -68,10 +68,10 @@ export class KeySignerPasswordModal {
         />
         <p class="keysigner-password-modal__error" id="keysigner-password-error" style="display: none;"></p>
         <div class="l-row l-row--end-pair">
-          <button type="button" class="btn btn--passive" id="keysigner-password-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="keysigner-password-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="keysigner-password-submit-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="keysigner-password-submit-btn">
             ${_('Switch Account')}
           </button>
         </div>

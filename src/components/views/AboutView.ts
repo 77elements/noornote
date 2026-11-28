@@ -152,7 +152,7 @@ export class AboutView extends View {
           <section class="about-section">
             <h2>${_('Version')}</h2>
             <p>${_('NoorNote v%s', __APP_VERSION__)}</p>
-            ${this.platform.isDesktop ? `<button class="btn btn--mini" id="about-check-update-btn">${_('Check for updates')}</button>` : ''}
+            ${this.platform.isDesktop ? `<button class="btn-v2 btn-v2--filled" id="about-check-update-btn">${_('Check for updates')}</button>` : ''}
           </section>
 
           <section class="about-section about-section--footer">

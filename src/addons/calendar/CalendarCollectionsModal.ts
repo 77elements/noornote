@@ -41,7 +41,7 @@ export class CalendarCollectionsModal {
       CalendarDataService.getInstance().getCachedCollections();
     content.innerHTML = `
       <div class="l-row--right calendar-collections__new">
-        <button class="btn btn--mini" type="button" data-action="new">${_('+ New event calendar')}</button>
+        <button class="btn-v2 btn-v2--filled" type="button" data-action="new">${_('+ New event calendar')}</button>
       </div>
       <div class="ui-list" data-slot="list"></div>
     `;
@@ -57,8 +57,8 @@ export class CalendarCollectionsModal {
         <span class="calendar-collections__title">${escapeHtml(collection.title || _('Untitled calendar'))}</span>
         <span class="calendar-collections__meta">${tn('%s event', '%s events', collection.eventRefs.length, String(collection.eventRefs.length))}</span>
         <span class="l-row">
-          <button class="btn btn--passive btn--mini" type="button" data-action="edit">${_('Edit')}</button>
-          <button class="btn btn--danger btn--mini" type="button" data-action="delete">${_('Delete')}</button>
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="edit">${_('Edit')}</button>
+          <button class="btn-v2 btn-v2--filled btn-v2--danger" type="button" data-action="delete">${_('Delete')}</button>
         </span>
       `;
       row
@@ -154,8 +154,8 @@ export class CalendarCollectionEditorModal {
         </div>
       </div>
       <div class="calendar-addon-editor__actions l-row--end-pair">
-        <button class="btn btn--passive btn--medium" type="button" data-action="cancel">${_('Cancel')}</button>
-        <button class="btn btn--medium" type="button" data-action="save">${this.existing ? _('Save changes') : _('Publish calendar')}</button>
+        <button class="btn-v2 btn-v2--outline" type="button" data-action="cancel">${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--filled" type="button" data-action="save">${this.existing ? _('Save changes') : _('Publish calendar')}</button>
       </div>
     `;
 

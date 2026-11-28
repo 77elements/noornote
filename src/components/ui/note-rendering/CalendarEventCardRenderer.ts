@@ -69,8 +69,7 @@ export class CalendarEventCardRenderer {
                 btn.textContent = saved
                   ? '✓ In your calendar'
                   : '+ Add to my cal';
-                btn.classList.toggle('btn--passive', !saved);
-                btn.classList.toggle('btn--success', saved);
+                btn.className = `btn-v2 btn-v2--${saved ? 'filled btn-v2--success' : 'outline'}`;
               });
           }
         );
@@ -143,7 +142,7 @@ export class CalendarEventCardRenderer {
         </div>
         ${
           parsed && !isOwn
-            ? `<button class="btn btn--passive btn--mini" type="button" data-action="save">+ Add to my cal</button>`
+            ? `<button class="btn-v2 btn-v2--outline" type="button" data-action="save">+ Add to my cal</button>`
             : ''
         }
       </div>
@@ -171,8 +170,7 @@ export class CalendarEventCardRenderer {
             saveBtn.textContent = saved
               ? '✓ In your calendar'
               : '+ Add to my cal';
-            saveBtn.classList.toggle('btn--passive', !saved);
-            saveBtn.classList.toggle('btn--success', saved);
+            saveBtn.className = `btn-v2 btn-v2--${saved ? 'filled btn-v2--success' : 'outline'}`;
           };
           refresh();
           saveBtn.addEventListener('click', e => {
@@ -210,7 +208,7 @@ export class CalendarEventCardRenderer {
         ${
           isOwn || !coordinate
             ? ''
-            : `<button class="btn btn--passive btn--mini" type="button" data-action="subscribe">+ Subscribe</button>`
+            : `<button class="btn-v2 btn-v2--outline" type="button" data-action="subscribe">+ Subscribe</button>`
         }
       </div>
     `;
@@ -232,8 +230,7 @@ export class CalendarEventCardRenderer {
           const refresh = () => {
             const active = data.isCollectionSubscribed(coordinate);
             subscribeBtn.textContent = active ? '✓ Subscribed' : '+ Subscribe';
-            subscribeBtn.classList.toggle('btn--passive', !active);
-            subscribeBtn.classList.toggle('btn--success', active);
+            subscribeBtn.className = `btn-v2 btn-v2--${active ? 'filled btn-v2--success' : 'outline'}`;
           };
           refresh();
           subscribeBtn.addEventListener('click', e => {

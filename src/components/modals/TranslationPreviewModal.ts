@@ -34,12 +34,12 @@ export class TranslationPreviewModal {
         <input type="file" id="i18n-preview-file" accept=".po,text/plain">
       </div>
       <p id="i18n-preview-status" class="translation-preview-modal__status"></p>
-      <button type="button" class="btn" id="i18n-preview-apply" disabled>
+      <button type="button" class="btn-v2 btn-v2--filled" id="i18n-preview-apply" disabled>
         ${_('Apply and reload')}
       </button>
       ${
         previewActive
-          ? `<button type="button" class="btn btn--secondary" id="i18n-preview-remove">
+          ? `<button type="button" class="btn-v2 btn-v2--outline" id="i18n-preview-remove">
               ${_('Remove loaded .po file')}
             </button>`
           : ''

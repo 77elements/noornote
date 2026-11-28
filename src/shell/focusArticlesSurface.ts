@@ -40,19 +40,21 @@ export const articlesSurface = async (): Promise<FocusDomainSurface> => {
       const { ArticleView } = await import('../components/views/ArticleView');
       return new ArticleView(naddr);
     },
-    // The article composer (Write Article button → /articles/post): a
-    // param-less secondary detail in the same column. Back (after the
-    // unsaved-changes dialog) returns to the list; a successful publish
-    // hands the new naddr over — the surface opens the article itself.
+    // The article composer (Write Article button → /articles/post) and
+    // the editor reusing it for existing articles (edit →
+    // /articles/edit/:naddr): a secondary detail in the same column.
+    // Back (after the unsaved-changes dialog) returns to the list; a
+    // successful publish hands the naddr over — the surface opens the
+    // article itself.
     secondary: {
-      navViewType: 'write-article',
+      navViewType: ['write-article', 'edit-article'],
       route: '/articles/post',
-      createDetail: async () => {
+      paramRoute: naddr => `/articles/edit/${naddr}`,
+      createDetail: async param => {
         const { ArticleEditorView } = await import(
           '../components/views/ArticleEditorView'
         );
-        return new ArticleEditorView(undefined, {
-          chrome: 'v2',
+        return new ArticleEditorView(param, {
           onClose: naddr => {
             if (naddr) void surface.openDetail(naddr);
             else surface.back();

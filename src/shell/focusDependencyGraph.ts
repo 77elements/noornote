@@ -64,10 +64,14 @@ export const FOCUS_DOMAIN_REQUIRES: Readonly<
   // unverified). If stream replies prove to not exist in practice, the
   // edge can be dropped.
   'live-streams': ['notifications'],
+  // Hashtag alerts: the Search button hands the hashtag to the search
+  // object (/search — /hashtag-alerts' flow returns there on subscribe);
+  // subscription notes arrive as notifications.
+  'hashtag-subscriptions': ['search', 'notifications'],
   // Remaining addon objects (custom-emojis, note-taking, scheduled-posts,
-  // analytics, badges, feedback-board, hashtag-subscriptions, bulk-delete,
-  // majlis, follower-notification, group-chats, wallet-balance,
-  // word-filter, faces): no edges — solo objects.
+  // analytics, badges, feedback-board, bulk-delete, majlis,
+  // follower-notification, group-chats, wallet-balance, word-filter,
+  // faces): no edges — solo objects.
 };
 
 /** Pure: the ids currently visible = registry minus hidden (locked ids
@@ -80,6 +84,30 @@ export function visibleDomainIds(
 }
 
 /**
+ * Why an object can't be hidden RIGHT NOW — the tooltip contract of the
+ * circles' disabled hide affordance. Locked ids carry their fixed
+ * reason, everything else lists the currently visible requirers. Null
+ * = hideable.
+ */
+export type HideBlockReason =
+  | { kind: 'locked'; reason: string }
+  | { kind: 'required'; requirers: string[] };
+
+export function hideBlockReason(
+  id: string,
+  allDomainIds: readonly string[],
+  hiddenIds: readonly string[]
+): HideBlockReason | null {
+  if (id in LOCKED_DOMAINS) {
+    return { kind: 'locked', reason: LOCKED_DOMAINS[id] as string };
+  }
+  const requirers = visibleDomainIds(allDomainIds, hiddenIds).filter(visible =>
+    FOCUS_DOMAIN_REQUIRES[visible]?.includes(id)
+  );
+  return requirers.length > 0 ? { kind: 'required', requirers } : null;
+}
+
+/**
  * Pure: the domain's hide affordance visibility for a given hidden set —
  * not rendered (false) while a visible domain requires the object or the
  * object is locked/already hidden.
@@ -89,10 +117,9 @@ export function canHideObject(
   allDomainIds: readonly string[],
   hiddenIds: readonly string[]
 ): boolean {
-  if (id in LOCKED_DOMAINS) return false;
-  if (hiddenIds.includes(id)) return false;
-  return !visibleDomainIds(allDomainIds, hiddenIds).some(visible =>
-    FOCUS_DOMAIN_REQUIRES[visible]?.includes(id)
+  return (
+    hideBlockReason(id, allDomainIds, hiddenIds) === null &&
+    !hiddenIds.includes(id)
   );
 }
 
@@ -129,4 +156,157 @@ export function sanitizeHiddenIds(
     }
   }
   return hidden;
+}
+
+// ============================================================================
+// Hide-Impact-Registry (soft dependencies)
+// ============================================================================
+// The ONE place that answers "what happens when I hide object X?" — no
+// grep across the code. Hard edges live in FOCUS_DOMAIN_REQUIRES above
+// (hide-blocking); THIS table documents the soft dependencies: affordances
+// that vanish and machinery that stops when a domain is hidden, even
+// though hiding stays allowed.
+//
+// Consumers stay dumb: they gate through the sanctioned seam
+// (helpers/focusUiSetting.ts — isFocusDomainHidden / the addonUiGate
+// wrappers). This table does NOT drive them (no double bookkeeping) —
+// it documents them and is enforced by unit tests (every domainId must
+// exist in the registry, every row unique). The human-readable mirror
+// lives in docs/todos/dependency-graph.md — change BOTH in the same
+// commit.
+
+export type FocusHideEffectKind =
+  // UI affordance disappears (icon, menu item, section)
+  | 'affordance'
+  // Background machinery stops (fetches, toasts, services)
+  | 'machinery';
+
+export interface FocusHideEffect {
+  /** The hidden object whose loss triggers the effect. */
+  domainId: string;
+  /** Who consumes it (component/service short name). */
+  consumer: string;
+  /** Human-readable: what happens when domainId is hidden. */
+  effect: string;
+  kind: FocusHideEffectKind;
+  /** Where the gate lives (file + function — the doc mirror's anchor). */
+  gate: string;
+}
+
+export const FOCUS_HIDE_EFFECTS: readonly FocusHideEffect[] = [
+  // — bookmarks —
+  {
+    domainId: 'bookmarks',
+    consumer: 'InteractionStatusLine',
+    effect: 'Bookmark action (ISL) disappears',
+    kind: 'affordance',
+    gate: 'helpers/focusUiSetting: isBookmarksUiActive',
+  },
+  {
+    domainId: 'bookmarks',
+    consumer: 'NoteMenu',
+    effect: 'Bookmark menu items disappear',
+    kind: 'affordance',
+    gate: 'helpers/focusUiSetting: isBookmarksUiActive',
+  },
+  {
+    domainId: 'bookmarks',
+    consumer: 'BookmarkReadStateService',
+    effect: 'Read-state machinery pauses (unread counters stop updating)',
+    kind: 'machinery',
+    gate: 'BookmarkReadStateService: isFocusDomainHidden probe',
+  },
+  {
+    domainId: 'bookmarks',
+    consumer: 'ProfileView',
+    effect: 'Portfolio section (mounted bookmark folders) does not mount',
+    kind: 'affordance',
+    gate: 'ProfileView: isBookmarksUiActive (dynamic import)',
+  },
+  // — tribes —
+  {
+    domainId: 'tribes',
+    consumer: 'NoteMenu',
+    effect: '"Add to Tribe" disappears',
+    kind: 'affordance',
+    gate: 'helpers/focusUiSetting: isTribesUiActive',
+  },
+  // — custom-emojis —
+  {
+    domainId: 'custom-emojis',
+    consumer: 'PostEditorToolbar + NewNoteView',
+    effect: 'Emoji picker affordance disappears (on-demand load gate)',
+    kind: 'affordance',
+    gate: 'isFocusDomainHidden probes (PET/NewNoteView)',
+  },
+  {
+    domainId: 'custom-emojis',
+    consumer: 'LikeManager + ZapsList',
+    effect:
+      'Reaction/zap emoji pickers load no pack — no Custom tab, no relay sync',
+    kind: 'machinery',
+    gate: 'helpers/focusUiSetting: isCustomEmojisUiActive',
+  },
+  // — scheduled-posts —
+  {
+    domainId: 'scheduled-posts',
+    consumer: 'NewNoteView',
+    effect: 'Schedule icon disappears',
+    kind: 'affordance',
+    gate: 'NewNoteView: isFocusDomainHidden probe',
+  },
+  // — messages —
+  {
+    domainId: 'messages',
+    consumer: 'App (DMToastNotifier)',
+    effect: 'DM toasts do not boot / stop live on hide',
+    kind: 'machinery',
+    gate: 'App: boot gate + focus:objects-hidden-changed handler',
+  },
+  {
+    domainId: 'messages',
+    consumer: 'RelaySettingsSection',
+    effect: 'NIP-17 DM affordance in relay settings disappears',
+    kind: 'affordance',
+    gate: 'RelaySettingsSection: isFocusDomainHidden probe',
+  },
+  {
+    domainId: 'messages',
+    consumer: 'PostLoginService',
+    effect: 'DM fetch pauses (login sync)',
+    kind: 'machinery',
+    gate: 'PostLoginService: isFocusDomainHidden probe',
+  },
+  // — notifications —
+  {
+    domainId: 'notifications',
+    consumer: 'PostLoginService',
+    effect: 'Notification fetch pauses (login sync)',
+    kind: 'machinery',
+    gate: 'PostLoginService: isFocusDomainHidden probe',
+  },
+  // — search —
+  {
+    domainId: 'search',
+    consumer: 'ProfileView',
+    effect: '"Search in this user\'s timeline" icon disappears',
+    kind: 'affordance',
+    gate: 'ProfileView: syncSearchComponent (setupObjectsHiddenListener)',
+  },
+];
+
+/** PURE: the complete answer to "what happens when I hide id?" —
+ * hardBlocked (hide not offered / possible) plus every documented soft
+ * effect. The Hidden-Features panel and the dependency-graph doc read
+ * THIS — no code archaeology. */
+export function hideImpact(
+  id: string,
+  allDomainIds: readonly string[],
+  hiddenIds: readonly string[]
+): { hardBlocked: boolean; effects: readonly FocusHideEffect[] } {
+  return {
+    hardBlocked:
+      !hiddenIds.includes(id) && !canHideObject(id, allDomainIds, hiddenIds),
+    effects: FOCUS_HIDE_EFFECTS.filter(e => e.domainId === id),
+  };
 }

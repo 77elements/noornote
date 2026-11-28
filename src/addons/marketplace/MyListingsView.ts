@@ -49,8 +49,8 @@ export class MyListingsView extends View {
               <div class="marketplace-view__header-row">
                 <h1 class="marketplace-view__title">${_('My Listings')}</h1>
                 <div class="marketplace-view__header-actions">
-                  <button class="btn btn--medium btn--passive" data-action="back-to-marketplace">← ${_('Back to Marketplace')}</button>
-                  <button class="btn btn--medium" data-action="add-product">${_('Add Product')}</button>
+                  <button class="btn-v2 btn-v2--outline" data-action="back-to-marketplace">← ${_('Back to Marketplace')}</button>
+                  <button class="btn-v2 btn-v2--filled" data-action="add-product">${_('Add Product')}</button>
                 </div>
               </div>
             </header>
@@ -182,10 +182,10 @@ export class MyListingsView extends View {
         </div>
       </div>
       <div class="my-listings__actions">
-        <button class="btn-icon" data-action="edit" title="${_('Edit listing')}">
+        <button class="btn-v2 btn-v2--circle btn-v2--light" data-action="edit" title="${_('Edit listing')}">
           <svg width="16" height="16"><use href="#icon-edit"/></svg>
         </button>
-        <button class="btn-icon" data-action="delete" title="${_('Delete listing')}">
+        <button class="btn-v2 btn-v2--circle btn-v2--light" data-action="delete" title="${_('Delete listing')}">
           <svg width="16" height="16"><use href="#icon-delete"/></svg>
         </button>
       </div>

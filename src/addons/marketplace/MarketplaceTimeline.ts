@@ -68,8 +68,8 @@ export class MarketplaceTimeline {
       <div class="marketplace-timeline__sticky-header">
         <header class="marketplace-view__header">
           <div class="l-row l-row--right">
-            <a href="/my-listings" class="btn btn--passive btn--medium marketplace-view__dashboard-btn" style="display: none;">${_('Dashboard')}</a>
-            <a href="/write-listing" class="btn btn--medium marketplace-view__add-btn" style="display: none;">${_('Add Product')}</a>
+            <a href="/my-listings" class="btn-v2 btn-v2--outline marketplace-view__dashboard-btn" style="display: none;">${_('Dashboard')}</a>
+            <a href="/write-listing" class="btn-v2 btn-v2--filled marketplace-view__add-btn" style="display: none;">${_('Add Product')}</a>
           </div>
         </header>
         <div class="marketplace-timeline__filters"></div>
@@ -460,7 +460,7 @@ export class MarketplaceTimeline {
     this.listingsContainer.innerHTML = `
       <div class="marketplace-timeline__error">
         <p>${_('Failed to load listings')}</p>
-        <button class="btn btn--passive" data-action="retry">${_('Retry')}</button>
+        <button class="btn-v2 btn-v2--outline" data-action="retry">${_('Retry')}</button>
       </div>
     `;
 

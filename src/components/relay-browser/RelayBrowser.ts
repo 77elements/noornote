@@ -305,7 +305,7 @@ export class RelayBrowser {
         <svg width="48" height="48"><use href="#icon-close"/></svg>
         <p>${_('Could not connect to relay')}</p>
         <span>${escapeHtml(this.relayUrl)}</span>
-        <button class="btn btn--passive relay-browser__retry" data-action="retry">${_('Retry')}</button>
+        <button class="btn-v2 btn-v2--outline relay-browser__retry" data-action="retry">${_('Retry')}</button>
       </div>
     `;
 

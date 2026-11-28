@@ -153,13 +153,13 @@ export class FollowerNotificationSettings extends SettingsSection {
 
     this.contentZone.innerHTML = `
       <section class="section follower-notification">
-        <div class="l-spread">
+        <div class="l-row--split">
           <div>
             <p class="follower-notification__status">${escapeHtml(statusText)}</p>
             <p class="form__note follower-notification__last-check">${escapeHtml(lastCheckText)}</p>
           </div>
           <div>
-            <button class="btn" data-action="check-now">${_('Check now')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="check-now">${_('Check now')}</button>
           </div>
         </div>
         <div class="setting follower-notification__recency">
@@ -172,9 +172,9 @@ export class FollowerNotificationSettings extends SettingsSection {
         ${
           changes.length > 0
             ? `
-          <div class="l-spread follower-notification__changes-head">
+          <div class="l-row--split follower-notification__changes-head">
             <strong>${_('Recent changes (%s)', String(changes.length))}</strong>
-            <button class="btn btn--passive btn--mini" data-action="mark-seen">${_('Mark all seen')}</button>
+            <button class="btn-v2 btn-v2--outline" data-action="mark-seen">${_('Mark all seen')}</button>
           </div>
           <div class="ui-list follower-notification__list"></div>
         `

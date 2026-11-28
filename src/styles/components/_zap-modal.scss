@@ -61,13 +61,6 @@
     gap: calc($gap / 2);
   }
 
-  &__preset {
-    &--active {
-      border-color: var(--color-4);
-      color: var(--color-4);
-    }
-  }
-
   &__field {
     display: grid;
     align-content: start;
@@ -111,10 +104,5 @@
 
   &__silent .switch-container {
     margin: 0;
-  }
-
-  .btn--sending {
-    .btn__text { display: none; }
-    .btn__loading { display: inline !important; }
   }
 }

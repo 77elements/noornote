@@ -2,7 +2,6 @@
 @use '../abstracts/mixins' as *;
 @use '../base/typography' as *;
 
-.post-note-modal,
 .post-note-composer {
   display: grid;
   align-content: start;
@@ -241,28 +240,34 @@
   white-space: nowrap;
 }
 
-// Per-post custom client tag control (lives in modal__header, left of relay selector).
-// The field unfolds to the LEFT of the icon on click; empty = global UI setting applies.
+// Per-post custom client tag control (lives in the composer header row,
+// left of relay selector). The field unfolds to the LEFT of the icon on
+// click; empty = global UI setting applies.
 .post-note-client-tag {
   white-space: nowrap;
   // Push to the right so the icon sits just left of the relay selector.
   // The relay selector keeps its own margin-left:auto, so the two stay adjacent
   // and the field unfolds leftward into the free space toward the title.
   margin-inline-start: auto;
+  // The control rides in the toolbar row — inline-grid keeps it in the
+  // row's inline pattern (gap replacement via margins, see toolbar below).
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
 
   &__input {
     // Collapsed by default: takes no space, only the icon shows.
     width: 0;
     padding: 0;
-    border: 1px solid transparent;
+    border: 0 solid transparent;
     opacity: 0;
     overflow: hidden;
-    vertical-align: middle;
+    vertical-align: baseline;
     background: var(--color-1);
     color: var(--color-5);
     border-radius: $radius-pill;
     font-family: inherit;
-    transition: width $transition-all, opacity $transition-all, padding $transition-all, border-color $transition-all;
+    transition: $transition-all;
 
     &::placeholder {
       color: var(--color-3);
@@ -274,16 +279,11 @@
     }
   }
 
-  &__toggle {
-    vertical-align: middle;
-    color: var(--color-5);
-  }
-
   // Open: field slides out to the left of the icon.
   &--open &__input {
     width: min(180px, 45vw);
     padding: calc($gap / 4) calc($gap / 2);
-    border-color: var(--color-3);
+    border: 1px solid var(--color-3);
     opacity: 1;
     margin-inline-end: calc($gap / 4);
   }
@@ -294,98 +294,47 @@
   }
 }
 
-// v2 row deltas for the client tag (scoped — the classic interface
-// keeps the v1 base above): the control rides in the toolbar row, so
-// it goes inline-grid; the collapsed input
-// drops to a zero footprint (no border) and the transition collapses to
-// the shorthand (the per-property list form would duplicate under the
-// all-shorthand and invalidate).
-html.ui--focus {
-  .post-note-client-tag {
-    display: inline-grid;
-    grid-auto-flow: column;
-    align-items: center;
+// Client-tag toggle active state (a per-post override is set): the
+// outline circle inverts to the filled accent — same active read as the
+// sv-header gear's .is-active. The markup itself carries the
+// btn-v2/--outline/--circle family classes (single source of the skin).
+.post-note-client-tag--active .post-note-client-tag__toggle {
+  background-color: var(--color-4);
+  color: var(--color-1);
 
-    &__input {
-      border: 0 solid transparent;
-      vertical-align: baseline;
-      transition: $transition-all;
-    }
-
-    &--open &__input {
-      border-width: 1px;
-    }
+  &:hover {
+    color: var(--color-1);
   }
 }
 
-// v2 chrome for the two composer buttons whose markup stays classic
-// (the .btn-icon molecule is v1): the focus UI restyles them onto the
-// btn-v2 ring — same pattern as the nn-dropdown scope above (plain
-// declarations; @extend cannot cross module files). The classic
-// .btn-icon hover paint is re-asserted per state so the ring keeps its
-// flat surface. The toolbar row itself is a v2-only construct too:
-// icons AND the chrome trio (client tag, relay selector, expiry clock)
-// share ONE seamless gap-spaced row — the classic interface keeps the
-// inline-block flow with header margins.
-html.ui--focus {
-  .post-note-client-tag__toggle,
-  .note-draft__delete {
-    // .btn-v2--circle geometry: fixed 2rem box, perfect circle.
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border-radius: 50%;
-    // .btn-v2--outline skin: the 2px accent ring on the solid surface.
-    border: 2px solid var(--color-4);
-    background-color: var(--color-1);
-    color: var(--color-4);
-    cursor: pointer;
+.post-note-toolbar {
+  display: block;
 
-    &:hover,
-    &:active,
-    &:focus {
-      color: var(--color-5);
-      background-color: var(--color-1);
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+  // Grid cannot wrap — the toolbar row wraps via the inline pattern:
+  // items flow inline, spacing via margins (gap replacement).
+  > * {
+    vertical-align: middle;
+    margin-inline-end: calc($gap / 2);
   }
 
-  .post-note-toolbar {
-    display: block;
+  > :last-child {
+    margin-inline-end: 0;
+  }
 
-    // Grid cannot wrap — the toolbar row wraps via the inline pattern:
-    // items flow inline, spacing via margins (gap replacement).
-    > * {
-      vertical-align: middle;
-      margin-inline-end: calc($gap / 2);
-    }
-
-    > :last-child {
-      margin-inline-end: 0;
-    }
-
-    // Block-level children would break the inline flow — keep the
-    // chrome trio members inline here.
-    .post-note-relay-selector,
-    .post-note-expiry {
-      display: inline-grid;
-    }
+  // Block-level children would break the inline flow — keep the
+  // chrome trio members inline here.
+  .post-note-relay-selector,
+  .post-note-expiry {
+    display: inline-grid;
   }
 
   // The chrome trio drops its header margins in the row — the row's gap
   // does the spacing.
-  .post-note-toolbar .post-note-client-tag,
-  .post-note-toolbar .post-note-relay-selector {
+  .post-note-client-tag,
+  .post-note-relay-selector {
     margin-inline-start: 0;
   }
 }
-
 
 // Preview
 .post-note-preview {
@@ -433,7 +382,8 @@ html.ui--focus {
 .nsfw-media-preview {
   position: relative;
 
-  img, video {
+  img,
+  video {
     filter: blur(20px);
     opacity: 0.7;
   }
@@ -448,14 +398,10 @@ html.ui--focus {
     background: $alpha-medium;
     color: $color-white;
     padding: calc($gap / 2) $gap;
-      @extend %small;
+    @extend %small;
     font-weight: 600;
     pointer-events: none;
   }
-}
-
-.post-note-toolbar {
-  display: inline-block;
 }
 
 // Upload progress indicator
@@ -690,46 +636,12 @@ svg.upload-progress {
   }
 }
 
-// Rosa button styling for "New Post" in Sidebar
-.sidebar .new-post-btn {
-  width: 100%;
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: calc($gap / 2);
-  padding: $gap;
-  color: $color-white;
-  border: none;
-  @extend %h4;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  &:hover {
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-}
-
 // Mobile responsive
 @media (max-width: 768px) {
-  .post-note-modal {
-    min-height: 300px;
-  }
-
   .textarea,
   .post-note-preview {
     min-height: 150px;
   }
-
 }
 
 // ============================================================================

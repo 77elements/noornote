@@ -49,23 +49,16 @@
   }
 }
 
-.messages-view__compose-btn {
+// The fv-header lead cluster (headerLead): quill (composer) + dots
+// (options menu) — both content-sized circle buttons.
+.messages-view__lead {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 2);
-
-  svg {
-    width: 18px;
-    height: 18px;
-  }
 }
 
-.messages-view__menu-trigger {
-  margin-inline-start: 0;
-}
-
-// Spam-mode toggle (Unknown tab). Active state = .btn--danger from atoms.
+// Spam-mode toggle (Unknown tab). Active state = btn-v2--danger.
 .messages-view__spam-btn {
   white-space: nowrap;
 }
@@ -115,10 +108,6 @@
   display: grid;
   justify-content: center;
   padding: calc($gap * 1.5);
-
-  .btn:disabled {
-    cursor: default;
-  }
 }
 
 .messages-view__loading,
@@ -698,7 +687,7 @@
     text-align: end;
   }
 
-  // Segmented unit toggle: three .btn .btn--mini buttons in a grid row.
+  // Segmented unit toggle: v2 pills in a grid row.
   // Active state is a class swap (drop .btn--passive) — no custom button CSS.
   &__units {
     display: grid;
@@ -713,22 +702,26 @@
 }
 
 /* ================================
-   DM Badge in Sidebar (styles in _badges.scss)
+   New Message View (flat DM composer)
    ================================ */
 
-.primary-nav .badge {
-  margin-inline-start: auto;
-}
+// The flat DM composer at /messages/new-message — NewNoteView's layout
+// model: the grid stretches over the full height between the stage
+// header and the bottom edge, the textarea takes the free space, the
+// action row rests on the bottom edge.
+.new-message-view {
+  max-width: 650px;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+  gap: $gap;
 
-/* ================================
-   DM Compose Modal
-   ================================ */
+  &__title {
+    @extend %h1;
 
-.dm-compose-modal {
-  &__content {
-    display: grid;
-    align-content: start;
-    gap: $gap;
+    font-weight: 600;
+    color: var(--color-5);
+    margin: 0;
   }
 
   &__field {
@@ -751,7 +744,6 @@
     line-height: 1.5;
     background: var(--color-1);
     color: var(--color-5);
-    min-height: 100px;
 
     &::placeholder {
       color: var(--color-3);
@@ -768,7 +760,6 @@
     grid-auto-flow: column;
     justify-content: end;
     gap: calc($gap / 2);
-    margin-top: calc($gap / 2);
   }
 }
 

@@ -35,13 +35,13 @@ export class RefreshButton {
    */
   private createElement(): HTMLElement {
     const button = document.createElement('button');
-    button.className = 'btn btn--refresh btn--refresh-new-notes';
+    button.className = 'btn-v2 btn-v2--filled refresh-new-notes';
     button.type = 'button';
     button.style.display = 'none'; // Hidden by default
 
     button.innerHTML = `
-      <div class="btn--refresh-new-notes__avatars"></div>
-      <span class="btn--refresh-new-notes__text"></span>
+      <div class="refresh-new-notes__avatars"></div>
+      <span class="refresh-new-notes__text"></span>
     `;
 
     button.addEventListener('click', () => {
@@ -49,10 +49,8 @@ export class RefreshButton {
       this.hide(); // Hide after click
     });
 
-    this.avatarsContainer = button.querySelector(
-      '.btn--refresh-new-notes__avatars'
-    );
-    this.textSpan = button.querySelector('.btn--refresh-new-notes__text');
+    this.avatarsContainer = button.querySelector('.refresh-new-notes__avatars');
+    this.textSpan = button.querySelector('.refresh-new-notes__text');
 
     return button;
   }
@@ -100,7 +98,7 @@ export class RefreshButton {
    */
   private async createAvatarElement(pubkey: string): Promise<HTMLElement> {
     const avatar = document.createElement('div');
-    avatar.className = 'btn--refresh-new-notes__avatar';
+    avatar.className = 'refresh-new-notes__avatar';
 
     try {
       const profileService = UserProfileService.getInstance();

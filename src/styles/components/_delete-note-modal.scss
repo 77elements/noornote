@@ -9,24 +9,22 @@
 .delete-note-modal {
   display: grid;
   align-content: start;
-  gap: calc($gap * 1.5);
+  gap: calc($gap / 2);
 
   &__content {
     display: grid;
     align-content: start;
-    gap: $gap;
+    gap: calc($gap / 2);
   }
 
   &__warning {
     margin: 0;
-    padding: $gap;
     line-height: 1.5;
     font-weight: 500;
   }
 
   &__disclaimer {
     margin: 0;
-    padding: $gap;
     @extend %small;
     line-height: 1.5;
   }
@@ -37,7 +35,6 @@
     grid-auto-columns: max-content;
     justify-content: end;
     gap: $gap;
-    padding-top: $gap;
   }
 }
 

@@ -20,6 +20,7 @@ import { RelayConfig } from '../RelayConfig';
 import { SystemLogger } from '../SystemLogger';
 import { UserProfileService } from '../UserProfileService';
 import { isUserMuted } from '../../lists/mutes';
+import { SusSpamService } from '../SusSpamService';
 import {
   chunkIds,
   extractRemoteDeletionIds,
@@ -33,11 +34,28 @@ import { PerAccountLocalStorage, StorageKeys } from '../PerAccountLocalStorage';
 
 /**
  * Count replies excluding events authored by users the current user has
- * muted. Mirrors the rendering side: muted authors' replies don't show
- * in the thread, so they shouldn't show in the ISL counter either.
+ * muted, and sus-spam authors (Sus-Registry — mirrors the Sus Spam tab:
+ * their replies don't count anywhere, not in the ISL counter, not in
+ * the analytics). Mirrors the rendering side: muted/sus authors' replies
+ * don't show in the thread, so they shouldn't show in the ISL counter
+ * either.
  */
 function countVisibleReplies(events: NostrEvent[]): number {
-  return events.filter(e => !isUserMuted(e.pubkey).any).length;
+  return events.filter(
+    e =>
+      !isUserMuted(e.pubkey).any &&
+      !SusSpamService.getInstance().isSus(e.pubkey)
+  ).length;
+}
+
+/** Sus-spam authors' replies are excluded EVERYWHERE the reply events
+ * live: the AnalyticsModal renders replyEvents directly, so the filter
+ * belongs at the storage points (fresh fetch + live push), not just in
+ * the counter. Muted authors stay in replyEvents (render-side filter,
+ * existing behavior) — sus is the only author-level list filter here. */
+function notSusReplies(events: NostrEvent[]): NostrEvent[] {
+  const sus = SusSpamService.getInstance();
+  return events.filter(e => !sus.isSus(e.pubkey));
 }
 
 export interface InteractionStats {
@@ -559,7 +577,7 @@ export class ReactionsOrchestrator extends Orchestrator {
     detailedStats.reactionEvents = notBlocked(reactions);
     detailedStats.repostEvents = notBlocked(reposts.regular);
     detailedStats.quotedEvents = notBlocked(reposts.quoted);
-    detailedStats.replyEvents = notBlocked(replies);
+    detailedStats.replyEvents = notSusReplies(notBlocked(replies));
     detailedStats.zapEvents = notBlocked(zaps);
 
     this.systemLogger.info('ReactionsOrch', readyMessage);
@@ -1081,9 +1099,12 @@ export class ReactionsOrchestrator extends Orchestrator {
             if (event.kind === 7) stats.reactionEvents.push(event);
             else if (event.kind === 6 || event.kind === 16)
               stats.repostEvents.push(event);
-            else if (event.kind === 1 || event.kind === 1111)
-              stats.replyEvents.push(event);
-            else if (event.kind === 9735) stats.zapEvents.push(event);
+            else if (event.kind === 1 || event.kind === 1111) {
+              // Sus-spam authors' replies never enter the reply events
+              // (the AnalyticsModal renders this array directly).
+              if (!SusSpamService.getInstance().isSus(event.pubkey))
+                stats.replyEvents.push(event);
+            } else if (event.kind === 9735) stats.zapEvents.push(event);
           },
           onEose: () => finish(),
         })

@@ -10,7 +10,6 @@ import { SettingsSection } from '../../components/settings/SettingsSection';
 import { Switch } from '../../components/ui/Switch';
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { ToastService } from '../../services/ToastService';
-import { isCustomEmojisEnabled, setCustomEmojisEnabled } from './index';
 import {
   EmojiService,
   type PersonalEmoji,
@@ -27,75 +26,25 @@ export class CustomEmojisSettings extends SettingsSection {
   private updatedSubId: string | null = null;
   private currentContentZone: HTMLElement | null = null;
   private userSearchInput: UserSearchInput | null = null;
-  /**
-   * v2 on-demand mode (ED-b composer panel): no enable toggle — the
-   * stored preference is meaningless there; the management UI renders
-   * regardless and the addon lifecycle is owned by the composer session.
-   */
-  private readonly onDemand: boolean;
 
-  constructor(onDemand = false) {
+  constructor() {
     super('custom-emojis-settings');
-    this.onDemand = onDemand;
     this.eventBus = TypedEventBus.getInstance();
   }
 
   public mount(parentContainer: HTMLElement): void {
-    const contentContainer = this.getContentContainer(parentContainer);
-
-    const enabled = isCustomEmojisEnabled();
-
-    if (!this.onDemand) {
-      // No settings section in the parent → nothing to mount the toggle
-      // into (on-demand mode skips the toggle entirely instead).
-      if (!contentContainer) return;
-      this.enableSwitch = new Switch({
-        label: '',
-        checked: enabled,
-        onChange: async checked => {
-          setCustomEmojisEnabled(checked);
-          // Emit the uniform AddonLoader event + legacy event so existing
-          // listeners (CustomEmojisView etc.) keep working.
-          this.eventBus.emit('custom-emojis:addon-toggle', {
-            enabled: checked,
-          });
-          ToastService.show(
-            checked
-              ? _('%s enabled', _('Custom Emojis'))
-              : _('%s disabled', _('Custom Emojis')),
-            'success'
-          );
-          if (checked && this.currentContentZone) {
-            await this.renderContentZone(this.currentContentZone);
-          }
-        },
-      });
-
-      contentContainer.innerHTML = `
-        <div class="setting">
-          <span class="setting__label">${_('Enable Custom Emojis')}</span>
-          <div class="setting__control">${this.enableSwitch.render()}</div>
-          <p class="setting__desc">${_('Add animated GIFs and custom images as personal emojis. Use them as reactions or in your posts via <code>:shortcode:</code>. Other Nostr clients that support NIP-30 will display them too.')}</p>
-        </div>
-      `;
-      this.enableSwitch.setupEventListeners(contentContainer);
-    }
-
     // Mount management UI into the addon content zone (visible only when enabled)
     const contentZone = parentContainer.querySelector(
       '[data-addon-content="custom-emojis"]'
     ) as HTMLElement | null;
     this.currentContentZone = contentZone;
-    if (contentZone && (enabled || this.onDemand)) {
+    if (contentZone) {
       void this.renderContentZone(contentZone);
     }
 
     // Live updates whenever the pack changes
     this.updatedSubId = this.eventBus.on('emojis:updated', () => {
-      if (
-        this.currentContentZone &&
-        (this.onDemand || isCustomEmojisEnabled())
-      ) {
+      if (this.currentContentZone) {
         this.renderEmojiList(this.currentContentZone);
       }
     });
@@ -135,11 +84,11 @@ export class CustomEmojisSettings extends SettingsSection {
         </div>
         <div class="l-row l-row--split">
           <div>
-            <button type="button" class="btn btn--passive" data-upload-btn>${_('Upload image…')}</button>
+            <button type="button" class="btn-v2 btn-v2--outline" data-upload-btn>${_('Upload image…')}</button>
             <input type="file" accept="image/*" style="display:none;" data-file-input />
             <span class="custom-emojis__upload-status" data-upload-status></span>
           </div>
-          <button type="submit" class="btn">${_('Add Emoji')}</button>
+          <button type="submit" class="btn-v2 btn-v2--filled">${_('Add Emoji')}</button>
         </div>
       </form>
 
@@ -236,7 +185,7 @@ export class CustomEmojisSettings extends SettingsSection {
       <div class="ui-list__item custom-emojis__row">
         <img class="custom-emoji" src="${safeUrl}" alt=":${safeCode}:" loading="lazy" />
         <span class="custom-emojis__code">:${safeCode}:</span>
-        <button type="button" class="btn btn--passive btn--medium" data-remove-shortcode="${safeCode}">${_('Remove')}</button>
+        <button type="button" class="btn-v2 btn-v2--outline" data-remove-shortcode="${safeCode}">${_('Remove')}</button>
       </div>
     `;
   }
@@ -330,9 +279,9 @@ export class CustomEmojisSettings extends SettingsSection {
       .map(
         (pack, packIdx) => `
       <div class="custom-emojis__remote-pack" data-pack-index="${packIdx}">
-        <div class="l-spread">
+        <div class="l-row--split">
           <h3>${escapeHtml(pack.name)} <small>(${pack.emojis.length})</small></h3>
-          <button class="btn btn--passive btn--medium" data-import-all="${packIdx}">${_('Import all')}</button>
+          <button class="btn-v2 btn-v2--outline" data-import-all="${packIdx}">${_('Import all')}</button>
         </div>
         <div class="custom-emojis__remote-grid">
           ${pack.emojis

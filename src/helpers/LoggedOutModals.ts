@@ -61,8 +61,8 @@ export function showLoggedOutReactionModal(
     <div class="logged-out-modal__icon">${msg.icon}</div>
     <p class="logged-out-modal__text">${_(msg.text)}</p>
     <div class="logged-out-modal__actions">
-      <button class="btn btn--large logged-out-modal__create">${_('Create my account')}</button>
-      <button class="btn btn--passive logged-out-modal__login">${_('I already have a key')}</button>
+      <button class="btn-v2 btn-v2--filled logged-out-modal__create">${_('Create my account')}</button>
+      <button class="btn-v2 btn-v2--outline logged-out-modal__login">${_('I already have a key')}</button>
     </div>
     <p class="logged-out-modal__note">${_('Ready in 2 minutes. No email. No phone number.')}</p>
   `;

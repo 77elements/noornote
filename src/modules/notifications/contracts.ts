@@ -24,6 +24,18 @@ export interface NotificationsModuleApi {
     limit?: number
   ): NotificationEvent[];
   getNotificationCount(type?: NotificationType): number;
+
+  // Sus Spam surface (NAV tab)
+  /** Spam-bot replies routed out of the main notifications. */
+  getSusSpamNotifications(): NotificationEvent[];
+  /** Bucket size for the "Sus Spam (n)" tab label. */
+  getSusSpamCount(): number;
+  /** "Not spam": author is whitelisted, comments + notifications return. */
+  notSpam(pubkey: string): void;
+  /** "Mark as spam": manual sus-flag; notification moves to the sus tab. */
+  markSpam(pubkey: string): void;
+  /** "Delete all": mutes every sus author (NIP-51), clears the bucket. */
+  clearSusSpamByMuting(): Promise<number>;
   addCachedNotifications(events: NostrEvent[]): void;
   fetchNewNotifications(since: number): Promise<void>;
   fetchOlderNotifications(

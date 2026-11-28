@@ -64,7 +64,7 @@ export class CurationSetRenderer {
           externalLabel
             ? `
         <div class="l-row--right">
-          <a class="btn btn--passive btn--mini" href="${escapeHtmlAttr(set.externalUrl)}" target="_blank" rel="noopener noreferrer" data-action="external-link">${escapeHtml(externalLabel)}</a>
+          <a class="btn-v2 btn-v2--outline" href="${escapeHtmlAttr(set.externalUrl)}" target="_blank" rel="noopener noreferrer" data-action="external-link">${escapeHtml(externalLabel)}</a>
         </div>
         `
             : ''

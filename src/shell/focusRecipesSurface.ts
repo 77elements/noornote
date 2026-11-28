@@ -15,9 +15,7 @@ import { _ } from '../i18n';
 import type { FocusDomainSurface } from './focusDomains';
 
 export const focusRecipesSurface = async (): Promise<FocusDomainSurface> => {
-  const { SccRecipeFeed } = await import(
-    '../components/layout/partials/SccRecipeFeed'
-  );
+  const { SccRecipeFeed } = await import('../components/feeds/SccRecipeFeed');
   let feed: { destroy(): void } | null = null;
 
   // .view-content root (the slot's height:100% child) so the flow-root

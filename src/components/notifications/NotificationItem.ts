@@ -40,6 +40,12 @@ export interface NotificationItemOptions {
   event: NostrEvent;
   type: NotificationType;
   timestamp: number;
+  /** Sus Spam tab: renders the "Not spam" footer (author-whitelisting). */
+  isSusSpam?: boolean;
+  /** Called when the user clicks "Not spam" (sus tab only). */
+  onNotSpam?: () => void;
+  /** Called when the user clicks "Mark as spam" (main-list replies). */
+  onMarkSpam?: () => void;
   meta?: {
     hashtag?: string;
     count?: number;
@@ -115,8 +121,8 @@ export class NotificationItem {
     const badgeFooterHtml =
       this.options.type === 'badge-award'
         ? `<div class="notification-item__footer">
-          <button class="btn btn--mini btn--success" data-action="accept-badge">${_('Accept')}</button>
-          <button class="btn btn--mini btn--secondary" data-action="decline-badge">${_('Decline')}</button>
+          <button class="btn-v2 btn-v2--filled" data-action="accept-badge">${_('Accept')}</button>
+          <button class="btn-v2 btn-v2--outline" data-action="decline-badge">${_('Decline')}</button>
         </div>`
         : '';
 
@@ -127,6 +133,25 @@ export class NotificationItem {
         ? `<div class="notification-item__footer">
           <a href="#" class="notification-item__footer-link notification-item__footer-link--search" data-hashtag="${escapeHtmlAttr(hashtag)}">Open notes tagged #${escapeHtml(hashtag)}</a>
           <a href="#" class="notification-item__footer-link notification-item__footer-link--unsubscribe" data-hashtag="${escapeHtmlAttr(hashtag)}">Unsubscribe from #${escapeHtml(hashtag)}</a>
+        </div>`
+        : '';
+
+    // Sus Spam: "Not spam" — author moves to the whitelist, comments +
+    // notifications return to normal (autor-weit).
+    const susFooterHtml = this.options.isSusSpam
+      ? `<div class="notification-item__footer">
+          <button class="btn-v2 btn-v2--outline" data-action="not-spam">${_('Not spam')}</button>
+        </div>`
+      : '';
+
+    // Main-list replies: "Mark as spam" — author joins the sus registry,
+    // the notification re-buckets into the Sus Spam tab (manual spam flag).
+    const markSpamFooterHtml =
+      !this.options.isSusSpam &&
+      this.options.onMarkSpam &&
+      this.options.type === 'reply'
+        ? `<div class="notification-item__footer">
+          <button class="btn-v2 btn-v2--outline" data-action="mark-spam">${_('Mark as spam')}</button>
         </div>`
         : '';
 
@@ -145,6 +170,8 @@ export class NotificationItem {
         <div class="notification-item__zaps"></div>
         ${badgeFooterHtml}
         ${hashtagFooterHtml}
+        ${susFooterHtml}
+        ${markSpamFooterHtml}
       </div>
     `;
 
@@ -190,6 +217,12 @@ export class NotificationItem {
     // Setup badge accept/decline handlers
     this.setupBadgeActions(item);
 
+    // Setup sus footer handler
+    this.setupSusFooter(item);
+
+    // Setup "Mark as spam" footer handler
+    this.setupMarkSpamFooter(item);
+
     // Async-upgrade badge-award notification text with the badge name
     if (this.options.type === 'badge-award') {
       this.upgradeBadgeActionText(item);
@@ -233,6 +266,32 @@ export class NotificationItem {
       );
       if (footer)
         footer.innerHTML = `<span style="color: var(--color-3)">${_('Declined')}</span>`;
+    });
+  }
+
+  /**
+   * Setup click handler for the sus "Not spam" footer button
+   */
+  private setupSusFooter(item: HTMLElement): void {
+    const btn = item.querySelector('[data-action="not-spam"]');
+    if (!btn) return;
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      this.options.onNotSpam?.();
+    });
+  }
+
+  /**
+   * Setup click handler for the "Mark as spam" footer button
+   */
+  private setupMarkSpamFooter(item: HTMLElement): void {
+    const btn = item.querySelector('[data-action="mark-spam"]');
+    if (!btn) return;
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      this.options.onMarkSpam?.();
     });
   }
 

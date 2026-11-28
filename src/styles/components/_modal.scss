@@ -21,7 +21,16 @@
   // surface are actually visible.
   z-index: 10000;
   display: grid;
-  place-content: center;
+  // Definite full-size tracks + place-items (NOT place-content on auto
+  // tracks): the content box's percentage max-width/max-height (the
+  // ModalService inline styles) must resolve against the viewport-sized
+  // track. Against auto-sized tracks they resolve against the modal's
+  // OWN content size — a self-referential clamp (max-width: 40% became
+  // 40% of the box's own max-content width, collapsing it, and the
+  // oversized row pinned the box to the top edge).
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
 
   // Solid overlay
   &__overlay {

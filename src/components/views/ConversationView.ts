@@ -248,7 +248,7 @@ export class ConversationView extends View {
   private render(): void {
     this.container.innerHTML = `
       <div class="conversation-view__header">
-        <button class="btn btn--square" data-action="back">
+        <button class="btn-v2 btn-v2--circle btn-v2--filled" data-action="back">
           <span class="chevron-left"></span>
         </button>
         <div class="conversation-view__user"></div>
@@ -264,7 +264,7 @@ export class ConversationView extends View {
         <div class="conversation-view__quote" data-action="quote-bar" hidden>
           <span class="conversation-view__quote-text"></span>
           <button
-            class="btn-icon conversation-view__quote-close"
+            class="btn-v2 btn-v2--circle btn-v2--light conversation-view__quote-close"
             data-action="cancel-reply"
             aria-label="${_('Cancel reply')}"
           >
@@ -276,12 +276,12 @@ export class ConversationView extends View {
           placeholder="${_('Type a message...')}"
           rows="1"
         ></textarea>
-        <button class="btn btn--medium conversation-view__send-btn" disabled>
+        <button class="btn-v2 btn-v2--filled conversation-view__send-btn" disabled>
           <svg width="20" height="20"><use href="#icon-send"/></svg>
         </button>
         <div class="conversation-view__toolbar">
           <button
-            class="btn-icon conversation-view__emoji-btn"
+            class="btn-v2 btn-v2--circle btn-v2--light conversation-view__emoji-btn"
             data-action="emoji"
             title="${_('Insert emoji')}"
             aria-label="${_('Insert emoji')}"
@@ -789,17 +789,17 @@ export class ConversationView extends View {
         <div class="modal-disappearing__row">
           <input type="number" class="input modal-disappearing__value" min="1" max="525600" value="${value}" />
           <div class="modal-disappearing__units" role="radiogroup" aria-label="${_('Time unit')}">
-            <button type="button" class="btn btn--mini" data-unit="minutes" role="radio" aria-checked="${unit === 'minutes'}">${_('Minutes')}</button>
-            <button type="button" class="btn btn--mini" data-unit="hours" role="radio" aria-checked="${unit === 'hours'}">${_('Hours')}</button>
-            <button type="button" class="btn btn--mini" data-unit="days" role="radio" aria-checked="${unit === 'days'}">${_('Days')}</button>
-            <button type="button" class="btn btn--mini" data-unit="weeks" role="radio" aria-checked="${unit === 'weeks'}">${_('Weeks')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="minutes" role="radio" aria-checked="${unit === 'minutes'}">${_('Minutes')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="hours" role="radio" aria-checked="${unit === 'hours'}">${_('Hours')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="days" role="radio" aria-checked="${unit === 'days'}">${_('Days')}</button>
+            <button type="button" class="btn-v2 btn-v2--filled" data-unit="weeks" role="radio" aria-checked="${unit === 'weeks'}">${_('Weeks')}</button>
           </div>
         </div>
       </div>
       <p class="modal-disappearing__error" data-zone="error" hidden></p>
       <div class="l-row l-row--end-pair">
-        <button type="button" class="btn btn--passive modal-disappearing__cancel">${_('Cancel')}</button>
-        <button type="button" class="btn modal-disappearing__apply">${_('Apply')}</button>
+        <button type="button" class="btn-v2 btn-v2--outline modal-disappearing__cancel">${_('Cancel')}</button>
+        <button type="button" class="btn-v2 btn-v2--filled modal-disappearing__apply">${_('Apply')}</button>
       </div>
     `;
 
@@ -827,13 +827,15 @@ export class ConversationView extends View {
       '.modal-disappearing__apply'
     )!;
 
-    // Active unit button keeps the solid `.btn` look; inactive ones get
-    // `.btn--passive` so the segmented-control state is visible at a glance.
+    // Active unit button keeps the solid chip (btn-v2--filled); inactive
+    // ones flip to the outline so the segmented-control state is visible
+    // at a glance.
     const refreshUnits = (): void => {
       unitButtons.forEach(b => {
         const isActive = b.dataset.unit === state.unit;
         b.setAttribute('aria-checked', isActive ? 'true' : 'false');
-        b.classList.toggle('btn--passive', !isActive);
+        b.classList.toggle('btn-v2--filled', isActive);
+        b.classList.toggle('btn-v2--outline', !isActive);
       });
       // Adjust the number-input max based on the unit so the floor/ceiling
       // can't be trivially exceeded.
@@ -964,8 +966,8 @@ export class ConversationView extends View {
           <span class="conversation-view__disappearing-banner-sub">${_('Do you accept the time limitation?')}</span>
         </div>
         <div class="l-row l-row--center">
-          <button type="button" class="btn btn--mini" data-action="accept-disappearing">${_('Yes')}</button>
-          <button type="button" class="btn btn--passive btn--mini" data-action="decline-disappearing">${_('No')}</button>
+          <button type="button" class="btn-v2 btn-v2--filled" data-action="accept-disappearing">${_('Yes')}</button>
+          <button type="button" class="btn-v2 btn-v2--outline" data-action="decline-disappearing">${_('No')}</button>
         </div>
       `;
       banner
@@ -1327,7 +1329,7 @@ export class ConversationView extends View {
     // Subtly colored so it does not compete with the bubble content.
     const replyBtnHtml = message.isMine
       ? ''
-      : `<button class="btn-icon message__reply-btn" data-action="reply" title="${_('Reply')}" aria-label="${_('Reply')}">
+      : `<button class="btn-v2 btn-v2--circle btn-v2--light message__reply-btn" data-action="reply" title="${_('Reply')}" aria-label="${_('Reply')}">
           <svg width="14" height="14"><use href="#icon-reply"/></svg>
         </button>`;
 
@@ -1461,7 +1463,7 @@ export class ConversationView extends View {
     container.innerHTML = `
       <div class="conversation-view__error">
         <p>${_('Failed to load messages')}</p>
-        <button class="btn btn--medium" onclick="location.reload()">${_('Retry')}</button>
+        <button class="btn-v2 btn-v2--filled" onclick="location.reload()">${_('Retry')}</button>
       </div>
     `;
   }

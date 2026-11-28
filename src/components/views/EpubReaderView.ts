@@ -177,7 +177,7 @@ export class EpubReaderView extends View {
    */
   private createMonoButton(): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.className = 'btn-icon epub-reader__mono-btn';
+    btn.className = 'btn-v2 btn-v2--circle btn-v2--light epub-reader__mono-btn';
     btn.type = 'button';
     btn.innerHTML =
       '<svg width="18" height="18" aria-hidden="true"><use href="#icon-contrast"/></svg>';

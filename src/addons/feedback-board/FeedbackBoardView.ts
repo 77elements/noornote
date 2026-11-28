@@ -9,7 +9,6 @@
 
 import { View } from '../../components/views/View';
 import { AddonLoader } from '../AddonLoader';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { SettingsSection } from '../../components/settings/SettingsSection';
 import { Switch } from '../../components/ui/Switch';
 import { NnDropdown } from '../../components/ui/NnDropdown';
@@ -99,15 +98,12 @@ export class FeedbackBoardAddonView extends View {
   private openCardMenu: HTMLElement | null = null;
   private cardMenuOutsideHandler: (() => void) | null = null;
   private typeDropdown: NnDropdown | null = null;
-  /** v2 on-demand object lifecycle (see CustomEmojisView.v2OnDemand). */
-  private readonly v2OnDemand = isFocusUiEnabled();
 
   constructor() {
     super();
     this.service = FeedbackBoardService.getInstance();
-    if (this.v2OnDemand) {
-      void AddonLoader.getInstance().ensureLoaded('feedback-board');
-    }
+    // v2 on-demand object lifecycle: entering the object loads the addon.
+    void AddonLoader.getInstance().ensureLoaded('feedback-board');
     this.container = document.createElement('div');
     this.container.className =
       'view-content view-content--addon view-content--addon-feedback-board';
@@ -153,7 +149,7 @@ export class FeedbackBoardAddonView extends View {
     // v2 on-demand release: unload after the object is left — unless the
     // addon is user-enabled (its always-on reason; the toggle lives in
     // this view).
-    if (this.v2OnDemand && !isFeedbackBoardEnabled()) {
+    if (!isFeedbackBoardEnabled()) {
       void AddonLoader.getInstance().deactivateOnDemand('feedback-board');
     }
   }
@@ -265,7 +261,7 @@ export class FeedbackBoardAddonView extends View {
 
     this.boardZone.innerHTML = `
       <div class="l-row--right feedback-board__actions">
-        <button class="btn btn--medium" data-board-action="new-ticket">${_('New Ticket')}</button>
+        <button class="btn-v2 btn-v2--filled" data-board-action="new-ticket">${_('New Ticket')}</button>
       </div>
       <p class="feedback-board__notice">${_('Tickets are public, visible in every Nostr client (kanbanstr-compatible), not only in NoorNote.')}</p>
       <div class="feedback-board">${columns.join('')}</div>
@@ -435,7 +431,7 @@ export class FeedbackBoardAddonView extends View {
           </div>
           <div>
             <span class="feedback-board__card-comments">${tn('%s comment', '%s comments', comments.length)}</span>
-            ${isDev && ticket.status === 'done' ? `<button class="btn btn--mini btn--passive" data-card-action="archive">${_('Archive')}</button>` : ''}
+            ${isDev && ticket.status === 'done' ? `<button class="btn-v2 btn-v2--outline" data-card-action="archive">${_('Archive')}</button>` : ''}
           </div>
         </div>
       </div>
@@ -648,8 +644,8 @@ export class FeedbackBoardAddonView extends View {
         <p class="form__note">${_('Tickets are public Nostr events, visible in every Nostr client (kanbanstr-compatible), not only in NoorNote. Do not include private data.')}</p>
       </div>
       <div class="l-row--end-pair">
-        <button class="btn btn--passive btn--medium" data-cancel>${_('Cancel')}</button>
-        <button class="btn btn--medium" data-submit>${_('Post Ticket')}</button>
+        <button class="btn-v2 btn-v2--outline" data-cancel>${_('Cancel')}</button>
+        <button class="btn-v2 btn-v2--filled" data-submit>${_('Post Ticket')}</button>
       </div>
     `;
 
@@ -744,13 +740,13 @@ export class FeedbackBoardAddonView extends View {
           ${FEEDBACK_COLUMNS.filter(s => s !== ticket.status)
             .map(
               s =>
-                `<button class="btn btn--passive btn--mini" data-move="${s}">${this.service.statusLabel(s as FeedbackTicketStatus)}</button>`
+                `<button class="btn-v2 btn-v2--outline" data-move="${s}">${this.service.statusLabel(s as FeedbackTicketStatus)}</button>`
             )
             .join('')}
         </div>
       </div>`
       : isAuthor && ticket.status !== 'withdrawn'
-        ? `<div class="l-row--right feedback-board__move-row"><button class="btn btn--passive btn--mini" data-move="withdrawn">${_('Withdraw Ticket')}</button></div>`
+        ? `<div class="l-row--right feedback-board__move-row"><button class="btn-v2 btn-v2--outline" data-move="withdrawn">${_('Withdraw Ticket')}</button></div>`
         : '';
 
     const content = document.createElement('div');
@@ -763,7 +759,7 @@ export class FeedbackBoardAddonView extends View {
         <textarea id="fb-comment" class="textarea textarea--small" rows="3" maxlength="1000"></textarea>
       </div>
       <div class="l-row--right">
-        <button class="btn btn--medium" data-send-comment>${_('Comment')}</button>
+        <button class="btn-v2 btn-v2--filled" data-send-comment>${_('Comment')}</button>
       </div>
     `;
 

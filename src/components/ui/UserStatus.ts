@@ -41,7 +41,7 @@ export class UserStatus {
         <span class="user-indicator">●</span>
         <span class="user-display">${_('Loading...')}</span>
       </div>
-      <button class="btn btn--mini" type="button" data-action="logout">${_('Sign Out')}</button>
+      <button class="btn-v2 btn-v2--filled" type="button" data-action="logout">${_('Sign Out')}</button>
     `;
 
     // Setup logout button

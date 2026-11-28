@@ -143,7 +143,7 @@ export class BookmarksAddonView extends View {
               ${freqOptions}
               <div class="setting">
                 <div class="setting__control">
-                  <button class="btn btn--medium" data-action="reset-read-state">${_('Reset read state')}</button>
+                  <button class="btn-v2 btn-v2--filled" data-action="reset-read-state">${_('Reset read state')}</button>
                 </div>
                 <p class="setting__desc">
                   ${_('Marks ALL bookmarks as unread again (also on your other devices after their next sync).')}

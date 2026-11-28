@@ -1,284 +1,12 @@
 /**
  * Buttons - Unified Button System
- * All button classes in one place
- * Purpose-agnostic with modifier classes for size and state
+ * The v2 button family (btn-v2*) — pill chips, circles, processing
+ * state — plus non-button link styles (show-more).
  */
 
-@use 'sass:color';
 @use '../abstracts/variables' as *;
 
 // ========================================
-// Base Button
-// ========================================
-.btn {
-  // Base styles
-  display: inline-grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: calc($gap / 4);
-  color: var(--color-1);
-
-  // Glass language (marble overlays): translucent clickable color, fully
-  // opaque on hover. The semantic stays untouched — --color-4 IS the clickable
-  // color in all themes.
-  background-color: color-mix(in srgb, var(--color-4) 75%, transparent);
-  border: 1px solid var(--color-4);
-  padding: calc($gap / 2) $gap;
-
-  // Typography
-  font-weight: 500;
-  line-height: 1.25;
-  text-decoration: none;
-  white-space: nowrap;
-
-  // Override global link styles when used on <a>
-  &:link, &:visited {
-    color: var(--color-1);
-    text-decoration: none;
-  }
-
-  // Appearance
-  border-radius: $radius-pill;
-  cursor: pointer;
-  transition: $transition-colors;
-
-  // Reset
-  appearance: none;
-  user-select: none;
-
-  // Hover & Focus
-  &:hover {
-    background-color: var(--color-4);
-  }
-
-  &:focus {
-    outline: 1px solid var(--color-4);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.98);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-}
-
-.btn--passive {
-  [class*="chevron-"], [class*="__chevron"], [class*="__arrow"], .dropup-arrow {
-    color: var(--color-3);
-  }
-}
-
-// ========================================
-// Size Modifiers
-// ========================================
-
-// Medium
-.btn--medium {
-  padding: calc($gap / 4) calc($gap / 2);
-}
-
-// Small (between mini and medium)
-.btn--small {
-  padding: calc($gap / 4) calc($gap * 0.625);
-}
-
-// Mini
-.btn--mini {
-  padding: 0 calc($gap / 2);
-}
-
-// Large
-.btn--large {
-  padding: $gap calc($gap * 1.5);
-  font-size: 19px;
-  border-radius: $radius-2xl;
-}
-
-// ========================================
-// State Modifiers
-// ========================================
-
-// Passive (inverted)
-.btn--passive {
-  color: var(--color-4);
-
-  // Glass language: barely-there translucent fill, opaque surface color on
-  // hover. Keeps the inverted outline character.
-  background-color: color-mix(in srgb, var(--color-2) 30%, transparent);
-  border-color: var(--color-4);
-
-  [class*="chevron-"], [class*="__chevron"], [class*="__arrow"], .dropup-arrow {
-    color: var(--color-4);
-  }
-
-  &:hover {
-    background-color: var(--color-2);
-  }
-}
-
-// Locked (aria-disabled, not :disabled — the hover/focus tooltip must
-// fire, so the button keeps pointer events; the handler blocks the click).
-// NO hover/active feedback at all: hover implies interactivity. Each
-// state re-asserts its own resting background so no inherited :hover
-// (base or passive) shifts a locked button.
-.btn--locked {
-  opacity: 0.5;
-  cursor: not-allowed;
-
-  &:active {
-    transform: none;
-  }
-
-  &.btn--passive:hover {
-    background-color: color-mix(in srgb, var(--color-2) 30%, transparent);
-    color: var(--color-4);
-  }
-
-  &:not(.btn--passive):hover {
-    background-color: color-mix(in srgb, var(--color-4) 75%, transparent);
-    color: var(--color-1);
-  }
-}
-
-// Anchor variants of .btn.btn--passive — browsers apply :link/:visited
-// styling to <a> elements, which would otherwise override the .btn--passive
-// color rule above with the user-agent default visited-link color.
-.btn.btn--passive:link,
-.btn.btn--passive:visited {
-  color: var(--color-4);
-}
-
-// Secondary (subtle, neutral tone)
-.btn--secondary {
-  color: var(--color-5);
-  background-color: var(--color-2);
-
-  // Own subtle sheen, pinned so it does not inherit the wilder primary sweep.
-  background-image: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-3) 28%, transparent),
-    transparent 55%
-  );
-  border-color: var(--color-3);
-
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-2) 90%, $color-white);
-    border-color: var(--color-4);
-  }
-}
-
-// Danger (for destructive actions)
-.btn--danger {
-  color: $color-white;
-  background-color: $color-red;
-  border-color: $color-red;
-
-  &:hover {
-    background-color: color.adjust($color-red, $lightness: -8%);
-    border-color: color.adjust($color-red, $lightness: -12%);
-  }
-
-  &:focus {
-    outline-color: $color-red;
-  }
-}
-
-// Success (for confirmative actions)
-.btn--success {
-  color: $color-white;
-  background-color: $color-success;
-  border-color: $color-success;
-
-  &:hover {
-    background-color: color.adjust($color-success, $lightness: -8%);
-    border-color: color.adjust($color-success, $lightness: -12%);
-  }
-
-  &:focus {
-    outline-color: $color-success;
-  }
-}
-
-// ========================================
-// Refresh Button Modifier
-// ========================================
-
-// Refresh with new notes (with avatars)
-.btn--refresh-new-notes {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: calc($gap / 2);
-}
-
-// Stacked avatars container
-.btn--refresh-new-notes__avatars {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  margin-inline-end: calc($gap / 4);
-}
-
-// Individual avatar (stacked with negative margin)
-.btn--refresh-new-notes__avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: $radius-full;
-  background-size: cover;
-  background-position: center;
-  background-color: var(--color-3);
-  margin-inline-start: -8px; // Overlap previous avatar
-
-  &:first-child {
-    margin-inline-start: 0; // No overlap for first avatar
-  }
-}
-
-// Text in refresh button
-.btn--refresh-new-notes__text {
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-// ========================================
-// Icon Button (toolbar icons)
-// ========================================
-// v1 molecule (classic interface). The v2 flat composer uses the
-// btn-v2 circle molecule instead — this class stays out of v2 markup.
-
-.btn-icon {
-  display: inline-block;
-  padding: calc($gap / 2);
-  border: none;
-  border-radius: $radius-pill;
-  color: var(--color-3);
-  background-color: transparent;
-  cursor: pointer;
-  vertical-align: middle;
-  transition: all 0.2s ease;
-
-  &:hover,
-  &:active,
-  &:focus {
-    color: var(--color-6);
-    background-color: color-mix(in srgb, var(--color-6) 10%, transparent);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  svg {
-    display: block;
-  }
-}
-
 // ========================================
 // v2 Button (icon + label)
 // ========================================
@@ -292,6 +20,9 @@
   // bottoms out in a 32px box — no vertical padding needed for
   // reliably tappable label buttons.
   line-height: 2rem;
+  // Buttons rendered as <a> (profile npub row) must not inherit the
+  // global link underline inside the pill.
+  text-decoration: none;
 
   &:hover {
     color: var(--color-4);
@@ -328,9 +59,9 @@
 }
 
 // Filled variant: the dense primary action — solid interactive color,
-// dark text (the magenta chip look, same as --circle-filled), same
-// geometry as --outline. The fill stays stable on hover: the hover
-// family's peach text must not break the black-on-magenta read.
+// dark text (the magenta chip look), same geometry as --outline.
+// Hover lifts the glyph/label to peach — the visible cue on an
+// otherwise stable fill.
 .btn-v2--filled {
   padding: 0 10px;
   // Same 2px ring as --outline — in the fill's own color (no visible
@@ -346,13 +77,53 @@
   &:hover,
   &:active,
   &:focus {
-    color: var(--color-1);
+    color: var(--color-5);
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
+}
+
+// Semantic color states on the filled chip: identical geometry and
+// hover read — only border + background switch the interactive pink
+// for a semantic color (danger = destructive action, success =
+// confirmative state).
+.btn-v2--filled.btn-v2--danger {
+  border-color: $color-red;
+  background-color: $color-red;
+}
+
+.btn-v2--filled.btn-v2--success {
+  border-color: $color-success;
+  background-color: $color-success;
+}
+
+// Processing state: the user waits for the action to run (zap send, DM
+// send, …). The default label swaps for a spinner + context text. Markup
+// contract: <span class="btn__text">…</span> + <span class="btn__loading">
+// <spinner svg/> …</span> inside the button — the class alone flips them,
+// the caller only sets disabled (the double-tap guard).
+.btn-v2--processing {
+  .btn__text {
+    display: none;
+  }
+}
+
+// The processing line: hidden by default, shown by the state class.
+// The descendant selectors outrank the shared `.btn-v2 span`
+// inline-block below; the state rule comes last so it wins the tie.
+.btn-v2 .btn__loading {
+  display: none;
+
+  svg {
+    margin-inline-end: calc($gap / 4);
+  }
+}
+
+.btn-v2--processing .btn__loading {
+  display: inline;
 }
 
 // Shared: smooth hover. Icon and label as inline-blocks on one text
@@ -376,6 +147,45 @@
   }
 }
 
+// Refresh-new-notes pill (the btn-v2--filled chip the RefreshButton
+// morphs into): this class carries only what the generic v2 styles
+// don't cover — the avatar-stack grid inside the pill and the ring
+// compensation for the filled geometry (32px total).
+.refresh-new-notes {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: calc($gap / 2);
+  line-height: calc(2rem - 4px);
+
+  // Stacked author avatars (24px, overlapping).
+  &__avatars {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    margin-inline-end: calc($gap / 4);
+  }
+
+  &__avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: $radius-full;
+    background-size: cover;
+    background-position: center;
+    background-color: var(--color-3);
+    margin-inline-start: -8px; // Overlap previous avatar
+
+    &:first-child {
+      margin-inline-start: 0; // No overlap for first avatar
+    }
+  }
+
+  &__text {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
 // ========================================
 // v2 Follow Buttons — outline / filled by state
 // ========================================
@@ -388,255 +198,150 @@
 // background is re-asserted per state so the outline keeps its flat
 // surface, and the dropdown chevron keeps its 12px glyph against the
 // shared v2 svg sizing.
-html.ui--focus {
-  .follow-action-btn:not(.follow-action-btn--unfollow),
-  .external-follow-item__follow-btn {
-    @extend .btn-v2--outline;
+.follow-action-btn:not(.follow-action-btn--unfollow),
+.external-follow-item__follow-btn {
+  @extend .btn-v2--outline;
 
-    &:hover {
-      background-color: var(--color-1);
-    }
-
-    svg {
-      width: 12px;
-      height: 12px;
-    }
+  &:hover {
+    background-color: var(--color-1);
   }
 
-  .follow-action-btn--unfollow,
-  .follow-item__unfollow-btn,
-  .external-follow-item__unfollow-btn {
-    @extend .btn-v2--filled;
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
 
-    &:hover {
-      background-color: var(--color-4);
-    }
+.follow-action-btn--unfollow,
+.follow-item__unfollow-btn,
+.external-follow-item__unfollow-btn {
+  @extend .btn-v2--filled;
+
+  &:hover {
+    background-color: var(--color-4);
+  }
+}
+
+// ========================================
+// ========================================
+// v2 Settings Action Buttons
+// ========================================
+// The relay settings' Add Relay and the Zaps section's Connect /
+// Disconnect buttons — same contract: v1 classes stay in the markup,
+// the v2 scope restyles the hook classes. Engaging actions = outline,
+// the disengaging Disconnect = filled (the Unfollow semantic).
+.relay-add-btn,
+.nwc-connect-btn {
+  @extend .btn-v2--outline;
+
+  &:hover {
+    background-color: var(--color-1);
+    color: var(--color-4);
+  }
+}
+
+.nwc-disconnect-btn {
+  @extend .btn-v2--filled;
+
+  &:hover {
+    background-color: var(--color-4);
+    color: var(--color-1);
+  }
+}
+
+// ========================================
+// v2 Cache Clear Buttons
+// ========================================
+// The cache settings' two clear buttons: a cache wipe is SAFE (the app
+// refills and keeps working), so v2 shows them as ordinary solid
+// pills — no danger styling. v1 keeps its red danger look (the markup
+// classes stay untouched).
+.cache-clear-btn {
+  @extend .btn-v2--filled;
+
+  &:hover {
+    background-color: var(--color-4);
+    color: var(--color-1);
+  }
+}
+
+// ========================================
+// v2 Icon Buttons — profile npub row + hover card
+// ========================================
+// The profile npub row's icon buttons and the user hover card's copy
+// button render as v2 circles while the Focus UI is active: outline
+// ring, fixed 2rem box, glyph from the shared v2 svg sizing. The
+// markup keeps its v1 classes (the name contract) — v1 keeps the
+// profile-icon glass pills. The copied flash reads as the v2 feedback
+// language (filled chip): the higher-specificity v2 rule would
+// otherwise mute the v1 .copied state into invisibility.
+// The hover card's copy button renders as a v2 circle while its markup
+// keeps the v1 class (the JS hook contract) — the actions row sizes it
+// to the pills' height via aspect-ratio (_user-hover-card.scss). The
+// profile npub row's icons carry btn-v2 classes directly now.
+.user-hover-card__actions .copy-btn {
+  @extend .btn-v2--outline;
+  @extend .btn-v2--circle;
+}
+
+// Copied flash (copy npub): a momentary filled chip, the shared v2
+// feedback language. Fires on both copy circles (profile npub row +
+// hover card); the class toggle stays on the v1 hook class.
+.copy-btn.copied {
+  background-color: var(--color-4);
+  border-color: var(--color-4);
+
+  svg {
+    color: var(--color-1);
+  }
+}
+
+// ========================================
+// v2 Hover-Card actions row — inline pattern
+// ========================================
+// v1 owns the row layout in its own file. The v2 scope re-lays the row
+// out inline so the 2rem copy circle sits on one line with the pills:
+// block container + text-align end, inline children, middle alignment
+// (mixed inline-grid/inline-block boxes would offset on baselines).
+.user-hover-card__actions {
+  display: block;
+  text-align: end;
+
+  > * + * {
+    margin-inline-start: calc($gap / 2);
   }
 
-  // ========================================
-  // v2 Relay Type Buttons
-  // ========================================
-  // The relay row's Read/Write/DM-Inbox toggles render as v2 pills while
-  // the Focus UI is active: ON = filled (the chip look), OFF = outline.
-  // The markup keeps its v1 classes (same contract as the follow buttons
-  // above) — v1 relay settings are untouched.
-  .relay-types .btn {
-    @extend .btn-v2--outline;
-
-    // Re-assert the flat outline surface — the v1 glass hovers
-    // (.btn:hover, .btn--passive:hover) must not lift the pill.
-    &:hover {
-      background-color: var(--color-1);
-      color: var(--color-4);
-    }
+  > * {
+    vertical-align: middle;
   }
 
-  .relay-types .btn:not(.btn--passive) {
-    @extend .btn-v2--filled;
-
-    &:hover {
-      background-color: var(--color-4);
-      color: var(--color-1);
-    }
+  .mute-dropdown-container {
+    display: inline-block;
   }
 
-  // Locked switches (messages object hidden): the state display stays
-  // (filled/passive, dimmed) but NOTHING reacts — no hover shift, no
-  // click squash. Hover implies interactivity; a locked button has none.
-  .relay-types .btn--locked {
-    opacity: 0.5;
-    cursor: not-allowed;
+  .mute-dropdown-menu {
+    left: auto;
+    right: 0;
+  }
+}
 
-    &:hover,
-    &:active {
-      transform: none;
-    }
+// The mute button (hover card + profile): outline like the card's
+// other actions — both render variants (simple .mute-btn and the
+// private-mutes dropdown trigger .mute-btn-dropdown), the chevron
+// keeps its 12px glyph against the shared v2 svg sizing.
+.mute-btn,
+.mute-btn-dropdown {
+  @extend .btn-v2--outline;
 
-    &.btn--passive:hover {
-      background-color: var(--color-1);
-      color: var(--color-4);
-    }
-
-    &:not(.btn--passive):hover {
-      background-color: var(--color-4);
-      color: var(--color-1);
-    }
+  // Flat v2 surface on hover (the extended outline variant's text lift
+  // to --color-5 applies untouched).
+  &:hover {
+    background-color: var(--color-1);
   }
 
-  // ========================================
-  // v2 Settings Action Buttons
-  // ========================================
-  // The relay settings' Add Relay and the Zaps section's Connect /
-  // Disconnect buttons — same contract: v1 classes stay in the markup,
-  // the v2 scope restyles the hook classes. Engaging actions = outline,
-  // the disengaging Disconnect = filled (the Unfollow semantic).
-  .relay-add-btn,
-  .nwc-connect-btn {
-    @extend .btn-v2--outline;
-
-    &:hover {
-      background-color: var(--color-1);
-      color: var(--color-4);
-    }
-  }
-
-  .nwc-disconnect-btn {
-    @extend .btn-v2--filled;
-
-    &:hover {
-      background-color: var(--color-4);
-      color: var(--color-1);
-    }
-  }
-
-  // ========================================
-  // v2 Cache Clear Buttons
-  // ========================================
-  // The cache settings' two clear buttons: a cache wipe is SAFE (the app
-  // refills and keeps working), so v2 shows them as ordinary solid
-  // pills — no danger styling. v1 keeps its red danger look (the markup
-  // classes stay untouched).
-  .cache-clear-btn {
-    @extend .btn-v2--filled;
-
-    &:hover {
-      background-color: var(--color-4);
-      color: var(--color-1);
-    }
-  }
-
-  // The cache confirmation modal's buttons (Sicherheitsabfrage) need NO
-  // hook remap of their own — the GENERAL modal rule below covers every
-  // .btn inside .modal (JS keeps querying [data-action]; hooks are
-  // style-only).
-
-  // ========================================
-  // v2 Modal Buttons — the general rule
-  // ========================================
-  // EVERY .btn inside a modal renders as a v2 pill while the Focus UI is
-  // active — one rule instead of a per-modal remap treadmill. Passive
-  // (cancel/dismiss) = outline, every engaging action (plain / primary /
-  // danger) = filled: v2 has no danger variant, a destructive confirm
-  // reads as the dense filled chip (cache-modal precedent). The flat
-  // composer's action row rides along (.post-note-composer — not a
-  // modal, same contract). The markup keeps its v1 classes (the .btn-v2
-  // name contract: v2 classes never appear in shared markup); JS keeps
-  // querying data-*/IDs. Modals portal to <body>, so the html scope
-  // matches everywhere. The v1 glass backgrounds (.btn / .btn--passive
-  // hovers) are re-asserted per variant so the pill keeps its flat
-  // surface.
-  .modal .btn:not(.btn--circle),
-  .post-note-composer .btn:not(.btn--circle) {
-    @extend .btn-v2--outline;
-
-    &:hover {
-      background-color: var(--color-1);
-      color: var(--color-4);
-    }
-  }
-
-  .modal .btn:not(.btn--passive):not(.btn--circle),
-  .post-note-composer .btn:not(.btn--passive):not(.btn--circle) {
-    @extend .btn-v2--filled;
-
-    &:hover {
-      background-color: var(--color-4);
-      color: var(--color-1);
-    }
-  }
-
-  // ========================================
-  // v2 Icon Buttons — profile npub row + hover card
-  // ========================================
-  // The profile npub row's icon buttons and the user hover card's copy
-  // button render as v2 circles while the Focus UI is active: outline
-  // ring, fixed 2rem box, glyph from the shared v2 svg sizing. The
-  // markup keeps its v1 classes (the name contract) — v1 keeps the
-  // profile-icon glass pills. The copied flash reads as the v2 feedback
-  // language (filled chip): the higher-specificity v2 rule would
-  // otherwise mute the v1 .copied state into invisibility.
-  .profile-npub .copy-btn,
-  .profile-npub .qr-btn,
-  .profile-npub .tribe-btn,
-  .profile-npub .profile-book-btn,
-  .profile-npub .profile-badge-btn,
-  .profile-npub .profile-dm-btn,
-  .profile-npub .lightning-qr-btn,
-  .profile-npub .profile-zap-btn,
-  .profile-npub .textinput-overlay__link,
-  .user-hover-card__actions .copy-btn {
-    @extend .btn-v2--outline;
-    @extend .btn--circle;
-
-    // The profile's own icon-button base (_profile-view.scss) boxes its
-    // buttons at 38px with min-width: 38px — that floor wins the width
-    // back over the circle's 2rem and turns the 50% radius into an
-    // ellipse (38×32). Zero it here; the other members have no
-    // min-width, so this is a no-op for them.
-    min-width: 0;
-
-    // v1's hover glass flash (`background: var(--color-3)`, same
-    // specificity, later file) would break the flat v2 surface on hover.
-    &:hover {
-      background-color: var(--color-1);
-    }
-
-    &.copied {
-      background-color: var(--color-4);
-      border-color: var(--color-4);
-
-      svg {
-        color: var(--color-1);
-      }
-    }
-  }
-
-  // ========================================
-  // v2 Hover-Card actions row — inline pattern
-  // ========================================
-  // v1 owns the row layout in its own file. The v2 scope re-lays the row
-  // out inline so the 2rem copy circle sits on one line with the pills:
-  // block container + text-align end, inline children, middle alignment
-  // (mixed inline-grid/inline-block boxes would offset on baselines).
-  .user-hover-card__actions {
-    display: block;
-    text-align: end;
-
-    > * + * {
-      margin-inline-start: 10px;
-    }
-
-    > * {
-      vertical-align: middle;
-    }
-
-    .mute-dropdown-container {
-      display: inline-block;
-    }
-
-    .mute-dropdown-menu {
-      left: auto;
-      right: 0;
-    }
-  }
-
-  // The mute button (hover card + profile): outline like the card's
-  // other actions — both render variants (simple .mute-btn and the
-  // private-mutes dropdown trigger .mute-btn-dropdown), the chevron
-  // keeps its 12px glyph against the shared v2 svg sizing.
-  .mute-btn,
-  .mute-btn-dropdown {
-    @extend .btn-v2--outline;
-
-    &:hover {
-      background-color: var(--color-1);
-      color: var(--color-4);
-    }
-
-    svg {
-      width: 12px;
-      height: 12px;
-    }
+  svg {
+    width: 12px;
+    height: 12px;
   }
 }
 
@@ -647,7 +352,9 @@ html.ui--focus {
 // padding: 0 neutralizes variant paddings (the outline's 10px horizontal
 // would push the glyph against the ring). Placed after the v2 variants
 // so the radius/padding win the modifier cascade.
-.btn--circle {
+// v2 circle: class="btn-v2 btn-v2--circle" — composes with --outline
+// for the outlined round action. Owns the circle geometry.
+.btn-v2--circle {
   display: inline-grid;
   place-items: center;
   width: 2rem;
@@ -657,28 +364,44 @@ html.ui--focus {
   cursor: pointer;
 }
 
-// v2-flavored reuse: class="btn-v2 btn-v2--circle" — composes with
-// --outline for the outlined round action.
-.btn-v2--circle {
-  @extend .btn--circle;
-}
-
-// Filled circle variant: solid interactive color, dark glyph — the
-// magenta chip look (timeline header exit, fv-header close,
-// scroll-to-top, write FAB). The fill stays stable on hover: the
-// hover-lift family's peach icon must not break the black-on-magenta
-// read.
-.btn-v2--circle-filled {
-  @extend .btn--circle;
-
+// Light circle variant: class="btn-v2 btn-v2--circle btn-v2--light" —
+// the ghost read of the ISL action buttons (.isl-action) as a v2
+// circle: no ring (stays ring-free even when --outline rides along),
+// glyph in --color-3, hover = the ISL wash (faint magenta tint +
+// accent glyph — "hovered or already interacted").
+.btn-v2--light {
   border: none;
-  background: var(--color-4);
-  color: var(--color-1);
+  background: transparent;
+  color: var(--color-3);
+  // The variant owns the animated background — the hover wash eases in.
+  transition: $transition-colors;
 
   &:hover,
   &:active,
   &:focus {
+    color: var(--color-4);
+    background: var(--bg-accent);
+  }
+}
+
+// Locked (class state, NOT :disabled — a tooltip on the locked relay
+// inbox toggle must still fire, so pointer events stay; the handler
+// blocks the click). The state display stays (filled/outline, dimmed)
+// but NOTHING reacts — no hover shift, no color change. Each variant
+// re-asserts its own resting read so no family hover lifts it.
+.btn-v2--filled.btn-v2--locked,
+.btn-v2--outline.btn-v2--locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+
+  &.btn-v2--filled:hover {
+    background: var(--color-4);
     color: var(--color-1);
+  }
+
+  &.btn-v2--outline:hover {
+    background-color: var(--color-1);
+    color: var(--color-4);
   }
 }
 
@@ -690,38 +413,4 @@ html.ui--focus {
   display: block;
   margin: calc($gap * 0.75) auto;
   text-align: center;
-}
-
-// ========================================
-// Square Button Modifier
-// ========================================
-
-.btn--square {
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 50%;
-}
-
-.btn--square-sm {
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border: none;
-  border-radius: 50%;
-}
-
-.btn--square-lg {
-  justify-content: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-}
-
-.btn--square-elg {
-  justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
 }

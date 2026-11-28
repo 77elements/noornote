@@ -145,7 +145,7 @@ export class TextSelectionToolbar {
   private createButton(): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn btn--mini text-selection-toolbar';
+    btn.className = 'btn-v2 btn-v2--filled text-selection-toolbar';
     btn.style.display = 'none';
     btn.innerHTML = `<svg width="14" height="14"><use href="#icon-highlight"/></svg><span>${_('Post highlight')}</span>`;
 

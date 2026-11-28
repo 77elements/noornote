@@ -352,17 +352,17 @@
     padding-top: calc($gap * 1.5);
     border-top: 1px solid rgba($color-white, 0.06);
 
-    .btn-icon {
+    .btn-v2--light {
+      // Icon + counter pill (ISL-art): the family's fixed 2rem circle box
+      // would clip the count — auto size, ISL line rhythm, stadium radius.
+      width: auto;
+      height: auto;
+      line-height: 1;
       display: inline-grid;
       grid-auto-flow: column;
       align-items: center;
       gap: calc($gap / 4);
-      color: var(--color-3);
       font-size: 14px;
-
-      &:hover {
-        color: var(--color-4);
-      }
     }
   }
 
@@ -397,7 +397,7 @@
 
 // ─── Timeline Listing Card (injected into main timeline) ─────────
 
-// Oversized quotation mark inside the quote .btn-icon (listing card + views).
+// Oversized quotation mark inside the quote ghost button (listing card + views).
 .quote-glyph {
   @include big;
 }
@@ -490,7 +490,7 @@
     gap: calc($gap / 2);
     margin-top: calc($gap / 2);
 
-    .btn-icon {
+    .btn-v2--light {
       opacity: 0.4;
       transition: opacity 0.2s ease;
 

@@ -137,16 +137,16 @@ export function renderListSyncButtons(): string {
   // Manual Mode (default)
   return `
     <div class="list-sync-controls">
-      <button class="btn btn--mini btn--passive sync-from-relays-btn">
+      <button class="btn-v2 btn-v2--outline sync-from-relays-btn">
         ${_('Sync from Relays')}
       </button>
-      <button class="btn btn--mini btn--passive sync-to-relays-btn">
+      <button class="btn-v2 btn-v2--outline sync-to-relays-btn">
         ${_('Sync to Relays')}
       </button>
-      <button class="btn btn--mini btn--passive save-to-file-btn">
+      <button class="btn-v2 btn-v2--outline save-to-file-btn">
         ${_('Save to File')}
       </button>
-      <button class="btn btn--mini btn--passive restore-from-file-btn">
+      <button class="btn-v2 btn-v2--outline restore-from-file-btn">
         ${_('Restore from File')}
       </button>
     </div>

@@ -275,13 +275,13 @@ export class SyncConfirmationModal<T> {
         }
 
         <div class="sync-confirmation-modal__actions">
-          <button type="button" class="btn btn--success" id="sync-keep-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="sync-keep-btn">
             ${_('Keep all')}
           </button>
-          <button type="button" class="btn btn--primary" id="sync-relay-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="sync-relay-btn">
             ${_('Keep relay')}
           </button>
-          <button type="button" class="btn btn--passive" id="sync-local-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="sync-local-btn">
             ${_('Keep local')}
           </button>
         </div>

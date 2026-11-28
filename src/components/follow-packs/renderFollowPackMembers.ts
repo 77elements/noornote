@@ -61,7 +61,7 @@ export async function renderFollowPackMembers(
           <div class="follow-packs__member-activity" data-activity></div>
         </div>
       </div>
-      <button class="follow-packs__member-action-btn btn ${isFollowing ? 'btn--passive ' : ''}btn--medium"
+      <button class="follow-packs__member-action-btn ${isFollowing ? 'btn-v2 btn-v2--outline' : 'btn-v2 btn-v2--filled'}"
               data-pubkey="${pubkey}">${isFollowing ? _('Unfollow') : _('Follow')}</button>
     `;
 
@@ -82,7 +82,8 @@ export async function renderFollowPackMembers(
       if (alreadyFollowing) {
         setFollowItems(currentFollows.filter(f => f.pubkey !== pubkey));
         actionBtn.textContent = _('Follow');
-        actionBtn.classList.remove('btn--passive');
+        actionBtn.className =
+          'follow-packs__member-action-btn btn-v2 btn-v2--filled';
       } else {
         setFollowItems([
           ...currentFollows,
@@ -94,7 +95,8 @@ export async function renderFollowPackMembers(
           },
         ]);
         actionBtn.textContent = _('Unfollow');
-        actionBtn.classList.add('btn--passive');
+        actionBtn.className =
+          'follow-packs__member-action-btn btn-v2 btn-v2--outline';
       }
     });
 

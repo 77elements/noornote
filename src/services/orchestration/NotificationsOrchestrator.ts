@@ -29,6 +29,8 @@ import type { RelayConfig } from '../RelayConfig';
 import { PerAccountLocalStorage, StorageKeys } from '../PerAccountLocalStorage';
 import { NoteService } from '../NoteService';
 import { SoftMuteService } from '../SoftMuteService';
+import { SusSpamService } from '../SusSpamService';
+import { AuthGuard } from '../AuthGuard';
 import { USER_CONTENT_KINDS } from '../../types/nostr';
 import { getCacheSize } from '../../helpers/LRUCache';
 import { isDataSaverEnabled } from '../DataSaverService';
@@ -92,6 +94,12 @@ export class NotificationsOrchestrator extends Orchestrator {
   private mutedPubkeys: Set<string> = new Set();
   // Soft-muted pubkeys — notification-only suppression (still appear in feeds/threads/PV).
   private softMutedPubkeys: Set<string> = new Set();
+  // Sus-spam authors (auto-classified spam bots, 0 follows) — their direct
+  // comments on own notes land in the dedicated sus bucket below.
+  private susPubkeys: Set<string> = new Set();
+
+  /** Sus-spam bucket (spam-bot replies) — NEVER counted by the diode/badge. */
+  private susSpamNotifications: NotificationEvent[] = [];
   private mutedEventIds: Set<string> = new Set(); // Thread muting (Hell Thread protection)
 
   /** Active subscription ID for #p filter */
@@ -212,6 +220,9 @@ export class NotificationsOrchestrator extends Orchestrator {
 
     // Step 0.1: Load soft-muted pubkeys (notification-only suppression)
     this.loadSoftMutedUsers();
+
+    // Step 0.2: Load sus-spam registry (spam-bot reply routing)
+    this.loadSusSpamRegistry();
 
     // Step 0.5: Load user event ancestry from localStorage (for muted thread checking)
     this.loadUserEventAncestry();
@@ -338,6 +349,12 @@ export class NotificationsOrchestrator extends Orchestrator {
     // Listen for soft-mute changes (notification-only suppression)
     this.eventBus.on('soft-mute:updated', () => {
       void this.refreshMutedUsers();
+    });
+
+    // Listen for sus-spam registry changes (classification landed, "Not
+    // spam", relay sync, expiry prune) — re-bucket cached notifications.
+    this.eventBus.on('sus-spam:changed', () => {
+      this.refreshSusSpam();
     });
   }
 
@@ -826,6 +843,13 @@ export class NotificationsOrchestrator extends Orchestrator {
       timestamp: event.created_at,
     };
 
+    // Sus-spam routing: direct comments on own notes from registry-flagged
+    // spam bots go to the dedicated sus bucket — never into `notifications`,
+    // so the diode/badge never counts them.
+    if (type === 'reply' && this.susPubkeys.has(event.pubkey)) {
+      return this.addSusSpamNotification(notification);
+    }
+
     // Add to notifications (dedup + sort + trim handled by addNotification)
     // Return value is authoritative — at MAX_NOTIFICATIONS the array length
     // stays constant after trim, so length-based detection would miss this add.
@@ -833,6 +857,19 @@ export class NotificationsOrchestrator extends Orchestrator {
     if (added && event.kind === 1) {
       this.noteService.registerNote(event);
     }
+
+    // Fire-and-forget sus classification for unclassified comment authors
+    // (one kind:3 verdict check per author, shared 30-min cache). If the
+    // verdict says spam bot, markSus → 'sus-spam:changed' re-buckets this
+    // notification out of the main list.
+    if (
+      added &&
+      type === 'reply' &&
+      SusSpamService.getInstance().needsClassification(event.pubkey)
+    ) {
+      void SusSpamService.getInstance().classify(event.pubkey);
+    }
+
     return added;
   }
 
@@ -1019,6 +1056,8 @@ export class NotificationsOrchestrator extends Orchestrator {
 
     this.userPubkey = null;
     this.notifications = [];
+    this.susSpamNotifications = [];
+    this.susPubkeys = new Set();
     this.onNewNotificationCallback = null;
 
     this.systemLogger.info(
@@ -1538,6 +1577,189 @@ export class NotificationsOrchestrator extends Orchestrator {
    */
   private isAuthorMutedOrSoftMuted(pubkey: string): boolean {
     return this.mutedPubkeys.has(pubkey) || this.softMutedPubkeys.has(pubkey);
+  }
+
+  // ========== Sus Spam (NAV tab) ==========
+
+  /**
+   * Load the sus-spam registry into the in-memory filter set (start()).
+   */
+  private loadSusSpamRegistry(): void {
+    try {
+      this.susPubkeys = new Set(SusSpamService.getInstance().getSusPubkeys());
+      if (this.susPubkeys.size > 0) {
+        this.systemLogger.info(
+          'NotificationsOrchestrator',
+          `Loaded ${this.susPubkeys.size} sus-spam authors`
+        );
+      }
+    } catch (error) {
+      this.systemLogger.error(
+        'NotificationsOrchestrator',
+        `Failed to load sus-spam registry: ${String(error)}`
+      );
+    }
+  }
+
+  /**
+   * sus-spam:changed handler — reload the filter set and re-bucket cached
+   * notifications: newly-sus replies move from the main list into the sus
+   * bucket (never diode-counted); whitelisted/expired authors move back.
+   */
+  private refreshSusSpam(): void {
+    this.loadSusSpamRegistry();
+    this.rebucketSusSpamNotifications();
+    // UI refresh (NotificationsView listens for this)
+    this.eventBus.emit('notifications:filtered');
+  }
+
+  /** Move cached notifications between main list and sus bucket. */
+  private rebucketSusSpamNotifications(): void {
+    const toSus: NotificationEvent[] = [];
+    this.notifications = this.notifications.filter(n => {
+      if (n.type === 'reply' && this.susPubkeys.has(n.event.pubkey)) {
+        toSus.push(n);
+        return false;
+      }
+      return true;
+    });
+
+    const restored: NotificationEvent[] = [];
+    this.susSpamNotifications = this.susSpamNotifications.filter(n => {
+      if (this.susPubkeys.has(n.event.pubkey)) return true;
+      restored.push(n);
+      return false;
+    });
+
+    if (toSus.length === 0 && restored.length === 0) return;
+
+    this.susSpamNotifications.sort((a, b) => b.timestamp - a.timestamp);
+    for (const n of restored) {
+      this.addNotification(n);
+    }
+    this.eventBus.emit('notifications:badge-update');
+    diagLog('system', 'Sus-spam rebucket', {
+      toSus: toSus.length,
+      restored: restored.length,
+      susCount: this.susSpamNotifications.length,
+    });
+  }
+
+  /** Central add for the sus bucket (dedup + sort + trim, no badge emit). */
+  private addSusSpamNotification(notification: NotificationEvent): boolean {
+    const key = notification.event.id;
+    if (this.susSpamNotifications.some(n => n.event.id === key)) {
+      return false;
+    }
+    this.susSpamNotifications.push(notification);
+    this.susSpamNotifications.sort((a, b) => b.timestamp - a.timestamp);
+    if (this.susSpamNotifications.length > this.MAX_NOTIFICATIONS) {
+      this.susSpamNotifications.length = this.MAX_NOTIFICATIONS;
+    }
+    diagLog('system', 'Notification routed to sus-spam bucket', {
+      susCount: this.susSpamNotifications.length,
+    });
+    return true;
+  }
+
+  /** Sus-spam bucket (spam-bot replies), newest first. */
+  public getSusSpamNotifications(): NotificationEvent[] {
+    return this.susSpamNotifications;
+  }
+
+  /** Bucket size for the "Sus Spam (n)" tab label. */
+  public getSusSpamCount(): number {
+    return this.susSpamNotifications.length;
+  }
+
+  /**
+   * "Not spam": author is whitelisted (auto-sus + thread hiding end); their
+   * cached notifications return to the main list and count normally again.
+   */
+  public notSpam(pubkey: string): void {
+    SusSpamService.getInstance().notSpam(pubkey);
+    this.refreshSusSpam();
+  }
+
+  /**
+   * "Mark as spam" (manual): author joins the sus registry (overrides a
+   * previous "Not spam"); their cached replies re-bucket into the sus tab
+   * via the sus-spam:changed listener. Registry publishes via NIP-78.
+   */
+  public markSpam(pubkey: string): void {
+    SusSpamService.getInstance().markSusManually(pubkey);
+    this.refreshSusSpam();
+  }
+
+  /**
+   * "Delete all": mute every sus author (NIP-51 via MuteOrchestrator — the
+   * NoteMenu mute path, relay publish stays with AutoSync), then clear the
+   * registry and the bucket. Returns the number of muted authors.
+   */
+  public async clearSusSpamByMuting(): Promise<number> {
+    if (!AuthGuard.requireAuth('delete all sus spam')) {
+      return 0;
+    }
+
+    const authors = new Set<string>([
+      ...SusSpamService.getInstance().getSusPubkeys(),
+      ...this.susSpamNotifications.map(n => n.event.pubkey),
+    ]);
+
+    let muted = 0;
+    for (const pubkey of authors) {
+      try {
+        await this.muteOrchestrator.muteUser(pubkey);
+        muted++;
+        diagLog('lists', 'Sus-spam author muted (local)', { pubkey });
+      } catch (error) {
+        this.systemLogger.error(
+          'NotificationsOrchestrator',
+          `Failed to mute sus author: ${String(error)}`
+        );
+        diagLog('lists', 'Sus-spam author mute FAILED', {
+          pubkey,
+          error: String(error),
+        });
+      }
+    }
+
+    // Publish the mute list (kind 10000) DETACHED: the v2 Focus-UI pause
+    // silences the event-driven AutoSync push (focusUiPaused →
+    // handleListChange early-returns), so this explicit user action must
+    // push itself — the same call the "Sync to Relays" button uses. The
+    // relay roundtrip can take ~10s; the UI clears optimistically below
+    // instead of waiting for it.
+    void this.muteOrchestrator
+      .publishToRelays()
+      .then(() => {
+        diagLog('lists', 'Sus-spam mute list published to relays', { muted });
+        this.systemLogger.info(
+          'NotificationsOrchestrator',
+          `Published ${muted} sus mutes to relays`
+        );
+      })
+      .catch((error: unknown) => {
+        this.systemLogger.error(
+          'NotificationsOrchestrator',
+          `Mute list publish failed: ${String(error)}`
+        );
+        diagLog('lists', 'Sus-spam mute list publish FAILED', {
+          error: String(error),
+        });
+      });
+
+    if (this.userPubkey) {
+      this.loadMutedUsers(this.userPubkey);
+    }
+
+    SusSpamService.getInstance().clearSus();
+    this.susSpamNotifications = [];
+    this.eventBus.emit('notifications:filtered');
+    diagLog('system', 'Sus-spam cleared (authors muted)', {
+      muted,
+    });
+    return muted;
   }
 
   /**

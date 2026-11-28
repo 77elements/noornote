@@ -443,8 +443,8 @@ export class FollowsExtendedFeatures {
         }
 
         <div class="mutual-changes-modal__actions">
-          <button class="btn btn--primary mutual-changes-modal__mark-seen">${_('Mark as Seen')}</button>
-          <button class="btn btn--passive mutual-changes-modal__close">${_('Close')}</button>
+          <button class="btn-v2 btn-v2--filled mutual-changes-modal__mark-seen">${_('Mark as Seen')}</button>
+          <button class="btn-v2 btn-v2--outline mutual-changes-modal__close">${_('Close')}</button>
         </div>
       </div>
     `;

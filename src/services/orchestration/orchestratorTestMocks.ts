@@ -35,3 +35,7 @@ export const userProfileMock = {
 export const mutesMock = {
   isUserMuted: () => ({ public: false, private: false, any: false }),
 };
+
+export const susSpamMock = {
+  SusSpamService: { getInstance: () => ({ isSus: () => false }) },
+};

@@ -55,7 +55,9 @@
     font-weight: 500;
     cursor: pointer;
     outline: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
     white-space: nowrap;
 
     &:hover {
@@ -214,13 +216,10 @@
   }
 }
 
-// The v2 outline aesthetic (btn-v2--outline family) — scoped to the Focus
-// Shell (html.ui--focus, the mode gate focusUiSetting documents): v1 keeps
-// the glass/marble recipe above untouched, v2 gets the solid-surface ring
-// look. Scoping via the html class flips live on the interface toggle —
-// no rebuilds, no stale modifier classes.
+// The v2 outline aesthetic (btn-v2--outline family): the solid-surface
+// ring look instead of the glass/marble recipe above.
 // Exception: reaction menus (.reaction-menu — the emoji pulldown pills on
-// notes and every reaction-tree row) keep the FULL v1 recipe — the v2
+// notes and every reaction-tree row) keep the marble recipe — the v2
 // trigger ring doubles the badge-row's own hover border (the pills are a
 // v1 feed affordance, the v1 look stays). Keyed to the COMPONENT class,
 // NOT a host container: buildEmojiMenu() is the single creation site and
@@ -230,7 +229,7 @@
 // Same family: the ISL's merged repost/quote menu (.isl-repost-menu,
 // phone tier) rides the plain-icon v1 action strip — the ring would be
 // the only one on the row.
-html.ui--focus .nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) {
+.nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) {
   // Solid surface, 2px accent ring, magenta content. The height comes
   // from the line box (28px) + the ring (2x2px) — the 2rem v2 rhythm, no
   // vertical padding. (Child selectors spelled out — a &__trigger BEM
@@ -290,7 +289,7 @@ html.ui--focus .nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) {
 // v2 icon-trigger shape (composer icon dropdowns): the 2rem square with
 // the ring — the scoped base rule above out-specifies the shared variant
 // rule below, so the geometry is re-asserted here.
-html.ui--focus .nn-dropdown--icon .nn-dropdown__trigger {
+.nn-dropdown--icon .nn-dropdown__trigger {
   padding: 0;
   width: 2rem;
   height: 2rem;
@@ -306,25 +305,22 @@ html.ui--focus .nn-dropdown--icon .nn-dropdown__trigger {
 // source order (this rule is later) wins the tie. The exclusions are
 // inert here (icon variants never carry those classes) — they exist
 // only to tie the score.
-html.ui--focus
-  .nn-dropdown--icon:not(.reaction-menu):not(.isl-repost-menu)
+.nn-dropdown--icon:not(.reaction-menu):not(.isl-repost-menu)
   .nn-dropdown__trigger {
   padding: 0;
 }
 
 // Icon-only trigger variant (NnDropdown `icon` option renders the sprite
-// symbol inside the trigger): the trigger collapses to a square icon
-// button sized like the composer's .btn-icon row (20px glyph + $gap/2
-// padding). Everything else inherits the base — the selection state
-// stays in the label span, visually hidden but alive for screen readers
-// and the setValue/setCustomLabel paths; the arrow disappears.
+// symbol inside the trigger): the trigger stays the 2rem v2 circle of the
+// icon-shape rule above (width/height there) — everything else inherits
+// the base — the selection state stays in the label span, visually
+// hidden but alive for screen readers and the setValue/setCustomLabel
+// paths; the arrow disappears.
 .nn-dropdown--icon .nn-dropdown__trigger {
   gap: 0;
-  width: auto;
   // The base space-between would pin the lone icon to the start edge
-  // (label is out of flow, arrow hidden) — center it in the square.
+  // (label is out of flow, arrow hidden) — center it in the circle.
   justify-content: center;
-  padding: calc($gap / 2);
 
   .nn-dropdown__icon {
     display: block;
@@ -341,13 +337,12 @@ html.ui--focus
   }
 }
 
-// Responsive adjustments
+// Responsive adjustments (menu items only — the trigger padding tiers
+// below were no-ops for the base/marble triggers (same 12px as above)
+// and egg-shaped the icon circles on tablet-down/mobile-down: they
+// out-ordered the fixed 2rem circle geometry with an 8/12px padding).
 @include tablet-down {
   .nn-dropdown {
-    &__trigger {
-      padding: 12px;
-    }
-
     &__item {
       padding: calc($gap * 0.375) calc($gap * 0.625);
     }
@@ -356,10 +351,6 @@ html.ui--focus
 
 @include mobile-down {
   .nn-dropdown {
-    &__trigger {
-      padding: 12px;
-    }
-
     &__item {
       padding: calc($gap / 4) calc($gap / 2);
     }

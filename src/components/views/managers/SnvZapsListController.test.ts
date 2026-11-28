@@ -218,6 +218,10 @@ import { SnvZapsListController } from './SnvZapsListController';
 import { TypedEventBus } from '../../../core/TypedEventBus';
 import { ReactionsOrchestrator } from '../../../services/orchestration/ReactionsOrchestrator';
 
+vi.mock('../../../services/SusSpamService', () => ({
+  SusSpamService: { getInstance: () => ({ isSus: () => false }) },
+}));
+
 function receipt(id: string, bolt11: string) {
   return {
     id,

@@ -33,15 +33,6 @@
 }
 
 // ========================================
-// List Containers
-// ========================================
-.bookmarks-list,
-.follows-list,
-.mutes-list {
-  padding: $gap 0;
-}
-
-// ========================================
 // List Sync Controls (Bookmarks, Follows, Mutes)
 // ========================================
 .list-sync-controls {
@@ -131,25 +122,12 @@
 // ========================================
 .follows-header {
   @include pb.progress-bar-container();
-  background: var(--color-1);
   display: grid;
   grid-template-columns: repeat(auto-fill, max-content);
   align-items: center;
   justify-content: space-between;
   gap: calc($gap / 2) $gap;
-  padding: $gap 0;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-
-  @include mobile-down {
-    margin-bottom: calc($gap / 2);
-  }
-
-  // v2: full-side padding — the focus column has no side gutter of its own.
-  html.ui--focus & {
-    padding: $gap;
-  }
+  margin-bottom: $gap;
 }
 
 .follows-stats {
@@ -203,6 +181,11 @@
     color: var(--color-5);
     display: grid;
     grid-auto-flow: column;
+    // Content-sized columns, packed to the start: the petname (+), the
+    // note icon and badges must sit NEXT TO the username — auto-flow
+    // column alone let the row's free stretch distribute the items.
+    grid-auto-columns: max-content;
+    justify-content: start;
     align-items: center;
     gap: calc($gap / 2);
   }
@@ -307,7 +290,6 @@
     padding: calc($gap / 2) $gap calc($gap / 2) 0;
     border-bottom: 1px solid var(--color-3);
   }
-
 }
 
 // ========================================

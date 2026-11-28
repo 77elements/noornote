@@ -6,16 +6,13 @@
 @use '../abstracts/variables' as *;
 @use '../abstracts/mixins' as *;
 
-// Base view content styles
+// Base view content styles. The focus column manages its own spacing —
+// no padding here (the classic right-gutter/phone paddings died with the
+// classic layout).
 .view-content {
   width: 100%;
   height: 100%;
-  padding: 0 $gap 0 0; // Right padding for desktop
-
-  // Phone layout: padding on sides and top
-  html.layout--phone & {
-    padding: $gap $gap 0 $gap;
-  }
+  padding: 0;
 }
 
 // Timeline view: optional FV header row + optional tab header row on top,

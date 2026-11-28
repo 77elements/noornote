@@ -62,6 +62,16 @@
   .follow-dropdown-container {
     display: inline-block;
   }
+
+  // The three pill checkboxes sit on their own row under the action
+  // buttons — same inline pattern as the row above: centered, wrapping,
+  // label-sized pills.
+  &__toggles > .nn-checkbox {
+    display: inline-grid;
+    width: max-content;
+    vertical-align: middle;
+    margin: 0 calc($gap / 4) calc($gap / 2);
+  }
 }
 
 .profile-banner-fallback {
@@ -232,33 +242,6 @@
     z-index: 50;
   }
 
-  // Unified round icon buttons (38px, bordered, no fill) — Noor jadÄ«d.
-  > button,
-  .tribe-btn,
-  .textinput-overlay__link {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    padding: 0;
-    background: transparent;
-    border: 1px solid var(--color-2);
-    border-radius: $radius-full;
-    color: var(--color-5);
-    display: inline-grid;
-    place-items: center;
-    vertical-align: middle;
-
-    svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    &:hover {
-      background: var(--bg-accent);
-      border-color: var(--color-2);
-    }
-  }
-
   &__separator {
     user-select: none;
   }
@@ -271,55 +254,11 @@
   }
 }
 
-// Icon-button base shared by copy/QR/zap/DM/badge/tribe buttons.
-@mixin profile-icon-btn-base {
-  background: var(--color-2);
-  border: 1px solid var(--color-3);
-  border-radius: $radius-xl;
-  padding: 4px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: grid;
-  place-items: center;
+// (The icon buttons carry btn-v2 btn-v2--outline btn-v2--circle directly
+// in the markup — the unified v2 look lives in molecules/_buttons.scss.
+// The v1 38px glass base and the profile-icon-btn-base mixin rules are
+// gone with the 2.0 classic interface.)
 
-  svg {
-    width: 14px;
-    height: 14px;
-    color: var(--color-5);
-    transition: color 0.2s ease;
-  }
-
-  &:hover {
-    background: var(--color-3);
-    border-color: var(--color-4);
-  }
-}
-
-// Copy button (standalone)
-.copy-btn {
-  @include profile-icon-btn-base;
-
-  &.copied {
-    background: var(--bg-accent);
-    border-color: var(--color-4);
-
-    svg {
-      color: var(--color-4);
-    }
-
-    & ~ .copy-feedback {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
-// QR button (standalone)
-.qr-btn {
-  @include profile-icon-btn-base;
-}
-
-// Lightning QR + Profile Zap + DM buttons (analog zu .qr-btn)
 .profile-petname {
   color: $color-warning;
   cursor: pointer;
@@ -340,32 +279,6 @@
   &--filled {
     color: $color-warning;
   }
-}
-
-.lightning-qr-btn,
-.profile-zap-btn,
-.profile-dm-btn,
-.profile-badge-btn {
-  @include profile-icon-btn-base;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-
-    &:hover {
-      background: var(--color-2);
-      border-color: var(--color-3);
-    }
-  }
-}
-
-.profile-zap-btn:hover svg {
-  color: var(--color-warning);
-}
-
-// Tribe button (analog zu .copy-btn/.qr-btn)
-.tribe-btn {
-  @include profile-icon-btn-base;
 }
 
 // Tribe dropdown mount (absolute positioning to avoid layout shift)

@@ -114,7 +114,7 @@ export class LiveStreamDetailView extends View {
     if (pinData && pinMount) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn live-stream-detail__pin-btn';
+      btn.className = 'btn-v2 btn-v2--filled live-stream-detail__pin-btn';
       btn.textContent = _('Play in background');
       btn.addEventListener('click', async () => {
         // Stop the inline player first — one audio source at a time.

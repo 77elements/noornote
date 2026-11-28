@@ -29,9 +29,8 @@ import {
   isHighlightHiddenFor,
   setHighlightHiddenFor,
 } from '../../helpers/highlightSetting';
-import { ProfileEditModal } from '../profile/ProfileEditModal';
-import { isFocusUiEnabled } from '../../helpers/focusUiSetting';
 import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
+import { isFocusDomainHidden } from '../../helpers/focusUiSetting';
 import { QRCodeModal } from '../qrcode/QRCodeModal';
 import { decodeNip19 } from '../../services/NostrToolsAdapter';
 import { linkifyUrls } from '../../helpers/linkifyUrls';
@@ -130,6 +129,8 @@ export class ProfileView extends View {
 
   // Search component
   private searchComponent: ProfileSearchComponent | null = null;
+  /** The search trigger's nn-tooltip disposer (unmount + destroy path). */
+  private searchTooltipDispose: (() => void) | null = null;
 
   // Profile lists component (mounted bookmark folders)
   private profileListsComponent: ProfileListsComponent | null = null;
@@ -210,6 +211,7 @@ export class ProfileView extends View {
 
     // Listen for user switches
     this.setupUserSwitchListener();
+    this.setupObjectsHiddenListener();
 
     // Listen for calendar system changes
     this.setupCalendarSystemListener();
@@ -252,6 +254,20 @@ export class ProfileView extends View {
         }
       }
     );
+    this.eventBusSubscriptions.push(id);
+  }
+
+  /**
+   * Soft dependency (hidden-objects graph): the profile object is always
+   * visible (login/identity), but its "search in this user's timeline"
+   * icon needs the Search object — while Search is hidden the icon must
+   * not appear. One constructor-time subscription; the mount state is
+   * applied live (hide/unhide in ED-b) and per render.
+   */
+  private setupObjectsHiddenListener(): void {
+    const id = this.eventBus.on('focus:objects-hidden-changed', () => {
+      this.syncSearchComponent();
+    });
     this.eventBusSubscriptions.push(id);
   }
 
@@ -425,8 +441,8 @@ export class ProfileView extends View {
         }
       );
 
-      // Initialize search component
-      this.initializeSearchComponent();
+      // Mount the search trigger (respects the Search object's hidden state)
+      this.syncSearchComponent();
 
       // Mount timeline with author filter
       await this.mountTimeline();
@@ -690,23 +706,23 @@ export class ProfileView extends View {
             <div class="profile-joined-date" id="profile-joined-date"></div>
 
             <div class="profile-npub">
-              <button class="copy-btn" data-copy="${escapeHtml(this.npub)}" title="${_('Copy npub')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle copy-btn" data-copy="${escapeHtml(this.npub)}" title="${_('Copy npub')}">
                 <svg width="18" height="18"><use href="#icon-copy-24"/></svg>
               </button>
-              <button class="qr-btn" title="${_('npub QR Code')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle qr-btn" title="${_('npub QR Code')}">
                 <svg width="18" height="18"><use href="#icon-qr-code"/></svg>
               </button>
               ${this.renderTribeButton()}
-              <button class="profile-book-btn" title="${_('Book a meeting')}" style="display:none">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-book-btn" title="${_('Book a meeting')}" style="display:none">
                 <svg width="18" height="18"><use href="#icon-calendar"/></svg>
               </button>
-              <button class="profile-badge-btn" title="${_('Award Badge')}" style="display:none">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-badge-btn" title="${_('Award Badge')}" style="display:none">
                 <svg width="18" height="18"><use href="#icon-badge"/></svg>
               </button>
               ${
                 !isOwnProfile
                   ? `
-              <button class="profile-dm-btn"${isBunker ? ' disabled' : ''} title="${isBunker ? _('Switch to NoorSigner or browser extension to send messages') : _('Send message')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-dm-btn"${isBunker ? ' disabled' : ''} title="${isBunker ? _('Switch to NoorSigner or browser extension to send messages') : _('Send message')}">
                 <svg width="18" height="18"><use href="#icon-message"/></svg>
               </button>
               `
@@ -715,10 +731,10 @@ export class ProfileView extends View {
               ${
                 lud16 && !isOwnProfile
                   ? `
-              <button class="lightning-qr-btn" title="${_('Lightning QR Code')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle lightning-qr-btn" title="${_('Lightning QR Code')}">
                 <svg width="18" height="18"><use href="#icon-lightning-qr"/></svg>
               </button>
-              <button class="profile-zap-btn" title="${_('Zap this user')}">
+              <button class="btn-v2 btn-v2--outline btn-v2--circle profile-zap-btn" title="${_('Zap this user')}">
                 <svg width="18" height="18"><use href="#icon-lightning-filled"/></svg>
               </button>
               `
@@ -920,7 +936,7 @@ export class ProfileView extends View {
     }
 
     return `
-      <button class="btn" data-action="edit-profile" title="${_('Edit your profile')}">
+      <button class="btn-v2 btn-v2--filled" data-action="edit-profile" title="${_('Edit your profile')}">
         <svg width="16" height="16"><use href="#icon-edit"/></svg>
         Edit Profile
       </button>
@@ -942,15 +958,8 @@ export class ProfileView extends View {
       if (!isAuthenticated) return;
 
       // Focus UI (v2): the flat profile editor view (/profile/edit) —
-      // same seam as the note composer. Classic: the modal.
-      if (isFocusUiEnabled()) {
-        delegateToFocusUi('profile-edit');
-        return;
-      }
-
-      // Open profile edit modal
-      const profileEditModal = ProfileEditModal.getInstance();
-      void profileEditModal.show();
+      // same seam as the note composer.
+      delegateToFocusUi('profile-edit');
     });
   }
 
@@ -1003,13 +1012,7 @@ export class ProfileView extends View {
       </label>
     `;
 
-    return (
-      muteButton +
-      softMuteButton +
-      articleNotifCheckbox +
-      showReactionsCheckbox +
-      highlightsCheckbox
-    );
+    return `${muteButton}${softMuteButton}<div class="profile-actions__toggles">${articleNotifCheckbox}${showReactionsCheckbox}${highlightsCheckbox}</div>`;
   }
 
   /**
@@ -1020,7 +1023,7 @@ export class ProfileView extends View {
   private renderSoftMuteButton(): string {
     const isSoftMuted = SoftMuteService.getInstance().isSoftMuted(this.pubkey);
     const label = isSoftMuted ? _('Soft muted') : _('Soft mute');
-    return `<button class="btn btn--passive soft-mute-btn" data-action="soft-mute" title="${_("Only suppresses notifications from this user's interactions with your notes")}">${label}</button>`;
+    return `<button class="btn-v2 btn-v2--outline soft-mute-btn" data-action="soft-mute" title="${_("Only suppresses notifications from this user's interactions with your notes")}">${label}</button>`;
   }
 
   /**
@@ -1036,7 +1039,7 @@ export class ProfileView extends View {
     }
 
     return `
-      <button class="tribe-btn" title="${_('Add to Tribe')}" style="display:none">
+      <button class="btn-v2 btn-v2--outline btn-v2--circle tribe-btn" title="${_('Add to Tribe')}" style="display:none">
         <svg width="16" height="16"><use href="#icon-tribe-profile"/></svg>
       </button>
       <div class="tribe-dropdown-mount"></div>
@@ -1359,6 +1362,10 @@ export class ProfileView extends View {
     bookBtn.style.display = '';
     bookBtn.addEventListener('click', e => {
       e.preventDefault();
+      // v2: detached render in the focused column (booking-calendar.md —
+      // the public booking page); classic Router navigation stays as
+      // the fallback.
+      if (delegateToFocusUi('profile-booking', npub)) return;
       Router.getInstance().navigate(`/profile/${npub}/book`);
     });
   }
@@ -2000,9 +2007,26 @@ export class ProfileView extends View {
   }
 
   /**
-   * Initialize search component
+   * Apply the search trigger's mount state: mounted only while the
+   * Search object is visible (soft dependency — see
+   * setupObjectsHiddenListener).
    */
-  private initializeSearchComponent(): void {
+  private syncSearchComponent(): void {
+    this.unmountSearchComponent();
+    if (!isFocusDomainHidden('search')) this.mountSearchComponent();
+  }
+
+  /** Tear the trigger down: component destroy (doc listeners + DOM) + tooltip. */
+  private unmountSearchComponent(): void {
+    if (this.searchComponent) {
+      this.searchComponent.destroy();
+      this.searchComponent = null;
+    }
+    this.searchTooltipDispose?.();
+    this.searchTooltipDispose = null;
+  }
+
+  private mountSearchComponent(): void {
     // Create search component with the existing search behaviour moved into
     // the onSubmit closure — the component itself is now behaviour-agnostic.
     this.searchComponent = new ProfileSearchComponent({
@@ -2022,11 +2046,15 @@ export class ProfileView extends View {
             onProgress: message => helpers.showStatus(message, 'info'),
           });
 
-          this.eventBus.emit('profileSearch:complete', {
+          // v2: no persistent search view listens here — stash the
+          // payload and open the Search object; its attach consumes the
+          // handoff and renders the results (result click → SNV).
+          window.__noornote_profile_search = {
             query: searchTerms,
             results: result.events,
             meta: `${result.matchCount} match${result.matchCount !== 1 ? 'es' : ''} found (searched ${result.totalNotes} note${result.totalNotes !== 1 ? 's' : ''} from ${result.dateRange.start} to ${result.dateRange.end})`,
-          });
+          };
+          Router.getInstance().navigate('/search');
 
           helpers.hideStatus();
           helpers.setButtonState('idle');
@@ -2054,7 +2082,7 @@ export class ProfileView extends View {
       const label = searchLink?.getAttribute('title');
       if (searchLink && label) {
         searchLink.removeAttribute('title');
-        this.tooltipDisposers.push(Tooltip.attach(searchLink, label));
+        this.searchTooltipDispose = Tooltip.attach(searchLink, label);
       }
     }
   }
@@ -2561,6 +2589,13 @@ export class ProfileView extends View {
       const { Router } = await import('../../services/Router');
       mount.querySelectorAll('.profile-zapstore-app').forEach(card => {
         card.addEventListener('click', () => {
+          // v2: detached render in the focused column
+          // (zapstore-integration.md); classic Router navigation stays
+          // as the fallback (seam not mounted).
+          const naddr = (card as HTMLElement).dataset.route?.slice(
+            '/zapstore/'.length
+          );
+          if (naddr && delegateToFocusUi('zapstore', naddr)) return;
           const route = (card as HTMLElement).dataset.route;
           if (route) Router.getInstance().navigate(route);
         });
@@ -2725,9 +2760,7 @@ export class ProfileView extends View {
     if (this.timeline) {
       this.timeline.destroy();
     }
-    if (this.searchComponent) {
-      this.searchComponent.destroy();
-    }
+    this.unmountSearchComponent();
     if (this.profileListsComponent) {
       this.profileListsComponent.destroy();
     }

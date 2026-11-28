@@ -206,12 +206,12 @@ export class ToastService {
       : 'toast__message';
 
     const actionHtml = options.action
-      ? `<button class="btn btn--passive btn--mini toast__action">${escapeHtml(_(options.action.label))}</button>`
+      ? `<button class="btn-v2 btn-v2--outline toast__action">${escapeHtml(_(options.action.label))}</button>`
       : '';
 
     // Alert mode: "Ok" is the only dismissal control — no close (×) button.
     const okHtml = options.alert
-      ? `<button class="btn btn--passive btn--mini toast__action" data-toast-ok>Ok</button>`
+      ? `<button class="btn-v2 btn-v2--outline toast__action" data-toast-ok>Ok</button>`
       : '';
     const closeHtml = options.alert
       ? ''

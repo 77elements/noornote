@@ -10,18 +10,13 @@
 import { Router } from './Router';
 import { AppState } from './AppState';
 import { TypedEventBus } from '../core/TypedEventBus';
-import { ViewMountingService } from './ViewMountingService';
-import {
-  isFocusUiEnabled,
-  isFocusDomainHidden,
-} from '../helpers/focusUiSetting';
+import { isFocusDomainHidden } from '../helpers/focusUiSetting';
 
 export class PostLoginService {
   private static instance: PostLoginService;
 
   private router = Router.getInstance();
   private appState = AppState.getInstance();
-  private viewMountingService = ViewMountingService.getInstance();
   /**
    * Event-bus subscription for the runtime v2↔v1 interface switch. The
    * v2 background gates (article polling, mention-profile preload) are
@@ -106,11 +101,6 @@ export class PostLoginService {
 
         const { CacheManager } = await import('./CacheManager');
         CacheManager.getInstance().clearUserSpecificCaches();
-
-        this.viewMountingService.destroyTimelineCache();
-        if (currentPath === '/' || currentPath === '/timeline') {
-          void this.viewMountingService.mountView('timeline');
-        }
       }
       localStorage.setItem('noornote_last_logged_in_pubkey', data.pubkey);
 
@@ -158,9 +148,8 @@ export class PostLoginService {
       const autoSync = AutoSyncService.getInstance();
       // Focus UI (v2): the v1 list auto-sync (startup fetch, 5-min
       // poller, event-driven relay pushes) is silenced — a v2 user
-      // carries only the diode trio. Idempotent; the switch bridge
-      // (syncBackgroundFetchGate) resumes it when returning to classic.
-      if (isFocusUiEnabled()) autoSync.pauseForFocusUi();
+      // carries only the diode trio. Idempotent.
+      autoSync.pauseForFocusUi();
 
       // Sync petnames from relays (NIP-78 encrypted, non-blocking)
       void import('./PetnameService').then(({ PetnameService }) => {
@@ -173,6 +162,15 @@ export class PostLoginService {
       // Notification-only suppression — consumed by NotificationsOrchestrator.
       void import('./SoftMuteService').then(({ SoftMuteService }) => {
         SoftMuteService.getInstance()
+          .syncFromRelays()
+          .catch(() => {});
+      });
+
+      // Sync the sus-spam registry from relays (NIP-78 encrypted,
+      // non-blocking). Spam-bot authors flagged on another device are
+      // hidden here too; LWW merge per entry, 14-day lazy expiry.
+      void import('./SusSpamService').then(({ SusSpamService }) => {
+        SusSpamService.getInstance()
           .syncFromRelays()
           .catch(() => {});
       });
@@ -228,7 +226,6 @@ export class PostLoginService {
   private async loadFollowList(pubkey: string): Promise<void> {
     try {
       const { UserService } = await import('./UserService');
-      const { MentionProfileCache } = await import('./MentionProfileCache');
 
       const followingPubkeys =
         await UserService.getInstance().getUserFollowing(pubkey);
@@ -236,58 +233,27 @@ export class PostLoginService {
 
       // Focus UI (v2): skip the mention-profile preload (relay fetches for
       // EVERY follow) — profiles load on demand when surfaces render them.
-      // The switch bridge re-applies this on every interface toggle.
-      if (!isFocusUiEnabled()) {
-        MentionProfileCache.getInstance()
-          .preloadProfiles(followingPubkeys)
-          .catch(() => {});
-      }
     } catch (error) {
       console.error('[PostLoginService] Failed to load follow list:', error);
     }
   }
 
   /**
-   * Apply the v1-only background-fetch gates to the CURRENT interface:
-   * classic = article-notification polling + mention-profile preload run;
-   * Focus UI = both off (objects fetch on open). Every step is idempotent
-   * (ArticleNotificationService.isPollingStarted, MentionProfileCache
-   * cachedSuggestions), so this is safe to call on every toggle AND at
-   * login — one code path for both moments.
+   * Keep the v1-only background fetches OFF under the always-on Focus
+   * UI: article-notification polling and the list auto-sync stay silent
+   * (objects fetch on open). Every step is idempotent
+   * (ArticleNotificationService.isPollingStarted, AutoSyncService's
+   * pause flag), so this is safe to call at login and on every
+   * focus-ui-changed event.
    */
   private syncBackgroundFetchGate(): void {
-    if (isFocusUiEnabled()) {
-      void import('./ArticleNotificationService').then(
-        ({ ArticleNotificationService }) => {
-          ArticleNotificationService.getInstance().stopPolling();
-        }
-      );
-      // Focus UI (v2): silence the v1 list auto-sync (idempotent pause;
-      // resume happens in the classic branch below).
-      void import('./AutoSyncService').then(({ AutoSyncService }) => {
-        AutoSyncService.getInstance().pauseForFocusUi();
-      });
-      return;
-    }
-    // Classic interface: re-arm the v1 list auto-sync (no-op when
-    // already running)…
-    void import('./AutoSyncService').then(({ AutoSyncService }) => {
-      AutoSyncService.getInstance().resumeFromFocusUi();
-    });
-    // …start the article poller (no-op when already running)…
     void import('./ArticleNotificationService').then(
       ({ ArticleNotificationService }) => {
-        ArticleNotificationService.getInstance().startPolling();
+        ArticleNotificationService.getInstance().stopPolling();
       }
     );
-    // …and warm the mention-profile cache (no-op when already loaded).
-    void import('./MentionProfileCache').then(({ MentionProfileCache }) => {
-      const following = this.appState.getState('user').followingPubkeys;
-      if (following.length > 0) {
-        MentionProfileCache.getInstance()
-          .preloadProfiles(following)
-          .catch(() => {});
-      }
+    void import('./AutoSyncService').then(({ AutoSyncService }) => {
+      AutoSyncService.getInstance().pauseForFocusUi();
     });
   }
 }

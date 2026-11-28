@@ -18,13 +18,13 @@
  * down per opened card, hidden at 0.
  */
 
-import { TypedEventBus } from '../../../core/TypedEventBus';
-import { AuthService } from '../../../services/AuthService';
+import { TypedEventBus } from '../../core/TypedEventBus';
+import { AuthService } from '../../services/AuthService';
 import {
   PerAccountLocalStorage,
   StorageKeys,
-} from '../../../services/PerAccountLocalStorage';
-import { readList } from '../../../lists/storage';
+} from '../../services/PerAccountLocalStorage';
+import { readList } from '../../lists/storage';
 
 export class ListsCountManager {
   private eventBus: TypedEventBus;

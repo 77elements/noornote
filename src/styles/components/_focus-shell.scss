@@ -1,9 +1,9 @@
 // Focus Shell (v2) — the mount layer for the Focus UI.
 //
-// While `html.ui--focus` is set, the classic interface chrome is hidden and
-// the shell owns the screen. The shell starts bare — everything inside gets
-// built step by step (docs/todos/v2-focus-ui.md). Colors are NOT touched:
-// surfaces stay transparent / use the theme colors like the body does.
+// The shell owns the screen. The shell starts bare — everything inside
+// gets built step by step (docs/todos/v2-focus-ui.md). Colors are NOT
+// touched: surfaces stay transparent / use the theme colors like the
+// body does.
 //
 // Edge drawers: browser-tab-style handles at the bottom/top screen edge.
 // Click (or touch drag) slides a panel in as an OVERLAY on top of the
@@ -27,13 +27,6 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
 @use '../abstracts/utilities' as *;
 @use '../molecules/buttons'; // %btn-outline (stack header/primary actions)
 
-html.ui--focus {
-  // Classic chrome: fully out of the way while the shell is active.
-  .main-layout {
-    display: none;
-  }
-}
-
 // The shell is the frame (chrome lives here later); the empty central
 // area below the ED overlays is the stage (.focus-stage). The class is
 // the anchor for the #app:has(> .focus-shell) background scoping — the
@@ -44,8 +37,8 @@ html.ui--focus {
 
 // The section radial lives on #app (not on the shell — the shell is only
 // as tall as its content, which would clip the 400px radial with a hard
-// seam). Scoped to the Focus UI via :has, the classic layout is untouched.
-#app:has(> .focus-shell) {
+// seam).
+#app {
   @extend %bg-section;
 }
 
@@ -104,8 +97,12 @@ html.ui--focus {
   position: relative; // anchor for the brand watermark
   // Top 0: the sticky SV header carries the top spacing (its own
   // $gap padding) — a stage padding-top would double it.
-  padding: 0 1rem 1rem 1rem;
-
+  // Bottom roomy (2rem phone/tablet, 3rem desktop): keeps every view's
+  // last row clear of the closed ED-b drawer tab overlaying the stage.
+  padding: 0 $gap calc($gap * 2) $gap;
+  @include desktop {
+    padding: 0 $gap calc($gap * 3) $gap;
+  }
   // Focused: the stage becomes a viewport-fixed box — the focused column
   // gets the SAME scroll mechanics as the classic PCC (the view's own
   // .timeline-view__timeline is the internal scroll container with
@@ -115,9 +112,13 @@ html.ui--focus {
     height: 100dvh;
     box-sizing: border-box;
     overflow: hidden;
-    // FV: 1rem all around (user-specified) — the bottom 1rem also keeps
-    // the closed drawer tab clear of the content.
-    padding: 1rem;
+    // FV: $gap all around (user-specified) — the roomy bottom (2rem
+    // phone/tablet, 3rem desktop) keeps the closed drawer tab clear of
+    // the content (e.g. the composer's bottom button row).
+    padding: $gap $gap calc($gap * 2) $gap;
+    @include desktop {
+      padding: $gap $gap calc($gap * 3) $gap;
+    }
     // Column grid: the focused grid takes the space BELOW the shell top
     // edge (the single minmax(0, 1fr) row) instead of 100% of the
     // stage's content box — with block flow, grid height 100% + its
@@ -137,19 +138,77 @@ html.ui--focus {
   }
 }
 
-// The SV header's position: sticky needs the DOCUMENT to be the scroll
-// container — base's body overflow-x: hidden promotes body itself to a
-// scroll container whose scrollport never scrolls, which kills every
-// sticky descendant. clip clips identically WITHOUT creating one
-// (scoped to the Focus UI; v1 keeps its base overflow).
-html.ui--focus body {
-  overflow-x: clip;
+// Auth/onboarding slot (v2 auth — seam: helpers/focusUiAuthHost.ts): the
+// classic auth screens render here while the shell owns the screen. The
+// stage background + brand watermark stay the visual anchor underneath.
+// Empty = hidden (the SV grid shows); filled = the auth layout replaces
+// the SV chrome entirely (see the :has rule below).
+.focus-stage__auth {
+  position: absolute;
+  inset: 0;
+  z-index: 1; // above grid + brand watermark
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  // Absolute (inset: 0) — the stage's own padding does NOT reach in
+  // here, so the slot carries the same roomy bottom (2rem phone/tablet,
+  // 3rem desktop): the auth card's bottom link stays clear of the
+  // ED-b drawer tab overlaying the stage.
+  padding: 2rem $gap calc($gap * 2) $gap;
+  @include desktop {
+    padding: 2rem $gap calc($gap * 3) $gap;
+  }
+  @include custom-scrollbar;
+
+  // The auth cards are classic-styled markup (.view-content--login /
+  // --onboarding) — cap them to a card column on the stage.
+  > .view-content {
+    width: 100%;
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Filled auth slot: drop ALL chrome — the auth layout is the only
+// content; watermark + background remain visible. Same fixed-viewport
+// treatment as the focused state: with the SV chrome hidden the stage
+// has NO in-flow height (the auth slot is absolute) — without the
+// height the slot collapses to the padding box and clips the card to a
+// sliver (paint + hit-testing die with it).
+.focus-shell:has(.focus-stage__auth:not(:empty)) {
+  // The ED-b is a shell child (object settings drawer, rides the bottom
+  // rim with its tab) — its tab would cover the auth card's bottom link.
+  > .focus-drawer {
+    display: none;
+  }
+
+  .focus-stage {
+    height: 100dvh;
+    box-sizing: border-box;
+
+    // SV chrome + parked slide-ins: the utility header, the circle grid,
+    // the settings sidebar WITH its lasche (parked at the rim, visible
+    // on the auth card), the phone riding tab, the swipe-dismiss overlay
+    // — and the SV hint bubble (hint is SV-only; it can survive into
+    // /login when it was created before the unauthenticated redirect).
+    > .sv-header,
+    > .focus-main-layout,
+    > .focus-settings-sidebar,
+    > .focus-drawer-tab,
+    > .focus-sidebar-overlay,
+    > .focus-sv-hint {
+      display: none;
+    }
+  }
 }
 
 // SV header row (unfocused only): utility controls right-aligned — the
-// circle-order reset as a plain text link (same voice as the meta
-// footer's About link), the global settings gear far right; the left
-// side stays empty for now (future SV title/guests).
+// circle-order reset as an outline button, the global settings gear far
+// right; the left side stays empty for now (future SV title/guests).
 .sv-header {
   // Grid row: one auto column per child, packed to the row's
   // inline end — same right-aligned utility row as before, grid-native.
@@ -164,22 +223,11 @@ html.ui--focus body {
 
   // Sticky: the SV scrolls the document (unfocused stage = normal flow)
   // — the utility row stays put while the circles scroll beneath it.
-  // Opaque page background so nothing ghosts through; z above the
-  // circles' unread badges ($z-back-bar), below the dropdown tier.
+  // Transparent (page background shows through), z above the circles'
+  // unread badges ($z-back-bar), below the dropdown tier.
   position: sticky;
   top: 0;
   z-index: $z-sv-header;
-  background: var(--color-1);
-
-  .sv-header__reset-order {
-    @extend %small;
-    color: var(--color-4);
-    cursor: pointer;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 
   // The gear is a toggle: active while the ED-b settings drawer is open
   // (same contract as the stack header's gear). The whole row hides in
@@ -252,13 +300,15 @@ html.ui--focus body {
       // surface + base gap + 30px actions strip), minus the 20px the
       // sidebar took when it grew to $focus-sidebar-w: between 768 and
       // ~888 the minmax shrinks it instead of overflowing.
-      grid-template-columns: minmax(0, calc(600px + $gap + 10px))
+      grid-template-columns:
+        minmax(0, calc(600px + $gap + 10px))
         $focus-sidebar-box-w;
 
       // Sidebar LEFT (user preference, .is-sidebar-left on the stage
       // root): the aside column moves in front of the content.
       .focus-stage.is-sidebar-left & {
-        grid-template-columns: $focus-sidebar-box-w
+        grid-template-columns:
+          $focus-sidebar-box-w
           minmax(0, calc(600px + $gap + 10px));
       }
     }
@@ -425,6 +475,14 @@ main.focus-content {
   display: none;
   z-index: $z-back-bar;
 
+  // Disabled (dependency block / locked): the icon stays as explanatory
+  // chrome — the nn-tooltip carries the WHY, the click guard in
+  // focusStage ignores presses.
+  &[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
   @media (hover: hover) {
     .focus-main-layout:not(.is-focused)
       main.focus-content:not(main.focus-content--active):hover
@@ -497,26 +555,6 @@ main.focus-content .diode {
   cursor: pointer;
 }
 
-// Phone: the scroll-top floats at the active object's top-right — the
-// retired overlay wrapper's spot, same geometry. The display override
-// must re-assert the molecule's [hidden] trap (author display beats
-// the UA's [hidden]; the nested rule restores it).
-@include tablet-down {
-  .focus-main-layout.is-focused main.focus-content--active {
-    > .focus-content__scroll-top {
-      display: inline-block;
-      position: absolute;
-      top: 0;
-      right: 0;
-      z-index: $z-back-bar;
-
-      &[hidden] {
-        display: none;
-      }
-    }
-  }
-}
-
 // Scroll-to-top reuses the back arrow rotated 90° right (left arrow → up
 // arrow with shaft).
 // The object settings gears (stack header / timeline header row /
@@ -558,34 +596,20 @@ main.focus-content .diode {
   }
 }
 
-// The focused column's ONE header row (wide): the surface's two feed
-// dropdowns lead left, an elastic gap, then the right cluster — write
-// action, then the chrome circles in the common rule order: gear
-// (innermost), scroll-to-top, back slot, exit X (outermost).
-// Phone carries the exit in the header variants (timeline header /
-// generic one) and the write action as the FAB (see .post-focus-object);
-// this row is wide-only.
+// The focused column's ONE header row — the unified contract
+// (fvHeader.ts) on EVERY breakpoint: the l-row--split molecule carries
+// the two-group row — the control cluster (__nav) on one side, the
+// composer cell (__action: quill / lead pill) on the other, ALWAYS
+// both cells. THE exception: the social timeline's list state mounts
+// the .fv-header-timeline instead. The sidebar mirror is ONE
+// container flip below.
 .fv-header {
-  // The layout system carries the two-group split (l-row--split on the
-  // element): the dropdowns cell leads left (content-sized track), the
-  // action cluster rides right (the 1fr track, justify-self: end).
-  // Grid never wraps — the old nowrap override is gone; the dropdowns
-  // cell shrinks instead (min-width: 0).
   min-width: 0;
-
-  > .fv-header__dropdowns {
-    min-width: 0;
-  }
-
-  // The right cluster never shrinks: the 1fr track's auto minimum keeps
-  // the buttons' footprint — the squeeze goes to the dropdowns cell.
 
   // RESERVED back slot between the scroll-top and the exit: the space
   // is held in BOTH states (the detail state re-parents its button into
   // it, the list state keeps the space) — the cluster never reflows
-  // across the flip. 2rem = the .btn--circle footprint. Phone drops
-  // empty slots via its own tablet-down rule; DESKTOP joins that model
-  // (drop-out below) — the always-held slot was the visible gap there.
+  // across the flip. 2rem = the v2 circle footprint.
   .fv-header__slot--back {
     display: grid;
     place-items: center;
@@ -593,68 +617,68 @@ main.focus-content .diode {
     height: 2rem;
   }
 
-  // DESKTOP ONLY: an unoccupied slot must NEVER show as a visible gap —
-  // a slot without a visible child drops out entirely (reappears with
-  // its button). Same model the phone already runs (tablet-down rule
-  // below); below the desktop tier nothing changes.
-  @include desktop {
-    .fv-header__slot:not(:has(> :not([hidden]))) {
-      display: none;
-    }
-  }
-}
-
-// The wide header's portaled feed-dropdown row: both dropdowns pack
-// LEFT (Latest first, the tabs beside it) — the old split/right
-// toggles died with the fill-track placement.
-.fv-header__dropdowns {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: calc($gap * 0.5);
-  min-width: 0;
-
-  // Both feed dropdowns content-sized but shrinkable — the header's gap
-  // track absorbs the slack; a squeezed cluster narrows the pills
-  // instead of painting over the right controls.
-  > .timeline-primary-dropdown,
-  > .timeline-secondary-dropdown {
-    min-width: 0;
-  }
-}
-
-// Phone FAB: the object's write action as a floating round plus — at
-// the content column's OUTER bottom edge (away from the drawer edge;
-// mirrored with the sidebar side). The look (40px filled circle) comes
-// from the molecule (btn-v2 btn-v2--circle-filled); the block keeps the
-// phone gating and the edge placement. CSS guards the phone mode; the
-// JS mount runs in phone mode only (mode and media query agree — both
-// read the stage's own breakpoint).
-.post-focus-object {
-  // Hidden base, scoped to the object host — one notch above the
-  // molecule (buttons load after this file; a flat display: none would
-  // lose to .btn--circle's inline-grid).
-  .focus-content > & {
+  // A slot costs a gap even when nothing rides in it — the scroll-top's
+  // [hidden] flips and the composer's never-filled back slot must not
+  // buy whitespace between the visible cluster buttons. A slot without
+  // a visible child drops out entirely (reappears with its button).
+  .fv-header__slot:not(:has(> :not([hidden]))) {
     display: none;
   }
 
-  @include tablet-down {
-    .focus-main-layout.is-focused main.focus-content--active & {
-      display: grid;
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      z-index: $z-back-bar;
-    }
+  // The CONTROL cluster: the gear sits innermost, the close pins the
+  // OUTER edge in every mirror state, the slots sit between. DOM order
+  // is [gear, scroll slot, back slot, close]; the default (sidebar
+  // right) cell rests at the row start (left edge), so the packing
+  // reverses (close outermost at the left edge). The RTL inline
+  // direction reverses the auto-column order (the grid row-reverse);
+  // the children reset to LTR so labels and logical margins stay
+  // untouched.
+  .fv-header__nav {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: calc($gap / 2);
+    direction: rtl;
 
-    // Sidebar left ⇒ the outer edge flips to the right (away from the
-    // drawer edge). Outweighs the base rule by one extra class.
-    .focus-stage.is-sidebar-left .focus-main-layout.is-focused main.focus-content--active & {
-      left: auto;
-      right: 0;
+    > * {
+      direction: ltr;
     }
   }
+
+  // The composer cell: the quill (list state) / the current detail's
+  // optional lead (the composer's tab selector pill). Content-sized,
+  // single pack.
+  .fv-header__action {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: calc($gap / 2);
+
+    // The portaled tab selector: content-sized pill, never stretches
+    // into the cluster (the timeline header's dropdowns cell owns its
+    // own fill rules — this cell only packs).
+    > .tabs {
+      min-width: 0;
+    }
+  }
+
+  // Mirror: the control cluster swaps to the drawer-opposite edge —
+  // the second track, pinned to its end edge; the natural order reads
+  // Settings - Top - Back - Close again. DOM order stays static.
+  .focus-stage.is-sidebar-left & > .fv-header__nav {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .focus-stage.is-sidebar-left & .fv-header__nav {
+    direction: ltr;
+  }
 }
+
+// The unified header contract (fvHeader.ts) replaced the phone FAB:
+// phone FAB: the write affordance rides the header (the generic one's
+// composer cell / the timeline object row's chrome cell) — no floating
+// button block remains.
 
 // Side stacks: while a domain is focused, the non-active circles are
 // re-parented into these two columns (focusStage.ts). Compact 230px
@@ -842,21 +866,17 @@ aside.focus-sidebar {
   }
 }
 
-// Phone FV top line: TWO rows in the focused column's flow (row 1 of
-// the column grid, the scroller below in row 2) — row 1 gathers the
-// scattered surface controls (exit + refresh pill + scroll-to-top as
-// portaled guests), row 2 the object chrome (gear + feed dropdowns,
-// filled by mountContentHeader). One base gap between the rows; the
-// column's stage padding offsets the block, so no insets of its own.
-// Sticky keeps the block pinned — a no-op while no column ancestor
-// scrolls (the scroller lives in row 2), and it needs no background:
-// nothing slides beneath. The drawer is operated by its riding tab
-// (see .focus-drawer-tab).
-// The phone timeline header (the EXCEPTION — only the social object's
-// list state rides it, see FocusDomainDef.timelineHeader): row 1 the
-// tools (exit + refresh pill + scroll-to-top), row 2 the object chrome
-// (feed dropdowns + gear). Every other FV carries the generic
-// .fv-header below.
+// The timeline header — THE structural exception (only the social
+// object's list state rides it, on every breakpoint — see
+// FocusDomainDef.timelineHeader). ONE sticky block, TWO rows: row 1 is
+// the STANDARD .fv-header (the unified contract — nav cluster + quill,
+// mounted INTO this wrapper), row 2 the object split (the surface's
+// feed dropdowns left, the refresh pill right). One base gap between
+// the rows; the column's stage padding offsets the block, so no insets
+// of its own. Sticky keeps the block pinned — a no-op while no column
+// ancestor scrolls (the scroller lives below), and it needs no
+// background: nothing slides beneath. The drawer is operated by its
+// riding tab (see .focus-drawer-tab).
 .fv-header-timeline {
   position: sticky;
   top: 0;
@@ -865,10 +885,8 @@ aside.focus-sidebar {
   grid-template-rows: auto auto;
   gap: $gap;
   // Grid item against the column: without this, the default min-width:auto
-  // sizes the row to its widest nowrap content (the tabs' button row) — the
-  // header blows out of the column, every child inside stays content-sized
-  // (scrollWidth === clientWidth) and the Tabs fit-check can never see an
-  // overflow → the timeline tabs stay expanded on a fresh phone load.
+  // sizes the row to its widest nowrap content — the header blows out of
+  // the column and inner content stays content-sized.
   min-width: 0;
   // The rows' empty stretches never block touches — only controls do.
   pointer-events: none;
@@ -877,273 +895,88 @@ aside.focus-sidebar {
     pointer-events: auto;
   }
 
-  // Row 1: three fixed columns — exit on the non-drawer edge, refresh
-  // pill center, scroll-to-top on the drawer edge. Hidden guests (pill
-  // without new notes, scroll-top at the top) leave their column empty
-  // instead of shifting the row.
-  .fv-header-timeline__tools {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-
-    // DESKTOP ONLY: flush packing — NO reserved tracks. Hidden guests
-    // (the scroll-top at the top, the pill without new notes, the back
-    // after an SV entry) drop out and the visible controls sit flush;
-    // the grid below desktop HELD the empty side track (the hole at the
-    // row's edge) and stays untouched there. Three content-sized slots
-    // lead (exit, back, pill/link — an empty slot collapses to zero
-    // width), the minmax(0, 1fr) track pins the scroll-top to the
-    // drawer-side edge.
-    @include desktop {
-      grid-template-columns: repeat(3, auto) minmax(0, 1fr);
-      gap: calc($gap * 0.5);
-
-      .fv-header-timeline__back {
-        grid-column: 2;
-        grid-row: 1;
-      }
-
-      .btn--refresh-new-notes,
-      .timeline-look-for-notes-link {
-        grid-column: 3;
-      }
-
-      > .focus-content__scroll-top {
-        grid-column: 4;
-      }
-
-      // Sidebar LEFT (preference): the drawer pulls from the left edge
-      // — the whole row mirrors (the exit swaps edges with the
-      // scroll-top, the back stays inner). Explicit column swaps, the
-      // same model as the phone grid's mirror below.
-      .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
-        grid-column: 4;
-        justify-self: end;
-      }
-
-      .focus-stage.is-sidebar-left & .fv-header-timeline__back {
-        grid-column: 3;
-      }
-
-      .focus-stage.is-sidebar-left & .btn--refresh-new-notes,
-      .focus-stage.is-sidebar-left & .timeline-look-for-notes-link {
-        grid-column: 2;
-      }
-    }
-  }
-
-  // The exit sits on the edge AWAY from the sidebar drawer (left by
-  // default — sidebar-side preference mirrored), the scroll-top takes
-  // the drawer-side slot. Common rule: the close is always the
-  // outermost control of the row.
-  .fv-header-timeline__exit {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: start;
-  }
-
-  // Sidebar LEFT (preference): the drawer pulls from the left edge, so
-  // the exit moves to the opposite (right) edge and the scroll-top
-  // takes the left slot.
-  .focus-stage.is-sidebar-left & .fv-header-timeline__exit {
-    grid-column: 3;
-    justify-self: end;
-  }
-
-  .focus-stage.is-sidebar-left & .focus-content__scroll-top {
-    grid-column: 1;
-    justify-self: start;
-  }
-
-  // Middle slot: the look-for-notes link (shown first, morphs into the
-  // refresh pill when new notes wait — mutually exclusive, both pinned
-  // to row 1). The pill is a chip matched to the row height; the link
-  // stays a plain text link, just centered on the row.
-  .btn--refresh-new-notes {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    height: 42px;
-    padding: 0 calc($gap * 0.75);
-  }
-
-  .timeline-look-for-notes-link {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    align-self: center;
-    // The pill sizes itself: text + 0.5rem padding (the old 21px box +
-    // line-height centering is gone — with border-box the padding would
-    // have left a 5px content box and pushed the text out of the pill).
-    padding: 0.5rem;
-    border-radius: $radius-xl;
-    background: var(--color-1);
-  }
-
-  // Scroll-to-top: the round circle — the drawer-side slot (the exit
-  // takes the opposite one, sidebar-side preference).
-  .focus-content__scroll-top {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  // Solid magenta chip with black content (the .btn language) — the
-  // refresh pill. The scroll-top and exit read as peers via the
-  // outlined circle molecule (btn-v2--outline btn-v2--circle owns
-  // their look; the refresh pill stays the one filled element).
-  .btn--refresh-new-notes {
-    background: var(--color-4);
-    color: var(--color-1);
-    border: none;
-
-    &:hover {
-      color: var(--color-1);
-    }
+  // Row 1: the standard fv-header. Its own tablet-down sticky stands
+  // down — the WRAPPER carries the sticky for both rows (two sticky
+  // siblings would pin to the same top: 0 and overlap).
+  > .fv-header {
+    position: static;
   }
 
   // Row 2: the object chrome — the row itself is the split (the
   // l-row--split molecule: first child pinned left, last child right).
-  // LEFT cell: the surface's two feed dropdowns; RIGHT cell: the object
-  // gear (both cells always exist — an empty gear cell keeps the
-  // dropdowns cell from ALSO matching :last-child, which would drag it
-  // to the row's end edge).
+  // LEFT cell: the surface's two feed dropdowns; RIGHT cell: the
+  // refresh pill (+ its look-for-notes twin).
   .fv-header-timeline__object {
     min-width: 0;
-    margin-bottom: calc($gap * 0.25);
 
-    // The dropdowns cell grows over the remaining row (the 1fr track —
-    // the gear cell keeps its content size, nothing ever wraps out of
-    // the row). No wrapping by default: the tab selector stays on the
-    // line beside the Latest dropdown (constrained, so the Tabs
-    // fit-check collapses it into its trigger) — the wrap for the
-    // long-value case is stage-toggled via .is-wrapped, because the
-    // fit-check (collapse) and a CSS wrap (escape the constraint)
-    // fight over the same element.
+    // LEFT cell: the surface's two feed dropdowns — they stay side-by-side
+    // on EVERY breakpoint (auto + 1fr: Latest content-sized, the tab
+    // selector takes the remaining width and shrinks with min-width: 0).
+    // What wraps is the RIGHT cell (is-refresh-wrapped below).
     > .fv-header-timeline__dropdowns {
       min-width: 0;
       // Overrides the split molecule's content-sized first track AND
       // its column auto-flow: the cell fills the row, Latest stays in a
-      // content-sized track (no shrink — the label stays readable),
-      // the tab selector takes the remaining width and shrinks with
-      // the cell (min-width: 0), which keeps the Tabs fit-check fed
-      // with a real constraint.
+      // content-sized track (no shrink — the label stays readable).
       grid-auto-flow: row;
       grid-template-columns: auto minmax(0, 1fr);
 
-      > .tabs {
+      > .timeline-secondary-dropdown {
         min-width: 0;
       }
+    }
 
-      // Stage-toggled (syncDropdownWrap): the collapsed trigger can't
-      // hold its label beside the Latest dropdown — the tab selector
-      // drops to its own clean line (left-aligned, content-sized)
-      // instead of the label painting out of the squeezed pill.
-      &.is-wrapped {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: start;
+    // Stage-toggled (syncDropdownWrap): the row can't hold the dropdown
+    // pair + the refresh pill on one line — the REFRESH cell drops to
+    // its own line (right-aligned). The dropdowns pair NEVER breaks.
+    &.is-refresh-wrapped {
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 1fr);
+
+      > .fv-header-timeline__refresh {
+        grid-column: 1;
+        justify-self: end;
+      }
+    }
+
+    // RIGHT cell: the refresh pill and the look-for-notes link (shown
+    // first, morphs into the pill when new notes wait — mutually
+    // exclusive states, both content-sized and pinned to the row's end
+    // edge by the molecule).
+    .fv-header-timeline__refresh {
+      display: grid;
+      grid-auto-flow: column;
+      align-items: center;
+      gap: calc($gap / 2);
+
+      .timeline-look-for-notes-link {
+        // The pill sizes itself: text + 0.5rem padding (the old 21px box
+        // + line-height centering is gone — with border-box the padding
+        // would have left a 5px content box and pushed the text out of
+        // the pill).
+        padding: 0.5rem;
+        border-radius: $radius-xl;
+        background: var(--color-1);
       }
     }
   }
 }
 
-// The generic one-line FV header (the RULE — every focused view that is
-// not the timeline's list state): ONE control cluster — gear innermost,
-// then the scroll-top/back slots (empty slots drop out), the close X
-// outermost —
-// mirrored with the sidebar-side preference as a whole (the cluster
-// rides the edge away from the drawer in both states). The SAME class
-// serves the wide header row (the stage mounts one or the other per
-// breakpoint) — the phone-only behavior is scoped to tablet-down below;
-// the wide-specific split/cluster rules live in the wide block above.
+// The generic one-line FV header — ONE contract on every breakpoint
+// (the base block above carries the cells, the mirror and the slot
+// rules). Phone-only chrome: the sticky under-scroll guard — the row
+// pins above the scroller (a no-op while no column ancestor scrolls),
+// and the empty stretches never block touches.
 .fv-header {
-  // The layout molecules carry the row: phone the two-cluster spread
-  // (l-spread on the element) — the control cluster (gear, scroll, back,
-  // close) leads, the lead-only cell rides the opposite end. The sidebar
-  // MIRROR is one container flip below — the molecule can't know the
-  // stage state; DOM order stays static (end first, side second), no
-  // per-state reordering. Wide: l-row--split (dropdowns lead, actions
-  // ride right).
-  min-width: 0;
-
   @include tablet-down {
     position: sticky;
     top: 0;
     z-index: 1;
-    // The empty stretches never block touches — only controls do. Phone
-    // only: the wide row is the click guard for the WHOLE bar (no object
-    // may open underneath).
     pointer-events: none;
 
     > * {
       pointer-events: auto;
     }
-
-    .focus-stage.is-sidebar-left & {
-      // Mirror: the control cluster swaps to the drawer-opposite edge —
-      // the second track; space-between pins it to the row's end edge
-      // (also when no lead cell exists). DOM order stays static.
-      > .fv-header__end {
-        grid-column: 2;
-      }
-    }
-
-    // A slot costs a gap even when nothing rides in it — the
-    // scroll-top's [hidden] flips and the composer's never-filled back
-    // slot must not buy whitespace between the visible cluster buttons.
-    // A slot without a visible child drops out entirely (reappears with
-    // its button). Desktop runs the same model via the base block's
-    // desktop rule.
-    .fv-header__slot:not(:has(> :not([hidden]))) {
-      display: none;
-    }
-  }
-
-  // The CONTROL cluster: the gear sits innermost, the close pins the
-  // OUTER edge in every mirror state, the slots sit between (empty
-  // slots drop out — no gaps).
-  // DOM order is [gear, scroll slot, back slot, close]; the default
-  // (sidebar right) cell rests at the row start (left edge), so the
-  // packing reverses (close outermost at the left edge, the gear
-  // innermost — the mirror of the sidebar-left reading). The RTL inline
-  // direction reverses the auto-column order (the grid row-reverse);
-  // the children reset to LTR so labels and logical margins stay
-  // untouched.
-  // Sidebar left moves the cell to the right edge and the natural
-  // order reads Settings - Top - Back - Close.
-  .fv-header__end {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: calc($gap / 2);
-    direction: rtl;
-
-    > * {
-      direction: ltr;
-    }
-  }
-
-  // Sidebar-edge cell: ONLY the current detail's optional lead (the
-  // composer's tab selector pill) — the gear moved into the control
-  // cluster. DOM order stays [lead]; the default (sidebar right) row
-  // puts the lead at the outer edge. Content-sized column, single
-  // child — the parent's spread carries the edge placement.
-  .fv-header__side {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: calc($gap / 2);
-
-    // The portaled tab selector: content-sized pill, never stretches
-    // into the cluster (the timeline header's dropdowns cell owns its
-    // own fill rules — this cluster only packs).
-    > .tabs {
-      min-width: 0;
-    }
-  }
-
-  .focus-stage.is-sidebar-left & .fv-header__end {
-    direction: ltr;
   }
 }
 
@@ -1372,6 +1205,23 @@ aside.focus-sidebar section.inspectors {
     width: 100%;
   }
 
+  // The generic form__row--oneline template hands the control track
+  // minmax(0, 1fr) — full width, right for inputs. In these narrow
+  // sidebar rows it stretched the dropdown triggers (Account/Theme/
+  // Workspace). Drop the template here so every row behaves like the
+  // sidebar-side-switcher row: label left, control flush right at its
+  // own content width.
+  > .form__row--oneline {
+    grid-template-columns: none;
+  }
+
+  // Content-sized triggers need the label cap back (the shell-wide
+  // max-width: none override below was for the stretched rows) — a long
+  // account name must not blow the narrow panel open.
+  > .form__row--oneline .account-switcher .nn-dropdown__label {
+    max-width: 120px;
+  }
+
   // Same muted label look as the switchers' own labels — the form__row
   // label style is the v1 pink. margin-bottom: 0 beats the form__row
   // label rule on specificity (it would offset the centered label).
@@ -1570,15 +1420,6 @@ aside.focus-sidebar section.meta {
   @include custom-scrollbar;
 }
 
-// Focus-scoped overrides: the embedded views keep their classic structure,
-// but the classic pcc spacing (right padding) is v1-only — the focus column
-// manages its own spacing. html-prefixed to outrank the phone padding rule
-// in _view-content.scss (same specificity, later source order wins) — the
-// focus column's spacing must hold on phone too.
-html.ui--focus .view-content {
-  padding: 0;
-}
-
 // Focus flow root (v2): the element that wraps a slot-scrolled view's
 // whole content at natural height. Chromium excludes the scroll
 // container's own padding-bottom from its scroll extent, so the slot
@@ -1588,41 +1429,26 @@ html.ui--focus .view-content {
 // their height:100% roots shrink with the slot's content box.
 // (.back-padder, the v1 relic these roots also carry, stays untouched —
 // the optional back-button padding is v1 business; v2 marks the roots
-// with its own class. The extra .view-content descendant beats the v1
-// `.view-content > .back-padder` clearance (same value family, later
-// source order) so the v2 amount wins on shared roots.)
-.ui--focus .view-content .focus-flow-root {
+// with its own class.)
+.view-content .focus-flow-root {
   padding-bottom: $fv-padding-bottom;
 }
 
-// The classic note-card hover panel is a v1 feed affordance — the shell's
-// timeline cards stay flat on hover.
-.ui--focus .note-card:hover {
-  background: transparent;
-  border-bottom-color: var(--color-2);
-}
-
 // FV headings (helpers/focusViewHeader.ts): ONE unified style hook —
-// h1.fv.fv--<object-name>. Screen-reader-only in classic (v1) at every
-// breakpoint — the visible domain heading is a Focus-Shell feature
-// (v2 tablet 768–1023); v2 phone hides it with every content h1 (the
-// tablet-down rule below). Gated on the html class, so the modes stay
-// consistent at every screen size (v1: never visible — the v1.9.14
-// contract; the ungated tablet-big unhide was the regression).
+// h1.fv.fv--<object-name>. Phone: sr-only (the visible domain heading
+// returns as the flat cell header from tablet-big up).
 .fv {
   @extend %visually-hidden;
 
   @include tablet-big {
-    html.ui--focus & {
-      position: static;
-      width: auto;
-      height: auto;
-      margin: 0 0 $gap 0;
-      padding: 0;
-      overflow: visible;
-      clip: auto;
-      white-space: normal;
-    }
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 $gap 0;
+    padding: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
   }
 
   // Social timeline desktop (≥1024): the H1 returns to the sr-only
@@ -1630,7 +1456,7 @@ html.ui--focus .view-content {
   // identity there (user decision). Higher specificity than the unhide
   // above; every unhidden property is re-hidden (sr-only values;
   // @extend across media queries is not possible).
-  html.ui--focus &.fv--social-media {
+  &.fv--social-media {
     @include desktop {
       position: absolute;
       width: 1px;
@@ -1653,7 +1479,12 @@ html.ui--focus .view-content {
 // (Selector on ONE line: a line break inside the :not() chain would
 // compile to descendant combinators and gut the opt-outs.)
 @include tablet-down {
-  .focus-content__content h1:not(.article-title):not(.listing-read__title):not(.listing-view__title):not(.profile-name):not(.article-editor__preview-title):not(.zapstore-app__name):not(.live-stream-detail__title) {
+  .focus-content__content
+    h1:not(.article-title):not(.listing-read__title):not(
+      .listing-view__title
+    ):not(.profile-name):not(.article-editor__preview-title):not(
+      .zapstore-app__name
+    ):not(.live-stream-detail__title) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1700,23 +1531,6 @@ html.ui--focus .view-content {
     height: auto;
     min-height: 0;
   }
-}
-
-// Article composer (v2): the form rows speak the note-composer voice —
-// placeholders carry the field names, the labels stay for screen
-// readers only (the a11y association stays intact). The Published-at
-// row keeps its state span visible (data-published-at-label); the slug
-// input's title attribute carries the identifier warning.
-html.ui--focus .article-editor .form__row > label {
-  @extend %visually-hidden;
-}
-
-// The relay globe sits in the footer's split row — the row's gap does
-// the spacing; the base margin (modal-header spacing next to the
-// client-tag icon) would double it. v1 keeps the margin.
-html.ui--focus .article-editor .post-note-relay-selector,
-html.ui--focus .video-editor .post-note-relay-selector {
-  margin-inline-start: 0;
 }
 
 // TEMP: the Focus-UI switch inside ED-t, until settings get their place in

@@ -62,7 +62,7 @@ export class RawEventModal {
     container.className = 'raw-event-modal';
     container.innerHTML = `
       <div class="raw-event-modal__actions">
-        <button class="btn btn--copy-json" type="button">
+        <button class="btn-v2 btn-v2--filled btn--copy-json" type="button">
           <svg width="16" height="16"><use href="#icon-copy"/></svg>
           Copy JSON
         </button>

@@ -12,21 +12,15 @@ import { AuthService } from '../../services/AuthService';
 import { SystemLogger } from '../../services/SystemLogger';
 import { Router } from '../../services/Router';
 import { PlatformService } from '../../services/PlatformService';
-import { LayoutService } from '../../services/LayoutService';
+import { readScreenSizeSentinel } from '../../helpers/screenSize';
+import { getFocusUiAuthHost } from '../../helpers/focusUiAuthHost';
 import QRCode from 'qrcode';
-
-// Forward declaration to avoid circular dependency
-interface MainLayoutInterface {
-  setUserStatus(npub: string, pubkey: string): void;
-  clearUserStatus(): void;
-}
 
 export class AuthComponent {
   private element: HTMLElement;
   private authService: AuthService;
   private systemLogger: SystemLogger;
   private router: Router;
-  private mainLayout: MainLayoutInterface | null = null;
   private currentUser: { npub: string; pubkey: string } | null = null;
   private nostrConnectCancel: (() => void) | null = null;
   /** Stored nostrconnect:// URI for the active session — used by the
@@ -34,11 +28,10 @@ export class AuthComponent {
    *  Amber via Android intent without scanning a QR code. */
   private nostrConnectUri: string | null = null;
 
-  constructor(mainLayout?: MainLayoutInterface) {
+  constructor() {
     this.authService = AuthService.getInstance();
     this.systemLogger = SystemLogger.getInstance();
     this.router = Router.getInstance();
-    this.mainLayout = mainLayout || null;
 
     // Check session BEFORE creating UI
     this.currentUser = this.authService.getCurrentUser();
@@ -68,7 +61,7 @@ export class AuthComponent {
             <span class="user-indicator">○</span>
             <span class="user-display">${_('Not logged in')}</span>
           </div>
-          <button class="btn btn--mini" type="button" data-action="show-login">${_('Login')}</button>
+          <button class="btn-v2 btn-v2--filled" type="button" data-action="show-login">${_('Login')}</button>
         </div>
       `;
     }
@@ -98,7 +91,7 @@ export class AuthComponent {
     // Cancel any previous nostrconnect session
     this.cancelNostrConnect();
 
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     const platform = PlatformService.getInstance();
@@ -110,8 +103,7 @@ export class AuthComponent {
     // (responsive devtools). The login UI then collapses the QR section
     // and offers a deep-link Amber button instead.
     const isMobileLayout =
-      platform.isAndroid ||
-      LayoutService.getInstance().getCurrentMode() === 'phone';
+      platform.isAndroid || readScreenSizeSentinel() === 'phone';
     // Single Amber button — same label everywhere. Handler branches on
     // platform: Capacitor APK uses the NIP-55 plugin (direct intent),
     // mobile-web uses the nostrconnect:// deep-link (Amber registered as
@@ -140,19 +132,19 @@ export class AuthComponent {
 
         <section class="auth-section auth-section--primary">
           <div class="auth-primary-action ${!isDesktop ? 'hidden' : ''}">
-            <button class="btn btn--large" data-action="use-key-signer">
+            <button class="btn-v2 btn-v2--filled" data-action="use-key-signer">
               🔑 ${_('Use NoorSigner')}
             </button>
             <p class="auth-hint">${_('Secure local key signer')}</p>
           </div>
           <div class="auth-primary-action ${!showAmber ? 'hidden' : ''}">
-            <button class="btn btn--large" data-action="use-amber" ${amberStartsDisabled ? 'disabled' : ''}>
+            <button class="btn-v2 btn-v2--filled" data-action="use-amber" ${amberStartsDisabled ? 'disabled' : ''}>
               🔑 ${_('Use Amber')}
             </button>
             <p class="auth-hint">${_('NIP-55 Android signer')}</p>
           </div>
           <div class="auth-primary-action ${!showBrowserExtBig ? 'hidden' : ''}">
-            <button class="btn btn--large" data-action="use-browser-ext-signer">
+            <button class="btn-v2 btn-v2--filled" data-action="use-browser-ext-signer">
               🔑 ${_('Use Browser extension')}
             </button>
             <p class="auth-hint">${_('Extension handles signing')}</p>
@@ -187,7 +179,7 @@ export class AuthComponent {
               data-input="bunker"
               autocomplete="off"
             />
-            <button class="btn" data-action="connect-bunker">${_('Connect')}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="connect-bunker">${_('Connect')}</button>
           </div>
         </section>
 
@@ -296,6 +288,16 @@ export class AuthComponent {
   /**
    * Cancel active nostrconnect session
    */
+  /**
+   * Render root for all auth screens: the shell's stage slot under v2
+   * (helpers/focusUiAuthHost.ts), the classic `.primary-content`
+   * container otherwise. Every screen renders via innerHTML + scoped
+   * queries, so one root swap covers all of them.
+   */
+  private renderTarget(): HTMLElement | null {
+    return getFocusUiAuthHost() ?? document.querySelector('.primary-content');
+  }
+
   private cancelNostrConnect(): void {
     if (this.nostrConnectCancel) {
       this.nostrConnectCancel();
@@ -307,7 +309,7 @@ export class AuthComponent {
    * Setup listeners for login view
    */
   private setupLoginViewListeners(): void {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     if (!primaryContent) return;
 
     // NoorSigner button (desktop)
@@ -406,10 +408,6 @@ export class AuthComponent {
     this.currentUser = { npub, pubkey };
     this.systemLogger.info('Auth', `Logged in successfully via ${method}`);
 
-    if (this.mainLayout) {
-      this.mainLayout.setUserStatus(npub, pubkey);
-    }
-
     this.updateUI();
     this.clearAddAccountFlag();
     this.router.navigate('/');
@@ -488,7 +486,7 @@ export class AuthComponent {
    * Handle NoorSigner login (desktop)
    */
   private async handleKeySignerLogin(): Promise<void> {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const keySignerBtn = primaryContent?.querySelector(
       '[data-action="use-key-signer"]'
     ) as HTMLButtonElement;
@@ -505,7 +503,7 @@ export class AuthComponent {
 
     if (authSection) {
       cancelBtn = document.createElement('button');
-      cancelBtn.className = 'btn btn--passive';
+      cancelBtn.className = 'btn-v2 btn-v2--outline';
       cancelBtn.textContent = _('Cancel');
       cancelBtn.style.marginTop = '0.5rem';
       cancelBtn.setAttribute('data-action', 'cancel-keysigner');
@@ -570,7 +568,7 @@ export class AuthComponent {
    *     completes via the relay subscription opened by `initNostrConnect()`.
    */
   private async handleAmberLogin(): Promise<void> {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const amberBtn = primaryContent?.querySelector(
       '[data-action="use-amber"]'
     ) as HTMLButtonElement;
@@ -622,7 +620,7 @@ export class AuthComponent {
    * Handle Browser Extension login (NIP-07)
    */
   private async handleBrowserExtLogin(): Promise<void> {
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const browserExtBtn = primaryContent?.querySelector(
       '[data-action="use-browser-ext-signer"]'
     ) as HTMLButtonElement;
@@ -654,7 +652,7 @@ export class AuthComponent {
     // Cancel nostrconnect QR listener before using bunker:// input
     this.cancelNostrConnect();
 
-    const primaryContent = document.querySelector('.primary-content');
+    const primaryContent = this.renderTarget();
     const bunkerInput = primaryContent?.querySelector(
       '[data-input="bunker"]'
     ) as HTMLInputElement;
@@ -703,11 +701,6 @@ export class AuthComponent {
 
     // Update own UI first (before MainLayout clears)
     this.updateUI();
-
-    // Clear main layout user status (will re-mount this component)
-    if (this.mainLayout) {
-      this.mainLayout.clearUserStatus();
-    }
   }
 
   /**
@@ -766,9 +759,6 @@ export class AuthComponent {
 
         // Set user status immediately
         this.currentUser = currentUser;
-        if (this.mainLayout) {
-          this.mainLayout.setUserStatus(currentUser.npub, currentUser.pubkey);
-        }
 
         // Try to restore signer connection
         const restored = await this.authService.restoreExtensionConnection();

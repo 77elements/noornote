@@ -4,8 +4,8 @@
  * GLUE ONLY -- no business logic. All logic lives in services.
  */
 
-import { MainLayout } from './components/layout/MainLayout';
 import { Router } from './services/Router';
+import { KeyboardShortcutManager } from './services/KeyboardShortcutManager';
 import { NavigationDispatcher } from './services/NavigationDispatcher';
 import { AppState } from './services/AppState';
 import { AuthService } from './services/AuthService';
@@ -18,6 +18,7 @@ import { ConnectivityService } from './services/ConnectivityService';
 import { OfflineOverlay } from './components/system/OfflineOverlay';
 import { CollapsibleManager } from './components/ui/note-features/CollapsibleManager';
 import { TextSelectionToolbar } from './components/ui/TextSelectionToolbar';
+import { DMToastNotifier } from './services/dm/DMToastNotifier';
 import { FontSizeService } from './services/FontSizeService';
 import { ThemeService } from './services/ThemeService';
 import {
@@ -29,12 +30,17 @@ import { PostLoginService } from './services/PostLoginService';
 import { closeAllPerAccountDatabases } from './services/persistence/NoorDB';
 import { AddonLoader } from './addons/AddonLoader';
 import { registerCoreAddons } from './addons/registerAddons';
+import {
+  applyFocusUi,
+  registerLoadHudTrigger,
+  isFocusUiActive,
+  isFocusDomainHidden,
+} from './helpers/focusUiSetting';
 import { ensurePersistentStorage } from './helpers/ensurePersistentStorage';
 import { ModuleLoader } from './core/ModuleLoader';
 import { registerCoreModules } from './core/registerModules';
 import { decodeNip19 } from './services/NostrToolsAdapter';
 import { hexToNpub } from './helpers/nip19';
-import { isFocusUiActive } from './helpers/focusUiSetting';
 import { _ } from './i18n';
 
 /** Maps viewName to the AppState key that stores the route parameter */
@@ -80,7 +86,12 @@ export class App {
 
     this.setupRoutes();
 
-    this.setupUI();
+    // Focus UI (v2-only since the 2.0 flip): mount the shell FIRST, before
+    // the classic layout DOM is built (it renders hidden underneath and
+    // dies with WP2 — docs/todos/v2-focus-ui.md). Also hosts the secret
+    // keyboard switch `loadmon` (dev Load HUD).
+    applyFocusUi();
+    registerLoadHudTrigger();
 
     this.setupEventListeners();
 
@@ -101,6 +112,24 @@ export class App {
     CollapsibleManager.init();
     FontSizeService.getInstance();
     ThemeService.getInstance();
+
+    // DM toasts on incoming DMs from unknown senders (they land in the
+    // Unknown tab; known senders only bump the sidebar diode). Singleton
+    // with reset(); instance lives for the app's lifetime. Hidden objects
+    // (v2): with the Messages object hidden, DMs are shut down entirely —
+    // the notifier stays down until the object is restored (live via
+    // focus:objects-hidden-changed).
+    DMToastNotifier.reset();
+    if (!isFocusDomainHidden('messages')) {
+      DMToastNotifier.getInstance();
+    }
+    this.eventBus.on('focus:objects-hidden-changed', data => {
+      if (isFocusUiActive() && !!data?.hidden?.includes('messages')) {
+        DMToastNotifier.reset();
+      } else {
+        DMToastNotifier.getInstance();
+      }
+    });
 
     // Offline publish queue (M6.1): must exist before any publish can fail —
     // listens for `publish:failed-all` and persists signed events for retry.
@@ -235,7 +264,12 @@ export class App {
     const isLoggedIn = this.authService.hasValidSession();
 
     const targetPath = await this.resolveTargetPath(isLoggedIn, intendedURL);
-    this.router.navigate(targetPath);
+    // force: under Electron (file://) the shell's boot canonicalization
+    // (focusShell syncFromUrl fallback → replaceUrl('/')) claims '/' as
+    // currentPath WITHOUT route resolution — a plain navigate('/') would
+    // early-return and the auth gate (requiresAuth → /login / /welcome)
+    // would never run, leaving the user on the SV instead of the login.
+    this.router.navigate(targetPath, true);
 
     // If user is already logged in from session restore, start services explicitly.
     // user:login may have been emitted before setupEventListeners() registered the handler.
@@ -255,10 +289,6 @@ export class App {
           currentUser.npub
         );
         await ModuleLoader.getInstance().awaitReady();
-
-        // Restore the secondary pane (scc) from ?scc= now that the layout,
-        // modules and session are ready (lists/views need a logged-in user).
-        this.viewMountingService.getMainLayout()?.restoreSccFromUrl();
       }
     }
 
@@ -614,6 +644,17 @@ export class App {
       undefined,
       true
     );
+    // The flat DM composer (v2-only, like /timeline/new-note): classic
+    // navigates home — the v1 DM modal is gone.
+    this.registerRoute(
+      '/messages/new-message',
+      'new-message',
+      'new-message',
+      'nmv',
+      true,
+      undefined,
+      true
+    );
     this.registerRoute(
       '/notifications',
       'notifications',
@@ -958,7 +999,7 @@ export class App {
       true
     );
     this.registerRoute(
-      '/follower-notification',
+      '/follower-alerts',
       'addon-follower-notification',
       'addon-follower-notification',
       'adv',
@@ -1076,21 +1117,29 @@ export class App {
       'faces',
       true
     );
-    // /addons (no slug) → overview page with all addon tiles
-    this.registerRoute(
+    // /addons (no slug) → the addons OVERVIEW page (AddonsOverviewView,
+    // docs/features/addons-overview-page.md) is retired: v2 hosts addons
+    // as focus objects, there is no overview concept anymore. The route
+    // registration stays ONLY as a guard — the nip19 catch-all
+    // ('/:entity') would otherwise hijack the bare path as an entity
+    // (same reason /search and /recipes keep guard callbacks) — and
+    // lands home on both UIs.
+    this.router.register(
       '/addons',
-      'addons-overview',
-      'addons-overview',
-      'adv',
+      () => {
+        void this.router.navigate('/');
+      },
+      'addons',
       true
     );
     // Alias: the Router matches patterns exactly (^…$), so a trailing slash
     // (typed URLs, external links) gets its own registration.
-    this.registerRoute(
+    this.router.register(
       '/addons/',
-      'addons-overview',
-      'addons-overview',
-      'adv',
+      () => {
+        void this.router.navigate('/');
+      },
+      'addons',
       true
     );
     // /lists → overview page with one tile per list (Bookmarks/Follows/Muted/Tribes).
@@ -1204,20 +1253,14 @@ export class App {
 
   // ─── UI & Event Listeners ────────────────────────────────────────────
 
-  private setupUI(): void {
-    if (!this.appElement) return;
-
-    const mainLayout = new MainLayout();
-    this.appElement.appendChild(mainLayout.getElement());
-    this.viewMountingService.setMainLayout(mainLayout);
-  }
-
   private setupEventListeners(): void {
     document.addEventListener('visibilitychange', () => {
       void this.handleVisibilityChange();
     });
     this.setupExternalLinkHandler();
     this.setupHashtagClickHandler();
+    this.setupMentionLinkHandler();
+    this.setupSearchShortcut();
     void this.setupDeepLinkHandler();
 
     // Mouse-selection driven NIP-84 highlight trigger (desktop only).
@@ -1228,23 +1271,10 @@ export class App {
       void this.postLoginService.handleLogin(data);
     });
 
-    this.eventBus.on('relays:updated', () => {
-      this.viewMountingService.destroyTimelineCache();
-      const viewState = this.appState.getState('view');
-      if (viewState?.currentView === 'timeline') {
-        void this.viewMountingService.mountView('timeline');
-      }
-    });
-
     this.eventBus.on('user:logout', () => {
       closeAllPerAccountDatabases();
       destroyDiagnosticLogger();
       this.postLoginService.resetLoginState();
-      this.viewMountingService.destroyAllCaches();
-      const primaryContent = document.querySelector('.primary-content');
-      if (primaryContent) {
-        primaryContent.innerHTML = '';
-      }
       this.router.navigate('/login');
     });
 
@@ -1427,6 +1457,37 @@ export class App {
       const tag = (hashtagEl as HTMLElement).dataset.tag;
       if (tag) {
         this.eventBus.emit('hashtagSearch:start', { hashtag: tag });
+      }
+    });
+  }
+
+  /**
+   * Cmd+K / Ctrl+K: the Search object (v2 start view) owns search — the
+   * shortcut navigates to its URL and the stage focuses it.
+   */
+  private setupSearchShortcut(): void {
+    KeyboardShortcutManager.getInstance().registerSearchModalCallback(() => {
+      Router.getInstance().navigate('/search');
+    });
+  }
+
+  /**
+   * Raw <a href="/profile/…"> links (rendered note content) navigate via
+   * the Router — under the Focus UI the stage re-derives its state from
+   * the URL and morphs to the Profile object. The .sidebar exclude keeps
+   * the classic sidebar's own profile link handlers from double-firing.
+   */
+  private setupMentionLinkHandler(): void {
+    document.addEventListener('click', e => {
+      const target = e.target as HTMLElement;
+      const link = target.closest('a[href^="/profile/"]') as HTMLAnchorElement;
+      if (!link) return;
+      if (link.closest('.sidebar')) return;
+
+      e.preventDefault();
+      const href = link.getAttribute('href');
+      if (href) {
+        Router.getInstance().navigate(href);
       }
     });
   }

@@ -1231,7 +1231,7 @@ export class ProfileFollowManager {
     // Already following - show unfollow button
     if (this.isFollowingState) {
       return `
-        <button class="btn btn--passive follow-action-btn follow-action-btn--unfollow" data-action="unfollow">
+        <button class="btn-v2 btn-v2--filled follow-action-btn follow-action-btn--unfollow" data-action="unfollow">
           Unfollow
         </button>
       `;
@@ -1240,7 +1240,7 @@ export class ProfileFollowManager {
     // Not following - show follow button (with dropdown if private follows enabled)
     if (!isPrivateFollowsEnabled()) {
       return `
-        <button class="btn follow-action-btn" data-action="follow">
+        <button class="btn-v2 btn-v2--outline follow-action-btn" data-action="follow">
           Follow
         </button>
       `;
@@ -1248,7 +1248,7 @@ export class ProfileFollowManager {
 
     return `
       <div class="follow-dropdown-container">
-        <button class="btn follow-action-btn" id="follow-btn-dropdown">
+        <button class="btn-v2 btn-v2--outline follow-action-btn" id="follow-btn-dropdown">
           Follow
           <svg width="12" height="12" style="margin-inline-start: 4px;"><use href="#icon-chevron-down"/></svg>
         </button>
@@ -2138,14 +2138,14 @@ export class FollowListManager {
       // Render container with sticky header, controls and list
       container.innerHTML = `
         ${this.renderControlButtons()}
-        <div class="follows-header l-spread">
+        <div class="follows-header l-row--split">
           <h2 class="small follows-stats">
             ${_('Following: %s', this.totalFollowing)}${this.extended ? ` | ${_('Mutuals:')} <span class="mutual-count">...</span> (<span class="mutual-percentage">...</span>%)` : ''}
           </h2>
           ${this.extended?.renderCheckForChangesHtml() ?? ''}
         </div>
         <div class="follows-sort-controls">
-          <a href="#" class="follows-sort-controls__load-all">${_('Load all')}</a>
+          <button type="button" class="btn-v2 btn-v2--outline follows-sort-controls__load-all">${_('Load all')}</button>
           ${
             this.extended
               ? `
@@ -2165,9 +2165,9 @@ export class FollowListManager {
           ${
             this.extended
               ? `
-          <label class="nn-checkbox nn-checkbox--small" data-non-mutuals>
+          <label class="nn-checkbox" data-non-mutuals>
             <input type="checkbox" data-non-mutuals-toggle ${this.showOnlyNonMutuals ? 'checked' : ''} ${this.isFullyLoaded ? '' : 'disabled'}>
-            ${_('Non-mutuals only')}
+            ${_('Non-mutuals')}
           </label>
           `
               : ''
@@ -2375,7 +2375,7 @@ export class FollowListManager {
           </div>
         </div>
       </div>
-      <button class="follow-item__unfollow-btn btn btn--passive btn--medium" data-pubkey="${item.pubkey}">
+      <button class="btn-v2 btn-v2--outline follow-item__unfollow-btn" data-pubkey="${item.pubkey}">
         ${_('Unfollow')}
       </button>
     `;
@@ -3216,7 +3216,7 @@ export class ExternalFollowListManager {
     item: ExternalFollowItemWithProfile
   ): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.className = 'external-follow-item__follow-btn btn btn--medium';
+    btn.className = 'btn-v2 btn-v2--filled external-follow-item__follow-btn';
     btn.dataset.pubkey = item.pubkey;
     btn.textContent = _('Follow');
     btn.addEventListener('click', async e => {
@@ -3235,8 +3235,7 @@ export class ExternalFollowListManager {
     item: ExternalFollowItemWithProfile
   ): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.className =
-      'external-follow-item__unfollow-btn btn btn--medium btn--passive';
+    btn.className = 'btn-v2 btn-v2--outline external-follow-item__unfollow-btn';
     btn.dataset.pubkey = item.pubkey;
     btn.textContent = _('Unfollow');
     btn.addEventListener('click', async e => {

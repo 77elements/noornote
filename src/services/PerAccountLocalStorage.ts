@@ -20,7 +20,6 @@ export const StorageKeys = {
   USER_EVENT_IDS: 'noornote_user_event_ids_map',
   USER_EVENT_ANCESTRY: 'noornote_user_event_ancestry_map',
   ZAP_DEFAULTS: 'noornote_zap_defaults_map',
-  VIEW_TABS_RIGHT_PANE: 'noornote_view_tabs_right_pane_map', // DEPRECATED - use LAYOUT_MODE
 
   // List storage (per-account)
   BOOKMARKS: 'noornote_bookmarks_map',
@@ -45,6 +44,12 @@ export const StorageKeys = {
   // NIP-44-encrypted blob (see SoftMuteService). Distinct from full Mutes so
   // the two systems never entangle in list-sync logic.
   SOFT_MUTED_PUBKEYS: 'noornote_soft_muted_pubkeys_map',
+  // Sus-spam registry — authors auto-classified as spam bots (0 follows).
+  // Record shape { sus: Record<pubkey, { mutedAt }>, whitelist: string[] }.
+  // Local fast-read mirror, synced via kind:30078 NIP-44-encrypted blob
+  // (see SusSpamService). NOT a NIP-51 mute list — real mutes happen only
+  // via "Delete all".
+  SUS_SPAM_REGISTRY: 'noornote_sus_spam_registry',
   // Offline publish queue (M6.1): signed events that failed on ALL target
   // relays, retried on reconnect/login/startup. Per-account isolation is
   // mandatory — a queued note must only ever be delivered by its author.
@@ -83,21 +88,17 @@ export const StorageKeys = {
   HIDE_HIGHLIGHTS_USERS: 'noornote_hide_ext_quotes_users_map', // Record<authorPubkey, true>: per-user override — hide that author's highlights
   SHOW_EXPIRY_NOTICE: 'noornote_show_expiry_notice', // boolean: show "Post expires on …" line under NIP-40 expiring notes (default off)
   SHOW_REACTIONS: 'noornote_show_reactions', // boolean: show followed users' kind:7 reactions as feed entries in the TV
-  LOCAL_SEARCH_ONLY: 'noornote_local_search_only', // boolean: spotlight search restricted to local caches — no relay/Primal request is sent
+  // "Search only in local caches" (per-account): true = the Search object's
+  // search runs ONLY against the local MiniSearch indexes (NoteService LRU +
+  // DMStore plaintext) — no relay/Primal request leaves the device (private).
+  // Same storage binding as the retired Spotlight's toggle (never rename).
+  LOCAL_SEARCH_ONLY: 'noornote_local_search_only',
   SHOW_REACTIONS_USERS: 'noornote_show_reactions_users_map', // Record<authorPubkey, true>: per-user override — show that author's reactions in the TV
   SCC_ARTICLE_EXCERPT_LIMIT: 'noornote_scc_article_excerpt_limit_map',
   // FOAF degree (1, 2, or 3) used to source each article feed surface.
   // 1 = direct follows only; 2 = friends-of-friends; 3 = friends-of-friends-of-friends.
   ARTICLE_FEED_FOAF_DEGREE_MAIN: 'noornote_article_feed_foaf_degree_main_map',
   ARTICLE_FEED_FOAF_DEGREE_SCC: 'noornote_article_feed_foaf_degree_scc_map',
-  LAYOUT_MODE: 'noornote_layout_mode_map', // 'default' | 'right-pane' | 'wide'
-  // Navigation mode (per-account): false (default) = circular nav wheel in the
-  // sidebar, true = the classic linear menu list. See helpers/navModeSetting.ts.
-  CLASSIC_MENU: 'noornote_classic_menu_map',
-  // Focus UI (per-account): false (default) = classic interface, true = v2
-  // Focus Shell. While on, the classic layout modes have no effect.
-  // See helpers/focusUiSetting.ts.
-  FOCUS_UI: 'noornote_focus_ui_map',
   // Focus UI (per-account): user-defined order of the FS grid circles —
   // array of domain ids; unknown ids append in registry order, stale ones
   // are dropped (focusStage.loadOrder). Set by drag & drop on the circles'
@@ -106,18 +107,6 @@ export const StorageKeys = {
   // Focus UI (per-account): circle arrangement in the FOCUSED layout (FV)
   // only — { left: string[], right: string[] } domain-id lists, explicit
   // per-column positions. null (default) = alternating distribution
-  // derived from FOCUS_UI_ORDER. Set by drag & drop in the FV side stacks
-  // (single circles between/above circles, whole-column moves via the
-  // stack handle; reset = null). Independent of FOCUS_UI_ORDER — the SV
-  // grid order is NOT affected. Future secondary objects (widgets) join
-  // the same lists; stale/unknown ids are filtered on load.
-  FOCUS_UI_COLUMN_LAYOUT: 'noornote_focus_ui_column_layout_map',
-  // Focus UI (per-account): widget placement in the FOCUSED layout —
-  // { [widgetId]: { side: 'left' | 'right', index: number } }, index into
-  // the side stack's item flow (0 = above all circles). Default when a
-  // widget is activated: right stack, top. Set by drag & drop on the
-  // widgets' move handles; unlisted widgets render at the default spot.
-  FOCUS_UI_WIDGET_LAYOUT: 'noornote_focus_ui_widget_layout_map',
   // Focus UI (per-account): hidden FS grid objects — array of domain ids the
   // user hid from the SV (validated on load: unknown ids dropped, locked
   // domains (profile) dropped, ids required by a visible object dropped).
@@ -141,19 +130,11 @@ export const StorageKeys = {
   // mobile). Applied via the .is-sidebar-left class on the stage root;
   // the switch lives in section.ui-settings (rides SV ↔ FV).
   FOCUS_UI_STACK_SIDE: 'noornote_focus_ui_stack_side_map',
-  // Top-bar "Arrange positions" switch: while OFF (default) the layout
-  // satellites (circle move/hide, stack tools, widget move) render
-  // hidden. Per-account view preference.
-  FOCUS_UI_ARRANGE_POSITIONS: 'noornote_focus_ui_arrange_positions_map',
-  // Global back bar (per-account): true (default) = show the .nn-back-bar Back
-  // button above the primary content bottom edge. See helpers/backBarSetting.ts.
-  BACK_BAR_ENABLED: 'noornote_back_bar_enabled_map',
 
   // Privacy (per-account)
   CLIENT_TAG_ENABLED: 'noornote_client_tag_enabled_map', // boolean opt-in: add a `client` tag to signed events
 
   // NWC storage preference (per-account)
-  NWC_USE_ENCRYPTED_FILE: 'noornote_nwc_use_encrypted_file_map', // boolean: true = encrypted file, false = keychain
   // NWC encrypted-blob mirror (per-account). The AES-GCM ciphertext (never the
   // plaintext) is mirrored out of the KeychainStorage IndexedDB so it survives
   // WebView IndexedDB eviction; the device key lives in native Filesystem, so this
@@ -206,9 +187,6 @@ export const StorageKeys = {
 
   // Main timeline feed mode — 'latest' | 'latest-replies' (per-account)
   TIMELINE_VIEW: 'noornote_timeline_view_map',
-
-  // Left navigation sidebar collapsed to icons-only (per-account)
-  SIDEBAR_COLLAPSED: 'noornote_sidebar_collapsed_map',
 
   // Onboarding wizard (per-account)
   NEEDS_PROFILE_SETUP: 'noornote_needs_profile_setup_map',
@@ -411,12 +389,6 @@ export const StorageKeys = {
 
 export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
 
-export type LayoutMode =
-  | 'default'
-  | 'right-pane'
-  | 'right-pane-rss'
-  | 'wide'
-  | 'phone';
 export type FontSizeScale = 'small' | 'default' | 'large' | 'x-large';
 
 // Notification priority: 1 = highest (pulsing), 2 = medium (solid), 3 = lowest (hollow)
@@ -454,56 +426,6 @@ export class PerAccountLocalStorage {
     if (!pubkey) return defaultValue;
 
     return this.getForPubkey(key, pubkey, defaultValue);
-  }
-
-  /**
-   * Get layout mode with automatic migration from legacy VIEW_TABS_RIGHT_PANE
-   */
-  public getLayoutMode(): LayoutMode {
-    const pubkey = this.getCurrentPubkey();
-    if (!pubkey) return 'default';
-
-    // Check if LAYOUT_MODE already exists
-    const layoutMode = this.getForPubkey<string>(
-      StorageKeys.LAYOUT_MODE,
-      pubkey,
-      'default'
-    );
-
-    // Migration: 'mobile' was renamed to 'phone' in v0.3.8
-    if (layoutMode === 'mobile') {
-      this.setForPubkey(StorageKeys.LAYOUT_MODE, pubkey, 'phone');
-      return 'phone';
-    }
-
-    // If already set to non-default, return it
-    if (layoutMode !== 'default') {
-      return layoutMode as LayoutMode;
-    }
-
-    // Migration: Check old VIEW_TABS_RIGHT_PANE setting
-    const legacyRightPaneEnabled = this.getForPubkey<boolean>(
-      StorageKeys.VIEW_TABS_RIGHT_PANE,
-      pubkey,
-      false
-    );
-
-    if (legacyRightPaneEnabled) {
-      // Migrate: true → 'right-pane'
-      const migratedMode: LayoutMode = 'right-pane';
-      this.setForPubkey(StorageKeys.LAYOUT_MODE, pubkey, migratedMode);
-      return migratedMode;
-    }
-
-    // Default case: false → 'default'
-    return 'default';
-  }
-
-  /**
-   * Set layout mode
-   */
-  public setLayoutMode(mode: LayoutMode): void {
-    this.set(StorageKeys.LAYOUT_MODE, mode);
   }
 
   /**

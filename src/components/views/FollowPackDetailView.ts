@@ -100,7 +100,7 @@ export class FollowPackDetailView extends View {
         <div class="follow-packs__detail-header">
           ${coverHtml}
           <div class="follow-packs__detail-info">
-            <div class="l-spread">
+            <div class="l-row--split">
               <h2 class="follow-packs__detail-title">${escapeHtml(pack.title)}</h2>
             </div>
             ${pack.description ? `<p class="follow-packs__detail-desc">${escapeHtml(pack.description)}</p>` : ''}
@@ -109,7 +109,7 @@ export class FollowPackDetailView extends View {
               <span class="follow-packs__detail-author-mention"></span>
               ${
                 isLoggedIn
-                  ? `<button class="follow-packs__dm-btn btn-icon" title="${_('Send DM')}">
+                  ? `<button class="follow-packs__dm-btn btn-v2 btn-v2--circle btn-v2--light" title="${_('Send DM')}">
                 <svg width="16" height="16"><use href="#icon-email"/></svg>
               </button>`
                   : ''
@@ -117,7 +117,7 @@ export class FollowPackDetailView extends View {
               <span>${pack.userPubkeys.length} people</span>
             </div>
             <div class="follow-packs__detail-actions">
-              ${isLoggedIn ? `<button class="btn follow-packs__btn-follow-all">${_('Follow All')}</button>` : ''}
+              ${isLoggedIn ? `<button class="btn-v2 btn-v2--filled follow-packs__btn-follow-all">${_('Follow All')}</button>` : ''}
             </div>
           </div>
         </div>
@@ -208,13 +208,14 @@ export class FollowPackDetailView extends View {
       );
       if (isFollowPacksEnabled()) {
         const seeNotesBtn = document.createElement('button');
-        seeNotesBtn.className = 'btn btn--passive follow-packs__btn-see-notes';
+        seeNotesBtn.className =
+          'btn-v2 btn-v2--outline follow-packs__btn-see-notes';
         seeNotesBtn.textContent = _('See Notes');
         actionsContainer.appendChild(seeNotesBtn);
 
         if (isOwner) {
           const editBtn = document.createElement('button');
-          editBtn.className = 'btn btn--secondary follow-packs__btn-edit';
+          editBtn.className = 'btn-v2 btn-v2--outline follow-packs__btn-edit';
           editBtn.textContent = _('Edit List');
           actionsContainer.appendChild(editBtn);
         }

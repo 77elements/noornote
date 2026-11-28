@@ -57,8 +57,11 @@ html {
 
 // Body element
 body {
-  // Prevent horizontal scrolling
-  overflow-x: hidden;
+  // Prevent horizontal scrolling — clip, never hidden: hidden promotes
+  // body itself to a scroll container whose scrollport never scrolls,
+  // which kills every sticky descendant (SV header). clip clips
+  // identically without creating one.
+  overflow-x: clip;
 
   // Background patterns or textures could go here
   background-color: var(--color-1);

@@ -224,13 +224,13 @@ export class CalendarGridView {
     toolbar.innerHTML = `
       <div class="calendar-addon__toolbar-nav">
         <div class="nn-pager">
-          <button class="btn-icon" type="button" data-action="prev" aria-label="${_('Previous')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="prev" aria-label="${_('Previous')}">
             <svg width="20" height="20"><use href="#icon-caret-left"/></svg>
           </button>
           <div class="nn-pager__content">
-            <button class="btn btn--passive btn--mini" type="button" data-action="today">${_('Today')}</button>
+            <button class="btn-v2 btn-v2--outline" type="button" data-action="today">${_('Today')}</button>
           </div>
-          <button class="btn-icon" type="button" data-action="next" aria-label="${_('Next')}">
+          <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="next" aria-label="${_('Next')}">
             <svg width="20" height="20"><use href="#icon-caret-up"/></svg>
           </button>
         </div>
@@ -242,8 +242,8 @@ export class CalendarGridView {
         <button class="tab${this.mode === 'list' ? ' tab--active' : ''}" data-tab="list" type="button">${_('List')}</button>
       </div>
       <div class="l-row--right calendar-addon__toolbar-actions">
-        <button class="btn btn--passive btn--mini" type="button" data-action="calendars">${_('Calendars')}</button>
-        <button class="btn btn--mini" type="button" data-action="new">${_('+ New Event')}</button>
+        <button class="btn-v2 btn-v2--outline" type="button" data-action="calendars">${_('Calendars')}</button>
+        <button class="btn-v2 btn-v2--filled" type="button" data-action="new">${_('+ New Event')}</button>
       </div>
     `;
     this.container.appendChild(toolbar);
@@ -299,8 +299,8 @@ export class CalendarGridView {
           invite.message || invite.coordinate
         )}</span>
         <span class="l-row">
-          <button class="btn btn--success btn--mini" type="button" data-action="accept">${_('Accept')}</button>
-          <button class="btn btn--passive btn--mini" type="button" data-action="dismiss">${_('Dismiss')}</button>
+          <button class="btn-v2 btn-v2--filled" type="button" data-action="accept">${_('Accept')}</button>
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="dismiss">${_('Dismiss')}</button>
         </span>
       `;
       row

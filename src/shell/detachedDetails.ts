@@ -52,4 +52,53 @@ export const DETACHED_DETAILS: Record<string, DetachedDetailFactory> = {
     const view = new AboutView();
     return { el: view.getElement(), destroy: () => view.destroy() };
   },
+  // Ownerless classic DETAILS reachable under the shell from shared
+  // surfaces (profile tab cards, note media cards) and by their deep
+  // links (see parseDetachedUrl) — they own no focus object. Feature
+  // docs: zapstore-integration.md, epub-reader.md, booking-calendar.md,
+  // relay-browser.md.
+  zapstore: async param => {
+    const { ZapstoreAppView } = await import(
+      '../components/views/ZapstoreAppView'
+    );
+    const view = new ZapstoreAppView(param as string);
+    return { el: view.getElement(), destroy: () => view.destroy() };
+  },
+  'epub-reader': async param => {
+    const { EpubReaderView } = await import(
+      '../components/views/EpubReaderView'
+    );
+    const view = new EpubReaderView(param as string);
+    return { el: view.getElement(), destroy: () => view.destroy() };
+  },
+  'profile-booking': async param => {
+    const { ProfileBookingView } = await import(
+      '../components/views/ProfileBookingView'
+    );
+    const view = new ProfileBookingView(param as string);
+    return { el: view.getElement(), destroy: () => view.destroy() };
+  },
+  'relay-browser': async param => {
+    const { RelayBrowserView } = await import(
+      '../components/views/RelayBrowserView'
+    );
+    const view = new RelayBrowserView(param as string);
+    return { el: view.getElement(), destroy: () => view.destroy() };
+  },
+};
+
+/**
+ * History route per detached view type — pushFocusUrl on open (the
+ * global back unwinds via syncFromUrl). Routes mirror the classic ones
+ * (the Router route callbacks stay for the guard/Logged-out parity);
+ * factory params are the raw/decoded values, encoding happens only here.
+ */
+export const DETACHED_ROUTES: Record<string, (param?: string) => string> = {
+  'single-note': param => `/note/${param}`,
+  article: param => `/article/${param}`,
+  about: () => '/about',
+  zapstore: param => `/zapstore/${param}`,
+  'epub-reader': param => `/reader/${encodeURIComponent(param ?? '')}`,
+  'profile-booking': param => `/profile/${param}/book`,
+  'relay-browser': param => `/relay/${encodeURIComponent(param ?? '')}`,
 };

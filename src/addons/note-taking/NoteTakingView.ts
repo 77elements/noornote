@@ -33,13 +33,13 @@ export class NoteTakingView extends View {
     this.container.className = 'note-taking';
     this.container.innerHTML = `
       <div class="note-taking__toolbar">
-        <button type="button" class="btn-icon" data-action="sync" title="${_('Sync now')}" aria-label="${_('Sync now')}">
+        <button type="button" class="btn-v2 btn-v2--circle btn-v2--light" data-action="sync" title="${_('Sync now')}" aria-label="${_('Sync now')}">
           <svg width="18" height="18"><use href="#icon-sync"/></svg>
         </button>
         <a href="#" data-action="backup">${_('Backup notes')}</a>
         <a href="#" data-action="restore">${_('Restore notes')}</a>
         <input type="search" class="input note-taking__search-input" placeholder="${_('Search notes…')}" aria-label="${_('Search notes')}" />
-        <button type="button" class="btn" data-action="new-note">
+        <button type="button" class="btn-v2 btn-v2--filled" data-action="new-note">
           <svg width="16" height="16"><use href="#icon-plus"/></svg>
           ${_('New note')}
         </button>
@@ -343,7 +343,7 @@ export class NoteTakingView extends View {
           ${note.body ? `<div class="note-taking-card__body">${escapeHtml(note.body)}</div>` : ''}
           ${checklist}
         </div>
-        ${isLong ? `<button type="button" class="btn btn--mini note-taking-card__more">${_('See more')}</button>` : ''}`
+        ${isLong ? `<button type="button" class="btn-v2 btn-v2--filled note-taking-card__more">${_('See more')}</button>` : ''}`
       : '';
     const colored = isAccentColor(note.color);
     const colorClass = colored ? ` note-taking-color-${note.color}` : '';

@@ -56,10 +56,10 @@ export class NewFolderModal {
           autocomplete="off"
         />
         <div class="new-folder-modal__actions">
-          <button type="button" class="btn btn--passive" id="new-folder-cancel-btn">
+          <button type="button" class="btn-v2 btn-v2--outline" id="new-folder-cancel-btn">
             ${_('Cancel')}
           </button>
-          <button type="button" class="btn" id="new-folder-confirm-btn">
+          <button type="button" class="btn-v2 btn-v2--filled" id="new-folder-confirm-btn">
             ${_('Create')}
           </button>
         </div>

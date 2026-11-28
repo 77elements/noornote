@@ -293,8 +293,15 @@ label {
 .nn-checkbox {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  // The control circle keeps a quarter-gap to the label text — the
+  // tracks would otherwise touch (base template and content-sized
+  // pills alike).
+  column-gap: calc($gap / 4);
   align-items: center;
-  padding: calc($gap * 0.75) calc($gap * 1.25);
+  // Fixed 32px control height: the checkbox lines up with the other
+  // 32px row controls (inputs, btn-v2) in mixed control rows.
+  height: $gap * 2;
+  padding: 0 calc($gap * 1.25);
   @extend %bg-section;
   border: none;
   border-radius: $radius-pill;
@@ -382,6 +389,8 @@ label {
     grid-template-columns: 1fr auto;
     align-items: center;
     row-gap: calc($gap / 2);
+    // The description row grows beyond the 32px control band.
+    height: auto;
   }
 
   &__desc {
@@ -390,33 +399,5 @@ label {
     @extend %small;
     color: var(--color-3);
     line-height: 1.4;
-  }
-
-  // Small variant — compact 13px row for inline filter controls
-  &--small {
-    padding: 0 calc($gap / 2);
-    gap: calc($gap / 4);
-    @extend %small;
-    background: none;
-    color: var(--color-4);
-
-    &:hover {
-      background: none;
-      color: var(--color-5);
-    }
-
-    input[type='checkbox'] {
-      width: 13px;
-      height: 13px;
-
-      // Thinner ring for the 13px control (1.5px would crowd it)
-      &::before {
-        border-width: 1px;
-      }
-
-      &:checked::after {
-        font-size: 11px;
-      }
-    }
   }
 }

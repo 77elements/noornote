@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   canHideObject,
+  FOCUS_HIDE_EFFECTS,
+  hideBlockReason,
+  hideImpact,
   sanitizeHiddenIds,
   visibleDomainIds,
 } from './focusDependencyGraph';
 
 /**
  * Registry stub mirroring the FOCUS_DOMAINS ids (subset + edge-less ids).
- * The graph data under test lives in FOCUS_DOMAIN_REQUIRES/LOCKED_DOMAINS.
+ * The graph data under test lives in FOCUS_DOMAIN_REQUIRES/LOCKED_DOMAINS
+ * and FOCUS_HIDE_EFFECTS.
  */
 const ALL_IDS = [
   'social',
@@ -21,6 +25,19 @@ const ALL_IDS = [
   'bookmarks',
   'profile',
   'bulk-delete',
+];
+
+/**
+ * Full registry for the hide-impact tests — adds the edge-less domains
+ * that carry FOCUS_HIDE_EFFECTS rows (tribes has an edge, so it stays
+ * out of the ALL_IDS scenarios above on purpose).
+ */
+const GATE_IDS = [
+  ...ALL_IDS,
+  'tribes',
+  'custom-emojis',
+  'scheduled-posts',
+  'search',
 ];
 
 describe('canHideObject', () => {
@@ -54,6 +71,44 @@ describe('canHideObject', () => {
 
   it('keeps notifications blocked while articles alone is visible', () => {
     expect(canHideObject('notifications', ALL_IDS, ['social'])).toBe(false);
+  });
+});
+
+describe('hideBlockReason', () => {
+  it('reports locked domains with their fixed reason', () => {
+    const reason = hideBlockReason('profile', ALL_IDS, []);
+    expect(reason?.kind).toBe('locked');
+    expect(reason && reason.kind === 'locked' && reason.reason).toContain(
+      'Login'
+    );
+  });
+
+  it('names the visible requirers of a required domain', () => {
+    const reason = hideBlockReason('notifications', ALL_IDS, []);
+    expect(reason).toEqual({
+      kind: 'required',
+      requirers: ['social', 'articles', 'media', 'recipes'],
+    });
+  });
+
+  it('shrinks the requirer list as requirers hide', () => {
+    const hidden = ['social', 'articles'];
+    expect(hideBlockReason('notifications', ALL_IDS, hidden)).toEqual({
+      kind: 'required',
+      requirers: ['media', 'recipes'],
+    });
+  });
+
+  it('returns null for a hideable domain', () => {
+    expect(hideBlockReason('bulk-delete', ALL_IDS, [])).toBeNull();
+    expect(
+      hideBlockReason('notifications', ALL_IDS, [
+        'social',
+        'articles',
+        'media',
+        'recipes',
+      ])
+    ).toBeNull();
   });
 });
 
@@ -118,5 +173,65 @@ describe('sanitizeHiddenIds', () => {
   it('accepts non-array storage as empty', () => {
     expect(sanitizeHiddenIds(ALL_IDS, null)).toEqual([]);
     expect(sanitizeHiddenIds(ALL_IDS, 'nope')).toEqual([]);
+  });
+});
+
+describe('FOCUS_HIDE_EFFECTS / hideImpact', () => {
+  it('references only registry ids, with complete and unique rows', () => {
+    for (const e of FOCUS_HIDE_EFFECTS) {
+      expect(GATE_IDS).toContain(e.domainId);
+      expect(e.consumer.length).toBeGreaterThan(0);
+      expect(e.effect.length).toBeGreaterThan(0);
+      expect(e.gate.length).toBeGreaterThan(0);
+      expect(['affordance', 'machinery']).toContain(e.kind);
+    }
+    const keys = FOCUS_HIDE_EFFECTS.map(
+      e => `${e.domainId}|${e.consumer}|${e.effect}`
+    );
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('answers the hide question for search (soft dependency)', () => {
+    const impact = hideImpact('search', GATE_IDS, []);
+    expect(impact.hardBlocked).toBe(false);
+    expect(impact.effects).toHaveLength(1);
+    expect(impact.effects[0].consumer).toBe('ProfileView');
+    expect(impact.effects[0].kind).toBe('affordance');
+  });
+
+  it('answers the hide question for bookmarks (affordances + machinery)', () => {
+    const impact = hideImpact('bookmarks', GATE_IDS, []);
+    expect(impact.hardBlocked).toBe(false);
+    expect(impact.effects).toHaveLength(4);
+    expect(impact.effects.some(e => e.kind === 'machinery')).toBe(true);
+  });
+
+  it('answers the hide question for custom-emojis (composer + pickers)', () => {
+    const impact = hideImpact('custom-emojis', GATE_IDS, []);
+    expect(impact.hardBlocked).toBe(false);
+    expect(impact.effects).toHaveLength(2);
+    expect(impact.effects.map(e => e.kind)).toEqual([
+      'affordance',
+      'machinery',
+    ]);
+  });
+
+  it('flags hard-blocked domains (notifications, profile)', () => {
+    expect(hideImpact('notifications', GATE_IDS, []).hardBlocked).toBe(true);
+    expect(hideImpact('profile', GATE_IDS, []).hardBlocked).toBe(true);
+  });
+
+  it('no longer flags a domain already hidden (block freed)', () => {
+    const hidden = [
+      'social',
+      'articles',
+      'media',
+      'recipes',
+      'marketplace',
+      'live-streams',
+    ];
+    expect(hideImpact('notifications', GATE_IDS, hidden).hardBlocked).toBe(
+      false
+    );
   });
 });

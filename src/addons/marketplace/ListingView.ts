@@ -97,7 +97,7 @@ export class ListingView extends View {
 
       this.container.innerHTML = `
         <div class="listing-view">
-          <button class="listing-view__back btn btn--medium btn--passive" data-action="back">← Back to Marketplace</button>
+          <button class="btn-v2 btn-v2--outline listing-view__back" data-action="back">← Back to Marketplace</button>
 
           <div class="listing-view__images"></div>
 
@@ -127,7 +127,7 @@ export class ListingView extends View {
           </div>
 
           <div class="listing-view__actions">
-            <button class="btn btn--primary listing-view__contact-btn" data-pubkey="${event.pubkey}">${_('Contact Seller')}</button>
+            <button class="btn-v2 btn-v2--filled listing-view__contact-btn" data-pubkey="${event.pubkey}">${_('Contact Seller')}</button>
             <button class="listing-view__bookmark-btn${bookmarkedNow ? ' listing-view__bookmark-btn--active' : ''}" data-a-tag="${escapeHtmlAttr(aTagValue)}" data-description="${escapeHtmlAttr(bookmarkDescription)}" aria-label="${_('Bookmark listing')}" title="${bookmarkedNow ? _('Remove bookmark') : _('Bookmark listing')}" style="${isBookmarksEnabled() ? '' : 'display:none'}">
               ${bookmarkedNow ? BOOKMARK_SVG_FILLED : BOOKMARK_SVG_OUTLINE}
             </button>
@@ -154,10 +154,10 @@ export class ListingView extends View {
           }
 
           <div class="listing-view__share">
-            <button class="btn-icon" data-listing-action="repost" title="${_('Repost')}">
+            <button class="btn-v2 btn-v2--circle btn-v2--light" data-listing-action="repost" title="${_('Repost')}">
               <svg width="18" height="18"><use href="#icon-repost"/></svg> ${_('Repost')}
             </button>
-            <button class="btn-icon" data-listing-action="quote" title="${_('Quote')}">
+            <button class="btn-v2 btn-v2--circle btn-v2--light" data-listing-action="quote" title="${_('Quote')}">
               <span class="quote-glyph">❝</span> ${_('Quote')}
             </button>
           </div>
@@ -350,7 +350,7 @@ export class ListingView extends View {
     this.container.innerHTML = `
       <div class="listing-view__not-found">
         <p>${_('Listing not found')}</p>
-        <button class="btn btn--medium btn--passive" data-action="back">← ${_('Back to Marketplace')}</button>
+        <button class="btn-v2 btn-v2--outline" data-action="back">← ${_('Back to Marketplace')}</button>
       </div>
     `;
     const backBtn = this.container.querySelector('[data-action="back"]');
@@ -363,7 +363,7 @@ export class ListingView extends View {
     this.container.innerHTML = `
       <div class="listing-view__error">
         <p>${_('Failed to load listing')}</p>
-        <button class="btn btn--medium btn--passive" data-action="back">← ${_('Back to Marketplace')}</button>
+        <button class="btn-v2 btn-v2--outline" data-action="back">← ${_('Back to Marketplace')}</button>
       </div>
     `;
     const backBtn = this.container.querySelector('[data-action="back"]');

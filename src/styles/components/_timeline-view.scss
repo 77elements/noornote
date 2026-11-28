@@ -11,17 +11,11 @@
 // Child element styles only - container styles in _view-content.scss
 
 .timeline-view__header {
-  border-bottom: 1px solid var(--color-2);
-
-  // v2: the surface NEVER carries the tabs row — the focus shell owns
-  // the tab selector. Phone: the row portals into the flat cell (feed
-  // switching also rides the swipe). Wide: the NATIVE secondary
-  // dropdown rides the content header — the surface row would be a
-  // duplicate. v1 keeps the row at every breakpoint (its only
-  // switcher, the edit link rides beside it).
-  html.ui--focus & {
-    display: none;
-  }
+  // The surface NEVER carries the tabs row — the focus shell owns the
+  // tab selector: the NATIVE secondary dropdown rides the timeline
+  // header's dropdowns cell on every breakpoint (the plain row stays
+  // here as the hidden switching engine).
+  display: none;
 }
 
 .timeline-view__tabs-container {
@@ -29,36 +23,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: calc($gap / 2);
-}
-
-// The edit link beside the tabs row (classic UI). v2 phone hides it —
-// its action rides as the last option of the tabs dropdown
-// (tab--dropdown-only), the Latest filter takes its spot; v1 keeps the
-// link at every breakpoint (no dropdown carries the action there).
-// Double class beats the later-imported .btn display rule.
-.timeline-view__edit-link.btn {
-  background: none;
-  border: none;
-  color: var(--color-4);
-  cursor: pointer;
-  font-weight: 500;
-  padding: calc($gap / 2) $gap;
-  border-radius: $radius-xl;
-  transition: $transition-colors;
-  white-space: nowrap;
-
-  html.ui--focus & {
-    display: none;
-
-    @include tablet-big {
-      display: inline-grid; // .btn base
-    }
-  }
-
-  &:hover {
-    background: var(--bg-accent);
-    color: var(--color-5);
-  }
 }
 
 // Phone: the Latest filter rides IN the tabs row, directly right of the
@@ -76,8 +40,10 @@
 // v2: the native secondary selector's surface home (TimelineView builds
 // it next to the tabs row) — hidden here; it renders ONLY portaled into
 // the wide fv-header row (the phone header keeps the
-// collapsed-tabs dropdown in its flat cell). Direct-child scope: the
-// collapsed artifact inside .tabs (narrow-surface fallback) is
+// v2: the native secondary selector's surface home (TimelineView builds
+// it next to the tabs row) — hidden here; it renders ONLY portaled into
+// the timeline header's dropdowns cell (every breakpoint). Direct-child
+// scope: the collapsed artifact inside .tabs (never rendered) is
 // unaffected.
 .timeline-view__tabs-container > .timeline-secondary-dropdown {
   display: none;
