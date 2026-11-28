@@ -14,6 +14,7 @@ import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../services/PerAccountLocalStorage';
+import { diagLog } from '../services/DiagnosticLogger';
 
 export function isObjectAnimationsEnabled(): boolean {
   return PerAccountLocalStorage.getInstance().get<boolean>(
@@ -27,4 +28,5 @@ export function setObjectAnimationsEnabled(enabled: boolean): void {
     StorageKeys.OBJECT_ANIMATIONS,
     enabled
   );
+  diagLog('system', 'Object-animations setting changed', { enabled });
 }
