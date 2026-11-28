@@ -11,6 +11,10 @@
   &__row {
     display: grid;
     grid-auto-flow: column;
+    // Pack the columns at the start: implicit auto tracks STRETCH under
+    // justify-content: normal, which spread the emoji and the (user) link
+    // across the full container width (the old column-flow trap).
+    justify-content: start;
     align-items: center;
     gap: calc($gap / 4);
     // Keep a long-press from firing the native text/link callout on mobile.

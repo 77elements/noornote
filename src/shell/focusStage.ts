@@ -3543,22 +3543,23 @@ export class FocusStage {
     else this.dropdownRow.appendChild(el);
   }
 
-  /** Timeline-header dropdowns cell: the long-value wrap. The fit-check
-   * sizes the native secondary's trigger to the space BESIDE the Latest
-   * dropdown; when that space can't hold the trigger's label, the cell
-   * wraps and the tab selector drops to its own clean line
-   * (left-aligned, content-sized) instead of the nowrap label painting
-   * out of the squeezed pill. Measured, not media-queried — the
-   * decision is the rendered widths: the label's natural text extent (a
-   * Range reads it squeezed AND stretched) + the trigger's chrome vs
-   * the cell width. Runs on cell resizes (RO) and after every portal
-   * (sync); retry frames cover late NnDropdown construction. */
+  /** Timeline-header object row: the wrap decision lives on the REFRESH
+   * cell — the dropdowns pair (Latest + tab selector) stays side-by-side
+   * on EVERY breakpoint, it never breaks. When the row can't hold the
+   * pair + the refresh pill on one line, the pill drops to its own line
+   * (right-aligned) instead of squeezing the tab selector's label.
+   * Measured, not media-queried — the decision is the rendered widths:
+   * the label's natural text extent (a Range reads it squeezed AND
+   * stretched) + the trigger's chrome + the Latest pill + the refresh
+   * cell vs the row width. Runs on cell resizes (RO) and after every
+   * portal (sync); retry frames cover late NnDropdown construction. */
   private syncDropdownWrap(retries = 4): void {
     const cell = this.dropdownRow;
     if (!cell) return;
     // A fresh measurement supersedes any pending retry frame (the RO
     // and the sync schedule can both fire — no overlapping chains).
     cancelAnimationFrame(this.dropdownWrapRaf);
+    const row = cell.parentElement as HTMLElement | null;
     const latest = cell.querySelector(
       ':scope > .timeline-primary-dropdown'
     ) as HTMLElement | null;
@@ -3568,21 +3569,31 @@ export class FocusStage {
     const label = trigger?.querySelector(
       '.nn-dropdown__label'
     ) as HTMLElement | null;
-    if (!latest || !trigger || !label) {
-      // Secondary not built yet or no Latest dropdown: the fit-check
-      // owns the space — no wrap.
-      cell.classList.remove('is-wrapped');
-    } else {
+    const refresh = row?.querySelector(
+      ':scope > .fv-header-timeline__refresh'
+    ) as HTMLElement | null;
+    if (!row || !latest || !trigger || !label || !refresh) {
+      // Refresh not built (yet) or no Latest dropdown: no wrap decision.
+      row?.classList.remove('is-refresh-wrapped');
+    } else if (row.clientWidth > 0) {
+      // Hidden-row guard: a 0-width row (transient detached state while
+      // the surface re-enters) would decide "wrapped" from garbage —
+      // leave the state alone, the RO re-runs this on the real attach.
       const range = document.createRange();
       range.selectNodeContents(label);
       const labelW = range.getBoundingClientRect().width;
       // Chrome = padding + arrow + the trigger's internal gap —
       // everything the stretched label doesn't fill.
       const chrome = trigger.offsetWidth - label.clientWidth;
-      // =$gap/2 — the cell's gap (see .fv-header-timeline__dropdowns).
+      // =$gap/2 — the split row's gap (see .l-row--split).
       const GAP = 8;
-      const need = latest.offsetWidth + GAP + labelW + chrome;
-      cell.classList.toggle('is-wrapped', need > cell.clientWidth + 1);
+      const need =
+        latest.offsetWidth +
+        GAP +
+        (labelW + chrome) +
+        GAP +
+        refresh.offsetWidth;
+      row.classList.toggle('is-refresh-wrapped', need > row.clientWidth + 1);
     }
     if (retries > 0) {
       this.dropdownWrapRaf = requestAnimationFrame(() =>

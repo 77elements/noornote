@@ -42,6 +42,11 @@ vi.mock('../../lists/mutes', async () => {
   return mutesMock;
 });
 
+vi.mock('../SusSpamService', async () => {
+  const { susSpamMock } = await import('./orchestratorTestMocks');
+  return susSpamMock;
+});
+
 vi.mock('../security/SignatureVerificationService', () => ({
   SignatureVerificationService: {
     getInstance: () => ({ verifyEvent: vi.fn(() => ({ valid: true })) }),

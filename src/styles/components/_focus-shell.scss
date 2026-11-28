@@ -909,35 +909,33 @@ aside.focus-sidebar {
   .fv-header-timeline__object {
     min-width: 0;
 
-    // The dropdowns cell grows over the remaining row (the 1fr track —
-    // the refresh cell keeps its content size, nothing ever wraps out
-    // of the row). No wrapping by default: the tab selector stays on
-    // the line beside the Latest dropdown (constrained) — the wrap for
-    // the long-value case is stage-toggled via .is-wrapped (a CSS wrap
-    // here and the fit-check measurement would fight over the same
-    // element).
+    // LEFT cell: the surface's two feed dropdowns — they stay side-by-side
+    // on EVERY breakpoint (auto + 1fr: Latest content-sized, the tab
+    // selector takes the remaining width and shrinks with min-width: 0).
+    // What wraps is the RIGHT cell (is-refresh-wrapped below).
     > .fv-header-timeline__dropdowns {
       min-width: 0;
       // Overrides the split molecule's content-sized first track AND
       // its column auto-flow: the cell fills the row, Latest stays in a
-      // content-sized track (no shrink — the label stays readable),
-      // the native tab selector takes the remaining width and shrinks
-      // with the cell (min-width: 0), which keeps the fit-check fed
-      // with a real constraint.
+      // content-sized track (no shrink — the label stays readable).
       grid-auto-flow: row;
       grid-template-columns: auto minmax(0, 1fr);
 
       > .timeline-secondary-dropdown {
         min-width: 0;
       }
+    }
 
-      // Stage-toggled (syncDropdownWrap): the native trigger can't
-      // hold its label beside the Latest dropdown — the tab selector
-      // drops to its own clean line (left-aligned, content-sized)
-      // instead of the label painting out of the squeezed pill.
-      &.is-wrapped {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: start;
+    // Stage-toggled (syncDropdownWrap): the row can't hold the dropdown
+    // pair + the refresh pill on one line — the REFRESH cell drops to
+    // its own line (right-aligned). The dropdowns pair NEVER breaks.
+    &.is-refresh-wrapped {
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 1fr);
+
+      > .fv-header-timeline__refresh {
+        grid-column: 1;
+        justify-self: end;
       }
     }
 
