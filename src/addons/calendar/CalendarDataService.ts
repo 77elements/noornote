@@ -247,6 +247,7 @@ export class CalendarDataService {
     storage.remove(StorageKeys.CALENDAR_EVENT_LEADS);
     storage.remove(StorageKeys.CALENDAR_REMINDER_ACKED);
     storage.remove(StorageKeys.CALENDAR_DISMISSED_INVITES);
+    storage.remove(StorageKeys.BOOKING_PAGE_ENABLED);
     diagLog('system', 'calendar: local wipe');
     TypedEventBus.getInstance().emit('calendar:saved-changed', {});
   }

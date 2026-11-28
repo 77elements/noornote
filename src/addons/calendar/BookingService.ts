@@ -21,6 +21,7 @@ import type { NostrEvent, NDKKind } from '@nostr-dev-kit/ndk';
 import { AuthService } from '../../services/AuthService';
 import { NostrTransport } from '../../services/transport/NostrTransport';
 import { ModuleLoader } from '../../core/ModuleLoader';
+import { TypedEventBus } from '../../core/TypedEventBus';
 import type { DMsModuleApi } from '../../modules/dms/contracts';
 import { diagLog } from '../../services/DiagnosticLogger';
 import { _ } from '../../i18n';
@@ -215,6 +216,35 @@ export class BookingService {
   private transport = NostrTransport.getInstance();
 
   // ========== Owner: config (kind 30078) ==========
+
+  /**
+   * The switch's instant persistence (app-wide switch contract): the
+   * flag flips locally on toggle — BEFORE any "Save & publish slots".
+   * The PV calendar tab's own-profile gate reads it (no relay lag), the
+   * publish flow stays the config event's source of truth for visitors.
+   */
+  public setBookingPageEnabled(enabled: boolean): void {
+    PerAccountLocalStorage.getInstance().set(
+      StorageKeys.BOOKING_PAGE_ENABLED,
+      enabled
+    );
+    // Live-wire open profile views: the PV calendar tab follows the switch
+    // instantly (no reload), see ProfileView.setupProfileTabs.
+    TypedEventBus.getInstance().emit('calendar:booking-page-changed', {
+      enabled,
+    });
+  }
+
+  /**
+   * Locally persisted switch position. null = never toggled on this
+   * account/device — readers fall back to the published config.
+   */
+  public getLocalBookingPageEnabled(): boolean | null {
+    return PerAccountLocalStorage.getInstance().get<boolean | null>(
+      StorageKeys.BOOKING_PAGE_ENABLED,
+      null
+    );
+  }
 
   /** Publish (create or update) the booking config. Replaceable per d-tag. */
   public async publishConfig(config: BookingConfig): Promise<NostrEvent> {

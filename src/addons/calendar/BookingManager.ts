@@ -131,6 +131,12 @@ export class BookingManager {
         this.config = defaultConfig();
       }
     }
+    // The locally persisted switch position beats the fetched state in ALL
+    // cases — propagation lag would hand back the PREVIOUS enabled state
+    // and a failed fetch would fall back to defaultConfig(), both flipping
+    // the switch without user action (same reasoning as in save()).
+    const localEnabled = service.getLocalBookingPageEnabled();
+    if (localEnabled !== null) this.config.enabled = localEnabled;
     this.slots = slots;
     this.loading = false;
     this.render();
@@ -455,6 +461,9 @@ export class BookingManager {
       checked: this.config.enabled,
       onChange: checked => {
         this.config.enabled = checked;
+        // App-wide switch contract: persist immediately — the publish of
+        // the config + slots stays on "Save & publish slots".
+        BookingService.getInstance().setBookingPageEnabled(checked);
       },
     });
     const mount = this.element.querySelector(

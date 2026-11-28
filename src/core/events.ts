@@ -539,6 +539,8 @@ export interface AppEvents {
   'calendar:data-refreshed': Record<string, never>;
   /** Emitted when a single event is saved/unsaved via "Add to my cal". */
   'calendar:saved-changed': Record<string, never>;
+  /** Emitted when the booking page switch flips (instant local persistence). */
+  'calendar:booking-page-changed': { enabled: boolean };
 
   // ── Addon Toggles ─────────────────────────
   'analytics:addon-toggle': AddonTogglePayload;

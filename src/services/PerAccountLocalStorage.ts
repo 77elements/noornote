@@ -348,6 +348,10 @@ export const StorageKeys = {
   WALLET_BALANCE_VISIBLE: 'noornote_wallet_balance_visible_map',
   WALLET_BALANCE_LAST_MSATS: 'noornote_wallet_balance_last_msats_map',
   BOOKING_MY_BOOKINGS: 'noornote_booking_my_bookings_map',
+  /** Booking page switch — persists IMMEDIATELY on toggle (the app-wide
+   *  switch contract); "Save & publish slots" publishes the config and
+   *  the slot events, the flag is this device's instant truth. */
+  BOOKING_PAGE_ENABLED: 'noornote_booking_page_enabled_map',
   SCHEDULED_POSTS_ENABLED: 'noornote_scheduled_posts_enabled_map',
 
   // Service data (per-account)
