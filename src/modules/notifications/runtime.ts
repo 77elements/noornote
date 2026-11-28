@@ -57,6 +57,12 @@ export class NotificationsRuntime
       getNotifications: (type, offset, limit) =>
         orch?.getNotifications(type, offset, limit) ?? [],
       getNotificationCount: type => orch?.getNotificationCount(type) ?? 0,
+      getSusSpamNotifications: () => orch?.getSusSpamNotifications() ?? [],
+      getSusSpamCount: () => orch?.getSusSpamCount() ?? 0,
+      notSpam: pubkey => orch?.notSpam(pubkey),
+      markSpam: pubkey => orch?.markSpam(pubkey),
+      clearSusSpamByMuting: () =>
+        orch?.clearSusSpamByMuting() ?? Promise.resolve(0),
       addCachedNotifications: events => orch?.addCachedNotifications(events),
       fetchNewNotifications: since =>
         orch?.fetchNewNotifications(since) ?? Promise.resolve(),

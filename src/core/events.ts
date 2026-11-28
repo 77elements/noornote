@@ -361,6 +361,10 @@ export interface AppEvents {
   // Emitted on every local mutation; listeners: NotificationsOrchestrator
   // (re-filters notification cache), ProfileView (refreshes button label).
   'soft-mute:updated': void;
+  // Sus-spam registry changed (classify result, "Not spam", expiry prune,
+  // relay sync). Listeners: NotificationsOrchestrator (refresh sus set +
+  // sus tab count), NotificationsView (tab label count).
+  'sus-spam:changed': void;
   'bookmark:updated': void;
   'bookmark:order-changed': void;
   /** A bookmark's read-state changed. id = single card marked read (click);

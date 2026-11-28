@@ -44,6 +44,12 @@ export const StorageKeys = {
   // NIP-44-encrypted blob (see SoftMuteService). Distinct from full Mutes so
   // the two systems never entangle in list-sync logic.
   SOFT_MUTED_PUBKEYS: 'noornote_soft_muted_pubkeys_map',
+  // Sus-spam registry — authors auto-classified as spam bots (0 follows).
+  // Record shape { sus: Record<pubkey, { mutedAt }>, whitelist: string[] }.
+  // Local fast-read mirror, synced via kind:30078 NIP-44-encrypted blob
+  // (see SusSpamService). NOT a NIP-51 mute list — real mutes happen only
+  // via "Delete all".
+  SUS_SPAM_REGISTRY: 'noornote_sus_spam_registry',
   // Offline publish queue (M6.1): signed events that failed on ALL target
   // relays, retried on reconnect/login/startup. Per-account isolation is
   // mandatory — a queued note must only ever be delivered by its author.

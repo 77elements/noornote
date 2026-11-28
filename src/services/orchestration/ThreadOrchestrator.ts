@@ -20,6 +20,7 @@ import { NostrTransport } from '../transport/NostrTransport';
 import { OutboundRelaysOrchestrator } from './OutboundRelaysOrchestrator';
 import { RelayConfig } from '../RelayConfig';
 import { MuteOrchestrator } from '../../lists/mutes';
+import { SusSpamService } from '../SusSpamService';
 import { NoteService } from '../NoteService';
 import { AuthService } from '../AuthService';
 import { SystemLogger } from '../SystemLogger';
@@ -264,8 +265,15 @@ export class ThreadOrchestrator extends Orchestrator {
         currentUser.pubkey
       );
       const mutedSet = new Set(mutedPubkeys);
+
+      // Sus-spam gate (no mute mechanism): auto-classified spam bots
+      // (0 follows) have their comments hidden from threads until the
+      // user hits "Not spam" (whitelist) or mutes them for real.
+      const susSpamService = SusSpamService.getInstance();
+
       actualReplies = actualReplies.filter(
-        event => !mutedSet.has(event.pubkey)
+        event =>
+          !mutedSet.has(event.pubkey) && !susSpamService.isSus(event.pubkey)
       );
     }
 

@@ -1,0 +1,414 @@
+/**
+ * SusSpamService — auto-classification of spam-bot commenters (0 follows).
+ *
+ * Bots create a fresh npub per spam attack and follow nobody. A "reply"
+ * notification (kind 1 / kind 1111 direct comment on own content) whose
+ * author follows zero users is routed to the NAV "Sus Spam" tab instead of
+ * the normal notifications, and their comments stay hidden in SNV threads —
+ * all WITHOUT touching the NIP-51 mute list. Real mutes only happen when
+ * the user empties the Sus tab ("Delete all").
+ *
+ * Registry: Record<pubkey, { mutedAt }> (sus) + string[] (whitelist —
+ * "Not spam" authors, never classified again). Local cache in
+ * PerAccountLocalStorage for fast synchronous reads; relay persistence via
+ * NIP-78 (kind:30078), NIP-44 self-encrypted — mute relationships leak
+ * social graph, so sensitive (same reasoning as SoftMuteService).
+ * d-tag: "noornote:sus-spam".
+ *
+ * Recycling: bots never reuse npubs, so sus entries expire after
+ * SUS_TTL_DAYS (lazy prune on read — no timer) and the cap (SUS_CAP) drops
+ * the oldest entries first. Manual mutes are NOT in this registry and
+ * therefore never expire.
+ *
+ * @service SusSpamService
+ * @purpose Spam-bot author registry, cross-device-synced
+ */
+
+import { Nip78EncryptedListService } from './Nip78EncryptedListService';
+import { StorageKeys } from './PerAccountLocalStorage';
+import { TypedEventBus } from '../core/TypedEventBus';
+import { diagLog } from './DiagnosticLogger';
+import type { FollowVerdict } from './FollowVerificationService';
+
+/** Sus entries expire after this many days (bots are single-use npubs). */
+export const SUS_TTL_DAYS = 14;
+
+/** Safety net: above this many sus entries, the oldest are dropped first. */
+export const SUS_CAP = 1000;
+
+const PUBLISH_DEBOUNCE_MS = 1500;
+
+export interface SusEntry {
+  mutedAt: number;
+}
+
+export interface SusSpamRegistry {
+  sus: Record<string, SusEntry>;
+  whitelist: string[];
+}
+
+export const EMPTY_REGISTRY: SusSpamRegistry = { sus: {}, whitelist: [] };
+
+/**
+ * Pure: drop sus entries older than SUS_TTL_DAYS. Returns a new registry
+ * plus whether anything was removed.
+ */
+export function pruneExpiredSus(
+  registry: SusSpamRegistry,
+  now: number = Date.now()
+): { registry: SusSpamRegistry; pruned: string[] } {
+  const cutoff = now - SUS_TTL_DAYS * 24 * 60 * 60 * 1000;
+  const sus: Record<string, SusEntry> = {};
+  const pruned: string[] = [];
+  for (const [pubkey, entry] of Object.entries(registry.sus)) {
+    if (entry.mutedAt <= cutoff) {
+      pruned.push(pubkey);
+    } else {
+      sus[pubkey] = entry;
+    }
+  }
+  return { registry: { sus, whitelist: [...registry.whitelist] }, pruned };
+}
+
+/**
+ * Pure: enforce SUS_CAP by dropping the OLDEST sus entries first (bots
+ * never reuse npubs — old entries are the least valuable).
+ */
+export function capSus(
+  registry: SusSpamRegistry,
+  cap: number = SUS_CAP
+): { registry: SusSpamRegistry; dropped: string[] } {
+  const pubkeys = Object.keys(registry.sus);
+  if (pubkeys.length <= cap) {
+    return { registry, dropped: [] };
+  }
+  const byAge = [...pubkeys].sort(
+    (a, b) => (registry.sus[a]?.mutedAt ?? 0) - (registry.sus[b]?.mutedAt ?? 0)
+  );
+  const dropped = byAge.slice(0, pubkeys.length - cap);
+  const sus: Record<string, SusEntry> = {};
+  for (const pk of byAge.slice(dropped.length)) {
+    const entry = registry.sus[pk];
+    if (entry) sus[pk] = entry;
+  }
+  return { registry: { sus, whitelist: [...registry.whitelist] }, dropped };
+}
+
+/**
+ * Pure: sanitize + merge a remote registry into the local one.
+ * LWW per sus entry (newer mutedAt wins); whitelist = union. Unknown
+ * shapes are skipped (never throw on relay data).
+ */
+export function mergeSusRegistries(
+  local: SusSpamRegistry,
+  remote: Record<string, unknown>
+): { registry: SusSpamRegistry; changed: boolean } {
+  const registry: SusSpamRegistry = {
+    sus: { ...local.sus },
+    whitelist: [...local.whitelist],
+  };
+  let changed = false;
+
+  const remoteSus = remote['sus'];
+  if (remoteSus && typeof remoteSus === 'object' && remoteSus !== null) {
+    for (const [pubkey, entry] of Object.entries(
+      remoteSus as Record<string, unknown>
+    )) {
+      if (
+        typeof entry === 'object' &&
+        entry !== null &&
+        typeof (entry as SusEntry).mutedAt === 'number'
+      ) {
+        const remoteEntry = entry as SusEntry;
+        const localEntry = registry.sus[pubkey];
+        if (!localEntry || remoteEntry.mutedAt > localEntry.mutedAt) {
+          registry.sus[pubkey] = remoteEntry;
+          changed = true;
+        }
+      }
+    }
+  }
+
+  const remoteWhitelist = remote['whitelist'];
+  if (Array.isArray(remoteWhitelist)) {
+    for (const pk of remoteWhitelist) {
+      if (typeof pk === 'string' && !registry.whitelist.includes(pk)) {
+        registry.whitelist.push(pk);
+        changed = true;
+      }
+    }
+  }
+
+  return { registry, changed };
+}
+
+/**
+ * Pure: does a follow verdict mark the author as a spam bot?
+ * - 'follows' → no (follows the user).
+ * - 'does-not-follow' → sus iff their follow list is EMPTY.
+ * - 'unknown' → sus ONLY for 'no-event' (the author has no kind:3
+ *   contact list anywhere — they follow zero users). Fetch failures
+ *   (timeout/error/no-write-relays) and stale snapshots never classify —
+ *   false positives auto-hide real comments.
+ */
+export function verdictMarksSus(verdict: FollowVerdict): boolean {
+  if (verdict.status === 'follows') return false;
+  if (verdict.status === 'does-not-follow')
+    return verdict.theirFollowCount === 0;
+  return verdict.reason === 'no-event';
+}
+
+export class SusSpamService extends Nip78EncryptedListService {
+  private static instance: SusSpamService | null = null;
+
+  /** In-memory mirror for O(1) synchronous lookups from filter paths. */
+  private cache: SusSpamRegistry = { sus: {}, whitelist: [] };
+
+  /** Pubkey owning `cache` — reload trigger on account switch. */
+  private cacheOwner: string | null = null;
+
+  private eventBus: TypedEventBus = TypedEventBus.getInstance();
+
+  /** Debounce timer batching rapid mutations into one relay publish. */
+  private publishTimer: ReturnType<typeof setTimeout> | null = null;
+
+  protected get dTag(): string {
+    return 'noornote:sus-spam';
+  }
+
+  protected get logTag(): string {
+    return 'SusSpamSvc';
+  }
+
+  protected override get diagTag(): string {
+    return 'SusSpamService';
+  }
+
+  private constructor() {
+    super();
+  }
+
+  public static getInstance(): SusSpamService {
+    if (!SusSpamService.instance) {
+      SusSpamService.instance = new SusSpamService();
+    }
+    return SusSpamService.instance;
+  }
+
+  public destroy(): void {
+    if (this.publishTimer) {
+      clearTimeout(this.publishTimer);
+      this.publishTimer = null;
+    }
+    this.cache = { sus: {}, whitelist: [] };
+    this.cacheOwner = null;
+    SusSpamService.instance = null;
+  }
+
+  // ── Reads (sync, cache-first) ────────────────────────────────
+
+  /**
+   * Per-account cache guard (PetnameService pattern): the singleton survives
+   * account switches — the mirror is reloaded lazily when the owning pubkey
+   * changes, so another account's registry can never leak across.
+   */
+  private ensureCache(): void {
+    const pubkey = this.auth.getCurrentUser()?.pubkey ?? null;
+    if (this.cacheOwner !== pubkey) {
+      this.cacheOwner = pubkey;
+      this.cache = this.loadFromStorage();
+    }
+  }
+
+  /** Is this author currently flagged as sus? Lazy-expires old entries. */
+  public isSus(pubkey: string): boolean {
+    this.ensureCache();
+    this.pruneExpired();
+    return this.cache.sus[pubkey] !== undefined;
+  }
+
+  public isWhitelisted(pubkey: string): boolean {
+    this.ensureCache();
+    return this.cache.whitelist.includes(pubkey);
+  }
+
+  /** Needs a background classification? (not sus, not whitelisted) */
+  public needsClassification(pubkey: string): boolean {
+    return !this.isSus(pubkey) && !this.isWhitelisted(pubkey);
+  }
+
+  /** All current sus pubkeys (expired entries pruned first). */
+  public getSusPubkeys(): string[] {
+    this.ensureCache();
+    this.pruneExpired();
+    return Object.keys(this.cache.sus);
+  }
+
+  // ── Mutations ────────────────────────────────────────────────
+
+  /** Flag an author as sus (classification landed / relay merge). */
+  public markSus(pubkey: string): void {
+    if (!pubkey) return;
+    this.ensureCache();
+    this.pruneExpired();
+    if (this.cache.sus[pubkey]) return;
+
+    this.cache.sus[pubkey] = { mutedAt: Date.now() };
+    const capped = capSus(this.cache);
+    this.cache = capped.registry;
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    this.schedulePublish();
+    diagLog('system', 'SusSpamService: author flagged sus', {
+      pubkey,
+      count: Object.keys(this.cache.sus).length,
+    });
+  }
+
+  /**
+   * "Mark as spam" (manual): the user flags this author by hand from the
+   * All/Replies tabs. Overrides a previous "Not spam" — newest explicit
+   * user intent wins. Same registry entry as auto-classification (14-day
+   * lazy expiry, NIP-78 sync), so "Delete all" covers it like any sus.
+   */
+  public markSusManually(pubkey: string): void {
+    if (!pubkey) return;
+    this.ensureCache();
+    this.cache.whitelist = this.cache.whitelist.filter(pk => pk !== pubkey);
+    this.cache.sus[pubkey] = { mutedAt: Date.now() };
+    const capped = capSus(this.cache);
+    this.cache = capped.registry;
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    this.schedulePublish();
+    diagLog('system', 'SusSpamService: author marked spam manually', {
+      pubkey,
+      count: Object.keys(this.cache.sus).length,
+    });
+  }
+
+  /** "Not spam": author moves to the whitelist, comments reappear. */
+  public notSpam(pubkey: string): void {
+    if (!pubkey) return;
+    this.ensureCache();
+    const wasSus = this.cache.sus[pubkey] !== undefined;
+    if (!wasSus && this.cache.whitelist.includes(pubkey)) return;
+
+    if (!this.cache.whitelist.includes(pubkey)) {
+      this.cache.whitelist.push(pubkey);
+    }
+    delete this.cache.sus[pubkey];
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    this.schedulePublish();
+  }
+
+  /** Remove all sus entries — called after "Delete all" muted them. */
+  public clearSus(): void {
+    this.ensureCache();
+    if (Object.keys(this.cache.sus).length === 0) return;
+    this.cache.sus = {};
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    this.schedulePublish();
+    diagLog('system', 'SusSpamService: registry cleared', {
+      whitelist: this.cache.whitelist.length,
+    });
+  }
+
+  // ── Classification (async, verdict-based) ────────────────────
+
+  /**
+   * Classify one author via FollowVerificationService (shared 30-min
+   * verdict cache — one kind:3 fetch per author, not per notification).
+   * Resolves true when the author is sus; flags them in the registry.
+   */
+  public async classify(pubkey: string): Promise<boolean> {
+    const { FollowVerificationService } = await import(
+      './FollowVerificationService'
+    );
+    const verdict =
+      await FollowVerificationService.getInstance().verifyFollowsBack(pubkey);
+    const sus = verdictMarksSus(verdict);
+    if (sus) {
+      this.markSus(pubkey);
+    }
+    diagLog('system', 'SusSpamService: classified comment author', {
+      sus,
+      verdictStatus: verdict.status,
+    });
+    return sus;
+  }
+
+  // ── Relay sync ───────────────────────────────────────────────
+
+  /**
+   * Fetch the registry from relays and merge (LWW per sus entry, union
+   * whitelist). Called on login / account switch.
+   */
+  public async syncFromRelays(): Promise<void> {
+    const user = this.auth.getCurrentUser();
+    if (!user) return;
+    this.ensureCache();
+
+    const remote = await this.fetchEncryptedMap();
+    if (!remote) return;
+
+    const { registry, changed } = mergeSusRegistries(this.cache, remote);
+    if (!changed) return;
+
+    this.cache = registry;
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    diagLog('system', 'SusSpamService synced from relays', {
+      count: Object.keys(this.cache.sus).length,
+    });
+  }
+
+  // ── Storage ──────────────────────────────────────────────────
+
+  private loadFromStorage(): SusSpamRegistry {
+    const stored = this.pals.get<SusSpamRegistry>(
+      StorageKeys.SUS_SPAM_REGISTRY,
+      EMPTY_REGISTRY
+    );
+    if (
+      !stored ||
+      typeof stored !== 'object' ||
+      typeof stored.sus !== 'object' ||
+      stored.sus === null ||
+      !Array.isArray(stored.whitelist)
+    ) {
+      return { sus: {}, whitelist: [] };
+    }
+    return { sus: { ...stored.sus }, whitelist: [...stored.whitelist] };
+  }
+
+  private persistLocal(): void {
+    this.pals.set(StorageKeys.SUS_SPAM_REGISTRY, this.cache);
+  }
+
+  /** Lazy expiry — no timer: prune on read, publish if anything dropped. */
+  private pruneExpired(): void {
+    const { registry, pruned } = pruneExpiredSus(this.cache);
+    if (pruned.length === 0) return;
+    this.cache = registry;
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    this.schedulePublish();
+    diagLog('system', 'SusSpamService: expired sus entries pruned', {
+      pruned: pruned.length,
+    });
+  }
+
+  private schedulePublish(): void {
+    if (this.publishTimer) clearTimeout(this.publishTimer);
+    this.publishTimer = setTimeout(() => {
+      this.publishTimer = null;
+      void this.publishEncryptedMap(
+        this.cache as unknown as Record<string, unknown>,
+        'Failed to sync sus spam list'
+      );
+    }, PUBLISH_DEBOUNCE_MS);
+  }
+}

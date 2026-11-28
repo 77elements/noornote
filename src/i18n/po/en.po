@@ -454,7 +454,7 @@ msgstr "Media"
 msgid "Muted"
 msgstr "Muted"
 
-#: src/components/views/NotificationsView.ts:313
+#: src/components/views/NotificationsView.ts:341
 msgid "No notifications yet"
 msgstr "No notifications yet"
 
@@ -495,7 +495,7 @@ msgstr "Tribes"
 #: src/addons/analytics/AnalyticsAddonView.ts:243
 #: src/addons/analytics/AnalyticsAddonView.ts:546
 #: src/components/settings/NotificationPrioritySection.ts:79
-#: src/components/views/NotificationsView.ts:116
+#: src/components/views/NotificationsView.ts:127
 #: src/lists/follows.ts:2156
 #: src/shell/focusSettings.ts:857
 msgid "Zaps"
@@ -905,7 +905,7 @@ msgstr "Loading members..."
 #: src/addons/marketplace/ListingView.ts:124
 #: src/addons/marketplace/MarketplaceTimeline.ts:362
 #: src/addons/marketplace/MarketplaceTimelineInjector.ts:211
-#: src/components/notifications/NotificationItem.ts:111
+#: src/components/notifications/NotificationItem.ts:117
 #: src/components/ui/AccountSwitcher.ts:101
 #: src/components/ui/AccountSwitcher.ts:195
 #: src/components/ui/note-features/PollRenderer.ts:73
@@ -3305,7 +3305,7 @@ msgid "Maximum notifications to keep in localStorage (10-1000)."
 msgstr "Maximum notifications to keep in localStorage (10-1000)."
 
 #: src/components/settings/NotificationPrioritySection.ts:82
-#: src/components/views/NotificationsView.ts:114
+#: src/components/views/NotificationsView.ts:125
 msgid "Mentions"
 msgstr "Mentions"
 
@@ -3589,7 +3589,7 @@ msgid "Rare (every 60 min)"
 msgstr "Rare (every 60 min)"
 
 #: src/components/settings/NotificationPrioritySection.ts:85
-#: src/components/views/NotificationsView.ts:115
+#: src/components/views/NotificationsView.ts:126
 msgid "Reactions"
 msgstr "Reactions"
 
@@ -3640,7 +3640,7 @@ msgstr "Remove Relay"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:538
 #: src/components/settings/NotificationPrioritySection.ts:76
-#: src/components/views/NotificationsView.ts:117
+#: src/components/views/NotificationsView.ts:128
 msgid "Replies"
 msgstr "Replies"
 
@@ -5142,7 +5142,7 @@ msgstr "No Internet Connection"
 msgid "Note"
 msgstr "Note"
 
-#: src/components/views/NotificationsView.ts:129
+#: src/components/views/NotificationsView.ts:151
 #: src/shell/focusDomains.ts:355
 msgid "Notifications"
 msgstr "Notifications"
@@ -5488,7 +5488,7 @@ msgstr ""
 #: src/addons/marketplace/MarketplaceTimeline.ts:245
 #: src/addons/note-taking/NoteTakingView.ts:198
 #: src/addons/note-taking/NoteTakingView.ts:301
-#: src/components/views/NotificationsView.ts:113
+#: src/components/views/NotificationsView.ts:124
 msgid "All"
 msgstr "All"
 
@@ -8633,124 +8633,124 @@ msgstr ""
 "When uploading JPEG images, removes: Make, Model, LensMake, LensModel, "
 "Software, HostComputer."
 
-#: src/components/notifications/NotificationItem.ts:777
+#: src/components/notifications/NotificationItem.ts:836
 msgid "%s new messages in %s"
 msgstr "%s new messages in %s"
 
-#: src/components/notifications/NotificationItem.ts:746
+#: src/components/notifications/NotificationItem.ts:805
 msgid "%s new posts tagged #%s"
 msgstr "%s new posts tagged #%s"
 
-#: src/components/notifications/NotificationItem.ts:791
+#: src/components/notifications/NotificationItem.ts:850
 msgid "A dhikr reached its goal"
 msgstr "A dhikr reached its goal"
 
-#: src/components/notifications/NotificationItem.ts:758
+#: src/components/notifications/NotificationItem.ts:817
 msgid "a Nostrord group"
 msgstr "a Nostrord group"
 
-#: src/components/notifications/NotificationItem.ts:774
+#: src/components/notifications/NotificationItem.ts:833
 msgid "an Armada community"
 msgstr "an Armada community"
 
-#: src/components/notifications/NotificationItem.ts:785
+#: src/components/notifications/NotificationItem.ts:844
 msgid "awarded you a badge"
 msgstr "awarded you a badge"
 
-#: src/components/notifications/NotificationItem.ts:781
+#: src/components/notifications/NotificationItem.ts:840
 msgid "highlighted your %s"
 msgstr "highlighted your %s"
 
-#: src/components/notifications/NotificationItem.ts:793
+#: src/components/notifications/NotificationItem.ts:852
 msgid "interacted with your %s"
 msgstr "interacted with your %s"
 
-#: src/components/notifications/NotificationItem.ts:753
+#: src/components/notifications/NotificationItem.ts:812
 msgid "is now following you"
 msgstr "is now following you"
 
-#: src/components/notifications/NotificationItem.ts:778
+#: src/components/notifications/NotificationItem.ts:837
 msgid "New activity in %s"
 msgstr "New activity in %s"
 
-#: src/components/notifications/NotificationItem.ts:745
+#: src/components/notifications/NotificationItem.ts:804
 msgid "New post tagged #%s"
 msgstr "New post tagged #%s"
 
-#: src/components/notifications/NotificationItem.ts:740
+#: src/components/notifications/NotificationItem.ts:799
 msgid "posted a new article"
 msgstr "posted a new article"
 
-#: src/components/notifications/NotificationItem.ts:727
+#: src/components/notifications/NotificationItem.ts:786
 msgid "reacted to your %s"
 msgstr "reacted to your %s"
 
-#: src/components/notifications/NotificationItem.ts:715
+#: src/components/notifications/NotificationItem.ts:774
 msgid "replied to your %s"
 msgstr "replied to your %s"
 
-#: src/components/notifications/NotificationItem.ts:719
+#: src/components/notifications/NotificationItem.ts:778
 msgid "replied to your zap"
 msgstr "replied to your zap"
 
-#: src/components/notifications/NotificationItem.ts:725
+#: src/components/notifications/NotificationItem.ts:784
 msgid "reposted your %s"
 msgstr "reposted your %s"
 
-#: src/components/notifications/NotificationItem.ts:731
+#: src/components/notifications/NotificationItem.ts:790
 msgid "silently zapped your %s"
 msgstr "silently zapped your %s"
 
-#: src/components/notifications/NotificationItem.ts:789
+#: src/components/notifications/NotificationItem.ts:848
 msgid "Somebody committed to a dhikr"
 msgstr "Somebody committed to a dhikr"
 
-#: src/components/notifications/NotificationItem.ts:787
+#: src/components/notifications/NotificationItem.ts:846
 msgid "Somebody started a new dhikr"
 msgstr "Somebody started a new dhikr"
 
-#: src/components/notifications/NotificationItem.ts:767
+#: src/components/notifications/NotificationItem.ts:826
 msgid "Someone posted to %s"
 msgstr "Someone posted to %s"
 
-#: src/components/notifications/NotificationItem.ts:751
+#: src/components/notifications/NotificationItem.ts:810
 msgid "started following you back!"
 msgstr "started following you back!"
 
-#: src/components/notifications/NotificationItem.ts:749
+#: src/components/notifications/NotificationItem.ts:808
 msgid "stopped following you back"
 msgstr "stopped following you back"
 
-#: src/components/notifications/NotificationItem.ts:783
+#: src/components/notifications/NotificationItem.ts:842
 msgid "tagged you in an image"
 msgstr "tagged you in an image"
 
-#: src/components/notifications/NotificationItem.ts:773
+#: src/components/notifications/NotificationItem.ts:832
 msgid "the Armada community \"%s\""
 msgstr "the Armada community \"%s\""
 
-#: src/components/notifications/NotificationItem.ts:757
+#: src/components/notifications/NotificationItem.ts:816
 msgid "the Nostrord group \"%s\""
 msgstr "the Nostrord group \"%s\""
 
-#: src/components/notifications/NotificationItem.ts:738
+#: src/components/notifications/NotificationItem.ts:797
 msgid "voted on your poll"
 msgstr "voted on your poll"
 
-#: src/components/notifications/NotificationItem.ts:766
-#: src/components/notifications/NotificationItem.ts:775
+#: src/components/notifications/NotificationItem.ts:825
+#: src/components/notifications/NotificationItem.ts:834
 msgid "You posted to %s"
 msgstr "You posted to %s"
 
-#: src/components/notifications/NotificationItem.ts:732
+#: src/components/notifications/NotificationItem.ts:791
 msgid "zapped your %s"
 msgstr "zapped your %s"
 
-#: src/components/notifications/NotificationItem.ts:713
+#: src/components/notifications/NotificationItem.ts:772
 msgid "mentioned you in %s"
 msgstr "mentioned you in %s"
 
-#: src/components/notifications/NotificationItem.ts:717
+#: src/components/notifications/NotificationItem.ts:776
 msgid "replied to %s that mentioned you"
 msgstr "replied to %s that mentioned you"
 
@@ -8786,7 +8786,7 @@ msgstr "Loading media..."
 msgid "Loading more follows..."
 msgstr "Loading more follows..."
 
-#: src/components/views/NotificationsView.ts:58
+#: src/components/views/NotificationsView.ts:65
 msgid "Loading more notifications..."
 msgstr "Loading more notifications..."
 
@@ -9932,11 +9932,11 @@ msgid "About"
 msgstr "About"
 
 #: src/addons/calendar/CalendarGridView.ts:302
-#: src/components/notifications/NotificationItem.ts:118
+#: src/components/notifications/NotificationItem.ts:124
 msgid "Accept"
 msgstr "Accept"
 
-#: src/components/notifications/NotificationItem.ts:225
+#: src/components/notifications/NotificationItem.ts:258
 msgid "Accepted"
 msgstr "Accepted"
 
@@ -10011,11 +10011,11 @@ msgstr "Custom"
 msgid "Custom client tag"
 msgstr "Custom client tag"
 
-#: src/components/notifications/NotificationItem.ts:119
+#: src/components/notifications/NotificationItem.ts:125
 msgid "Decline"
 msgstr "Decline"
 
-#: src/components/notifications/NotificationItem.ts:235
+#: src/components/notifications/NotificationItem.ts:268
 msgid "Declined"
 msgstr "Declined"
 
@@ -10361,8 +10361,8 @@ msgstr "Show this folder inline on your Profile View"
 msgid "Some Uploads Failed"
 msgstr "Some Uploads Failed"
 
-#: src/components/notifications/NotificationItem.ts:168
-#: src/components/notifications/NotificationItem.ts:176
+#: src/components/notifications/NotificationItem.ts:195
+#: src/components/notifications/NotificationItem.ts:203
 msgid "Someone"
 msgstr "Someone"
 
@@ -10637,15 +10637,15 @@ msgstr "Please select a report reason"
 msgid "Sorting members by recent activity…"
 msgstr "Sorting members by recent activity…"
 
-#: src/components/notifications/NotificationItem.ts:308
+#: src/components/notifications/NotificationItem.ts:367
 msgid "Subscribed to #%s"
 msgstr "Subscribed to #%s"
 
-#: src/components/notifications/NotificationItem.ts:301
+#: src/components/notifications/NotificationItem.ts:360
 msgid "Unsubscribe from #%s"
 msgstr "Unsubscribe from #%s"
 
-#: src/components/notifications/NotificationItem.ts:298
+#: src/components/notifications/NotificationItem.ts:357
 msgid "Unsubscribed from #%s"
 msgstr "Unsubscribed from #%s"
 
@@ -11554,11 +11554,11 @@ msgstr ""
 "otherwise other clients can't follow the move. NoorNote automatically "
 "rebroadcasts your profile and follow-list to any newly-added write-relay."
 
-#: src/components/notifications/NotificationItem.ts:762
+#: src/components/notifications/NotificationItem.ts:821
 msgid "%s new mentions/replies in %s"
 msgstr "%s new mentions/replies in %s"
 
-#: src/components/notifications/NotificationItem.ts:763
+#: src/components/notifications/NotificationItem.ts:822
 msgid "mentioned or replied to you in %s"
 msgstr "mentioned or replied to you in %s"
 
@@ -12159,7 +12159,7 @@ msgstr "Deletion request is being sent"
 msgid "Reaction Reply"
 msgstr "Reaction Reply"
 
-#: src/components/notifications/NotificationItem.ts:723
+#: src/components/notifications/NotificationItem.ts:782
 msgid "replied to your reaction"
 msgstr "replied to your reaction"
 
@@ -12236,6 +12236,31 @@ msgstr "The profile belongs to every login — it can’t be hidden."
 msgid "This object can’t be hidden."
 msgstr "This object can’t be hidden."
 
+#: src/components/views/NotificationsView.ts:416
+msgid "No sus spam"
+msgstr "No sus spam"
+
+#: src/components/notifications/NotificationItem.ts:143
+msgid "Not spam"
+msgstr "Not spam"
+
+#: src/components/views/NotificationsView.ts:474
+msgid "Sus authors muted"
+msgstr "Sus authors muted"
+
+#: src/components/views/NotificationsView.ts:129
+#: src/components/views/NotificationsView.ts:484
+msgid "Sus Spam"
+msgstr "Sus Spam"
+
+#: src/components/notifications/NotificationItem.ts:154
+msgid "Mark as spam"
+msgstr "Mark as spam"
+
+#: src/components/views/NotificationsView.ts:132
+msgid "Delete & mute all"
+msgstr "Delete & mute all"
+
 #: src/addons/note-taking/NoteEditorModal.ts:364
 #: src/addons/note-taking/NoteEditorModal.ts:85
 msgctxt "note-taking"
@@ -12253,282 +12278,282 @@ msgctxt "note-taking"
 msgid "Notes"
 msgstr "Notes"
 
-#: src/components/notifications/NotificationItem.ts:622
+#: src/components/notifications/NotificationItem.ts:681
 msgctxt "notif-acc"
 msgid "app on Zapstore"
 msgstr "app on Zapstore"
 
-#: src/components/notifications/NotificationItem.ts:606
+#: src/components/notifications/NotificationItem.ts:665
 msgctxt "notif-acc"
 msgid "article"
 msgstr "article"
 
-#: src/components/notifications/NotificationItem.ts:614
+#: src/components/notifications/NotificationItem.ts:673
 msgctxt "notif-acc"
 msgid "bookmark list"
 msgstr "bookmark list"
 
-#: src/components/notifications/NotificationItem.ts:610
+#: src/components/notifications/NotificationItem.ts:669
 msgctxt "notif-acc"
 msgid "collection"
 msgstr "collection"
 
-#: src/components/notifications/NotificationItem.ts:604
+#: src/components/notifications/NotificationItem.ts:663
 msgctxt "notif-acc"
 msgid "comment"
 msgstr "comment"
 
-#: src/components/notifications/NotificationItem.ts:630
+#: src/components/notifications/NotificationItem.ts:689
 msgctxt "notif-acc"
 msgid "emoji pack"
 msgstr "emoji pack"
 
-#: src/components/notifications/NotificationItem.ts:688
+#: src/components/notifications/NotificationItem.ts:747
 msgctxt "notif-acc"
 msgid "event"
 msgstr "event"
 
-#: src/components/notifications/NotificationItem.ts:660
+#: src/components/notifications/NotificationItem.ts:719
 msgctxt "notif-acc"
 msgid "file"
 msgstr "file"
 
-#: src/components/notifications/NotificationItem.ts:626
+#: src/components/notifications/NotificationItem.ts:685
 msgctxt "notif-acc"
 msgid "follow pack"
 msgstr "follow pack"
 
-#: src/components/notifications/NotificationItem.ts:680
+#: src/components/notifications/NotificationItem.ts:739
 msgctxt "notif-acc"
 msgid "git issue"
 msgstr "git issue"
 
-#: src/components/notifications/NotificationItem.ts:672
+#: src/components/notifications/NotificationItem.ts:731
 msgctxt "notif-acc"
 msgid "git patch"
 msgstr "git patch"
 
-#: src/components/notifications/NotificationItem.ts:642
+#: src/components/notifications/NotificationItem.ts:701
 msgctxt "notif-acc"
 msgid "git repository"
 msgstr "git repository"
 
-#: src/components/notifications/NotificationItem.ts:684
+#: src/components/notifications/NotificationItem.ts:743
 msgctxt "notif-acc"
 msgid "git status update"
 msgstr "git status update"
 
-#: src/components/notifications/NotificationItem.ts:668
+#: src/components/notifications/NotificationItem.ts:727
 msgctxt "notif-acc"
 msgid "group chat message"
 msgstr "group chat message"
 
-#: src/components/notifications/NotificationItem.ts:636
+#: src/components/notifications/NotificationItem.ts:695
 msgctxt "notif-acc"
 msgid "listing"
 msgstr "listing"
 
-#: src/components/notifications/NotificationItem.ts:634
+#: src/components/notifications/NotificationItem.ts:693
 msgctxt "notif-acc"
 msgid "live stream"
 msgstr "live stream"
 
-#: src/components/notifications/NotificationItem.ts:686
+#: src/components/notifications/NotificationItem.ts:745
 msgctxt "notif-acc"
 msgid "note"
 msgstr "note"
 
-#: src/components/notifications/NotificationItem.ts:662
+#: src/components/notifications/NotificationItem.ts:721
 msgctxt "notif-acc"
 msgid "picture"
 msgstr "picture"
 
-#: src/components/notifications/NotificationItem.ts:618
+#: src/components/notifications/NotificationItem.ts:677
 msgctxt "notif-acc"
 msgid "podcast episode"
 msgstr "podcast episode"
 
-#: src/components/notifications/NotificationItem.ts:602
+#: src/components/notifications/NotificationItem.ts:661
 msgctxt "notif-acc"
 msgid "poll"
 msgstr "poll"
 
-#: src/components/notifications/NotificationItem.ts:676
+#: src/components/notifications/NotificationItem.ts:735
 msgctxt "notif-acc"
 msgid "pull request"
 msgstr "pull request"
 
-#: src/components/notifications/NotificationItem.ts:656
+#: src/components/notifications/NotificationItem.ts:715
 msgctxt "notif-acc"
 msgid "reaction"
 msgstr "reaction"
 
-#: src/components/notifications/NotificationItem.ts:664
+#: src/components/notifications/NotificationItem.ts:723
 msgctxt "notif-acc"
 msgid "video"
 msgstr "video"
 
-#: src/components/notifications/NotificationItem.ts:638
+#: src/components/notifications/NotificationItem.ts:697
 msgctxt "notif-acc"
 msgid "website"
 msgstr "website"
 
-#: src/components/notifications/NotificationItem.ts:658
+#: src/components/notifications/NotificationItem.ts:717
 msgctxt "notif-acc"
 msgid "zap"
 msgstr "zap"
 
-#: src/components/notifications/NotificationItem.ts:644
+#: src/components/notifications/NotificationItem.ts:703
 msgctxt "notif-acc"
 msgid "badge"
 msgstr "badge"
 
-#: src/components/notifications/NotificationItem.ts:652
+#: src/components/notifications/NotificationItem.ts:711
 msgctxt "notif-acc"
 msgid "3D object"
 msgstr "3D object"
 
-#: src/components/notifications/NotificationItem.ts:648
+#: src/components/notifications/NotificationItem.ts:707
 msgctxt "notif-acc"
 msgid "community"
 msgstr "community"
 
-#: src/components/notifications/NotificationItem.ts:621
+#: src/components/notifications/NotificationItem.ts:680
 msgctxt "notif-dat"
 msgid "app on Zapstore"
 msgstr "app on Zapstore"
 
-#: src/components/notifications/NotificationItem.ts:606
+#: src/components/notifications/NotificationItem.ts:665
 msgctxt "notif-dat"
 msgid "article"
 msgstr "article"
 
-#: src/components/notifications/NotificationItem.ts:613
+#: src/components/notifications/NotificationItem.ts:672
 msgctxt "notif-dat"
 msgid "bookmark list"
 msgstr "bookmark list"
 
-#: src/components/notifications/NotificationItem.ts:609
+#: src/components/notifications/NotificationItem.ts:668
 msgctxt "notif-dat"
 msgid "collection"
 msgstr "collection"
 
-#: src/components/notifications/NotificationItem.ts:604
+#: src/components/notifications/NotificationItem.ts:663
 msgctxt "notif-dat"
 msgid "comment"
 msgstr "comment"
 
-#: src/components/notifications/NotificationItem.ts:629
+#: src/components/notifications/NotificationItem.ts:688
 msgctxt "notif-dat"
 msgid "emoji pack"
 msgstr "emoji pack"
 
-#: src/components/notifications/NotificationItem.ts:688
+#: src/components/notifications/NotificationItem.ts:747
 msgctxt "notif-dat"
 msgid "event"
 msgstr "event"
 
-#: src/components/notifications/NotificationItem.ts:660
+#: src/components/notifications/NotificationItem.ts:719
 msgctxt "notif-dat"
 msgid "file"
 msgstr "file"
 
-#: src/components/notifications/NotificationItem.ts:625
+#: src/components/notifications/NotificationItem.ts:684
 msgctxt "notif-dat"
 msgid "follow pack"
 msgstr "follow pack"
 
-#: src/components/notifications/NotificationItem.ts:679
+#: src/components/notifications/NotificationItem.ts:738
 msgctxt "notif-dat"
 msgid "git issue"
 msgstr "git issue"
 
-#: src/components/notifications/NotificationItem.ts:671
+#: src/components/notifications/NotificationItem.ts:730
 msgctxt "notif-dat"
 msgid "git patch"
 msgstr "git patch"
 
-#: src/components/notifications/NotificationItem.ts:641
+#: src/components/notifications/NotificationItem.ts:700
 msgctxt "notif-dat"
 msgid "git repository"
 msgstr "git repository"
 
-#: src/components/notifications/NotificationItem.ts:683
+#: src/components/notifications/NotificationItem.ts:742
 msgctxt "notif-dat"
 msgid "git status update"
 msgstr "git status update"
 
-#: src/components/notifications/NotificationItem.ts:667
+#: src/components/notifications/NotificationItem.ts:726
 msgctxt "notif-dat"
 msgid "group chat message"
 msgstr "group chat message"
 
-#: src/components/notifications/NotificationItem.ts:636
+#: src/components/notifications/NotificationItem.ts:695
 msgctxt "notif-dat"
 msgid "listing"
 msgstr "listing"
 
-#: src/components/notifications/NotificationItem.ts:633
+#: src/components/notifications/NotificationItem.ts:692
 msgctxt "notif-dat"
 msgid "live stream"
 msgstr "live stream"
 
-#: src/components/notifications/NotificationItem.ts:686
+#: src/components/notifications/NotificationItem.ts:745
 msgctxt "notif-dat"
 msgid "note"
 msgstr "note"
 
-#: src/components/notifications/NotificationItem.ts:662
+#: src/components/notifications/NotificationItem.ts:721
 msgctxt "notif-dat"
 msgid "picture"
 msgstr "picture"
 
-#: src/components/notifications/NotificationItem.ts:617
+#: src/components/notifications/NotificationItem.ts:676
 msgctxt "notif-dat"
 msgid "podcast episode"
 msgstr "podcast episode"
 
-#: src/components/notifications/NotificationItem.ts:602
+#: src/components/notifications/NotificationItem.ts:661
 msgctxt "notif-dat"
 msgid "poll"
 msgstr "poll"
 
-#: src/components/notifications/NotificationItem.ts:675
+#: src/components/notifications/NotificationItem.ts:734
 msgctxt "notif-dat"
 msgid "pull request"
 msgstr "pull request"
 
-#: src/components/notifications/NotificationItem.ts:655
+#: src/components/notifications/NotificationItem.ts:714
 msgctxt "notif-dat"
 msgid "reaction"
 msgstr "reaction"
 
-#: src/components/notifications/NotificationItem.ts:664
+#: src/components/notifications/NotificationItem.ts:723
 msgctxt "notif-dat"
 msgid "video"
 msgstr "video"
 
-#: src/components/notifications/NotificationItem.ts:638
+#: src/components/notifications/NotificationItem.ts:697
 msgctxt "notif-dat"
 msgid "website"
 msgstr "website"
 
-#: src/components/notifications/NotificationItem.ts:658
+#: src/components/notifications/NotificationItem.ts:717
 msgctxt "notif-dat"
 msgid "zap"
 msgstr "zap"
 
-#: src/components/notifications/NotificationItem.ts:644
+#: src/components/notifications/NotificationItem.ts:703
 msgctxt "notif-dat"
 msgid "badge"
 msgstr "badge"
 
-#: src/components/notifications/NotificationItem.ts:651
+#: src/components/notifications/NotificationItem.ts:710
 msgctxt "notif-dat"
 msgid "3D object"
 msgstr "3D object"
 
-#: src/components/notifications/NotificationItem.ts:647
+#: src/components/notifications/NotificationItem.ts:706
 msgctxt "notif-dat"
 msgid "community"
 msgstr "community"

@@ -166,6 +166,15 @@ export class PostLoginService {
           .catch(() => {});
       });
 
+      // Sync the sus-spam registry from relays (NIP-78 encrypted,
+      // non-blocking). Spam-bot authors flagged on another device are
+      // hidden here too; LWW merge per entry, 14-day lazy expiry.
+      void import('./SusSpamService').then(({ SusSpamService }) => {
+        SusSpamService.getInstance()
+          .syncFromRelays()
+          .catch(() => {});
+      });
+
       // Bookmark read-state sync (unread counter) — part of the bookmark
       // diode: cross-device read markers must sync on EVERY interface (v1
       // also starts it via the sidebar managers; start() is idempotent).

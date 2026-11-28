@@ -15,6 +15,17 @@
   gap: 0;
 }
 
+// Sus Spam: "Delete all" row under the tab content (danger action)
+.notifications-view__sus-actions {
+  display: grid;
+  justify-content: end;
+  padding: $gap;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 .notifications-view__empty {
   text-align: center;
   padding: $gap * 4;
