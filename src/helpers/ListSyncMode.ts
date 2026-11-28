@@ -1,15 +1,13 @@
 /**
  * ListSyncMode
- * Renders sync control buttons for list views (Follows, Bookmarks, Mutes)
+ * List sync mode (Easy/Manual) + the ED-b sync settings section markup.
  *
- * @purpose Centralized rendering of sync buttons based on sync mode
- * @used-by BaseListSecondaryManager, BookmarkSecondaryManager
+ * @purpose Centralized sync-mode state and the object-settings section
+ * @used-by FocusListSyncSettings (focusSettings), the 4 list managers
  */
 
 import { TypedEventBus } from '../core/TypedEventBus';
-import { ToastService } from '../services/ToastService';
 import { _ } from '../i18n';
-import { PlatformService } from '../services/PlatformService';
 import {
   PerAccountLocalStorage,
   StorageKeys,
@@ -51,12 +49,6 @@ export function isEasyMode(): boolean {
 }
 
 /**
- * Render sync control buttons based on current mode
- *
- * Manual Mode: 4 buttons (Sync from Relays, Sync to Relays, Save to File, Restore from File)
- * Easy Mode: 1 button (Save to File - manual backup option)
- */
-/**
  * Switch sync mode and show toast notification
  * @returns The new mode
  */
@@ -68,28 +60,9 @@ export function switchSyncMode(): ListSyncMode {
 }
 
 /**
- * Bind click handler for switch sync mode links
- * @param container - Container element to search for links
- * @param onSwitch - Callback after mode is switched (for re-rendering)
- */
-export function bindSwitchSyncModeLink(
-  container: HTMLElement,
-  onSwitch: () => void
-): void {
-  container.querySelectorAll('.switch-sync-mode-link').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      const newMode = switchSyncMode();
-      const modeLabel = newMode === 'easy' ? _('Easy Mode') : _('Manual Mode');
-      ToastService.show(_('Switched to %s', modeLabel), 'success');
-      onSwitch();
-    });
-  });
-}
-
-/**
- * Bind all sync buttons in a container to their respective handlers.
- * Replaces the identical bindSyncButtons() method in all 4 list files.
+ * Bind all sync action buttons in a container to their respective
+ * handlers. The mode switch itself is mounted by the ED-b panel
+ * (focusSettings) — the markup only carries its control container.
  */
 export function bindListSyncButtons(
   container: HTMLElement,
@@ -98,7 +71,6 @@ export function bindListSyncButtons(
     onSyncToRelays: () => void;
     onSaveToFile: () => void;
     onRestoreFromFile: () => void;
-    onSwitchMode: () => void;
   }
 ): void {
   const bind = (cls: string, handler: () => void) => {
@@ -110,48 +82,97 @@ export function bindListSyncButtons(
   bind('sync-to-relays-btn', handlers.onSyncToRelays);
   bind('save-to-file-btn', handlers.onSaveToFile);
   bind('restore-from-file-btn', handlers.onRestoreFromFile);
-  bindSwitchSyncModeLink(container, handlers.onSwitchMode);
 }
 
+/**
+ * Render the list-sync settings section (ED-b object settings), same
+ * `section.section .setting` markup as the other settings panels.
+ *
+ * One .setting row: the manual-mode switch (OFF = Easy Mode, the
+ * default) + mode description; below it the action rows, right-aligned
+ * (.l-row--right): Easy Mode = the manual backup button, Manual Mode =
+ * the four sync buttons.
+ */
 export function renderListSyncButtons(): string {
-  const mode = getListSyncMode();
-  const platform = PlatformService.getInstance();
-  const isDesktop = platform.isDesktop;
+  const manual = getListSyncMode() === 'manual';
 
-  if (mode === 'easy') {
-    const syncText = isDesktop
-      ? _(
-          'Easy Mode: Changes are automatically synced to your local backup and relays.'
-        )
-      : _('Easy Mode: Changes are automatically synced to and from relays.');
+  const desc = manual
+    ? _(
+        'This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. Use these buttons to control how the list stays synced across those three.'
+      )
+    : _(
+        'Easy Mode active: Changes are automatically synced to and from relays. Switch to manual mode to control sync actions.'
+      );
 
-    return `
-      <p class="list-sync-info list-sync-info--easy">
-        ${syncText}
-        <br>
-        <a href="#" class="save-to-file-btn">${_('Backup list to file')}</a> | <a href="#" class="switch-sync-mode-link">${_('Switch to manual mode')}</a>
-      </p>
-    `;
-  }
+  const actions: Array<{ cls: string; label: string }> = manual
+    ? [
+        { cls: 'sync-from-relays-btn', label: _('Sync from Relays') },
+        { cls: 'sync-to-relays-btn', label: _('Sync to Relays') },
+        { cls: 'save-to-file-btn', label: _('Save to File') },
+        { cls: 'restore-from-file-btn', label: _('Restore from File') },
+      ]
+    : [{ cls: 'save-to-file-btn', label: _('Backup list to file') }];
 
-  // Manual Mode (default)
   return `
-    <div class="list-sync-controls">
-      <button class="btn-v2 btn-v2--outline sync-from-relays-btn">
-        ${_('Sync from Relays')}
-      </button>
-      <button class="btn-v2 btn-v2--outline sync-to-relays-btn">
-        ${_('Sync to Relays')}
-      </button>
-      <button class="btn-v2 btn-v2--outline save-to-file-btn">
-        ${_('Save to File')}
-      </button>
-      <button class="btn-v2 btn-v2--outline restore-from-file-btn">
-        ${_('Restore from File')}
-      </button>
-    </div>
-    <p class="list-sync-info">
-      ${_('This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. You can use the buttons up there to control how the list stays synced across those three.')} <a href="#" class="switch-sync-mode-link">${_('Switch to easy mode')}</a>
-    </p>
+    <section class="section">
+      <div class="setting">
+        <span class="setting__label">${_('Switch to manual mode')}</span>
+        <div class="setting__control" data-list-sync-mode-toggle></div>
+        <p class="setting__desc">${desc}</p>
+      </div>
+      ${actions
+        .map(
+          action => `
+      <div class="l-row--right">
+        <button class="btn-v2 btn-v2--outline ${action.cls}">${action.label}</button>
+      </div>
+      `
+        )
+        .join('')}
+    </section>
   `;
+}
+
+/** Sync actions an open list can run on behalf of its ED-b sync panel. */
+export type ListSyncUiAction =
+  | 'sync-from-relays'
+  | 'sync-to-relays'
+  | 'save-to-file'
+  | 'restore-from-file';
+
+export type ListSyncListType = 'follows' | 'bookmarks' | 'mutes' | 'tribes';
+
+type ListSyncTarget = (action: ListSyncUiAction) => void | Promise<void>;
+
+/**
+ * Registry of the currently mounted list managers. The ED-b list-sync panel
+ * (focusSettings) triggers actions through here; the surface factory
+ * (focusListTabSurface) registers the manager on attach and unregisters on
+ * detach/destroy, so a target exists exactly while its list view is on
+ * stage. Same handlers the former in-view sync section used.
+ */
+const listSyncTargets = new Map<ListSyncListType, ListSyncTarget>();
+
+export function registerListSyncTarget(
+  listType: ListSyncListType,
+  run: ListSyncTarget
+): void {
+  listSyncTargets.set(listType, run);
+}
+
+export function unregisterListSyncTarget(listType: ListSyncListType): void {
+  listSyncTargets.delete(listType);
+}
+
+export function runListSyncAction(
+  listType: ListSyncListType,
+  action: ListSyncUiAction
+): void {
+  const run = listSyncTargets.get(listType);
+  if (!run) {
+    // Panel without a mounted list cannot happen on stage — debug only.
+    console.debug('ListSyncMode: no mounted list for', listType);
+    return;
+  }
+  void run(action);
 }

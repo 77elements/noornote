@@ -46,10 +46,7 @@ import { diagLog } from '../services/DiagnosticLogger';
 import { View } from '../components/views/View';
 import { switchTabWithContent } from '../helpers/TabsHelper';
 import { getSccDefaultTab } from '../helpers/sccDefaultTab';
-import {
-  renderListSyncButtons,
-  bindListSyncButtons,
-} from '../helpers/ListSyncMode';
+import type { ListSyncUiAction } from '../helpers/ListSyncMode';
 import {
   UserProfileService,
   type UserProfile,
@@ -1849,16 +1846,15 @@ export class MuteListManager {
       const hasThreads = this.mutedThreads.length > 0;
 
       if (!hasUsers && !hasThreads) {
-        content.innerHTML = `${renderListSyncButtons()}
+        content.innerHTML = `
           <div class="list-empty">
             <p>${_('No muted users or threads')}</p>
           </div>
         `;
-        this.bindSyncButtons(content);
         return;
       }
 
-      let html = renderListSyncButtons();
+      let html = '';
 
       if (hasUsers) {
         html += `
@@ -1885,7 +1881,6 @@ export class MuteListManager {
       }
 
       content.innerHTML = html;
-      this.bindSyncButtons(content);
 
       if (hasUsers) {
         const usersContainer = content.querySelector('.mutes-list--users');
@@ -1914,14 +1909,26 @@ export class MuteListManager {
     }
   }
 
-  private bindSyncButtons(container: HTMLElement): void {
-    bindListSyncButtons(container, {
-      onSyncFromRelays: () => this.handleSyncFromRelays(container),
-      onSyncToRelays: () => this.handleSyncToRelays(),
-      onSaveToFile: () => this.handleSaveToFile(),
-      onRestoreFromFile: () => this.handleRestoreFromFile(container),
-      onSwitchMode: () => this.renderListTab(container),
-    });
+  /**
+   * Run a sync action on behalf of the ED-b list-sync panel (see
+   * ListSyncMode.runListSyncAction) — the same handlers the former
+   * in-view sync section bound.
+   */
+  public handleSyncUiAction(action: ListSyncUiAction): void {
+    switch (action) {
+      case 'sync-from-relays':
+        void this.handleSyncFromRelays(this.containerElement);
+        break;
+      case 'sync-to-relays':
+        void this.handleSyncToRelays();
+        break;
+      case 'save-to-file':
+        void this.handleSaveToFile();
+        break;
+      case 'restore-from-file':
+        void this.handleRestoreFromFile(this.containerElement);
+        break;
+    }
   }
 
   private async handleSyncFromRelays(container: HTMLElement): Promise<void> {

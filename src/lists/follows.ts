@@ -43,10 +43,7 @@ import type { MutualState } from '../services/FollowVerificationService';
 import { SyncConfirmationModal } from '../components/modals/SyncConfirmationModal';
 import { switchTabWithContent } from '../helpers/TabsHelper';
 import { getSccDefaultTab } from '../helpers/sccDefaultTab';
-import {
-  renderListSyncButtons,
-  bindListSyncButtons,
-} from '../helpers/ListSyncMode';
+import type { ListSyncUiAction } from '../helpers/ListSyncMode';
 import { PlatformService } from '../services/PlatformService';
 import {
   UserProfileService,
@@ -1613,26 +1610,6 @@ export class FollowListManager {
     await this.loadBatch(list as HTMLElement);
   }
 
-  /**
-   * Render control buttons based on sync mode (inlined from BaseListManager)
-   */
-  private renderControlButtons(): string {
-    return renderListSyncButtons();
-  }
-
-  /**
-   * Bind sync button handlers (inlined from BaseListManager)
-   */
-  private bindSyncButtons(container: HTMLElement): void {
-    bindListSyncButtons(container, {
-      onSyncFromRelays: () => this.handleSyncFromRelays(container),
-      onSyncToRelays: () => this.handleSyncToRelays(),
-      onSaveToFile: () => this.handleSaveToFile(),
-      onRestoreFromFile: () => this.handleRestoreFromFile(container),
-      onSwitchMode: () => this.renderListTab(container),
-    });
-  }
-
   // ===== Sync Helper Methods (inlined from ListSyncManager) =====
 
   /**
@@ -1778,6 +1755,28 @@ export class FollowListManager {
   /**
    * Handle Sync from Relays
    */
+  /**
+   * Run a sync action on behalf of the ED-b list-sync panel (see
+   * ListSyncMode.runListSyncAction) — the same handlers the former
+   * in-view sync section bound.
+   */
+  public handleSyncUiAction(action: ListSyncUiAction): void {
+    switch (action) {
+      case 'sync-from-relays':
+        void this.handleSyncFromRelays(this.containerElement);
+        break;
+      case 'sync-to-relays':
+        void this.handleSyncToRelays();
+        break;
+      case 'save-to-file':
+        void this.handleSaveToFile();
+        break;
+      case 'restore-from-file':
+        void this.handleRestoreFromFile(this.containerElement);
+        break;
+    }
+  }
+
   private async handleSyncFromRelays(container: HTMLElement): Promise<void> {
     try {
       ToastService.show(_('Fetching from relays...'), 'info');
@@ -2120,12 +2119,11 @@ export class FollowListManager {
       const itemsWithProfiles = await this.getAllItemsWithProfiles();
 
       if (itemsWithProfiles.length === 0) {
-        container.innerHTML = `${this.renderControlButtons()}
+        container.innerHTML = `
           <div class="follows-list-empty-state">
             <p>${_('No follows yet')}</p>
           </div>
         `;
-        this.bindSyncButtons(container);
         return;
       }
 
@@ -2137,7 +2135,6 @@ export class FollowListManager {
 
       // Render container with sticky header, controls and list
       container.innerHTML = `
-        ${this.renderControlButtons()}
         <div class="follows-header l-row--split">
           <h2 class="small follows-stats">
             ${_('Following: %s', this.totalFollowing)}${this.extended ? ` | ${_('Mutuals:')} <span class="mutual-count">...</span> (<span class="mutual-percentage">...</span>%)` : ''}
@@ -2176,9 +2173,6 @@ export class FollowListManager {
         <div class="follows-list"></div>
         ${this.extended ? '<div class="mutual-changes-modal" style="display: none;"></div>' : ''}
       `;
-
-      // Bind sync button handlers
-      this.bindSyncButtons(container);
 
       // Bind filter toggle
       const filterToggle = container.querySelector(

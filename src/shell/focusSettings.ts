@@ -72,6 +72,14 @@ import {
   isExpiryNoticeEnabled,
   setExpiryNoticeEnabled,
 } from '../helpers/nip40';
+import {
+  renderListSyncButtons,
+  bindListSyncButtons,
+  runListSyncAction,
+  getListSyncMode,
+  setListSyncMode,
+  type ListSyncListType,
+} from '../helpers/ListSyncMode';
 import type { FocusSettingsView } from './focusDomains';
 import { _ } from '../i18n';
 
@@ -531,6 +539,7 @@ export class FocusBookmarksSettings extends FocusSettingsPanel {
 
 export const bookmarksSettings = (): FocusSettingsView =>
   composePanels([
+    new FocusListSyncSettings('bookmarks'),
     new FocusBookmarksSettings(),
     new FocusPrivateListSettings({
       hook: 'private-bookmarks',
@@ -657,20 +666,95 @@ export class FocusFollowsSettings extends FocusSettingsPanel {
   }
 }
 
+/**
+ * List-sync panel (ED-b) — the sync section that used to sit on top of
+ * every list view (Easy-Mode hint with the Backup link, or the four
+ * Manual-Mode buttons). Renders ListSyncMode.renderListSyncButtons()
+ * and routes every action through the ListSyncMode bridge to the list
+ * manager mounted on stage — the same handlers the former in-view
+ * section bound. Re-renders on mode switches, no matter which surface
+ * flipped the mode.
+ */
+export class FocusListSyncSettings extends FocusSettingsPanel {
+  /** Live subscription to the mode-changed event (re-subscribed per mount). */
+  private modeSubId: string | null = null;
+
+  constructor(private readonly listType: ListSyncListType) {
+    super();
+  }
+
+  protected render(): string {
+    return renderListSyncButtons();
+  }
+
+  protected bind(el: HTMLElement): void {
+    bindListSyncButtons(el, {
+      onSyncFromRelays: () =>
+        runListSyncAction(this.listType, 'sync-from-relays'),
+      onSyncToRelays: () => runListSyncAction(this.listType, 'sync-to-relays'),
+      onSaveToFile: () => runListSyncAction(this.listType, 'save-to-file'),
+      onRestoreFromFile: () =>
+        runListSyncAction(this.listType, 'restore-from-file'),
+    });
+    // Mode switch: OFF = Easy Mode (the default), ON = Manual Mode.
+    // switchSyncMode-equivalent persistence emits 'list-sync-mode:changed'
+    // — the subscription below re-renders this panel with the new mode.
+    this.mountSwitch(
+      el.querySelector('[data-list-sync-mode-toggle]'),
+      getListSyncMode() === 'manual',
+      checked => {
+        setListSyncMode(checked ? 'manual' : 'easy');
+        ToastService.show(
+          _('Switched to %s', checked ? _('Manual Mode') : _('Easy Mode')),
+          'success'
+        );
+      }
+    );
+    // Re-render on every mode flip (also flips from the classic List
+    // Settings addon page). A mode flip re-runs mount() → bind(), so
+    // drop the previous subscription before adding the new one.
+    if (this.modeSubId !== null) this.bus.off(this.modeSubId);
+    this.modeSubId = this.bus.on('list-sync-mode:changed', () => {
+      if (el.isConnected) this.mount(el);
+    });
+    this.teardown(() => {
+      if (this.modeSubId !== null) {
+        this.bus.off(this.modeSubId);
+        this.modeSubId = null;
+      }
+    });
+  }
+}
+
 export const followsSettings = (): FocusSettingsView =>
-  new FocusFollowsSettings();
+  composePanels([
+    // Sync controls first (moved up from the list view head), then the
+    // private-lists machinery.
+    new FocusListSyncSettings('follows'),
+    new FocusFollowsSettings(),
+  ]);
 
 export const mutesSettings = (): FocusSettingsView =>
-  new FocusPrivateListSettings({
-    hook: 'private-mutes',
-    label: _('Use private mutes (NIP-51)'),
-    description: _(
-      'Private mutes (NIP-51) allow you to mute users without publicly revealing who you muted. Your mute list is encrypted and only you can see it.'
-    ),
-    listName: _('mutes'),
-    isEnabled: () => isPrivateMutesEnabled(),
-    setEnabled: setPrivateMutesEnabled,
-  });
+  composePanels([
+    new FocusListSyncSettings('mutes'),
+    new FocusPrivateListSettings({
+      hook: 'private-mutes',
+      label: _('Use private mutes (NIP-51)'),
+      description: _(
+        'Private mutes (NIP-51) allow you to mute users without publicly revealing who you muted. Your mute list is encrypted and only you can see it.'
+      ),
+      listName: _('mutes'),
+      isEnabled: () => isPrivateMutesEnabled(),
+      setEnabled: setPrivateMutesEnabled,
+    }),
+  ]);
+
+/**
+ * Tribes object settings — the sync controls (moved up from the list
+ * view head). Tribes carry no other object settings yet.
+ */
+export const tribesSettings = (): FocusSettingsView =>
+  composePanels([new FocusListSyncSettings('tribes')]);
 
 /**
  * Marketplace object settings — the two distribution toggles from the

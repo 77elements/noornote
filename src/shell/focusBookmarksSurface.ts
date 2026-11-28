@@ -37,4 +37,5 @@ export const bookmarksSurface = (): Promise<FocusDomainSurface> =>
       className: 'view-content view-content--lists',
       innerHTML: `<div class="bookmarks-empty-state"><p>${_('Enable Bookmarks in Settings.')}</p></div>`,
     },
+    listType: 'bookmarks',
   });

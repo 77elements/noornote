@@ -29,4 +29,5 @@ export const tribesSurface = (): Promise<FocusDomainSurface> =>
     tabId: 'list-tribes',
     loadManager: async () => (await import('../lists/tribes')).TribeManager,
     syncListType: 'tribes',
+    listType: 'tribes',
   });

@@ -42,6 +42,7 @@ import {
   notificationsSettings,
   profileSettings,
   socialSettings,
+  tribesSettings,
 } from './focusSettings';
 
 /**
@@ -384,7 +385,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     route: '/lists/tribes',
     viewTypes: ['tribes'],
     createSurface: tribesSurface,
-    // Always-on (never on-demand), no settings — the object has no gear.
+    createSettings: tribesSettings,
     // Every manager change emits tribe:updated; the TV tab row rebuilds
     // on it (TimelineView), the TV "Edit tribes" link routes here via
     // the 'tribes' view type (focus navigation seam).

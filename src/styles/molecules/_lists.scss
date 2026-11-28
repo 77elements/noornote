@@ -33,30 +33,6 @@
 }
 
 // ========================================
-// List Sync Controls (Bookmarks, Follows, Mutes)
-// ========================================
-.list-sync-controls {
-  // Wrap-row of content-sized buttons: auto-fill max-content tracks size
-  // each column to its button and wrap when the width runs out.
-  display: grid;
-  grid-template-columns: repeat(auto-fill, max-content);
-  gap: calc($gap / 2);
-  padding: $gap 0;
-}
-
-.list-sync-info {
-  padding-bottom: calc($gap / 2);
-  margin: 0;
-  @extend %small;
-  color: var(--color-3);
-  text-align: start;
-
-  &--easy {
-    padding: $gap 0;
-  }
-}
-
-// ========================================
 // Bookmark Item
 // ========================================
 .bookmark-item {

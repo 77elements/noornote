@@ -14,11 +14,11 @@ msgstr ""
 msgid "\"%s\" is already in the filter list"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4738
+#: src/lists/bookmarks.ts:4728
 msgid "\"%s\" mounted to profile"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4741
+#: src/lists/bookmarks.ts:4731
 msgid "\"%s\" unmounted from profile"
 msgstr ""
 
@@ -89,7 +89,7 @@ msgstr ""
 msgid "[Note not found]"
 msgstr ""
 
-#: src/lists/tribes.ts:2933
+#: src/lists/tribes.ts:2919
 msgid "@alice, @bob, @charlie..."
 msgstr ""
 
@@ -251,7 +251,7 @@ msgstr[1] ""
 
 #: src/components/bookmarks/FolderCard.ts:180
 #: src/components/bookmarks/FolderCard.ts:66
-#: src/lists/bookmarks.ts:5143
+#: src/lists/bookmarks.ts:5133
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
@@ -437,7 +437,7 @@ msgid_plural "%s users"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2826
+#: src/lists/follows.ts:2820
 msgid "%s user follows <strong>%s</strong>"
 msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] ""
@@ -471,7 +471,7 @@ msgstr ""
 msgid "+ Add to my cal"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3852
+#: src/lists/bookmarks.ts:3848
 msgid "+ Create new folder..."
 msgstr ""
 
@@ -500,7 +500,7 @@ msgstr ""
 msgid "<p class=\"auth-hint\">QR code unavailable</p>"
 msgstr ""
 
-#: src/lists/follows.ts:2809
+#: src/lists/follows.ts:2803
 msgid "<strong>%s</strong> follows %s user"
 msgid_plural "<strong>%s</strong> follows %s users"
 msgstr[0] ""
@@ -551,7 +551,7 @@ msgid "⏳ Waiting for password..."
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1511
-#: src/lists/follows.ts:2408
+#: src/lists/follows.ts:2402
 msgid "⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads your follow list can see it."
 msgstr ""
 
@@ -564,12 +564,12 @@ msgid "🔑 Use NoorSigner"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1576
-#: src/lists/follows.ts:2437
+#: src/lists/follows.ts:2431
 msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr ""
 
-#: src/lists/follows.ts:2369
-#: src/lists/mutes.ts:2101
+#: src/lists/follows.ts:2363
+#: src/lists/mutes.ts:2108
 msgid "🔒 Private"
 msgstr ""
 
@@ -579,13 +579,13 @@ msgid_plural "%s files failed:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/shell/focusSettings.ts:132
-#: src/shell/focusSettings.ts:253
+#: src/shell/focusSettings.ts:140
+#: src/shell/focusSettings.ts:261
 msgid "1 week"
 msgstr ""
 
-#: src/shell/focusSettings.ts:134
-#: src/shell/focusSettings.ts:255
+#: src/shell/focusSettings.ts:142
+#: src/shell/focusSettings.ts:263
 msgid "1 year"
 msgstr ""
 
@@ -593,13 +593,13 @@ msgstr ""
 msgid "1080p (Full HD)"
 msgstr ""
 
-#: src/shell/focusSettings.ts:131
-#: src/shell/focusSettings.ts:252
+#: src/shell/focusSettings.ts:139
+#: src/shell/focusSettings.ts:260
 msgid "3 days"
 msgstr ""
 
-#: src/shell/focusSettings.ts:133
-#: src/shell/focusSettings.ts:254
+#: src/shell/focusSettings.ts:141
+#: src/shell/focusSettings.ts:262
 msgid "3 months"
 msgstr ""
 
@@ -651,8 +651,8 @@ msgstr ""
 msgid "A title is required."
 msgstr ""
 
-#: src/shell/focusDomains.ts:823
-#: src/shell/focusStage.ts:3638
+#: src/shell/focusDomains.ts:824
+#: src/shell/focusStage.ts:3649
 msgid "About"
 msgstr ""
 
@@ -710,7 +710,7 @@ msgstr ""
 msgid "Add author to Tribe"
 msgstr ""
 
-#: src/shell/focusSettings.ts:204
+#: src/shell/focusSettings.ts:212
 msgid "Add client tag"
 msgstr ""
 
@@ -734,16 +734,16 @@ msgstr ""
 msgid "Add label and press Enter…"
 msgstr ""
 
-#: src/lists/tribes.ts:2950
+#: src/lists/tribes.ts:2936
 msgid "Add Members"
 msgstr ""
 
-#: src/lists/tribes.ts:2959
+#: src/lists/tribes.ts:2945
 msgid "Add Members to Tribe"
 msgstr ""
 
-#: src/lists/follows.ts:2368
-#: src/lists/follows.ts:2450
+#: src/lists/follows.ts:2362
+#: src/lists/follows.ts:2444
 msgid "Add private note"
 msgstr ""
 
@@ -802,7 +802,7 @@ msgid_plural "Added %s custom emojis to your collection"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/tribes.ts:3084
+#: src/lists/tribes.ts:3070
 msgid "Added %s member"
 msgid_plural "Added %s members"
 msgstr[0] ""
@@ -843,8 +843,8 @@ msgid "Address, link, room…"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:111
-#: src/shell/focusSettings.ts:627
-#: src/shell/focusSettings.ts:783
+#: src/shell/focusSettings.ts:636
+#: src/shell/focusSettings.ts:867
 msgid "Adds a note icon next to each profile where you can store an encrypted, private note about that user (NIP-78). Notes are NIP-44 self-encrypted, only you can read them, and they are never published unencrypted. This is separate from public petnames, which live in your contact list and are visible to everyone."
 msgstr ""
 
@@ -864,7 +864,7 @@ msgstr ""
 msgid "After the window expires, the blinking stops (you have adapted to their new profile)"
 msgstr ""
 
-#: src/shell/focusSettings.ts:256
+#: src/shell/focusSettings.ts:264
 msgid "all"
 msgstr ""
 
@@ -905,7 +905,7 @@ msgstr ""
 msgid "All day"
 msgstr ""
 
-#: src/lists/follows.ts:2682
+#: src/lists/follows.ts:2676
 msgid "All loaded"
 msgstr ""
 
@@ -925,7 +925,7 @@ msgstr ""
 msgid "All muted users"
 msgstr ""
 
-#: src/shell/focusSettings.ts:135
+#: src/shell/focusSettings.ts:143
 msgid "All self-reposts (any age)"
 msgstr ""
 
@@ -949,7 +949,7 @@ msgstr ""
 msgid "Already following all members"
 msgstr ""
 
-#: src/lists/tribes.ts:3257
+#: src/lists/tribes.ts:3252
 msgid "Already up to date with relays"
 msgstr ""
 
@@ -1001,7 +1001,7 @@ msgstr ""
 #: src/addons/analytics/AnalyticsAddonView.ts:301
 #: src/components/analytics/AnalyticsModal.ts:50
 #: src/components/ui/InteractionStatusLine.ts:331
-#: src/shell/focusDomains.ts:597
+#: src/shell/focusDomains.ts:598
 msgid "Analytics"
 msgstr ""
 
@@ -1022,8 +1022,8 @@ msgstr ""
 #: src/components/ui/UserStatus.ts:104
 #: src/components/ui/UserStatus.ts:92
 #: src/components/user-search/userSearchRows.ts:17
-#: src/lists/bookmarks.ts:3179
-#: src/lists/bookmarks.ts:3358
+#: src/lists/bookmarks.ts:3175
+#: src/lists/bookmarks.ts:3354
 msgid "Anonymous"
 msgstr ""
 
@@ -1120,7 +1120,7 @@ msgstr ""
 msgid "Article alerts"
 msgstr ""
 
-#: src/shell/focusSettings.ts:352
+#: src/shell/focusSettings.ts:360
 msgid "Article feed source, main view"
 msgstr ""
 
@@ -1151,7 +1151,7 @@ msgstr ""
 #: src/components/views/ArticleTimelineView.ts:40
 #: src/components/views/ProfileView.ts:2430
 #: src/components/views/ProfileView.ts:762
-#: src/shell/focusDomains.ts:297
+#: src/shell/focusDomains.ts:298
 msgid "Articles"
 msgstr ""
 
@@ -1302,7 +1302,7 @@ msgstr ""
 msgid "Backup failed"
 msgstr ""
 
-#: src/helpers/ListSyncMode.ts:132
+#: src/helpers/ListSyncMode.ts:114
 msgid "Backup list to file"
 msgstr ""
 
@@ -1347,7 +1347,7 @@ msgstr ""
 #: src/addons/badges/BadgesView.ts:45
 #: src/components/views/ProfileView.ts:2342
 #: src/components/views/ProfileView.ts:768
-#: src/shell/focusDomains.ts:617
+#: src/shell/focusDomains.ts:618
 msgid "Badges"
 msgstr ""
 
@@ -1482,11 +1482,11 @@ msgstr ""
 
 #: src/components/ui/InteractionStatusLine.ts:338
 #: src/components/ui/NoteMenu.ts:179
-#: src/lists/bookmarks.ts:4548
+#: src/lists/bookmarks.ts:4538
 msgid "Bookmark"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5233
+#: src/lists/bookmarks.ts:5223
 msgid "Bookmark created"
 msgstr ""
 
@@ -1504,35 +1504,35 @@ msgid "Bookmark listing"
 msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:105
-#: src/shell/focusSettings.ts:510
+#: src/shell/focusSettings.ts:518
 msgid "Bookmark read-state sync disabled"
 msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:104
-#: src/shell/focusSettings.ts:509
+#: src/shell/focusSettings.ts:517
 msgid "Bookmark read-state sync enabled"
 msgstr ""
 
 #: src/addons/marketplace/ListingView.ts:299
-#: src/lists/bookmarks.ts:4824
+#: src/lists/bookmarks.ts:4814
 msgid "Bookmark removed"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4911
+#: src/lists/bookmarks.ts:4901
 msgid "Bookmark updated"
 msgstr ""
 
 #: src/components/settings/ListSettingsSection.ts:262
 #: src/components/settings/PrivacySettingsSection.ts:82
-#: src/shell/focusSettings.ts:541
+#: src/shell/focusSettings.ts:550
 msgid "bookmarks"
 msgstr ""
 
 #: src/addons/addonI18n.ts:18
 #: src/addons/bookmarks/BookmarksAddonView.ts:122
-#: src/lists/bookmarks.ts:4523
-#: src/lists/bookmarks.ts:4559
-#: src/shell/focusDomains.ts:373
+#: src/lists/bookmarks.ts:4513
+#: src/lists/bookmarks.ts:4549
+#: src/shell/focusDomains.ts:374
 msgid "Bookmarks"
 msgstr ""
 
@@ -1544,7 +1544,7 @@ msgstr ""
 msgid "Bookmarks enabled"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5402
+#: src/lists/bookmarks.ts:5404
 msgid "Bookmarks published successfully"
 msgstr ""
 
@@ -1584,7 +1584,7 @@ msgstr ""
 #: src/addons/btc-price/BtcPriceAddonView.ts:55
 #: src/addons/btc-price/BtcPriceAddonView.ts:56
 #: src/addons/btc-price/BtcPriceAddonView.ts:66
-#: src/shell/focusDomains.ts:786
+#: src/shell/focusDomains.ts:787
 msgid "BTC Price"
 msgstr ""
 
@@ -1610,7 +1610,7 @@ msgstr ""
 msgid "Bulk delete"
 msgstr ""
 
-#: src/shell/focusDomains.ts:681
+#: src/shell/focusDomains.ts:682
 msgid "Bulk Delete"
 msgstr ""
 
@@ -1633,7 +1633,7 @@ msgstr ""
 msgid "by %s"
 msgstr ""
 
-#: src/shell/focusSettings.ts:861
+#: src/shell/focusSettings.ts:945
 msgid "Cache"
 msgstr ""
 
@@ -1658,7 +1658,7 @@ msgstr ""
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:206
 #: src/components/views/ProfileView.ts:2277
 #: src/components/views/ProfileView.ts:767
-#: src/shell/focusDomains.ts:537
+#: src/shell/focusDomains.ts:538
 msgid "Calendar"
 msgstr ""
 
@@ -1738,10 +1738,10 @@ msgstr ""
 #: src/helpers/datePickerModal.ts:191
 #: src/helpers/datePickerModal.ts:333
 #: src/helpers/datePickerModal.ts:92
-#: src/lists/bookmarks.ts:3815
-#: src/lists/bookmarks.ts:3992
-#: src/lists/tribes.ts:2749
-#: src/lists/tribes.ts:2947
+#: src/lists/bookmarks.ts:3811
+#: src/lists/bookmarks.ts:3988
+#: src/lists/tribes.ts:2735
+#: src/lists/tribes.ts:2933
 #: src/services/AuthService.ts:840
 #: src/services/ModalService.ts:188
 #: src/services/ModalService.ts:244
@@ -1789,7 +1789,7 @@ msgid "Card options"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:134
-#: src/shell/focusSettings.ts:577
+#: src/shell/focusSettings.ts:586
 msgid "Caution:"
 msgstr ""
 
@@ -1973,11 +1973,11 @@ msgid "Close navigation"
 msgstr ""
 
 #: src/shell/focusStage.ts:3428
-#: src/shell/focusStage.ts:3678
+#: src/shell/focusStage.ts:3689
 msgid "Close UI settings"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3693
+#: src/lists/bookmarks.ts:3689
 msgid "Closed"
 msgstr ""
 
@@ -2166,7 +2166,7 @@ msgstr ""
 msgid "Content is required"
 msgstr ""
 
-#: src/lists/mutes.ts:2136
+#: src/lists/mutes.ts:2143
 msgid "Content unavailable"
 msgstr ""
 
@@ -2459,7 +2459,7 @@ msgstr ""
 
 #: src/addons/addonI18n.ts:36
 #: src/addons/custom-emojis/CustomEmojisView.ts:27
-#: src/shell/focusDomains.ts:458
+#: src/shell/focusDomains.ts:459
 msgid "Custom Emojis"
 msgstr ""
 
@@ -2516,7 +2516,7 @@ msgstr ""
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
 #: src/helpers/datePickerModal.ts:323
 #: src/helpers/datePickerModal.ts:86
-#: src/lists/follows.ts:2154
+#: src/lists/follows.ts:2151
 msgid "Date"
 msgstr ""
 
@@ -2577,27 +2577,27 @@ msgstr ""
 msgid "Default reminder lead for all events. Reminders stay local to this device, nothing is published. Single events can override this in their editor."
 msgstr ""
 
-#: src/shell/focusSettings.ts:374
+#: src/shell/focusSettings.ts:382
 msgid "Degree 1 (direct follows)"
 msgstr ""
 
-#: src/shell/focusSettings.ts:366
+#: src/shell/focusSettings.ts:374
 msgid "Degree 1, Direct follows"
 msgstr ""
 
-#: src/shell/focusSettings.ts:375
+#: src/shell/focusSettings.ts:383
 msgid "Degree 2 (friends of friends)"
 msgstr ""
 
-#: src/shell/focusSettings.ts:367
+#: src/shell/focusSettings.ts:375
 msgid "Degree 2, Friends of friends"
 msgstr ""
 
-#: src/shell/focusSettings.ts:376
+#: src/shell/focusSettings.ts:384
 msgid "Degree 3 (friends of friends of friends)"
 msgstr ""
 
-#: src/shell/focusSettings.ts:370
+#: src/shell/focusSettings.ts:378
 msgid "Degree 3, Friends of friends of friends (slow to build)"
 msgstr ""
 
@@ -2620,7 +2620,7 @@ msgstr ""
 #: src/components/views/ArticleView.ts:162
 #: src/components/views/MessagesView.ts:702
 #: src/components/views/MessagesView.ts:747
-#: src/lists/tribes.ts:2750
+#: src/lists/tribes.ts:2736
 #: src/services/ModalService.ts:243
 msgid "Delete"
 msgstr ""
@@ -2764,19 +2764,19 @@ msgstr ""
 msgid "Delete ticket"
 msgstr ""
 
-#: src/lists/tribes.ts:2743
+#: src/lists/tribes.ts:2729
 msgid "Delete Tribe"
 msgstr ""
 
-#: src/lists/tribes.ts:2740
+#: src/lists/tribes.ts:2726
 msgid "Delete tribe \"%s\"?"
 msgstr ""
 
-#: src/lists/tribes.ts:2735
+#: src/lists/tribes.ts:2721
 msgid "Delete tribe \"%s\"? %s members will be deleted."
 msgstr ""
 
-#: src/lists/tribes.ts:2734
+#: src/lists/tribes.ts:2720
 msgid "Delete tribe \"%s\"? 1 member will be deleted."
 msgstr ""
 
@@ -2839,8 +2839,8 @@ msgstr ""
 #: src/addons/follow-packs/FollowPackManager.ts:519
 #: src/addons/nostr-majlis/DhikrModal.ts:71
 #: src/components/views/VideoEditorView.ts:186
-#: src/lists/bookmarks.ts:3785
-#: src/lists/bookmarks.ts:3978
+#: src/lists/bookmarks.ts:3781
+#: src/lists/bookmarks.ts:3974
 msgid "Description"
 msgstr ""
 
@@ -2909,7 +2909,7 @@ msgstr ""
 msgid "Direct messages are not available with Bunker URL login"
 msgstr ""
 
-#: src/shell/focusSettings.ts:147
+#: src/shell/focusSettings.ts:155
 msgid "Disable self-reposts younger than:"
 msgstr ""
 
@@ -3033,7 +3033,7 @@ msgstr ""
 msgid "Download Epub File"
 msgstr ""
 
-#: src/shell/focusStage.ts:3633
+#: src/shell/focusStage.ts:3644
 msgid "Download NoorNote"
 msgstr ""
 
@@ -3042,7 +3042,7 @@ msgid "Download your whole calendar as one .ics file."
 msgstr ""
 
 #: src/components/profile/ProfileArticlesCarousel.ts:203
-#: src/lists/bookmarks.ts:3694
+#: src/lists/bookmarks.ts:3690
 msgid "Draft"
 msgstr ""
 
@@ -3092,7 +3092,7 @@ msgid "e.g. Alhamdulillah"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1515
-#: src/lists/follows.ts:2412
+#: src/lists/follows.ts:2406
 msgid "e.g. Bob from work"
 msgstr ""
 
@@ -3122,16 +3122,12 @@ msgstr ""
 
 #: src/components/settings/ListSettingsSection.ts:142
 #: src/components/settings/ListSettingsSection.ts:210
-#: src/helpers/ListSyncMode.ts:83
+#: src/shell/focusSettings.ts:708
 msgid "Easy Mode"
 msgstr ""
 
-#: src/helpers/ListSyncMode.ts:126
-msgid "Easy Mode: Changes are automatically synced to and from relays."
-msgstr ""
-
-#: src/helpers/ListSyncMode.ts:123
-msgid "Easy Mode: Changes are automatically synced to your local backup and relays."
+#: src/helpers/ListSyncMode.ts:103
+msgid "Easy Mode active: Changes are automatically synced to and from relays. Switch to manual mode to control sync actions."
 msgstr ""
 
 #: src/addons/badges/BadgesView.ts:356
@@ -3141,11 +3137,11 @@ msgstr ""
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:593
 #: src/components/ui/note-rendering/EmojiPackRenderer.ts:97
 #: src/components/views/ArticleEditorView.ts:360
-#: src/lists/bookmarks.ts:3286
+#: src/lists/bookmarks.ts:3282
 msgid "Edit"
 msgstr ""
 
-#: src/lists/tribes.ts:3501
+#: src/lists/tribes.ts:3496
 msgid "Edit ›"
 msgstr ""
 
@@ -3157,11 +3153,11 @@ msgstr ""
 msgid "Edit article"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3285
+#: src/lists/bookmarks.ts:3281
 msgid "Edit bookmark"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3941
+#: src/lists/bookmarks.ts:3937
 msgid "Edit Bookmark"
 msgstr ""
 
@@ -3203,8 +3199,8 @@ msgid "Edit note"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1555
-#: src/lists/follows.ts:2368
-#: src/lists/follows.ts:2450
+#: src/lists/follows.ts:2362
+#: src/lists/follows.ts:2444
 msgid "Edit private note"
 msgstr ""
 
@@ -3306,7 +3302,7 @@ msgstr ""
 msgid "Enable Nostrord"
 msgstr ""
 
-#: src/shell/focusSettings.ts:194
+#: src/shell/focusSettings.ts:202
 msgid "Enable post truncation"
 msgstr ""
 
@@ -3377,7 +3373,7 @@ msgstr ""
 
 #: src/components/modals/EditFolderModal.ts:57
 #: src/components/modals/NewFolderModal.ts:54
-#: src/lists/bookmarks.ts:3807
+#: src/lists/bookmarks.ts:3803
 msgid "Enter folder name..."
 msgstr ""
 
@@ -3465,8 +3461,8 @@ msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:100
 #: src/components/settings/MarketplaceSettingsSection.ts:152
-#: src/shell/focusSettings.ts:688
-#: src/shell/focusSettings.ts:759
+#: src/shell/focusSettings.ts:772
+#: src/shell/focusSettings.ts:843
 msgid "Every 60 seconds"
 msgstr ""
 
@@ -3528,11 +3524,11 @@ msgstr ""
 msgid "Expires on %s"
 msgstr ""
 
-#: src/shell/focusSettings.ts:316
+#: src/shell/focusSettings.ts:324
 msgid "Expiry notices hidden"
 msgstr ""
 
-#: src/shell/focusSettings.ts:316
+#: src/shell/focusSettings.ts:324
 msgid "Expiry notices shown"
 msgstr ""
 
@@ -3562,7 +3558,7 @@ msgid "Extension handles signing"
 msgstr ""
 
 #: src/addons/profile-recognition/ProfileRecognitionAddonView.ts:21
-#: src/shell/focusDomains.ts:428
+#: src/shell/focusDomains.ts:429
 msgid "Faces"
 msgstr ""
 
@@ -3588,7 +3584,7 @@ msgstr ""
 msgid "Failed to add author to tribe"
 msgstr ""
 
-#: src/lists/tribes.ts:3096
+#: src/lists/tribes.ts:3082
 msgid "Failed to add members"
 msgstr ""
 
@@ -3641,11 +3637,11 @@ msgstr ""
 msgid "Failed to create badge"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5240
+#: src/lists/bookmarks.ts:5230
 msgid "Failed to create bookmark"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5170
+#: src/lists/bookmarks.ts:5160
 msgid "Failed to create folder"
 msgstr ""
 
@@ -3653,7 +3649,7 @@ msgstr ""
 msgid "Failed to create zap request"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5085
+#: src/lists/bookmarks.ts:5075
 msgid "Failed to delete folder"
 msgstr ""
 
@@ -3662,7 +3658,7 @@ msgstr ""
 msgid "Failed to delete listing"
 msgstr ""
 
-#: src/lists/tribes.ts:2852
+#: src/lists/tribes.ts:2838
 msgid "Failed to delete tribe"
 msgstr ""
 
@@ -3674,7 +3670,7 @@ msgstr ""
 msgid "Failed to fetch invoice"
 msgstr ""
 
-#: src/lists/follows.ts:3276
+#: src/lists/follows.ts:3270
 msgid "Failed to follow"
 msgstr ""
 
@@ -3682,7 +3678,7 @@ msgstr ""
 msgid "Failed to follow pack members"
 msgstr ""
 
-#: src/lists/follows.ts:1378
+#: src/lists/follows.ts:1375
 msgid "Failed to follow user"
 msgstr ""
 
@@ -3690,7 +3686,7 @@ msgstr ""
 msgid "Failed to generate QR code"
 msgstr ""
 
-#: src/lists/follows.ts:2976
+#: src/lists/follows.ts:2970
 msgid "Failed to load"
 msgstr ""
 
@@ -3708,7 +3704,7 @@ msgstr ""
 msgid "Failed to load article"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4377
+#: src/lists/bookmarks.ts:4373
 msgid "Failed to load bookmarks"
 msgstr ""
 
@@ -3716,7 +3712,7 @@ msgstr ""
 msgid "Failed to load follow pack"
 msgstr ""
 
-#: src/lists/follows.ts:2231
+#: src/lists/follows.ts:2225
 msgid "Failed to load follows"
 msgstr ""
 
@@ -3740,7 +3736,7 @@ msgstr ""
 msgid "Failed to load messages"
 msgstr ""
 
-#: src/lists/mutes.ts:1911
+#: src/lists/mutes.ts:1906
 msgid "Failed to load mute list"
 msgstr ""
 
@@ -3780,7 +3776,7 @@ msgstr ""
 msgid "Failed to load transactions"
 msgstr ""
 
-#: src/lists/tribes.ts:2254
+#: src/lists/tribes.ts:2251
 msgid "Failed to load tribes"
 msgstr ""
 
@@ -3792,17 +3788,17 @@ msgstr ""
 msgid "Failed to load your notes"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5148
+#: src/lists/bookmarks.ts:5138
 msgid "Failed to move bookmark"
 msgstr ""
 
-#: src/lists/tribes.ts:2898
+#: src/lists/tribes.ts:2884
 msgid "Failed to move member"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:709
 #: src/components/views/ConversationView.ts:1170
-#: src/lists/mutes.ts:2360
+#: src/lists/mutes.ts:2367
 msgid "Failed to mute user"
 msgstr ""
 
@@ -3822,11 +3818,11 @@ msgstr ""
 msgid "Failed to publish pack"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5410
-#: src/lists/follows.ts:1869
-#: src/lists/mutes.ts:1587
-#: src/lists/mutes.ts:1987
-#: src/lists/tribes.ts:3275
+#: src/lists/bookmarks.ts:5412
+#: src/lists/follows.ts:1868
+#: src/lists/mutes.ts:1584
+#: src/lists/mutes.ts:1994
+#: src/lists/tribes.ts:3270
 msgid "Failed to publish to relays"
 msgstr ""
 
@@ -3834,20 +3830,20 @@ msgstr ""
 msgid "Failed to publish: %s"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4849
+#: src/lists/bookmarks.ts:4839
 msgid "Failed to remove bookmark"
 msgstr ""
 
-#: src/lists/tribes.ts:2656
+#: src/lists/tribes.ts:2642
 msgid "Failed to remove member"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5001
+#: src/lists/bookmarks.ts:4991
 msgid "Failed to rename folder"
 msgstr ""
 
-#: src/lists/follows.ts:1983
-#: src/lists/mutes.ts:2077
+#: src/lists/follows.ts:1982
+#: src/lists/mutes.ts:2084
 msgid "Failed to restore: %s"
 msgstr ""
 
@@ -3855,8 +3851,8 @@ msgstr ""
 msgid "Failed to revoke badge"
 msgstr ""
 
-#: src/lists/follows.ts:1889
-#: src/lists/mutes.ts:2003
+#: src/lists/follows.ts:1888
+#: src/lists/mutes.ts:2010
 msgid "Failed to save"
 msgstr ""
 
@@ -3876,9 +3872,9 @@ msgstr ""
 msgid "Failed to save status"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5425
-#: src/lists/mutes.ts:1602
-#: src/lists/tribes.ts:3293
+#: src/lists/bookmarks.ts:5427
+#: src/lists/mutes.ts:1599
+#: src/lists/tribes.ts:3288
 msgid "Failed to save to file"
 msgstr ""
 
@@ -3924,11 +3920,11 @@ msgstr ""
 msgid "Failed to stop key signer"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5392
-#: src/lists/follows.ts:1854
-#: src/lists/mutes.ts:1577
-#: src/lists/mutes.ts:1976
-#: src/lists/tribes.ts:3261
+#: src/lists/bookmarks.ts:5394
+#: src/lists/follows.ts:1853
+#: src/lists/mutes.ts:1574
+#: src/lists/mutes.ts:1983
+#: src/lists/tribes.ts:3256
 msgid "Failed to sync from relays"
 msgstr ""
 
@@ -3936,30 +3932,30 @@ msgstr ""
 msgid "Failed to toggle autostart"
 msgstr ""
 
-#: src/lists/follows.ts:3308
+#: src/lists/follows.ts:3302
 msgid "Failed to unfollow"
 msgstr ""
 
-#: src/lists/follows.ts:1444
-#: src/lists/follows.ts:2559
+#: src/lists/follows.ts:1441
+#: src/lists/follows.ts:2553
 msgid "Failed to unfollow user"
 msgstr ""
 
-#: src/lists/mutes.ts:1718
-#: src/lists/mutes.ts:2223
+#: src/lists/mutes.ts:1715
+#: src/lists/mutes.ts:2230
 msgid "Failed to unmute thread"
 msgstr ""
 
-#: src/lists/mutes.ts:1703
-#: src/lists/mutes.ts:2204
-#: src/lists/mutes.ts:2409
+#: src/lists/mutes.ts:1700
+#: src/lists/mutes.ts:2211
+#: src/lists/mutes.ts:2416
 msgid "Failed to unmute user"
 msgstr ""
 
 #: src/addons/marketplace/ListingView.ts:318
 #: src/components/ui/InteractionStatusLine.ts:632
 #: src/components/ui/NoteMenu.ts:837
-#: src/lists/bookmarks.ts:4915
+#: src/lists/bookmarks.ts:4905
 msgid "Failed to update bookmark"
 msgstr ""
 
@@ -3980,7 +3976,7 @@ msgid "Failed: %s"
 msgstr ""
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:112
-#: src/shell/focusDomains.ts:635
+#: src/shell/focusDomains.ts:636
 msgid "Feedback Board"
 msgstr ""
 
@@ -3997,11 +3993,11 @@ msgstr ""
 msgid "Fetching emoji packs…"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5311
-#: src/lists/follows.ts:1783
-#: src/lists/mutes.ts:1530
-#: src/lists/mutes.ts:1929
-#: src/lists/tribes.ts:3150
+#: src/lists/bookmarks.ts:5313
+#: src/lists/follows.ts:1782
+#: src/lists/mutes.ts:1527
+#: src/lists/mutes.ts:1936
+#: src/lists/tribes.ts:3145
 msgid "Fetching from relays..."
 msgstr ""
 
@@ -4030,19 +4026,19 @@ msgstr ""
 msgid "Fiat currency saved"
 msgstr ""
 
-#: src/lists/mutes.ts:698
+#: src/lists/mutes.ts:695
 msgid "File is empty. Use \"Sync from Relays\" to restore your mutes."
 msgstr ""
 
-#: src/lists/tribes.ts:951
+#: src/lists/tribes.ts:948
 msgid "File is empty. Use \"Sync from Relays\" to restore your tribes."
 msgstr ""
 
-#: src/lists/bookmarks.ts:5545
-#: src/lists/follows.ts:1979
-#: src/lists/mutes.ts:1673
-#: src/lists/mutes.ts:2073
-#: src/lists/tribes.ts:3412
+#: src/lists/bookmarks.ts:5547
+#: src/lists/follows.ts:1978
+#: src/lists/mutes.ts:1670
+#: src/lists/mutes.ts:2080
+#: src/lists/tribes.ts:3407
 msgid "File is identical to current list"
 msgstr ""
 
@@ -4060,8 +4056,8 @@ msgid_plural "Files: %s items, not stored locally"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2163
-#: src/lists/follows.ts:2932
+#: src/lists/follows.ts:2160
+#: src/lists/follows.ts:2926
 msgid "Filter by name..."
 msgstr ""
 
@@ -4077,19 +4073,19 @@ msgstr ""
 msgid "Focus mode"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4543
+#: src/lists/bookmarks.ts:4533
 msgid "Folder"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5165
+#: src/lists/bookmarks.ts:5155
 msgid "Folder \"%s\" created"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5079
+#: src/lists/bookmarks.ts:5069
 msgid "Folder deleted, bookmarks moved to root"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4997
+#: src/lists/bookmarks.ts:4987
 msgid "Folder renamed"
 msgstr ""
 
@@ -4098,8 +4094,8 @@ msgstr ""
 #: src/components/follow-packs/renderFollowPackMembers.ts:84
 #: src/components/onboarding/AccountSetupWizard.ts:2583
 #: src/components/onboarding/AccountSetupWizard.ts:2779
-#: src/lists/follows.ts:3221
-#: src/lists/follows.ts:3279
+#: src/lists/follows.ts:3215
+#: src/lists/follows.ts:3273
 msgid "Follow"
 msgstr ""
 
@@ -4113,7 +4109,7 @@ msgid "Follow All (%s)"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:67
-#: src/shell/focusSettings.ts:619
+#: src/shell/focusSettings.ts:628
 msgid "follow lists"
 msgstr ""
 
@@ -4148,7 +4144,7 @@ msgstr ""
 #: src/addons/addonI18n.ts:28
 #: src/addons/follow-packs/FollowPacksView.ts:28
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:143
-#: src/shell/focusDomains.ts:493
+#: src/shell/focusDomains.ts:494
 msgid "Follow Packs"
 msgstr ""
 
@@ -4169,15 +4165,15 @@ msgstr ""
 msgid "Follow users to see their recipes here."
 msgstr ""
 
-#: src/lists/follows.ts:3273
+#: src/lists/follows.ts:3267
 msgid "Followed (local)"
 msgstr ""
 
-#: src/lists/follows.ts:1373
+#: src/lists/follows.ts:1370
 msgid "Followed privately (local)"
 msgstr ""
 
-#: src/lists/follows.ts:1372
+#: src/lists/follows.ts:1369
 msgid "Followed publicly (local)"
 msgstr ""
 
@@ -4185,7 +4181,7 @@ msgstr ""
 #: src/addons/follower-notification/FollowerNotificationAddonView.ts:21
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:106
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:107
-#: src/shell/focusDomains.ts:728
+#: src/shell/focusDomains.ts:729
 msgid "Follower Alerts"
 msgstr ""
 
@@ -4218,17 +4214,17 @@ msgid "Following All"
 msgstr ""
 
 #: src/lists/follows-extended.ts:272
-#: src/lists/follows.ts:2143
+#: src/lists/follows.ts:2140
 msgid "Following: %s"
 msgstr ""
 
-#: src/lists/follows.ts:1362
-#: src/lists/follows.ts:3262
+#: src/lists/follows.ts:1359
+#: src/lists/follows.ts:3256
 msgid "Following..."
 msgstr ""
 
 #: src/addons/analytics/AnalyticsAddonView.ts:241
-#: src/shell/focusDomains.ts:395
+#: src/shell/focusDomains.ts:396
 msgid "Follows"
 msgstr ""
 
@@ -4240,7 +4236,7 @@ msgstr ""
 msgid "Follows migrated to public list"
 msgstr ""
 
-#: src/lists/follows.ts:1866
+#: src/lists/follows.ts:1865
 msgid "Follows published successfully"
 msgstr ""
 
@@ -4266,12 +4262,12 @@ msgid "Free"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:150
-#: src/shell/focusSettings.ts:757
+#: src/shell/focusSettings.ts:841
 msgid "Frequent (15 min)"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:98
-#: src/shell/focusSettings.ts:686
+#: src/shell/focusSettings.ts:770
 msgid "Frequent (every 15 min)"
 msgstr ""
 
@@ -4279,7 +4275,7 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-#: src/shell/focusSettings.ts:845
+#: src/shell/focusSettings.ts:929
 msgid "General"
 msgstr ""
 
@@ -4313,7 +4309,7 @@ msgid "Get Started"
 msgstr ""
 
 #: src/components/ui/note-rendering/GitEventRenderer.ts:160
-#: src/lists/bookmarks.ts:3677
+#: src/lists/bookmarks.ts:3673
 msgid "Git Issue"
 msgstr ""
 
@@ -4370,7 +4366,7 @@ msgstr ""
 
 #: src/addons/addonI18n.ts:52
 #: src/addons/group-chats/GroupChatsAddonView.ts:25
-#: src/shell/focusDomains.ts:749
+#: src/shell/focusDomains.ts:750
 msgid "Group Chats"
 msgstr ""
 
@@ -4402,13 +4398,13 @@ msgstr ""
 msgid "Hash"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3235
+#: src/lists/bookmarks.ts:3231
 msgid "Hashtag"
 msgstr ""
 
 #: src/addons/addonI18n.ts:32
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsAddonView.ts:16
-#: src/shell/focusDomains.ts:666
+#: src/shell/focusDomains.ts:667
 msgid "Hashtag Alerts"
 msgstr ""
 
@@ -4440,7 +4436,7 @@ msgstr ""
 msgid "Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom."
 msgstr ""
 
-#: src/shell/focusSettings.ts:174
+#: src/shell/focusSettings.ts:182
 msgid "Hide highlights"
 msgstr ""
 
@@ -4448,7 +4444,7 @@ msgstr ""
 msgid "Hide notes containing specific words from all timelines. Manage your blocked words below."
 msgstr ""
 
-#: src/shell/focusSettings.ts:141
+#: src/shell/focusSettings.ts:149
 msgid "Hide self-reposts"
 msgstr ""
 
@@ -4464,19 +4460,19 @@ msgstr ""
 msgid "Hide timeline notes containing words on your filter list."
 msgstr ""
 
-#: src/shell/focusSettings.ts:177
+#: src/shell/focusSettings.ts:185
 msgid "Hides other users' highlight posts that quote an external website, including pure reposts of them."
 msgstr ""
 
-#: src/shell/focusSettings.ts:144
+#: src/shell/focusSettings.ts:152
 msgid "Hides reposts of users' own notes from your timeline."
 msgstr ""
 
-#: src/shell/focusSettings.ts:268
+#: src/shell/focusSettings.ts:276
 msgid "Hiding all self-reposts"
 msgstr ""
 
-#: src/shell/focusSettings.ts:269
+#: src/shell/focusSettings.ts:277
 msgid "Hiding self-reposts younger than %s"
 msgstr ""
 
@@ -4488,7 +4484,7 @@ msgstr ""
 msgid "High Priority"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3660
+#: src/lists/bookmarks.ts:3656
 msgid "Highlight"
 msgstr ""
 
@@ -4500,7 +4496,7 @@ msgstr ""
 msgid "Highlight posted successfully!"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3660
+#: src/lists/bookmarks.ts:3656
 msgid "Highlight: %s"
 msgstr ""
 
@@ -4508,7 +4504,7 @@ msgstr ""
 msgid "highlighted your %s"
 msgstr ""
 
-#: src/shell/focusSettings.ts:302
+#: src/shell/focusSettings.ts:310
 msgid "Highlights shown again"
 msgstr ""
 
@@ -4568,8 +4564,8 @@ msgstr ""
 msgid "How often to look for new activity across all your enabled group chat providers (GroupChats, Armada, and future ones). This window is also the quiet period: after one notification, the same group won't notify again until the next check."
 msgstr ""
 
-#: src/lists/bookmarks.ts:3779
-#: src/lists/bookmarks.ts:3971
+#: src/lists/bookmarks.ts:3775
+#: src/lists/bookmarks.ts:3967
 msgid "https://..."
 msgstr ""
 
@@ -4916,7 +4912,7 @@ msgstr ""
 msgid "Keep this unsent reply in your drafts?"
 msgstr ""
 
-#: src/shell/focusSettings.ts:865
+#: src/shell/focusSettings.ts:949
 msgid "Key Signer"
 msgstr ""
 
@@ -5130,7 +5126,7 @@ msgid "List sync: %s enabled"
 msgstr ""
 
 #: src/components/ui/ThreadContextIndicator.ts:204
-#: src/lists/bookmarks.ts:3241
+#: src/lists/bookmarks.ts:3237
 msgid "Listing"
 msgstr ""
 
@@ -5143,7 +5139,7 @@ msgid "Listing deletion requested"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:155
-#: src/shell/focusSettings.ts:767
+#: src/shell/focusSettings.ts:851
 msgid "Listing frequency: %s"
 msgstr ""
 
@@ -5166,7 +5162,7 @@ msgstr ""
 msgid "LIVE"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3243
+#: src/lists/bookmarks.ts:3239
 msgid "Live Stream"
 msgstr ""
 
@@ -5174,7 +5170,7 @@ msgstr ""
 #: src/addons/live-streams/LiveStreamsAddonView.ts:74
 #: src/addons/live-streams/LiveStreamsAddonView.ts:75
 #: src/addons/live-streams/LiveStreamsAddonView.ts:85
-#: src/shell/focusDomains.ts:477
+#: src/shell/focusDomains.ts:478
 msgid "Live Streams"
 msgstr ""
 
@@ -5182,7 +5178,7 @@ msgstr ""
 msgid "Load a .po file to see your translations in the running app. The preview lasts for this app session (it survives reloads) and overrides your saved language until you remove it."
 msgstr ""
 
-#: src/lists/follows.ts:2148
+#: src/lists/follows.ts:2145
 msgid "Load all"
 msgstr ""
 
@@ -5235,7 +5231,7 @@ msgstr ""
 msgid "Loading book…"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4367
+#: src/lists/bookmarks.ts:4363
 msgid "Loading bookmarks..."
 msgstr ""
 
@@ -5260,12 +5256,12 @@ msgstr ""
 msgid "Loading Follow Packs..."
 msgstr ""
 
-#: src/lists/follows.ts:2823
+#: src/lists/follows.ts:2817
 msgid "Loading followers..."
 msgstr ""
 
-#: src/lists/follows.ts:2115
-#: src/lists/follows.ts:2806
+#: src/lists/follows.ts:2114
+#: src/lists/follows.ts:2800
 msgid "Loading follows..."
 msgstr ""
 
@@ -5305,7 +5301,7 @@ msgstr ""
 msgid "Loading more events..."
 msgstr ""
 
-#: src/lists/follows.ts:2210
+#: src/lists/follows.ts:2204
 msgid "Loading more follows..."
 msgstr ""
 
@@ -5333,7 +5329,7 @@ msgid "Loading more transactions…"
 msgstr ""
 
 #: src/components/ui/InfiniteScroll.ts:35
-#: src/lists/follows.ts:3050
+#: src/lists/follows.ts:3044
 msgid "Loading more..."
 msgstr ""
 
@@ -5345,8 +5341,8 @@ msgstr ""
 msgid "Loading music…"
 msgstr ""
 
-#: src/lists/mutes.ts:1334
-#: src/lists/mutes.ts:1842
+#: src/lists/mutes.ts:1331
+#: src/lists/mutes.ts:1839
 msgid "Loading mute list..."
 msgstr ""
 
@@ -5418,7 +5414,7 @@ msgstr ""
 msgid "Loading transactions…"
 msgstr ""
 
-#: src/lists/tribes.ts:2241
+#: src/lists/tribes.ts:2238
 msgid "Loading tribes..."
 msgstr ""
 
@@ -5449,7 +5445,7 @@ msgstr ""
 #: src/components/ui/UserStatus.ts:42
 #: src/components/views/ListingReadView.ts:130
 #: src/components/views/ProfileView.ts:574
-#: src/lists/follows.ts:2642
+#: src/lists/follows.ts:2636
 msgid "Loading..."
 msgstr ""
 
@@ -5468,8 +5464,8 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5377
-#: src/lists/bookmarks.ts:5530
+#: src/lists/bookmarks.ts:5379
+#: src/lists/bookmarks.ts:5532
 msgid "Local bookmarks pushed to relays"
 msgstr ""
 
@@ -5477,8 +5473,8 @@ msgstr ""
 msgid "Local Data Storage"
 msgstr ""
 
-#: src/lists/follows.ts:1831
-#: src/lists/follows.ts:1962
+#: src/lists/follows.ts:1830
+#: src/lists/follows.ts:1961
 msgid "Local follows pushed to relays"
 msgstr ""
 
@@ -5486,10 +5482,10 @@ msgstr ""
 msgid "Local logs"
 msgstr ""
 
-#: src/lists/mutes.ts:1563
-#: src/lists/mutes.ts:1660
-#: src/lists/mutes.ts:1961
-#: src/lists/mutes.ts:2060
+#: src/lists/mutes.ts:1560
+#: src/lists/mutes.ts:1657
+#: src/lists/mutes.ts:1968
+#: src/lists/mutes.ts:2067
 msgid "Local mutes pushed to relays"
 msgstr ""
 
@@ -5497,8 +5493,8 @@ msgstr ""
 msgid "Local Relay"
 msgstr ""
 
-#: src/lists/tribes.ts:3226
-#: src/lists/tribes.ts:3390
+#: src/lists/tribes.ts:3221
+#: src/lists/tribes.ts:3385
 msgid "Local tribes pushed to relays"
 msgstr ""
 
@@ -5540,15 +5536,15 @@ msgstr ""
 msgid "Log in to restore notes"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4360
+#: src/lists/bookmarks.ts:4356
 msgid "Log in to see your bookmarks"
 msgstr ""
 
-#: src/lists/follows.ts:2106
+#: src/lists/follows.ts:2105
 msgid "Log in to see your follows"
 msgstr ""
 
-#: src/lists/tribes.ts:2233
+#: src/lists/tribes.ts:2230
 msgid "Log in to see your tribes"
 msgstr ""
 
@@ -5588,7 +5584,7 @@ msgstr ""
 msgid "Logs exported"
 msgstr ""
 
-#: src/shell/focusSettings.ts:197
+#: src/shell/focusSettings.ts:205
 msgid "Long posts are collapsed behind a \"Show More\" button."
 msgstr ""
 
@@ -5616,7 +5612,7 @@ msgstr ""
 msgid "Low Priority"
 msgstr ""
 
-#: src/shell/focusSettings.ts:391
+#: src/shell/focusSettings.ts:399
 msgid "Main article feed: %s"
 msgstr ""
 
@@ -5624,7 +5620,7 @@ msgstr ""
 msgid "Malformed 3D object"
 msgstr ""
 
-#: src/lists/mutes.ts:1318
+#: src/lists/mutes.ts:1315
 msgid "Manage muted users and threads. Muted content won't appear in your timeline or notifications."
 msgstr ""
 
@@ -5638,7 +5634,7 @@ msgstr ""
 
 #: src/components/settings/ListSettingsSection.ts:136
 #: src/components/settings/ListSettingsSection.ts:210
-#: src/helpers/ListSyncMode.ts:83
+#: src/shell/focusSettings.ts:708
 msgid "Manual Mode"
 msgstr ""
 
@@ -5658,7 +5654,7 @@ msgstr ""
 msgid "Mark all unread"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4534
+#: src/lists/bookmarks.ts:4524
 msgid "Mark as read"
 msgstr ""
 
@@ -5675,7 +5671,7 @@ msgstr ""
 #: src/addons/marketplace/MarketplaceTimelineInjector.ts:212
 #: src/components/ui/note-rendering/ListingRenderer.ts:62
 #: src/components/ui/note-rendering/QuotedNoteRenderer.ts:1588
-#: src/shell/focusDomains.ts:326
+#: src/shell/focusDomains.ts:327
 #: src/shell/focusMarketplaceSurface.ts:37
 msgid "Marketplace"
 msgstr ""
@@ -5693,11 +5689,11 @@ msgid "Marketplace listings will appear here"
 msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:149
-#: src/shell/focusSettings.ts:481
+#: src/shell/focusSettings.ts:489
 msgid "Marks ALL bookmarks as unread again (also on your other devices after their next sync)."
 msgstr ""
 
-#: src/shell/focusSettings.ts:207
+#: src/shell/focusSettings.ts:215
 msgid "Marks notes you publish with a \"via NoorNote\" tag. Off by default."
 msgstr ""
 
@@ -5719,9 +5715,9 @@ msgstr ""
 msgid "maybe"
 msgstr ""
 
-#: src/shell/focusDomains.ts:313
+#: src/shell/focusDomains.ts:314
 #: src/shell/focusMediaSurface.ts:38
-#: src/shell/focusSettings.ts:853
+#: src/shell/focusSettings.ts:937
 msgid "Media"
 msgstr ""
 
@@ -5760,19 +5756,19 @@ msgstr ""
 msgid "Medium (recommended)"
 msgstr ""
 
-#: src/lists/tribes.ts:2396
+#: src/lists/tribes.ts:2382
 msgid "Member"
 msgstr ""
 
-#: src/lists/tribes.ts:2632
+#: src/lists/tribes.ts:2618
 msgid "Member removed"
 msgstr ""
 
-#: src/lists/tribes.ts:2929
+#: src/lists/tribes.ts:2915
 msgid "Members (@username, comma-separated)"
 msgstr ""
 
-#: src/lists/tribes.ts:2869
+#: src/lists/tribes.ts:2855
 msgid "Members must be in a tribe"
 msgstr ""
 
@@ -5789,23 +5785,23 @@ msgstr ""
 msgid "Mentions"
 msgstr ""
 
-#: src/lists/follows.ts:1940
+#: src/lists/follows.ts:1939
 msgid "Merged %s from file and synced to relays"
 msgstr ""
 
-#: src/lists/follows.ts:1805
+#: src/lists/follows.ts:1804
 msgid "Merged %s new follows and synced to relays"
 msgstr ""
 
-#: src/lists/tribes.ts:3366
+#: src/lists/tribes.ts:3361
 msgid "Merged and synced to file + relays"
 msgstr ""
 
-#: src/lists/tribes.ts:3200
+#: src/lists/tribes.ts:3195
 msgid "Merged and synced to relays"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5363
+#: src/lists/bookmarks.ts:5365
 msgid "Merged bookmarks and synced to relays"
 msgstr ""
 
@@ -5822,7 +5818,7 @@ msgstr ""
 #: src/components/search/GlobalSearchView.ts:398
 #: src/components/views/MessagesView.ts:185
 #: src/components/views/MessagesView.ts:978
-#: src/shell/focusDomains.ts:364
+#: src/shell/focusDomains.ts:365
 msgid "Messages"
 msgstr ""
 
@@ -5859,12 +5855,12 @@ msgid "Missing secret"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:149
-#: src/shell/focusSettings.ts:756
+#: src/shell/focusSettings.ts:840
 msgid "Moderate (30 min)"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:97
-#: src/shell/focusSettings.ts:685
+#: src/shell/focusSettings.ts:769
 msgid "Moderate (every 30 min)"
 msgstr ""
 
@@ -5885,16 +5881,16 @@ msgid "Month"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:151
-#: src/shell/focusSettings.ts:758
+#: src/shell/focusSettings.ts:842
 msgid "More Frequent (5 min)"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:99
-#: src/shell/focusSettings.ts:687
+#: src/shell/focusSettings.ts:771
 msgid "More Frequent (every 5 min)"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3536
+#: src/lists/bookmarks.ts:3532
 msgid "Move bookmark"
 msgstr ""
 
@@ -5920,8 +5916,8 @@ msgstr ""
 msgid "Move to..."
 msgstr ""
 
-#: src/lists/bookmarks.ts:5127
-#: src/lists/tribes.ts:2894
+#: src/lists/bookmarks.ts:5117
+#: src/lists/tribes.ts:2880
 msgid "Moved to %s"
 msgstr ""
 
@@ -5935,15 +5931,15 @@ msgid "Music track"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:96
-#: src/lists/mutes.ts:1317
+#: src/lists/mutes.ts:1314
 msgid "Mute List"
 msgstr ""
 
-#: src/lists/mutes.ts:1585
+#: src/lists/mutes.ts:1582
 msgid "Mute list published successfully"
 msgstr ""
 
-#: src/lists/mutes.ts:1984
+#: src/lists/mutes.ts:1991
 msgid "Mute List published successfully"
 msgstr ""
 
@@ -5966,18 +5962,18 @@ msgstr ""
 msgid "Mute user publicly"
 msgstr ""
 
-#: src/shell/focusDomains.ts:407
+#: src/shell/focusDomains.ts:408
 #: src/shell/focusMutesSurface.ts:25
 msgid "Muted"
 msgstr ""
 
-#: src/lists/mutes.ts:1487
-#: src/lists/mutes.ts:1879
+#: src/lists/mutes.ts:1484
+#: src/lists/mutes.ts:1875
 msgid "Muted Threads"
 msgstr ""
 
-#: src/lists/mutes.ts:1447
-#: src/lists/mutes.ts:1867
+#: src/lists/mutes.ts:1444
+#: src/lists/mutes.ts:1863
 msgid "Muted Users"
 msgstr ""
 
@@ -5987,7 +5983,7 @@ msgstr ""
 
 #: src/components/settings/ListSettingsSection.ts:281
 #: src/components/settings/PrivacySettingsSection.ts:97
-#: src/shell/focusSettings.ts:670
+#: src/shell/focusSettings.ts:746
 msgid "mutes"
 msgstr ""
 
@@ -6008,7 +6004,7 @@ msgid "Mutual Unfollows"
 msgstr ""
 
 #: src/lists/follows-extended.ts:272
-#: src/lists/follows.ts:2143
+#: src/lists/follows.ts:2140
 msgid "Mutuals:"
 msgstr ""
 
@@ -6056,7 +6052,7 @@ msgstr ""
 msgid "New activity in %s"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3746
+#: src/lists/bookmarks.ts:3742
 msgid "New Bookmark"
 msgstr ""
 
@@ -6080,7 +6076,7 @@ msgstr ""
 msgid "New Folder"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3802
+#: src/lists/bookmarks.ts:3798
 msgid "New folder name"
 msgstr ""
 
@@ -6218,7 +6214,7 @@ msgstr ""
 msgid "No baseline yet, the first check runs a few minutes after start."
 msgstr ""
 
-#: src/lists/bookmarks.ts:4632
+#: src/lists/bookmarks.ts:4622
 msgid "No bookmarks yet"
 msgstr ""
 
@@ -6294,11 +6290,11 @@ msgstr ""
 msgid "No follow packs found. You can skip this step and find people later."
 msgstr ""
 
-#: src/lists/follows.ts:2824
+#: src/lists/follows.ts:2818
 msgid "No followers found"
 msgstr ""
 
-#: src/lists/follows.ts:2125
+#: src/lists/follows.ts:2124
 msgid "No follows yet"
 msgstr ""
 
@@ -6334,7 +6330,7 @@ msgstr ""
 msgid "No media from your follows yet."
 msgstr ""
 
-#: src/lists/tribes.ts:3092
+#: src/lists/tribes.ts:3078
 msgid "No members added"
 msgstr ""
 
@@ -6355,11 +6351,11 @@ msgstr ""
 msgid "No messages yet"
 msgstr ""
 
-#: src/lists/mutes.ts:1400
+#: src/lists/mutes.ts:1397
 msgid "No Muted Content"
 msgstr ""
 
-#: src/lists/mutes.ts:1854
+#: src/lists/mutes.ts:1851
 msgid "No muted users or threads"
 msgstr ""
 
@@ -6491,11 +6487,11 @@ msgstr ""
 msgid "No transactions yet"
 msgstr ""
 
-#: src/lists/tribes.ts:2467
+#: src/lists/tribes.ts:2453
 msgid "No tribe members yet"
 msgstr ""
 
-#: src/lists/tribes.ts:2987
+#: src/lists/tribes.ts:2973
 msgid "No tribes available"
 msgstr ""
 
@@ -6507,7 +6503,7 @@ msgstr ""
 msgid "No tribes found. Create a tribe first."
 msgstr ""
 
-#: src/lists/tribes.ts:3468
+#: src/lists/tribes.ts:3463
 msgid "No tribes found. Create one in the sidebar."
 msgstr ""
 
@@ -6524,7 +6520,7 @@ msgstr ""
 msgid "No valid backup found"
 msgstr ""
 
-#: src/lists/tribes.ts:3050
+#: src/lists/tribes.ts:3036
 msgid "No valid npubs or mentions found."
 msgstr ""
 
@@ -6540,7 +6536,7 @@ msgstr ""
 msgid "No, don't cancel"
 msgstr ""
 
-#: src/lists/follows.ts:2170
+#: src/lists/follows.ts:2167
 msgid "Non-mutuals"
 msgstr ""
 
@@ -6556,11 +6552,11 @@ msgstr ""
 msgid "NoorNote and NoorSigner are free and open source software, released under the %s."
 msgstr ""
 
-#: src/lists/bookmarks.ts:1952
+#: src/lists/bookmarks.ts:1948
 msgid "NoorNote deleted bookmark folders"
 msgstr ""
 
-#: src/lists/tribes.ts:1779
+#: src/lists/tribes.ts:1776
 msgid "NoorNote deleted tribes"
 msgstr ""
 
@@ -6636,7 +6632,7 @@ msgstr ""
 msgid "Nostr illustration by @awayuki"
 msgstr ""
 
-#: src/shell/focusDomains.ts:699
+#: src/shell/focusDomains.ts:700
 msgid "Nostr Majlis"
 msgstr ""
 
@@ -6686,7 +6682,7 @@ msgid "Not a valid .po file"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:134
-#: src/shell/focusSettings.ts:578
+#: src/shell/focusSettings.ts:587
 msgid "Not all Nostr clients support NIP-51 yet. If you use other clients that don't support NIP-51, you won't be able to see your private %s."
 msgstr ""
 
@@ -6719,7 +6715,7 @@ msgid "Not spam"
 msgstr ""
 
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:109
-#: src/lists/bookmarks.ts:3259
+#: src/lists/bookmarks.ts:3255
 msgid "Note"
 msgstr ""
 
@@ -6771,7 +6767,7 @@ msgstr ""
 
 #: src/addons/addonI18n.ts:46
 #: src/addons/note-taking/NoteTakingAddonView.ts:38
-#: src/shell/focusDomains.ts:558
+#: src/shell/focusDomains.ts:559
 msgid "Note taking"
 msgstr ""
 
@@ -6822,7 +6818,7 @@ msgid "Notification priorities saved"
 msgstr ""
 
 #: src/components/views/NotificationsView.ts:151
-#: src/shell/focusDomains.ts:355
+#: src/shell/focusDomains.ts:356
 msgid "Notifications"
 msgstr ""
 
@@ -6919,7 +6915,7 @@ msgstr ""
 msgid "Only the pack owner can share this pack"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3689
+#: src/lists/bookmarks.ts:3685
 msgid "Open"
 msgstr ""
 
@@ -6978,7 +6974,7 @@ msgstr ""
 
 #: src/shell/focusStage.ts:3303
 #: src/shell/focusStage.ts:3428
-#: src/shell/focusStage.ts:3678
+#: src/shell/focusStage.ts:3689
 msgid "Open UI settings"
 msgstr ""
 
@@ -7006,8 +7002,8 @@ msgstr ""
 msgid "Option"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3790
-#: src/lists/bookmarks.ts:3983
+#: src/lists/bookmarks.ts:3786
+#: src/lists/bookmarks.ts:3979
 msgid "Optional description..."
 msgstr ""
 
@@ -7054,7 +7050,7 @@ msgstr ""
 msgid "Other Third-Party Connections"
 msgstr ""
 
-#: src/shell/focusSettings.ts:301
+#: src/shell/focusSettings.ts:309
 msgid "Others' highlights hidden"
 msgstr ""
 
@@ -7160,8 +7156,8 @@ msgid "Personal calendar"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:109
-#: src/shell/focusSettings.ts:630
-#: src/shell/focusSettings.ts:786
+#: src/shell/focusSettings.ts:639
+#: src/shell/focusSettings.ts:870
 msgid "petnames"
 msgstr ""
 
@@ -7193,7 +7189,7 @@ msgstr ""
 msgid "Pick from the events currently in your grid. Subscribers get all of them and any future changes."
 msgstr ""
 
-#: src/lists/bookmarks.ts:3649
+#: src/lists/bookmarks.ts:3645
 msgid "Picture"
 msgstr ""
 
@@ -7284,7 +7280,7 @@ msgstr ""
 msgid "Please enter a valid amount (min. 1 Sat)"
 msgstr ""
 
-#: src/lists/tribes.ts:3012
+#: src/lists/tribes.ts:2998
 msgid "Please enter members and select a tribe"
 msgstr ""
 
@@ -7300,7 +7296,7 @@ msgstr ""
 msgid "Please enter your private key (nsec)"
 msgstr ""
 
-#: src/lists/tribes.ts:3145
+#: src/lists/tribes.ts:3140
 msgid "Please log in first"
 msgstr ""
 
@@ -7316,7 +7312,7 @@ msgstr ""
 msgid "Please log in to upload files"
 msgstr ""
 
-#: src/lists/mutes.ts:1360
+#: src/lists/mutes.ts:1357
 msgid "Please log in to view your mute list."
 msgstr ""
 
@@ -7324,7 +7320,7 @@ msgstr ""
 msgid "Please login to view timeline"
 msgstr ""
 
-#: src/lists/tribes.ts:3460
+#: src/lists/tribes.ts:3455
 msgid "Please login to view tribes"
 msgstr ""
 
@@ -7379,7 +7375,7 @@ msgid "PO file"
 msgstr ""
 
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:109
-#: src/lists/bookmarks.ts:3655
+#: src/lists/bookmarks.ts:3651
 msgid "Poll"
 msgstr ""
 
@@ -7395,7 +7391,7 @@ msgstr ""
 msgid "Poll posted successfully!"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3655
+#: src/lists/bookmarks.ts:3651
 msgid "Poll: %s"
 msgstr ""
 
@@ -7428,12 +7424,12 @@ msgstr ""
 msgid "Post Highlight"
 msgstr ""
 
-#: src/shell/focusDomains.ts:334
+#: src/shell/focusDomains.ts:335
 msgid "Post Listing"
 msgstr ""
 
 #: src/components/views/VideoEditorView.ts:128
-#: src/shell/focusDomains.ts:319
+#: src/shell/focusDomains.ts:320
 msgid "Post Media"
 msgstr ""
 
@@ -7447,11 +7443,11 @@ msgstr ""
 msgid "Post to:"
 msgstr ""
 
-#: src/shell/focusSettings.ts:335
+#: src/shell/focusSettings.ts:343
 msgid "Post truncation disabled - all posts will be shown in full"
 msgstr ""
 
-#: src/shell/focusSettings.ts:334
+#: src/shell/focusSettings.ts:342
 msgid "Post truncation enabled"
 msgstr ""
 
@@ -7475,11 +7471,11 @@ msgstr ""
 msgid "Posts module not ready"
 msgstr ""
 
-#: src/shell/focusSettings.ts:225
+#: src/shell/focusSettings.ts:233
 msgid "Posts will be signed with \"via NoorNote\""
 msgstr ""
 
-#: src/shell/focusSettings.ts:226
+#: src/shell/focusSettings.ts:234
 msgid "Posts will be signed without client tag"
 msgstr ""
 
@@ -7535,7 +7531,7 @@ msgstr ""
 msgid "Price unavailable"
 msgstr ""
 
-#: src/shell/focusSettings.ts:869
+#: src/shell/focusSettings.ts:953
 msgid "Privacy"
 msgstr ""
 
@@ -7549,12 +7545,12 @@ msgid "Private (encrypted)"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:180
-#: src/shell/focusSettings.ts:601
+#: src/shell/focusSettings.ts:610
 msgid "Private %s disabled"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:179
-#: src/shell/focusSettings.ts:600
+#: src/shell/focusSettings.ts:609
 msgid "Private %s enabled"
 msgstr ""
 
@@ -7563,7 +7559,7 @@ msgid "Private Bookmark"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:84
-#: src/shell/focusSettings.ts:538
+#: src/shell/focusSettings.ts:547
 msgid "Private bookmarks (NIP-51) allow you to bookmark notes without publicly revealing what you bookmarked. Your bookmarks are encrypted and only you can see them."
 msgstr ""
 
@@ -7573,7 +7569,7 @@ msgid "Private event: NIP-44-encrypted, only readable by you. Syncs across your 
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:69
-#: src/shell/focusSettings.ts:616
+#: src/shell/focusSettings.ts:625
 msgid "Private Follows (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it."
 msgstr ""
 
@@ -7586,18 +7582,18 @@ msgid "Private Key (nsec) - KEEP THIS SECRET!"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:99
-#: src/shell/focusSettings.ts:667
+#: src/shell/focusSettings.ts:743
 msgid "Private mutes (NIP-51) allow you to mute users without publicly revealing who you muted. Your mute list is encrypted and only you can see it."
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1575
-#: src/lists/follows.ts:2436
+#: src/lists/follows.ts:2430
 msgid "Private Note"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:110
-#: src/shell/focusSettings.ts:626
-#: src/shell/focusSettings.ts:782
+#: src/shell/focusSettings.ts:635
+#: src/shell/focusSettings.ts:866
 msgid "Private petnames"
 msgstr ""
 
@@ -7619,17 +7615,17 @@ msgid "Products"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:69
-#: src/shell/focusSettings.ts:729
+#: src/shell/focusSettings.ts:813
 msgid "Products carousel enabled on profiles"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:70
-#: src/shell/focusSettings.ts:730
+#: src/shell/focusSettings.ts:814
 msgid "Products carousel hidden on profiles"
 msgstr ""
 
 #: src/components/bookmarks/FolderCard.ts:73
-#: src/shell/focusDomains.ts:417
+#: src/shell/focusDomains.ts:418
 msgid "Profile"
 msgstr ""
 
@@ -7641,7 +7637,7 @@ msgstr ""
 msgid "Profile module not available"
 msgstr ""
 
-#: src/lists/mutes.ts:2380
+#: src/lists/mutes.ts:2387
 msgid "Profile of a user you have muted"
 msgstr ""
 
@@ -7751,7 +7747,7 @@ msgstr ""
 msgid "Published by"
 msgstr ""
 
-#: src/lists/tribes.ts:3272
+#: src/lists/tribes.ts:3267
 msgid "Published to relays"
 msgstr ""
 
@@ -7790,11 +7786,11 @@ msgstr ""
 msgid "Publishing the deletions failed: %s"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5399
-#: src/lists/follows.ts:1863
-#: src/lists/mutes.ts:1583
-#: src/lists/mutes.ts:1982
-#: src/lists/tribes.ts:3270
+#: src/lists/bookmarks.ts:5401
+#: src/lists/follows.ts:1862
+#: src/lists/mutes.ts:1580
+#: src/lists/mutes.ts:1989
+#: src/lists/tribes.ts:3265
 msgid "Publishing to relays..."
 msgstr ""
 
@@ -7909,12 +7905,12 @@ msgid "Ranking your posts…"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:148
-#: src/shell/focusSettings.ts:755
+#: src/shell/focusSettings.ts:839
 msgid "Rare (60 min)"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:96
-#: src/shell/focusSettings.ts:684
+#: src/shell/focusSettings.ts:768
 msgid "Rare (every 60 min)"
 msgstr ""
 
@@ -7956,11 +7952,11 @@ msgstr ""
 msgid "Reactions"
 msgstr ""
 
-#: src/shell/focusSettings.ts:285
+#: src/shell/focusSettings.ts:293
 msgid "Reactions from people you follow now appear in your timeline"
 msgstr ""
 
-#: src/shell/focusSettings.ts:286
+#: src/shell/focusSettings.ts:294
 msgid "Reactions hidden from your timeline again"
 msgstr ""
 
@@ -7984,11 +7980,11 @@ msgstr ""
 msgid "Read this book"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5450
-#: src/lists/follows.ts:1921
-#: src/lists/mutes.ts:1626
-#: src/lists/mutes.ts:2027
-#: src/lists/tribes.ts:3325
+#: src/lists/bookmarks.ts:5452
+#: src/lists/follows.ts:1920
+#: src/lists/mutes.ts:1623
+#: src/lists/mutes.ts:2034
+#: src/lists/tribes.ts:3320
 msgid "Reading from file..."
 msgstr ""
 
@@ -8040,7 +8036,7 @@ msgstr ""
 msgid "Recipe hint: add a cover image, recipe clients expect one."
 msgstr ""
 
-#: src/shell/focusDomains.ts:345
+#: src/shell/focusDomains.ts:346
 #: src/shell/focusRecipesSurface.ts:27
 msgid "Recipes"
 msgstr ""
@@ -8100,7 +8096,7 @@ msgstr ""
 msgid "Relay URLs (optional, comma-separated)"
 msgstr ""
 
-#: src/shell/focusSettings.ts:849
+#: src/shell/focusSettings.ts:933
 msgid "Relays"
 msgstr ""
 
@@ -8169,8 +8165,8 @@ msgstr ""
 
 #: src/addons/marketplace/ListingView.ts:131
 #: src/addons/marketplace/ListingView.ts:304
-#: src/lists/bookmarks.ts:3200
-#: src/lists/bookmarks.ts:3291
+#: src/lists/bookmarks.ts:3196
+#: src/lists/bookmarks.ts:3287
 msgid "Remove bookmark"
 msgstr ""
 
@@ -8203,7 +8199,7 @@ msgstr ""
 msgid "Remove media"
 msgstr ""
 
-#: src/lists/tribes.ts:3683
+#: src/lists/tribes.ts:3678
 msgid "Remove member"
 msgstr ""
 
@@ -8330,7 +8326,7 @@ msgstr ""
 msgid "Reply parent could not be loaded"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3663
+#: src/lists/bookmarks.ts:3659
 msgid "Repo"
 msgstr ""
 
@@ -8456,7 +8452,7 @@ msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:146
 #: src/services/confirmResetBookmarkReadState.ts:15
-#: src/shell/focusSettings.ts:478
+#: src/shell/focusSettings.ts:486
 msgid "Reset read state"
 msgstr ""
 
@@ -8503,8 +8499,8 @@ msgstr ""
 msgid "Restore default order"
 msgstr ""
 
-#: src/helpers/ListSyncMode.ts:150
-#: src/lists/mutes.ts:1328
+#: src/helpers/ListSyncMode.ts:112
+#: src/lists/mutes.ts:1325
 msgid "Restore from File"
 msgstr ""
 
@@ -8512,7 +8508,7 @@ msgstr ""
 msgid "Restore notes"
 msgstr ""
 
-#: src/lists/follows.ts:1970
+#: src/lists/follows.ts:1969
 msgid "Restored %s item from file"
 msgid_plural "Restored %s items from file"
 msgstr[0] ""
@@ -8522,7 +8518,7 @@ msgstr[1] ""
 msgid "Restored %s notes"
 msgstr ""
 
-#: src/lists/follows.ts:1951
+#: src/lists/follows.ts:1950
 msgid "Restored from file (added %s, removed %s)"
 msgstr ""
 
@@ -8548,12 +8544,12 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
-#: src/lists/bookmarks.ts:2938
-#: src/lists/bookmarks.ts:4659
+#: src/lists/bookmarks.ts:2934
+#: src/lists/bookmarks.ts:4649
 msgid "Root"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3847
+#: src/lists/bookmarks.ts:3843
 msgid "Root Level"
 msgstr ""
 
@@ -8572,8 +8568,8 @@ msgstr ""
 #: src/addons/note-taking/NoteEditorModal.ts:92
 #: src/components/modals/EditFolderModal.ts:66
 #: src/components/settings/NotificationPrioritySection.ts:163
-#: src/lists/bookmarks.ts:3818
-#: src/lists/bookmarks.ts:3995
+#: src/lists/bookmarks.ts:3814
+#: src/lists/bookmarks.ts:3991
 msgid "Save"
 msgstr ""
 
@@ -8616,7 +8612,7 @@ msgstr ""
 msgid "Save this file in a secure location"
 msgstr ""
 
-#: src/lists/bookmarks.ts:3797
+#: src/lists/bookmarks.ts:3793
 msgid "Save to"
 msgstr ""
 
@@ -8624,8 +8620,8 @@ msgstr ""
 msgid "Save to Badge Gallery"
 msgstr ""
 
-#: src/helpers/ListSyncMode.ts:147
-#: src/lists/mutes.ts:1327
+#: src/helpers/ListSyncMode.ts:111
+#: src/lists/mutes.ts:1324
 msgid "Save to File"
 msgstr ""
 
@@ -8635,17 +8631,17 @@ msgstr ""
 
 #: src/helpers/downloadMedia.ts:21
 #: src/helpers/downloadMedia.ts:39
-#: src/lists/bookmarks.ts:5422
-#: src/lists/follows.ts:1886
-#: src/lists/mutes.ts:2000
+#: src/lists/bookmarks.ts:5424
+#: src/lists/follows.ts:1885
+#: src/lists/mutes.ts:2007
 msgid "Saved successfully"
 msgstr ""
 
-#: src/lists/tribes.ts:3290
+#: src/lists/tribes.ts:3285
 msgid "Saved to file"
 msgstr ""
 
-#: src/lists/mutes.ts:1600
+#: src/lists/mutes.ts:1597
 msgid "Saved to local file"
 msgstr ""
 
@@ -8653,16 +8649,16 @@ msgstr ""
 msgid "Saved. Reload app for changes to take effect."
 msgstr ""
 
-#: src/lists/mutes.ts:1593
-#: src/lists/tribes.ts:3284
+#: src/lists/mutes.ts:1590
+#: src/lists/tribes.ts:3279
 msgid "Saving to file..."
 msgstr ""
 
 #: src/components/profile/ProfileEditor.ts:122
 #: src/components/views/ArticleEditorView.ts:1229
-#: src/lists/bookmarks.ts:5416
-#: src/lists/follows.ts:1878
-#: src/lists/mutes.ts:1993
+#: src/lists/bookmarks.ts:5418
+#: src/lists/follows.ts:1877
+#: src/lists/mutes.ts:2000
 msgid "Saving..."
 msgstr ""
 
@@ -8713,7 +8709,7 @@ msgstr ""
 
 #: src/addons/addonI18n.ts:42
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:35
-#: src/shell/focusDomains.ts:578
+#: src/shell/focusDomains.ts:579
 msgid "Scheduled Posts"
 msgstr ""
 
@@ -8744,7 +8740,7 @@ msgstr ""
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:821
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:82
-#: src/shell/focusDomains.ts:447
+#: src/shell/focusDomains.ts:448
 #: src/shell/focusSearchSurface.ts:42
 msgid "Search"
 msgstr ""
@@ -8933,11 +8929,11 @@ msgstr ""
 msgid "Selected:"
 msgstr ""
 
-#: src/shell/focusSettings.ts:242
+#: src/shell/focusSettings.ts:250
 msgid "Self-reposts hidden from timeline"
 msgstr ""
 
-#: src/shell/focusSettings.ts:243
+#: src/shell/focusSettings.ts:251
 msgid "Self-reposts shown again"
 msgstr ""
 
@@ -9040,7 +9036,7 @@ msgid "Set Password"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1510
-#: src/lists/follows.ts:2407
+#: src/lists/follows.ts:2401
 msgid "Set Petname"
 msgstr ""
 
@@ -9143,7 +9139,7 @@ msgstr ""
 msgid "Show different avatars"
 msgstr ""
 
-#: src/shell/focusSettings.ts:184
+#: src/shell/focusSettings.ts:192
 msgid "Show expiry notice"
 msgstr ""
 
@@ -9160,7 +9156,7 @@ msgid "Show Less"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:116
-#: src/shell/focusSettings.ts:700
+#: src/shell/focusSettings.ts:784
 msgid "Show listings from people I follow in my timeline"
 msgstr ""
 
@@ -9184,7 +9180,7 @@ msgid "Show Notes"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1004
-#: src/shell/focusSettings.ts:164
+#: src/shell/focusSettings.ts:172
 msgid "Show reactions"
 msgstr ""
 
@@ -9227,7 +9223,7 @@ msgid "Show this user's reactions (likes) as entries in your timeline"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:111
-#: src/shell/focusSettings.ts:693
+#: src/shell/focusSettings.ts:777
 msgid "Show user's products on the profile page"
 msgstr ""
 
@@ -9235,7 +9231,7 @@ msgstr ""
 msgid "Show your NIP-60 Lightning wallet balance in the sidebar."
 msgstr ""
 
-#: src/shell/focusSettings.ts:187
+#: src/shell/focusSettings.ts:195
 msgid "Shows a \"Post expires on …\" line under notes with an expiration time (NIP-40)."
 msgstr ""
 
@@ -9247,7 +9243,7 @@ msgstr ""
 msgid "Shows one ayah per day in the sidebar widget, Arabic Uthmani text, the English translation (The Clear Quran) and the English tafsir Al-Mukhtasar. Texts load from public static CDNs once per day and are cached on your device."
 msgstr ""
 
-#: src/shell/focusSettings.ts:167
+#: src/shell/focusSettings.ts:175
 msgid "Shows reactions (likes) from people you follow as entries in your timeline."
 msgstr ""
 
@@ -9388,7 +9384,7 @@ msgid "Social max."
 msgstr ""
 
 #: src/components/views/TimelineView.ts:186
-#: src/shell/focusDomains.ts:277
+#: src/shell/focusDomains.ts:278
 msgid "Social Media"
 msgstr ""
 
@@ -9449,7 +9445,7 @@ msgstr ""
 msgid "Someone posted to %s"
 msgstr ""
 
-#: src/lists/follows.ts:2153
+#: src/lists/follows.ts:2150
 msgid "Sort by:"
 msgstr ""
 
@@ -9555,8 +9551,8 @@ msgstr ""
 msgid "Step 2:"
 msgstr ""
 
-#: src/lists/follows.ts:1342
-#: src/lists/follows.ts:1400
+#: src/lists/follows.ts:1339
+#: src/lists/follows.ts:1397
 msgid "Still syncing follow list. Please wait."
 msgstr ""
 
@@ -9572,7 +9568,7 @@ msgstr ""
 msgid "Stop Key Signer & Logout"
 msgstr ""
 
-#: src/App.ts:1354
+#: src/App.ts:1358
 #: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr ""
@@ -9684,11 +9680,7 @@ msgstr ""
 msgid "Switch orientation"
 msgstr ""
 
-#: src/helpers/ListSyncMode.ts:154
-msgid "Switch to easy mode"
-msgstr ""
-
-#: src/helpers/ListSyncMode.ts:132
+#: src/helpers/ListSyncMode.ts:119
 msgid "Switch to manual mode"
 msgstr ""
 
@@ -9697,7 +9689,7 @@ msgid "Switch to NoorSigner or browser extension to send messages"
 msgstr ""
 
 #: src/components/settings/GeneralSettingsSection.ts:135
-#: src/helpers/ListSyncMode.ts:84
+#: src/shell/focusSettings.ts:708
 msgid "Switched to %s"
 msgstr ""
 
@@ -9714,17 +9706,17 @@ msgid "Sync failed%s"
 msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:142
-#: src/shell/focusSettings.ts:465
+#: src/shell/focusSettings.ts:473
 msgid "Sync frequency"
 msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:168
-#: src/shell/focusSettings.ts:522
+#: src/shell/focusSettings.ts:530
 msgid "Sync frequency: %s"
 msgstr ""
 
-#: src/helpers/ListSyncMode.ts:141
-#: src/lists/mutes.ts:1322
+#: src/helpers/ListSyncMode.ts:109
+#: src/lists/mutes.ts:1319
 msgid "Sync from Relays"
 msgstr ""
 
@@ -9733,17 +9725,17 @@ msgid "Sync now"
 msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:134
-#: src/shell/focusSettings.ts:457
+#: src/shell/focusSettings.ts:465
 msgid "Sync read bookmarks across relays"
 msgstr ""
 
 #: src/components/profile/ProfileEditor.ts:121
-#: src/helpers/ListSyncMode.ts:144
-#: src/lists/mutes.ts:1323
+#: src/helpers/ListSyncMode.ts:110
+#: src/lists/mutes.ts:1320
 msgid "Sync to Relays"
 msgstr ""
 
-#: src/lists/follows.ts:1843
+#: src/lists/follows.ts:1842
 msgid "Synced %s new follow from relays"
 msgid_plural "Synced %s new follows from relays"
 msgstr[0] ""
@@ -9753,13 +9745,13 @@ msgstr[1] ""
 msgid "Synced %s%s"
 msgstr ""
 
-#: src/lists/bookmarks.ts:5371
-#: src/lists/bookmarks.ts:5386
+#: src/lists/bookmarks.ts:5373
+#: src/lists/bookmarks.ts:5388
 msgid "Synced from relays"
 msgstr ""
 
-#: src/lists/follows.ts:1820
-#: src/lists/tribes.ts:3213
+#: src/lists/follows.ts:1819
+#: src/lists/tribes.ts:3208
 msgid "Synced from relays (added %s, removed %s)"
 msgstr ""
 
@@ -9842,7 +9834,7 @@ msgstr ""
 msgid "Tap to load video"
 msgstr ""
 
-#: src/lists/tribes.ts:2875
+#: src/lists/tribes.ts:2861
 msgid "Target tribe not found"
 msgstr ""
 
@@ -10053,8 +10045,8 @@ msgstr ""
 msgid "This is a poll note."
 msgstr ""
 
-#: src/helpers/ListSyncMode.ts:154
-msgid "This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. You can use the buttons up there to control how the list stays synced across those three."
+#: src/helpers/ListSyncMode.ts:100
+msgid "This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. Use these buttons to control how the list stays synced across those three."
 msgstr ""
 
 #: src/shell/focusStage.ts:1785
@@ -10079,11 +10071,11 @@ msgid_plural "This removes the %s locally imported events from this device. They
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/bookmarks.ts:5209
+#: src/lists/bookmarks.ts:5199
 msgid "This URL is already bookmarked"
 msgstr ""
 
-#: src/lists/follows.ts:2807
+#: src/lists/follows.ts:2801
 msgid "This user doesn't follow anyone yet"
 msgstr ""
 
@@ -10163,12 +10155,12 @@ msgid "Thread Replies"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:732
-#: src/lists/mutes.ts:1710
-#: src/lists/mutes.ts:2214
+#: src/lists/mutes.ts:1707
+#: src/lists/mutes.ts:2221
 msgid "Thread unmuted"
 msgstr ""
 
-#: src/lists/mutes.ts:1490
+#: src/lists/mutes.ts:1487
 msgid "Threads you muted to stop notifications from replies."
 msgstr ""
 
@@ -10233,12 +10225,12 @@ msgid "Timeline coming soon."
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:88
-#: src/shell/focusSettings.ts:749
+#: src/shell/focusSettings.ts:833
 msgid "Timeline listings disabled"
 msgstr ""
 
 #: src/components/settings/MarketplaceSettingsSection.ts:87
-#: src/shell/focusSettings.ts:748
+#: src/shell/focusSettings.ts:832
 msgid "Timeline listings enabled"
 msgstr ""
 
@@ -10335,7 +10327,7 @@ msgid "Tracking \"%s\""
 msgstr ""
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:137
-#: src/shell/focusSettings.ts:460
+#: src/shell/focusSettings.ts:468
 msgid "Tracks which bookmarks you have opened and syncs the read-state across your devices (encrypted, only visible to you). When off, the sidebar shows the plain bookmark total."
 msgstr ""
 
@@ -10343,16 +10335,16 @@ msgstr ""
 msgid "Translation Preview"
 msgstr ""
 
-#: src/lists/tribes.ts:2391
-#: src/lists/tribes.ts:2941
+#: src/lists/tribes.ts:2377
+#: src/lists/tribes.ts:2927
 msgid "Tribe"
 msgstr ""
 
-#: src/lists/tribes.ts:2909
+#: src/lists/tribes.ts:2895
 msgid "Tribe created"
 msgstr ""
 
-#: src/lists/tribes.ts:2819
+#: src/lists/tribes.ts:2805
 msgid "Tribe deleted"
 msgstr ""
 
@@ -10360,7 +10352,7 @@ msgstr ""
 msgid "Tribe not found"
 msgstr ""
 
-#: src/lists/tribes.ts:2715
+#: src/lists/tribes.ts:2701
 msgid "Tribe renamed"
 msgstr ""
 
@@ -10373,9 +10365,9 @@ msgid "tribes"
 msgstr ""
 
 #: src/addons/addonI18n.ts:20
-#: src/lists/tribes.ts:2386
-#: src/lists/tribes.ts:2403
-#: src/shell/focusDomains.ts:382
+#: src/lists/tribes.ts:2372
+#: src/lists/tribes.ts:2389
+#: src/shell/focusDomains.ts:383
 msgid "Tribes"
 msgstr ""
 
@@ -10391,7 +10383,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/lists/tribes.ts:2937
+#: src/lists/tribes.ts:2923
 msgid "Type @ to search your follows"
 msgstr ""
 
@@ -10430,27 +10422,27 @@ msgstr ""
 
 #: src/components/follow-packs/renderFollowPackMembers.ts:65
 #: src/components/follow-packs/renderFollowPackMembers.ts:97
-#: src/lists/follows.ts:1447
-#: src/lists/follows.ts:2379
-#: src/lists/follows.ts:3240
-#: src/lists/follows.ts:3311
+#: src/lists/follows.ts:1444
+#: src/lists/follows.ts:2373
+#: src/lists/follows.ts:3234
+#: src/lists/follows.ts:3305
 msgid "Unfollow"
 msgstr ""
 
-#: src/lists/follows.ts:3305
+#: src/lists/follows.ts:3299
 msgid "Unfollowed (local)"
 msgstr ""
 
-#: src/lists/follows.ts:2533
+#: src/lists/follows.ts:2527
 msgid "Unfollowed successfully"
 msgstr ""
 
-#: src/lists/follows.ts:1421
+#: src/lists/follows.ts:1418
 msgid "Unfollowed successfully (local)"
 msgstr ""
 
-#: src/lists/follows.ts:1413
-#: src/lists/follows.ts:3295
+#: src/lists/follows.ts:1410
+#: src/lists/follows.ts:3289
 msgid "Unfollowing..."
 msgstr ""
 
@@ -10503,9 +10495,9 @@ msgstr ""
 msgid "Unlock on fanfares.io"
 msgstr ""
 
-#: src/lists/mutes.ts:1435
-#: src/lists/mutes.ts:1475
-#: src/lists/mutes.ts:2384
+#: src/lists/mutes.ts:1432
+#: src/lists/mutes.ts:1472
+#: src/lists/mutes.ts:2391
 msgid "Unmute"
 msgstr ""
 
@@ -10678,17 +10670,17 @@ msgid "Use NoorSigner"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:83
-#: src/shell/focusSettings.ts:537
+#: src/shell/focusSettings.ts:546
 msgid "Use private bookmarks (NIP-51)"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:68
-#: src/shell/focusSettings.ts:615
+#: src/shell/focusSettings.ts:624
 msgid "Use private follows (NIP-51)"
 msgstr ""
 
 #: src/components/settings/PrivacySettingsSection.ts:98
-#: src/shell/focusSettings.ts:666
+#: src/shell/focusSettings.ts:742
 msgid "Use private mutes (NIP-51)"
 msgstr ""
 
@@ -10724,9 +10716,9 @@ msgstr ""
 msgid "User options"
 msgstr ""
 
-#: src/lists/mutes.ts:1686
-#: src/lists/mutes.ts:2184
-#: src/lists/mutes.ts:2405
+#: src/lists/mutes.ts:1683
+#: src/lists/mutes.ts:2191
+#: src/lists/mutes.ts:2412
 msgid "User unmuted"
 msgstr ""
 
@@ -10874,7 +10866,7 @@ msgstr ""
 
 #: src/addons/addonI18n.ts:22
 #: src/addons/wallet-balance/WalletBalanceAddonView.ts:27
-#: src/shell/focusDomains.ts:770
+#: src/shell/focusDomains.ts:771
 msgid "Wallet Balance"
 msgstr ""
 
@@ -10964,7 +10956,7 @@ msgid "What this badge represents…"
 msgstr ""
 
 #: src/components/views/WhatsNewView.ts:73
-#: src/shell/focusDomains.ts:837
+#: src/shell/focusDomains.ts:838
 msgid "What's New"
 msgstr ""
 
@@ -11008,7 +11000,7 @@ msgstr ""
 msgid "Where:"
 msgstr ""
 
-#: src/shell/focusSettings.ts:355
+#: src/shell/focusSettings.ts:363
 msgid "Whose articles appear in the main article feed — higher degrees broaden the feed but take longer to build."
 msgstr ""
 
@@ -11038,7 +11030,7 @@ msgstr ""
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:51
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:52
 #: src/addons/content-word-filter/WordFilterAddonView.ts:31
-#: src/shell/focusDomains.ts:804
+#: src/shell/focusDomains.ts:805
 msgid "Word Filter"
 msgstr ""
 
@@ -11051,11 +11043,11 @@ msgid "Write"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1580
-#: src/lists/follows.ts:2441
+#: src/lists/follows.ts:2435
 msgid "Write anything you want to remember about this user…"
 msgstr ""
 
-#: src/shell/focusDomains.ts:304
+#: src/shell/focusDomains.ts:305
 msgid "Write Article"
 msgstr ""
 
@@ -11063,7 +11055,7 @@ msgstr ""
 msgid "Write new note"
 msgstr ""
 
-#: src/shell/focusDomains.ts:288
+#: src/shell/focusDomains.ts:289
 msgid "Write Note"
 msgstr ""
 
@@ -11139,7 +11131,7 @@ msgstr ""
 msgid "You have unsaved profile changes. Discard them?"
 msgstr ""
 
-#: src/lists/mutes.ts:1401
+#: src/lists/mutes.ts:1398
 msgid "You haven't muted anyone or any threads yet."
 msgstr ""
 
@@ -11192,7 +11184,7 @@ msgstr ""
 msgid "You're All Set!"
 msgstr ""
 
-#: src/lists/mutes.ts:2381
+#: src/lists/mutes.ts:2388
 msgid "You've muted %s."
 msgstr ""
 
@@ -11388,8 +11380,8 @@ msgstr ""
 #: src/addons/analytics/AnalyticsAddonView.ts:546
 #: src/components/settings/NotificationPrioritySection.ts:79
 #: src/components/views/NotificationsView.ts:127
-#: src/lists/follows.ts:2156
-#: src/shell/focusSettings.ts:857
+#: src/lists/follows.ts:2153
+#: src/shell/focusSettings.ts:941
 msgid "Zaps"
 msgstr ""
 
