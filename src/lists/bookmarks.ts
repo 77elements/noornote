@@ -4521,7 +4521,7 @@ export class BookmarkManager {
     if (readSyncOn) {
       const unread = getUnreadBookmarkCount();
       const passive = unread === 0;
-      headerActionsHtml = `<button class="btn-v2 btn-v2--${passive ? 'outline' : 'filled'}" data-action="mark-read"${passive ? ' disabled' : ''}>${_('Mark as read')}</button>`;
+      headerActionsHtml = `<button class="btn-v2 btn-v2--outline" data-action="mark-read"${passive ? ' disabled' : ''}>${_('Mark all bookmarks as read')}</button>`;
     }
 
     return renderListHeader(
@@ -5268,7 +5268,7 @@ export class BookmarkManager {
     ) as HTMLButtonElement | null;
     if (!btn) return;
     const passive = getUnreadBookmarkCount() === 0;
-    btn.className = `btn-v2 btn-v2--${passive ? 'outline' : 'filled'}`;
+    btn.className = 'btn-v2 btn-v2--outline';
     btn.disabled = passive;
   }
 

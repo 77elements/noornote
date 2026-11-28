@@ -138,6 +138,16 @@ export interface FocusDomainSurfaceView {
    * cluster stays gear-only.
    */
   headerLead?(): HTMLElement | null;
+  /**
+   * Selector of a manager-rendered control that RIDES the fv-header's
+   * `__action` cell portaled — e.g. the list header's "+ New" dropdown
+   * (bookmarks, tribes). Unlike `headerLead()` (read once at header
+   * mount), the stage keeps a MutationObserver on the surface host and
+   * syncs the CURRENT match: async first render, manager re-renders
+   * and cached re-attaches all portal the live element (a superseded
+   * portaled copy is dropped). Null/omitted = no lead sync.
+   */
+  headerLeadSelector?: string;
 }
 
 /** A mounted domain surface, ready to attach into the focus column. */

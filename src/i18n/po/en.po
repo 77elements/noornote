@@ -9568,10 +9568,6 @@ msgstr "+ New"
 msgid "Create new"
 msgstr "Create new"
 
-#: src/lists/bookmarks.ts:4524
-msgid "Mark as read"
-msgstr "Mark as read"
-
 #: src/components/bookmarks/UpNavigator.ts:37
 msgid "Back to root"
 msgstr "Back to root"
@@ -12238,6 +12234,10 @@ msgstr "⚡ In %s | Out %s"
 #: src/lists/follows-extended.ts:264
 msgid "⚡ Loading..."
 msgstr "⚡ Loading..."
+
+#: src/lists/bookmarks.ts:4524
+msgid "Mark all bookmarks as read"
+msgstr "Mark all bookmarks as read"
 
 #: src/addons/note-taking/NoteEditorModal.ts:364
 #: src/addons/note-taking/NoteEditorModal.ts:85

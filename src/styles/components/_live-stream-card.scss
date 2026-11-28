@@ -140,6 +140,11 @@
 
   .live-stream-card__chat-input {
     min-width: 0;
+    // Natural 32px row: the shared .input's 12px padding would stretch
+    // the whole grid (the Send pill's line box is the 32px rhythm —
+    // the stretch must not pull it taller).
+    height: 32px;
+    padding: 0 calc($gap * 0.75);
   }
 }
 
@@ -156,30 +161,25 @@
 }
 
 .live-stream-card__zap {
+  // Chrome (ring, radius, colors, padding) = btn-v2--outline; this
+  // class carries only the layout and the zap lifecycle states.
   display: inline-grid;
   grid-auto-flow: column;
   align-items: center;
   gap: calc($gap / 3);
-  padding: calc($gap / 3) calc($gap / 2);
-  border: 1px solid $color-bitcoin-orange;
-  border-radius: $radius-pill;
-  background: transparent;
-  color: $color-bitcoin-orange;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: $transition-fast;
+
+  .isl-icon {
+    // Keep the glyph on the label's baseline — inline default drifts
+    // the icon high inside the outlined pill.
+    vertical-align: text-bottom;
+  }
 
   .isl-icon svg {
     display: block;
   }
 
-  &:hover {
-    background: rgba($color-bitcoin-orange, 0.15);
-  }
-
   &.active {
-    background: rgba($color-bitcoin-orange, 0.15);
+    background: color-mix(in srgb, var(--color-4) 15%, transparent);
   }
 
   &.loading .isl-icon svg {

@@ -30,4 +30,7 @@ export const tribesSurface = (): Promise<FocusDomainSurface> =>
     loadManager: async () => (await import('../lists/tribes')).TribeManager,
     syncListType: 'tribes',
     listType: 'tribes',
+    // The "+ New" dropdown (folder/tribe) rides the fv-header's
+    // __action cell instead of the in-content header row.
+    headerLeadSelector: '[data-list-header-dropdown]',
   });

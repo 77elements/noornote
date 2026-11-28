@@ -77,10 +77,10 @@ export class LiveStreamsMiniPlayerWidget {
 
     this.el.innerHTML = `
       <a class="live-streams-mini-player__title" href="/live-streams/stream/${escapeHtmlAttr(pinned.naddr)}">${escapeHtml(pinned.title || _('Untitled Stream'))}</a>
-      <button type="button" class="btn-v2 btn-v2--outline live-streams-mini-player__btn" data-action="toggle-play" aria-label="${playing ? _('Pause') : _('Play')}">
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle live-streams-mini-player__btn" data-action="toggle-play" aria-label="${playing ? _('Pause') : _('Play')}">
         <svg width="14" height="14"><use href="#${playing ? 'icon-pause' : 'icon-play'}"/></svg>
       </button>
-      <button type="button" class="btn-v2 btn-v2--outline live-streams-mini-player__btn" data-action="stop" aria-label="${_('Stop')}">
+      <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle live-streams-mini-player__btn" data-action="stop" aria-label="${_('Stop')}">
         <svg width="14" height="14"><use href="#icon-close"/></svg>
       </button>
     `;

@@ -5144,10 +5144,6 @@ msgstr ""
 msgid "Mark all unread"
 msgstr ""
 
-#: src/lists/bookmarks.ts:4524
-msgid "Mark as read"
-msgstr ""
-
 #: src/lists/follows-extended.ts:497
 msgid "Mark as Seen"
 msgstr ""
@@ -11855,6 +11851,10 @@ msgstr "⚡ In %s | Out %s"
 #: src/lists/follows-extended.ts:264
 msgid "⚡ Loading..."
 msgstr "⚡ Chargement..."
+
+#: src/lists/bookmarks.ts:4524
+msgid "Mark all bookmarks as read"
+msgstr "Tout marquer comme lu"
 
 #: src/helpers/datePickerModal.ts:185
 msgctxt "date-range"

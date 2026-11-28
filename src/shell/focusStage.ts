@@ -293,6 +293,10 @@ export class FocusStage {
     parent: HTMLElement;
     next: Element | null;
   }> = [];
+  /** Lead-sync observer (headerLeadSelector surfaces): watches the
+   * surface host so the async-built control (e.g. the "+ New" dropdown)
+   * portals into the __action cell whenever it appears or re-renders. */
+  private fvHeaderLeadMo: MutationObserver | null = null;
   /** Portaled guests with their original DOM spots (restore contract). */
   private timelineHeaderGuests: Array<{
     el: HTMLElement;
@@ -3084,6 +3088,21 @@ export class FocusStage {
       }
       composerCell.appendChild(lead);
     }
+    // Selector-driven lead (list surfaces): the manager builds its
+    // control (the "+ New" dropdown) asynchronously — sync once now
+    // (cached re-attaches already have it), then keep syncing via the
+    // observer: async first render AND re-renders (a folder switch
+    // rebuilds the header row with a fresh element) all portal the
+    // current match.
+    const leadSelector = this.surfaces.get(def.id)?.view?.headerLeadSelector;
+    if (leadSelector) {
+      this.syncFvHeaderLead(active, leadSelector);
+      this.fvHeaderLeadMo?.disconnect();
+      this.fvHeaderLeadMo = new MutationObserver(() =>
+        this.syncFvHeaderLead(active, leadSelector)
+      );
+      this.fvHeaderLeadMo.observe(active, { childList: true, subtree: true });
+    }
     bar.appendChild(composerCell);
     // Home: INSIDE the timeline header wrapper (its row 1 — prepended
     // before the object row) or standalone above the surface slot —
@@ -3096,6 +3115,45 @@ export class FocusStage {
     }
     this.fvHeader = bar;
   }
+
+  /**
+   * Selector-based lead sync: portal the CURRENT live match of the
+   * surface's headerLeadSelector into the fv-header's __action cell.
+   * The portaled copy rides the same cell — a match found INSIDE it is
+   * the current rider, not a new guest. A superseded rider (the manager
+   * re-rendered, its original spot is gone) is dropped: its recorded
+   * original spot died with the old content.
+   */
+  private syncFvHeaderLead(host: HTMLElement, selector: string): void {
+    const cell = this.fvHeader?.querySelector(
+      '.fv-header__action'
+    ) as HTMLElement | null;
+    if (!cell) return;
+    let lead: HTMLElement | null = null;
+    for (const el of host.querySelectorAll(selector)) {
+      if (!cell.contains(el)) {
+        lead = el as HTMLElement;
+        break;
+      }
+    }
+    const current = cell.querySelector(selector) as HTMLElement | null;
+    // No fresh match (mutation between wipe and re-render, unrelated
+    // batch append): keep the current rider — never drop it on a
+    // transient null, it would flicker away mid-render.
+    if (!lead || lead === current) return;
+    current?.remove(); // superseded copy — the fresh one replaces it
+    if (!lead.parentElement) return;
+    const rec = {
+      el: lead,
+      parent: lead.parentElement,
+      next: lead.nextElementSibling,
+    };
+    const existing = this.fvHeaderLeadGuests.find(g => g.el === lead);
+    if (existing) Object.assign(existing, rec);
+    else this.fvHeaderLeadGuests.push(rec);
+    cell.appendChild(lead);
+  }
+
   /** Teardown of the generic fv-header: lead guests back to their
    * recorded spots FIRST (defensively — the recorded parents may live
    * in a cached, disconnected view element; restore into them ANYWAY,
@@ -3104,6 +3162,8 @@ export class FocusStage {
    * it leaves the bar before the bar dies (same identity contract the
    * wide header's rescue and the timeline header's guests keep). */
   private unmountFvHeader(): void {
+    this.fvHeaderLeadMo?.disconnect();
+    this.fvHeaderLeadMo = null;
     for (const { el, parent, next } of this.fvHeaderLeadGuests) {
       if (next && next.parentElement === parent) parent.insertBefore(el, next);
       else parent.appendChild(el);

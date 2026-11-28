@@ -9714,10 +9714,6 @@ msgstr "+ Neu"
 msgid "Create new"
 msgstr "Neu erstellen"
 
-#: src/lists/bookmarks.ts:4524
-msgid "Mark as read"
-msgstr "Alle als gelesen markieren"
-
 #: src/components/bookmarks/UpNavigator.ts:37
 msgid "Back to root"
 msgstr "Zurück zur Hauptebene"
@@ -12380,6 +12376,10 @@ msgstr "⚡ In %s | Out %s"
 #: src/lists/follows-extended.ts:264
 msgid "⚡ Loading..."
 msgstr "⚡ Lädt..."
+
+#: src/lists/bookmarks.ts:4524
+msgid "Mark all bookmarks as read"
+msgstr "Alle Lesezeichen als gelesen markieren"
 
 #: src/helpers/datePickerModal.ts:185
 msgctxt "date-range"

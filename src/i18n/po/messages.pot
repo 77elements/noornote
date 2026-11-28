@@ -5631,6 +5631,10 @@ msgstr ""
 msgid "Manual Mode"
 msgstr ""
 
+#: src/lists/bookmarks.ts:4524
+msgid "Mark all bookmarks as read"
+msgstr ""
+
 #: src/services/confirmResetBookmarkReadState.ts:16
 msgid "Mark ALL bookmarks as unread again? Your other devices will pick this up on their next sync."
 msgstr ""
@@ -5645,10 +5649,6 @@ msgstr ""
 
 #: src/components/views/MessagesView.ts:941
 msgid "Mark all unread"
-msgstr ""
-
-#: src/lists/bookmarks.ts:4524
-msgid "Mark as read"
 msgstr ""
 
 #: src/lists/follows-extended.ts:497

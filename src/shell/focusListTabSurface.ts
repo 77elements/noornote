@@ -80,6 +80,12 @@ export interface FocusListTabSurfaceConfig {
    * handlers the former in-view sync section bound.
    */
   listType: ListSyncListType;
+  /**
+   * Selector of a manager-rendered control that rides the fv-header's
+   * `__action` cell (portaled + observer-synced by the stage) — see
+   * FocusDomainSurfaceView.headerLeadSelector.
+   */
+  headerLeadSelector?: string;
 }
 
 export const createListTabSurface = (
@@ -171,6 +177,11 @@ export const createListTabSurface = (
           header = null;
           content = null;
         },
+        // The manager-rendered "+ New" dropdown rides the fv-header's
+        // __action cell (selector-synced — see FocusDomainSurfaceView).
+        ...(config.headerLeadSelector
+          ? { headerLeadSelector: config.headerLeadSelector }
+          : {}),
       },
     };
   });
