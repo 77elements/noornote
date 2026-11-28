@@ -29,6 +29,7 @@ import { FollowStorageAdapter } from '../../lists/follows';
 import { UserProfileService } from '../../services/UserProfileService';
 import { ContentProcessor } from '../../services/ContentProcessor';
 import { ProfileRecognitionOrchestrator } from './ProfileRecognitionOrchestrator';
+import { isMojibakeName } from './mojibake';
 import { AuthService } from '../../services/AuthService';
 import { PlatformService } from '../../services/PlatformService';
 
@@ -178,6 +179,7 @@ export class ProfileRecognitionService {
   private cleanupPoisonedEncounters(): number {
     const encounters = this.getEncountersFromStorage();
     let removed = 0;
+    let healed = 0;
 
     for (const [pubkey, enc] of Object.entries(encounters)) {
       const nameIsNpub = enc.lastKnownName?.startsWith('@npub') ?? false;
@@ -194,15 +196,36 @@ export class ProfileRecognitionService {
       ) {
         delete encounters[pubkey];
         removed++;
+        continue;
+      }
+
+      // Mojibake heal (see mojibake.ts for the signature): the
+      // first-encounter snapshot is immutable by design, so a corrupted
+      // firstName would blink forever against the clean lastKnownName.
+      const firstNameMojibake = isMojibakeName(enc.firstName ?? '');
+      const lastMojibake = isMojibakeName(enc.lastKnownName ?? '');
+      if (firstNameMojibake && lastMojibake) {
+        // Both snapshots corrupted — unrecoverable. Delete: the initial
+        // follow-sync re-captures the encounter with clean profile data.
+        delete encounters[pubkey];
+        removed++;
+      } else if (firstNameMojibake) {
+        enc.firstName = enc.lastKnownName;
+        healed++;
+      } else if (lastMojibake) {
+        enc.lastKnownName = enc.firstName;
+        healed++;
       }
     }
 
-    if (removed > 0) {
+    if (removed > 0 || healed > 0) {
       this.storage.set(StorageKeys.PROFILE_ENCOUNTERS, encounters);
       this.scheduleAutoSave();
       this.systemLogger.info(
         'ProfileRecognitionService',
-        `Cleaned up ${removed} poisoned encounter records`
+        `Cleaned up ${removed} poisoned encounter records${
+          healed > 0 ? `, repaired ${healed} corrupted names` : ''
+        }`
       );
     }
 
