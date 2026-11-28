@@ -1784,7 +1784,7 @@ msgstr "Lesezeichen"
 
 #: src/components/ui/ImageViewer.ts:221
 #: src/components/ui/NoteMenu.ts:581
-#: src/lists/follows-extended.ts:428
+#: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
 #: src/shell/focusStage.ts:2667
 #: src/shell/focusStage.ts:3034
@@ -3976,8 +3976,8 @@ msgstr "Finde Leute zum Folgen"
 #: src/components/follow-packs/renderFollowPackMembers.ts:84
 #: src/components/onboarding/AccountSetupWizard.ts:2583
 #: src/components/onboarding/AccountSetupWizard.ts:2779
-#: src/lists/follows.ts:3103
-#: src/lists/follows.ts:3161
+#: src/lists/follows.ts:3109
+#: src/lists/follows.ts:3167
 msgid "Follow"
 msgstr "Folgen"
 
@@ -6182,7 +6182,7 @@ msgid "Loading more notifications..."
 msgstr "Lade weitere Mitteilungen …"
 
 #: src/components/ui/InfiniteScroll.ts:35
-#: src/lists/follows.ts:2932
+#: src/lists/follows.ts:2938
 msgid "Loading more..."
 msgstr "Lade mehr …"
 
@@ -8950,7 +8950,7 @@ msgid_plural "%s items"
 msgstr[0] "%s Element"
 msgstr[1] "%s Elemente"
 
-#: src/lists/follows.ts:2708
+#: src/lists/follows.ts:2714
 msgid "%s user follows <strong>%s</strong>"
 msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] "%s Benutzer folgt <strong>%s</strong>"
@@ -8960,7 +8960,7 @@ msgstr[1] "%s Benutzer folgen <strong>%s</strong>"
 msgid "+ Create new folder..."
 msgstr "+ Neuen Ordner erstellen …"
 
-#: src/lists/follows.ts:2691
+#: src/lists/follows.ts:2697
 msgid "<strong>%s</strong> follows %s user"
 msgid_plural "<strong>%s</strong> follows %s users"
 msgstr[0] "<strong>%s</strong> folgt %s Benutzer"
@@ -9063,7 +9063,7 @@ msgstr "Ordner konnte nicht gelöscht werden"
 msgid "Failed to delete tribe"
 msgstr "Tribe konnte nicht gelöscht werden"
 
-#: src/lists/follows.ts:3158
+#: src/lists/follows.ts:3164
 msgid "Failed to follow"
 msgstr "Folgen fehlgeschlagen"
 
@@ -9071,7 +9071,7 @@ msgstr "Folgen fehlgeschlagen"
 msgid "Failed to follow user"
 msgstr "Folgen fehlgeschlagen"
 
-#: src/lists/follows.ts:2858
+#: src/lists/follows.ts:2864
 msgid "Failed to load"
 msgstr "Laden fehlgeschlagen"
 
@@ -9143,7 +9143,7 @@ msgstr "Speichern in Datei fehlgeschlagen"
 msgid "Failed to sync from relays"
 msgstr "Sync von Relays fehlgeschlagen"
 
-#: src/lists/follows.ts:3190
+#: src/lists/follows.ts:3196
 msgid "Failed to unfollow"
 msgstr "Entfolgen fehlgeschlagen"
 
@@ -9192,7 +9192,7 @@ msgid "File is identical to current list"
 msgstr "Datei ist identisch zur aktuellen Liste"
 
 #: src/lists/follows.ts:2131
-#: src/lists/follows.ts:2814
+#: src/lists/follows.ts:2820
 msgid "Filter by name..."
 msgstr "Nach Name filtern …"
 
@@ -9208,7 +9208,7 @@ msgstr "Ordner gelöscht, Bookmarks nach Hauptebene verschoben"
 msgid "Folder renamed"
 msgstr "Ordner umbenannt"
 
-#: src/lists/follows.ts:3155
+#: src/lists/follows.ts:3161
 msgid "Followed (local)"
 msgstr "Gefolgt (lokal)"
 
@@ -9220,13 +9220,13 @@ msgstr "Privat gefolgt (lokal)"
 msgid "Followed publicly (local)"
 msgstr "Öffentlich gefolgt (lokal)"
 
-#: src/lists/follows-extended.ts:252
+#: src/lists/follows-extended.ts:322
 #: src/lists/follows.ts:2112
 msgid "Following: %s"
 msgstr "Folgt: %s"
 
 #: src/lists/follows.ts:1358
-#: src/lists/follows.ts:3144
+#: src/lists/follows.ts:3150
 msgid "Following..."
 msgstr "Folge …"
 
@@ -9251,7 +9251,7 @@ msgstr "Highlight: %s"
 msgid "https://..."
 msgstr "https:// …"
 
-#: src/lists/follows-extended.ts:243
+#: src/lists/follows-extended.ts:313
 msgid "Last: %s"
 msgstr "Zuletzt: %s"
 
@@ -9263,12 +9263,12 @@ msgstr "Livestream"
 msgid "Loading bookmarks..."
 msgstr "Lade Bookmarks …"
 
-#: src/lists/follows.ts:2705
+#: src/lists/follows.ts:2711
 msgid "Loading followers..."
 msgstr "Lade Folgende …"
 
 #: src/lists/follows.ts:2087
-#: src/lists/follows.ts:2688
+#: src/lists/follows.ts:2694
 msgid "Loading follows..."
 msgstr "Lade Follows …"
 
@@ -9386,7 +9386,7 @@ msgstr "Stummgeschaltete Threads"
 msgid "Muted Users"
 msgstr "Stummgeschaltete Benutzer"
 
-#: src/lists/follows-extended.ts:238
+#: src/lists/follows-extended.ts:308
 msgid "Never"
 msgstr "Nie"
 
@@ -9402,7 +9402,7 @@ msgstr "Neuer Ordnername"
 msgid "No bookmarks yet"
 msgstr "Noch keine Bookmarks"
 
-#: src/lists/follows.ts:2706
+#: src/lists/follows.ts:2712
 msgid "No followers found"
 msgstr "Keine Folgenden gefunden"
 
@@ -9617,7 +9617,7 @@ msgstr "Ziel-Tribe nicht gefunden"
 msgid "This URL is already bookmarked"
 msgstr "Diese URL ist bereits gemerkt"
 
-#: src/lists/follows.ts:2689
+#: src/lists/follows.ts:2695
 msgid "This user doesn't follow anyone yet"
 msgstr "Dieser Benutzer folgt noch niemandem"
 
@@ -9652,12 +9652,12 @@ msgstr "Tippe @, um deine Folgungen zu durchsuchen"
 #: src/components/follow-packs/renderFollowPackMembers.ts:97
 #: src/lists/follows.ts:1443
 #: src/lists/follows.ts:2299
-#: src/lists/follows.ts:3122
-#: src/lists/follows.ts:3193
+#: src/lists/follows.ts:3128
+#: src/lists/follows.ts:3199
 msgid "Unfollow"
 msgstr "Entfolgen"
 
-#: src/lists/follows.ts:3187
+#: src/lists/follows.ts:3193
 msgid "Unfollowed (local)"
 msgstr "Entfolgt (lokal)"
 
@@ -9670,7 +9670,7 @@ msgid "Unfollowed successfully (local)"
 msgstr "Erfolgreich entfolgt (lokal)"
 
 #: src/lists/follows.ts:1409
-#: src/lists/follows.ts:3177
+#: src/lists/follows.ts:3183
 msgid "Unfollowing..."
 msgstr "Entfolge …"
 
@@ -9742,7 +9742,7 @@ msgstr "vor %s Min."
 msgid "%s s ago"
 msgstr "vor %s Sek."
 
-#: src/lists/follows-extended.ts:179
+#: src/lists/follows-extended.ts:255
 msgid "checking…"
 msgstr "prüfe …"
 
@@ -9750,24 +9750,13 @@ msgstr "prüfe …"
 msgid "Just now"
 msgstr "Gerade eben"
 
-#: src/lists/follows-extended.ts:175
+#: src/lists/follows-extended.ts:251
 msgid "Mutual"
 msgstr "Gegenseitig"
 
-#: src/lists/follows-extended.ts:177
+#: src/lists/follows-extended.ts:253
 msgid "Not following back"
 msgstr "Folgt nicht zurück"
-
-#: src/lists/follows-extended.ts:193
-#: src/lists/follows-extended.ts:199
-#: src/lists/follows-extended.ts:215
-#: src/lists/follows-extended.ts:221
-msgid "Zaps: In (%s) %s | Out (%s) %s"
-msgstr "Zaps: Eing. (%s) %s | Ausg. (%s) %s"
-
-#: src/lists/follows-extended.ts:188
-msgid "Zaps: Loading..."
-msgstr "Zaps: Laden …"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:234
 msgid "Comments (kind 1111)"
@@ -10013,7 +10002,7 @@ msgstr "Gewählte Zeit liegt zu weit in der Zukunft."
 msgid "Time"
 msgstr "Uhrzeit"
 
-#: src/lists/follows-extended.ts:381
+#: src/lists/follows-extended.ts:451
 msgid "%s change detected"
 msgid_plural "%s changes detected"
 msgstr[0] "%s Änderung erkannt"
@@ -10069,7 +10058,7 @@ msgstr "Bunker-Verbindung fehlgeschlagen"
 msgid "Calendars"
 msgstr "Kalender"
 
-#: src/lists/follows-extended.ts:294
+#: src/lists/follows-extended.ts:364
 #: src/services/UpdateCheckService.ts:109
 msgid "Checking..."
 msgstr "Prüfe..."
@@ -10231,7 +10220,7 @@ msgstr ""
 msgid "Invalid bunker URI. Must start with bunker://"
 msgstr "Ungültige Bunker-URI. Muss mit bunker:// beginnen"
 
-#: src/lists/follows-extended.ts:317
+#: src/lists/follows-extended.ts:387
 msgid "Last: Just now"
 msgstr "Zuletzt: Gerade eben"
 
@@ -10277,7 +10266,7 @@ msgstr "Lange Artikel erscheinen hier"
 msgid "Looks like you're not following anyone yet."
 msgstr "Anscheinend folgst du noch niemandem."
 
-#: src/lists/follows-extended.ts:427
+#: src/lists/follows-extended.ts:497
 msgid "Mark as Seen"
 msgstr "Als gesehen markieren"
 
@@ -10285,7 +10274,7 @@ msgstr "Als gesehen markieren"
 msgid "Media module is not available. Please try again later."
 msgstr "Medien-Modul nicht verfügbar. Bitte später erneut versuchen."
 
-#: src/lists/follows-extended.ts:379
+#: src/lists/follows-extended.ts:449
 msgid "Mutual Changes Detected"
 msgstr "Gegenseitige Änderungen erkannt"
 
@@ -10702,11 +10691,11 @@ msgstr "Abbrechen fehlgeschlagen: %s"
 msgid "Cannot share: Image source not available"
 msgstr "Teilen nicht möglich: Bildquelle nicht verfügbar"
 
-#: src/lists/follows-extended.ts:446
+#: src/lists/follows-extended.ts:516
 msgid "Changes marked as seen"
 msgstr "Änderungen als gesehen markiert"
 
-#: src/lists/follows-extended.ts:332
+#: src/lists/follows-extended.ts:402
 msgid "Failed to check for changes"
 msgstr "Prüfung auf Änderungen fehlgeschlagen"
 
@@ -10730,7 +10719,7 @@ msgstr "Bild-Upload fehlgeschlagen"
 msgid "Folder \"%s\" created"
 msgstr "Ordner „%s\" erstellt"
 
-#: src/lists/follows-extended.ts:326
+#: src/lists/follows-extended.ts:396
 msgid "No changes detected"
 msgstr "Keine Änderungen erkannt"
 
@@ -12376,10 +12365,21 @@ msgstr ""
 "synchronisiert. Wechsle in den manuellen Modus, um die Sync-Aktionen zu "
 "steuern."
 
-#: src/lists/follows-extended.ts:242
-#: src/lists/follows-extended.ts:336
+#: src/lists/follows-extended.ts:312
+#: src/lists/follows-extended.ts:406
 msgid "Mutual changes"
 msgstr "Mutual-Änderungen"
+
+#: src/lists/follows-extended.ts:269
+#: src/lists/follows-extended.ts:275
+#: src/lists/follows-extended.ts:291
+#: src/lists/follows-extended.ts:297
+msgid "⚡ In %s | Out %s"
+msgstr "⚡ In %s | Out %s"
+
+#: src/lists/follows-extended.ts:264
+msgid "⚡ Loading..."
+msgstr "⚡ Lädt..."
 
 #: src/helpers/datePickerModal.ts:185
 msgctxt "date-range"

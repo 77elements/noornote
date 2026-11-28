@@ -261,18 +261,18 @@ export class FollowsExtendedFeatures {
    */
   public renderZapBadge(pubkey: string): string {
     if (!this.zapStatsLoaded) {
-      return `<span class="zap-stats-badge zap-stats-badge--loading" data-pubkey="${pubkey}">${_('Zaps: Loading...')}</span>`;
+      return `<span class="zap-stats-badge zap-stats-badge--loading" data-pubkey="${pubkey}">${_('⚡ Loading...')}</span>`;
     }
 
     const stats = this.zapStatsService.getStats(pubkey);
     if (!stats) {
-      return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('Zaps: In (%s) %s | Out (%s) %s', 0, 0, 0, 0)}</span>`;
+      return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('⚡ In %s | Out %s', 0, 0)}</span>`;
     }
 
     const inSats = this.zapStatsService.formatSats(stats.incomingSats);
     const outSats = this.zapStatsService.formatSats(stats.outgoingSats);
 
-    return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('Zaps: In (%s) %s | Out (%s) %s', stats.incomingCount, inSats, stats.outgoingCount, outSats)}</span>`;
+    return `<span class="zap-stats-badge" data-pubkey="${pubkey}">${_('⚡ In %s | Out %s', inSats, outSats)}</span>`;
   }
 
   /**
@@ -288,19 +288,13 @@ export class FollowsExtendedFeatures {
       badge.classList.remove('zap-stats-badge--loading');
 
       if (!stats) {
-        badge.textContent = _('Zaps: In (%s) %s | Out (%s) %s', 0, 0, 0, 0);
+        badge.textContent = _('⚡ In %s | Out %s', 0, 0);
         return;
       }
 
       const inSats = this.zapStatsService.formatSats(stats.incomingSats);
       const outSats = this.zapStatsService.formatSats(stats.outgoingSats);
-      badge.textContent = _(
-        'Zaps: In (%s) %s | Out (%s) %s',
-        stats.incomingCount,
-        inSats,
-        stats.outgoingCount,
-        outSats
-      );
+      badge.textContent = _('⚡ In %s | Out %s', inSats, outSats);
     });
   }
 
