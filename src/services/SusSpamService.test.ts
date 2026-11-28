@@ -3,8 +3,11 @@ import type { FollowVerdict } from './FollowVerificationService';
 import {
   SUS_CAP,
   SUS_TTL_DAYS,
+  MUTE_RECYCLE_THRESHOLD,
+  MUTE_RECYCLE_COUNT,
   capSus,
   mergeSusRegistries,
+  pickRecyclableSusMutes,
   pruneExpiredSus,
   verdictMarksSus,
   type SusSpamRegistry,
@@ -202,5 +205,50 @@ describe('verdictMarksSus', () => {
         verdictMarksSus(verdict({ status: 'unknown', reason } as FollowVerdict))
       ).toBe(false);
     }
+  });
+});
+
+describe('pickRecyclableSusMutes', () => {
+  it('returns the OLDEST muted registry entries first', () => {
+    const input = registry({
+      old1: { mutedAt: 100 },
+      old2: { mutedAt: 200 },
+      new1: { mutedAt: 300 },
+      new2: { mutedAt: 400 },
+    });
+    const muted = new Set(Object.keys(input.sus));
+    expect(pickRecyclableSusMutes(input, muted, 2)).toEqual(['old1', 'old2']);
+  });
+
+  it('never picks real user mutes that are not in the registry', () => {
+    const input = registry({ sus1: { mutedAt: 100 } });
+    expect(pickRecyclableSusMutes(input, new Set(['realmute']), 100)).toEqual(
+      []
+    );
+  });
+
+  it('skips registry entries that are not (any more) muted', () => {
+    const input = registry({
+      mutedOld: { mutedAt: 100 },
+      flaggedOnly: { mutedAt: 50 }, // flagged but never muted — must not burn a slot
+    });
+    expect(pickRecyclableSusMutes(input, new Set(['mutedOld']), 2)).toEqual([
+      'mutedOld',
+    ]);
+  });
+
+  it('caps at the requested count', () => {
+    const input = registry(
+      Object.fromEntries(
+        Array.from({ length: 150 }, (_, i) => [`pk${i}`, { mutedAt: i }])
+      )
+    );
+    const muted = new Set(Object.keys(input.sus));
+    expect(pickRecyclableSusMutes(input, muted, 100)).toHaveLength(100);
+  });
+
+  it('recycle constants match the spec (threshold 1000, count 100)', () => {
+    expect(MUTE_RECYCLE_THRESHOLD).toBe(1000);
+    expect(MUTE_RECYCLE_COUNT).toBe(100);
   });
 });

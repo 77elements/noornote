@@ -36,6 +36,17 @@ export const SUS_TTL_DAYS = 14;
 /** Safety net: above this many sus entries, the oldest are dropped first. */
 export const SUS_CAP = 1000;
 
+/**
+ * Recycling (fall-specific, on every "Delete & mute all"): when the
+ * existing mute list plus the incoming mutes would reach this many user
+ * mutes, the oldest spam mutes are unmuted first (NIP-51 kind 10000
+ * grows unwieldy past ~1000 p-tags). No periodic recycling — this runs
+ * only when a Delete & Mute actually crosses the line.
+ */
+export const MUTE_RECYCLE_THRESHOLD = 1000;
+/** How many of the OLDEST spam mutes to recycle once the threshold hits. */
+export const MUTE_RECYCLE_COUNT = 100;
+
 const PUBLISH_DEBOUNCE_MS = 1500;
 
 export interface SusEntry {
@@ -92,6 +103,26 @@ export function capSus(
     if (entry) sus[pk] = entry;
   }
   return { registry: { sus, whitelist: [...registry.whitelist] }, dropped };
+}
+
+/**
+ * Pure: pick the spam mutes to recycle — registry entries that are
+ * ACTUALLY in the mute list, oldest mutedAt first. Registry membership is
+ * the safety net: real user mutes never join this registry, so they can
+ * never be picked.
+ */
+export function pickRecyclableSusMutes(
+  registry: SusSpamRegistry,
+  mutedPubkeys: ReadonlySet<string>,
+  count: number
+): string[] {
+  return Object.keys(registry.sus)
+    .filter(pk => mutedPubkeys.has(pk))
+    .sort(
+      (a, b) =>
+        (registry.sus[a]?.mutedAt ?? 0) - (registry.sus[b]?.mutedAt ?? 0)
+    )
+    .slice(0, count);
 }
 
 /**
@@ -242,6 +273,21 @@ export class SusSpamService extends Nip78EncryptedListService {
     this.ensureCache();
     this.pruneExpired();
     return Object.keys(this.cache.sus);
+  }
+
+  /**
+   * Recycling picker for the fall-specific mute-list recycling (see
+   * MUTE_RECYCLE_THRESHOLD): up to `count` oldest registry entries that
+   * are actually muted. Real user mutes are never returned — they are
+   * not in this registry.
+   */
+  public getOldestSusMutes(
+    count: number,
+    mutedPubkeys: ReadonlySet<string>
+  ): string[] {
+    this.ensureCache();
+    this.pruneExpired();
+    return pickRecyclableSusMutes(this.cache, mutedPubkeys, count);
   }
 
   // ── Mutations ────────────────────────────────────────────────
