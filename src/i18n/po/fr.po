@@ -1059,15 +1059,15 @@ msgstr ""
 msgid "auto-generated, do not change"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:162
+#: src/components/settings/GeneralSettingsSection.ts:204
 msgid "Auto-update check disabled"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:161
+#: src/components/settings/GeneralSettingsSection.ts:203
 msgid "Auto-update check enabled"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:67
+#: src/components/settings/GeneralSettingsSection.ts:72
 msgid "Automatically check for updates"
 msgstr ""
 
@@ -1364,7 +1364,7 @@ msgstr ""
 msgid "Bookmarks reset. Reloading..."
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:59
+#: src/components/settings/GeneralSettingsSection.ts:64
 msgid "Both calendars side-by-side"
 msgstr ""
 
@@ -1613,7 +1613,7 @@ msgid "Check frequency for all supported group clients"
 msgstr ""
 
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:162
-#: src/components/settings/GeneralSettingsSection.ts:71
+#: src/components/settings/GeneralSettingsSection.ts:76
 msgid "Check now"
 msgstr ""
 
@@ -2239,7 +2239,7 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:54
+#: src/components/settings/GeneralSettingsSection.ts:59
 msgid "Date Format"
 msgstr ""
 
@@ -3940,21 +3940,21 @@ msgstr ""
 msgid "Great post!"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:115
-#: src/components/settings/GeneralSettingsSection.ts:57
+#: src/components/settings/GeneralSettingsSection.ts:128
+#: src/components/settings/GeneralSettingsSection.ts:62
 msgid "Gregorian"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:117
-#: src/components/settings/GeneralSettingsSection.ts:59
+#: src/components/settings/GeneralSettingsSection.ts:130
+#: src/components/settings/GeneralSettingsSection.ts:64
 msgid "Gregorian + Hijri"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:131
+#: src/components/settings/GeneralSettingsSection.ts:144
 msgid "Gregorian + Hijri calendars"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:129
+#: src/components/settings/GeneralSettingsSection.ts:142
 msgid "Gregorian calendar"
 msgstr ""
 
@@ -4078,15 +4078,15 @@ msgstr ""
 msgid "Highlights shown again"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:58
+#: src/components/settings/GeneralSettingsSection.ts:63
 msgid "Hijri"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:116
+#: src/components/settings/GeneralSettingsSection.ts:129
 msgid "Hijri (Islamic)"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:130
+#: src/components/settings/GeneralSettingsSection.ts:143
 msgid "Hijri (Islamic) calendar"
 msgstr ""
 
@@ -4416,7 +4416,7 @@ msgstr ""
 msgid "is now following you"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:58
+#: src/components/settings/GeneralSettingsSection.ts:63
 msgid "Islamic calendar (e.g., \"26. Rabi' ath-Thani 1446\")"
 msgstr ""
 
@@ -4520,11 +4520,11 @@ msgstr ""
 msgid "Landscape"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:46
+#: src/components/settings/GeneralSettingsSection.ts:51
 msgid "Language"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:95
+#: src/components/settings/GeneralSettingsSection.ts:108
 msgid "Language changed"
 msgstr ""
 
@@ -8584,7 +8584,7 @@ msgid ""
 "derogations of Art. 49 (1) GDPR."
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:57
+#: src/components/settings/GeneralSettingsSection.ts:62
 msgid "Standard Western calendar (e.g., \"30. Oct. 2024\")"
 msgstr ""
 
@@ -8749,7 +8749,7 @@ msgstr ""
 msgid "Switch to NoorSigner or browser extension to send messages"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:135
+#: src/components/settings/GeneralSettingsSection.ts:148
 #: src/shell/focusSettings.ts:708
 msgid "Switched to %s"
 msgstr ""
@@ -10832,7 +10832,7 @@ msgstr ""
 msgid "Permalink"
 msgstr ""
 
-#: src/components/settings/GeneralSettingsSection.ts:49
+#: src/components/settings/GeneralSettingsSection.ts:54
 msgid "pilot translation (partial, untranslated text stays English)"
 msgstr ""
 
@@ -11875,6 +11875,24 @@ msgstr ""
 
 #: src/components/relays/RelayConsentModal.ts:78
 msgid "Two different relay lists. Click the one you want to keep."
+msgstr ""
+
+#: src/components/settings/GeneralSettingsSection.ts:83
+msgid "Object animations"
+msgstr ""
+
+#: src/components/settings/GeneralSettingsSection.ts:172
+msgid "Object animations are off — objects hide and unhide instantly"
+msgstr ""
+
+#: src/components/settings/GeneralSettingsSection.ts:171
+msgid "Object animations are on again"
+msgstr ""
+
+#: src/components/settings/GeneralSettingsSection.ts:86
+msgid ""
+"Plays the animated hide/unhide flights of objects. Switch off to hide and "
+"unhide instantly, without the flights."
 msgstr ""
 
 #: src/helpers/datePickerModal.ts:185

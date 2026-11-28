@@ -7,41 +7,41 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/components/settings/GeneralSettingsSection.ts:115
-#: src/components/settings/GeneralSettingsSection.ts:57
+#: src/components/settings/GeneralSettingsSection.ts:128
+#: src/components/settings/GeneralSettingsSection.ts:62
 msgid "Gregorian"
 msgstr "Gregorian"
 
-#: src/components/settings/GeneralSettingsSection.ts:117
-#: src/components/settings/GeneralSettingsSection.ts:59
+#: src/components/settings/GeneralSettingsSection.ts:130
+#: src/components/settings/GeneralSettingsSection.ts:64
 msgid "Gregorian + Hijri"
 msgstr "Gregorian + Hijri"
 
-#: src/components/settings/GeneralSettingsSection.ts:131
+#: src/components/settings/GeneralSettingsSection.ts:144
 msgid "Gregorian + Hijri calendars"
 msgstr "Gregorian + Hijri calendars"
 
-#: src/components/settings/GeneralSettingsSection.ts:129
+#: src/components/settings/GeneralSettingsSection.ts:142
 msgid "Gregorian calendar"
 msgstr "Gregorian calendar"
 
-#: src/components/settings/GeneralSettingsSection.ts:116
+#: src/components/settings/GeneralSettingsSection.ts:129
 msgid "Hijri (Islamic)"
 msgstr "Hijri (Islamic)"
 
-#: src/components/settings/GeneralSettingsSection.ts:130
+#: src/components/settings/GeneralSettingsSection.ts:143
 msgid "Hijri (Islamic) calendar"
 msgstr "Hijri (Islamic) calendar"
 
-#: src/components/settings/GeneralSettingsSection.ts:46
+#: src/components/settings/GeneralSettingsSection.ts:51
 msgid "Language"
 msgstr "Language"
 
-#: src/components/settings/GeneralSettingsSection.ts:95
+#: src/components/settings/GeneralSettingsSection.ts:108
 msgid "Language changed"
 msgstr "Language changed"
 
-#: src/components/settings/GeneralSettingsSection.ts:135
+#: src/components/settings/GeneralSettingsSection.ts:148
 #: src/shell/focusSettings.ts:708
 msgid "Switched to %s"
 msgstr "Switched to %s"
@@ -5763,7 +5763,7 @@ msgid "Check frequency for all supported group clients"
 msgstr "Check frequency for all supported group clients"
 
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:162
-#: src/components/settings/GeneralSettingsSection.ts:71
+#: src/components/settings/GeneralSettingsSection.ts:76
 msgid "Check now"
 msgstr "Check now"
 
@@ -8329,15 +8329,15 @@ msgstr ""
 "Audio files are compressed locally before upload using a hardware-supported "
 "codec."
 
-#: src/components/settings/GeneralSettingsSection.ts:162
+#: src/components/settings/GeneralSettingsSection.ts:204
 msgid "Auto-update check disabled"
 msgstr "Auto-update check disabled"
 
-#: src/components/settings/GeneralSettingsSection.ts:161
+#: src/components/settings/GeneralSettingsSection.ts:203
 msgid "Auto-update check enabled"
 msgstr "Auto-update check enabled"
 
-#: src/components/settings/GeneralSettingsSection.ts:67
+#: src/components/settings/GeneralSettingsSection.ts:72
 msgid "Automatically check for updates"
 msgstr "Automatically check for updates"
 
@@ -8353,7 +8353,7 @@ msgstr "blossom.nostr.build (Blossom, free: 20 MiB)"
 msgid "blossom.primal.net (Blossom, free: 20 MiB)"
 msgstr "blossom.primal.net (Blossom, free: 20 MiB)"
 
-#: src/components/settings/GeneralSettingsSection.ts:59
+#: src/components/settings/GeneralSettingsSection.ts:64
 msgid "Both calendars side-by-side"
 msgstr "Both calendars side-by-side"
 
@@ -8381,7 +8381,7 @@ msgstr "Custom Server URL:"
 msgid "Custom..."
 msgstr "Custom..."
 
-#: src/components/settings/GeneralSettingsSection.ts:54
+#: src/components/settings/GeneralSettingsSection.ts:59
 msgid "Date Format"
 msgstr "Date Format"
 
@@ -8434,7 +8434,7 @@ msgstr "High"
 msgid "Highlights shown again"
 msgstr "Highlights shown again"
 
-#: src/components/settings/GeneralSettingsSection.ts:58
+#: src/components/settings/GeneralSettingsSection.ts:63
 msgid "Hijri"
 msgstr "Hijri"
 
@@ -8450,7 +8450,7 @@ msgstr "Image compression disabled"
 msgid "Image compression enabled"
 msgstr "Image compression enabled"
 
-#: src/components/settings/GeneralSettingsSection.ts:58
+#: src/components/settings/GeneralSettingsSection.ts:63
 msgid "Islamic calendar (e.g., \"26. Rabi' ath-Thani 1446\")"
 msgstr "Islamic calendar (e.g., \"26. Rabi' ath-Thani 1446\")"
 
@@ -8554,7 +8554,7 @@ msgstr "Sensitive media will be shown"
 msgid "Skip compression for files below"
 msgstr "Skip compression for files below"
 
-#: src/components/settings/GeneralSettingsSection.ts:57
+#: src/components/settings/GeneralSettingsSection.ts:62
 msgid "Standard Western calendar (e.g., \"30. Oct. 2024\")"
 msgstr "Standard Western calendar (e.g., \"30. Oct. 2024\")"
 
@@ -11133,7 +11133,7 @@ msgstr "Nothing published here yet, or not available on your relays."
 msgid "Permalink"
 msgstr "Permalink"
 
-#: src/components/settings/GeneralSettingsSection.ts:49
+#: src/components/settings/GeneralSettingsSection.ts:54
 msgid "pilot translation (partial, untranslated text stays English)"
 msgstr "pilot translation (partial, untranslated text stays English)"
 
@@ -12259,6 +12259,26 @@ msgstr "This device"
 #: src/components/relays/RelayConsentModal.ts:78
 msgid "Two different relay lists. Click the one you want to keep."
 msgstr "Two different relay lists. Click the one you want to keep."
+
+#: src/components/settings/GeneralSettingsSection.ts:83
+msgid "Object animations"
+msgstr "Object animations"
+
+#: src/components/settings/GeneralSettingsSection.ts:172
+msgid "Object animations are off — objects hide and unhide instantly"
+msgstr "Object animations are off — objects hide and unhide instantly"
+
+#: src/components/settings/GeneralSettingsSection.ts:171
+msgid "Object animations are on again"
+msgstr "Object animations are on again"
+
+#: src/components/settings/GeneralSettingsSection.ts:86
+msgid ""
+"Plays the animated hide/unhide flights of objects. Switch off to hide and "
+"unhide instantly, without the flights."
+msgstr ""
+"Plays the animated hide/unhide flights of objects. Switch off to hide and "
+"unhide instantly, without the flights."
 
 #: src/addons/note-taking/NoteEditorModal.ts:364
 #: src/addons/note-taking/NoteEditorModal.ts:85

@@ -7,41 +7,41 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "mime-version: 1.0\n"
 
-#: src/components/settings/GeneralSettingsSection.ts:115
-#: src/components/settings/GeneralSettingsSection.ts:57
+#: src/components/settings/GeneralSettingsSection.ts:128
+#: src/components/settings/GeneralSettingsSection.ts:62
 msgid "Gregorian"
 msgstr "Gregorianisch"
 
-#: src/components/settings/GeneralSettingsSection.ts:117
-#: src/components/settings/GeneralSettingsSection.ts:59
+#: src/components/settings/GeneralSettingsSection.ts:130
+#: src/components/settings/GeneralSettingsSection.ts:64
 msgid "Gregorian + Hijri"
 msgstr "Gregorianisch + Hijri"
 
-#: src/components/settings/GeneralSettingsSection.ts:131
+#: src/components/settings/GeneralSettingsSection.ts:144
 msgid "Gregorian + Hijri calendars"
 msgstr "Gregorianischer + Hijri-Kalender"
 
-#: src/components/settings/GeneralSettingsSection.ts:129
+#: src/components/settings/GeneralSettingsSection.ts:142
 msgid "Gregorian calendar"
 msgstr "Gregorianischer Kalender"
 
-#: src/components/settings/GeneralSettingsSection.ts:116
+#: src/components/settings/GeneralSettingsSection.ts:129
 msgid "Hijri (Islamic)"
 msgstr "Hijri (islamisch)"
 
-#: src/components/settings/GeneralSettingsSection.ts:130
+#: src/components/settings/GeneralSettingsSection.ts:143
 msgid "Hijri (Islamic) calendar"
 msgstr "Hijri (islamischer) Kalender"
 
-#: src/components/settings/GeneralSettingsSection.ts:46
+#: src/components/settings/GeneralSettingsSection.ts:51
 msgid "Language"
 msgstr "Sprache"
 
-#: src/components/settings/GeneralSettingsSection.ts:95
+#: src/components/settings/GeneralSettingsSection.ts:108
 msgid "Language changed"
 msgstr "Sprache geändert"
 
-#: src/components/settings/GeneralSettingsSection.ts:135
+#: src/components/settings/GeneralSettingsSection.ts:148
 #: src/shell/focusSettings.ts:708
 msgid "Switched to %s"
 msgstr "Gewechselt zu %s"
@@ -5101,7 +5101,7 @@ msgstr "automatisch generiert"
 msgid "auto-generated, do not change"
 msgstr "automatisch generiert, nicht ändern"
 
-#: src/components/settings/GeneralSettingsSection.ts:162
+#: src/components/settings/GeneralSettingsSection.ts:204
 msgid "Auto-update check disabled"
 msgstr "Automatische Update-Prüfung deaktiviert"
 
@@ -5201,7 +5201,7 @@ msgstr "Bookmarks deaktiviert"
 msgid "Bookmarks enabled"
 msgstr "Bookmarks aktiviert"
 
-#: src/components/settings/GeneralSettingsSection.ts:59
+#: src/components/settings/GeneralSettingsSection.ts:64
 msgid "Both calendars side-by-side"
 msgstr "Beide Kalender nebeneinander"
 
@@ -5287,7 +5287,7 @@ msgid "Check frequency for all supported group clients"
 msgstr "Prüffrequenz für alle unterstützten Gruppen-Clients"
 
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:162
-#: src/components/settings/GeneralSettingsSection.ts:71
+#: src/components/settings/GeneralSettingsSection.ts:76
 msgid "Check now"
 msgstr "Jetzt prüfen"
 
@@ -5497,7 +5497,7 @@ msgstr ""
 msgid "Date"
 msgstr "Datum"
 
-#: src/components/settings/GeneralSettingsSection.ts:54
+#: src/components/settings/GeneralSettingsSection.ts:59
 msgid "Date Format"
 msgstr "Datumsformat"
 
@@ -7655,11 +7655,11 @@ msgstr ""
 msgid "Author"
 msgstr "Autor"
 
-#: src/components/settings/GeneralSettingsSection.ts:161
+#: src/components/settings/GeneralSettingsSection.ts:203
 msgid "Auto-update check enabled"
 msgstr "Automatische Update-Prüfung aktiviert"
 
-#: src/components/settings/GeneralSettingsSection.ts:67
+#: src/components/settings/GeneralSettingsSection.ts:72
 msgid "Automatically check for updates"
 msgstr "Automatisch nach Updates suchen"
 
@@ -7963,7 +7963,7 @@ msgstr "hat %s als Highlight markiert"
 msgid "Highlights shown again"
 msgstr "Highlights wieder eingeblendet"
 
-#: src/components/settings/GeneralSettingsSection.ts:58
+#: src/components/settings/GeneralSettingsSection.ts:63
 msgid "Hijri"
 msgstr "Hijri"
 
@@ -8039,7 +8039,7 @@ msgstr "Einladung angenommen"
 msgid "is now following you"
 msgstr "folgt dir jetzt"
 
-#: src/components/settings/GeneralSettingsSection.ts:58
+#: src/components/settings/GeneralSettingsSection.ts:63
 msgid "Islamic calendar (e.g., \"26. Rabi' ath-Thani 1446\")"
 msgstr "Islamischer Kalender (z. B. „26. Rabi' ath-Thani 1446“)"
 
@@ -8577,7 +8577,7 @@ msgstr ""
 "(Art. 45 DSGVO). Eine Übermittlung an die Server von MyNymbox erfolgt auf "
 "Grundlage der Ausnahmen des Art. 49 (1) DSGVO."
 
-#: src/components/settings/GeneralSettingsSection.ts:57
+#: src/components/settings/GeneralSettingsSection.ts:62
 msgid "Standard Western calendar (e.g., \"30. Oct. 2024\")"
 msgstr "Standard-Westernder Kalender (z. B. „30. Okt. 2024“)"
 
@@ -11292,7 +11292,7 @@ msgstr ""
 msgid "Permalink"
 msgstr "Permalink"
 
-#: src/components/settings/GeneralSettingsSection.ts:49
+#: src/components/settings/GeneralSettingsSection.ts:54
 msgid "pilot translation (partial, untranslated text stays English)"
 msgstr "Pilot-Übersetzung (unvollständig, unübersetzter Text bleibt Englisch)"
 
@@ -12401,6 +12401,26 @@ msgstr "Dieses Gerät"
 #: src/components/relays/RelayConsentModal.ts:78
 msgid "Two different relay lists. Click the one you want to keep."
 msgstr "Zwei unterschiedliche Relay-Listen. Klicke die an, die gelten soll."
+
+#: src/components/settings/GeneralSettingsSection.ts:83
+msgid "Object animations"
+msgstr "Objekt-Animationen"
+
+#: src/components/settings/GeneralSettingsSection.ts:172
+msgid "Object animations are off — objects hide and unhide instantly"
+msgstr "Objekt-Animationen sind aus — Objekte werden sofort versteckt und geholt"
+
+#: src/components/settings/GeneralSettingsSection.ts:171
+msgid "Object animations are on again"
+msgstr "Objekt-Animationen sind wieder an"
+
+#: src/components/settings/GeneralSettingsSection.ts:86
+msgid ""
+"Plays the animated hide/unhide flights of objects. Switch off to hide and "
+"unhide instantly, without the flights."
+msgstr ""
+"Spielt die animierten Versteck-/Hol-Flüge der Objekte ab. Abschalten, um "
+"sofort ohne Flüge zu verstecken und zu holen."
 
 #: src/helpers/datePickerModal.ts:185
 msgctxt "date-range"

@@ -26,8 +26,12 @@
  * every hidden target carries a safety reveal on the clone's time
  * budget — the worst case is an invisible flight, never a stuck state.
  *
- * Reduced motion (`prefers-reduced-motion`) skips everything.
+ * Reduced motion (`prefers-reduced-motion`) skips everything, as does
+ * the user's "Object animations" switch (SV, default on) in the OFF
+ * position — same instant paths.
  */
+
+import { isObjectAnimationsEnabled } from '../helpers/objectAnimationsSetting';
 
 const FLIGHT_MS = 1500; // flight duration (user spec: 1–2 s)
 const MORPH_AT = 0.75; // stay in source shape until here, then morph
@@ -52,6 +56,19 @@ interface PendingFlight {
   source: DOMRect;
   durationMs: number;
   startDelayMs: number;
+}
+
+/**
+ * Shared instant-path gate for every flight entry: reduced motion OR the
+ * user's "Object animations" switch (SV, default on) in the OFF position
+ * skips the eye candy — the real hide/unhide flow runs untouched beside
+ * it (same degrade as every failure).
+ */
+function shouldSkipFlight(): boolean {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return true;
+  }
+  return !isObjectAnimationsEnabled();
 }
 
 /**
@@ -85,7 +102,7 @@ export function flyCirclesToEdb(
   getChips: (index: number) => HTMLElement | null,
   onLanded?: () => void
 ): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (shouldSkipFlight()) {
     onLanded?.();
     return;
   }
@@ -154,7 +171,7 @@ export function flyChipsToGrid(
   clearSlots: boolean,
   onLanded?: () => void
 ): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (shouldSkipFlight()) {
     onLanded?.();
     return;
   }

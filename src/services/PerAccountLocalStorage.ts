@@ -88,6 +88,7 @@ export const StorageKeys = {
   HIDE_HIGHLIGHTS_USERS: 'noornote_hide_ext_quotes_users_map', // Record<authorPubkey, true>: per-user override — hide that author's highlights
   SHOW_EXPIRY_NOTICE: 'noornote_show_expiry_notice', // boolean: show "Post expires on …" line under NIP-40 expiring notes (default off)
   SHOW_REACTIONS: 'noornote_show_reactions', // boolean: show followed users' kind:7 reactions as feed entries in the TV
+  OBJECT_ANIMATIONS: 'noornote_object_animations', // boolean: play the v2 hide/unhide object flights (default on)
   // "Search only in local caches" (per-account): true = the Search object's
   // search runs ONLY against the local MiniSearch indexes (NoteService LRU +
   // DMStore plaintext) — no relay/Primal request leaves the device (private).
