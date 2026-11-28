@@ -1,5 +1,6 @@
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import type { RelayHealthMetrics } from '../services/RelayHealthMonitor';
+import type { RelayInfo } from '../services/RelayConfig';
 import type { NotificationEvent } from '../services/orchestration/NotificationsOrchestrator';
 import type { ArticleNotification } from '../services/ArticleNotificationService';
 import type { DMMessage } from '../services/dm/DMStore';
@@ -348,6 +349,22 @@ export interface PublishQueueDrainedPayload {
 //  New events MUST be added here. build-validate enforces this.
 // ═════════════════════════════════════════════════════════════
 
+/** One published relay list (kind + its relays + event timestamp). */
+export interface RelayListSnapshot {
+  relays: RelayInfo[];
+  timestamp: number;
+}
+
+/**
+ * A published relay list (NIP-65 kind 10002 / NIP-17 kind 10050) is
+ * newer than the local one AND differs in content — the user decides
+ * (adopt / keep / merge); no silent overwrite ever.
+ */
+export interface RelayConsentPayload {
+  relayList?: RelayListSnapshot;
+  inboxList?: RelayListSnapshot;
+}
+
 export interface AppEvents {
   // ── Auth ───────────────────────────────────
   'user:login': UserLoginPayload;
@@ -444,6 +461,9 @@ export interface AppEvents {
   'relay:health:updated': RelayHealthUpdatedPayload;
   'relays:loaded': void;
   'relays:updated': void;
+
+  // ── Relay-List-Consent ──────────────────────
+  'relays:consent-required': RelayConsentPayload;
 
   // ── Connectivity ───────────────────────────
   'connectivity:status': ConnectivityStatusPayload;

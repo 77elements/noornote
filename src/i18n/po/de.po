@@ -253,9 +253,9 @@ msgstr "Einstellungen werden im Verzeichnis %s gespeichert."
 #: src/addons/analytics/AnalyticsAddonView.ts:237
 #: src/components/settings/NotificationPrioritySection.ts:86
 #: src/components/views/ArticleTimelineView.ts:40
-#: src/components/views/ProfileView.ts:2430
+#: src/components/views/ProfileView.ts:2502
 #: src/components/views/ProfileView.ts:762
-#: src/shell/focusDomains.ts:298
+#: src/shell/focusDomains.ts:308
 msgid "Articles"
 msgstr "Artikel"
 
@@ -263,7 +263,7 @@ msgstr "Artikel"
 #: src/addons/bookmarks/BookmarksAddonView.ts:122
 #: src/lists/bookmarks.ts:4513
 #: src/lists/bookmarks.ts:4549
-#: src/shell/focusDomains.ts:374
+#: src/shell/focusDomains.ts:384
 msgid "Bookmarks"
 msgstr "Lesezeichen"
 
@@ -282,7 +282,7 @@ msgid "Export DiagLogs"
 msgstr "DiagLogs exportieren"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:241
-#: src/shell/focusDomains.ts:396
+#: src/shell/focusDomains.ts:406
 msgid "Follows"
 msgstr "Follows"
 
@@ -294,13 +294,13 @@ msgstr "Key-Signer"
 msgid "Last notes per follow"
 msgstr "Neueste Notizen pro Follow"
 
-#: src/shell/focusDomains.ts:314
+#: src/shell/focusDomains.ts:324
 #: src/shell/focusMediaSurface.ts:38
 #: src/shell/focusSettings.ts:937
 msgid "Media"
 msgstr "Medien"
 
-#: src/shell/focusDomains.ts:408
+#: src/shell/focusDomains.ts:418
 #: src/shell/focusMutesSurface.ts:25
 msgid "Muted"
 msgstr "Stummgeschaltet"
@@ -321,10 +321,10 @@ msgstr "Privatsphäre"
 msgid "Relays"
 msgstr "Relays"
 
-#: src/shell/focusStage.ts:3146
-#: src/shell/focusStage.ts:3154
-#: src/shell/focusStage.ts:532
-#: src/shell/focusStage.ts:543
+#: src/shell/focusStage.ts:3206
+#: src/shell/focusStage.ts:3214
+#: src/shell/focusStage.ts:536
+#: src/shell/focusStage.ts:547
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -339,15 +339,15 @@ msgstr "Timeline"
 #: src/addons/addonI18n.ts:20
 #: src/lists/tribes.ts:2372
 #: src/lists/tribes.ts:2389
-#: src/shell/focusDomains.ts:383
+#: src/shell/focusDomains.ts:393
 msgid "Tribes"
 msgstr "Tribes"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:820
-#: src/addons/calendar/BookingManager.ts:312
+#: src/addons/calendar/BookingManager.ts:318
 #: src/addons/calendar/CalendarCollectionsModal.ts:157
 #: src/addons/feedback-board/FeedbackBoardView.ts:647
-#: src/addons/follow-packs/FollowPackManager.ts:477
+#: src/addons/follow-packs/FollowPackManager.ts:536
 #: src/addons/marketplace/MyListingsView.ts:240
 #: src/addons/note-taking/NoteEditorModal.ts:367
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:119
@@ -594,7 +594,7 @@ msgid_plural "Relays: %s items, not stored locally"
 msgstr[0] "Relays: %s Element, nicht lokal gespeichert"
 msgstr[1] "Relays: %s Elemente, nicht lokal gespeichert"
 
-#: src/addons/follow-packs/FollowPackManager.ts:598
+#: src/addons/follow-packs/FollowPackManager.ts:663
 #: src/components/views/NewMessageView.ts:88
 msgid "Search by name or paste npub..."
 msgstr "Nach Name suchen oder npub einfügen…"
@@ -670,7 +670,7 @@ msgstr "App konnte nicht geladen werden"
 msgid "Failed to load listing"
 msgstr "Anzeige konnte nicht geladen werden"
 
-#: src/addons/follow-packs/FollowPackManager.ts:336
+#: src/addons/follow-packs/FollowPackManager.ts:395
 #: src/components/views/FollowPackDetailView.ts:120
 msgid "Follow All"
 msgstr "Alle abonnieren"
@@ -717,8 +717,8 @@ msgstr "Musik wird geladen…"
 msgid "Music track"
 msgstr "Musiktitel"
 
-#: src/addons/follow-packs/FollowPackManager.ts:389
-#: src/addons/follow-packs/FollowPackManager.ts:627
+#: src/addons/follow-packs/FollowPackManager.ts:448
+#: src/addons/follow-packs/FollowPackManager.ts:692
 #: src/components/views/FollowPackDetailView.ts:127
 msgid "Loading members..."
 msgstr "Lade Mitglieder…"
@@ -761,7 +761,7 @@ msgstr "Veröffentlicht von"
 msgid "Release Date"
 msgstr "Veröffentlicht"
 
-#: src/addons/follow-packs/FollowPackManager.ts:337
+#: src/addons/follow-packs/FollowPackManager.ts:396
 #: src/components/views/FollowPackDetailView.ts:213
 msgid "See Notes"
 msgstr "Notizen ansehen"
@@ -1060,10 +1060,10 @@ msgid "Describe your media..."
 msgstr "Beschreibe deine Medien…"
 
 #: src/addons/badges/BadgesView.ts:61
-#: src/addons/calendar/BookingManager.ts:351
+#: src/addons/calendar/BookingManager.ts:357
 #: src/addons/calendar/CalendarEventEditor.ts:149
 #: src/addons/feedback-board/FeedbackBoardView.ts:642
-#: src/addons/follow-packs/FollowPackManager.ts:519
+#: src/addons/follow-packs/FollowPackManager.ts:584
 #: src/addons/nostr-majlis/DhikrModal.ts:71
 #: src/components/views/VideoEditorView.ts:186
 #: src/lists/bookmarks.ts:3781
@@ -1163,7 +1163,7 @@ msgstr "Alle als gelesen markieren"
 msgid "Mark all unread"
 msgstr "Alle als ungelesen markieren"
 
-#: src/addons/follow-packs/FollowPackManager.ts:565
+#: src/addons/follow-packs/FollowPackManager.ts:630
 #: src/components/views/VideoEditorView.ts:426
 #: src/helpers/mediaUpload.ts:36
 msgid "Media module not available"
@@ -1177,7 +1177,7 @@ msgstr "Nachrichten-Optionen"
 #: src/components/search/GlobalSearchView.ts:398
 #: src/components/views/MessagesView.ts:185
 #: src/components/views/MessagesView.ts:978
-#: src/shell/focusDomains.ts:365
+#: src/shell/focusDomains.ts:375
 msgid "Messages"
 msgstr "Nachrichten"
 
@@ -1237,7 +1237,7 @@ msgstr "Hochformat"
 msgid "Publish"
 msgstr "Veröffentlichen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:785
+#: src/addons/follow-packs/FollowPackManager.ts:850
 #: src/addons/marketplace/ListingEditorView.ts:724
 #: src/components/onboarding/AccountSetupWizard.ts:3061
 #: src/components/views/ArticleEditorView.ts:1229
@@ -1367,9 +1367,9 @@ msgstr "Artikeltitel…"
 msgid "auto-generated, change only if you know what you're doing"
 msgstr "automatisch generiert, nur ändern, wenn du weißt, was du tust"
 
-#: src/shell/focusStage.ts:1572
-#: src/shell/focusStage.ts:1743
-#: src/shell/focusStage.ts:2997
+#: src/shell/focusStage.ts:1576
+#: src/shell/focusStage.ts:1747
+#: src/shell/focusStage.ts:3001
 msgid "Back"
 msgstr "Zurück"
 
@@ -1391,7 +1391,7 @@ msgstr "klicken, um zu Tags hinzuzufügen"
 msgid "Content (Markdown)"
 msgstr "Inhalt (Markdown)"
 
-#: src/addons/follow-packs/FollowPackManager.ts:499
+#: src/addons/follow-packs/FollowPackManager.ts:564
 #: src/components/views/ArticleEditorView.ts:443
 msgid "Cover Image"
 msgstr "Titelbild"
@@ -1548,13 +1548,13 @@ msgstr ""
 msgid "Update"
 msgstr "Aktualisieren"
 
-#: src/addons/follow-packs/FollowPackManager.ts:504
+#: src/addons/follow-packs/FollowPackManager.ts:569
 #: src/addons/marketplace/ListingEditorView.ts:292
 #: src/components/views/ArticleEditorView.ts:453
 msgid "Upload image"
 msgstr "Bild hochladen"
 
-#: src/shell/focusDomains.ts:305
+#: src/shell/focusDomains.ts:315
 msgid "Write Article"
 msgstr "Artikel schreiben"
 
@@ -1587,13 +1587,13 @@ msgstr "Abzeichen verleihen"
 
 #: src/addons/addonI18n.ts:44
 #: src/addons/badges/BadgesView.ts:45
-#: src/components/views/ProfileView.ts:2342
+#: src/components/views/ProfileView.ts:2414
 #: src/components/views/ProfileView.ts:768
-#: src/shell/focusDomains.ts:618
+#: src/shell/focusDomains.ts:669
 msgid "Badges"
 msgstr "Abzeichen"
 
-#: src/components/views/ProfileView.ts:2385
+#: src/components/views/ProfileView.ts:2457
 msgid "by"
 msgstr "von"
 
@@ -1602,9 +1602,9 @@ msgstr "von"
 #: src/addons/calendar/CalendarAddonView.ts:66
 #: src/addons/calendar/CalendarAddonView.ts:76
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:206
-#: src/components/views/ProfileView.ts:2277
+#: src/components/views/ProfileView.ts:2349
 #: src/components/views/ProfileView.ts:767
-#: src/shell/focusDomains.ts:538
+#: src/shell/focusDomains.ts:589
 msgid "Calendar"
 msgstr "Kalender"
 
@@ -1667,7 +1667,7 @@ msgstr "Benachrichtigen, wenn dieser Benutzer einen neuen Artikel veröffentlich
 msgid "Lightning QR Code"
 msgstr "Lightning-QR-Code"
 
-#: src/components/views/ProfileView.ts:2431
+#: src/components/views/ProfileView.ts:2503
 msgid "Loading articles…"
 msgstr "Lade Artikel…"
 
@@ -1675,11 +1675,11 @@ msgstr "Lade Artikel…"
 msgid "Loading profile..."
 msgstr "Lade Profil…"
 
-#: src/components/views/ProfileView.ts:2449
+#: src/components/views/ProfileView.ts:2521
 msgid "Loading videos…"
 msgstr "Lade Videos…"
 
-#: src/components/views/ProfileView.ts:2467
+#: src/components/views/ProfileView.ts:2539
 msgid "Loading websites…"
 msgstr "Lade Websites…"
 
@@ -1750,7 +1750,7 @@ msgstr "Highlights ausblenden"
 msgid "User is already in tribe \"%s\""
 msgstr "User ist bereits im Tribe „%s“"
 
-#: src/components/views/ProfileView.ts:2466
+#: src/components/views/ProfileView.ts:2538
 #: src/components/views/ProfileView.ts:766
 msgid "Websites"
 msgstr "Websites"
@@ -1768,7 +1768,7 @@ msgstr "Zu privaten Lesezeichen hinzugefügt"
 #: src/addons/analytics/AnalyticsAddonView.ts:301
 #: src/components/analytics/AnalyticsModal.ts:50
 #: src/components/ui/InteractionStatusLine.ts:331
-#: src/shell/focusDomains.ts:598
+#: src/shell/focusDomains.ts:649
 msgid "Analytics"
 msgstr "Statistik"
 
@@ -1786,8 +1786,8 @@ msgstr "Lesezeichen"
 #: src/components/ui/NoteMenu.ts:581
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:2667
-#: src/shell/focusStage.ts:3034
+#: src/shell/focusStage.ts:2671
+#: src/shell/focusStage.ts:3038
 msgid "Close"
 msgstr "Schließen"
 
@@ -1796,7 +1796,7 @@ msgstr "Schließen"
 msgid "Copy event ID"
 msgstr "Event-ID kopieren"
 
-#: src/addons/calendar/BookingManager.ts:338
+#: src/addons/calendar/BookingManager.ts:344
 #: src/components/ui/NoteMenu.ts:574
 msgid "Copy link"
 msgstr "Link kopieren"
@@ -2208,7 +2208,7 @@ msgstr "Lädt…"
 #: src/addons/marketplace/MarketplaceTimelineInjector.ts:212
 #: src/components/ui/note-rendering/ListingRenderer.ts:62
 #: src/components/ui/note-rendering/QuotedNoteRenderer.ts:1588
-#: src/shell/focusDomains.ts:327
+#: src/shell/focusDomains.ts:337
 #: src/shell/focusMarketplaceSurface.ts:37
 msgid "Marketplace"
 msgstr "Marktplatz"
@@ -3240,14 +3240,14 @@ msgstr "Relay-Status"
 msgid "Relay URL must start with wss:// or ws://"
 msgstr "Relay-URL muss mit wss:// oder ws:// beginnen"
 
-#: src/addons/calendar/BookingManager.ts:328
-#: src/addons/calendar/BookingManager.ts:600
+#: src/addons/calendar/BookingManager.ts:334
+#: src/addons/calendar/BookingManager.ts:609
 #: src/addons/calendar/CalendarEventModal.ts:126
 #: src/addons/calendar/CalendarEventModal.ts:473
 #: src/addons/calendar/CalendarEventModal.ts:490
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:101
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:188
-#: src/addons/follow-packs/FollowPackManager.ts:736
+#: src/addons/follow-packs/FollowPackManager.ts:801
 #: src/addons/marketplace/ListingEditorView.ts:279
 #: src/addons/marketplace/ListingEditorView.ts:640
 #: src/components/profile/ProfileSearchComponent.ts:308
@@ -4123,7 +4123,7 @@ msgstr ""
 "Dein Private Key verlässt deinen Computer nie."
 
 #: src/addons/calendar/CalendarImportExport.ts:356
-#: src/addons/follow-packs/FollowPackManager.ts:790
+#: src/addons/follow-packs/FollowPackManager.ts:855
 #: src/components/auth/AuthComponent.ts:62
 #: src/components/onboarding/AccountSetupWizard.ts:2971
 msgid "Not logged in"
@@ -4620,7 +4620,7 @@ msgstr "Zeitüberschreitung der Anfrage. Bitte versuche es erneut."
 msgid "Signing failed"
 msgstr "Signierung fehlgeschlagen"
 
-#: src/App.ts:1358
+#: src/App.ts:1374
 #: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr "NoorSigner-Daemon stoppen?"
@@ -4689,7 +4689,7 @@ msgstr "(lädt…)"
 msgid "Add Account"
 msgstr "Konto hinzufügen"
 
-#: src/shell/focusStage.ts:918
+#: src/shell/focusStage.ts:922
 msgid "App updated."
 msgstr "App aktualisiert."
 
@@ -4711,7 +4711,7 @@ msgid "Note"
 msgstr "Notiz"
 
 #: src/components/views/NotificationsView.ts:151
-#: src/shell/focusDomains.ts:356
+#: src/shell/focusDomains.ts:366
 msgid "Notifications"
 msgstr "Mitteilungen"
 
@@ -4720,29 +4720,29 @@ msgid "Please check your network connection and try again."
 msgstr "Bitte prüfe deine Netzwerkverbindung und versuche es erneut."
 
 #: src/components/bookmarks/FolderCard.ts:73
-#: src/shell/focusDomains.ts:418
+#: src/shell/focusDomains.ts:428
 msgid "Profile"
 msgstr "Profil"
 
-#: src/shell/focusDomains.ts:346
+#: src/shell/focusDomains.ts:356
 #: src/shell/focusRecipesSurface.ts:27
 msgid "Recipes"
 msgstr "Rezepte"
 
-#: src/shell/focusStage.ts:919
+#: src/shell/focusStage.ts:923
 msgid "Reload"
 msgstr "Neu laden"
 
-#: src/shell/focusStage.ts:1577
-#: src/shell/focusStage.ts:1744
-#: src/shell/focusStage.ts:554
-#: src/shell/focusStage.ts:561
+#: src/shell/focusStage.ts:1581
+#: src/shell/focusStage.ts:1748
+#: src/shell/focusStage.ts:558
+#: src/shell/focusStage.ts:565
 msgid "Scroll to top"
 msgstr "Nach oben scrollen"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:821
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:82
-#: src/shell/focusDomains.ts:448
+#: src/shell/focusDomains.ts:458
 #: src/shell/focusSearchSurface.ts:42
 msgid "Search"
 msgstr "Suche"
@@ -4825,7 +4825,7 @@ msgid_plural "%s days before"
 msgstr[0] "%s Tag vorher"
 msgstr[1] "%s Tage vorher"
 
-#: src/addons/calendar/BookingManager.ts:516
+#: src/addons/calendar/BookingManager.ts:525
 msgid "%s days"
 msgstr "%s Tage"
 
@@ -4895,7 +4895,7 @@ msgid_plural "%s events published to your relays"
 msgstr[0] "%s Ereignis an deine Relays veröffentlicht"
 msgstr[1] "%s Ereignisse an deine Relays veröffentlicht"
 
-#: src/addons/calendar/BookingManager.ts:505
+#: src/addons/calendar/BookingManager.ts:514
 msgid "%s hours"
 msgstr "%s Stunden"
 
@@ -4905,14 +4905,14 @@ msgid_plural "%s items are"
 msgstr[0] "%s Eintrag ist"
 msgstr[1] "%s Einträge sind"
 
-#: src/addons/follow-packs/FollowPackManager.ts:619
-#: src/addons/follow-packs/FollowPackManager.ts:698
-#: src/addons/follow-packs/FollowPackManager.ts:753
+#: src/addons/follow-packs/FollowPackManager.ts:684
+#: src/addons/follow-packs/FollowPackManager.ts:763
+#: src/addons/follow-packs/FollowPackManager.ts:818
 msgid "%s members"
 msgstr "%s Mitglieder"
 
-#: src/addons/calendar/BookingManager.ts:483
-#: src/addons/calendar/BookingManager.ts:494
+#: src/addons/calendar/BookingManager.ts:492
+#: src/addons/calendar/BookingManager.ts:503
 msgid "%s minutes"
 msgstr "%s Minuten"
 
@@ -4920,7 +4920,7 @@ msgstr "%s Minuten"
 msgid "%s new messages in %s"
 msgstr "%s neue Nachrichten in %s"
 
-#: src/addons/follow-packs/FollowPackManager.ts:1076
+#: src/addons/follow-packs/FollowPackManager.ts:1149
 msgid "%s people added to your follows"
 msgstr "%s Personen zu deinen Folgenden hinzugefügt"
 
@@ -4983,9 +4983,9 @@ msgstr "ein Gast"
 msgid "a Nostrord group"
 msgstr "einer Nostrord-Gruppe"
 
-#: src/addons/calendar/BookingManager.ts:377
+#: src/addons/calendar/BookingManager.ts:383
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:90
-#: src/addons/follow-packs/FollowPackManager.ts:610
+#: src/addons/follow-packs/FollowPackManager.ts:675
 #: src/addons/group-chats/GroupChatsSettings.ts:277
 #: src/addons/group-chats/GroupChatsSettings.ts:369
 msgid "Add"
@@ -5019,7 +5019,7 @@ msgstr "Private Notiz hinzufügen. Nur von dir lesbar unter diesem npub."
 msgid "Add URL"
 msgstr "URL hinzufügen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:588
+#: src/addons/follow-packs/FollowPackManager.ts:653
 msgid "Add User"
 msgstr "Benutzer hinzufügen"
 
@@ -5064,7 +5064,7 @@ msgstr "Alle eigenen Reposts (jedes Alter)"
 msgid "an Armada community"
 msgstr "einer Armada-Community"
 
-#: src/addons/calendar/BookingManager.ts:347
+#: src/addons/calendar/BookingManager.ts:353
 msgid "Appointment title"
 msgstr "Termin-Titel"
 
@@ -5151,25 +5151,25 @@ msgstr "blossom.band (Blossom, gratis: 20 MiB)"
 msgid "booked"
 msgstr "gebucht"
 
-#: src/addons/calendar/BookingManager.ts:297
+#: src/addons/calendar/BookingManager.ts:303
 msgid "Booked by %s"
 msgstr "Gebucht von %s"
 
-#: src/addons/calendar/BookingService.ts:648
-#: src/addons/calendar/BookingService.ts:789
-#: src/addons/calendar/BookingService.ts:883
+#: src/addons/calendar/BookingService.ts:678
+#: src/addons/calendar/BookingService.ts:819
+#: src/addons/calendar/BookingService.ts:913
 msgid "Booking cancelled"
 msgstr "Buchung storniert"
 
-#: src/addons/calendar/BookingManager.ts:219
+#: src/addons/calendar/BookingManager.ts:225
 msgid "Booking config failed: %s"
 msgstr "Buchungs-Konfiguration fehlgeschlagen: %s"
 
-#: src/addons/calendar/BookingManager.ts:335
+#: src/addons/calendar/BookingManager.ts:341
 msgid "Booking page"
 msgstr "Buchungsseite"
 
-#: src/addons/calendar/BookingManager.ts:552
+#: src/addons/calendar/BookingManager.ts:561
 msgid "Booking page link copied"
 msgstr "Buchungsseiten-Link kopiert"
 
@@ -5209,11 +5209,11 @@ msgstr "Beide Kalender nebeneinander"
 #: src/addons/btc-price/BtcPriceAddonView.ts:55
 #: src/addons/btc-price/BtcPriceAddonView.ts:56
 #: src/addons/btc-price/BtcPriceAddonView.ts:66
-#: src/shell/focusDomains.ts:787
+#: src/shell/focusDomains.ts:838
 msgid "BTC Price"
 msgstr "BTC-Kurs"
 
-#: src/addons/calendar/BookingManager.ts:359
+#: src/addons/calendar/BookingManager.ts:365
 msgid "Buffer between slots"
 msgstr "Puffer zwischen Slots"
 
@@ -5255,8 +5255,8 @@ msgstr "Kalendername"
 msgid "Calibrating baseline (%s followers)…"
 msgstr "Basislinie wird kalibriert (%s Folgende) …"
 
-#: src/addons/calendar/BookingManager.ts:398
-#: src/addons/calendar/BookingManager.ts:403
+#: src/addons/calendar/BookingManager.ts:404
+#: src/addons/calendar/BookingManager.ts:409
 #: src/addons/calendar/CalendarEventModal.ts:506
 #: src/addons/calendar/CalendarEventModal.ts:513
 msgid "Cancel booking"
@@ -5270,7 +5270,7 @@ msgstr "Beitrag abbrechen"
 msgid "Cancel Scheduled Post"
 msgstr "Geplanten Beitrag abbrechen"
 
-#: src/addons/calendar/BookingManager.ts:295
+#: src/addons/calendar/BookingManager.ts:301
 msgid "Cancelling…"
 msgstr "Wird storniert …"
 
@@ -5448,7 +5448,7 @@ msgstr "Erstelle Badge-Definitionen und verleihe Badges an Profile."
 msgid "Create event"
 msgstr "Ereignis erstellen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:462
+#: src/addons/follow-packs/FollowPackManager.ts:521
 msgid "Create Follow Pack"
 msgstr "Follow-Pack erstellen"
 
@@ -5458,7 +5458,8 @@ msgstr "Follow-Pack erstellen"
 msgid "Create new dhikr"
 msgstr "Neuen Dhikr erstellen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:188
+#: src/addons/follow-packs/FollowPackManager.ts:247
+#: src/shell/focusDomains.ts:514
 msgid "Create New Follow Pack"
 msgstr "Neues Follow-Pack erstellen"
 
@@ -5640,7 +5641,7 @@ msgstr "z. B. early-supporter"
 msgid "e.g. My meetups 2026"
 msgstr "z. B. Meine Meetups 2026"
 
-#: src/addons/follow-packs/FollowPackManager.ts:496
+#: src/addons/follow-packs/FollowPackManager.ts:561
 msgid "e.g. Nostr Developers to Follow"
 msgstr "z. B. Nostr Developers zum Folgen"
 
@@ -5664,7 +5665,7 @@ msgstr "Ereignis bearbeiten"
 msgid "Edit event calendar"
 msgstr "Ereigniskalender bearbeiten"
 
-#: src/addons/follow-packs/FollowPackManager.ts:462
+#: src/addons/follow-packs/FollowPackManager.ts:521
 msgid "Edit Follow Pack"
 msgstr "Follow-Pack bearbeiten"
 
@@ -5700,7 +5701,7 @@ msgstr "Armada aktivieren"
 msgid "Enable Badges"
 msgstr "Badges aktivieren"
 
-#: src/addons/calendar/BookingManager.ts:343
+#: src/addons/calendar/BookingManager.ts:349
 msgid "Enable booking page"
 msgstr "Buchungsseite aktivieren"
 
@@ -5854,7 +5855,7 @@ msgstr "Listing konnte nicht gelöscht werden"
 msgid "Failed to fetch emoji packs: %s"
 msgstr "Emoji-Packs konnten nicht geladen werden: %s"
 
-#: src/addons/follow-packs/FollowPackManager.ts:1084
+#: src/addons/follow-packs/FollowPackManager.ts:1157
 msgid "Failed to follow pack members"
 msgstr "Pack-Mitglieder konnten nicht gefolgt werden"
 
@@ -5878,7 +5879,7 @@ msgstr "Deine Notizen konnten nicht geladen werden"
 msgid "Failed to publish listing. Please try again."
 msgstr "Listing konnte nicht veröffentlicht werden. Bitte erneut versuchen."
 
-#: src/addons/follow-packs/FollowPackManager.ts:887
+#: src/addons/follow-packs/FollowPackManager.ts:960
 msgid "Failed to publish pack"
 msgstr "Pack konnte nicht veröffentlicht werden"
 
@@ -5894,7 +5895,7 @@ msgstr "Artikel konnte nicht geplant werden. Bitte erneut versuchen."
 msgid "Failed to schedule post. Please try again."
 msgstr "Beitrag konnte nicht geplant werden. Bitte erneut versuchen."
 
-#: src/addons/follow-packs/FollowPackManager.ts:958
+#: src/addons/follow-packs/FollowPackManager.ts:1031
 msgid "Failed to share pack"
 msgstr "Pack konnte nicht geteilt werden"
 
@@ -5902,8 +5903,8 @@ msgstr "Pack konnte nicht geteilt werden"
 msgid "Failed to sign cancel challenge"
 msgstr "Cancel-Challenge konnte nicht signiert werden"
 
-#: src/addons/follow-packs/FollowPackManager.ts:832
-#: src/addons/follow-packs/FollowPackManager.ts:935
+#: src/addons/follow-packs/FollowPackManager.ts:1008
+#: src/addons/follow-packs/FollowPackManager.ts:897
 msgid "Failed to sign event"
 msgstr "Ereignis konnte nicht signiert werden"
 
@@ -5928,22 +5929,22 @@ msgstr "Hole weitere Ergebnisse von Relays …"
 msgid "Fetching…"
 msgstr "Wird abgerufen …"
 
-#: src/addons/follow-packs/FollowPackManager.ts:875
+#: src/addons/follow-packs/FollowPackManager.ts:940
 msgid "Follow Pack published"
 msgstr "Follow-Pack veröffentlicht"
 
-#: src/addons/follow-packs/FollowPackManager.ts:952
+#: src/addons/follow-packs/FollowPackManager.ts:1025
 msgid "Follow Pack shared to your timeline"
 msgstr "Follow-Pack in deine Timeline geteilt"
 
-#: src/addons/follow-packs/FollowPackManager.ts:854
+#: src/addons/follow-packs/FollowPackManager.ts:919
 msgid "Follow Pack updated"
 msgstr "Follow-Pack aktualisiert"
 
 #: src/addons/addonI18n.ts:28
-#: src/addons/follow-packs/FollowPacksView.ts:28
+#: src/addons/follow-packs/FollowPacksView.ts:35
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:143
-#: src/shell/focusDomains.ts:494
+#: src/shell/focusDomains.ts:504
 msgid "Follow Packs"
 msgstr "Follow-Packs"
 
@@ -5952,7 +5953,7 @@ msgstr "Follow-Packs"
 msgid "for everyone"
 msgstr "für alle"
 
-#: src/addons/calendar/BookingManager.ts:313
+#: src/addons/calendar/BookingManager.ts:319
 msgid "Free"
 msgstr "Frei"
 
@@ -5989,7 +5990,7 @@ msgstr "dabei"
 
 #: src/addons/addonI18n.ts:52
 #: src/addons/group-chats/GroupChatsAddonView.ts:25
-#: src/shell/focusDomains.ts:750
+#: src/shell/focusDomains.ts:801
 msgid "Group Chats"
 msgstr "Gruppen-Chats"
 
@@ -6005,7 +6006,7 @@ msgstr "Gruppen-Chats: eigene Beiträge ausgeschlossen"
 msgid "GroupChats: your own posts included"
 msgstr "Gruppen-Chats: eigene Beiträge eingeschlossen"
 
-#: src/addons/calendar/BookingManager.ts:302
+#: src/addons/calendar/BookingManager.ts:308
 msgid "guest"
 msgstr "Gast"
 
@@ -6136,7 +6137,7 @@ msgstr "Likes (%s)"
 msgid "List item (i.e. todos)"
 msgstr "Listeneintrag (z. B. Todos)"
 
-#: src/addons/follow-packs/FollowPackManager.ts:494
+#: src/addons/follow-packs/FollowPackManager.ts:559
 msgid "List Name"
 msgstr "Listenname"
 
@@ -6161,8 +6162,8 @@ msgstr "Listing erfolgreich veröffentlicht!"
 msgid "Loading analytics data..."
 msgstr "Analytics-Daten werden geladen …"
 
-#: src/addons/follow-packs/FollowPackManager.ts:104
-#: src/addons/follow-packs/FollowPackManager.ts:84
+#: src/addons/follow-packs/FollowPackManager.ts:162
+#: src/addons/follow-packs/FollowPackManager.ts:99
 msgid "Loading Follow Packs..."
 msgstr "Follow-Packs werden geladen …"
 
@@ -6199,7 +6200,7 @@ msgstr "Rezensionen werden geladen …"
 msgid "Loading scheduled posts..."
 msgstr "Geplante Beiträge werden geladen …"
 
-#: src/addons/calendar/BookingManager.ts:277
+#: src/addons/calendar/BookingManager.ts:283
 msgid "Loading slots…"
 msgstr "Slots werden geladen …"
 
@@ -6349,7 +6350,7 @@ msgstr "Keine Ereignisse zum Exportieren"
 msgid "No filter words yet."
 msgstr "Noch keine Filterwörter."
 
-#: src/addons/follow-packs/FollowPackManager.ts:202
+#: src/addons/follow-packs/FollowPackManager.ts:261
 msgid "No follow packs found"
 msgstr "Keine Follow-Packs gefunden"
 
@@ -6361,8 +6362,8 @@ msgstr "Noch keine Hashtag-Abos"
 msgid "No likes yet"
 msgstr "Noch keine Likes"
 
-#: src/addons/follow-packs/FollowPackManager.ts:625
-#: src/addons/follow-packs/FollowPackManager.ts:701
+#: src/addons/follow-packs/FollowPackManager.ts:690
+#: src/addons/follow-packs/FollowPackManager.ts:766
 msgid "No members yet"
 msgstr "Noch keine Mitglieder"
 
@@ -6402,7 +6403,7 @@ msgstr "Noch keine zitierten Reposts"
 msgid "No replies yet"
 msgstr "Noch keine Antworten"
 
-#: src/addons/calendar/BookingManager.ts:279
+#: src/addons/calendar/BookingManager.ts:285
 msgid "No slots published yet. Save the config to generate them."
 msgstr ""
 "Noch keine Slots veröffentlicht. Speichere die Konfiguration, um sie zu "
@@ -6424,8 +6425,8 @@ msgstr ""
 msgid "No transactions yet"
 msgstr "Noch keine Transaktionen"
 
-#: src/addons/calendar/BookingManager.ts:332
-#: src/addons/calendar/BookingManager.ts:604
+#: src/addons/calendar/BookingManager.ts:338
+#: src/addons/calendar/BookingManager.ts:613
 msgid "No vacation ranges."
 msgstr "Keine Urlaubszeiträume."
 
@@ -6451,7 +6452,7 @@ msgstr "Notiz gespeichert"
 
 #: src/addons/addonI18n.ts:46
 #: src/addons/note-taking/NoteTakingAddonView.ts:38
-#: src/shell/focusDomains.ts:559
+#: src/shell/focusDomains.ts:610
 msgid "Note taking"
 msgstr "Notizen"
 
@@ -6511,7 +6512,7 @@ msgstr "Gilt nur für Personen, denen du folgst (nicht für alle, die du siehst)
 msgid "Only searching for #%s"
 msgstr "Suche nur nach #%s"
 
-#: src/addons/follow-packs/FollowPackManager.ts:907
+#: src/addons/follow-packs/FollowPackManager.ts:980
 msgid "Only the pack owner can share this pack"
 msgstr "Nur der Pack-Besitzer kann dieses Pack teilen"
 
@@ -6528,11 +6529,11 @@ msgstr "Nostr Majlis öffnen"
 msgid "Original"
 msgstr "Original"
 
-#: src/addons/follow-packs/FollowPackManager.ts:780
+#: src/addons/follow-packs/FollowPackManager.ts:845
 msgid "Pack name is required"
 msgstr "Pack-Name ist erforderlich"
 
-#: src/addons/follow-packs/FollowPackManager.ts:112
+#: src/addons/follow-packs/FollowPackManager.ts:170
 msgid "Pack not found"
 msgstr "Pack nicht gefunden"
 
@@ -6679,9 +6680,9 @@ msgstr "Kalender veröffentlichen"
 msgid "Publish deletions"
 msgstr "Löschungen veröffentlichen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:464
-#: src/addons/follow-packs/FollowPackManager.ts:836
-#: src/addons/follow-packs/FollowPackManager.ts:894
+#: src/addons/follow-packs/FollowPackManager.ts:523
+#: src/addons/follow-packs/FollowPackManager.ts:901
+#: src/addons/follow-packs/FollowPackManager.ts:967
 msgid "Publish Follow Pack"
 msgstr "Follow-Pack veröffentlichen"
 
@@ -6713,7 +6714,7 @@ msgstr ""
 msgid "Publishing the deletions failed: %s"
 msgstr "Veröffentlichen der Löschungen fehlgeschlagen: %s"
 
-#: src/addons/calendar/BookingManager.ts:194
+#: src/addons/calendar/BookingManager.ts:200
 #: src/addons/calendar/CalendarImportExport.ts:127
 #: src/addons/calendar/CalendarImportExport.ts:99
 msgid "Publishing…"
@@ -6745,13 +6746,13 @@ msgstr "Wieder einschließen"
 msgid "reacted to your %s"
 msgstr "hat auf %s reagiert"
 
-#: src/addons/calendar/BookingManager.ts:400
+#: src/addons/calendar/BookingManager.ts:406
 #: src/addons/calendar/CalendarEventModal.ts:510
 #: src/components/views/ProfileBookingView.ts:318
 msgid "Reason (optional)"
 msgstr "Grund (optional)"
 
-#: src/addons/calendar/BookingService.ts:849
+#: src/addons/calendar/BookingService.ts:879
 msgid "Reason:"
 msgstr "Grund:"
 
@@ -6918,8 +6919,8 @@ msgstr "Rezensionen & Zitate (%s)"
 msgid "Revoke"
 msgstr "Entziehen"
 
-#: src/addons/calendar/BookingManager.ts:224
-#: src/addons/calendar/BookingManager.ts:380
+#: src/addons/calendar/BookingManager.ts:230
+#: src/addons/calendar/BookingManager.ts:386
 msgid "Save & publish slots"
 msgstr "Slots speichern & veröffentlichen"
 
@@ -6949,7 +6950,7 @@ msgstr "Beitrag planen"
 
 #: src/addons/addonI18n.ts:42
 #: src/addons/scheduled-posts/ScheduledPostsAddonView.ts:35
-#: src/shell/focusDomains.ts:579
+#: src/shell/focusDomains.ts:630
 msgid "Scheduled Posts"
 msgstr "Geplante Beiträge"
 
@@ -7062,7 +7063,7 @@ msgstr "Wähle deinen Standort, um Gebetszeiten zu sehen."
 msgid "Self-reposts hidden from timeline"
 msgstr "Eigene Reposts aus der Timeline ausgeblendet"
 
-#: src/addons/follow-packs/FollowPackManager.ts:330
+#: src/addons/follow-packs/FollowPackManager.ts:389
 #: src/components/views/FollowPackDetailView.ts:112
 msgid "Send DM"
 msgstr "DM senden"
@@ -7085,7 +7086,7 @@ msgstr "Sensible Medien"
 msgid "Set reminder"
 msgstr "Erinnerung setzen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:242
+#: src/addons/follow-packs/FollowPackManager.ts:301
 #: src/components/ui/ImageViewer.ts:218
 msgid "Share"
 msgstr "Teilen"
@@ -7093,12 +7094,12 @@ msgstr "Teilen"
 #: src/addons/calendar/CalendarEventEditor.ts:109
 #: src/addons/calendar/CalendarEventModal.ts:122
 #: src/addons/calendar/CalendarEventModal.ts:128
-#: src/addons/follow-packs/FollowPackManager.ts:339
+#: src/addons/follow-packs/FollowPackManager.ts:398
 msgid "Share in TL"
 msgstr "In TL teilen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:242
-#: src/addons/follow-packs/FollowPackManager.ts:339
+#: src/addons/follow-packs/FollowPackManager.ts:301
+#: src/addons/follow-packs/FollowPackManager.ts:398
 msgid "Share this pack to your timeline"
 msgstr "Dieses Pack in deine Timeline teilen"
 
@@ -7218,7 +7219,7 @@ msgstr "hat dich in einem Bild markiert"
 msgid "the Armada community \"%s\""
 msgstr "der Armada-Community „%s“"
 
-#: src/addons/calendar/BookingService.ts:747
+#: src/addons/calendar/BookingService.ts:777
 msgid ""
 "The cancellation was not accepted by any relay. Check your connection and "
 "try again."
@@ -7226,7 +7227,7 @@ msgstr ""
 "Die Stornierung wurde von keinem Relay akzeptiert. Prüfe deine Verbindung "
 "und versuche es erneut."
 
-#: src/addons/calendar/BookingService.ts:842
+#: src/addons/calendar/BookingService.ts:872
 msgid "The cancellation was not accepted by any relay. Try again."
 msgstr "Die Stornierung wurde von keinem Relay akzeptiert. Versuche es erneut."
 
@@ -7236,11 +7237,11 @@ msgid ""
 "DM."
 msgstr "Gast und alle Teilnehmer werden per DM über die Stornierung informiert."
 
-#: src/addons/calendar/BookingManager.ts:399
+#: src/addons/calendar/BookingManager.ts:405
 msgid "The guest and all participants will be informed by DM."
 msgstr "Gast und alle Teilnehmer werden per DM informiert."
 
-#: src/addons/calendar/BookingService.ts:849
+#: src/addons/calendar/BookingService.ts:879
 msgid "The host cancelled the booking \"%s\""
 msgstr "Der Gastgeber hat die Buchung „%s“ storniert"
 
@@ -7248,7 +7249,7 @@ msgstr "Der Gastgeber hat die Buchung „%s“ storniert"
 msgid "the Nostrord group \"%s\""
 msgstr "der Nostrord-Gruppe „%s“"
 
-#: src/addons/calendar/BookingManager.ts:244
+#: src/addons/calendar/BookingManager.ts:250
 msgid "The vacation end must be after the start"
 msgstr "Das Urlaubs-Ende muss nach dem Start liegen"
 
@@ -7353,9 +7354,9 @@ msgstr "Unbenannter Kalender"
 msgid "Upcoming"
 msgstr "Bevorstehend"
 
-#: src/addons/follow-packs/FollowPackManager.ts:465
-#: src/addons/follow-packs/FollowPackManager.ts:837
-#: src/addons/follow-packs/FollowPackManager.ts:894
+#: src/addons/follow-packs/FollowPackManager.ts:524
+#: src/addons/follow-packs/FollowPackManager.ts:902
+#: src/addons/follow-packs/FollowPackManager.ts:967
 msgid "Update Follow Pack"
 msgstr "Follow-Pack aktualisieren"
 
@@ -7382,19 +7383,19 @@ msgstr "Bild hochladen …"
 msgid "Upload media"
 msgstr "Medien hochladen"
 
-#: src/addons/follow-packs/FollowPackManager.ts:649
+#: src/addons/follow-packs/FollowPackManager.ts:714
 msgid "User is already in this pack"
 msgstr "Benutzer ist bereits in diesem Pack"
 
-#: src/addons/calendar/BookingManager.ts:372
+#: src/addons/calendar/BookingManager.ts:378
 msgid "Vacation"
 msgstr "Urlaub"
 
-#: src/addons/calendar/BookingManager.ts:375
+#: src/addons/calendar/BookingManager.ts:381
 msgid "Vacation from"
 msgstr "Urlaub von"
 
-#: src/addons/calendar/BookingManager.ts:376
+#: src/addons/calendar/BookingManager.ts:382
 msgid "Vacation to"
 msgstr "Urlaub bis"
 
@@ -7410,7 +7411,7 @@ msgstr "Beobachte %s Folgende auf Änderungen."
 msgid "Week"
 msgstr "Woche"
 
-#: src/addons/calendar/BookingManager.ts:370
+#: src/addons/calendar/BookingManager.ts:376
 msgid "Weekly availability"
 msgstr "Wöchentliche Verfügbarkeit"
 
@@ -7418,7 +7419,7 @@ msgstr "Wöchentliche Verfügbarkeit"
 msgid "What this badge represents…"
 msgstr "Was dieses Badge bedeutet …"
 
-#: src/addons/calendar/BookingService.ts:849
+#: src/addons/calendar/BookingService.ts:879
 msgid "When:"
 msgstr "Wann:"
 
@@ -7426,7 +7427,7 @@ msgstr "Wann:"
 msgid "Write private, encrypted notes that stay yours alone."
 msgstr "Schreibe private, verschlüsselte Notizen, die allein dir gehören."
 
-#: src/addons/follow-packs/FollowPackManager.ts:1059
+#: src/addons/follow-packs/FollowPackManager.ts:1132
 msgid "You already follow everyone in this pack"
 msgstr "Du folgst bereits allen in diesem Pack"
 
@@ -7435,7 +7436,7 @@ msgstr "Du folgst bereits allen in diesem Pack"
 msgid "You posted to %s"
 msgstr "Du hast in %s gepostet"
 
-#: src/addons/calendar/BookingService.ts:164
+#: src/addons/calendar/BookingService.ts:165
 msgid "Your booked meeting starts now."
 msgstr "Dein gebuchter Termin beginnt jetzt."
 
@@ -7464,7 +7465,7 @@ msgstr "Deine aktuellen Beiträge"
 msgid "Your scheduled posts"
 msgstr "Deine geplanten Beiträge"
 
-#: src/addons/calendar/BookingManager.ts:382
+#: src/addons/calendar/BookingManager.ts:388
 msgid "Your slots"
 msgstr "Deine Slots"
 
@@ -7544,7 +7545,7 @@ msgstr "3 Monate"
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
-#: src/addons/follow-packs/FollowPackManager.ts:521
+#: src/addons/follow-packs/FollowPackManager.ts:586
 msgid "A description for this follow list..."
 msgstr "Eine Beschreibung für diese Folgeliste …"
 
@@ -7622,7 +7623,7 @@ msgstr ""
 "Und schließlich danken wir jedem Benutzer, der NoorNote mit Feedback und "
 "Unterstützung aktiv mitgestaltet."
 
-#: src/addons/calendar/BookingService.ts:163
+#: src/addons/calendar/BookingService.ts:164
 msgid "Appointment"
 msgstr "Termin"
 
@@ -7714,7 +7715,7 @@ msgstr "blossom.nostr.build (Blossom, gratis: 20 MiB)"
 msgid "blossom.primal.net (Blossom, free: 20 MiB)"
 msgstr "blossom.primal.net (Blossom, gratis: 20 MiB)"
 
-#: src/addons/calendar/BookingManager.ts:367
+#: src/addons/calendar/BookingManager.ts:373
 msgid "Bookable window"
 msgstr "Buchbares Zeitfenster"
 
@@ -7775,7 +7776,7 @@ msgstr "Erstelle dein erstes Produkt-Listing"
 
 #: src/addons/addonI18n.ts:36
 #: src/addons/custom-emojis/CustomEmojisView.ts:27
-#: src/shell/focusDomains.ts:459
+#: src/shell/focusDomains.ts:469
 msgid "Custom Emojis"
 msgstr "Eigene Emojis"
 
@@ -7872,7 +7873,7 @@ msgstr "Bezirk"
 msgid "Easy Mode"
 msgstr "Einfach-Modus"
 
-#: src/addons/follow-packs/FollowPackManager.ts:338
+#: src/addons/follow-packs/FollowPackManager.ts:397
 #: src/components/views/FollowPackDetailView.ts:219
 msgid "Edit List"
 msgstr "Liste bearbeiten"
@@ -7891,7 +7892,7 @@ msgstr "Kopieren fehlgeschlagen"
 msgid "Failed to load listings"
 msgstr "Listings konnten nicht geladen werden"
 
-#: src/addons/follow-packs/FollowPackManager.ts:1036
+#: src/addons/follow-packs/FollowPackManager.ts:1109
 msgid "Failed to load notes"
 msgstr "Notizen konnten nicht geladen werden"
 
@@ -8064,7 +8065,7 @@ msgstr "Zuletzt geprüft: %s."
 msgid "Last updated %s"
 msgstr "Zuletzt aktualisiert: %s"
 
-#: src/addons/calendar/BookingManager.ts:337
+#: src/addons/calendar/BookingManager.ts:343
 msgid ""
 "Let people book appointments in your free time. Your availability is public "
 "(the slots are regular NIP-52 calendar events); bookings arrive as a "
@@ -8111,7 +8112,7 @@ msgstr "Lade weitere Transaktionen …"
 msgid "Loading more…"
 msgstr "Lade mehr …"
 
-#: src/addons/follow-packs/FollowPackManager.ts:994
+#: src/addons/follow-packs/FollowPackManager.ts:1067
 msgid "Loading notes..."
 msgstr "Lade Notizen …"
 
@@ -8177,7 +8178,7 @@ msgstr "Mittel (empfohlen)"
 msgid "mentioned you in %s"
 msgstr "hat dich in %s erwähnt"
 
-#: src/addons/calendar/BookingManager.ts:363
+#: src/addons/calendar/BookingManager.ts:369
 msgid "Minimum notice"
 msgstr "Mindestvorlauf"
 
@@ -8217,7 +8218,7 @@ msgstr "Keine Listings gefunden"
 msgid "No listings yet"
 msgstr "Noch keine Listings"
 
-#: src/addons/follow-packs/FollowPackManager.ts:1015
+#: src/addons/follow-packs/FollowPackManager.ts:1088
 msgid "No recent notes from this pack"
 msgstr "Keine aktuellen Notes aus diesem Pack"
 
@@ -8307,7 +8308,7 @@ msgstr "Telefon:"
 msgid "Pick a district first"
 msgstr "Wähle zuerst einen Bezirk"
 
-#: src/addons/calendar/BookingManager.ts:237
+#: src/addons/calendar/BookingManager.ts:243
 msgid "Pick a from and to date first"
 msgstr "Wähle zuerst Von- und Bis-Datum"
 
@@ -8524,7 +8525,7 @@ msgstr "Site-Hash"
 msgid "Skip compression for files below"
 msgstr "Komprimierung überspringen für Dateien unter"
 
-#: src/addons/calendar/BookingManager.ts:355
+#: src/addons/calendar/BookingManager.ts:361
 msgid "Slot length"
 msgstr "Slot-Länge"
 
@@ -8709,8 +8710,8 @@ msgstr "Wieder einblenden"
 msgid "Unarchive"
 msgstr "Entarchivieren"
 
-#: src/addons/follow-packs/FollowPackManager.ts:252
-#: src/addons/follow-packs/FollowPackManager.ts:405
+#: src/addons/follow-packs/FollowPackManager.ts:311
+#: src/addons/follow-packs/FollowPackManager.ts:464
 #: src/components/ui/note-rendering/RepostRenderer.ts:110
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:139
 #: src/components/views/MessagesView.ts:199
@@ -8746,7 +8747,7 @@ msgstr "Videokomprimierung deaktiviert"
 msgid "Video compression enabled"
 msgstr "Videokomprimierung aktiviert"
 
-#: src/components/views/ProfileView.ts:2448
+#: src/components/views/ProfileView.ts:2520
 #: src/components/views/ProfileView.ts:763
 msgid "Videos"
 msgstr "Videos"
@@ -8761,7 +8762,7 @@ msgstr "Warte auf die Bestätigungs-E-Mail und klicke darin auf „Verify your a
 
 #: src/addons/addonI18n.ts:22
 #: src/addons/wallet-balance/WalletBalanceAddonView.ts:27
-#: src/shell/focusDomains.ts:771
+#: src/shell/focusDomains.ts:822
 msgid "Wallet Balance"
 msgstr "Wallet-Guthaben"
 
@@ -8837,7 +8838,7 @@ msgstr ""
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:51
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:52
 #: src/addons/content-word-filter/WordFilterAddonView.ts:31
-#: src/shell/focusDomains.ts:805
+#: src/shell/focusDomains.ts:856
 msgid "Word Filter"
 msgstr "Wortfilter"
 
@@ -10012,8 +10013,8 @@ msgstr "%s Konten"
 msgid "+ New Event"
 msgstr "+ Neues Event"
 
-#: src/shell/focusDomains.ts:824
-#: src/shell/focusStage.ts:3649
+#: src/shell/focusDomains.ts:875
+#: src/shell/focusStage.ts:3709
 msgid "About"
 msgstr "Über"
 
@@ -10089,7 +10090,7 @@ msgid "Could not connect to relay"
 msgstr "Verbindung zum Relay fehlgeschlagen"
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3218
+#: src/shell/focusStage.ts:3278
 msgid "Custom"
 msgstr "Eigene"
 
@@ -10597,12 +10598,12 @@ msgstr "Tribe „%s“ löschen? %s Mitglieder werden gelöscht."
 msgid "Delete tribe \"%s\"? 1 member will be deleted."
 msgstr "Tribe „%s“ löschen? 1 Mitglied wird gelöscht."
 
-#: src/addons/calendar/BookingManager.ts:427
+#: src/addons/calendar/BookingManager.ts:433
 #: src/addons/calendar/CalendarEventModal.ts:525
 msgid "failed DM: 1"
 msgstr "fehlgeschlagene DM: 1"
 
-#: src/addons/calendar/BookingManager.ts:427
+#: src/addons/calendar/BookingManager.ts:433
 #: src/addons/calendar/CalendarEventModal.ts:525
 msgid "failed DMs: %s"
 msgstr "fehlgeschlagene DMs: %s"
@@ -10707,7 +10708,7 @@ msgstr "Bild speichern fehlgeschlagen"
 msgid "Failed to send deletion request"
 msgstr "Löschanfrage konnte nicht gesendet werden"
 
-#: src/addons/follow-packs/FollowPackManager.ts:575
+#: src/addons/follow-packs/FollowPackManager.ts:640
 msgid "Failed to upload image"
 msgstr "Bild-Upload fehlgeschlagen"
 
@@ -10865,7 +10866,7 @@ msgid "Enable Feedback Board"
 msgstr "Feedback-Board aktivieren"
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:112
-#: src/shell/focusDomains.ts:636
+#: src/shell/focusDomains.ts:687
 msgid "Feedback Board"
 msgstr "Feedback-Board"
 
@@ -11115,8 +11116,8 @@ msgstr "Artikel-Feed-Quelle, Hauptansicht"
 msgid "Booked appointment, guest:"
 msgstr "Termin gebucht, Gast:"
 
-#: src/addons/calendar/BookingService.ts:787
-#: src/addons/calendar/BookingService.ts:881
+#: src/addons/calendar/BookingService.ts:817
+#: src/addons/calendar/BookingService.ts:911
 msgid "Booking cancelled, 1 recipient informed"
 msgstr "Buchung storniert, 1 Empfänger informiert"
 
@@ -11124,11 +11125,11 @@ msgstr "Buchung storniert, 1 Empfänger informiert"
 msgid "Booking cancelled, guest and participants informed"
 msgstr "Buchung storniert, Gast und Teilnehmer informiert"
 
-#: src/addons/calendar/BookingService.ts:643
+#: src/addons/calendar/BookingService.ts:673
 msgid "Booking cancelled, host and 1 participant informed"
 msgstr "Buchung storniert, Gastgeber und 1 Teilnehmer informiert"
 
-#: src/addons/calendar/BookingManager.ts:207
+#: src/addons/calendar/BookingManager.ts:213
 msgid "Booking page disabled, published slots removed"
 msgstr "Buchungsseite deaktiviert, veröffentlichte Slots entfernt"
 
@@ -11481,16 +11482,16 @@ msgstr ""
 msgid "Already well-compressed, uploading original"
 msgstr "Bereits gut komprimiert, Original wird hochgeladen"
 
-#: src/addons/calendar/BookingService.ts:788
-#: src/addons/calendar/BookingService.ts:882
+#: src/addons/calendar/BookingService.ts:818
+#: src/addons/calendar/BookingService.ts:912
 msgid "Booking cancelled, %s recipients informed"
 msgstr "Buchung storniert, %s Empfänger informiert"
 
-#: src/addons/calendar/BookingService.ts:644
+#: src/addons/calendar/BookingService.ts:674
 msgid "Booking cancelled, host and %s participants informed"
 msgstr "Buchung storniert, Gastgeber und %s Teilnehmer informiert"
 
-#: src/addons/calendar/BookingManager.ts:202
+#: src/addons/calendar/BookingManager.ts:208
 msgid "Booking page updated, %s slots published, %s removed"
 msgstr "Buchungsseite aktualisiert, %s Slots veröffentlicht, %s entfernt"
 
@@ -11558,7 +11559,7 @@ msgstr ""
 "Gesendete Zaps sind best effort, Zaps von Wallets ohne P-Tag auf den "
 "Belegen können fehlen."
 
-#: src/addons/calendar/BookingService.ts:510
+#: src/addons/calendar/BookingService.ts:540
 msgid ""
 "The booking could not be published, no relay accepted it. Check your "
 "connection and try again."
@@ -11566,7 +11567,7 @@ msgstr ""
 "Die Buchung konnte nicht veröffentlicht werden, kein Relay hat sie "
 "akzeptiert. Prüfe deine Verbindung und versuche es erneut."
 
-#: src/addons/calendar/BookingService.ts:626
+#: src/addons/calendar/BookingService.ts:656
 msgid ""
 "The cancellation could not be published, no relay accepted it. Check your "
 "connection and try again."
@@ -11716,7 +11717,7 @@ msgstr "Live"
 #: src/addons/live-streams/LiveStreamsAddonView.ts:74
 #: src/addons/live-streams/LiveStreamsAddonView.ts:75
 #: src/addons/live-streams/LiveStreamsAddonView.ts:85
-#: src/shell/focusDomains.ts:478
+#: src/shell/focusDomains.ts:488
 msgid "Live Streams"
 msgstr "Live Streams"
 
@@ -11816,7 +11817,7 @@ msgid "Unpin from profile"
 msgstr "Vom Profil lösen"
 
 #: src/components/views/WhatsNewView.ts:73
-#: src/shell/focusDomains.ts:838
+#: src/shell/focusDomains.ts:889
 msgid "What's New"
 msgstr "Was ist neu"
 
@@ -11850,16 +11851,16 @@ msgstr ""
 msgid "Bottom panel"
 msgstr "Untere Fläche"
 
-#: src/shell/focusDomains.ts:700
+#: src/shell/focusDomains.ts:751
 msgid "Nostr Majlis"
 msgstr "Nostr Majlis"
 
 #: src/components/views/TimelineView.ts:186
-#: src/shell/focusDomains.ts:278
+#: src/shell/focusDomains.ts:288
 msgid "Social Media"
 msgstr "Social Media"
 
-#: src/shell/focusDomains.ts:682
+#: src/shell/focusDomains.ts:733
 msgid "Bulk Delete"
 msgstr "Massenlöschung"
 
@@ -11883,8 +11884,8 @@ msgstr ""
 msgid "Hides reposts of users' own notes from your timeline."
 msgstr "Blendet Reposts von eigenen Notes anderer Benutzer aus deiner Timeline aus."
 
-#: src/shell/focusStage.ts:1562
-#: src/shell/focusStage.ts:1742
+#: src/shell/focusStage.ts:1566
+#: src/shell/focusStage.ts:1746
 msgid "Reorder"
 msgstr "Neu anordnen"
 
@@ -11908,7 +11909,7 @@ msgstr ""
 "Deren Artikel im Haupt-Artikel-Feed erscheinen — höhere Grade erweitern den "
 "Feed, brauchen aber länger zum Aufbau."
 
-#: src/shell/focusDomains.ts:289
+#: src/shell/focusDomains.ts:299
 msgid "Write Note"
 msgstr "Notiz schreiben"
 
@@ -11950,11 +11951,11 @@ msgstr ""
 "alle sichtbar. Zum Bearbeiten klicken."
 
 #: src/components/views/VideoEditorView.ts:128
-#: src/shell/focusDomains.ts:320
+#: src/shell/focusDomains.ts:330
 msgid "Post Media"
 msgstr "Medien posten"
 
-#: src/shell/focusDomains.ts:335
+#: src/shell/focusDomains.ts:345
 msgid "Post Listing"
 msgstr "Anzeige posten"
 
@@ -11979,7 +11980,7 @@ msgstr "Live Streams in der Timeline aktivieren"
 msgid "Search notes, users and hashtags…"
 msgstr "Notizen, Nutzer und Hashtags suchen…"
 
-#: src/shell/focusStage.ts:1565
+#: src/shell/focusStage.ts:1569
 msgid "Hide"
 msgstr "Ausblenden"
 
@@ -11999,8 +12000,8 @@ msgstr "Wieder einblenden"
 msgid "Unhide all"
 msgstr "Alle einblenden"
 
-#: src/shell/focusStage.ts:3273
-#: src/shell/focusStage.ts:3282
+#: src/shell/focusStage.ts:3333
+#: src/shell/focusStage.ts:3342
 msgid "Load Resource Monitor"
 msgstr "Ressourcen-Monitor öffnen"
 
@@ -12008,7 +12009,7 @@ msgstr "Ressourcen-Monitor öffnen"
 msgid "Social min."
 msgstr "Social min."
 
-#: src/shell/focusStage.ts:3204
+#: src/shell/focusStage.ts:3264
 msgid "Workspace"
 msgstr "Workspace"
 
@@ -12016,7 +12017,7 @@ msgstr "Workspace"
 msgid "Everything"
 msgstr "Alles"
 
-#: src/shell/focusStage.ts:1776
+#: src/shell/focusStage.ts:1780
 msgid ""
 "Hide feature, it will be hidden and unloaded from the app memory. All "
 "background requests are stopped. You can unhide it in the Edge Drawer at "
@@ -12048,22 +12049,22 @@ msgstr ""
 msgid "See what's happening on NoorNote"
 msgstr "Sieh, was auf NoorNote passiert"
 
-#: src/shell/focusStage.ts:520
+#: src/shell/focusStage.ts:524
 msgid "Restore default order"
 msgstr "Standardreihenfolge wiederherstellen"
 
-#: src/shell/focusStage.ts:2744
+#: src/shell/focusStage.ts:2748
 msgid "Close navigation"
 msgstr "Navigation schließen"
 
-#: src/shell/focusStage.ts:2744
-#: src/shell/focusStage.ts:3329
+#: src/shell/focusStage.ts:2748
+#: src/shell/focusStage.ts:3389
 msgid "Open navigation"
 msgstr "Navigation öffnen"
 
-#: src/shell/focusStage.ts:3303
-#: src/shell/focusStage.ts:3428
-#: src/shell/focusStage.ts:3689
+#: src/shell/focusStage.ts:3363
+#: src/shell/focusStage.ts:3488
+#: src/shell/focusStage.ts:3749
 msgid "Open UI settings"
 msgstr "UI-Einstellungen öffnen"
 
@@ -12075,25 +12076,25 @@ msgstr "Follower-Alarme aktivieren"
 #: src/addons/follower-notification/FollowerNotificationAddonView.ts:21
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:106
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:107
-#: src/shell/focusDomains.ts:729
+#: src/shell/focusDomains.ts:780
 msgid "Follower Alerts"
 msgstr "Follower-Alarme"
 
 #: src/addons/addonI18n.ts:32
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsAddonView.ts:16
-#: src/shell/focusDomains.ts:667
+#: src/shell/focusDomains.ts:718
 msgid "Hashtag Alerts"
 msgstr "Hashtag-Alarme"
 
-#: src/shell/focusStage.ts:3385
+#: src/shell/focusStage.ts:3445
 msgid "Left"
 msgstr "Links"
 
-#: src/shell/focusStage.ts:3384
+#: src/shell/focusStage.ts:3444
 msgid "Right"
 msgstr "Rechts"
 
-#: src/shell/focusStage.ts:3406
+#: src/shell/focusStage.ts:3466
 msgid "Sidebar side"
 msgstr "Position der Seitenleiste"
 
@@ -12101,11 +12102,11 @@ msgstr "Position der Seitenleiste"
 msgid "Account"
 msgstr "Konto"
 
-#: src/shell/focusStage.ts:3368
+#: src/shell/focusStage.ts:3428
 msgid "Activate LoadMon"
 msgstr "LoadMon aktivieren"
 
-#: src/shell/focusStage.ts:3644
+#: src/shell/focusStage.ts:3704
 msgid "Download NoorNote"
 msgstr "NoorNote herunterladen"
 
@@ -12142,27 +12143,27 @@ msgstr "Beitrag-Kürzung aktivieren"
 msgid "Long posts are collapsed behind a \"Show More\" button."
 msgstr "Lange Beiträge werden hinter einem „Mehr anzeigen“-Button eingeklappt."
 
-#: src/shell/focusStage.ts:1126
-#: src/shell/focusStage.ts:1184
+#: src/shell/focusStage.ts:1130
+#: src/shell/focusStage.ts:1188
 msgid "%s unloaded from memory"
 msgstr "%s aus dem Speicher entladen"
 
-#: src/shell/focusStage.ts:1191
+#: src/shell/focusStage.ts:1195
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
 msgstr "%s in den Speicher geladen"
 
-#: src/shell/focusStage.ts:1183
+#: src/shell/focusStage.ts:1187
 msgid "%s objects unloaded from memory"
 msgstr "%s Objekte aus dem Speicher entladen"
 
-#: src/shell/focusStage.ts:1190
+#: src/shell/focusStage.ts:1194
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr "%s Objekte in den Speicher geladen"
 
-#: src/shell/focusStage.ts:1173
+#: src/shell/focusStage.ts:1177
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr "%s Objekte aus dem Speicher entladen, %s in den Speicher geladen"
 
@@ -12195,7 +12196,7 @@ msgid "Close hidden features"
 msgstr "Versteckte Features schließen"
 
 #: src/addons/profile-recognition/ProfileRecognitionAddonView.ts:21
-#: src/shell/focusDomains.ts:429
+#: src/shell/focusDomains.ts:439
 msgid "Faces"
 msgstr "Faces"
 
@@ -12209,12 +12210,12 @@ msgstr ""
 "About-Text — und markiert sie in deinen Timelines. Wähle, wie lange eine "
 "Änderung markiert bleibt."
 
-#: src/shell/focusStage.ts:3428
-#: src/shell/focusStage.ts:3689
+#: src/shell/focusStage.ts:3488
+#: src/shell/focusStage.ts:3749
 msgid "Close UI settings"
 msgstr "UI-Einstellungen schließen"
 
-#: src/shell/focusStage.ts:3302
+#: src/shell/focusStage.ts:3362
 msgid "UI settings"
 msgstr "UI-Einstellungen"
 
@@ -12246,7 +12247,7 @@ msgstr ""
 "Verbinde deine Lightning-Wallet, um hier dein Guthaben und deine "
 "Transaktionen zu sehen."
 
-#: src/shell/focusStage.ts:2682
+#: src/shell/focusStage.ts:2686
 msgid "Don't show again"
 msgstr "Nicht mehr anzeigen"
 
@@ -12258,7 +12259,7 @@ msgstr "Läuft ab in %s"
 msgid "Expires on %s"
 msgstr "Läuft ab am %s"
 
-#: src/shell/focusStage.ts:2666
+#: src/shell/focusStage.ts:2670
 msgid "Hint"
 msgstr "Hinweis"
 
@@ -12266,7 +12267,7 @@ msgstr "Hinweis"
 msgid "Open Zap Settings"
 msgstr "Zap-Einstellungen öffnen"
 
-#: src/shell/focusStage.ts:2676
+#: src/shell/focusStage.ts:2680
 msgid ""
 "To move a circle to another position or unload it from memory, hover over "
 "the circle. The hide and move buttons appear."
@@ -12274,7 +12275,7 @@ msgstr ""
 "Um eine Kachel zu verschieben oder aus dem Speicher zu entladen, fahre mit "
 "der Maus über sie. Die Buttons Ausblenden und Neu anordnen erscheinen."
 
-#: src/shell/focusStage.ts:2673
+#: src/shell/focusStage.ts:2677
 msgid ""
 "To move a circle to another position or unload it from memory, long-press "
 "the circle. The hide and move buttons will appear."
@@ -12282,7 +12283,7 @@ msgstr ""
 "Um eine Kachel zu verschieben oder aus dem Speicher zu entladen, tippe "
 "lange auf sie. Die Buttons Ausblenden und Neu anordnen erscheinen."
 
-#: src/shell/focusStage.ts:1790
+#: src/shell/focusStage.ts:1794
 msgid ""
 "%s can’t be hidden, because %s depends on it. If you want to hide it, hide "
 "%s first."
@@ -12303,17 +12304,17 @@ msgstr "Allgemein"
 msgid "Non-mutuals"
 msgstr "Ohne Gegenfolge"
 
-#: src/shell/focusStage.ts:1784
+#: src/shell/focusStage.ts:1788
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 "Die rechtlichen Hinweise müssen erreichbar bleiben, sie können nicht "
 "ausgeblendet werden."
 
-#: src/shell/focusStage.ts:1782
+#: src/shell/focusStage.ts:1786
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr "Das Profil gehört zu jeder Anmeldung, es kann nicht ausgeblendet werden."
 
-#: src/shell/focusStage.ts:1785
+#: src/shell/focusStage.ts:1789
 msgid "This object can’t be hidden."
 msgstr "Dieses Objekt kann nicht ausgeblendet werden."
 
@@ -12380,6 +12381,26 @@ msgstr "⚡ Lädt..."
 #: src/lists/bookmarks.ts:4524
 msgid "Mark all bookmarks as read"
 msgstr "Alle Lesezeichen als gelesen markieren"
+
+#: src/components/relays/RelayConsentModal.ts:75
+msgid "Relay list changed"
+msgstr "Relay-Liste geändert"
+
+#: src/components/relays/RelayConsentModal.ts:86
+msgid "From relays"
+msgstr "Von den Relays"
+
+#: src/components/relays/RelayConsentModal.ts:154
+msgid "New relays applied"
+msgstr "Neue Relays übernommen"
+
+#: src/components/relays/RelayConsentModal.ts:81
+msgid "This device"
+msgstr "Dieses Gerät"
+
+#: src/components/relays/RelayConsentModal.ts:78
+msgid "Two different relay lists. Click the one you want to keep."
+msgstr "Zwei unterschiedliche Relay-Listen. Klicke die an, die gelten soll."
 
 #: src/helpers/datePickerModal.ts:185
 msgctxt "date-range"

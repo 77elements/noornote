@@ -10,6 +10,7 @@
  */
 
 import { TypedEventBus } from '../core/TypedEventBus';
+import { AuthService } from './AuthService';
 import { SystemLogger } from './SystemLogger';
 import { UserProfileService } from './UserProfileService';
 import { RelayListOrchestrator } from './orchestration/RelayListOrchestrator';
@@ -19,6 +20,8 @@ import { RelayRateLimitGuard } from './transport/RelayRateLimitGuard';
 import { PlatformService } from './PlatformService';
 import { diagLog } from './DiagnosticLogger';
 import { BROWSER_MAX_READ_RELAYS, capReadRelays } from './relayReadCap';
+import { relayKindDiffers, unionRelayKind } from './relayListDiff';
+import type { RelayConsentPayload } from '../core/events';
 
 export type RelayType = 'read' | 'write' | 'inbox';
 
@@ -46,6 +49,14 @@ export class RelayConfig {
   private eventBus: TypedEventBus;
   private systemLogger: SystemLogger;
   private perAccountStorage: PerAccountLocalStorage;
+  /** Logged-in pubkey (null = logged out) — drives the re-sync schedule. */
+  private currentPubkey: string | null = null;
+  /** One-shot "settled" re-check shortly after login. */
+  private resyncTimeout: ReturnType<typeof setTimeout> | null = null;
+  /** Periodic divergence check (30 min). */
+  private resyncInterval: ReturnType<typeof setInterval> | null = null;
+  /** Newest remote lists awaiting the user's consent decision. */
+  private pendingConsent: RelayConsentPayload | null = null;
 
   private constructor() {
     this.eventBus = TypedEventBus.getInstance();
@@ -54,6 +65,34 @@ export class RelayConfig {
 
     this.initializeDefaultRelays();
     this.setupLoginListener();
+    this.adoptRestoredSession();
+  }
+
+  /**
+   * Session-restore boots emit 'user:login' from AuthService's
+   * fire-and-forget initializeSession — potentially BEFORE this
+   * singleton is constructed (the first getInstance() comes lazily
+   * via NostrTransport), so the login listener above never hears it
+   * and the relay-list sync would never run. Adopt the restored
+   * session explicitly once auth init settles; an explicit login that
+   * already won the race is a no-op (currentPubkey set).
+   */
+  private adoptRestoredSession(): void {
+    // Optional call: thin AuthService mocks in unit tests lack the method.
+    const auth = AuthService.getInstance();
+    void auth
+      .waitForInitialization?.()
+      .then(() => {
+        if (this.currentPubkey) return;
+        const user = AuthService.getInstance().getCurrentUser();
+        if (!user) return;
+        this.currentPubkey = user.pubkey;
+        this.startResyncSchedule();
+        void this.loadRelayListForUser(user.pubkey);
+      })
+      .catch(() => {
+        // Auth init failure: no session, nothing to adopt
+      });
   }
 
   public static getInstance(): RelayConfig {
@@ -425,6 +464,8 @@ export class RelayConfig {
     this.eventBus.on(
       'user:login',
       async (data: { npub: string; pubkey: string }) => {
+        this.currentPubkey = data.pubkey;
+        this.startResyncSchedule();
         await this.loadRelayListForUser(data.pubkey);
       }
     );
@@ -434,10 +475,46 @@ export class RelayConfig {
         'RelayConfig',
         'User logged out, resetting to defaults'
       );
+      this.currentPubkey = null;
+      this.pendingConsent = null;
+      this.stopResyncSchedule();
       this.resetToDefaults();
       this.eventBus.emit('relays:updated');
       this.eventBus.emit('relays:loaded');
     });
+  }
+
+  /**
+   * Re-sync schedule: one settled re-check ~15s after login (late relay
+   * answers miss the login sync) and a periodic check every 30 min. All
+   * runs go through the SAME consent-gated sync — whenever the other
+   * side (another client/device) changed the list, the dialog asks.
+   */
+  private startResyncSchedule(): void {
+    this.stopResyncSchedule();
+    this.resyncTimeout = setTimeout(() => {
+      this.resyncTimeout = null;
+      if (this.currentPubkey)
+        void this.syncFromRelays(this.currentPubkey, true);
+    }, 15_000);
+    this.resyncInterval = setInterval(
+      () => {
+        if (this.currentPubkey)
+          void this.syncFromRelays(this.currentPubkey, true);
+      },
+      30 * 60 * 1000
+    );
+  }
+
+  private stopResyncSchedule(): void {
+    if (this.resyncTimeout) {
+      clearTimeout(this.resyncTimeout);
+      this.resyncTimeout = null;
+    }
+    if (this.resyncInterval) {
+      clearInterval(this.resyncInterval);
+      this.resyncInterval = null;
+    }
   }
 
   /**
@@ -456,12 +533,12 @@ export class RelayConfig {
       this.eventBus.emit('relays:loaded');
 
       // Background-sync: check relays for newer list (don't block UI)
-      void this.syncFromRelays(pubkey);
+      void this.syncFromRelays(pubkey, hadCache);
       return;
     }
 
     // No cache — must fetch before UI can proceed
-    await this.syncFromRelays(pubkey);
+    await this.syncFromRelays(pubkey, hadCache);
     this.eventBus.emit('relays:loaded');
   }
 
@@ -514,7 +591,10 @@ export class RelayConfig {
    * Fetch relay lists from relays (Kind 10002 + Kind 10050) and update if newer.
    * Called on first login (blocking) and as background-sync (non-blocking).
    */
-  private async syncFromRelays(pubkey: string): Promise<void> {
+  private async syncFromRelays(
+    pubkey: string,
+    requireConsent = false
+  ): Promise<void> {
     const orchestrator = RelayListOrchestrator.getInstance();
     const profileService = UserProfileService.getInstance();
     const username =
@@ -523,6 +603,14 @@ export class RelayConfig {
     this.systemLogger.info('RelayConfig', `Syncing ${username}'s relay list`);
 
     try {
+      // A consent decision is still open — re-offer the stash on every
+      // scheduled run (a dialog displaced by another modal or closed
+      // undecided must come back) instead of re-fetching.
+      if (this.pendingConsent) {
+        this.eventBus.emit('relays:consent-required', this.pendingConsent);
+        return;
+      }
+
       const bootstrapRelays = this.getBootstrapRelays();
 
       // Fetch Kind 10002 (read/write) and Kind 10050 (inbox) in parallel
@@ -534,6 +622,7 @@ export class RelayConfig {
       const parts: string[] = [];
       let newRelayTimestamp: number | undefined;
       let newInboxTimestamp: number | undefined;
+      const consent: RelayConsentPayload = {};
 
       // --- Kind 10002: read/write relays ---
       if (
@@ -541,10 +630,28 @@ export class RelayConfig {
         relayResult.relays.length > 0 &&
         relayResult.timestamp > this.getCacheTimestamp()
       ) {
-        parts.push(
-          ...this.mergeRelayKind(relayResult, ['read', 'write'], 'relay')
-        );
-        newRelayTimestamp = relayResult.timestamp;
+        // Consent gate: a local list exists AND the remote one really
+        // differs → the user decides (adopt / keep / merge). Identical
+        // content stays a silent timestamp adopt; first login (no cache)
+        // adopts without asking.
+        if (
+          requireConsent &&
+          relayKindDiffers(
+            Array.from(this.relays.values()),
+            relayResult.relays,
+            ['read', 'write']
+          )
+        ) {
+          consent.relayList = {
+            relays: relayResult.relays,
+            timestamp: relayResult.timestamp,
+          };
+        } else {
+          parts.push(
+            ...this.mergeRelayKind(relayResult, ['read', 'write'], 'relay')
+          );
+          newRelayTimestamp = relayResult.timestamp;
+        }
       }
 
       // --- Kind 10050: inbox relays ---
@@ -553,10 +660,36 @@ export class RelayConfig {
         inboxResult.relays.length > 0 &&
         inboxResult.timestamp > this.getInboxCacheTimestamp()
       ) {
-        parts.push(
-          ...this.mergeRelayKind(inboxResult, ['inbox'], 'inbox relay')
+        if (
+          requireConsent &&
+          relayKindDiffers(
+            Array.from(this.relays.values()),
+            inboxResult.relays,
+            ['inbox']
+          )
+        ) {
+          consent.inboxList = {
+            relays: inboxResult.relays,
+            timestamp: inboxResult.timestamp,
+          };
+        } else {
+          parts.push(
+            ...this.mergeRelayKind(inboxResult, ['inbox'], 'inbox relay')
+          );
+          newInboxTimestamp = inboxResult.timestamp;
+        }
+      }
+
+      // Divergence: hand the decision to the user (modal), keep the local
+      // list untouched until they choose.
+      if (consent.relayList || consent.inboxList) {
+        this.pendingConsent = consent;
+        this.systemLogger.info(
+          'RelayConfig',
+          'Published relay list is newer and differs, awaiting your decision'
         );
-        newInboxTimestamp = inboxResult.timestamp;
+        this.eventBus.emit('relays:consent-required', consent);
+        return;
       }
 
       const changed =
@@ -602,6 +735,112 @@ export class RelayConfig {
     } catch (error) {
       console.debug('[RelayConfig] Background sync failed:', error);
     }
+  }
+
+  // ========== Relay-List-Consent (no silent overwrite) ==========
+
+  /** Stashed newest remote lists awaiting the user's decision. */
+  public getPendingRelayConsent(): RelayConsentPayload | null {
+    return this.pendingConsent;
+  }
+
+  public clearPendingRelayConsent(): void {
+    this.pendingConsent = null;
+  }
+
+  /**
+   * Adopt the stashed remote lists as-is (dialog: adopt). The remote
+   * timestamps become the cache timestamps so the same event never
+   * re-asks.
+   */
+  public applyRemoteRelayLists(): void {
+    const consent = this.pendingConsent;
+    if (!consent) return;
+    const parts: string[] = [];
+    if (consent.relayList) {
+      parts.push(
+        ...this.mergeRelayKind(consent.relayList, ['read', 'write'], 'relay')
+      );
+    }
+    if (consent.inboxList) {
+      parts.push(
+        ...this.mergeRelayKind(consent.inboxList, ['inbox'], 'inbox relay')
+      );
+    }
+    this.pendingConsent = null;
+    this.saveToCache();
+    if (consent.relayList) {
+      this.perAccountStorage.set(
+        StorageKeys.RELAY_LIST_TIMESTAMP,
+        consent.relayList.timestamp
+      );
+    }
+    if (consent.inboxList) {
+      this.perAccountStorage.set(
+        StorageKeys.INBOX_RELAY_LIST_TIMESTAMP,
+        consent.inboxList.timestamp
+      );
+    }
+    this.systemLogger.success(
+      'RelayConfig',
+      `Relay list adopted: ${parts.join(', ')}`
+    );
+    this.eventBus.emit('relays:updated');
+  }
+
+  /**
+   * Apply the union of local + stashed remote lists (dialog: merge) and
+   * return the merged slices for the caller to publish. Timestamps move
+   * to now, so the stale remote events no longer win the next sync.
+   */
+  public applyMergedRelayLists(): {
+    relayInfos: RelayInfo[];
+    inboxInfos: RelayInfo[];
+  } {
+    const consent = this.pendingConsent;
+    if (!consent) {
+      throw new Error('No pending relay consent');
+    }
+    const local = Array.from(this.relays.values());
+    const now = Math.floor(Date.now() / 1000);
+    if (consent.relayList) {
+      const union = unionRelayKind(local, consent.relayList.relays, [
+        'read',
+        'write',
+      ]);
+      this.mergeRelayKind(
+        { relays: union, timestamp: now },
+        ['read', 'write'],
+        'relay'
+      );
+    }
+    if (consent.inboxList) {
+      const union = unionRelayKind(local, consent.inboxList.relays, ['inbox']);
+      this.mergeRelayKind(
+        { relays: union, timestamp: now },
+        ['inbox'],
+        'inbox relay'
+      );
+    }
+    this.pendingConsent = null;
+    this.saveToCache();
+    this.systemLogger.success('RelayConfig', 'Relay lists merged');
+    this.eventBus.emit('relays:updated');
+    const all = Array.from(this.relays.values());
+    return {
+      relayInfos: all.filter(r => r.types.some(t => t !== 'inbox')),
+      inboxInfos: all.filter(r => r.types.includes('inbox')),
+    };
+  }
+
+  /**
+   * Keep-local decision: nothing is published (user decision). Advancing
+   * the cache timestamps makes the stale remote events lose every future
+   * sync comparison — until a REAL newer change appears on the relays.
+   */
+  public markLocalRelayListPublished(): void {
+    this.pendingConsent = null;
+    this.saveToCache();
   }
 
   /**
