@@ -8,14 +8,21 @@ import { _ } from '../../i18n';
 export class FollowPacksView extends View {
   private container: HTMLElement;
   private contentEl: HTMLElement | null = null;
+  private manager: FollowPackManager | null = null;
   private settings: FollowPacksSettings | null = null;
   private toggleSubId: string | null = null;
   /** v2: routed detail open (surface-wired, fv-header chrome). */
   private readonly onOpenDetail: ((pack: FollowPack) => void) | undefined;
+  /** v2: the fv-header quill owns the create affordance. */
+  private readonly hideCreateButton: boolean;
 
-  constructor(opts?: { onOpenDetail?: (pack: FollowPack) => void }) {
+  constructor(opts?: {
+    onOpenDetail?: (pack: FollowPack) => void;
+    hideCreateButton?: boolean;
+  }) {
     super();
     this.onOpenDetail = opts?.onOpenDetail;
+    this.hideCreateButton = opts?.hideCreateButton ?? false;
     this.container = document.createElement('div');
     this.container.className =
       'view-content view-content--addon view-content--addon-follow-packs';
@@ -41,8 +48,37 @@ export class FollowPacksView extends View {
 
   private mountContent(): void {
     if (!this.contentEl || this.contentEl.childElementCount > 0) return;
-    const manager = new FollowPackManager(this.contentEl, this.onOpenDetail);
-    void manager.renderListTab(this.contentEl);
+    this.manager = new FollowPackManager(
+      this.contentEl,
+      this.onOpenDetail,
+      this.hideCreateButton
+    );
+    void this.manager.renderListTab(this.contentEl);
+  }
+
+  /**
+   * v2 create detail (the fv-header quill's composer — same pattern as
+   * the article editor): the manager renders its create form into the
+   * detail element; Cancel/publish call `onClose` (undefined pack =
+   * cancelled, a published pack is handed over for the routed detail).
+   * destroy() re-renders the grid into the list container before the
+   * frame swaps the list back. Structural SurfaceViewHandle — the addon
+   * stays free of shell imports.
+   */
+  public createDetailView(onClose: (pack?: FollowPack) => void): {
+    getElement(): HTMLElement;
+    destroy(): void;
+  } {
+    const manager = this.manager;
+    if (!manager) throw new Error('follow-packs list not mounted');
+    const el = document.createElement('div');
+    el.className =
+      'view-content view-content--addon view-content--addon-follow-packs';
+    manager.renderCreateInto(el, onClose);
+    return {
+      getElement: () => el,
+      destroy: () => manager.detachCreateView(),
+    };
   }
 
   public getElement(): HTMLElement {
@@ -56,6 +92,7 @@ export class FollowPacksView extends View {
     }
     this.settings?.unmount();
     this.settings = null;
+    this.manager = null;
     this.container.innerHTML = '';
     this.contentEl = null;
   }

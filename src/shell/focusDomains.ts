@@ -506,6 +506,16 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     addon: true,
     route: '/follow-packs',
     viewTypes: ['follow-pack'],
+    // The create affordance = the fv-header quill (composer pattern —
+    // like Write Note / Write Article): the pack composer rides the
+    // secondary detail seam at /follow-packs/new (own URL, quill hidden
+    // while composing), the in-grid button is dropped (v2).
+    primaryAction: {
+      label: _('Create New Follow Pack'),
+      run: () => {
+        delegateToFocusUi('follow-pack-create');
+      },
+    },
     createSurface: async () => {
       const { FocusListDetailSurface } = await import(
         './focusListDetailSurface'
@@ -513,13 +523,18 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
       const { FollowPacksView } = await import(
         '../addons/follow-packs/FollowPacksView'
       );
+      const { encodeNaddr } = await import('../services/NostrToolsAdapter');
+      // The list instance doubles as the composer host — createDetail
+      // renders the manager's create form into its own detail element
+      // (the list is awaited before a secondary opens, so the view
+      // exists here — same guarantee the articles composer rides).
+      let listView: InstanceType<typeof FollowPacksView> | null = null;
       const surface = new FocusListDetailSurface({
         navViewType: 'follow-pack',
         listRoute: '/follow-packs',
         detailRoute: naddr => `/follow-pack/${naddr}`,
         createList: async () => {
-          const { encodeNaddr } = await import('../services/NostrToolsAdapter');
-          return new FollowPacksView({
+          listView = new FollowPacksView({
             // Pack card click → routed detail (fv-header back + scroll-top,
             // URL follows /follow-pack/:naddr). Same seam as the articles
             // surface's onOpenArticle.
@@ -531,13 +546,39 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
                   identifier: pack.id,
                 })
               ),
+            // The quill owns the create affordance in v2.
+            hideCreateButton: true,
           });
+          return listView;
         },
         createDetail: async naddr => {
           const { FollowPackDetailView } = await import(
             '../components/views/FollowPackDetailView'
           );
           return new FollowPackDetailView(naddr);
+        },
+        // The pack composer (secondary detail — the article editor's
+        // pattern): Cancel → back to the list, publish → the new pack's
+        // routed detail replaces the composer.
+        secondary: {
+          navViewType: 'follow-pack-create',
+          route: '/follow-packs/new',
+          createDetail: async () => {
+            if (!listView) throw new Error('follow-packs list not mounted');
+            return listView.createDetailView(pack => {
+              if (pack) {
+                void surface.openDetail(
+                  encodeNaddr({
+                    kind: 39089,
+                    pubkey: pack.authorPubkey,
+                    identifier: pack.id,
+                  })
+                );
+              } else {
+                surface.back();
+              }
+            });
+          },
         },
       });
       return surface.asSurface();

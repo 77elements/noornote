@@ -53,6 +53,17 @@ export class FollowPackManager {
   private viewMode: ViewMode = 'grid';
   private selectedPack: FollowPack | null = null;
   private currentContainer: HTMLElement | null = null;
+  /** The list view's content element — the container the grid re-renders
+   *  into when a v2 create detail detaches (renderCreateInto switched the
+   *  currentContainer to the detail's element). */
+  private listContainer: HTMLElement | null = null;
+  /**
+   * v2 create detail: called on Cancel and on successful publish (the
+   * published pack handed over) — the surface closes the detail (back /
+   * pack handover) instead of the legacy in-place re-render. Absent in
+   * v1: cancel/publish keep swapping the view in place.
+   */
+  private formCloseCb: ((pack?: FollowPack) => void) | null = null;
 
   /** Edit/Create state — pending changes before publish */
   private editTitle = '';
@@ -65,7 +76,10 @@ export class FollowPackManager {
     /** v2: the surface opens the pack as a routed detail (URL, fv-header
      *  back + scroll-top chrome). Absent in v1 — the in-place swap and
      *  the view's own ← Back button stay there. */
-    private readonly onOpenDetail?: (pack: FollowPack) => void
+    private readonly onOpenDetail?: (pack: FollowPack) => void,
+    /** v2: the create affordance rides the fv-header's quill — the
+     *  in-grid button is dropped there (v1 keeps it). */
+    private readonly hideCreateButton = false
   ) {
     this.transport = NostrTransport.getInstance();
     this.profileService = UserProfileService.getInstance();
@@ -77,6 +91,7 @@ export class FollowPackManager {
 
   public async renderListTab(container: HTMLElement): Promise<void> {
     this.currentContainer = container;
+    this.listContainer = container;
     this.viewMode = 'grid';
     this.selectedPack = null;
 
@@ -87,6 +102,49 @@ export class FollowPackManager {
       await this.fetchPacks();
     }
 
+    this.renderCurrentView();
+  }
+
+  /**
+   * Open the create form in place (v2: the fv-header's quill action —
+   * the same state the grid's create button entered). Login-gated like
+   * the dropped grid button: silently nothing for logged-out users.
+   */
+  public openCreateView(): void {
+    if (!this.authService.getCurrentUser()) return;
+    this.initCreateState();
+    this.viewMode = 'create';
+    this.renderCurrentView();
+  }
+
+  /**
+   * v2 create detail: render the create form into the given (detail
+   * view's) container. Cancel and successful publish invoke `onClose` —
+   * the surface closes the detail (back) or hands the published pack
+   * over (routed pack detail). The grid stays untouched until the
+   * detail detaches (detachCreateView re-renders it with the new pack).
+   */
+  public renderCreateInto(
+    container: HTMLElement,
+    onClose: (pack?: FollowPack) => void
+  ): void {
+    this.currentContainer = container;
+    this.formCloseCb = onClose;
+    this.initCreateState();
+    this.viewMode = 'create';
+    this.renderCurrentView();
+  }
+
+  /**
+   * v2 create detail teardown: back to the grid in the LIST container —
+   * the fresh render carries a published pack (or the clean grid on
+   * cancel) before the frame swaps the list back into the column.
+   */
+  public detachCreateView(): void {
+    this.formCloseCb = null;
+    this.currentContainer = this.listContainer ?? this.currentContainer;
+    this.viewMode = 'grid';
+    this.selectedPack = null;
     this.renderCurrentView();
   }
 
@@ -179,9 +237,10 @@ export class FollowPackManager {
     const wrapper = document.createElement('div');
     wrapper.className = 'follow-packs';
 
-    // Teaser + Create button (only if logged in)
+    // Teaser + Create button (only if logged in; v2 hides it — the
+    // fv-header's quill action opens the same create state)
     const currentUser = this.authService.getCurrentUser();
-    if (currentUser) {
+    if (currentUser && !this.hideCreateButton) {
       const teaser = document.createElement('div');
       teaser.className = 'follow-packs__teaser';
       teaser.innerHTML = `
@@ -482,6 +541,12 @@ export class FollowPackManager {
     header
       .querySelector('.follow-packs__back-btn')
       ?.addEventListener('click', () => {
+        // v2 create detail: the surface closes the detail (back to the
+        // list) — the legacy in-place swap stays for v1.
+        if (this.formCloseCb) {
+          this.formCloseCb();
+          return;
+        }
         this.viewMode = cancelTarget as ViewMode;
         this.renderCurrentView();
       });
@@ -501,7 +566,7 @@ export class FollowPackManager {
           <input type="text" class="input" data-field="coverImage"
                  value="${escapeHtmlAttr(this.editCoverImage)}" placeholder="https://..." />
           <input type="file" accept="image/*" style="display:none" data-cover-file-input />
-          <button type="button" class="btn-v2 btn-v2--outline follow-packs__edit-add-btn" data-cover-upload title="${escapeHtmlAttr(_('Upload image'))}">
+          <button type="button" class="btn-v2 btn-v2--outline btn-v2--circle follow-packs__edit-add-btn" data-cover-upload title="${escapeHtmlAttr(_('Upload image'))}">
             <svg width="16" height="16"><use href="#icon-upload"/></svg>
           </button>
         </div>
@@ -880,6 +945,14 @@ export class FollowPackManager {
 
         this.selectedPack = newPack;
         this.viewMode = 'detail';
+
+        // v2 create detail: hand the published pack to the surface (the
+        // routed pack detail replaces the composer) — the legacy
+        // in-place render stays for v1.
+        if (this.formCloseCb) {
+          this.formCloseCb(newPack);
+          return;
+        }
       }
 
       this.renderCurrentView();
