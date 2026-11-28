@@ -5,6 +5,7 @@
  */
 
 import { Router } from './services/Router';
+import { resolveIntendedUrl } from './helpers/resolveIntendedUrl';
 import { KeyboardShortcutManager } from './services/KeyboardShortcutManager';
 import { NavigationDispatcher } from './services/NavigationDispatcher';
 import { AppState } from './services/AppState';
@@ -224,20 +225,23 @@ export class App {
       ? `/relay/${encodeURIComponent(relayParam)}`
       : null;
     // sessionStorage survives an in-process reload; getPersistedURL is the mobile (Capacitor)
-    // cold-start fallback (localStorage, recency-gated) for when Android killed the backgrounded process.
-    const lastURL = this.router.getLastURL() ?? this.router.getPersistedURL();
+    // cold-start fallback (localStorage, recency-gated) for when Android killed the backgrounded
+    // process. Restore is MOBILE-only ("remember where I left" — see
+    // docs/features/remember-where-i-left-phone.md): web and desktop run on real multitasking
+    // OSes and start fresh; the address bar is the truth there.
+    const lastURL = platform.isCapacitor
+      ? (this.router.getLastURL() ?? this.router.getPersistedURL())
+      : null;
     // In Electron prod, window.location.pathname is the on-disk file path of dist/index.html
     // (never matches an SPA route). Honor pathname only in true web builds; native deep links
     // arrive via electronAPI.onDeepLink / Capacitor app URL events.
-    const browserPath = PlatformService.getInstance().isBrowser
-      ? window.location.pathname
-      : '/';
-    // A specific address-bar path (web) is the user's explicit intent and must beat the stored
-    // lastURL — otherwise pasting /note/X after landing on /login or /welcome keeps the stale
-    // path and the user is stuck. lastURL stays the fallback for root '/' restore and Electron
-    // (where browserPath is always '/').
-    const intendedURL =
-      relayPath || (browserPath !== '/' ? browserPath : null) || lastURL;
+    const browserPath = platform.isBrowser ? window.location.pathname : '/';
+    const intendedURL = resolveIntendedUrl({
+      relayPath,
+      browserPath,
+      lastURL,
+      isMobile: platform.isCapacitor,
+    });
 
     // Wait for auth initialization with safety timeout
     let authTimedOut = false;
