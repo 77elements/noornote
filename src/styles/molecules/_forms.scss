@@ -86,9 +86,12 @@
   color-scheme: dark; // Default: dark calendar popup
 
   // Light themes: native calendar in light mode
-  [data-theme='bright-superman'] &,
   [data-theme='soft-lilac'] &,
-  [data-theme='t-low'] & {
+  [data-theme='t-low'] &,
+  [data-theme='sea-salt'] &,
+  [data-theme='sorbet-sunrise'] &,
+  [data-theme='orchid-cream'] &,
+  [data-theme='perfume-drift'] & {
     color-scheme: light;
   }
 
@@ -105,9 +108,12 @@
 .input[type='time'] {
   color-scheme: dark;
 
-  [data-theme='bright-superman'] &,
   [data-theme='soft-lilac'] &,
-  [data-theme='t-low'] & {
+  [data-theme='t-low'] &,
+  [data-theme='sea-salt'] &,
+  [data-theme='sorbet-sunrise'] &,
+  [data-theme='orchid-cream'] &,
+  [data-theme='perfume-drift'] & {
     color-scheme: light;
   }
 
