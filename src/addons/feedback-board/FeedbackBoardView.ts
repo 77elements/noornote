@@ -758,8 +758,9 @@ export class FeedbackBoardAddonView extends View {
         <label for="fb-comment">${_('Add comment')}</label>
         <textarea id="fb-comment" class="textarea textarea--small" rows="3" maxlength="1000"></textarea>
       </div>
-      <div class="l-row--right">
+      <div class="l-row--end-pair">
         <button class="btn-v2 btn-v2--filled" data-send-comment>${_('Comment')}</button>
+        <button class="btn-v2 btn-v2--outline" type="button" data-action="close">${_('Close')}</button>
       </div>
     `;
 
@@ -804,16 +805,6 @@ export class FeedbackBoardAddonView extends View {
           textarea!
         );
       });
-
-    // Visible close affordance (the header × is gone app-wide).
-    content.insertAdjacentHTML(
-      'beforeend',
-      `
-      <div class="l-row--right">
-        <button class="btn-v2 btn-v2--outline" type="button" data-action="close">${_('Close')}</button>
-      </div>
-    `
-    );
 
     modal.show({
       title: ticket.title,
