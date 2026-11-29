@@ -923,6 +923,13 @@ aside.focus-sidebar {
 
       > .timeline-secondary-dropdown {
         min-width: 0;
+        // Content-sized, ALWAYS: the cell's 1fr track (minmax(0,1fr)) only
+        // needs the shrink side — when the cell goes full-width in the
+        // wrapped state (is-refresh-wrapped), the default grid stretch
+        // would blow the selector up over the whole free width
+        // (intermittent full-width stretch, mobile + desktop). start keeps
+        // the pill compact while the track can still shrink it when tight.
+        justify-self: start;
       }
     }
 
