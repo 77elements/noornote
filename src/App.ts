@@ -1106,6 +1106,24 @@ export class App {
       'adv',
       true
     );
+    // Tab deep links (v2 focusTabbedObjectSurface — same shape as
+    // /calendar/booking): the analytics tabs are real URL states.
+    this.registerRoute(
+      '/analytics/top-posts',
+      'addon-analytics',
+      'addon-analytics',
+      'adv',
+      true,
+      () => 'top-posts'
+    );
+    this.registerRoute(
+      '/analytics/diagrams',
+      'addon-analytics',
+      'addon-analytics',
+      'adv',
+      true,
+      () => 'diagrams'
+    );
     // /search → the Search object (v2, own circle in the SV; the stage
     // re-derives its state from the URL). Classic has no search page (the
     // Spotlight lives in the shell chrome) — classic navigates home so the

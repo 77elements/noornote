@@ -653,14 +653,21 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // On-demand addon object: entering the object loads the addon,
     // leaving it unloads again (ephemeral surface; the collector and
     // its event subscriptions release with the view's destroy).
-    createSurface: focusAddonObjectSurface({
+    createSurface: focusTabbedObjectSurface({
       ephemeral: true,
-      load: async () => {
+      create: async initialTab => {
         const { AnalyticsAddonView } = await import(
           '../addons/analytics/AnalyticsAddonView'
         );
-        return new AnalyticsAddonView();
+        return new AnalyticsAddonView(initialTab ?? undefined);
       },
+      tabFromState: state =>
+        state.kind === 'detail' &&
+        (state.param === 'top-posts' || state.param === 'diagrams')
+          ? state.param
+          : null,
+      defaultTab: 'overview',
+      tabUrl: tab => (tab ? `/analytics/${tab}` : '/analytics'),
     }),
   },
   {

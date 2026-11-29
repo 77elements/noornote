@@ -105,7 +105,18 @@ export class AnalyticsService {
     }
 
     const firstRun = this.firstRun;
-    const fullRun = forceFull || firstRun;
+    // A collector without a previous snapshot is on its FIRST pass — the
+    // run goes full so it sees the whole history. An incremental sweep +
+    // empty prev would strand a later-added collector on recent-days data
+    // forever (this bit top-posts: it shipped after the other collectors,
+    // its "first run" was incremental against an empty list and the view
+    // showed two recent posts with zero tallies until a manual Refresh).
+    // Full semantics are consistent for ALL collectors: on a full run each
+    // one computes fresh totals from the sweeps instead of merging prev.
+    const anyCollectorFirstRun = COLLECTORS.some(
+      c => !this.snapshots.has(c.id)
+    );
+    const fullRun = forceFull || firstRun || anyCollectorFirstRun;
     const t0 = Date.now();
     TypedEventBus.getInstance().emit('analytics:run-started', { firstRun });
     diagLog('addons', 'analytics: run started', { firstRun, fullRun });

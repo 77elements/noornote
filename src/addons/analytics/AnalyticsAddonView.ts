@@ -283,9 +283,13 @@ export class AnalyticsAddonView extends View {
   private runFinishedSubscriptionId: string | null = null;
   private followersProgressSubscriptionId: string | null = null;
   private engagementTooltipDisposers: (() => void)[] = [];
+  /** Tab deep-link wiring (focusTabbedObjectSurface): /analytics/:tab. */
+  private initialTab: string;
+  onTabChange?: (tabId: string) => void;
 
-  constructor() {
+  constructor(initialTab?: string) {
     super();
+    this.initialTab = initialTab ?? 'overview';
     this.container = document.createElement('div');
     this.container.className =
       'view-content view-content--addon view-content--addon-analytics';
@@ -310,10 +314,21 @@ export class AnalyticsAddonView extends View {
       </div>
     `;
     this.enableSwitch?.setupEventListeners(this.container);
-    setupTabClickHandlers(this.container, tabId =>
-      switchTabWithContent(this.container, tabId)
-    );
+    setupTabClickHandlers(this.container, tabId => {
+      switchTabWithContent(this.container, tabId);
+      this.onTabChange?.(tabId);
+    });
     this.renderContentZone();
+
+    // Deep-link: open the requested tab (/analytics/top-posts,
+    // /analytics/diagrams). Whitelisted so a malformed URL falls back to
+    // the default (overview) instead of a blank pane.
+    if (
+      this.initialTab !== 'overview' &&
+      ['top-posts', 'diagrams'].includes(this.initialTab)
+    ) {
+      switchTabWithContent(this.container, this.initialTab);
+    }
   }
 
   /** Live query helpers — panes are re-rendered, this.container is stable. */
