@@ -44,6 +44,9 @@ export class CalendarCollectionsModal {
         <button class="btn-v2 btn-v2--filled" type="button" data-action="new">${_('+ New event calendar')}</button>
       </div>
       <div class="ui-list" data-slot="list"></div>
+      <div class="l-row--right">
+        <button class="btn-v2 btn-v2--outline" type="button" data-action="close">${_('Close')}</button>
+      </div>
     `;
 
     const list = content.querySelector('[data-slot="list"]')!;
@@ -81,6 +84,9 @@ export class CalendarCollectionsModal {
         ModalService.getInstance().hide();
         new CalendarCollectionEditorModal(null, this.onChanged).open();
       });
+    content
+      .querySelector('[data-action="close"]')
+      ?.addEventListener('click', () => ModalService.getInstance().hide());
   }
 
   private async remove(collection: CalendarCollectionData): Promise<void> {

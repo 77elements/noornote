@@ -909,7 +909,6 @@ export class ConversationView extends View {
       content,
       width: '420px',
       height: 'auto',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
       onClose: () => {

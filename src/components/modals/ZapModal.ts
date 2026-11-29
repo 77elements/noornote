@@ -74,7 +74,6 @@ export class ZapModal {
       content,
       width: '450px',
       height: 'auto',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

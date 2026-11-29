@@ -609,7 +609,6 @@ export class RelaySettingsSection extends SettingsSection {
         </div>
       `,
       width: '500px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

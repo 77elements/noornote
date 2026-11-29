@@ -805,11 +805,25 @@ export class FeedbackBoardAddonView extends View {
         );
       });
 
+    // Visible close affordance (the header × is gone app-wide).
+    content.insertAdjacentHTML(
+      'beforeend',
+      `
+      <div class="l-row--right">
+        <button class="btn-v2 btn-v2--outline" type="button" data-action="close">${_('Close')}</button>
+      </div>
+    `
+    );
+
     modal.show({
       title: ticket.title,
       content,
       width: '45%',
     });
+
+    content
+      .querySelector('[data-action="close"]')
+      ?.addEventListener('click', () => modal.hide());
   }
 
   /**

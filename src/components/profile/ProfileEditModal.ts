@@ -49,7 +49,6 @@ export class ProfileEditModal {
       title: _('Edit Profile'),
       content: editor.render(),
       width: '600px',
-      showCloseButton: true,
       closeOnOverlay: false,
       closeOnEsc: true,
       onClose: closeOnce,

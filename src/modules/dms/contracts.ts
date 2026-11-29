@@ -16,7 +16,7 @@ export interface DMsModuleApi {
   ): Promise<boolean>;
   getConversations(limit?: number, offset?: number): Promise<DMConversation[]>;
   getConversationsFiltered(
-    filter: 'known' | 'unknown' | 'all',
+    filter: 'known' | 'unknown' | 'sus-spam' | 'all',
     limit?: number,
     offset?: number
   ): Promise<DMConversation[]>;
@@ -56,6 +56,10 @@ export interface DMsModuleApi {
   ): Promise<number>;
   deleteConversation(partnerPubkey: string): Promise<void>;
   deleteAndMute(partnerPubkey: string): Promise<void>;
+  /** Sus Spam tab "Delete & Mute all": mute + purge every sus sender. @returns muted count */
+  deleteAndMuteSusSpam(): Promise<number>;
+  /** Conversations whose sender sits in the sus-spam registry (tab counter). */
+  getSusSpamConversationCount(): Promise<number>;
   resyncAll(): Promise<void>;
   loadOlderMessages(): Promise<{ fetched: number; reachedEnd: boolean }>;
   start(): Promise<void>;

@@ -32,7 +32,6 @@ export class UnlockNoorSignerModal {
       title: _('Unlock NoorSigner'),
       content,
       width: '400px',
-      showCloseButton: true,
       closeOnOverlay: false,
       closeOnEsc: true,
     });

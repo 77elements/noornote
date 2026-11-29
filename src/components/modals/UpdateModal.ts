@@ -76,7 +76,6 @@ export class UpdateModal {
       content,
       width: '480px',
       height: 'auto',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

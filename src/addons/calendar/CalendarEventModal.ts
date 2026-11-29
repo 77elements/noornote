@@ -130,6 +130,7 @@ export class CalendarEventModal {
         </div>
         <div class="l-row">
           <button class="btn-v2 btn-v2--outline" type="button" data-action="ics">${_('Download .ics')}</button>
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="close">${_('Close')}</button>
         </div>
       </div>
     `;
@@ -170,6 +171,9 @@ export class CalendarEventModal {
       ?.addEventListener('click', () => {
         void this.shareInTl();
       });
+    content
+      .querySelector('[data-action="close"]')
+      ?.addEventListener('click', () => ModalService.getInstance().hide());
 
     ModalService.getInstance().show({
       title: this.event.title || _('(Untitled event)'),

@@ -13,14 +13,14 @@
 
 const TAB_STORAGE_KEY = 'noornote_messages_tab';
 
-export type DmTab = 'known' | 'unknown';
+export type DmTab = 'known' | 'unknown' | 'sus-spam';
 
 /** Tab to open the list with; falls back to Known when nothing is persisted. */
 export function readInitialDmTab(): DmTab {
   try {
-    return sessionStorage.getItem(TAB_STORAGE_KEY) === 'unknown'
-      ? 'unknown'
-      : 'known';
+    const stored = sessionStorage.getItem(TAB_STORAGE_KEY);
+    if (stored === 'unknown' || stored === 'sus-spam') return stored;
+    return 'known';
   } catch {
     return 'known';
   }

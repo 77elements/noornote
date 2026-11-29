@@ -93,6 +93,7 @@ export class AnalyticsModal {
       ...modalConfig(),
       content: this.renderLoadingContent(),
     });
+    this.wireCloseButton();
 
     // Fetch detailed stats
     try {
@@ -102,6 +103,7 @@ export class AnalyticsModal {
           ...modalConfig(),
           content: this.renderErrorContent(_('Reactions module not available')),
         });
+        this.wireCloseButton();
         return;
       }
       const statsContent = await this.renderStatsContent(
@@ -117,7 +119,27 @@ export class AnalyticsModal {
         ...modalConfig(),
         content: this.renderErrorContent(_('Failed to load analytics data')),
       });
+      this.wireCloseButton();
     }
+  }
+
+  /** Footer close button (the header × is gone app-wide). */
+  private closeFooterHtml(): string {
+    return `
+      <div class="l-row--right analytics-modal__footer">
+        <button class="btn-v2 btn-v2--outline" data-action="close" type="button">${_('Close')}</button>
+      </div>
+    `;
+  }
+
+  /** Wire the close footer of the currently shown modal. */
+  private wireCloseButton(scope: ParentNode = document): void {
+    const root = scope.querySelector('[data-modal-root]') ?? scope;
+    setTimeout(() => {
+      root
+        .querySelector('[data-action="close"]')
+        ?.addEventListener('click', () => this.modalService.hide());
+    }, 0);
   }
 
   /**
@@ -128,6 +150,7 @@ export class AnalyticsModal {
       <div class="modal__loading">
         <div class="loading-spinner"></div>
         <p>${_('Loading analytics data...')}</p>
+        ${this.closeFooterHtml()}
       </div>
     `;
   }
@@ -139,6 +162,7 @@ export class AnalyticsModal {
     return `
       <div class="modal__error">
         <p>${escapeHtml(message)}</p>
+        ${this.closeFooterHtml()}
       </div>
     `;
   }
@@ -328,10 +352,12 @@ export class AnalyticsModal {
       ${likesSection}
       ${seenOnSection}
       ${clientSection}
+      ${this.closeFooterHtml()}
     `;
 
     // Setup handlers (profile links in string-built sections)
     this.setupHandlers(container);
+    this.wireCloseButton(container);
 
     // Fill the likes body with the interactive reaction tree (needs real DOM
     // for the pulldowns, so it can't live in the innerHTML string above).

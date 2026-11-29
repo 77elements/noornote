@@ -583,7 +583,6 @@ export class NoteMenu {
         </div>
       `,
       width: '480px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });
@@ -872,10 +871,12 @@ export class NoteMenu {
           <div class="tribe-selection-list">
             ${tribeListHtml}
           </div>
+          <div class="l-row--right">
+            <button class="btn-v2 btn-v2--outline" data-action="cancel">${_('Cancel')}</button>
+          </div>
         </div>
       `,
       width: '400px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });
@@ -892,6 +893,9 @@ export class NoteMenu {
           }
         });
       });
+      document
+        .querySelector('[data-modal-root] [data-action="cancel"]')
+        ?.addEventListener('click', () => modalService.hide());
     }, 0);
   }
 

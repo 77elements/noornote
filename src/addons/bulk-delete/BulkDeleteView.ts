@@ -418,7 +418,6 @@ export class BulkDeleteView extends View {
     const result = await pickDateRange({
       title: _('Select Time Range'),
       confirmLabel: _('Show Notes'),
-      showCloseButton: false,
     });
     if (!result) return;
     this.range = result;
@@ -827,7 +826,6 @@ export class BulkDeleteView extends View {
         content: container,
         width: '380px',
         height: 'auto',
-        showCloseButton: false,
         closeOnOverlay: true,
         closeOnEsc: true,
         onClose: () => {

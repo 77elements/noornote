@@ -272,7 +272,6 @@ export class PrivacySettingsSection extends SettingsSection {
         </div>
       `,
       width: '500px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

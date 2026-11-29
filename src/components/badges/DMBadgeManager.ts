@@ -9,7 +9,6 @@
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { AuthService } from '../../services/AuthService';
 import { ModuleLoader } from '../../core/ModuleLoader';
-import { DMToastNotifier } from '../../services/dm/DMToastNotifier';
 import type { DMsModuleApi } from '../../modules/dms/contracts';
 
 export class DMBadgeManager {
@@ -45,6 +44,13 @@ export class DMBadgeManager {
         void this.updateBadgeCount();
       })
     );
+    // Registry changes shift the SP state too (Not spam / mark spam /
+    // delete & mute all from either the DMs or the notifications view).
+    this.subscriptionIds.push(
+      this.eventBus.on('sus-spam:changed', () => {
+        void this.updateBadgeCount();
+      })
+    );
   }
 
   public async updateBadgeCount(): Promise<void> {
@@ -61,19 +67,19 @@ export class DMBadgeManager {
       const counts = await (dmsApi?.getUnreadCountsSplit() ??
         Promise.resolve({ known: 0, unknown: 0, total: 0 }));
 
-      // Only Known unread shows as a number. Unknown-only unread surfaces as
-      // the low-key "SP" hint — deliberately not numeric, a spam wave must
-      // not inflate the counter. While the spam-mode shield is up, unknown-DM
-      // signals are muted entirely: no toast, no "SP" hint.
-      const spamMuted = DMToastNotifier.isSpamModeActive();
-      if (counts.known > 0) {
-        this.badgeElement.textContent =
-          counts.known > 99 ? '99+' : counts.known.toString();
-        this.badgeElement.classList.remove(this.spamClass);
-        this.show();
-      } else if (counts.unknown > 0 && !spamMuted) {
+      // Three states: "SP" while the Sus Spam tab actually holds entries
+      // (a spam warning, never numeric); otherwise the SUM of unread
+      // Known + Unknown DMs; otherwise no diode at all.
+      const susCount = (await dmsApi?.getSusSpamConversationCount()) ?? 0;
+      const unreadTotal = counts.known + counts.unknown;
+      if (susCount > 0) {
         this.badgeElement.textContent = 'SP'; // i18n-ok — language-neutral abbreviation, like the 99+ cap
         this.badgeElement.classList.add(this.spamClass);
+        this.show();
+      } else if (unreadTotal > 0) {
+        this.badgeElement.textContent =
+          unreadTotal > 99 ? '99+' : unreadTotal.toString();
+        this.badgeElement.classList.remove(this.spamClass);
         this.show();
       } else {
         this.hide();

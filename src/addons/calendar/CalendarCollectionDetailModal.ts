@@ -64,6 +64,9 @@ export class CalendarCollectionDetailModal {
           }
         </div>
         <div class="l-row"></div>
+        <div class="l-row">
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="close">${_('Close')}</button>
+        </div>
       </div>
     `;
 
@@ -84,6 +87,9 @@ export class CalendarCollectionDetailModal {
       ?.addEventListener('click', () => {
         void this.openEditor();
       });
+    content
+      .querySelector('[data-action="close"]')
+      ?.addEventListener('click', () => ModalService.getInstance().hide());
   }
 
   private async loadEvents(slot: HTMLElement): Promise<void> {

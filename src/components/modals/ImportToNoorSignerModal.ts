@@ -36,7 +36,6 @@ export class ImportToNoorSignerModal {
       title: _('Secure Your Key'),
       content,
       width: '450px',
-      showCloseButton: true,
       closeOnOverlay: false,
       closeOnEsc: true,
     });

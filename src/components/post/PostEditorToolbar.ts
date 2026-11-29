@@ -13,6 +13,7 @@ import { LazyModuleApi } from '../../core/LazyModuleApi';
 import type { MediaModuleApi } from '../../modules/media/contracts';
 import { SystemLogger } from '../../services/SystemLogger';
 import { ModalService } from '../../services/ModalService';
+import { escapeHtml } from '../../helpers/escapeHtml';
 import { EmojiPicker, type CustomEmojiEntry } from '../emoji/EmojiPicker';
 import { AddonLoader } from '../../addons/AddonLoader';
 import { GifPicker } from '../gif/GifPicker';
@@ -48,6 +49,28 @@ export interface PostEditorToolbarConfig {
 }
 
 export class PostEditorToolbar {
+  /** Close footer for error modals (the header × is gone app-wide). `_()` is runtime-only, so a method, not a static. */
+  private errorFooter(): string {
+    return `
+    <div class="l-row--right">
+      <button class="btn-v2 btn-v2--outline" data-action="close" type="button">${_('Close')}</button>
+    </div>
+  `;
+  }
+
+  /** Shared upload-error modal: message + Close footer, wired on show. */
+  private showUploadErrorModal(title: string, messageHtml: string): void {
+    this.modalService.show({
+      title,
+      content: `<div class="upload-error">${messageHtml}${this.errorFooter()}</div>`,
+    });
+    setTimeout(() => {
+      document
+        .querySelector('[data-modal-root] [data-action="close"]')
+        ?.addEventListener('click', () => this.modalService.hide());
+    }, 0);
+  }
+
   private config: PostEditorToolbarConfig;
   private mediaApi = new LazyModuleApi<MediaModuleApi>('media');
   private systemLogger: SystemLogger;
@@ -275,11 +298,10 @@ export class PostEditorToolbar {
       const api = this.mediaApi.get();
       if (!api) {
         this.systemLogger.error('PostEditorToolbar', 'Media module not loaded');
-        this.modalService.show({
-          title: _('Upload Failed'),
-          content: `<p>${_('Media module is not available. Please try again later.')}</p>`,
-          showCloseButton: true,
-        });
+        this.showUploadErrorModal(
+          _('Upload Failed'),
+          `<p>${_('Media module is not available. Please try again later.')}</p>`
+        );
         return;
       }
 
@@ -301,11 +323,10 @@ export class PostEditorToolbar {
             'PostEditorToolbar',
             `Upload failed: ${result.error}`
           );
-          this.modalService.show({
-            title: _('Upload Failed'),
-            content: `<p>${result.error || _('Unknown error occurred')}</p>`,
-            showCloseButton: true,
-          });
+          this.showUploadErrorModal(
+            _('Upload Failed'),
+            `<p>${escapeHtml(result.error || _('Unknown error occurred'))}</p>`
+          );
         }
       } else {
         // Multiple files upload
@@ -328,11 +349,10 @@ export class PostEditorToolbar {
         const failures = results.filter(r => !r.success);
         if (failures.length > 0) {
           const errorMessages = failures.map(r => r.error).join('<br>');
-          this.modalService.show({
-            title: _('Some Uploads Failed'),
-            content: `<p>${tn('1 file failed:', '%s files failed:', failures.length)}</p><p style="font-size: 0.9rem;">${errorMessages}</p>`,
-            showCloseButton: true,
-          });
+          this.showUploadErrorModal(
+            _('Some Uploads Failed'),
+            `<p>${tn('1 file failed:', '%s files failed:', failures.length)}</p><p style="font-size: 0.9rem;">${errorMessages}</p>`
+          );
         }
       }
     } catch (error) {
@@ -341,11 +361,10 @@ export class PostEditorToolbar {
         'PostEditorToolbar',
         `Upload error: ${String(error)}`
       );
-      this.modalService.show({
-        title: _('Upload Failed'),
-        content: `<p>${_('Upload failed. Please try again.')}</p>`,
-        showCloseButton: true,
-      });
+      this.showUploadErrorModal(
+        _('Upload Failed'),
+        `<p>${_('Upload failed. Please try again.')}</p>`
+      );
     } finally {
       // Restore button state
       uploadBtn.disabled = false;

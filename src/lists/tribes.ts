@@ -2737,7 +2737,6 @@ export class TribeManager {
         </div>
       `,
       width: '400px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });
@@ -2945,7 +2944,6 @@ export class TribeManager {
       title: _('Add Members to Tribe'),
       content: container,
       width: '450px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
       onClose: () => {
