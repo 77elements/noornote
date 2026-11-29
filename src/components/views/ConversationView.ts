@@ -276,9 +276,7 @@ export class ConversationView extends View {
           placeholder="${_('Type a message...')}"
           rows="1"
         ></textarea>
-        <button class="btn-v2 btn-v2--filled conversation-view__send-btn" disabled>
-          <svg width="20" height="20"><use href="#icon-send"/></svg>
-        </button>
+        <button class="btn-v2 btn-v2--filled conversation-view__send-btn" disabled>${_('Send')}</button>
         <div class="conversation-view__toolbar">
           <button
             class="btn-v2 btn-v2--circle btn-v2--light conversation-view__emoji-btn"

@@ -215,7 +215,10 @@
 // Full-width interactive menu item (dropdown menu + note menu).
 @mixin menu-item-base {
   display: grid;
-  grid-auto-flow: column;
+  // Icon left, label left-aligned, trailing checkmark right. Explicit
+  // columns — bare auto tracks would stretch on wide menus and push the
+  // label toward the middle (centered-looking items in the DM menu).
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: calc($gap * 0.75);
   width: 100%;
