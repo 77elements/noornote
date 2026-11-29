@@ -137,6 +137,10 @@
     z-index: $z-sticky;
   }
 
+  // Equal specificity with the v2 ring rule in _nn-dropdown.scss is handled
+  // by the top-level rule below (same :not() shape as the icon-variant rule
+  // there — the two exclusions count as classes).
+
   .nn-dropdown__trigger {
     display: inline-block;
     padding: 0;
@@ -144,4 +148,19 @@
     border: none;
     cursor: pointer;
   }
+}
+
+// The pill's surface must reach the v2 trigger ring: the ring rule in
+// _nn-dropdown.scss (.nn-dropdown:not(.reaction-menu):not(.isl-repost-menu)
+// .nn-dropdown__trigger, 0-4-0) otherwise keeps its 12px padding and opaque
+// trigger background between ring and pill — a double background. This rule
+// mirrors the :not() shape (the exclusions count as classes — same pattern
+// as the icon-variant rule there) and main.scss imports zaps-list after
+// nn-dropdown, so this later tie wins: zero padding + transparent trigger
+// background, the badge's own surface runs up to the accent ring.
+.zap-menu:not(.reaction-menu):not(.isl-repost-menu) .nn-dropdown__trigger {
+  padding: 0;
+  background: none;
+  border-radius: $radius-pill;
+  line-height: normal;
 }
