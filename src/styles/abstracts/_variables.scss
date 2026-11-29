@@ -194,7 +194,8 @@ $theme-palettes: (
     'color-2': #e2d8c8,
     'color-3': #8a7fa0,
     'color-4': #c2447e,
-    'color-5': #2a2438,
+    // 3× 10% lighter than the original #2a2438 (mixed toward white).
+    'color-5': #63606e,
     'color-6': #7dd87d,
     'surface-tint': rgba($color-black, 0.06),
     'color-logo-start': #c2447e,
