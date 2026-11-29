@@ -15,6 +15,7 @@ import {
   type ThreadContext,
 } from '../../modules/single-note/contracts';
 import { UserProfileService } from '../../services/UserProfileService';
+import { ContentProcessor } from '../../services/ContentProcessor';
 import { Router } from '../../services/Router';
 import { getViewNavigationController } from '../../services/ViewNavigationController';
 import { truncateNoteContent } from '../../helpers/truncateNoteContent';
@@ -243,37 +244,12 @@ export class ThreadContextIndicator {
         this.router.navigate(route);
       };
     } else {
-      // Regular note: resolve mentions, truncate body
-      const mentionedProfiles = new Map<
-        string,
-        import('../../services/UserProfileService').UserProfile
-      >();
-      const npubMatches = content.match(
-        /nostr:npub1[023456789acdefghjklmnpqrstuvwxyz]{58}/gi
-      );
-      if (npubMatches) {
-        await Promise.all(
-          npubMatches.map(async match => {
-            try {
-              const npub = match.replace('nostr:', '');
-              const { decodeNip19 } = await import(
-                '../../services/NostrToolsAdapter'
-              );
-              const decoded = decodeNip19(npub);
-              if (decoded.type === 'npub') {
-                const mentionProfile =
-                  await this.userProfileService.getUserProfile(decoded.data);
-                mentionedProfiles.set(decoded.data, mentionProfile);
-              }
-            } catch (_err) {
-              /* ignore */
-            }
-          })
-        );
-      }
-
+      // Regular note: resolve mentions, truncate body. Single resolver —
+      // chips render instantly as skeletons when the profile is not cached
+      // and self-heal via the MentionChipRegistry; no per-item profile
+      // awaits before render.
       const profileResolver = (hexPubkey: string) =>
-        mentionedProfiles.get(hexPubkey) || null;
+        ContentProcessor.getInstance().getNonBlockingProfile(hexPubkey);
       const contentWithMentions = npubToUsername(
         content,
         'html-multi',

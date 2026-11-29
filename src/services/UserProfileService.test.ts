@@ -29,7 +29,7 @@ vi.mock('./ProfileStore', () => ({
   profileStore: {
     saveMany: vi.fn(),
     loadAll: vi.fn(async () => new Map()),
-    get: vi.fn(async () => null),
+    getWithAge: vi.fn(async () => null),
     delete: vi.fn(),
     wipePersisted: vi.fn(),
   },
@@ -79,7 +79,7 @@ import { profileStore } from './ProfileStore';
 const store = profileStore as unknown as {
   saveMany: ReturnType<typeof vi.fn>;
   loadAll: ReturnType<typeof vi.fn>;
-  get: ReturnType<typeof vi.fn>;
+  getWithAge: ReturnType<typeof vi.fn>;
   delete: ReturnType<typeof vi.fn>;
   wipePersisted: vi.Mock;
 };
@@ -96,7 +96,7 @@ describe('UserProfileService (cache semantics)', () => {
   beforeEach(() => {
     orch.fetchProfile.mockReset();
     orch.fetchMultipleProfiles.mockReset();
-    store.get.mockReset().mockResolvedValue(null);
+    store.getWithAge.mockReset().mockResolvedValue(null);
     // fresh singleton per test — UserProfileService.instance is private,
     // so reset through clearCache + a new reference is not possible; instead
     // reuse one instance and clear all mutable state.
@@ -214,7 +214,7 @@ describe('UserProfileService (ProfileStore integration)', () => {
     orch.fetchProfile.mockReset();
     orch.fetchMultipleProfiles.mockReset();
     store.loadAll.mockReset().mockResolvedValue(new Map());
-    store.get.mockReset().mockResolvedValue(null);
+    store.getWithAge.mockReset().mockResolvedValue(null);
     service = UserProfileService.getInstance();
     service.clearCache();
     vi.useFakeTimers();
@@ -240,6 +240,43 @@ describe('UserProfileService (ProfileStore integration)', () => {
     await service.getUserProfile(PK);
     vi.advanceTimersByTime(2000);
     expect(store.saveMany).not.toHaveBeenCalled();
+  });
+
+  it('a stale persisted profile is SERVED (stale ≠ miss) and refreshed in the background', async () => {
+    // Store has a week-old profile — the old behavior skipped it (cold relay
+    // round-trip, blank chips). It must serve instantly and quietly refresh.
+    store.getWithAge.mockResolvedValue({
+      profile: realProfile(PK, 'week-old-name'),
+      stale: true,
+    });
+    orch.fetchProfile.mockResolvedValue(realProfile(PK, 'fresh-name'));
+
+    const updates: string[] = [];
+    const unsub = service.subscribeToAnyProfileUpdate((_pk, p) =>
+      updates.push(p.name ?? '(none)')
+    );
+
+    const served = await service.getUserProfile(PK);
+    expect(served.name).toBe('week-old-name'); // instant, no relay wait
+    expect(orch.fetchProfile).toHaveBeenCalledTimes(1); // background refresh armed
+
+    await vi.waitFor(() => {
+      expect(updates).toContain('fresh-name'); // notify on refreshed data
+    });
+    const cached = service.getCachedProfile(PK);
+    expect(cached?.name).toBe('fresh-name');
+    unsub();
+  });
+
+  it('a FRESH persisted profile is served without any background refresh', async () => {
+    store.getWithAge.mockResolvedValue({
+      profile: realProfile(PK, 'fresh-from-store'),
+      stale: false,
+    });
+
+    await service.getUserProfile(PK);
+
+    expect(orch.fetchProfile).not.toHaveBeenCalled();
   });
 
   it('warmFromStore fills the LRU and notifies for display-bearing entries', async () => {
@@ -348,7 +385,7 @@ describe('UserProfileService (self-healing resolve retries)', () => {
     // EventBus 'relay:connected' handler registration from the constructor.
     orch.fetchProfile.mockReset();
     orch.fetchMultipleProfiles.mockReset();
-    store.get.mockReset().mockResolvedValue(null);
+    store.getWithAge.mockReset().mockResolvedValue(null);
     service = UserProfileService.getInstance();
     service.clearCache();
     vi.useFakeTimers();

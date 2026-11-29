@@ -110,6 +110,13 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // profile-blinking interval runs while the recognition window is active.
   // +1 (2026-11-28): RelayConfig.ts — 30-min relay-list
   // consent check (see knownIntervalOrigins rationale).
+  // NOTE (2026-11-29): the MentionChipRegistry adds ONE always-on document
+  // MutationObserver (not an interval — invisible to this guard by design).
+  // Rationale: single delegated hydration point for every mention chip in
+  // every view; callback cost is a cheap [data-mention][data-loading] check
+  // on inserted nodes only (mentions are rare in feeds). The registry's
+  // blinker sweep interval replaces the one that previously lived in
+  // ContentProcessor (same 20 s pattern, lazy-started, self-stopping).
   maxIntervals: 27,
   knownIntervalOrigins: [
     {

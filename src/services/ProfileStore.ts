@@ -131,12 +131,17 @@ class ProfileStore {
   }
 
   /**
-   * Single-key read for the fetch path: resolves one non-expired persisted
-   * profile (or null). Lets UserProfileService serve a cache miss from the
-   * store in a few milliseconds instead of racing the relay boot — the same
-   * memory → IndexedDB → network order other clients use for events.
+   * Single-key read for the fetch path: resolves one persisted profile —
+   * INCLUDING expired ones (flagged via `stale`). Lets UserProfileService
+   * serve a cache miss from the store in a few milliseconds instead of
+   * racing the relay boot; staleness is reported so the caller can serve
+   * instantly AND refresh in the background (stale ≠ miss — a week-old name
+   * is still a name; silently dropping it forced a cold relay round-trip
+   * and blank chips).
    */
-  public async get(pubkey: string): Promise<UserProfile | null> {
+  public async getWithAge(
+    pubkey: string
+  ): Promise<{ profile: UserProfile; stale: boolean } | null> {
     try {
       const db = await this.ensureDb();
       if (!db) return null;
@@ -144,8 +149,10 @@ class ProfileStore {
         | PersistedProfile
         | undefined;
       if (!entry) return null;
-      if (Date.now() - entry.savedAt > PROFILE_TTL_MS) return null;
-      return entry.profile;
+      return {
+        profile: entry.profile,
+        stale: Date.now() - entry.savedAt > PROFILE_TTL_MS,
+      };
     } catch {
       return null;
     }

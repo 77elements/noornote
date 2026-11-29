@@ -7,7 +7,7 @@ import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { LazyModuleApi } from '../../core/LazyModuleApi';
 import { _, tp } from '../../i18n';
 import type { NotificationType } from '../../services/orchestration/NotificationsOrchestrator';
-import { UserProfileService } from '../../services/UserProfileService';
+import { ContentProcessor } from '../../services/ContentProcessor';
 import { Router } from '../../services/Router';
 import { getViewNavigationController } from '../../services/ViewNavigationController';
 import { TypedEventBus } from '../../core/TypedEventBus';
@@ -62,7 +62,6 @@ export interface NotificationItemOptions {
 
 export class NotificationItem {
   private element: HTMLElement;
-  private userProfileService: UserProfileService;
   private authService: AuthService;
   private reactionsApi = new LazyModuleApi<ReactionsModuleApi>('reactions');
   private _notificationsApi?: NotificationsModuleApi | null;
@@ -83,7 +82,6 @@ export class NotificationItem {
   private zapsList: ZapsList | null = null;
 
   constructor(options: NotificationItemOptions) {
-    this.userProfileService = UserProfileService.getInstance();
     this.authService = AuthService.getInstance();
     this.options = options;
     this.element = this.createElement();
@@ -1088,32 +1086,16 @@ export class NotificationItem {
         } else if (originalEvent && originalEvent.content) {
           const content = originalEvent.content;
 
-          // Load profiles from 'p' tags
-          const profiles = new Map<
-            string,
-            import('../../services/UserProfileService').UserProfile
-          >();
-          const pTags =
-            originalEvent.tags?.filter((t: string[]) => t[0] === 'p') || [];
-          for (const tag of pTags) {
-            const tagPubkey = tag[1];
-            if (!tagPubkey) continue;
-            try {
-              const profile =
-                await this.userProfileService.getUserProfile(tagPubkey);
-              profiles.set(tagPubkey, profile);
-            } catch {
-              /* ignore */
-            }
-          }
-
-          // Truncate plain text FIRST, THEN resolve mentions with loaded profiles
+          // Single resolver (MentionChipRegistry hydrates any placeholder
+          // chip when the profile arrives) — no per-notification profile
+          // await storm, chips render instantly.
           const truncatedPlain =
             content.length > 150 ? `${content.slice(0, 150)}...` : content;
           const withMentions = npubToUsername(
             escapeHtml(truncatedPlain),
             'html-multi',
-            (hex: string) => profiles.get(hex) || null
+            (hex: string) =>
+              ContentProcessor.getInstance().getNonBlockingProfile(hex)
           );
 
           if (contextElement) contextElement.innerHTML = withMentions;

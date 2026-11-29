@@ -24,6 +24,7 @@ import { RelayConsentModal } from './components/relays/RelayConsentModal';
 import { RelayConfig } from './services/RelayConfig';
 import { FontSizeService } from './services/FontSizeService';
 import { ThemeService } from './services/ThemeService';
+import { MentionChipRegistry } from './helpers/MentionChipRegistry';
 import {
   initDiagnosticLogger,
   destroyDiagnosticLogger,
@@ -122,6 +123,12 @@ export class App {
     CollapsibleManager.init();
     FontSizeService.getInstance();
     ThemeService.getInstance();
+
+    // Self-healing mention chips: one delegated observer hydrates EVERY
+    // a[data-mention][data-loading] chip inserted anywhere (all views, cached
+    // HTML, addons) and subscribes it to UserProfileService — chips can never
+    // stick on "…" regardless of render path. docs/todos/mention-chip-architecture.md
+    MentionChipRegistry.getInstance().init();
 
     // DM toasts on incoming DMs from unknown senders (they land in the
     // Unknown tab; known senders only bump the sidebar diode). Singleton
