@@ -65,6 +65,11 @@ export class Timeline extends View {
         }
         this._timelineApi = api;
       }
+      // Lifecycle teardown/control must never fire through the throwing
+      // lazy proxy — hand the real API over the moment it exists. Optional
+      // chaining: on the sync path the manager is not built yet (the
+      // constructor then passes the already-resolved API directly).
+      this.lifecycleManager?.setTimelineApi(this._timelineApi);
       return this._timelineApi;
     })();
     return this.timelineApiPromise;
@@ -180,10 +185,12 @@ export class Timeline extends View {
       rootMargin: '0px 0px 1500px 0px',
     });
 
-    // Initialize managers
+    // Initialize managers. The lifecycle manager starts with the resolved
+    // API when the module was already up (sync path above) and null during
+    // the login race — ensureTimelineApi() hands the API over on resolution.
     this.stateManager = new TimelineStateManager();
     this.lifecycleManager = new TimelineLifecycleManager(
-      lazyApi,
+      this._timelineApi,
       this.infiniteScroll
     );
     this.uiStateHandler = new TimelineUIStateHandler(this.element);

@@ -83,10 +83,10 @@ export class BunkerSignerManager extends Nip46BaseManager {
         relays: this.signer.relayUrls,
       });
 
-      // Pre-set userPubkey to bunkerPubkey for hardware signers
-      if (!this.signer.userPubkey && bunkerPubkey) {
-        this.signer.userPubkey = bunkerPubkey;
-      }
+      // NOTE: userPubkey is NOT pre-set to bunkerPubkey anymore. The URI
+      // pubkey is the signer's LOCAL connection key (Amber generates a
+      // fresh keypair per connection) — the identity comes from
+      // get_public_key after the connect ack (resolveUserPubkey below).
 
       // Set NIP-04 for the initial connect handshake (don't lock yet --
       // NDK's parseEvent needs to detect the response encryption format)
@@ -94,7 +94,10 @@ export class BunkerSignerManager extends Nip46BaseManager {
 
       await this.subscribeAndConnect(30000, 'Bunker connect');
 
-      const npub = hexToNpub(bunkerPubkey!);
+      // Ask the signer who it signs for; hardware signers without
+      // get_public_key fall back to the URI pubkey (their account key).
+      const userPubkey = await this.resolveUserPubkey(bunkerPubkey!);
+      const npub = hexToNpub(userPubkey);
       if (!npub) {
         return { success: false, error: 'Failed to convert pubkey to npub' };
       }
@@ -111,7 +114,7 @@ export class BunkerSignerManager extends Nip46BaseManager {
       localStorage.setItem(NIP46_STORAGE_KEY, signerPayload);
 
       nip46Log.info('Authentication successful');
-      return { success: true, npub, pubkey: bunkerPubkey! };
+      return { success: true, npub, pubkey: userPubkey };
     } catch (error: unknown) {
       this.signer = null;
       const msg =

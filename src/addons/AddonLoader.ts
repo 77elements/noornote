@@ -529,6 +529,9 @@ export class AddonLoader {
       pubkey: this.currentPubkey,
       durationMs: initDur,
     });
+    // Cross-references to runtime objects (FocusStage widget hosts) must
+    // re-resolve — the account-switch re-init replaced every instance.
+    this.eventBus.emit('addons:runtime-ready', { id: entry.id });
   }
 
   private async runDestroy(entry: AddonLoaderEntry): Promise<void> {

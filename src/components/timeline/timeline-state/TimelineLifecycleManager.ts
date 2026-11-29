@@ -14,15 +14,33 @@ import { NnDropdown } from '../../ui/NnDropdown';
 import { NoteHeader } from '../../ui/NoteHeader';
 
 export class TimelineLifecycleManager {
-  private timelineApi: TimelineModuleApi;
+  /**
+   * Null until the timeline module has resolved. A TV mounted during the
+   * login race holds null here — its pause/destroy must not touch the
+   * lazy API proxy (which throws on unresolved access and, as an
+   * unhandled rejection, used to kill the whole re-render leaving an
+   * empty timeline).
+   */
+  private timelineApi: TimelineModuleApi | null;
   private infiniteScroll: InfiniteScroll;
   private refreshButton: RefreshButton | null = null;
   private viewDropdown: NnDropdown | null = null;
   private noteHeaders: Map<string, NoteHeader> = new Map();
 
-  constructor(timelineApi: TimelineModuleApi, infiniteScroll: InfiniteScroll) {
+  constructor(
+    timelineApi: TimelineModuleApi | null,
+    infiniteScroll: InfiniteScroll
+  ) {
     this.timelineApi = timelineApi;
     this.infiniteScroll = infiniteScroll;
+  }
+
+  /**
+   * Hand the resolved module API over once ensureTimelineApi() kept its
+   * promise — polling teardown/control becomes active from then on.
+   */
+  setTimelineApi(api: TimelineModuleApi): void {
+    this.timelineApi = api;
   }
 
   /**
@@ -50,7 +68,7 @@ export class TimelineLifecycleManager {
    * Pause background tasks (polling, subscriptions) when navigating away
    */
   pause(): void {
-    this.timelineApi.stopPolling();
+    this.timelineApi?.stopPolling();
     this.infiniteScroll.disconnect();
   }
 
@@ -68,8 +86,9 @@ export class TimelineLifecycleManager {
     applyWordFilter: boolean = true,
     sourceKind?: 'following' | 'authors'
   ): void {
-    // Restart polling if we have events
-    if (newestTimestamp > 0) {
+    // Restart polling if we have events (and the module API resolved —
+    // a login-race TV has no api yet and nothing to restart).
+    if (newestTimestamp > 0 && this.timelineApi) {
       this.timelineApi.startPolling(
         followingPubkeys,
         newestTimestamp,
@@ -98,8 +117,9 @@ export class TimelineLifecycleManager {
    * Cleanup resources
    */
   destroy(): void {
-    // Stop polling
-    this.timelineApi.stopPolling();
+    // Stop polling (no-op while the module API is unresolved — nothing
+    // was ever polling in a login-race TV).
+    this.timelineApi?.stopPolling();
 
     // Disconnect infinite scroll
     this.infiniteScroll.disconnect();

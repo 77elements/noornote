@@ -179,7 +179,11 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
 // has NO in-flow height (the auth slot is absolute) — without the
 // height the slot collapses to the padding box and clips the card to a
 // sliver (paint + hit-testing die with it).
-.focus-shell:has(.focus-stage__auth:not(:empty)) {
+// Boot auth gate (focus-shell--auth-route, set by the stage at mount()):
+// same chrome-hiding as a filled auth slot — a reload on /login must not
+// flash the SV between shell mount and the auth card mounting.
+.focus-shell:has(.focus-stage__auth:not(:empty)),
+.focus-shell--auth-route {
   // The ED-b is a shell child (object settings drawer, rides the bottom
   // rim with its tab) — its tab would cover the auth card's bottom link.
   > .focus-drawer {
@@ -1314,9 +1318,11 @@ aside.focus-sidebar section.meta {
 // the composer bar.
 .focus-sv-hint {
   // nn-tooltip is a hover popup (hidden, no pointer events) — this one
-  // is a persistent, interactive hint card.
+  // is a persistent, interactive hint card. CLICK-TRANSPARENT by rule:
+  // the bubble floats above dropdowns (z of nn-tooltip) and must never
+  // eat their clicks — only close button + checkbox stay interactive.
   visibility: visible;
-  pointer-events: auto;
+  pointer-events: none;
   top: auto;
   left: auto;
   right: $gap;
@@ -1325,6 +1331,12 @@ aside.focus-sidebar section.meta {
   padding: $gap;
   display: grid;
   gap: calc($gap / 2);
+
+  button,
+  input,
+  .nn-checkbox {
+    pointer-events: auto;
+  }
 
   // Header row: globally a plain block element (no styles in
   // _tooltip.scss) — the layout comes hint-scoped and grid-based:

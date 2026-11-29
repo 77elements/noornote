@@ -51,6 +51,9 @@ export class TimelineView extends View {
   private userLoginSubscriptionId: string | null = null;
   private isRendering: boolean = false;
   private pendingRerender: boolean = false;
+  /** The login pubkey that requested the deferred rerender — render()
+   * cancels the pending rebuild when it already built with this account. */
+  private pendingLoginPubkey: string | null = null;
   // Tab-row rebuild serialization: several tribe:updated events can fire
   // in quick succession (e.g. folder create emits twice). Interleaved
   // async rebuilds would corrupt this.tabs (core tabs pushed sync, tribe
@@ -97,7 +100,17 @@ export class TimelineView extends View {
         if (data.pubkey !== this.userPubkey) {
           this.userPubkey = data.pubkey;
           this.currentTabId = 'timeline'; // Reset to Timeline tab
-          this.rerender();
+          if (this.isRendering) {
+            // Deferred: remember WHICH login asked — the in-flight render
+            // awaited auth init and may already have built with this very
+            // account (boot session-restore). render() then cancels the
+            // duplicate instead of building the whole timeline twice
+            // (double flash, doubled load time).
+            this.pendingRerender = true;
+            this.pendingLoginPubkey = data.pubkey;
+          } else {
+            this.rerender();
+          }
         }
       }
     );
@@ -166,6 +179,7 @@ export class TimelineView extends View {
     // Prevent parallel render calls
     this.isRendering = true;
     this.pendingRerender = false;
+    this.pendingLoginPubkey = null;
 
     // Wait for auth service to initialize (handles session restore)
     await this.authService.waitForInitialization();
@@ -209,11 +223,18 @@ export class TimelineView extends View {
     // Done rendering
     this.isRendering = false;
 
-    // If rerender was requested during render, do it now
+    // If rerender was requested during render, do it now — unless the
+    // deferred request was a login whose account the render ALREADY used
+    // (auth init resolved mid-render): the rebuild would be a pure
+    // duplicate of what is on screen.
     if (this.pendingRerender) {
       logger.info('TimelineView', 'Processing deferred rerender');
+      const duplicateLogin =
+        this.pendingLoginPubkey !== null &&
+        this.pendingLoginPubkey === this.userPubkey;
       this.pendingRerender = false;
-      this.rerender();
+      this.pendingLoginPubkey = null;
+      if (!duplicateLogin) this.rerender();
     }
   }
 
@@ -473,6 +494,10 @@ export class TimelineView extends View {
       timelineContainer.innerHTML = '';
       timelineContainer.appendChild(this.timeline.getElement());
     }
+    // The stage portals the refresh controls into the FV header — the
+    // observer path misses rebuilds (login rerender), this is the
+    // deterministic ping that the controls now exist.
+    this.eventBus.emit('focus:surface-controls-mounted');
   }
 
   /** Carry the shared relay filter (AppState.timeline.selectedRelay —

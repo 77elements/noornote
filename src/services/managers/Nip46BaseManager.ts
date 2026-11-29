@@ -16,9 +16,11 @@
  * design.
  */
 
-import {
+import NDK, {
   NDKNip46Signer,
+  NDKRelaySet,
   NDKUser,
+  type NDKRelay,
   type NostrEvent,
   type NDKRpcResponse,
 } from '@nostr-dev-kit/ndk';
@@ -33,6 +35,12 @@ const RELAY_STATUS_CONNECTED = 5;
 
 // Circuit breaker: reject immediately instead of waiting for timeouts
 const CIRCUIT_COOLDOWN_MS = 30_000;
+
+// Amethyst scheme (BunkerLoginUseCase): never send a connect request into
+// a relay socket that is not actually open — wait for one live relay
+// first. A request published into a dead socket is queued by NDK forever
+// ("Relay not connected, waiting…") and was the boot publish-storm source.
+const RELAY_CONNECT_WAIT_MS = 10_000;
 
 // Technical debug logger (DevTools console only)
 export const nip46Log = {
@@ -56,9 +64,21 @@ const sysLog = () => SystemLogger.getInstance();
 interface Nip46RpcInternals {
   subscribe(filter: { kinds: number[]; '#p': string[] }): Promise<unknown>;
   pool?: {
-    relays: Map<string, { status: number; disconnect(): void }>;
+    relays: Map<
+      string,
+      {
+        status: number;
+        disconnect(): void;
+        on(event: string, cb: () => void): void;
+        off(event: string, cb: () => void): void;
+      }
+    >;
     connect(timeoutMs?: number): Promise<void>;
   };
+  /** NDKNostrRpc's publish target for every RPC request (public field). */
+  relaySet?: { relays: Set<NDKRelay> };
+  /** NDKNostrRpc's public ndk back-reference. */
+  ndk: NDK;
   encryptionType: 'nip04' | 'nip44';
 }
 
@@ -77,6 +97,15 @@ export interface NostrConnectSession {
 
 export abstract class Nip46BaseManager {
   protected signer: NDKNip46Signer | null = null;
+  /** In-flight connect handshake — parallel guardRpcReady callers (boot
+   * decrypt/decrypt waves) share ONE handshake instead of each firing
+   * their own connect publish into a not-yet-working RPC relay set
+   * (22 parallel handshakes = publish-storm against dead RPC relays). */
+  private connectInFlight: Promise<void> | null = null;
+  /** 24133 response subscription alive? subscribeAndConnect() and the
+   * ensureRpcRelayConnected() reconnect path would otherwise stack
+   * duplicate subscriptions (each replays every response). */
+  private rpcSubscribed = false;
 
   // NIP-46 session state: connect handshake completed?
   private sessionEstablished = false;
@@ -117,6 +146,7 @@ export abstract class Nip46BaseManager {
   protected stopSignerAndPool(signer: NDKNip46Signer): void {
     signer.stop();
     this.sessionEstablished = false;
+    this.rpcSubscribed = false;
     const rpc = signer.rpc as unknown as Nip46RpcInternals;
     if (rpc.pool) {
       for (const relay of rpc.pool.relays.values()) {
@@ -211,11 +241,18 @@ export abstract class Nip46BaseManager {
         throw new Error('No relay connected after timeout');
       }
 
-      const localUser = await this.signer!.localSigner.user();
-      await rpc.subscribe({
-        kinds: [24133],
-        '#p': [localUser.pubkey],
-      });
+      // Dead relays must not sit in the publish set — NDK queues RPC
+      // requests on them forever (see RELAY_CONNECT_WAIT_MS note).
+      this.restrictRelaySetToConnected();
+
+      if (!this.rpcSubscribed) {
+        const localUser = await this.signer!.localSigner.user();
+        await rpc.subscribe({
+          kinds: [24133],
+          '#p': [localUser.pubkey],
+        });
+        this.rpcSubscribed = true;
+      }
 
       // Relay reconnected, but NIP-46 session needs re-establishment
       this.sessionEstablished = false;
@@ -225,6 +262,71 @@ export abstract class Nip46BaseManager {
       this.openCircuit();
       throw new Error('Remote signer relay is not reachable');
     }
+  }
+
+  /**
+   * Amethyst scheme: block until at least one RPC relay socket is REALLY
+   * open (or fail fast). Kicks off pool.connect() itself so callers don't
+   * need to distinguish cold-start from reconnect.
+   */
+  private async waitUntilRpcRelayConnected(timeoutMs: number): Promise<void> {
+    const rpc = this.signer!.rpc as unknown as Nip46RpcInternals;
+    const pool = rpc.pool;
+    if (!pool) throw new Error('RPC relay pool unavailable');
+    if (this.hasConnectedRelay(pool)) return;
+
+    void pool.connect(timeoutMs).catch(() => undefined);
+
+    await new Promise<void>((resolve, reject) => {
+      const relays = Array.from(pool.relays.values());
+      let settled = false;
+      const cleanup = () => {
+        clearTimeout(timer);
+        for (const relay of relays) relay.off('connect', onConnect);
+      };
+      const onConnect = () => {
+        if (settled || !this.hasConnectedRelay(pool)) return;
+        settled = true;
+        cleanup();
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error(`No RPC relay connected within ${timeoutMs / 1000}s`));
+      }, timeoutMs);
+      for (const relay of relays) relay.on('connect', onConnect);
+      onConnect(); // race: a relay may have opened while we set up
+    });
+  }
+
+  /**
+   * Amethyst scheme step 2: publish RPC requests ONLY to relays that are
+   * actually connected. Dead relays in NDK's relaySet hold every publish
+   * until the socket opens — they must never receive requests. One live
+   * relay is enough for NIP-46 (the signer listens on all of them); a
+   * later-widening is unnecessary complexity, the reconnect path
+   * re-restricts anyway.
+   */
+  private restrictRelaySetToConnected(): void {
+    const rpc = this.signer!.rpc as unknown as Nip46RpcInternals;
+    const pool = rpc.pool;
+    if (!pool || !rpc.relaySet) return;
+
+    const connected = Array.from(pool.relays.values()).filter(
+      relay => relay.status >= RELAY_STATUS_CONNECTED
+    ) as unknown as NDKRelay[];
+    if (connected.length === 0) return;
+    if (connected.length === rpc.relaySet.relays.size) return;
+
+    rpc.relaySet = new NDKRelaySet(
+      new Set(connected),
+      rpc.ndk
+    ) as unknown as NonNullable<Nip46RpcInternals['relaySet']>;
+    nip46Log.info(
+      `RPC publish set restricted to ${connected.length} connected relay(s)`
+    );
   }
 
   /**
@@ -276,11 +378,21 @@ export abstract class Nip46BaseManager {
       nip46Log.info(
         'NIP-46 session not established, attempting connect handshake...'
       );
+      // Share the handshake: parallel encrypt/decrypt callers must not
+      // each start their own connect publish (publish-storm).
+      if (!this.connectInFlight) {
+        this.connectInFlight = this.subscribeAndConnect(15000, 'Lazy connect')
+          .then(() => {
+            this.sessionEstablished = true;
+            sysLog().success('Auth', 'Remote signer connected');
+          })
+          .finally(() => {
+            this.connectInFlight = null;
+          });
+      }
       try {
-        await this.subscribeAndConnect(15000, 'Lazy connect');
-        this.sessionEstablished = true;
-        sysLog().success('Auth', 'Remote signer connected');
-      } catch (err) {
+        await this.connectInFlight;
+      } catch {
         this.openCircuit();
         throw new Error(
           'Remote signer not responding, please check that it is running'
@@ -364,16 +476,17 @@ export abstract class Nip46BaseManager {
     return this.signer !== null;
   }
 
-  public hasStoredSession(): boolean {
-    return localStorage.getItem(NIP46_STORAGE_KEY) !== null;
-  }
-
   // ── Connect handshake ─────────────────────────────────────────────
 
   /**
    * Subscribe to RPC responses, send a 'connect' request, and wait
    * for the remote signer to confirm (result === secret or 'ack').
    * Shared by restoreSession() and BunkerSignerManager.authenticate().
+   *
+   * Amethyst scheme: wait for a live relay socket FIRST (fast-fail
+   * instead of NDK queueing the request on dead relays forever), then
+   * publish only to connected relays, then wait for the answer within
+   * the caller's budget.
    */
   protected async subscribeAndConnect(
     timeoutMs: number,
@@ -383,11 +496,17 @@ export abstract class Nip46BaseManager {
     const secret = signer.secret;
     const bunkerPubkey = signer.bunkerPubkey!;
 
-    const localUser = await signer.localSigner.user();
-    await signer.rpc.subscribe({
-      kinds: [24133],
-      '#p': [localUser.pubkey],
-    });
+    await this.waitUntilRpcRelayConnected(RELAY_CONNECT_WAIT_MS);
+    this.restrictRelaySetToConnected();
+
+    if (!this.rpcSubscribed) {
+      const localUser = await signer.localSigner.user();
+      await signer.rpc.subscribe({
+        kinds: [24133],
+        '#p': [localUser.pubkey],
+      });
+      this.rpcSubscribed = true;
+    }
 
     await new Promise<void>((resolve, reject) => {
       let settled = false;
@@ -421,6 +540,46 @@ export abstract class Nip46BaseManager {
 
   // ── Session restore ────────────────────────────────────────────────
 
+  /**
+   * Resolve the identity a bunker connection actually signs for. The
+   * pubkey carried in a bunker:// URI is the signer's LOCAL connection
+   * key (e.g. Amber generates a fresh keypair per connection), not
+   * necessarily the user identity — only get_public_key knows it.
+   * Hardware signers (ESP32 & co.) may not implement the method: they
+   * answer late, empty or invalid → fall back to the URI pubkey, which
+   * IS the account key on single-key devices.
+   *
+   * The signer's own getPublicKey() cannot be used as-is: NDK short-
+   * circuits it when userPubkey is already set, so callers must leave
+   * userPubkey unset (or equal to the fallback) before calling this.
+   */
+  protected async resolveUserPubkey(fallbackPubkey: string): Promise<string> {
+    const signer = this.signer!;
+    try {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const answered = await Promise.race([
+        signer.getPublicKey(),
+        new Promise<null>(resolve => {
+          timer = setTimeout(() => resolve(null), 8000);
+        }),
+      ]);
+      clearTimeout(timer);
+      const hex = typeof answered === 'string' ? answered.toLowerCase() : '';
+      if (/^[0-9a-f]{64}$/.test(hex)) {
+        signer.userPubkey = hex;
+        nip46Log.info('get_public_key resolved user identity');
+        return hex;
+      }
+      nip46Log.warn(
+        'get_public_key returned no valid pubkey, keeping URI pubkey'
+      );
+    } catch (err) {
+      nip46Log.warn('get_public_key failed, keeping URI pubkey:', err);
+    }
+    signer.userPubkey = fallbackPubkey;
+    return fallbackPubkey;
+  }
+
   public async restoreSession(): Promise<boolean> {
     const storedPayload = localStorage.getItem(NIP46_STORAGE_KEY);
     if (!storedPayload) return false;
@@ -437,9 +596,10 @@ export abstract class Nip46BaseManager {
         `${bunkerPubkey?.slice(0, 12)}...`
       );
 
-      if (!this.signer.userPubkey && bunkerPubkey) {
-        this.signer.userPubkey = bunkerPubkey;
-      }
+      // Stale-payload note: payloads saved by the pre-fix login path may
+      // carry the URI (connection) pubkey as identity. Healing happens
+      // AFTER the connect handshake below — only then is get_public_key
+      // answerable, and a failed identity check must not delay boot.
 
       this.lockEncryptionType(this.signer);
       this.activateRpcPool(this.signer);
@@ -451,6 +611,22 @@ export abstract class Nip46BaseManager {
         this.sessionEstablished = true;
         nip46Log.info('Session restored successfully');
         sysLog().success('Auth', 'Remote signer session restored');
+
+        // Stale-payload healing: an identity equal to the bunker pubkey is
+        // only trustworthy for hardware signers — ask the signer once who
+        // it signs for; on failure the URI pubkey stays, which is correct
+        // for single-key devices.
+        if (
+          bunkerPubkey &&
+          (!this.signer.userPubkey || this.signer.userPubkey === bunkerPubkey)
+        ) {
+          const resolved = await this.resolveUserPubkey(bunkerPubkey);
+          if (resolved !== bunkerPubkey) {
+            // Persist the healed identity — next boot restores correctly
+            // without another get_public_key round-trip.
+            localStorage.setItem(NIP46_STORAGE_KEY, this.signer.toPayload());
+          }
+        }
       } catch (connectErr) {
         // Signer stays alive, guardRpcReady() will retry the connect handshake on demand
         nip46Log.warn(

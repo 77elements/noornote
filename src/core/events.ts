@@ -496,6 +496,12 @@ export interface AppEvents {
    *  wallet object's "Open Zap Settings" link) — optional in-panel
    *  scroll target (CSS selector, e.g. the NWC string field). */
   'focus:global-settings-open': { scrollTo?: string };
+  /** A surface view finished (re)mounting its refresh controls (e.g. the
+   * timeline's refresh pill / look-for-notes link after a rebuild). The
+   * focus stage re-portals them into the FV header's tools row — the
+   * MutationObserver path misses rebuilds, so this is the deterministic
+   * ping. No payload: the stage syncs the ACTIVE surface's controls. */
+  'focus:surface-controls-mounted': void;
 
   // ── Media Upload ────────────────────────────
   'media-upload:status': UploadStatus;
@@ -589,6 +595,13 @@ export interface AppEvents {
   'tribes:addon-toggle': AddonTogglePayload;
   'wallet-balance:addon-toggle': AddonTogglePayload;
   'wordfilter:addon-toggle': AddonTogglePayload;
+
+  // ── Addon Runtime Lifecycle ───────────────
+  /** Emitted by AddonLoader after a runtime finished init for the current
+   * account (boot, on-demand load, or account-switch re-init). Listeners
+   * holding cross-references to runtime objects (e.g. FocusStage widget
+   * hosts) must re-resolve: the re-init replaced every instance. */
+  'addons:runtime-ready': { id: string };
 }
 
 export type AppEventName = keyof AppEvents;

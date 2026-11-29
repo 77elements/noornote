@@ -231,6 +231,8 @@ export class FocusStage {
   private btcWidgetSubId: string | null = null;
   /** wallet-balance:addon-toggle subscription (wallet display widget). */
   private walletSubId: string | null = null;
+  private addonRuntimeSubId: string | null = null;
+  private surfaceControlsSubId: string | null = null;
   /** Tooltip disposers for the persistent 30px controls (destroy contract). */
   private tooltipDisposers: Array<() => void> = [];
   /** Panel gesture disposers (drag-to-close + outside-click, destroy
@@ -491,6 +493,19 @@ export class FocusStage {
 
   /** Build the FS grid into the stage element. */
   mount(): void {
+    // Boot auth gate: a reload/cold-start on an auth route (/login, …)
+    // must not flash the SV while the boot awaits (connectivity + auth
+    // init) run before the Router's first navigate(). Mark the shell
+    // synchronously — same chrome-hiding as a filled auth slot;
+    // syncFromUrl keeps the flag in sync once routing is live.
+    const bootCandidates = [window.location.pathname];
+    const lastURL = Router.getInstance().getLastURL();
+    if (lastURL) bootCandidates.push(lastURL);
+    if (bootCandidates.some(p => AUTH_ROUTES.has(p))) {
+      this.root
+        .closest('.focus-shell')
+        ?.classList.add('focus-shell--auth-route');
+    }
     // One-time v1 → v2 migration (marker-guarded, no-op afterwards): the
     // v1 addon flags map into the hidden store BEFORE it is read — first
     // v2 boot / first toggle-to-v2, always synchronous in this same tick.
@@ -596,6 +611,11 @@ export class FocusStage {
     setFocusUiAuthHost(authHost);
     this.loginSubId = TypedEventBus.getInstance().on('user:login', () => {
       authHost.replaceChildren();
+      // Login leaves the auth flow — drop the boot auth gate flag (the
+      // post-login navigate is self-nav, syncFromUrl doesn't run).
+      this.root
+        .closest('.focus-shell')
+        ?.classList.remove('focus-shell--auth-route');
     });
 
     window.addEventListener('resize', this.onResize);
@@ -649,6 +669,30 @@ export class FocusStage {
     this.walletSubId = TypedEventBus.getInstance().on(
       'wallet-balance:addon-toggle',
       data => this.setWidgetAvailable('wallet-balance', !!data?.enabled)
+    );
+    // An addon runtime finished init (boot, on-demand load, or the
+    // account-switch re-init). The re-init replaced every widget instance
+    // — stale host refs would keep the slots empty forever, because the
+    // flags didn't change and no toggle event re-triggers placement.
+    this.addonRuntimeSubId = TypedEventBus.getInstance().on(
+      'addons:runtime-ready',
+      data => {
+        if (data && (WIDGET_IDS as readonly string[]).includes(data.id)) {
+          this.remountWidgets();
+        }
+      }
+    );
+    // A surface view (re)mounted its refresh controls — portal them into
+    // the timeline header's tools cell now (deterministic; the observer
+    // misses login-race rebuilds, leaving a dead guest in the header and
+    // the live link stranded in its surface home).
+    this.surfaceControlsSubId = TypedEventBus.getInstance().on(
+      'focus:surface-controls-mounted',
+      () => {
+        if (this.timelineHeader && this.activeId) {
+          this.portalTimelineHeaderControls(this.activeId);
+        }
+      }
     );
     // A view asks for the global settings panel (e.g. the wallet
     // object's "Open Zap Settings" link) — optional scroll target.
@@ -966,6 +1010,14 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.walletSubId);
       this.walletSubId = null;
     }
+    if (this.addonRuntimeSubId) {
+      TypedEventBus.getInstance().off(this.addonRuntimeSubId);
+      this.addonRuntimeSubId = null;
+    }
+    if (this.surfaceControlsSubId) {
+      TypedEventBus.getInstance().off(this.surfaceControlsSubId);
+      this.surfaceControlsSubId = null;
+    }
     if (this.globalSettingsOpenSubId) {
       TypedEventBus.getInstance().off(this.globalSettingsOpenSubId);
       this.globalSettingsOpenSubId = null;
@@ -1026,6 +1078,11 @@ export class FocusStage {
   }
 
   async syncFromUrl(path: string): Promise<boolean> {
+    // Boot auth gate flag (see mount()): keep in sync with the live route
+    // — drop it once routing leaves the auth flow, restore on return.
+    this.root
+      .closest('.focus-shell')
+      ?.classList.toggle('focus-shell--auth-route', AUTH_ROUTES.has(path));
     if (this.morphing) return true; // a morph is running — do not fight it
     if (AUTH_ROUTES.has(path)) return true; // auth card state — see AUTH_ROUTES
     // Leaving the auth flow (or any non-auth route change): drop the card.
@@ -2362,6 +2419,30 @@ export class FocusStage {
     this.placeWidgets();
   }
 
+  /**
+   * Re-resolve every mounted widget against its CURRENT runtime instance.
+   * The account-switch addon re-init (destroy + init) replaces all widget
+   * objects while the hosts keep pointing at the destroyed ones — without
+   * this, slots stay empty after a fresh login until an unrelated toggle
+   * re-triggers placement. Also drops hosts whose widget no longer exists
+   * under the new account (mirrors a toggle-off).
+   */
+  private remountWidgets(): void {
+    const home = this.widgetsHome();
+    if (!home) return;
+    this.placeWidgets(); // mount ids that have no host yet
+    for (const [id, entry] of [...this.widgetHosts]) {
+      const current = this.widgetFor(id);
+      if (current === entry.widget) continue;
+      if (current) {
+        entry.widget = current;
+        current.setFocusHost(entry.host);
+      } else {
+        this.setWidgetAvailable(id, false);
+      }
+    }
+  }
+
   /** Where the widget hosts live: the single aside's widgets section —
    * the same nodes in every surface/mode. */
   private widgetsHome(): HTMLElement | null {
@@ -2852,24 +2933,49 @@ export class FocusStage {
     if (!this.timelineHeader) return;
     const host = this.objects.get(activeId);
     if (!host) return;
-    const refresh = host.querySelector(
+    // Scope the search to the surface's content slot: the timeline header
+    // lives INSIDE the host subtree, so a plain host.querySelector would
+    // re-find the already-portaled (stale, destroyed timeline's) guest
+    // instead of the rebuilt surface's fresh one — the parent check then
+    // skipped the move and the live link stayed stranded in its surface.
+    const scope =
+      (host.querySelector('[data-focus-slot]') as HTMLElement | null) ?? host;
+    const refresh = scope.querySelector(
       '.refresh-new-notes'
     ) as HTMLElement | null;
-    const link = host.querySelector(
+    const link = scope.querySelector(
       '.timeline-look-for-notes-link'
     ) as HTMLElement | null;
-    for (const guest of [refresh, link]) {
-      this.portalTimelineHeaderGuest(guest);
-    }
-    this.syncTimelineHeaderRefresh(host);
+    this.portalTimelineHeaderGuest(refresh, '.refresh-new-notes');
+    this.portalTimelineHeaderGuest(link, '.timeline-look-for-notes-link');
+    this.syncTimelineHeaderRefresh(scope);
   }
 
   /** Move one control into the timeline header's tools row, remembering
    * its original spot. ONE entry per element (refreshed on re-portal) —
    * duplicate entries with diverging anchors made the restore throw. */
-  private portalTimelineHeaderGuest(guest: HTMLElement | null): void {
+  private portalTimelineHeaderGuest(
+    guest: HTMLElement | null,
+    selector?: string
+  ): void {
     if (!guest || !guest.parentElement || !this.timelineHeaderTools) return;
     if (guest.parentElement === this.timelineHeaderTools) return;
+    // Evict a stale guest of the SAME kind left behind by a surface
+    // rebuild (login rerender): the destroyed timeline's link/pill was
+    // portaled here and its owner's teardown never saw it again (the
+    // element lives outside the destroyed view) — the rebuilt surface's
+    // guest would stack up NEXT to the dead one.
+    if (selector) {
+      for (const stale of Array.from(
+        this.timelineHeaderTools.querySelectorAll<HTMLElement>(selector)
+      )) {
+        if (stale === guest) continue;
+        stale.remove();
+        this.timelineHeaderGuests = this.timelineHeaderGuests.filter(
+          g => g.el !== stale
+        );
+      }
+    }
     const rec = {
       el: guest,
       parent: guest.parentElement,
@@ -2888,12 +2994,17 @@ export class FocusStage {
    * via the parent check. */
   private syncTimelineHeaderRefresh(host: HTMLElement): void {
     if (!this.timelineHeader) return;
+    // Same content-slot scope as portalTimelineHeaderControls: the host
+    // subtree contains the header itself — a plain host.querySelector
+    // would re-find the already-portaled stale guest.
+    const scope =
+      (host.querySelector('[data-focus-slot]') as HTMLElement | null) ?? host;
     for (const selector of [
       '.refresh-new-notes',
       '.timeline-look-for-notes-link',
     ]) {
-      const guest = host.querySelector(selector) as HTMLElement | null;
-      this.portalTimelineHeaderGuest(guest);
+      const guest = scope.querySelector(selector) as HTMLElement | null;
+      this.portalTimelineHeaderGuest(guest, selector);
     }
   }
 

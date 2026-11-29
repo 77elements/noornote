@@ -54,7 +54,7 @@ $alpha-heavy: rgba($color-black, 0.85);
 // Sidebar widget backdrop (addon cards floating over the sidebar column).
 // Formerly an inline rgba($color-black, 0.25) — halved to 0.125 so it
 // stops darkening aggressively on every theme.
-$sidebar-widget-bg: rgba($color-black, 0.125);
+$sidebar-widget-bg: rgba($color-black, 0.07);
 
 // ========================================
 // Semantic Backgrounds (1 per type)

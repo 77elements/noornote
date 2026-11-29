@@ -377,13 +377,16 @@ export class AccountSwitcher {
   }
 
   /**
-   * Update user options (when switching accounts)
+   * Update user options (when switching accounts). MERGES into the
+   * current options: callers pass only the identity fields — replacing
+   * the whole object would silently drop the wiring callbacks
+   * (onLogout/onAddAccount), killing Sign out until the next remount.
    */
-  public updateUser(options: AccountSwitcherOptions): void {
+  public updateUser(options: Partial<AccountSwitcherOptions>): void {
     if (this.unsubscribeProfile) {
       this.unsubscribeProfile();
     }
-    this.options = options;
+    this.options = { ...this.options, ...options };
     this.profile = null;
     void this.loadProfile();
     this.close();
