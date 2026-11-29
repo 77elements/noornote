@@ -58,7 +58,15 @@ export class NoteProcessor {
     const eventId = event.id ?? 'unknown';
 
     const cached = eventId !== 'unknown' ? this.memo.get(eventId) : undefined;
-    if (cached) return cached;
+    // A cached note whose HTML still carries data-loading mention chips was
+    // processed before the mentioned profiles were resolvable. Serving it
+    // would re-render the "…" placeholder with nothing to patch it: a memo
+    // hit never re-runs processContent, so no profile subscription is armed
+    // and the chip stays stuck for the view's lifetime (even though the
+    // profile may already sit in the UserProfileService LRU). Re-process
+    // such notes instead — the fresh pass resolves from the profile cache
+    // instantly or re-arms the subscription that patches the DOM on arrival.
+    if (cached && !this.hasPendingMentionPlaceholders(cached)) return cached;
 
     const result = this.dispatch(event, eventId);
 
@@ -66,6 +74,17 @@ export class NoteProcessor {
       this.memo.set(eventId, result);
     }
     return result;
+  }
+
+  /**
+   * Mention chips are the only part of ProcessedNote that can go stale:
+   * both buildMentionHTML and buildSimpleMentionHTML mark unresolved
+   * profiles with `data-mention data-loading` (npubToUsername.ts), and
+   * ContentProcessor later patches them in the DOM. If that patch never
+   * ran before the note was memoized, the placeholder is baked in.
+   */
+  private static hasPendingMentionPlaceholders(note: ProcessedNote): boolean {
+    return (note.content?.html ?? '').includes('data-mention data-loading');
   }
 
   private static dispatch(event: NostrEvent, eventId: string): ProcessedNote {

@@ -262,17 +262,21 @@ export class ContentProcessor {
       picture: '',
     };
 
-    this.userProfileService
-      .getUserProfile(pubkey)
-      .then(realProfile => {
-        if (realProfile && (realProfile.name || realProfile.display_name)) {
-          this.profileCache.set(pubkey, realProfile);
-          this.scheduleMentionPatch(pubkey, realProfile);
+    // Subscribe instead of a one-shot fetch: a name-less resolve (cold relay
+    // pool after a fast reload → timeout → fetch cooldown) must NOT leave the
+    // mention chip stuck on "…" for the note's lifetime. subscribeToProfile
+    // carries the bounded retry loop + connectivity sweep + notify — the same
+    // self-healing the note headers get. Unsubscribe once real data patched.
+    const unsubscribe = this.userProfileService.subscribeToProfile(
+      pubkey,
+      profile => {
+        if (profile && (profile.name || profile.display_name)) {
+          this.profileCache.set(pubkey, profile);
+          this.scheduleMentionPatch(pubkey, profile);
+          unsubscribe();
         }
-      })
-      .catch(_error => {
-        console.debug(`Profile load failed for ${pubkey.slice(0, 8)}:`, _error);
-      });
+      }
+    );
 
     return placeholderProfile;
   }
@@ -292,7 +296,8 @@ export class ContentProcessor {
     this.mentionPatchFlushScheduled = true;
 
     const schedule =
-      typeof requestAnimationFrame === 'function'
+      typeof requestAnimationFrame === 'function' &&
+      document.visibilityState !== 'hidden'
         ? (cb: () => void) => requestAnimationFrame(() => cb())
         : (cb: () => void) => setTimeout(cb, 16);
     schedule(() => this.flushMentionPatches());
@@ -305,18 +310,23 @@ export class ContentProcessor {
     if (batch.size === 0) return;
 
     // ONE document-wide pass, grouped by profile href — replaces the
-    // per-profile querySelectorAll storm.
+    // per-profile querySelectorAll storm. Keyed case-insensitively: the
+    // mention href keeps the npub casing found in the note text (the npub
+    // regex is case-insensitive), while the patch key is the freshly encoded
+    // lowercase npub — an uppercase source npub must still match or its chip
+    // would stay a "…" placeholder forever.
     const linksByHref = new Map<string, HTMLElement[]>();
     document
       .querySelectorAll('a[href^="/profile/"][data-mention]')
       .forEach(el => {
         const href = el.getAttribute('href') ?? '';
         if (!href.startsWith('/profile/')) return;
-        const list = linksByHref.get(href);
+        const key = href.toLowerCase();
+        const list = linksByHref.get(key);
         if (list) {
           list.push(el as HTMLElement);
         } else {
-          linksByHref.set(href, [el as HTMLElement]);
+          linksByHref.set(key, [el as HTMLElement]);
         }
       });
     if (linksByHref.size === 0) return;
@@ -324,7 +334,7 @@ export class ContentProcessor {
     for (const [hexPubkey, profile] of batch) {
       const npub = hexToNpub(hexPubkey);
       if (!npub) continue;
-      const links = linksByHref.get(`/profile/${npub}`);
+      const links = linksByHref.get(`/profile/${npub}`.toLowerCase());
       if (!links) continue;
       this.patchMentionLinks(hexPubkey, profile, links);
     }
