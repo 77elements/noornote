@@ -88,28 +88,53 @@ export interface DevLoadExpectations {
 }
 
 /**
+ * The four visible sidebar-widget addons (Inventory Principle 2026-11-30):
+ * their widgets ARE SV content, so their runtimes + pollers are
+ * boot-entitled by VISIBILITY. They load via the stage's widget
+ * ensure-load (widgetFor) — widget-gated (warning + +1 budget), NOT
+ * on-demand, and a HIDDEN widget domain still kills them via
+ * hiddenAddonIds (loaded hidden runtime = leak).
+ */
+const BOOT_WIDGET_ADDON_IDS: readonly string[] = [
+  'live-streams',
+  'nostr-majlis',
+  'btc-price',
+  'wallet-balance',
+];
+
+/**
  * THE CONTRACT — maintained per feature, measured on the reference account
  * (clean v2 boot, ~18 s after login). Update with justification only.
  */
 export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   requiresFocusUi: true,
 
-  // Focus-scoped machinery (2026-11-30): the boot surface (SV) keeps only
-  // the VISIBLE SIDEBAR WIDGETS active (user decision — the widgets ARE
-  // SV content) plus measurement/app-shell infrastructure:
-  // - widget pollers (btc-price, wallet-balance, live-streams,
-  //   nostr-majlis reminder + sidebar), loaded via the stage's
-  //   widget ensure-load (widgetFor),
-  // - NostrTransport pool prune (runs once the widget relays connect),
-  // - main.ts boot timers ×2, DiagnosticLogger flush/rotation ×2.
-  // The RelayConfig consent interval arms on the FIRST focus-enter, not
-  // at login — kept with cap 1 so a focused scene does not report it as
-  // unaccounted.
-  // Everything else (diode subs, DM/notifications machinery, non-widget
-  // addon jobs, NDK per-relay monitors beyond the connected pool) starts
-  // when a circle is ENTERED (shell/domainShutdown.ts
-  // applyFocusMachinery) and belongs to that object's dependency chain.
-  maxIntervals: 10,
+  // Focus-scoped machinery (2026-11-30, Inventory Principle): the boot
+  // surface (SV) keeps its VISIBLE INVENTORY active — user decision
+  // 2026-11-30 ("the widgets ARE SV content — stay active at boot").
+  // Boot-entitled by VISIBILITY (never by focus):
+  // - the four sidebar-widget addon runtimes + their pollers (btc-price,
+  //   wallet-balance, live-streams, nostr-majlis reminder + sidebar),
+  //   loaded via the stage's widget ensure-load (widgetFor),
+  // - the diode trio (bookmarks/messages/notifications): poller intervals
+  //   (BookmarkReadStateService, DMService, NotificationsOrchestrator)
+  //   and live subs (dm-subscription, notifications-ptag/etag) — they
+  //   drive the unread dots on the SV + every FV sidebar,
+  // - NDK per-relay connection watchdogs: wsStateMonitor (5 s) +
+  //   sleepDetector (10 s) — TWO intervals per CONNECTED relay
+  //   (NDKRelayConnectivity), created inside the boot connect chain and
+  //   therefore attributed to the NostrTransport caller frame, plus the
+  //   single pool prune (12 s). Count tracks the connected pool, cleared
+  //   on disconnect.
+  // - main.ts boot timers ×2, DiagnosticLogger flush/rotation ×2,
+  // - RelayConfig consent interval arms on the FIRST focus-enter, not at
+  //   login (cap 1 keeps a focused scene unaccounted-free).
+  // Everything else (non-widget addon jobs, domain surfaces) starts when
+  // its object is ENTERED (shell/domainShutdown.ts applyFocusMachinery)
+  // and belongs to that object's dependency chain. Total boot intervals
+  // track the relay pool size — the budget is an upper bound; the real
+  // leak detectors are the per-pattern caps.
+  maxIntervals: 100,
   knownIntervalOrigins: [
     {
       pattern: 'main.ts',
@@ -125,9 +150,13 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
     {
       pattern: 'NostrTransport.ts',
       reason:
-        'Relay pool prune (12 s) — single instance, runs once the widget ' +
-        'relays connect at boot',
-      max: 1,
+        'NDK per-relay connection watchdogs (wsStateMonitor 5 s + ' +
+        'sleepDetector 10 s, 2× per CONNECTED relay in ' +
+        'NDKRelayConnectivity) + the single pool prune (12 s, ' +
+        'singleton-guarded). Created inside the boot connect chain → ' +
+        'attributed to the app caller frame; cleared on relay disconnect. ' +
+        'Cap ≈ 2 × pool (≤ 50 connected) + prune.',
+      max: 100,
     },
     {
       pattern: 'BtcPriceSidebarWidget',
@@ -152,6 +181,28 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
     {
       pattern: 'NostrMajlisSidebarWidget',
       reason: 'Visible sidebar widget — dhikr state poller (SV content)',
+      max: 1,
+    },
+    {
+      pattern: 'BookmarkReadStateService',
+      reason:
+        'Visible diode trio — bookmarks read-marker sync feeds the ' +
+        'bookmarks unread dot (Inventory Principle 2026-11-30: diodes ' +
+        'ride boot by VISIBILITY)',
+      max: 1,
+    },
+    {
+      pattern: 'DMService',
+      reason:
+        'Visible diode trio — messages pollers (unread dots on the SV + ' +
+        'FV sidebars, boot-entitled by visibility)',
+      max: 2,
+    },
+    {
+      pattern: 'NotificationsOrchestrator',
+      reason:
+        'Visible diode trio — notifications poller (unread dots, ' +
+        'boot-entitled by visibility)',
       max: 1,
     },
     {
@@ -228,6 +279,15 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
         'Upstream NDK cache dump timer from NDKCacheAdapterDexie.processFilter, self-clearing; stable x4 on the reference account (6 relays, active subscriptions), no growth across guard runs',
       max: 4,
     },
+    {
+      pattern: 'deps/dist-',
+      reason:
+        'Upstream NDK bundle timers with anonymous frames (deps re-bundle ' +
+        'strips the function name the ndk-cache-dexie pattern matched on) ' +
+        '— same x4 cache-adapter timers, self-clearing; overflow surfaces ' +
+        'as a transient-cap violation, not a silent pass',
+      max: 4,
+    },
   ],
   forbiddenIntervalOrigins: [
     {
@@ -256,23 +316,29 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   ],
 
   // Focus-scoped machinery (2026-11-30): ZERO non-widget addons at boot.
-  // The four sidebar-widget addons (wallet-balance, btc-price,
-  // live-streams, nostr-majlis) are the ONLY legitimate boot loads —
-  // their widgets ARE the SV content (user decision). Everything else
-  // loads when its circle is entered (on-demand pair) — any other boot
-  // load is a violation, so every registry id is on-demand here.
+  // The four sidebar-widget addons (BOOT_WIDGET_ADDON_IDS) are the ONLY
+  // legitimate boot loads — their widgets ARE the SV content (user
+  // decision). Everything else loads when its circle is entered
+  // (on-demand pair) — any other boot load is a violation, so every other
+  // registry id is on-demand here.
   maxAddons: 4,
-  onDemandAddonIds: Object.values(HIDDEN_ADDON_DOMAINS),
-  widgetGatedAddonIds: [
-    'live-streams', // loads only while the sidebar widget / pin is on stage
-  ],
+  onDemandAddonIds: Object.values(HIDDEN_ADDON_DOMAINS).filter(
+    id => !BOOT_WIDGET_ADDON_IDS.includes(id)
+  ),
+  widgetGatedAddonIds: [...BOOT_WIDGET_ADDON_IDS],
 
   // Focus-scoped: no live subscriptions at boot EXCEPT the majlis dhikr
-  // trio (they belong to the visible majlis widget — SV content).
+  // trio (visible majlis widget — SV content) and the diode trio's subs
+  // (the unread dots ride boot by VISIBILITY — Inventory Principle
+  // 2026-11-30). Hidden messages/notifications shed their subs via
+  // SERVICE_HIDDEN_SUBS below.
   allowedRelaySubscriptionIds: [
     'nostr-majlis-dhikr-rounds',
     'nostr-majlis-dhikr-commits',
     'nostr-majlis-dhikr-moderation',
+    'dm-subscription',
+    'notifications-ptag',
+    'notifications-etag',
   ],
   widgetGatedRelaySubscriptionIds: [],
 

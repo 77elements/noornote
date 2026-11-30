@@ -356,17 +356,47 @@ describe('resolveExpectationsForHiddenState (Phase 6, hidden objects)', () => {
 
   it('removes the live subs of hidden service-backed domains (Phase 4.5)', () => {
     const base = DEV_LOAD_EXPECTATIONS;
-    // Focus-scoped: the boot contract allows only the majlis dhikr trio
-    // (visible widget content). Diode subs (dm, notifications) belong to
-    // their objects' focus machinery.
+    // Inventory Principle 2026-11-30: the diode trio rides boot by
+    // VISIBILITY — its subs (dm, notifications) are boot-entitled next
+    // to the majlis dhikr trio (visible widget content). Hiding the
+    // domain still sheds its own subs (SERVICE_HIDDEN_SUBS).
     expect(base.allowedRelaySubscriptionIds).toEqual([
       'nostr-majlis-dhikr-rounds',
       'nostr-majlis-dhikr-commits',
       'nostr-majlis-dhikr-moderation',
+      'dm-subscription',
+      'notifications-ptag',
+      'notifications-etag',
     ]);
     const messages = resolveExpectationsForHiddenState(['messages']);
     expect(messages.allowedRelaySubscriptionIds).toEqual(
-      base.allowedRelaySubscriptionIds
+      base.allowedRelaySubscriptionIds.filter(s => s !== 'dm-subscription')
     );
+  });
+
+  it('the four sidebar-widget addons ride boot (warning, not violation)', () => {
+    // Inventory Principle 2026-11-30: the widgets ARE SV content —
+    // their runtimes are boot-entitled by VISIBILITY. They must be
+    // widget-gated (advisory warning) and must NOT sit on the on-demand
+    // list (loaded at boot = violation).
+    const widgetIds = [
+      'live-streams',
+      'nostr-majlis',
+      'btc-price',
+      'wallet-balance',
+    ];
+    for (const id of widgetIds) {
+      expect(DEV_LOAD_EXPECTATIONS.widgetGatedAddonIds).toContain(id);
+      expect(DEV_LOAD_EXPECTATIONS.onDemandAddonIds).not.toContain(id);
+    }
+    const s = baselineSnapshot();
+    s.addons.loaded = [...widgetIds];
+    const result = evaluateLoadGuard(s, DEV_LOAD_EXPECTATIONS);
+    expect(result.ok, `violations: ${result.violations.join('; ')}`).toBe(true);
+    for (const id of widgetIds) {
+      expect(
+        result.warnings.some(w => w.includes(`widget-gated addon "${id}"`))
+      ).toBe(true);
+    }
   });
 });
