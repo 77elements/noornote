@@ -777,3 +777,63 @@ describe('bookmark apply strategies', () => {
     ).toEqual(['folder_Work', 'folder_AI', ITEM1]);
   });
 });
+
+describe('relay hints (NIP-51 e-tag 3rd slot)', () => {
+  it('publishes the hint into the e-tag 3rd slot', async () => {
+    seedBrowserState(
+      [],
+      [item(ITEM1, { hints: ['wss://nostr.oxtr.dev/'] })],
+      [],
+      [{ type: 'bookmark', id: ITEM1 }]
+    );
+    await publishBookmarksToRelays('test');
+    const root = publishedKinds(30003).find(p =>
+      p.tags.some(t => t[0] === 'd' && t[1] === '')
+    );
+    expect(root!.tags).toContainEqual(['e', ITEM1, 'wss://nostr.oxtr.dev/']);
+  });
+
+  it('publishes e-tags without hints as bare two-element tags', async () => {
+    seedBrowserState([], [item(ITEM1)], [], [{ type: 'bookmark', id: ITEM1 }]);
+    await publishBookmarksToRelays('test');
+    const root = publishedKinds(30003).find(p =>
+      p.tags.some(t => t[0] === 'd' && t[1] === '')
+    );
+    expect(root!.tags).toContainEqual(['e', ITEM1]);
+  });
+
+  it('keeps the description slot for e-tags that have one (description wins over hints)', async () => {
+    seedBrowserState(
+      [],
+      [
+        item(ITEM1, {
+          description: 'my note',
+          hints: ['wss://nostr.oxtr.dev/'],
+        }),
+      ],
+      [],
+      [{ type: 'bookmark', id: ITEM1 }]
+    );
+    await publishBookmarksToRelays('test');
+    const root = publishedKinds(30003).find(p =>
+      p.tags.some(t => t[0] === 'd' && t[1] === '')
+    );
+    expect(root!.tags).toContainEqual(['e', ITEM1, 'my note']);
+  });
+
+  it('parses a wss:// e-tag 3rd slot back as hints', async () => {
+    relay.setEvents = [
+      setEvent('', NOW, [['e', ITEM1, 'wss://nostr.oxtr.dev/']]),
+    ];
+    const result = await fetchBookmarksFromRelays(TEST_PK);
+    expect(result.items[0]!.hints).toEqual(['wss://nostr.oxtr.dev/']);
+    expect(result.items[0]!.description).toBeUndefined();
+  });
+
+  it('parses a non-wss e-tag 3rd slot as description (foreign clients)', async () => {
+    relay.setEvents = [setEvent('', NOW, [['e', ITEM1, 'my note']])];
+    const result = await fetchBookmarksFromRelays(TEST_PK);
+    expect(result.items[0]!.description).toBe('my note');
+    expect(result.items[0]!.hints).toBeUndefined();
+  });
+});
