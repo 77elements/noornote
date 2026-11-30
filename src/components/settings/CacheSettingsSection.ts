@@ -14,6 +14,7 @@ import { ModuleLoader } from '../../core/ModuleLoader';
 import type { NotificationsModuleApi } from '../../modules/notifications/contracts';
 import { PlatformService } from '../../services/PlatformService';
 import { _, tn } from '../../i18n';
+import { reloadApp } from '../../helpers/reloadApp';
 
 interface NDKCacheConfig {
   profileCacheSize: number;
@@ -496,7 +497,7 @@ export class CacheSettingsSection extends SettingsSection {
             _('Cache cleared successfully. Reloading...'),
             'success'
           );
-          setTimeout(() => window.location.reload(), 1000);
+          setTimeout(() => reloadApp(), 1000);
         } catch (error) {
           ErrorService.handle(
             error,

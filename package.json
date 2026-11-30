@@ -14,7 +14,7 @@
     "i18n:extract": "bun scripts/i18n-extract.ts",
     "i18n:compile": "bun scripts/i18n-compile.ts",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bunx tsc --noEmit",
     "lint": "eslint src --ext .js,.ts,.tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint src --ext .js,.ts,.tsx --fix",
     "format": "prettier --write \"src/**/*.{js,ts,tsx,css,html}\"",

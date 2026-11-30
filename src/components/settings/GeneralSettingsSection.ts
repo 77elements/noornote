@@ -9,6 +9,7 @@
  */
 
 import { _, availableLanguages, getUiLocale, setUiLocale } from '../../i18n';
+import { reloadApp } from '../../helpers/reloadApp';
 import {
   isObjectAnimationsEnabled,
   setObjectAnimationsEnabled,
@@ -108,7 +109,7 @@ export class GeneralSettingsSection extends SettingsSection {
           // mechanism covers cached surfaces, the shell chrome and the
           // open drawer at once. Persist (boot applies the stored locale
           // before any view reads _()) and re-boot into the same route.
-          void setUiLocale(value).then(() => window.location.reload());
+          void setUiLocale(value).then(() => reloadApp());
         },
         className: 'language-dropdown',
       });

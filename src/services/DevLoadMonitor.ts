@@ -25,6 +25,7 @@ import {
 import { ModuleLoader } from '../core/ModuleLoader';
 import { AddonLoader } from '../addons/AddonLoader';
 import { isFocusUiActive } from '../helpers/focusUiSetting';
+import { reloadApp } from '../helpers/reloadApp';
 import {
   evaluateLoadGuard,
   resolveExpectationsForHiddenState,
@@ -79,7 +80,7 @@ export function isLoadMonitorEnabled(): boolean {
 function setLoadMonitorEnabled(enabled: boolean): void {
   if (enabled) localStorage.setItem(STORAGE_KEY, '1');
   else localStorage.removeItem(STORAGE_KEY);
-  location.reload();
+  reloadApp();
 }
 
 /**

@@ -7,6 +7,7 @@
  */
 
 import { TypedEventBus } from '../../core/TypedEventBus';
+import { reloadApp } from '../../helpers/reloadApp';
 import { ConnectivityService } from '../../services/ConnectivityService';
 import { _ } from '../../i18n';
 
@@ -67,7 +68,7 @@ export class OfflineOverlay {
     this.eventBus.on('connectivity:status', (data: { online: boolean }) => {
       if (data.online && this.isVisible) {
         this.hide();
-        window.location.reload();
+        reloadApp();
       }
     });
 
@@ -93,7 +94,7 @@ export class OfflineOverlay {
 
     if (isOnline) {
       this.hide();
-      window.location.reload();
+      reloadApp();
     }
   }
 

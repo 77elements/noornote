@@ -5,6 +5,7 @@
  */
 
 import { createNoteSkeleton } from '../../../helpers/createSkeleton';
+import { reloadApp } from '../../../helpers/reloadApp';
 import { NoteUI } from '../../ui/NoteUI';
 import { Router } from '../../../services/Router';
 import { _ } from '../../../i18n';
@@ -99,8 +100,11 @@ export class TimelineUIStateHandler {
       errorDiv.innerHTML = `
         <h3>${_('Error')}</h3>
         <p>${message}</p>
-        <button onclick="window.location.reload()">${_('Retry')}</button>
+        <button data-action="reload-app">${_('Retry')}</button>
       `;
+      errorDiv
+        .querySelector('button[data-action="reload-app"]')
+        ?.addEventListener('click', () => reloadApp());
 
       // Insert before load trigger
       this.container.insertBefore(errorDiv, loadTrigger);

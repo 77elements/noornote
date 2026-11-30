@@ -9,6 +9,7 @@
 
 import { SettingsSection } from './SettingsSection';
 import { Switch } from '../ui/Switch';
+import { reloadApp } from '../../helpers/reloadApp';
 import { ToastService } from '../../services/ToastService';
 import { ModalService } from '../../services/ModalService';
 import { TypedEventBus } from '../../core/TypedEventBus';
@@ -405,7 +406,7 @@ export class ListSettingsSection extends SettingsSection {
     storage.remove(StorageKeys.TRIBE_ROOT_ORDER);
 
     ToastService.show(_('Tribes reset. Reloading...'), 'success');
-    setTimeout(() => window.location.reload(), 1000);
+    setTimeout(() => reloadApp(), 1000);
   }
 
   /**
@@ -419,7 +420,7 @@ export class ListSettingsSection extends SettingsSection {
     storage.remove(StorageKeys.BOOKMARK_ROOT_ORDER);
 
     ToastService.show(_('Bookmarks reset. Reloading...'), 'success');
-    setTimeout(() => window.location.reload(), 1000);
+    setTimeout(() => reloadApp(), 1000);
   }
 
   /**
@@ -429,7 +430,7 @@ export class ListSettingsSection extends SettingsSection {
     PerAccountLocalStorage.getInstance().remove(StorageKeys.MUTES);
 
     ToastService.show(_('Mutes reset. Reloading...'), 'success');
-    setTimeout(() => window.location.reload(), 1000);
+    setTimeout(() => reloadApp(), 1000);
   }
 
   /**
@@ -439,7 +440,7 @@ export class ListSettingsSection extends SettingsSection {
     PerAccountLocalStorage.getInstance().remove(StorageKeys.FOLLOWS);
 
     ToastService.show(_('Follows reset. Reloading...'), 'success');
-    setTimeout(() => window.location.reload(), 1000);
+    setTimeout(() => reloadApp(), 1000);
   }
 
   /**

@@ -9,6 +9,7 @@
 import { ModalService } from '../../services/ModalService';
 import { ToastService } from '../../services/ToastService';
 import { _ } from '../../i18n';
+import { reloadApp } from '../../helpers/reloadApp';
 import {
   clearPoPreview,
   isPoPreviewActive,
@@ -102,12 +103,12 @@ export class TranslationPreviewModal {
     apply.addEventListener('click', () => {
       if (!this.poText) return;
       storePoPreview(this.poText);
-      location.reload();
+      reloadApp();
     });
 
     remove?.addEventListener('click', () => {
       clearPoPreview();
-      location.reload();
+      reloadApp();
     });
 
     // Surface an already-active preview so the translator knows the state.

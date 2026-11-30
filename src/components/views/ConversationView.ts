@@ -31,6 +31,7 @@ import { AuthService } from '../../services/AuthService';
 import { ContentProcessor } from '../../services/ContentProcessor';
 import { QuotedNoteRenderer } from '../ui/note-rendering/QuotedNoteRenderer';
 import { replaceMediaPlaceholders } from '../../helpers/renderMediaContent';
+import { reloadApp } from '../../helpers/reloadApp';
 import { replaceBolt11Placeholders } from '../../helpers/renderBolt11';
 import { setupUserMentionHandlers } from '../../helpers/UserMentionHelper';
 import { insertTextAtCursor } from '../../helpers/insertTextAtCursor';
@@ -1460,9 +1461,12 @@ export class ConversationView extends View {
     container.innerHTML = `
       <div class="conversation-view__error">
         <p>${_('Failed to load messages')}</p>
-        <button class="btn-v2 btn-v2--filled" onclick="location.reload()">${_('Retry')}</button>
+        <button class="btn-v2 btn-v2--filled" data-action="reload-app">${_('Retry')}</button>
       </div>
     `;
+    container
+      .querySelector('button[data-action="reload-app"]')
+      ?.addEventListener('click', () => reloadApp());
   }
 
   /**
