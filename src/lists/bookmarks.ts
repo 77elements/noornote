@@ -3742,7 +3742,6 @@ export class NewBookmarkModal {
       title: _('New Bookmark'),
       content,
       width: '450px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
       onClose: () => {
@@ -3937,7 +3936,6 @@ export class EditBookmarkModal {
       title: _('Edit Bookmark'),
       content,
       width: '450px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

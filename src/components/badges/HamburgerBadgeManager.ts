@@ -95,4 +95,19 @@ export class HamburgerBadgeManager {
     this.subscriptionIds.forEach(id => this.eventBus.off(id));
     this.subscriptionIds = [];
   }
+
+  /**
+   * Focus-scoped machinery (2026-11-30): the dot mirrors machinery
+   * state — hidden while BOTH driver services are stopped (diode ⟺
+   * object loaded), repainted fresh when one starts. Driven by the
+   * stage on focus:domain-focused.
+   */
+  public notifyMachinery(active: boolean): void {
+    if (!this.dotElement) return;
+    if (!active) {
+      this.dotElement.style.display = 'none';
+      return;
+    }
+    void this.updateDot();
+  }
 }

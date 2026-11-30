@@ -33,7 +33,6 @@ export class KeySignerPasswordModal {
       title: _('Enter Password'),
       content,
       width: '400px',
-      showCloseButton: true,
       closeOnOverlay: false,
       closeOnEsc: true,
     });

@@ -215,7 +215,9 @@ export interface FocusSettingsDrawer {
 export interface FocusDomainDef {
   /** Stable id, also carried as data-domain-id on the FS object. */
   id: string;
-  /** Translated label shown in the circle (i18n-ready at module load). */
+  /** Translated label shown in the circle — a getter: this module
+   * loads before the i18n catalog is applied, an eager string would
+   * freeze in English. */
   label: string;
   /**
    * Sprite symbol id (public/icons.svg) shown as the circle's icon. Same
@@ -285,7 +287,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'social',
     pullToRefresh: true,
-    label: _('Social Media'),
+    get label() {
+      return _('Social Media');
+    },
     icon: 'icon-home',
     route: '/timeline',
     timelineHeader: true,
@@ -296,7 +300,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSurface: socialSurface,
     createSettings: socialSettings,
     primaryAction: {
-      label: _('Write Note'),
+      get label() {
+        return _('Write Note');
+      },
       run: () => {
         delegateToFocusUi('new-note');
       },
@@ -305,14 +311,18 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'articles',
     pullToRefresh: true,
-    label: _('Articles'),
+    get label() {
+      return _('Articles');
+    },
     icon: 'icon-articles',
     route: '/articles',
     viewTypes: ['article', 'write-article'],
     createSurface: articlesSurface,
     createSettings: articlesSettings,
     primaryAction: {
-      label: _('Write Article'),
+      get label() {
+        return _('Write Article');
+      },
       run: () => {
         delegateToFocusUi('write-article');
       },
@@ -321,20 +331,26 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'media',
     pullToRefresh: true,
-    label: _('Media'),
+    get label() {
+      return _('Media');
+    },
     icon: 'icon-video',
     route: '/media',
     viewTypes: ['write-video'],
     createSurface: mediaSurface,
     primaryAction: {
-      label: _('Post Media'),
+      get label() {
+        return _('Post Media');
+      },
       run: () => delegateToFocusUi('write-video'),
     },
   },
   {
     id: 'marketplace',
     pullToRefresh: true,
-    label: _('Marketplace'),
+    get label() {
+      return _('Marketplace');
+    },
     icon: 'icon-shopping-bag',
     addon: true,
     route: '/marketplace',
@@ -342,7 +358,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSurface: marketplaceSurface,
     createSettings: marketplaceSettings,
     primaryAction: {
-      label: _('Post Listing'),
+      get label() {
+        return _('Post Listing');
+      },
       run: () => delegateToFocusUi('write-listing'),
     },
     // Settings (gear): profile-carousel and timeline-injection toggles
@@ -353,7 +371,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'recipes',
     pullToRefresh: true,
-    label: _('Recipes'),
+    get label() {
+      return _('Recipes');
+    },
     icon: 'icon-book-open',
     route: '/recipes',
     // The v1 scc recipes tab as its own object; card clicks go to
@@ -363,7 +383,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'notifications',
     pullToRefresh: true,
-    label: _('Notifications'),
+    get label() {
+      return _('Notifications');
+    },
     icon: 'icon-notifications',
     route: '/notifications',
     createSurface: notificationsSurface,
@@ -372,7 +394,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'messages',
     pullToRefresh: true,
-    label: _('Messages'),
+    get label() {
+      return _('Messages');
+    },
     icon: 'icon-email',
     route: '/messages',
     viewTypes: ['messages', 'new-message'],
@@ -381,7 +405,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'bookmarks',
     pullToRefresh: true,
-    label: _('Bookmarks'),
+    get label() {
+      return _('Bookmarks');
+    },
     icon: 'icon-bookmark',
     route: '/lists/bookmarks',
     createSurface: bookmarksSurface,
@@ -390,7 +416,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'tribes',
     pullToRefresh: true,
-    label: _('Tribes'),
+    get label() {
+      return _('Tribes');
+    },
     icon: 'icon-tribe',
     route: '/lists/tribes',
     viewTypes: ['tribes'],
@@ -403,7 +431,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'follows',
     pullToRefresh: true,
-    label: _('Follows'),
+    get label() {
+      return _('Follows');
+    },
     icon: 'icon-follows',
     route: '/lists/follows',
     viewTypes: [],
@@ -415,7 +445,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'muted',
     pullToRefresh: true,
-    label: _('Muted'),
+    get label() {
+      return _('Muted');
+    },
     icon: 'icon-mute',
     addon: true,
     route: '/lists/muted',
@@ -425,7 +457,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'profile',
     pullToRefresh: true,
-    label: _('Profile'),
+    get label() {
+      return _('Profile');
+    },
     icon: 'icon-profile',
     route: '/profile',
     viewTypes: ['profile', 'profile-edit'],
@@ -436,7 +470,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'faces',
-    label: _('Faces'),
+    get label() {
+      return _('Faces');
+    },
     icon: 'icon-eye-open',
     addon: true,
     route: '/faces',
@@ -455,7 +491,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'search',
-    label: _('Search'),
+    get label() {
+      return _('Search');
+    },
     icon: 'icon-search',
     route: '/search',
     // The Search object (v2): its own circle. Result clicks navigate via
@@ -466,7 +504,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'custom-emojis',
     pullToRefresh: true,
-    label: _('Custom Emojis'),
+    get label() {
+      return _('Custom Emojis');
+    },
     icon: 'icon-emoji',
     addon: true,
     route: '/custom-emojis',
@@ -485,7 +525,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'live-streams',
     pullToRefresh: true,
-    label: _('Live Streams'),
+    get label() {
+      return _('Live Streams');
+    },
     icon: 'icon-play',
     addon: true,
     route: '/live-streams',
@@ -501,7 +543,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'follow-packs',
     pullToRefresh: true,
-    label: _('Follow Packs'),
+    get label() {
+      return _('Follow Packs');
+    },
     icon: 'icon-tribes-circles',
     addon: true,
     route: '/follow-packs',
@@ -511,7 +555,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // secondary detail seam at /follow-packs/new (own URL, quill hidden
     // while composing), the in-grid button is dropped (v2).
     primaryAction: {
-      label: _('Create New Follow Pack'),
+      get label() {
+        return _('Create New Follow Pack');
+      },
       run: () => {
         delegateToFocusUi('follow-pack-create');
       },
@@ -586,7 +632,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'calendar',
-    label: _('Calendar'),
+    get label() {
+      return _('Calendar');
+    },
     icon: 'icon-calendar',
     addon: true,
     route: '/calendar',
@@ -607,7 +655,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'note-taking',
-    label: _('Note taking'),
+    get label() {
+      return _('Note taking');
+    },
     icon: 'icon-edit',
     addon: true,
     route: '/note-taking',
@@ -627,7 +677,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'scheduled-posts',
-    label: _('Scheduled Posts'),
+    get label() {
+      return _('Scheduled Posts');
+    },
     icon: 'icon-clock',
     addon: true,
     route: '/scheduled-posts',
@@ -646,27 +698,38 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'analytics',
     pullToRefresh: true,
-    label: _('Analytics'),
+    get label() {
+      return _('Analytics');
+    },
     icon: 'icon-trending-up',
     addon: true,
     route: '/analytics',
     // On-demand addon object: entering the object loads the addon,
     // leaving it unloads again (ephemeral surface; the collector and
     // its event subscriptions release with the view's destroy).
-    createSurface: focusAddonObjectSurface({
+    createSurface: focusTabbedObjectSurface({
       ephemeral: true,
-      load: async () => {
+      create: async initialTab => {
         const { AnalyticsAddonView } = await import(
           '../addons/analytics/AnalyticsAddonView'
         );
-        return new AnalyticsAddonView();
+        return new AnalyticsAddonView(initialTab ?? undefined);
       },
+      tabFromState: state =>
+        state.kind === 'detail' &&
+        (state.param === 'top-posts' || state.param === 'diagrams')
+          ? state.param
+          : null,
+      defaultTab: 'overview',
+      tabUrl: tab => (tab ? `/analytics/${tab}` : '/analytics'),
     }),
   },
   {
     id: 'badges',
     pullToRefresh: true,
-    label: _('Badges'),
+    get label() {
+      return _('Badges');
+    },
     icon: 'icon-badge',
     addon: true,
     route: '/badges',
@@ -684,7 +747,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'feedback-board',
     pullToRefresh: true,
-    label: _('Feedback Board'),
+    get label() {
+      return _('Feedback Board');
+    },
     icon: 'icon-grid-dots',
     addon: true,
     route: '/feedback-board',
@@ -715,7 +780,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'hashtag-subscriptions',
     pullToRefresh: true,
-    label: _('Hashtag Alerts'),
+    get label() {
+      return _('Hashtag Alerts');
+    },
     icon: 'icon-tag',
     addon: true,
     route: '/hashtag-alerts',
@@ -730,7 +797,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'bulk-delete',
-    label: _('Bulk Delete'),
+    get label() {
+      return _('Bulk Delete');
+    },
     icon: 'icon-trash',
     addon: true,
     route: '/bulk-delete',
@@ -748,7 +817,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'majlis',
-    label: _('Nostr Majlis'),
+    get label() {
+      return _('Nostr Majlis');
+    },
     icon: 'icon-globe',
     addon: true,
     route: '/nostr-majlis',
@@ -777,7 +848,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'follower-notification',
     pullToRefresh: true,
-    label: _('Follower Alerts'),
+    get label() {
+      return _('Follower Alerts');
+    },
     icon: 'icon-bell',
     addon: true,
     route: '/follower-alerts',
@@ -798,7 +871,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'group-chats',
     pullToRefresh: true,
-    label: _('Group Chats'),
+    get label() {
+      return _('Group Chats');
+    },
     icon: 'icon-message',
     addon: true,
     route: '/group-chats',
@@ -819,7 +894,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'wallet-balance',
     pullToRefresh: true,
-    label: _('Wallet Balance'),
+    get label() {
+      return _('Wallet Balance');
+    },
     icon: 'icon-zap',
     addon: true,
     route: '/wallet-balance',
@@ -835,7 +912,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   {
     id: 'btc-price',
     pullToRefresh: true,
-    label: _('BTC Price'),
+    get label() {
+      return _('BTC Price');
+    },
     icon: 'icon-trending-up',
     addon: true,
     route: '/btc-price',
@@ -853,7 +932,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'word-filter',
-    label: _('Word Filter'),
+    get label() {
+      return _('Word Filter');
+    },
     icon: 'icon-eye-closed',
     addon: true,
     // Classic slug (no hyphen) — keep the v1 URL canonical. On-demand
@@ -872,7 +953,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'about',
-    label: _('About'),
+    get label() {
+      return _('About');
+    },
     // § — the About object carries the legal information every
     // installation must show (it is LOCKED, see focusDependencyGraph).
     icon: 'icon-legal',
@@ -886,7 +969,9 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
   },
   {
     id: 'whats-new',
-    label: _("What's New"),
+    get label() {
+      return _("What's New");
+    },
     icon: 'icon-sparkles',
     route: '/whats-new',
     // The classic WhatsNewView as its own object (AFTER the About circle):

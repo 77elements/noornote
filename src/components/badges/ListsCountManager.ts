@@ -113,4 +113,18 @@ export class ListsCountManager {
     this.subscriptionIds.forEach(id => this.eventBus.off(id));
     this.subscriptionIds = [];
   }
+
+  /**
+   * Focus-scoped machinery (2026-11-30): the diode mirrors machinery
+   * state — hidden while the bookmarks machinery is stopped (diode ⟺
+   * object loaded), repainted fresh when it starts. Driven by the stage
+   * on focus:domain-focused.
+   */
+  public notifyMachinery(active: boolean): void {
+    if (!active) {
+      this.setDiodeCount(0);
+      return;
+    }
+    void this.updateCounts();
+  }
 }

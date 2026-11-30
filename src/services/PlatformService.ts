@@ -65,7 +65,15 @@ export class PlatformService {
 
     this.isCapacitor =
       typeof window !== 'undefined' &&
-      (window as unknown as { Capacitor?: unknown }).Capacitor !== undefined;
+      // The web build always ships the Capacitor JS core — only the
+      // native runtime reports isNativePlatform(). Presence alone would
+      // classify every web load as Capacitor (mobile CSS + Amber UI on
+      // desktop web).
+      !!(
+        window as unknown as {
+          Capacitor?: { isNativePlatform?: () => boolean };
+        }
+      ).Capacitor?.isNativePlatform?.();
 
     this.isBrowser = !this.isElectron && !this.isCapacitor;
 

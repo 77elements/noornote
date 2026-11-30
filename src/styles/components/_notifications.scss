@@ -149,6 +149,28 @@
   -webkit-box-orient: vertical;
 }
 
+// The ISL nested in a notification item sits in a NARROW column: the 40px
+// type icon + item paddings leave ~230px on a phone. The pill row's
+// min-content (~290px desktop, ~250px with the phone's merged repost
+// menu) exceeded that and blew a horizontal scrollbar into the whole
+// view's column scroller (Sus Spam tab, 2026-11-30). Inside notification
+// items only: the row may shrink as a whole and the pills slim down so
+// it always fits its column — the timeline's full-width ISL is untouched.
+.notification-item .isl {
+  min-width: 0;
+  grid-template-columns: repeat(5, minmax(0, max-content)) minmax(0, 1fr);
+  gap: calc($gap / 4);
+
+  .isl-action {
+    padding: calc($gap / 2) calc($gap / 2);
+    gap: calc($gap / 4);
+  }
+
+  .isl-repost-menu .nn-dropdown__trigger {
+    padding: calc($gap / 2) calc($gap / 2);
+  }
+}
+
 // Type-specific icon color + matching solid tint behind it (matching ISL hues).
 .notification-item[data-type="reply"] .notification-item__icon,
 .notification-item[data-type="mention"] .notification-item__icon {

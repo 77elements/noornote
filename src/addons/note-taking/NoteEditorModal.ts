@@ -89,6 +89,7 @@ export class NoteEditorModal {
           }
         </div>
         <div>
+          <button type="button" class="btn-v2 btn-v2--outline" data-action="cancel">${_('Cancel')}</button>
           <button type="button" class="btn-v2 btn-v2--filled note-taking-editor__save">${_('Save')}</button>
         </div>
       </div>
@@ -190,6 +191,9 @@ export class NoteEditorModal {
       });
     });
 
+    content
+      .querySelector('[data-action="cancel"]')
+      ?.addEventListener('click', () => ModalService.getInstance().hide());
     content
       .querySelector('.note-taking-editor__delete')
       ?.addEventListener('click', () => this.handleDelete());

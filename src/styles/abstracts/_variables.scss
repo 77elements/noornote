@@ -51,6 +51,11 @@ $alpha-light: rgba($color-black, 0.15);
 $alpha-medium: rgba($color-black, 0.5);
 $alpha-heavy: rgba($color-black, 0.85);
 
+// Sidebar widget backdrop (addon cards floating over the sidebar column).
+// Formerly an inline rgba($color-black, 0.25) — halved to 0.125 so it
+// stops darkening aggressively on every theme.
+$sidebar-widget-bg: rgba($color-black, 0.07);
+
 // ========================================
 // Semantic Backgrounds (1 per type)
 // ========================================
@@ -118,7 +123,7 @@ $diode-text-shadow: 0 1px 2px rgba($color-black, 0.7);
 
 // Brand watermark on the home grid (the rest of its look lives in the
 // nn-engrave SVG filter, focusShell.ts).
-$watermark-opacity: 0.1;
+$watermark-opacity: 0.08;
 
 // ========================================
 // Theme Maps
@@ -163,19 +168,6 @@ $dark-theme: (
 // anywhere else (style-token-gate enforces this).
 // Default theme (Deep Purple) is defined in _base.scss :root.
 $theme-palettes: (
-  'bright-superman': (
-    'color-1': #ffffff,
-    'color-2': #eff5fe,
-    'color-3': #dc2626,
-    'color-4': #2563eb,
-    'color-5': #000000,
-    'color-6': #f59e0b,
-    'surface-tint': rgba($color-black, 0.08),
-    'color-logo-start': #f02020,
-    'color-logo-end': #ffa800,
-    'bg-section-inner': rgba(#cbd0d7, 0.35),
-    'bg-section-outer': rgba(#eff5fe, 0.35)
-  ),
   'code-bunker': (
     'color-1': #1e1e1e,
     'color-2': #252526,
@@ -194,7 +186,8 @@ $theme-palettes: (
     'color-2': #e2d8c8,
     'color-3': #8a7fa0,
     'color-4': #c2447e,
-    'color-5': #2a2438,
+    // 3× 10% lighter than the original #2a2438 (mixed toward white).
+    'color-5': #63606e,
     'color-6': #7dd87d,
     'surface-tint': rgba($color-black, 0.06),
     'color-logo-start': #c2447e,
@@ -217,19 +210,6 @@ $theme-palettes: (
     'bg-section-inner': rgba(#c5bbcd, 0.35),
     'bg-section-outer': rgba(#e8ddf2, 0.35)
   ),
-  'dark-symbiote': (
-    'color-1': #0c1520,
-    'color-2': #1e303a,
-    'color-3': #bc3b3b,
-    'color-4': #b13d4c,
-    'color-5': #ebdedb,
-    'color-6': #8e9599,
-    'surface-tint': rgba($color-white, 0.06),
-    'color-logo-start': #d83030,
-    'color-logo-end': #a0bcc4,
-    'bg-section-inner': rgba(#3f4f57, 0.35),
-    'bg-section-outer': rgba(#1e303a, 0.35)
-  ),
   'neon-harley': (
     'color-1': #0a0a1a,
     'color-2': #151530,
@@ -250,7 +230,7 @@ $theme-palettes: (
     'color-3': #008f11,
     'color-4': #00ff41,
     'color-5': #88cc88,
-    'color-6': #c8a000,
+    'color-6': #ffce09,
     'surface-tint': rgba(#00ff41, 0.04),
     'color-logo-start': #00ff41,
     'color-logo-end': #e0c020,
@@ -273,6 +253,90 @@ $theme-palettes: (
     // near-identical color-2 made no visible difference on this dark page bg.
     'bg-section-inner': rgba(#463869, 0.5),
     'bg-section-outer': rgba(#100d18, 0.5)
+  ),
+  'ember-noir': (
+    'color-1': #14100e,
+    'color-2': #26201c,
+    'color-3': #c9a8b0,
+    'color-4': #e8956a,
+    'color-5': #f2e9e0,
+    'color-6': #8fd88f,
+    'surface-tint': rgba($color-white, 0.06),
+    'color-logo-start': #ff8c42,
+    'color-logo-end': #ffd166,
+    'bg-section-inner': rgba(#3d332c, 0.4),
+    'bg-section-outer': rgba(#26201c, 0.4)
+  ),
+  'petrol-bloom': (
+    'color-1': #0a1a1e,
+    'color-2': #15323c,
+    'color-3': #6fb3c0,
+    'color-4': #e88fb4,
+    'color-5': #e6efee,
+    'color-6': #7dd8b0,
+    'surface-tint': rgba($color-white, 0.06),
+    'color-logo-start': #2dd4bf,
+    'color-logo-end': #6366f1,
+    'bg-section-inner': rgba(#1f4a57, 0.4),
+    'bg-section-outer': rgba(#15323c, 0.4)
+  ),
+  'sea-salt': (
+    'color-1': #f4f9f8,
+    'color-2': #dcebe8,
+    'color-3': #5f9ea0,
+    'color-4': #0d7a72,
+    'color-5': #16282c,
+    'color-6': #58b368,
+    'surface-tint': rgba($color-black, 0.06),
+    'color-logo-start': #2dd4bf,
+    'color-logo-end': #0ea5a5,
+    'bg-section-inner': rgba(#cfe2de, 0.35),
+    'bg-section-outer': rgba(#dcebe8, 0.35)
+  ),
+  // Sorbet Sunrise: coral/apricot pastel set (Bittersweet, Koromiko,
+  // Salomie, Aqua Island). Bittersweet is the most saturated → interactive.
+  'sorbet-sunrise': (
+    'color-1': #fff9f2,
+    'color-2': #ffeed1,
+    'color-3': #fe8b00,
+    'color-4': #ff6b61,
+    'color-5': #3a2e28,
+    'color-6': #6cc5a4,
+    'surface-tint': rgba($color-black, 0.06),
+    'color-logo-start': #ff6b61,
+    'color-logo-end': #ffb861,
+    'bg-section-inner': rgba(#ffdfb0, 0.35),
+    'bg-section-outer': rgba(#ffeed1, 0.35)
+  ),
+  // Orchid Cream: pink pastel set (Gin Fizz, Tuft Bush, Sundown,
+  // Light Orchid). Light Orchid pops most (most saturated) = interactive.
+  'orchid-cream': (
+    'color-1': #fff9e0,
+    'color-2': #ffe4da,
+    'color-3': #fdafbb,
+    'color-4': #da90d0,
+    'color-5': #3a2833,
+    'color-6': #7dd8a0,
+    'surface-tint': rgba($color-black, 0.06),
+    'color-logo-start': #da90d0,
+    'color-logo-end': #fdafbb,
+    'bg-section-inner': rgba(#ffd5c7, 0.35),
+    'bg-section-outer': rgba(#ffe4da, 0.35)
+  ),
+  // Perfume Drift: violet/sky pastel set (Perfume, Cornflower, Anakiwa,
+  // Karry, Off Yellow). Perfume is the most saturated → interactive.
+  'perfume-drift': (
+    'color-1': #fef9e7,
+    'color-2': #fdf0dc,
+    'color-3': #57b1ff,
+    'color-4': #dc6ced,
+    'color-5': #2f2438,
+    'color-6': #7dd8b0,
+    'surface-tint': rgba($color-black, 0.06),
+    'color-logo-start': #e48ef1,
+    'color-logo-end': #add9ff,
+    'bg-section-inner': rgba(#ffe3c2, 0.35),
+    'bg-section-outer': rgba(#fdf0dc, 0.35)
   )
 );
 

@@ -887,7 +887,6 @@ export class AuthService {
           height: 'auto',
           closeOnOverlay: true,
           closeOnEsc: true,
-          showCloseButton: true,
         });
       })().catch(error => {
         console.debug('[AuthService] Quit-signer dialog failed:', error);

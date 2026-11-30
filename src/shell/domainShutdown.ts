@@ -34,6 +34,7 @@ import type { AppEventName } from '../core/events';
 import { ModuleLoader } from '../core/ModuleLoader';
 import { HIDDEN_ADDON_DOMAINS } from './hiddenAddonDomains';
 import { loadHiddenObjectIds, saveHiddenObjectIds } from './hiddenObjectsStore';
+import { FOCUS_DOMAIN_REQUIRES } from './focusDependencyGraph';
 import {
   PerAccountLocalStorage,
   StorageKeys,
@@ -349,8 +350,12 @@ function applyServiceState(
 
 /**
  * Apply the hidden-set delta to the addons: newly hidden addon domains
- * go OFF (runtime destroyed via <id>:addon-toggle), newly unhidden ones
- * go ON (fresh lazy load).
+ * go OFF (runtime destroyed via <id>:addon-toggle). Focus-scoped
+ * machinery (2026-11-30): newly UNhidden domains get only their master
+ * flag back — the CIRCLE returns, its machinery does NOT. Machinery
+ * follows the focus, not visibility: entering the object starts
+ * everything (applyFocusMachinery), so no addon-toggle ON event (the
+ * loader would load the runtime) and no service start here.
  */
 export function applyDomainShutdown(
   previousHidden: readonly string[],
@@ -358,31 +363,36 @@ export function applyDomainShutdown(
 ): void {
   const newlyHidden = nextHidden.filter(id => !previousHidden.includes(id));
   const newlyShown = previousHidden.filter(id => !nextHidden.includes(id));
-  for (const [id, newly] of [
-    ...newlyHidden.map(id => [id, false] as const),
-    ...newlyShown.map(id => [id, true] as const),
-  ]) {
+  for (const id of newlyHidden) {
     const addon = DOMAIN_ADDONS[id];
-    if (!addon) {
-      const moduleId = SERVICE_DOMAINS[id];
-      if (!moduleId) continue;
-      applyServiceState(id, moduleId, newly);
+    if (addon) {
+      applyAddonState(addon, false);
       continue;
     }
-    applyAddonState(addon, newly);
+    const moduleId = SERVICE_DOMAINS[id];
+    if (moduleId) applyServiceState(id, moduleId, false);
   }
+  for (const id of newlyShown) {
+    const addon = DOMAIN_ADDONS[id];
+    // Flag only — availability gate for affordances. Service domains
+    // need no restore: the machinery driver starts them fresh.
+    if (addon) addon.setEnabled(true);
+  }
+  // Re-sync the machinery with the new visibility (a newly shown trio
+  // domain starts its diode machinery; a newly hidden one is already
+  // stopped above — the delta recomputes the desired state idempotently).
+  void applyFocusMachinery(focusedDomainIdRef());
 }
 
 /**
- * Boot-time alignment (v2): the persisted hidden set is the single
- * source of truth — every addon flag that drifted from it is corrected
- * (the machinery must be ON for every visible circle, OFF for every
- * hidden one). This is what makes a FRESH profile work at all: v2
- * initially shows every circle, so every master flag goes ON — without
- * the reconcile, a fresh profile shows objects whose machinery never
- * started ("Enable Bookmarks in Settings." on the SV). The stage calls
- * it right after loading the hidden set; delta-free domains are
- * untouched (no event, no write).
+ * Boot-time alignment (v2, focus-scoped): the persisted hidden set stays
+ * the single source of truth for VISIBILITY — every addon flag that
+ * drifted from it is corrected (fresh profile: flags go ON so
+ * affordances are available). Machinery is NOT started here: the boot
+ * surface (SV) is absolutely silent — no timers, no subscriptions, no
+ * sockets, no addon runtimes. Runtimes and live services start when a
+ * circle is ENTERED (applyFocusMachinery); hidden domains are stopped
+ * defensively in case anything drifted.
  */
 export function reconcileDomainShutdown(hidden: readonly string[]): void {
   for (const [id, addon] of Object.entries(DOMAIN_ADDONS)) {
@@ -390,12 +400,331 @@ export function reconcileDomainShutdown(hidden: readonly string[]): void {
     if (addon.isEnabled() === desired) continue;
     applyAddonState(addon, desired);
   }
-  // Service domains: a hidden messages/notifications object must not run
-  // its live machinery (the DM opt-out survives reloads). A visible one
-  // is left alone — its login-time start behavior is unchanged.
+  // Service domains: boot silence — the machinery driver decides the
+  // actual desired state (diode trio) right after this via
+  // applyFocusMachinery(null) from the stage mount.
   for (const [id, moduleId] of Object.entries(SERVICE_DOMAINS)) {
-    if (hidden.includes(id)) applyServiceState(id, moduleId, false);
+    applyServiceState(id, moduleId, false);
   }
+  // Reset the delta baseline: the boot call re-derives the desired set
+  // (trio-visible domains) from scratch instead of diffing against a
+  // stale pre-reload state.
+  appliedDomains = null;
+}
+
+// ============================================================================
+// Focus-scoped machinery — "only the focus lives"
+// ============================================================================
+// The release contract (user, 2026-11-30): logging in lands on the SV and
+// NOTHING fires — no timers, no subscriptions, no relay sockets, no addon
+// runtimes, diodes and widgets included. Machinery exists ONLY while a
+// domain is focused, and only for the focused object plus its transitive
+// dependency chain (FOCUS_DOMAIN_REQUIRES). Leaving the focus (or
+// switching objects) silences everything the new focus does not need.
+//
+// Visibility (the hidden set) keeps its meaning: the user's circle
+// preference, gating affordances. It no longer starts machinery.
+//
+// Addon runtimes load/unload through AddonLoader's on-demand pair
+// (ensureLoaded / deactivateOnDemand) — the user's master flags are NOT
+// touched, so Settings-era semantics (availability) stay intact.
+
+/**
+ * Addons whose runtimes are shared surface infrastructure: they render
+ * content or affordances inside OTHER objects' surfaces (emoji text,
+ * content filtering, the ISL bookmark action). Loaded whenever ANY
+ * focus is active, unloaded with the last one. Ids are ADDON registry
+ * ids (a domain id works too when the addonId is identical — resolved
+ * at use site).
+ */
+const CONTENT_INFRA_ADDONS: readonly string[] = Object.freeze([
+  'bookmarks',
+  'custom-emojis',
+  'content-word-filter',
+  'wordfilter',
+]);
+
+/**
+ * One-shot relay fetches that a focus closure needs before its surfaces
+ * render (per login session — re-armed on every login/logout). Key =
+ * domain id, value = the fetches its closure-enter triggers.
+ */
+type FocusSideTask = () => Promise<void>;
+
+async function loadFollowListSideTask(): Promise<void> {
+  const { AuthService } = await import('../services/AuthService');
+  const pubkey = AuthService.getInstance().getCurrentUser()?.pubkey;
+  if (!pubkey) return;
+  const { UserService } = await import('../services/UserService');
+  const followingPubkeys =
+    await UserService.getInstance().getUserFollowing(pubkey);
+  const { AppState } = await import('../services/AppState');
+  AppState.getInstance().setState('user', { followingPubkeys });
+}
+
+async function syncPetnamesSideTask(): Promise<void> {
+  const { PetnameService } = await import('../services/PetnameService');
+  await PetnameService.getInstance()
+    .syncFromRelays()
+    .catch(() => {});
+}
+
+async function syncSoftMutesSideTask(): Promise<void> {
+  const { SoftMuteService } = await import('../services/SoftMuteService');
+  await SoftMuteService.getInstance()
+    .syncFromRelays()
+    .catch(() => {});
+}
+
+async function syncSusSpamSideTask(): Promise<void> {
+  const { SusSpamService } = await import('../services/SusSpamService');
+  await SusSpamService.getInstance()
+    .syncFromRelays()
+    .catch(() => {});
+}
+
+async function syncBookmarkReadStateSideTask(): Promise<void> {
+  const { BookmarkReadStateService } = await import(
+    '../services/BookmarkReadStateService'
+  );
+  await BookmarkReadStateService.getInstance().start();
+}
+
+async function initDmToastNotifierSideTask(): Promise<void> {
+  const { DMToastNotifier } = await import('../services/dm/DMToastNotifier');
+  DMToastNotifier.getInstance();
+}
+
+/**
+ * Addons backing VISIBLE sidebar widgets (user decision 2026-11-30: the
+ * widgets ARE SV content — they stay active at boot). The focus driver
+ * must never unload them, otherwise leaving a focus ping-pongs with the
+ * stage's widget ensure-load. Ids = ADDON registry ids.
+ */
+async function visibleWidgetAddonIds(): Promise<Set<string>> {
+  const out = new Set<string>();
+  try {
+    const [{ isBtcPriceEnabled, isBtcPriceSidebarWidget }, lw, ws, mj] =
+      await Promise.all([
+        import('../addons/btc-price/index'),
+        import('../addons/live-streams/index'),
+        import('../addons/wallet-balance/index'),
+        import('../addons/nostr-majlis/index'),
+      ]);
+    if (isBtcPriceEnabled() && isBtcPriceSidebarWidget()) out.add('btc-price');
+    if (ws.isWalletBalanceEnabled()) out.add('wallet-balance');
+    if (lw.isLiveStreamsEnabled() && lw.isLiveStreamsSidebarWidget()) {
+      out.add('live-streams');
+    }
+    const majlis = mj.getNostrMajlisSettings();
+    if (majlis.sidebarWidget || majlis.quranDaily) out.add('nostr-majlis');
+  } catch {
+    // Registry unavailable — nothing widget-backed to protect.
+  }
+  return out;
+}
+
+const FOCUS_SIDE_TASKS: Readonly<Record<string, readonly FocusSideTask[]>> =
+  Object.freeze({
+    follows: [loadFollowListSideTask, syncPetnamesSideTask],
+    social: [syncSusSpamSideTask],
+    bookmarks: [syncBookmarkReadStateSideTask],
+    notifications: [syncSoftMutesSideTask],
+    messages: [initDmToastNotifierSideTask],
+  });
+
+let focusedDomainId: string | null = null;
+/** The domain set whose machinery is currently APPLIED (delta baseline —
+ * survives idempotent re-runs, hidden-set changes and focus switches). */
+let appliedDomains: Set<string> | null = null;
+const sideTasksDone = new Set<string>();
+
+/** Diode-base trio: these three drive the unread diodes on the SV and in
+ * every FV sidebar — their machinery runs while the object is VISIBLE
+ * (not hidden), independent of the focus (user contract 2026-11-30). */
+const BASE_DIODE_DOMAINS: readonly string[] = Object.freeze([
+  'notifications',
+  'messages',
+  'bookmarks',
+]);
+
+/** Is the domain's machinery currently applied? (badge-manager seam —
+ * the diode mirrors this state: active ⟺ diode may show). */
+export function isFocusMachineryActive(domainId: string): boolean {
+  return appliedDomains?.has(domainId) ?? false;
+}
+
+/** The focused id without triggering an apply (applyDomainShutdown's
+ * re-sync must keep the current focus). */
+function focusedDomainIdRef(): string | null {
+  return focusedDomainId;
+}
+let sessionResetBound = false;
+
+function bindSessionReset(): void {
+  if (sessionResetBound) return;
+  sessionResetBound = true;
+  const bus = TypedEventBus.getInstance();
+  const reset = (): void => {
+    sideTasksDone.clear();
+  };
+  bus.on('user:login', reset);
+  bus.on('user:logout', reset);
+}
+
+/** Transitive dependency closure of a domain (including itself). */
+function focusClosure(id: string): Set<string> {
+  const out = new Set<string>();
+  const visit = (cur: string): void => {
+    if (out.has(cur)) return;
+    out.add(cur);
+    for (const dep of FOCUS_DOMAIN_REQUIRES[cur] ?? []) visit(dep);
+  };
+  visit(id);
+  return out;
+}
+
+/**
+ * The ONE focus machinery driver. Called by the stage on focus enter
+ * (domain id), object switch (next domain id) and focus leave (null).
+ * Service domains start/stop via the module APIs; addon runtimes
+ * load/unload via the on-demand pair — flags untouched. Settles when
+ * every ADDON/SERVICE load completed, so the surface mounts with its
+ * machinery live. The one-shot side tasks (data prefetches) run
+ * DETACHED — callers that need them settled (tests asserting the
+ * prefetches) await the returned promise.
+ */
+export interface FocusMachineryApply {
+  /** Detached one-shot side-task batch (resolves immediately when empty). */
+  sideTasks: Promise<void>;
+}
+
+export async function applyFocusMachinery(
+  nextFocused: string | null
+): Promise<FocusMachineryApply> {
+  bindSessionReset();
+  // Capture BEFORE the reassignment: the prev-addons delta must be
+  // computed under the focus the prev state was applied WITH — using the
+  // new focus here made focus-leave see "no focus before" and skip the
+  // content-infra unload (they never unloaded once loaded).
+  const prevFocus = focusedDomainId;
+  focusedDomainId = nextFocused;
+  TypedEventBus.getInstance().emit('focus:domain-focused', {
+    id: nextFocused,
+  });
+
+  // Desired state: the focus closure UNION the diode-base trio. The
+  // trio (notifications, messages, bookmarks) drives the unread diodes
+  // on the SV and in every FV sidebar — its machinery runs while the
+  // object is VISIBLE (not hidden), regardless of focus (user contract
+  // 2026-11-30: diode ⟺ object loaded; hidden = silent). Everything
+  // else exists only inside the focus closure.
+  const hidden = new Set(loadHiddenObjectIds());
+  const desiredDomains = new Set<string>(
+    nextFocused ? focusClosure(nextFocused) : []
+  );
+  for (const id of BASE_DIODE_DOMAINS) {
+    if (!hidden.has(id)) desiredDomains.add(id);
+  }
+
+  // Delta against the last applied state — idempotent across focus
+  // switches AND hidden-set changes (applyDomainShutdown re-syncs).
+  const prevDomains = appliedDomains ?? new Set<string>();
+  const isFirstApply = appliedDomains === null;
+  appliedDomains = desiredDomains;
+
+  // Addon runtimes: delta of the desired domains (+ content infra,
+  // which rides any focus at all) (+ visible sidebar widgets, which stay
+  // active at boot — user decision 2026-11-30).
+  const widgetAddons = await visibleWidgetAddonIds();
+  const addonIdOf = (id: string): string | undefined =>
+    DOMAIN_ADDONS[id]?.addonId;
+  const addonIdsFor = (
+    domains: Set<string>,
+    anyFocus: boolean
+  ): Set<string> => {
+    const ids = new Set<string>();
+    for (const id of domains) {
+      const addonId = addonIdOf(id);
+      if (addonId) ids.add(addonId);
+    }
+    if (anyFocus) {
+      for (const infraId of CONTENT_INFRA_ADDONS) {
+        const addonId = DOMAIN_ADDONS[infraId]?.addonId ?? infraId;
+        ids.add(addonId);
+      }
+    }
+    for (const addonId of widgetAddons) {
+      ids.add(DOMAIN_ADDONS[addonId]?.addonId ?? addonId);
+    }
+    return ids;
+  };
+  const prevAddons = addonIdsFor(prevDomains, !isFirstApply && !!prevFocus);
+  const nextAddons = addonIdsFor(desiredDomains, !!nextFocused);
+
+  const loads: Promise<void>[] = [];
+  const { AddonLoader } = await import('../addons/AddonLoader');
+  const loader = AddonLoader.getInstance();
+  for (const [id, addon] of Object.entries(DOMAIN_ADDONS)) {
+    const was = prevAddons.has(addon.addonId);
+    const now = nextAddons.has(addon.addonId);
+    if (was === now) continue;
+    if (now) loads.push(loader.ensureLoaded(addon.addonId));
+    else void loader.deactivateOnDemand(addon.addonId);
+    diagLog('system', now ? 'focus_machinery_start' : 'focus_machinery_stop', {
+      domain: id,
+      addon: addon.addonId,
+      focus: nextFocused,
+    });
+  }
+
+  // Service domains (messages/notifications): start/stop on the desired
+  // delta (trio-visible counts too, not only the closure).
+  for (const [id, moduleId] of Object.entries(SERVICE_DOMAINS)) {
+    const was = prevDomains.has(id);
+    const now = desiredDomains.has(id);
+    if (was === now) continue;
+    applyServiceState(id, moduleId, now);
+    if (id === 'messages' && !now) {
+      void import('../services/dm/DMToastNotifier').then(m =>
+        m.DMToastNotifier.reset()
+      );
+    }
+  }
+
+  // One-shot side tasks for everything in the desired state. They are
+  // data prefetches (follow list, petnames, mutes, …) — the focus-enter
+  // must not pay their relay latency: surfaces render from cache and
+  // stream the rest in (one relay answering is enough to show notes;
+  // the rest arrives and re-sorts chronologically). So they START here
+  // (the ledger is marked synchronously) but run DETACHED — only the
+  // addon/service loads block the caller.
+  const tasks: Promise<void>[] = [];
+  for (const id of desiredDomains) {
+    const list = FOCUS_SIDE_TASKS[id] ?? [];
+    list.forEach((task, i) => {
+      const key = `${id}#${i}`;
+      if (sideTasksDone.has(key)) return;
+      sideTasksDone.add(key);
+      tasks.push(task().catch(() => {}));
+    });
+  }
+
+  await Promise.all(loads);
+  // Each task already swallows its own rejection — the batch cannot
+  // reject; hand it to callers that need the prefetches settled.
+  return { sideTasks: Promise.all(tasks).then(() => {}) };
+}
+
+/**
+ * Re-arm the CURRENT focus after a session boundary (logout destroyed
+ * every runtime; login re- establishes the account). Re-runs the driver
+ * for the still-focused domain: everything in its closure starts fresh,
+ * one-shot side tasks re-run (new pubkey → new lists).
+ */
+export async function reapplyFocusMachinery(): Promise<FocusMachineryApply> {
+  appliedDomains = null;
+  return applyFocusMachinery(focusedDomainId);
 }
 
 /**

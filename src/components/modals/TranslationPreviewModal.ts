@@ -44,18 +44,27 @@ export class TranslationPreviewModal {
             </button>`
           : ''
       }
+      <div class="l-row--right">
+        <button type="button" class="btn-v2 btn-v2--outline" data-action="close">
+          ${_('Close')}
+        </button>
+      </div>
     `;
 
     this.modalService.show({
       title: _('Translation Preview'),
       content,
       width: '460px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });
 
-    setTimeout(() => this.setupHandlers(content), 0);
+    setTimeout(() => {
+      this.setupHandlers(content);
+      content
+        .querySelector('[data-action="close"]')
+        ?.addEventListener('click', () => this.modalService.hide());
+    }, 0);
   }
 
   private setupHandlers(content: HTMLElement): void {

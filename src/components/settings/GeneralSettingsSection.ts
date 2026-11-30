@@ -104,8 +104,11 @@ export class GeneralSettingsSection extends SettingsSection {
         })),
         selectedValue: getUiLocale(),
         onChange: value => {
-          void setUiLocale(value);
-          ToastService.show(_('Language changed'), 'success');
+          // A locale change re-texts every rendered string — no in-place
+          // mechanism covers cached surfaces, the shell chrome and the
+          // open drawer at once. Persist (boot applies the stored locale
+          // before any view reads _()) and re-boot into the same route.
+          void setUiLocale(value).then(() => window.location.reload());
         },
         className: 'language-dropdown',
       });

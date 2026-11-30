@@ -26,7 +26,6 @@ export class NewFolderModal {
       title: _('New Folder'),
       content,
       width: '400px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

@@ -1417,6 +1417,14 @@ export class ProfileView extends View {
           </div>`;
           })
           .join('');
+        content.insertAdjacentHTML(
+          'beforeend',
+          `
+        <div class="l-row--right">
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="cancel">${_('Cancel')}</button>
+        </div>
+      `
+        );
 
         content.addEventListener('click', async ev => {
           const item = (ev.target as HTMLElement).closest(
@@ -1438,6 +1446,10 @@ export class ProfileView extends View {
           ]);
           if (success) ModalService.getInstance().hide();
         });
+
+        content
+          .querySelector('[data-action="cancel"]')
+          ?.addEventListener('click', () => ModalService.getInstance().hide());
 
         ModalService.getInstance().show({
           title: _('Award Badge'),
@@ -2455,7 +2467,13 @@ export class ProfileView extends View {
           <div>${imgHtml}</div>
           ${capturedDef.description ? `<p>${escapeHtml(capturedDef.description)}</p>` : ''}
           <p>${_('by')} <a href="/profile/${issuerNpub}" class="mention-link">${escapeHtml(issuerName)}</a></p>
+          <div class="l-row--right">
+            <button class="btn-v2 btn-v2--outline" type="button" data-action="close">${_('Close')}</button>
+          </div>
         `;
+        content
+          .querySelector('[data-action="close"]')
+          ?.addEventListener('click', () => ModalService.getInstance().hide());
         ModalService.getInstance().show({
           title: capturedDef.name,
           content,

@@ -62,6 +62,10 @@ export class DMsRuntime implements ModuleRuntime<DMsModuleApi> {
         svc?.deleteConversation(partnerPubkey) ?? Promise.resolve(),
       deleteAndMute: partnerPubkey =>
         svc?.deleteAndMute(partnerPubkey) ?? Promise.resolve(),
+      deleteAndMuteSusSpam: () =>
+        svc?.deleteAndMuteSusSpam() ?? Promise.resolve(0),
+      getSusSpamConversationCount: () =>
+        svc?.getSusSpamConversationCount() ?? Promise.resolve(0),
       resyncAll: () => svc?.resyncAll() ?? Promise.resolve(),
       loadOlderMessages: () =>
         svc?.loadOlderMessages() ??

@@ -41,51 +41,65 @@
     max-height: 90vh;
     display: grid;
     place-content: center;
+    position: relative; // anchor for the controls row above the image
   }
 
   &__image {
     max-width: 100%;
-    max-height: 90vh;
+    // Reserve headroom above the image for the controls row (button row
+    // + gap) so the buttons never overlap the image — memes with text at
+    // the top must stay readable.
+    max-height: calc(90vh - 4rem);
     object-fit: contain;
     transition: transform 0.2s ease;
     cursor: default;
+
+    // Soft swipe/next/prev transition: the new image glides in from the
+    // gesture direction (--iv-enter-x, set in ImageViewer.updateImage) and
+    // fades up — replaces the abrupt src swap. Animation owns transform
+    // only for its 220ms; zoom resets to 1 on navigation anyway, so the
+    // inline pan/zoom transform resumes unchanged afterwards.
+    &--enter {
+      animation: image-viewer-enter 0.22s ease-out;
+    }
 
     &:hover {
       // Cursor changes via JS based on zoom level
     }
   }
 
-  // Controls (top right)
+  // Controls: one row of circle buttons, anchored to the IMAGE's top-right
+  // corner — always just above the picture, never on it (viewport-anchored
+  // top-right overlapped full-height images and covered meme captions).
   &__controls {
     position: absolute;
-    top: $gap;
-    right: $gap;
+    top: 0;
+    right: 0;
+    transform: translateY(calc(-100% - calc($gap / 2)));
     display: grid;
     grid-auto-flow: column;
     gap: calc($gap / 2);
     z-index: 2;
   }
 
-  // Navigation (left/right arrows)
+  // Navigation (left/right arrows) — same v2 circle language as the
+  // control row (btn-v2--circle btn-v2--filled in the markup), but resting
+  // at 50% opacity over the picture and fully solid on hover.
+  // position: fixed (viewport-anchored) DELIBERATELY: gallery images have
+  // different aspect ratios, and an image-anchored button would jump
+  // sideways between slides — the user's follow-up click on "the same
+  // spot" would then land on the backdrop and CLOSE the viewer. Fixed
+  // buttons sit at the same spot for every image in the gallery.
   &__nav {
-    position: absolute;
+    position: fixed;
     top: 50%;
     transform: translateY(-50%);
-    width: 56px;
-    height: 56px;
-    border: none;
-    border-radius: $radius-full;
-    background-color: color-mix(in srgb, var(--color-1) 80%, transparent); // 80% opacity
-    color: var(--color-6);
-    cursor: pointer;
-    display: grid;
-    place-content: center;
-    transition: all 0.2s ease;
+    opacity: 0.5;
+    transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 2;
 
     &:hover:not(:disabled) {
-      background-color: var(--color-4);
-      color: var(--color-1);
+      opacity: 1;
       transform: translateY(-50%) scale(1.1);
     }
 
@@ -95,22 +109,17 @@
 
     &.disabled,
     &:disabled {
-      opacity: 0.2;
+      opacity: 0.15;
       cursor: not-allowed;
       pointer-events: none;
     }
 
     &--prev {
-      left: $gap * 2;
+      left: $gap;
     }
 
     &--next {
-      right: $gap * 2;
-    }
-
-    svg {
-      width: 24px;
-      height: 24px;
+      right: $gap;
     }
   }
 
@@ -129,6 +138,19 @@
   }
 }
 
+// Enter animation for image changes (swipe / prev / next): slide from the
+// gesture direction + fade. Direction comes in as --iv-enter-x (±32px).
+@keyframes image-viewer-enter {
+  from {
+    opacity: 0.25;
+    transform: translateX(var(--iv-enter-x, 0));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 // Hover effect for clickable images in notes
 .note-image--clickable {
   cursor: zoom-in;
@@ -144,27 +166,21 @@
 @media (max-width: 768px) {
   .image-viewer {
     &__controls {
-      top: calc($gap / 2);
-      right: calc($gap / 2);
+      transform: translateY(calc(-100% - calc($gap / 4)));
       gap: calc($gap / 4);
     }
 
+    &__image {
+      max-height: calc(95vh - 3.5rem);
+    }
 
     &__nav {
-      width: 48px;
-      height: 48px;
-
       &--prev {
-        left: $gap;
+        left: calc($gap / 2);
       }
 
       &--next {
-        right: $gap;
-      }
-
-      svg {
-        width: 20px;
-        height: 20px;
+        right: calc($gap / 2);
       }
     }
 

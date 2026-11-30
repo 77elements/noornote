@@ -24,6 +24,7 @@ import { Tooltip } from '../ui/Tooltip';
 import { setupUserMentionHandlers } from '../../helpers/UserMentionHelper';
 import { InfiniteScroll } from '../ui/InfiniteScroll';
 import { ToastService } from '../../services/ToastService';
+import { SusSpamService } from '../../services/SusSpamService';
 import {
   setupTabClickHandlers,
   switchTabWithContent,
@@ -33,12 +34,13 @@ import {
   clearDmTabIfLeaving,
   persistDmTab,
   readInitialDmTab,
+  type DmTab,
 } from '../../helpers/DmTabPersistence';
 import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
 
 const BATCH_SIZE = 15;
 
-type TabFilter = 'known' | 'unknown';
+type TabFilter = DmTab;
 
 export interface MessagesViewOptions {
   /**
@@ -103,9 +105,11 @@ export class MessagesView extends View {
     this.render();
     this.setupEventListeners();
     this.setupInfiniteScroll();
-    // Sync the spam button with the persisted initial tab (its template
-    // default is hidden; a mount landing on 'unknown' must show it).
+    // Sync the spam button + the two bulk bars with the persisted initial
+    // tab (their template default is hidden; a mount landing on 'unknown'
+    // or 'sus-spam' must show its bar).
     this.updateSpamButton();
+    this.syncBulkBars();
 
     // IMPORTANT: Setup event listeners BEFORE loadInitialData()
     // because dmService.start() may emit events immediately if already running
@@ -173,6 +177,17 @@ export class MessagesView extends View {
         }
       })
     );
+
+    // Sus-spam registry changed (classification verdict landed, "Not spam",
+    // DM/reply "Delete & mute") — buckets shift between Unknown and Sus Spam,
+    // so the lists and the tab count need a quiet refresh.
+    this.subscriptionIds.push(
+      this.eventBus.on('sus-spam:changed', () => {
+        if (this.isFetchingDMs) return;
+        void this.updateSusSpamCount();
+        void this.refreshConversationsQuiet();
+      })
+    );
   }
 
   /**
@@ -199,6 +214,9 @@ export class MessagesView extends View {
               ${_('Unknown')}
               <span class="badge" data-badge="unknown" style="display: none;"></span>
             </button>
+            <button class="tab${this.activeTab === 'sus-spam' ? ' tab--active' : ''}" data-tab="sus-spam">
+              ${_('Sus Spam')} (<span data-sus-count>0</span>)
+            </button>
           </div>
         </div>
         <div class="messages-view__content">
@@ -215,6 +233,16 @@ export class MessagesView extends View {
               </button>
             </div>
             <div class="messages-view__list" data-list="unknown">
+              <div class="messages-view__loading">${_('Loading messages...')}</div>
+            </div>
+          </div>
+          <div class="tab-content${this.activeTab === 'sus-spam' ? ' tab-content--active' : ''}" data-tab-content="sus-spam">
+            <div class="messages-view__bulk-bar l-row--right" data-sus-bar hidden>
+              <button class="btn-v2 btn-v2--filled btn-v2--danger" data-action="delete-mute-sus-spam">
+                ${_('Delete &amp; mute all')}
+              </button>
+            </div>
+            <div class="messages-view__list" data-list="sus-spam">
               <div class="messages-view__loading">${_('Loading messages...')}</div>
             </div>
           </div>
@@ -277,6 +305,11 @@ export class MessagesView extends View {
     this.container
       .querySelector('[data-action="delete-selected"]')
       ?.addEventListener('click', () => void this.handleDeleteSelected());
+
+    // Sus Spam tab: "Delete & Mute all" — mute + purge every sus sender.
+    this.container
+      .querySelector('[data-action="delete-mute-sus-spam"]')
+      ?.addEventListener('click', () => void this.handleDeleteSusSpamAll());
 
     // Setup tab click handlers using TabsHelper
     setupTabClickHandlers(this.container, tabId =>
@@ -353,10 +386,7 @@ export class MessagesView extends View {
     // Selection and controls are Unknown-tab-only; drop them on tab change.
     this.clearBulkSelection();
     this.updateSpamButton();
-    const bulkBar = this.container.querySelector(
-      '[data-bulk-bar]'
-    ) as HTMLElement | null;
-    if (bulkBar) bulkBar.hidden = tab !== 'unknown';
+    this.syncBulkBars();
 
     // Update tab UI and content using TabsHelper
     switchTabWithContent(this.container, tab);
@@ -440,6 +470,18 @@ export class MessagesView extends View {
     };
     this.updateBadge('known', counts.known);
     this.updateBadge('unknown', counts.unknown);
+    await this.updateSusSpamCount();
+  }
+
+  /**
+   * Sus Spam tab counter: number of conversations whose sender sits in
+   * the sus-spam registry (not unread-based — the tab is a quarantine
+   * list, presence itself is the signal).
+   */
+  private async updateSusSpamCount(): Promise<void> {
+    const count = (await this.dmsApi?.getSusSpamConversationCount()) ?? 0;
+    const el = this.container.querySelector('[data-sus-count]');
+    if (el) el.textContent = String(count);
   }
 
   /**
@@ -539,6 +581,14 @@ export class MessagesView extends View {
       this.isLoading = false;
       this.infiniteScroll.hideLoading();
       this.infiniteScroll.refresh();
+      // Sus tab: reveal "Delete & mute all" only once the list batch has
+      // landed (or errored) — the button must not show up before the list.
+      if (this.activeTab === 'sus-spam') {
+        const susBar = this.container.querySelector(
+          '[data-sus-bar]'
+        ) as HTMLElement | null;
+        if (susBar) susBar.hidden = false;
+      }
     }
   }
 
@@ -557,7 +607,9 @@ export class MessagesView extends View {
       const emptyMessage =
         this.activeTab === 'known'
           ? _('No messages from people you follow')
-          : _('No messages from unknown users');
+          : this.activeTab === 'sus-spam'
+            ? _('No sus spam — senders with no follows land here')
+            : _('No messages from unknown users');
 
       list.innerHTML = `
         <div class="messages-view__empty">
@@ -619,7 +671,17 @@ export class MessagesView extends View {
       `
           : ''
       }
-      <button class="conversation-item__delete" aria-label="${this.activeTab === 'unknown' ? `${_('Delete &amp; mute sender')}` : `${_('Delete conversation')}`}" title="${this.activeTab === 'unknown' ? `${_('Delete &amp; mute sender')}` : `${_('Delete conversation')}`}">
+      ${
+        this.activeTab === 'sus-spam'
+          ? `<button class="conversation-item__not-spam btn-v2 btn-v2--outline" data-action="not-spam">${_('Not spam')}</button>`
+          : ''
+      }
+      ${
+        this.activeTab === 'unknown'
+          ? `<button class="conversation-item__spam btn-v2 btn-v2--outline" data-action="mark-spam" aria-label="${_('Mark as spam')}" title="${_('Mark as spam')}">${_('Spam')}</button>`
+          : ''
+      }
+      <button class="conversation-item__delete" aria-label="${this.activeTab === 'sus-spam' ? `${_('Delete &amp; mute sender')}` : `${_('Delete conversation')}`}" title="${this.activeTab === 'sus-spam' ? `${_('Delete &amp; mute sender')}` : `${_('Delete conversation')}`}">
         <svg width="18" height="18"><use href="#icon-trash"/></svg>
       </button>
     `;
@@ -674,23 +736,54 @@ export class MessagesView extends View {
       void this.confirmDeleteConversation(conversation.pubkey, displayName);
     });
 
+    // Unknown tab: "Spam" — flag the sender in the sus-spam registry
+    // (same registry as the reply-spam flow). NO mute, NO delete: the
+    // conversation moves to the Sus Spam tab, where the user decides.
+    const spamBtn = item.querySelector('[data-action="mark-spam"]');
+    spamBtn?.addEventListener('click', e => {
+      e.stopPropagation();
+      SusSpamService.getInstance().markSusManually(conversation.pubkey);
+      // The sus-spam:changed event repaints both tabs; drop the row now so
+      // the optimistic removal isn't visible double.
+      item.remove();
+      this.conversations = this.conversations.filter(
+        c => c.pubkey !== conversation.pubkey
+      );
+      ToastService.show(_('Marked as spam — moved to Sus Spam'), 'success');
+    });
+
+    // Sus Spam tab: "Not spam" — whitelist the sender, conversation
+    // returns to the Unknown tab (or Known on the next follow sync).
+    const notSpamBtn = item.querySelector('[data-action="not-spam"]');
+    notSpamBtn?.addEventListener('click', e => {
+      e.stopPropagation();
+      SusSpamService.getInstance().notSpam(conversation.pubkey);
+      item.remove();
+      this.conversations = this.conversations.filter(
+        c => c.pubkey !== conversation.pubkey
+      );
+      ToastService.show(_('Marked as not spam'), 'success');
+    });
+
     return item;
   }
 
   /**
-   * Confirm + delete a conversation. In the Unknown (spam) tab this also mutes
-   * the sender; in the Known tab it's a plain local soft-delete.
+   * Confirm + delete a conversation. ONLY the Sus Spam tab mutes the
+   * sender (the mute decision was already made by moving the sender
+   * there via "Spam"); Unknown rows are NOT necessarily spam, so their
+   * delete — like Known — is a plain local soft-delete.
    */
   private async confirmDeleteConversation(
     partnerPubkey: string,
     displayName: string
   ): Promise<void> {
     const { ModalService } = await import('../../services/ModalService');
-    const isUnknown = this.activeTab === 'unknown';
+    const isSusTab = this.activeTab === 'sus-spam';
 
     const confirmed = await ModalService.getInstance().confirm({
-      title: isUnknown ? _('Delete & mute') : _('Delete conversation'),
-      message: isUnknown
+      title: isSusTab ? _('Delete & mute') : _('Delete conversation'),
+      message: isSusTab
         ? _(
             "Delete this conversation and mute %s? They won't appear in your messages again.",
             displayName
@@ -705,7 +798,7 @@ export class MessagesView extends View {
     });
     if (!confirmed) return;
 
-    if (isUnknown) {
+    if (isSusTab) {
       await this.dmsApi?.deleteAndMute(partnerPubkey);
     } else {
       await this.dmsApi?.deleteConversation(partnerPubkey);
@@ -719,7 +812,7 @@ export class MessagesView extends View {
       c => c.pubkey !== partnerPubkey
     );
     ToastService.show(
-      isUnknown
+      isSusTab
         ? _('Conversation deleted & sender muted')
         : _('Conversation deleted'),
       'success'
@@ -727,9 +820,9 @@ export class MessagesView extends View {
   }
 
   /**
-   * Bulk delete for the Unknown (spam) tab: delete & mute every selected
-   * conversation. Same semantics as the per-row "Delete & mute sender" —
-   * one call per conversation, local purge + private mute.
+   * Bulk delete for the Unknown tab: PLAIN delete, one call per
+   * conversation, NO mute — unknown senders are not necessarily spam,
+   * and mutes are reserved for the "Spam" → Sus Spam tab flow.
    */
   private async handleDeleteSelected(): Promise<void> {
     const pubkeys = [...this.selectedUnknown];
@@ -739,8 +832,8 @@ export class MessagesView extends View {
     const confirmed = await ModalService.getInstance().confirm({
       title: _('Delete selected conversations'),
       message: tn(
-        "Delete %s conversation and mute its sender? It won't appear in your messages again.",
-        "Delete %s conversations and mute their senders? They won't appear in your messages again.",
+        "Delete %s conversation? It's removed only from this device.",
+        "Delete %s conversations? They're removed only from this device.",
         pubkeys.length,
         String(pubkeys.length)
       ),
@@ -754,7 +847,7 @@ export class MessagesView extends View {
     const deleted: string[] = [];
     for (const pubkey of pubkeys) {
       try {
-        await this.dmsApi?.deleteAndMute(pubkey);
+        await this.dmsApi?.deleteConversation(pubkey);
         deleted.push(pubkey);
       } catch (error) {
         failed++;
@@ -780,7 +873,7 @@ export class MessagesView extends View {
     this.updateBulkBar();
 
     if (failed === 0) {
-      ToastService.show(_('Conversations deleted & senders muted'), 'success');
+      ToastService.show(_('Conversations deleted'), 'success');
     } else {
       ToastService.show(
         _(
@@ -791,6 +884,41 @@ export class MessagesView extends View {
         'warning'
       );
     }
+  }
+
+  /**
+   * Sus Spam tab: "Delete & Mute all" — mute + purge every sus sender via
+   * the shared registry flow (recycling included). Optimistic: the list
+   * clears immediately, the mute-list publish runs detached.
+   */
+  private async handleDeleteSusSpamAll(): Promise<void> {
+    const { ModalService } = await import('../../services/ModalService');
+    const confirmed = await ModalService.getInstance().confirm({
+      title: _('Delete & mute all suspected spam'),
+      message: _(
+        'Mute every sender in this tab and delete their conversations? The mute list is published to your relays.'
+      ),
+      confirmText: _('Delete'),
+      cancelText: _('Cancel'),
+      confirmDestructive: true,
+    });
+    if (!confirmed) return;
+
+    const muted = (await this.dmsApi?.deleteAndMuteSusSpam()) ?? 0;
+
+    // Optimistic clear — the service emitted dm:badge-update + the registry
+    // change already triggers a quiet refresh; the empty list must not
+    // flash the old rows in the meantime.
+    this.container
+      .querySelector('[data-list="sus-spam"]')
+      ?.querySelectorAll('.conversation-item')
+      .forEach(el => el.remove());
+    this.conversations = [];
+
+    ToastService.show(
+      tn('%s sender muted', '%s senders muted', muted, String(muted)),
+      'success'
+    );
   }
 
   /** Reflect the current selection state in the bulk bar controls. */
@@ -853,6 +981,22 @@ export class MessagesView extends View {
     const active = DMToastNotifier.isSpamModeActive();
     btn.textContent = active ? _('Spam mode active') : _('Spam mode');
     btn.classList.toggle('btn-v2--danger', active);
+  }
+
+  /**
+   * Show the Unknown bulk bar per active tab. The Sus bar is NOT revealed
+   * here — it appears only after the sus list's first batch has loaded
+   * (revealSusBarAfterLoad), so the button never flashes before the list.
+   */
+  private syncBulkBars(): void {
+    const bulkBar = this.container.querySelector(
+      '[data-bulk-bar]'
+    ) as HTMLElement | null;
+    if (bulkBar) bulkBar.hidden = this.activeTab !== 'unknown';
+    const susBar = this.container.querySelector(
+      '[data-sus-bar]'
+    ) as HTMLElement | null;
+    if (susBar) susBar.hidden = true;
   }
 
   /**

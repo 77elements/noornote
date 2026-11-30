@@ -27,15 +27,8 @@ import {
   extractCustomEmojis,
   formatCustomEmojis,
 } from '../helpers/formatCustomEmojis';
-import { hexToNpub } from '../helpers/nip19';
 import { UserProfileService, type UserProfile } from './UserProfileService';
 import type { MediaContent } from '../helpers/renderMediaContent';
-import { AddonLoader } from '../addons/AddonLoader';
-import type { ProfileRecognitionRuntime } from '../addons/profile-recognition/runtime';
-import type {
-  ProfileBlinker as ProfileBlinkerT,
-  TextBlinker as TextBlinkerT,
-} from '../addons/profile-recognition/profileBlinking';
 import { LRUCache, getCacheSize } from '../helpers/LRUCache';
 
 /**
@@ -63,34 +56,8 @@ export class ContentProcessor {
     getCacheSize(500, 200, 100)
   );
 
-  // Profile Recognition blinker instances, keyed by mention element id.
-  // The ProfileRecognitionService + blinker classes now live in the addon
-  // runtime; we look them up fresh via AddonLoader at use time. Blinker
-  // instances themselves are still tracked here because they are tied to
-  // the DOM nodes this processor updates.
-  private mentionBlinkers: Map<
-    string,
-    { avatar: ProfileBlinkerT; name: TextBlinkerT; el: HTMLElement }
-  > = new Map();
-  // Periodic sweep that destroys blinkers whose mention element has left the DOM
-  // (feed trimming / view teardown). Without it the map + the blinkers' 2s
-  // intervals grow unbounded and pin detached DOM nodes. Lazily started on the
-  // first blinker, stopped when the map empties.
-  private blinkerSweepInterval: ReturnType<typeof setInterval> | null = null;
-  private static readonly BLINKER_SWEEP_MS = 20000;
-
   private constructor() {
     this.userProfileService = UserProfileService.getInstance();
-    // Patch mention chips whenever ANY profile arrives — covers profiles that
-    // were filled by another path (UserHoverCard, NoteHeader, RepostRenderer)
-    // and would otherwise leave the chip stuck on the loading placeholder.
-    // Patches are batched (one document pass per frame) — warmFromStore
-    // notifies 1-2k restored profiles at login, and a per-profile
-    // document.querySelectorAll burst on the login critical path caused
-    // visible main-thread jank exactly when the timeline first rendered.
-    this.userProfileService.subscribeToAnyProfileUpdate((pubkey, profile) => {
-      this.scheduleMentionPatch(pubkey, profile);
-    });
   }
 
   static getInstance(): ContentProcessor {
@@ -98,13 +65,6 @@ export class ContentProcessor {
       ContentProcessor.instance = new ContentProcessor();
     }
     return ContentProcessor.instance;
-  }
-
-  /** Fetch the current profile-recognition runtime, or null if addon is OFF/not-yet-loaded. */
-  private getRecognitionRuntime(): ProfileRecognitionRuntime | null {
-    return AddonLoader.getInstance().getRuntime<ProfileRecognitionRuntime>(
-      'profile-recognition'
-    );
   }
 
   /**
@@ -148,7 +108,10 @@ export class ContentProcessor {
     }));
     enrichQuoteAuthorHints(quotedReferences, tags);
 
-    // NON-BLOCKING: Trigger profile fetch for ALL p-tags in background
+    // NON-BLOCKING: Trigger profile fetch for ALL p-tags in background.
+    // Warms the UPS cache so the resolver below can bake real names into the
+    // chips at build time; chips that still end up as placeholders are
+    // hydrated by the MentionChipRegistry when the profiles arrive.
     const mentionTags = tags.filter(tag => tag[0] === 'p');
     if (mentionTags.length > 0) {
       const mentionPubkeys = mentionTags
@@ -159,8 +122,6 @@ export class ContentProcessor {
         .then(profiles => {
           profiles.forEach((profile, pubkey) => {
             this.profileCache.set(pubkey, profile);
-            // Update DOM immediately when profile loads
-            this.scheduleMentionPatch(pubkey, profile);
           });
         })
         .catch(err => console.debug('Failed to load mention profiles:', err));
@@ -236,6 +197,12 @@ export class ContentProcessor {
    * and cached a {name:null} fallback permanently, which shadowed the real
    * profile already in UPS and left mention chips stuck on npub/"…" even
    * though the data was available.
+   *
+   * PURE resolution: returns the cached profile or null — no DOM patching,
+   * no fetch arming. Chip placeholders produced from a null result are
+   * hydrated (and their fetch armed) by the MentionChipRegistry, which is
+   * the single owner of chip DOM updates. Never cache a null fallback here
+   * (it would shadow future UPS resolves).
    */
   getNonBlockingProfile(pubkey: string): UserProfile | null {
     // 1. Authoritative source first — UPS may already have the profile
@@ -255,225 +222,6 @@ export class ContentProcessor {
       }
     }
 
-    // 3. No real data anywhere — return a temporary placeholder and fetch.
-    //    Do NOT cache the null fallback (it would shadow future UPS resolves).
-    const placeholderProfile: UserProfile = {
-      pubkey,
-      picture: '',
-    };
-
-    this.userProfileService
-      .getUserProfile(pubkey)
-      .then(realProfile => {
-        if (realProfile && (realProfile.name || realProfile.display_name)) {
-          this.profileCache.set(pubkey, realProfile);
-          this.scheduleMentionPatch(pubkey, realProfile);
-        }
-      })
-      .catch(_error => {
-        console.debug(`Profile load failed for ${pubkey.slice(0, 8)}:`, _error);
-      });
-
-    return placeholderProfile;
-  }
-
-  /**
-   * Update mentions in DOM after profile loads (progressive enhancement)
-   * Applies profile recognition blinking if addon is loaded
-   */
-  /** Batched mention patches: hexPubkey → latest profile (one flush per frame). */
-  private pendingMentionPatches = new Map<string, UserProfile>();
-  private mentionPatchFlushScheduled = false;
-
-  /** Queue a mention patch; flushes at most once per animation frame. */
-  private scheduleMentionPatch(hexPubkey: string, profile: UserProfile): void {
-    this.pendingMentionPatches.set(hexPubkey, profile);
-    if (this.mentionPatchFlushScheduled) return;
-    this.mentionPatchFlushScheduled = true;
-
-    const schedule =
-      typeof requestAnimationFrame === 'function'
-        ? (cb: () => void) => requestAnimationFrame(() => cb())
-        : (cb: () => void) => setTimeout(cb, 16);
-    schedule(() => this.flushMentionPatches());
-  }
-
-  private flushMentionPatches(): void {
-    this.mentionPatchFlushScheduled = false;
-    const batch = this.pendingMentionPatches;
-    this.pendingMentionPatches = new Map();
-    if (batch.size === 0) return;
-
-    // ONE document-wide pass, grouped by profile href — replaces the
-    // per-profile querySelectorAll storm.
-    const linksByHref = new Map<string, HTMLElement[]>();
-    document
-      .querySelectorAll('a[href^="/profile/"][data-mention]')
-      .forEach(el => {
-        const href = el.getAttribute('href') ?? '';
-        if (!href.startsWith('/profile/')) return;
-        const list = linksByHref.get(href);
-        if (list) {
-          list.push(el as HTMLElement);
-        } else {
-          linksByHref.set(href, [el as HTMLElement]);
-        }
-      });
-    if (linksByHref.size === 0) return;
-
-    for (const [hexPubkey, profile] of batch) {
-      const npub = hexToNpub(hexPubkey);
-      if (!npub) continue;
-      const links = linksByHref.get(`/profile/${npub}`);
-      if (!links) continue;
-      this.patchMentionLinks(hexPubkey, profile, links);
-    }
-  }
-
-  private patchMentionLinks(
-    hexPubkey: string,
-    profile: UserProfile,
-    mentionLinks: HTMLElement[]
-  ): void {
-    // Render-ready values from the cache (real or fallback — see UserProfileService).
-    const rawUsername = profile.name || profile.display_name;
-    const username = UserProfileService.displayNameOf(profile, hexPubkey);
-    const picture = UserProfileService.displayPictureOf(profile, hexPubkey);
-
-    // Profile Recognition: check if name/picture changed and should blink.
-    // Runtime lookup is fresh per call — if the addon was toggled off or
-    // reinitialized for a new account, we transparently pick up the new state.
-    const recognitionRuntime = this.getRecognitionRuntime();
-    const shouldBlink = rawUsername
-      ? recognitionRuntime?.service?.checkRecognition(
-          hexPubkey,
-          username,
-          picture
-        )
-      : null;
-
-    mentionLinks.forEach(link => {
-      const linkElement = link as HTMLAnchorElement;
-      const img = linkElement.querySelector('img') as HTMLImageElement;
-
-      // Get or create text container span (needed for blinking)
-      let nameSpan = linkElement.querySelector('.mention-name') as HTMLElement;
-      if (!nameSpan) {
-        // Wrap existing text node or create new span
-        const textNode = Array.from(linkElement.childNodes).find(
-          node => node.nodeType === Node.TEXT_NODE
-        ) as Text | undefined;
-        nameSpan = document.createElement('span');
-        nameSpan.className = 'mention-name';
-        nameSpan.textContent = textNode?.textContent || '';
-
-        if (textNode) {
-          linkElement.replaceChild(nameSpan, textNode);
-        } else {
-          linkElement.appendChild(nameSpan);
-        }
-      }
-
-      // Create a unique ID for this mention element if it doesn't have one
-      if (!linkElement.dataset.mentionId) {
-        linkElement.dataset.mentionId = `mention-${Math.random().toString(36).substr(2, 9)}`;
-      }
-      const mentionId = linkElement.dataset.mentionId;
-
-      if (
-        shouldBlink &&
-        img &&
-        nameSpan &&
-        recognitionRuntime?.ProfileBlinker &&
-        recognitionRuntime.TextBlinker
-      ) {
-        // Get or create blinkers for this mention
-        let blinkers = this.mentionBlinkers.get(mentionId);
-        if (!blinkers) {
-          blinkers = {
-            avatar: new recognitionRuntime.ProfileBlinker(img),
-            name: new recognitionRuntime.TextBlinker(nameSpan),
-            el: linkElement,
-          };
-          this.mentionBlinkers.set(mentionId, blinkers);
-          this.ensureBlinkerSweep();
-        }
-
-        // Start blinking
-        if (!blinkers.avatar.isBlinking()) {
-          blinkers.avatar.start(picture, shouldBlink.firstPictureUrl);
-        }
-        if (!blinkers.name.isBlinking()) {
-          blinkers.name.start(username, shouldBlink.firstName);
-        }
-      } else {
-        // Stop blinking or update normally
-        const blinkers = this.mentionBlinkers.get(mentionId);
-        if (blinkers) {
-          if (blinkers.avatar.isBlinking()) {
-            blinkers.avatar.stop(picture);
-          }
-          if (blinkers.name.isBlinking()) {
-            blinkers.name.stop(username);
-          }
-        } else {
-          // No blinkers, just update directly
-          if (img) {
-            img.src = picture;
-          }
-          if (nameSpan) {
-            nameSpan.textContent = username;
-          }
-        }
-      }
-
-      // Remove loading indicator
-      linkElement.removeAttribute('data-loading');
-    });
-  }
-
-  /** Start the detached-blinker sweep once (lazy, on the first blinker). */
-  private ensureBlinkerSweep(): void {
-    if (this.blinkerSweepInterval) return;
-    this.blinkerSweepInterval = setInterval(
-      () => this.pruneDetachedBlinkers(),
-      ContentProcessor.BLINKER_SWEEP_MS
-    );
-  }
-
-  /**
-   * Destroy + drop blinkers whose mention element is no longer in the DOM
-   * (clears their 2s intervals and releases the pinned DOM nodes). Stops the
-   * sweep timer once nothing is left to track.
-   */
-  private pruneDetachedBlinkers(): void {
-    for (const [id, b] of this.mentionBlinkers) {
-      if (!b.el.isConnected) {
-        b.avatar.destroy();
-        b.name.destroy();
-        this.mentionBlinkers.delete(id);
-      }
-    }
-    if (this.mentionBlinkers.size === 0 && this.blinkerSweepInterval) {
-      clearInterval(this.blinkerSweepInterval);
-      this.blinkerSweepInterval = null;
-    }
-  }
-
-  /**
-   * Stop + destroy ALL mention blinkers and the sweep timer. Called when the
-   * Profile Recognition addon is torn down (toggle off / account switch) so its
-   * blink intervals don't keep firing against stale DOM after the addon is gone.
-   */
-  public clearAllBlinkers(): void {
-    for (const b of this.mentionBlinkers.values()) {
-      b.avatar.destroy();
-      b.name.destroy();
-    }
-    this.mentionBlinkers.clear();
-    if (this.blinkerSweepInterval) {
-      clearInterval(this.blinkerSweepInterval);
-      this.blinkerSweepInterval = null;
-    }
+    return null;
   }
 }

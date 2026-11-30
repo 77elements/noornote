@@ -8,8 +8,9 @@
  * all WITHOUT touching the NIP-51 mute list. Real mutes only happen when
  * the user empties the Sus tab ("Delete all").
  *
- * Registry: Record<pubkey, { mutedAt }> (sus) + string[] (whitelist —
- * "Not spam" authors, never classified again). Local cache in
+ * Registry: Record<pubkey, SusEntry> (sus; mutedAt + manual flag +
+ * per-entry criteria stamp) + string[] (whitelist — "Not spam" authors,
+ * never classified again). Local cache in
  * PerAccountLocalStorage for fast synchronous reads; relay persistence via
  * NIP-78 (kind:30078), NIP-44 self-encrypted — mute relationships leak
  * social graph, so sensitive (same reasoning as SoftMuteService).
@@ -51,6 +52,15 @@ const PUBLISH_DEBOUNCE_MS = 1500;
 
 export interface SusEntry {
   mutedAt: number;
+  /** Set by manual "Mark as spam" — explicit user intent, never dropped by the migration sweep. */
+  manual?: boolean;
+  /**
+   * SUS_CRITERIA_VERSION this entry was validated under. Absent = legacy
+   * (marked under the false-positive "kind:3 not found → sus" rule) —
+   * migrateIfNeeded() re-verifies it: qualifying entries get re-stamped,
+   * non-qualifying ones dropped.
+   */
+  criteria?: number;
 }
 
 export interface SusSpamRegistry {
@@ -59,6 +69,9 @@ export interface SusSpamRegistry {
 }
 
 export const EMPTY_REGISTRY: SusSpamRegistry = { sus: {}, whitelist: [] };
+
+/** Current classification-rule version (strict: positive evidence only). */
+export const SUS_CRITERIA_VERSION = 2;
 
 /**
  * Pure: drop sus entries older than SUS_TTL_DAYS. Returns a new registry
@@ -176,24 +189,59 @@ export function mergeSusRegistries(
 /**
  * Pure: does a follow verdict mark the author as a spam bot?
  * - 'follows' → no (follows the user).
- * - 'does-not-follow' → sus iff their follow list is EMPTY.
- * - 'unknown' → sus ONLY for 'no-event' (the author has no kind:3
- *   contact list anywhere — they follow zero users). Fetch failures
- *   (timeout/error/no-write-relays) and stale snapshots never classify —
- *   false positives auto-hide real comments.
+ * - 'does-not-follow' → sus iff their follow list is EMPTY (they follow
+ *   NOBODY — the spam-bot signature).
+ * - 'unknown' → NEVER sus. A missing kind:3 only means "not found on the
+ *   queried relays" (write-relays + metadata safety net), not "follows
+ *   nobody" — legitimate users with off-relay contact lists were landing
+ *   here (false positives, 2026-11-30). Fetch failures (timeout/error/
+ *   no-write-relays) and stale snapshots never classify either — false
+ *   positives auto-hide real comments.
  */
 export function verdictMarksSus(verdict: FollowVerdict): boolean {
   if (verdict.status === 'follows') return false;
   if (verdict.status === 'does-not-follow')
     return verdict.theirFollowCount === 0;
-  return verdict.reason === 'no-event';
+  return false;
+}
+
+/**
+ * Pure: enforce the strict criteria on a registry (SUS_CRITERIA_VERSION).
+ * Legacy entries (no criteria stamp — marked under the false-positive
+ * "kind:3 not found → sus" rule) are re-verified against their follow
+ * verdict: only POSITIVE evidence survives (a FOUND kind:3 with 0 p-tags)
+ * and survivors get re-stamped. Manual entries are explicit user intent
+ * and never touched; entries already validated under the current version
+ * skip the sweep. Whitelist untouched.
+ */
+export function applyStrictMigration(
+  registry: SusSpamRegistry,
+  verdicts: Record<string, FollowVerdict>
+): { registry: SusSpamRegistry; dropped: string[] } {
+  const sus: Record<string, SusEntry> = {};
+  const dropped: string[] = [];
+  for (const [pubkey, entry] of Object.entries(registry.sus)) {
+    // Manual entries are explicit user intent — never re-verified.
+    // Entries already validated under the current criteria skip the sweep.
+    if (entry.manual || (entry.criteria ?? 0) >= SUS_CRITERIA_VERSION) {
+      sus[pubkey] = entry;
+      continue;
+    }
+    const verdict = verdicts[pubkey];
+    if (verdict && verdictMarksSus(verdict)) {
+      sus[pubkey] = { ...entry, criteria: SUS_CRITERIA_VERSION };
+    } else {
+      dropped.push(pubkey);
+    }
+  }
+  return { registry: { sus, whitelist: [...registry.whitelist] }, dropped };
 }
 
 export class SusSpamService extends Nip78EncryptedListService {
   private static instance: SusSpamService | null = null;
 
   /** In-memory mirror for O(1) synchronous lookups from filter paths. */
-  private cache: SusSpamRegistry = { sus: {}, whitelist: [] };
+  private cache: SusSpamRegistry = { ...EMPTY_REGISTRY };
 
   /** Pubkey owning `cache` — reload trigger on account switch. */
   private cacheOwner: string | null = null;
@@ -202,6 +250,9 @@ export class SusSpamService extends Nip78EncryptedListService {
 
   /** Debounce timer batching rapid mutations into one relay publish. */
   private publishTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Migration in-flight guard (3 triggers may fire simultaneously). */
+  private migrating = false;
 
   protected get dTag(): string {
     return 'noornote:sus-spam';
@@ -231,7 +282,7 @@ export class SusSpamService extends Nip78EncryptedListService {
       clearTimeout(this.publishTimer);
       this.publishTimer = null;
     }
-    this.cache = { sus: {}, whitelist: [] };
+    this.cache = { ...EMPTY_REGISTRY };
     this.cacheOwner = null;
     SusSpamService.instance = null;
   }
@@ -299,7 +350,10 @@ export class SusSpamService extends Nip78EncryptedListService {
     this.pruneExpired();
     if (this.cache.sus[pubkey]) return;
 
-    this.cache.sus[pubkey] = { mutedAt: Date.now() };
+    this.cache.sus[pubkey] = {
+      mutedAt: Date.now(),
+      criteria: SUS_CRITERIA_VERSION,
+    };
     const capped = capSus(this.cache);
     this.cache = capped.registry;
     this.persistLocal();
@@ -321,7 +375,7 @@ export class SusSpamService extends Nip78EncryptedListService {
     if (!pubkey) return;
     this.ensureCache();
     this.cache.whitelist = this.cache.whitelist.filter(pk => pk !== pubkey);
-    this.cache.sus[pubkey] = { mutedAt: Date.now() };
+    this.cache.sus[pubkey] = { mutedAt: Date.now(), manual: true };
     const capped = capSus(this.cache);
     this.cache = capped.registry;
     this.persistLocal();
@@ -386,6 +440,70 @@ export class SusSpamService extends Nip78EncryptedListService {
     return sus;
   }
 
+  // ── Migration (one-time, strict criteria) ────────────────────
+
+  /**
+   * One-time migration to the strict criteria: legacy registries were
+   * built with "kind:3 not found → sus", which flagged legitimate users
+   * whose contact list simply wasn't on the queried relays (2026-11-30).
+   * Re-verifies legacy entries (no per-entry criteria stamp) via the
+   * throttled batch verdict check and drops entries without positive
+   * evidence (found kind:3 + 0 follows). Manual entries survive; the
+   * cleaned registry is published so relay sync can't resurrect the
+   * dropped entries from the remote copy. Fire-and-forget from the
+   * registry load paths (NAV, DM conversations, relay sync). Tradeoff
+   * (accepted): bots whose kind:3 is never found resurface — the user
+   * re-marks them manually ("Mark as spam").
+   */
+  public async migrateIfNeeded(): Promise<void> {
+    if (this.migrating) return;
+    this.migrating = true;
+    try {
+      this.ensureCache();
+      const registry = this.loadFromStorage();
+      const stale = Object.keys(registry.sus).filter(
+        pk =>
+          !registry.sus[pk]?.manual &&
+          (registry.sus[pk]?.criteria ?? 0) < SUS_CRITERIA_VERSION
+      );
+      if (stale.length === 0) return;
+      const verdicts = await this.fetchVerdicts(stale);
+      const { dropped } = applyStrictMigration(registry, verdicts);
+      this.ensureCache();
+      for (const pk of dropped) {
+        const live = this.cache.sus[pk];
+        if (live && !live.manual) delete this.cache.sus[pk];
+      }
+      this.persistLocal();
+      if (dropped.length > 0) {
+        // Publish the cleaned registry — otherwise the next relay sync
+        // resurrects the dropped false positives from the remote copy.
+        this.schedulePublish();
+        this.eventBus.emit('sus-spam:changed');
+        diagLog('system', 'SusSpamService: strict-criteria migration', {
+          dropped: dropped.length,
+          kept: Object.keys(this.cache.sus).length,
+        });
+      }
+    } finally {
+      this.migrating = false;
+    }
+  }
+
+  /** Verdicts for the migration sweep — throttled batch, shared 30-min cache. */
+  private async fetchVerdicts(
+    pubkeys: string[]
+  ): Promise<Record<string, FollowVerdict>> {
+    const { FollowVerificationService } = await import(
+      './FollowVerificationService'
+    );
+    const results =
+      await FollowVerificationService.getInstance().verifyFollowsBackBatch(
+        pubkeys
+      );
+    return Object.fromEntries(results);
+  }
+
   // ── Relay sync ───────────────────────────────────────────────
 
   /**
@@ -409,6 +527,7 @@ export class SusSpamService extends Nip78EncryptedListService {
     diagLog('system', 'SusSpamService synced from relays', {
       count: Object.keys(this.cache.sus).length,
     });
+    void this.migrateIfNeeded();
   }
 
   // ── Storage ──────────────────────────────────────────────────
@@ -425,7 +544,7 @@ export class SusSpamService extends Nip78EncryptedListService {
       stored.sus === null ||
       !Array.isArray(stored.whitelist)
     ) {
-      return { sus: {}, whitelist: [] };
+      return { ...EMPTY_REGISTRY };
     }
     return { sus: { ...stored.sus }, whitelist: [...stored.whitelist] };
   }

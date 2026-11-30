@@ -57,7 +57,7 @@ export class DhikrModal {
         <div class="form__row"><label class="setting__label" for="dk-desc">${_('Description (optional)')}</label>
           <textarea id="dk-desc" class="input" rows="2" maxlength="280">${r ? escapeHtml(r.description) : ''}</textarea></div>
         ${hint}
-        <div class="l-row--right"><button class="btn-v2 btn-v2--filled" data-action="submit"><span class="btn__text">${submitLabel}</span><span class="btn__loading pulsate"><svg aria-hidden="true"><use href="#icon-spinner"/></svg>${_('Sending…')}</span></button></div>
+        <div class="l-row--right"><button class="btn-v2 btn-v2--outline" data-action="cancel">${_('Cancel')}</button><button class="btn-v2 btn-v2--filled" data-action="submit"><span class="btn__text">${submitLabel}</span><span class="btn__loading pulsate"><svg aria-hidden="true"><use href="#icon-spinner"/></svg>${_('Sending…')}</span></button></div>
       `;
     } else {
       const r = this.round!;
@@ -75,7 +75,7 @@ export class DhikrModal {
         <div class="form__row"><label class="setting__label" for="dk-amount">${_('Your count')}</label>
           <input id="dk-amount" class="input" type="number" min="1" placeholder="${_('e.g. 100')}"></div>
         ${hint}
-        <div class="l-row--right"><button class="btn-v2 btn-v2--filled" data-action="submit"><span class="btn__text">${_('Submit')}</span><span class="btn__loading pulsate"><svg aria-hidden="true"><use href="#icon-spinner"/></svg>${_('Sending…')}</span></button></div>
+        <div class="l-row--right"><button class="btn-v2 btn-v2--outline" data-action="cancel">${_('Cancel')}</button><button class="btn-v2 btn-v2--filled" data-action="submit"><span class="btn__text">${_('Submit')}</span><span class="btn__loading pulsate"><svg aria-hidden="true"><use href="#icon-spinner"/></svg>${_('Sending…')}</span></button></div>
       `;
     }
 
@@ -83,6 +83,9 @@ export class DhikrModal {
       title: this.titleFor(),
       content,
     });
+    content
+      .querySelector('[data-action="cancel"]')
+      ?.addEventListener('click', () => ModalService.getInstance().hide());
     content
       .querySelector('[data-action="submit"]')
       ?.addEventListener('click', () => void this.submit(content));

@@ -28,7 +28,6 @@ export class EditFolderModal {
       title: _('Rename Folder'),
       content,
       width: '400px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

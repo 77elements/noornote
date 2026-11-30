@@ -92,18 +92,24 @@ export class ImageViewer {
   private navigateTo(index: number): void {
     if (index < 0 || index >= this.images.length || index === this.currentIndex)
       return;
+    // Slide direction for the enter animation (swipe/arrow navigation).
+    const direction: 1 | -1 = index > this.currentIndex ? 1 : -1;
     this.currentIndex = index;
     this.zoomLevel = 1;
     this.imagePosition = { x: 0, y: 0 };
-    this.updateImage();
+    this.updateImage(direction);
   }
 
   private next(): void {
-    this.navigateTo(this.currentIndex + 1);
+    // Wrap-around gallery: past the last image, loop to the first.
+    this.navigateTo((this.currentIndex + 1) % this.images.length);
   }
 
   private previous(): void {
-    this.navigateTo(this.currentIndex - 1);
+    // Wrap-around gallery: before the first image, loop to the last.
+    this.navigateTo(
+      (this.currentIndex - 1 + this.images.length) % this.images.length
+    );
   }
 
   /**
@@ -202,27 +208,27 @@ export class ImageViewer {
     this.container.innerHTML = `
       <div class="image-viewer__background"></div>
       <div class="image-viewer__content">
-        <div class="image-viewer__controls">
-          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--zoom-out" title="${_('Zoom Out')}" aria-label="${_('Zoom Out')}">
-            <svg width="20" height="20"><use href="#icon-zoom-out"/></svg>
-          </button>
-          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--zoom-in" title="${_('Zoom In')}" aria-label="${_('Zoom In')}">
-            <svg width="20" height="20"><use href="#icon-zoom-in"/></svg>
-          </button>
-          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--reset" title="${_('Reset Zoom')}" aria-label="${_('Reset Zoom')}">
-            <svg width="20" height="20"><use href="#icon-reset-zoom"/></svg>
-          </button>
-          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--download" title="${_('Download')}" aria-label="${_('Download')}">
-            <svg width="20" height="20"><use href="#icon-download"/></svg>
-          </button>
-          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--share" title="${_('Share as Quote')}" aria-label="${_('Share')}">
-            <svg width="20" height="20"><use href="#icon-share"/></svg>
-          </button>
-          <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--close" title="${_('Close (ESC)')}" aria-label="${_('Close')}">
-            <svg width="20" height="20"><use href="#icon-close"/></svg>
-          </button>
-        </div>
         <div class="image-viewer__image-container">
+          <div class="image-viewer__controls">
+            <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--zoom-out" title="${_('Zoom Out')}" aria-label="${_('Zoom Out')}">
+              <svg width="20" height="20"><use href="#icon-zoom-out"/></svg>
+            </button>
+            <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--zoom-in" title="${_('Zoom In')}" aria-label="${_('Zoom In')}">
+              <svg width="20" height="20"><use href="#icon-zoom-in"/></svg>
+            </button>
+            <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--reset" title="${_('Reset Zoom')}" aria-label="${_('Reset Zoom')}">
+              <svg width="20" height="20"><use href="#icon-reset-zoom"/></svg>
+            </button>
+            <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--download" title="${_('Download')}" aria-label="${_('Download')}">
+              <svg width="20" height="20"><use href="#icon-download"/></svg>
+            </button>
+            <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--share" title="${_('Share as Quote')}" aria-label="${_('Share')}">
+              <svg width="20" height="20"><use href="#icon-share"/></svg>
+            </button>
+            <button class="btn-v2 btn-v2--circle btn-v2--filled image-viewer__btn--close" title="${_('Close (ESC)')}" aria-label="${_('Close')}">
+              <svg width="20" height="20"><use href="#icon-close"/></svg>
+            </button>
+          </div>
           <img class="image-viewer__image" src="${this.images[this.currentIndex]}" alt="Full screen image">
         </div>
         ${this.images.length > 1 ? this.renderNavigation() : ''}
@@ -241,15 +247,13 @@ export class ImageViewer {
    */
   private renderNavigation(): string {
     return `
-      <button class="image-viewer__nav image-viewer__nav--prev ${this.currentIndex === 0 ? 'disabled' : ''}"
-              aria-label="${_('Previous image')}"
-              ${this.currentIndex === 0 ? 'disabled' : ''}>
-        <svg width="24" height="24"><use href="#icon-chevron-left"/></svg>
+      <button class="image-viewer__nav image-viewer__nav--prev btn-v2 btn-v2--circle btn-v2--filled"
+              aria-label="${_('Previous image')}">
+        <svg width="20" height="20"><use href="#icon-chevron-left"/></svg>
       </button>
-      <button class="image-viewer__nav image-viewer__nav--next ${this.currentIndex === this.images.length - 1 ? 'disabled' : ''}"
-              aria-label="${_('Next image')}"
-              ${this.currentIndex === this.images.length - 1 ? 'disabled' : ''}>
-        <svg width="24" height="24"><use href="#icon-chevron-right"/></svg>
+      <button class="image-viewer__nav image-viewer__nav--next btn-v2 btn-v2--circle btn-v2--filled"
+              aria-label="${_('Next image')}">
+        <svg width="20" height="20"><use href="#icon-chevron-right"/></svg>
       </button>
       <div class="image-viewer__counter">${this.currentIndex + 1} / ${this.images.length}</div>
     `;
@@ -257,8 +261,13 @@ export class ImageViewer {
 
   /**
    * Update image and navigation state
+   *
+   * `enterDirection` (optional) plays the soft slide+fade enter animation
+   * when the image CHANGES (swipe on mobile, prev/next, arrow keys) — the
+   * new image glides in from the direction the gesture came from. Zoom
+   * updates pass no direction: zooming must not replay the animation.
    */
-  private updateImage(): void {
+  private updateImage(enterDirection?: 1 | -1): void {
     if (!this.container) return;
 
     const img = this.container.querySelector(
@@ -268,30 +277,22 @@ export class ImageViewer {
     if (img && currentSrc) {
       img.src = currentSrc;
       img.style.transform = `scale(${this.zoomLevel}) translate(${this.imagePosition.x}px, ${this.imagePosition.y}px)`;
+
+      if (enterDirection) {
+        // Restartable CSS animation: set the direction custom property,
+        // force a reflow so removing/adding the class re-triggers it even
+        // when navigating rapidly in the same direction.
+        img.style.setProperty('--iv-enter-x', `${enterDirection * 32}px`);
+        img.classList.remove('image-viewer__image--enter');
+        void img.offsetWidth;
+        img.classList.add('image-viewer__image--enter');
+      }
     }
 
-    // Update navigation if multiple images
+    // Update counter if multiple images (nav buttons loop, they never
+    // disable — past the last image the gallery wraps to the first).
     if (this.images.length > 1) {
-      const prevBtn = this.container.querySelector(
-        '.image-viewer__nav--prev'
-      ) as HTMLButtonElement;
-      const nextBtn = this.container.querySelector(
-        '.image-viewer__nav--next'
-      ) as HTMLButtonElement;
       const counter = this.container.querySelector('.image-viewer__counter');
-
-      if (prevBtn) {
-        prevBtn.disabled = this.currentIndex === 0;
-        prevBtn.classList.toggle('disabled', this.currentIndex === 0);
-      }
-
-      if (nextBtn) {
-        nextBtn.disabled = this.currentIndex === this.images.length - 1;
-        nextBtn.classList.toggle(
-          'disabled',
-          this.currentIndex === this.images.length - 1
-        );
-      }
 
       if (counter) {
         counter.textContent = `${this.currentIndex + 1} / ${this.images.length}`;

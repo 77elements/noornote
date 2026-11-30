@@ -27,6 +27,25 @@ export class QRCodeModal {
     return QRCodeModal.instance;
   }
 
+  /** Footer close button — every QR modal state carries its own visible
+   *  Close (the header × is gone app-wide). `_()` is runtime-only → method. */
+  private closeFooter(): string {
+    return `
+    <div class="l-row--right qrcode-modal__footer">
+      <button class="btn-v2 btn-v2--outline" data-action="close" type="button">${_('Close')}</button>
+    </div>
+  `;
+  }
+
+  /** Attach the close-footer listener for the currently shown modal. */
+  private wireCloseButton(): void {
+    setTimeout(() => {
+      document
+        .querySelector('[data-modal-root] [data-action="close"]')
+        ?.addEventListener('click', () => this.modalService.hide());
+    }, 0);
+  }
+
   /**
    * Show modal with QR code for npub
    */
@@ -39,6 +58,7 @@ export class QRCodeModal {
       width: '400px',
       height: 'auto',
     });
+    this.wireCloseButton();
 
     // Generate QR code
     try {
@@ -52,7 +72,6 @@ export class QRCodeModal {
       });
 
       const qrContent = this.renderQRContent(npub, qrCodeDataUrl);
-
       // Update modal with QR code
       this.modalService.show({
         title: _('Profile QR Code'),
@@ -60,6 +79,7 @@ export class QRCodeModal {
         width: '400px',
         height: 'auto',
       });
+      this.wireCloseButton();
     } catch (error) {
       console.error('❌ Failed to generate QR code:', error);
       const errorContent = this.renderErrorContent(
@@ -73,6 +93,7 @@ export class QRCodeModal {
         width: '400px',
         height: 'auto',
       });
+      this.wireCloseButton();
     }
   }
 
@@ -84,6 +105,7 @@ export class QRCodeModal {
       <div class="modal__loading">
         <div class="loading-spinner"></div>
         <p>${_('Generating QR code...')}</p>
+        ${this.closeFooter()}
       </div>
     `;
   }
@@ -95,6 +117,7 @@ export class QRCodeModal {
     return `
       <div class="modal__error">
         <p>❌ ${escapeHtml(message)}</p>
+        ${this.closeFooter()}
       </div>
     `;
   }
@@ -114,6 +137,7 @@ export class QRCodeModal {
         <p class="qrcode-modal__npub-text">${escapeHtml(shortNpub)}</p>
         <p class="qrcode-modal__instruction">${_('Scan for npub')}</p>
       </div>
+      ${this.closeFooter()}
     `;
 
     return container;
@@ -130,6 +154,7 @@ export class QRCodeModal {
       width: '400px',
       height: 'auto',
     });
+    this.wireCloseButton();
 
     try {
       const qrCodeDataUrl = await QRCode.toDataURL(`lightning:${lud16}`, {
@@ -149,6 +174,7 @@ export class QRCodeModal {
           <p class="qrcode-modal__npub-text">${escapeHtml(lud16)}</p>
           <p class="qrcode-modal__instruction">${_('Scan with Lightning wallet')}</p>
         </div>
+        ${this.closeFooter()}
       `;
 
       this.modalService.show({
@@ -157,6 +183,7 @@ export class QRCodeModal {
         width: '400px',
         height: 'auto',
       });
+      this.wireCloseButton();
     } catch (error) {
       console.error('Failed to generate Lightning QR code:', error);
       this.modalService.show({
@@ -165,6 +192,7 @@ export class QRCodeModal {
         width: '400px',
         height: 'auto',
       });
+      this.wireCloseButton();
     }
   }
 

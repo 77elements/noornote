@@ -328,7 +328,6 @@ export class ListSettingsSection extends SettingsSection {
         </div>
       `,
       width: '500px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });
@@ -370,7 +369,6 @@ export class ListSettingsSection extends SettingsSection {
         </div>
       `,
       width: '500px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

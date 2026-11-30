@@ -69,6 +69,7 @@ export function flipMenuToFreeSpace(
   // anchor fits) so every open re-measures from the CSS default.
   menu.style.removeProperty('left');
   menu.style.removeProperty('right');
+  menu.style.removeProperty('top');
 
   const trigger = wrapper.querySelector('.nn-dropdown__trigger');
   if (!trigger) return;
@@ -101,8 +102,15 @@ export function flipMenuToFreeSpace(
   }
 
   // Vertical: drop up when the menu would clip the bottom and there's
-  // room above the trigger.
-  if (t.bottom + menuH > clip.bottom - m && t.top - menuH > clip.top + m) {
-    wrapper.classList.add('nn-dropdown--drop-up');
+  // room above the trigger. When NEITHER side fits (long menu near the
+  // viewport bottom), clamp the menu inside the clip rect via an explicit
+  // trigger-relative top — its body scrolls (max-height + overflow-y).
+  if (t.bottom + menuH > clip.bottom - m) {
+    if (t.top - menuH > clip.top + m) {
+      wrapper.classList.add('nn-dropdown--drop-up');
+    } else {
+      const desiredTop = Math.max(clip.top + m, clip.bottom - m - menuH);
+      menu.style.top = `${Math.round(desiredTop - wrapper.getBoundingClientRect().top)}px`;
+    }
   }
 }

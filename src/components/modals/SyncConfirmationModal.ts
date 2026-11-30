@@ -95,7 +95,6 @@ export class SyncConfirmationModal<T> {
         content,
         width: '550px',
         height: '600px',
-        showCloseButton: true,
         closeOnOverlay: false, // Don't allow closing by overlay click
         closeOnEsc: false, // Don't allow closing by Esc key
       });

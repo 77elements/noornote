@@ -13,7 +13,7 @@ export interface ModalConfig {
   content: HTMLElement | string;
   width?: string; // default: '50%'
   height?: string; // default: '50%'
-  showCloseButton?: boolean; // default: true
+  showCloseButton?: boolean; // default: false — modals carry their own Cancel/Close; × is opt-in
   closeOnOverlay?: boolean; // default: true
   closeOnEsc?: boolean; // default: true
   onClose?: () => void;
@@ -82,12 +82,15 @@ export class ModalService {
     if (!this.container) {
       this.container = document.createElement('div');
       this.container.className = 'modal';
+      // Stable JS hook (DOM rule: data-* for JS) so modal-content code can
+      // scope queries to the live modal instead of the whole document.
+      this.container.setAttribute('data-modal-root', '');
       document.body.appendChild(this.container);
     }
 
     const width = config.width || '50%';
     const height = config.height || '50%';
-    const showCloseButton = config.showCloseButton !== false;
+    const showCloseButton = config.showCloseButton === true;
     const closeOnOverlay = config.closeOnOverlay !== false;
     const closeOnEsc = config.closeOnEsc !== false;
 
@@ -222,7 +225,6 @@ export class ModalService {
         content,
         width: '400px',
         height: 'auto',
-        showCloseButton: true,
         closeOnOverlay: true,
         closeOnEsc: true,
         onClose: () => settle(false),
@@ -313,7 +315,6 @@ export class ModalService {
         content,
         width: '400px',
         height: 'auto',
-        showCloseButton: true,
         closeOnOverlay: true,
         closeOnEsc: true,
         onClose: () => settle(null),

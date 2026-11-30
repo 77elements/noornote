@@ -61,7 +61,6 @@ export class ReportModal {
       title: _('Report Content'),
       content,
       width: '500px',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

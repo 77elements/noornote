@@ -254,6 +254,20 @@ export class NostrTransport {
   private systemLogger: SystemLogger;
   private eventBus: TypedEventBus;
   private subscriptions: Map<string, LiveSubscription> = new Map();
+  /** One-shot fetch accounting (DevLoadMonitor): active in-flight REQs,
+   * start timestamps of the recent window (pruned on read — no timer), the
+   * peak concurrent REQs (resettable per measurement phase) and the callers
+   * currently in flight (parallel array — HUD "by:" line). */
+  private fetchActivity = {
+    active: 0,
+    peak: 0,
+    startTimes: [] as number[],
+    callers: [] as string[],
+  };
+  /** In-flight one-shot fetches with their abort handles — focus-scoped:
+   * a focus change/leave discards the old view's data, so its in-flight
+   * fetches are stopped instead of draining for seconds after leave. */
+  private readonly inflightFetches = new Set<() => void>();
   private poolPruneInterval: ReturnType<typeof setInterval> | null = null;
   /** Relays each event was seen on (received from / published to) this session.
    *  Bounded, insertion-ordered — oldest entry evicted past the cap to keep the
@@ -350,6 +364,12 @@ export class NostrTransport {
     // pool only holds core relays there).
     this.eventBus.on('settings:focus-ui-changed', () => {
       this.sweepTransientRelays();
+    });
+    // Load/Connect on Focus: a focus change discards the old view's data —
+    // stop its in-flight one-shot fetches instead of letting them drain
+    // (the new surface's fetches start after this event and are unaffected).
+    this.eventBus.on('focus:domain-focused', () => {
+      this.abortFocusScopedFetches();
     });
 
     this.systemLogger.info('NostrTransport', 'Transport ready');
@@ -815,8 +835,12 @@ export class NostrTransport {
     skipCache: boolean = false,
     caller: string = ''
   ): Promise<NostrEvent[]> {
-    return (await this.fetchCore(relays, filters, timeout, skipCache, caller))
-      .events;
+    return this.tracked(
+      this.fetchCore(relays, filters, timeout, skipCache, caller).then(
+        r => r.events
+      ),
+      caller
+    );
   }
 
   /**
@@ -834,7 +858,10 @@ export class NostrTransport {
     skipCache: boolean = false,
     caller: string = ''
   ): Promise<{ events: NostrEvent[]; timedOut: boolean }> {
-    return this.fetchCore(relays, filters, timeout, skipCache, caller);
+    return this.tracked(
+      this.fetchCore(relays, filters, timeout, skipCache, caller),
+      caller
+    );
   }
 
   /**
@@ -929,14 +956,39 @@ export class NostrTransport {
       // notifications refresh + thread stages) thus share REQs instead of each
       // firing one per relay — the burst pattern relays rate-limit on. Costs
       // at most the 10ms at-most groupable delay.
+      //
+      // This mirrors NDK's own fetchEvents internals (subscribe + dedup +
+      // resolve on EOSE) — the only difference is that we keep the NDKSubscription
+      // handle so a focus change can STOP the underlying REQ immediately
+      // (abortFocusScopedFetches). On the timeout path the sub still keeps
+      // running in the background on purpose: late-arriving events land in
+      // the NDK cache (fetchWithMeta's documented contract).
       const guard = RelayRateLimitGuard.getInstance();
       guard.countRequest(relays);
-      const fetchPromise = this.ndk.fetchEvents(filters, {
-        relayUrls: relays,
-        closeOnEose: true,
-        cacheUsage: skipCache
-          ? NDKSubscriptionCacheUsage.ONLY_RELAY
-          : NDKSubscriptionCacheUsage.CACHE_FIRST,
+      const collected = new Map<string, NDKEvent>();
+      const processEvent = (event: NDKEvent): void => {
+        const dedupKey = event.deduplicationKey();
+        // First-wins (NDK's internal dedup() merge is not exported — the
+        // winning variant difference is negligible for one-shot reads).
+        if (!collected.has(dedupKey)) collected.set(dedupKey, event);
+      };
+      const fetchPromise = new Promise<Set<NDKEvent>>(resolve => {
+        const sub = this.ndk.subscribe(filters, {
+          relayUrls: relays,
+          closeOnEose: true,
+          cacheUsage: skipCache
+            ? NDKSubscriptionCacheUsage.ONLY_RELAY
+            : NDKSubscriptionCacheUsage.CACHE_FIRST,
+          onEvents: (cached: NDKEvent[]) => cached.forEach(processEvent),
+          onEvent: processEvent,
+          onEose: () => resolve(new Set(collected.values())),
+        });
+        // Focus-scoped abort: stop the REQ and settle with whatever arrived.
+        const unregister = this.registerInflight(() => {
+          sub.stop();
+          resolve(new Set(collected.values()));
+        });
+        sub.on('closed', unregister);
       });
 
       // Apply timeout to prevent indefinite hangs on disconnected relays
@@ -1093,9 +1145,13 @@ export class NostrTransport {
       const QUORUM = Math.max(1, Math.ceil(relays.length * 0.6));
       const GRACE_MS = 1000;
 
+      // Focus-scoped abort handle: abortFocusScopedFetches calls finish(),
+      // which stops all per-relay subs and settles with the partial result.
+      const unregister = this.registerInflight(() => finish());
       const finish = () => {
         if (done) return;
         done = true;
+        unregister();
         if (graceTimer) clearTimeout(graceTimer);
         if (hardTimeoutId) clearTimeout(hardTimeoutId);
         subs.forEach(s => {
@@ -1241,16 +1297,17 @@ export class NostrTransport {
     caller: string = '',
     waitForAll: boolean = false
   ): Promise<NostrEvent[]> {
-    return (
-      await this.directFetch(
+    return this.tracked(
+      this.directFetch(
         relays,
         filters,
         timeout,
         caller,
         undefined,
         waitForAll
-      )
-    ).events;
+      ).then(r => r.events),
+      caller
+    );
   }
 
   /**
@@ -1274,13 +1331,16 @@ export class NostrTransport {
       { oldest: number | null; count: number; eosed: boolean }
     >;
   }> {
-    return this.directFetch(
-      relays,
-      filters,
-      timeout,
-      caller,
-      perRelayUntil,
-      waitForAll
+    return this.tracked(
+      this.directFetch(
+        relays,
+        filters,
+        timeout,
+        caller,
+        perRelayUntil,
+        waitForAll
+      ),
+      caller
     );
   }
 
@@ -1924,6 +1984,91 @@ export class NostrTransport {
 
     subscription.closer.close();
     this.subscriptions.delete(subId);
+  }
+
+  /** Mark a one-shot fetch as in-flight (DevLoadMonitor accounting). */
+  private trackFetchStart(caller: string): void {
+    this.fetchActivity.active += 1;
+    if (this.fetchActivity.active > this.fetchActivity.peak)
+      this.fetchActivity.peak = this.fetchActivity.active;
+    this.fetchActivity.callers.push(caller || 'unlabeled');
+    const times = this.fetchActivity.startTimes;
+    times.push(Date.now());
+    // Hard cap of the rolling window store (60 s pruned on read; a burst
+    // storm can't grow it unboundedly).
+    if (times.length > 2000) times.splice(0, 1000);
+  }
+
+  /** Mark a one-shot fetch as settled. */
+  private trackFetchEnd(caller: string): void {
+    this.fetchActivity.active = Math.max(0, this.fetchActivity.active - 1);
+    const callers = this.fetchActivity.callers;
+    const idx = callers.indexOf(caller || 'unlabeled');
+    if (idx !== -1) callers.splice(idx, 1);
+  }
+
+  /**
+   * Register an in-flight one-shot fetch with its abort handle. Returns
+   * the unregister function (call on settle — abort or completion).
+   */
+  private registerInflight(abort: () => void): () => void {
+    this.inflightFetches.add(abort);
+    return () => this.inflightFetches.delete(abort);
+  }
+
+  /**
+   * Focus machinery hook (fires on `focus:domain-focused`): stop ALL
+   * in-flight one-shot fetches. The old view's data is discarded on
+   * unmount, so its REQs must not drain for seconds after leave — they
+   * stop now. Fetches started AFTER this call (the new focus surface's
+   * own) are unaffected. Periodic widget pollers self-heal on their next
+   * tick if they get caught mid-flight.
+   */
+  public abortFocusScopedFetches(): void {
+    if (this.inflightFetches.size === 0) return;
+    const current = [...this.inflightFetches];
+    this.inflightFetches.clear();
+    current.forEach(abort => abort());
+  }
+
+  /** Wrap a fetch promise with in-flight accounting. */
+  private tracked<T>(p: Promise<T>, caller: string): Promise<T> {
+    this.trackFetchStart(caller);
+    return p.finally(() => this.trackFetchEnd(caller));
+  }
+
+  /**
+   * Dev diagnostics (DevLoadMonitor): one-shot fetch activity — how many
+   * REQs are in flight right now, how many started in the last 60 s (the
+   * timeline's burst signature) and the peak concurrent count since the
+   * last reset. Pure accounting, no behavior.
+   */
+  public getFetchActivitySnapshot(): {
+    active: number;
+    peak: number;
+    last60s: number;
+    callers: string[];
+  } {
+    const times = this.fetchActivity.startTimes;
+    const cutoff = Date.now() - 60_000;
+    while (times.length > 0 && (times[0] ?? 0) < cutoff) times.shift();
+    // Aggregate duplicate callers ("FeedOrch ×2") so the HUD line stays short.
+    const counts = new Map<string, number>();
+    for (const c of this.fetchActivity.callers)
+      counts.set(c, (counts.get(c) ?? 0) + 1);
+    return {
+      active: this.fetchActivity.active,
+      peak: this.fetchActivity.peak,
+      last60s: times.length,
+      callers: [...counts.entries()].map(([name, n]) =>
+        n > 1 ? `${name} ×${n}` : name
+      ),
+    };
+  }
+
+  /** Reset the peak-concurrent counter (per-phase measurements). */
+  public resetFetchPeak(): void {
+    this.fetchActivity.peak = this.fetchActivity.active;
   }
 
   /**

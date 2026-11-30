@@ -1,0 +1,130 @@
+/**
+ * focusWidgetReconcile — the widget decision core (Inventory Principle).
+ *
+ * Pure logic, no DOM, no NDK: which sidebar widgets are entitled to exist
+ * (visibility rules) and how live hosts reconcile against freshly resolved
+ * widget instances. `focusStage.ts` owns the DOM and the ensure-load side
+ * effect; this module owns the decisions so the Inventory Principle is
+ * unit-testable (docs/todos/v2/inventory-principle-enforcement.md).
+ */
+
+/** Structural widget contract for the FV side-stack slots (v2). */
+export interface FocusWidgetLike {
+  setFocusHost(host: HTMLElement | null): void;
+}
+
+/**
+ * Widget ids (FV side-stack widgets) mounted into the sidebar. Only ids
+ * listed here get a slot; the widget instance comes from the addon runtime
+ * (structural contract, see FocusWidgetLike).
+ */
+export const WIDGET_IDS = [
+  'live-streams',
+  'live-streams-mini-player',
+  'nostr-majlis',
+  'nostr-majlis-quran',
+  'btc-price',
+  'wallet-balance',
+] as const;
+
+/**
+ * Widget ids contributed by a domain — hiding the domain removes its
+ * widgets (RAM principle); the gate additionally refuses entitlement for
+ * hidden domains so their runtimes are never ensure-loaded by a widget
+ * miss.
+ */
+export const WIDGETS_BY_DOMAIN: Readonly<Record<string, readonly string[]>> = {
+  'live-streams': ['live-streams', 'live-streams-mini-player'],
+  majlis: ['nostr-majlis', 'nostr-majlis-quran'],
+  'btc-price': ['btc-price'],
+  'wallet-balance': ['wallet-balance'],
+};
+
+/** The domain a widget id belongs to — undefined for unknown ids. */
+export function domainOfWidget(id: string): string | undefined {
+  for (const [domainId, widgetIds] of Object.entries(WIDGETS_BY_DOMAIN)) {
+    if (widgetIds.includes(id)) return domainId;
+  }
+  return undefined;
+}
+
+/** Live flag snapshot the gate decides from (stage reads the real stores). */
+export interface WidgetGateDeps {
+  /** Currently hidden object ids (ED-b panel) — hidden = no widget. */
+  hidden: readonly string[];
+  liveStreams: {
+    enabled: boolean;
+    sidebarWidget: boolean;
+    backgroundPin: boolean;
+  };
+  nostrMajlis: { sidebarWidget: boolean; quranDaily: boolean };
+  btcPrice: { enabled: boolean; sidebarWidget: boolean };
+  walletBalance: { enabled: boolean };
+}
+
+/**
+ * Is this widget entitled to exist right now? The Inventory Principle in
+ * one function: SV inventory (sidebar widgets) exists by VISIBILITY —
+ * addon enabled + widget switch ON + domain not hidden — never by focus.
+ * A false answer also blocks the ensure-load (no zombie runtime whose
+ * widget would never render).
+ */
+export function widgetAllowed(id: string, deps: WidgetGateDeps): boolean {
+  const domainId = domainOfWidget(id);
+  if (domainId && deps.hidden.includes(domainId)) return false;
+  switch (id) {
+    case 'live-streams':
+      return deps.liveStreams.enabled && deps.liveStreams.sidebarWidget;
+    case 'live-streams-mini-player':
+      // Shows only while a background stream is pinned — independent of
+      // the sidebar-widget setting.
+      return deps.liveStreams.backgroundPin;
+    case 'nostr-majlis':
+      return deps.nostrMajlis.sidebarWidget;
+    case 'nostr-majlis-quran':
+      return deps.nostrMajlis.quranDaily;
+    case 'btc-price':
+      return deps.btcPrice.enabled && deps.btcPrice.sidebarWidget;
+    case 'wallet-balance':
+      // Same as classic: the display shows whenever the addon is enabled
+      // (no separate widget switch).
+      return deps.walletBalance.enabled;
+    default:
+      return false;
+  }
+}
+
+/** One reconciliation decision per widget id. */
+export type WidgetAction =
+  | { kind: 'mount'; id: string; widget: FocusWidgetLike }
+  | { kind: 'rebind'; id: string; widget: FocusWidgetLike }
+  | { kind: 'drop'; id: string };
+
+/**
+ * Reconcile the stored widget hosts against freshly resolved widget
+ * instances: `mount` (runtime came up, no host yet), `rebind` (the
+ * runtime re-init replaced the instance — account switch), `drop` (the
+ * widget is gone — flag off, domain hidden, runtime destroyed). The
+ * session-boundary re-arm feeds dead runtimes in and gets `drop` +
+ * ensure-load side effects from the stage's resolver — the 2026-11-30
+ * widget-loss fix.
+ */
+export function reconcileWidgetHosts(
+  ids: readonly string[],
+  resolved: ReadonlyMap<string, FocusWidgetLike | null>,
+  stored: ReadonlyMap<string, FocusWidgetLike>
+): WidgetAction[] {
+  const actions: WidgetAction[] = [];
+  for (const id of ids) {
+    const current = resolved.get(id) ?? null;
+    const existing = stored.get(id);
+    if (current && !existing) {
+      actions.push({ kind: 'mount', id, widget: current });
+    } else if (current && existing && current !== existing) {
+      actions.push({ kind: 'rebind', id, widget: current });
+    } else if (!current && existing) {
+      actions.push({ kind: 'drop', id });
+    }
+  }
+  return actions;
+}

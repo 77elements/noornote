@@ -9,7 +9,8 @@
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { AuthService } from '../../services/AuthService';
 import { ModuleLoader } from '../../core/ModuleLoader';
-import { DMToastNotifier } from '../../services/dm/DMToastNotifier';
+import { Tooltip } from '../ui/Tooltip';
+import { _ } from '../../i18n';
 import type { DMsModuleApi } from '../../modules/dms/contracts';
 
 export class DMBadgeManager {
@@ -17,6 +18,10 @@ export class DMBadgeManager {
   private authService: AuthService;
   private badgeElement: HTMLElement | null = null;
   private subscriptionIds: string[] = [];
+  /** SP tooltip disposer — set while the diode shows "SP", torn down on
+   *  every state change and in destroy() (the tooltip target is the row,
+   *  which outlives individual state flips). */
+  private spamTooltipDisposer: (() => void) | null = null;
 
   constructor(
     badgeElement: HTMLElement,
@@ -45,6 +50,13 @@ export class DMBadgeManager {
         void this.updateBadgeCount();
       })
     );
+    // Registry changes shift the SP state too (Not spam / mark spam /
+    // delete & mute all from either the DMs or the notifications view).
+    this.subscriptionIds.push(
+      this.eventBus.on('sus-spam:changed', () => {
+        void this.updateBadgeCount();
+      })
+    );
   }
 
   public async updateBadgeCount(): Promise<void> {
@@ -61,22 +73,25 @@ export class DMBadgeManager {
       const counts = await (dmsApi?.getUnreadCountsSplit() ??
         Promise.resolve({ known: 0, unknown: 0, total: 0 }));
 
-      // Only Known unread shows as a number. Unknown-only unread surfaces as
-      // the low-key "SP" hint — deliberately not numeric, a spam wave must
-      // not inflate the counter. While the spam-mode shield is up, unknown-DM
-      // signals are muted entirely: no toast, no "SP" hint.
-      const spamMuted = DMToastNotifier.isSpamModeActive();
-      if (counts.known > 0) {
-        this.badgeElement.textContent =
-          counts.known > 99 ? '99+' : counts.known.toString();
-        this.badgeElement.classList.remove(this.spamClass);
-        this.show();
-      } else if (counts.unknown > 0 && !spamMuted) {
+      // Three states: "SP" while the Sus Spam tab actually holds entries
+      // (a spam warning, never numeric); otherwise the SUM of unread
+      // Known + Unknown DMs; otherwise no diode at all.
+      const susCount = (await dmsApi?.getSusSpamConversationCount()) ?? 0;
+      const unreadTotal = counts.known + counts.unknown;
+      if (susCount > 0) {
         this.badgeElement.textContent = 'SP'; // i18n-ok — language-neutral abbreviation, like the 99+ cap
         this.badgeElement.classList.add(this.spamClass);
         this.show();
+        this.attachSpamTooltip();
+      } else if (unreadTotal > 0) {
+        this.badgeElement.textContent =
+          unreadTotal > 99 ? '99+' : unreadTotal.toString();
+        this.badgeElement.classList.remove(this.spamClass);
+        this.show();
+        this.detachSpamTooltip();
       } else {
         this.hide();
+        this.detachSpamTooltip();
       }
     } catch {
       this.hide();
@@ -91,8 +106,45 @@ export class DMBadgeManager {
     if (this.badgeElement) this.badgeElement.style.display = 'none';
   }
 
+  /**
+   * Focus-scoped machinery (2026-11-30): the diode mirrors machinery
+   * state — hidden while the DM service is stopped (diode ⟺ object
+   * loaded), repainted fresh when it starts. Driven by the stage on
+   * focus:domain-focused.
+   */
+  public notifyMachinery(active: boolean): void {
+    if (!active) {
+      this.hide();
+      return;
+    }
+    void this.updateBadgeCount();
+  }
+
+  /**
+   * "You got spam 🙂" hint on the row carrying the SP diode (sidebar
+   * Messages link + the FV trio rows — the same manager drives both).
+   * Attached while the SP state holds, disposed on every other state.
+   * Target: the row button when the diode lives inside one (trio rows);
+   * the object panel itself otherwise (the SV diode sits directly under
+   * main.focus-content). The diode span can never be the target — the
+   * atom sets pointer-events: none.
+   */
+  private attachSpamTooltip(): void {
+    if (this.spamTooltipDisposer || !this.badgeElement) return;
+    const row =
+      this.badgeElement.closest('button') ?? this.badgeElement.parentElement;
+    if (!row) return;
+    this.spamTooltipDisposer = Tooltip.attach(row, _('You got spam 🙂'));
+  }
+
+  private detachSpamTooltip(): void {
+    this.spamTooltipDisposer?.();
+    this.spamTooltipDisposer = null;
+  }
+
   public destroy(): void {
     this.subscriptionIds.forEach(id => this.eventBus.off(id));
     this.subscriptionIds = [];
+    this.detachSpamTooltip();
   }
 }

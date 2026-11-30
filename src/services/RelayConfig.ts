@@ -56,6 +56,9 @@ export class RelayConfig {
   /** Periodic divergence check (30 min). */
   private resyncInterval: ReturnType<typeof setInterval> | null = null;
   /** Newest remote lists awaiting the user's consent decision. */
+  /** Relay-list sync armed for the current session? (focus-scoped: arms
+   * on the FIRST focus-enter, not at login — silent SV.) */
+  private relaySyncArmed = false;
   private pendingConsent: RelayConsentPayload | null = null;
 
   private constructor() {
@@ -63,7 +66,6 @@ export class RelayConfig {
     this.systemLogger = SystemLogger.getInstance();
     this.perAccountStorage = PerAccountLocalStorage.getInstance();
 
-    this.initializeDefaultRelays();
     this.setupLoginListener();
     this.adoptRestoredSession();
   }
@@ -87,12 +89,25 @@ export class RelayConfig {
         const user = AuthService.getInstance().getCurrentUser();
         if (!user) return;
         this.currentPubkey = user.pubkey;
-        this.startResyncSchedule();
-        void this.loadRelayListForUser(user.pubkey);
+        // Focus-scoped: no boot fetch/schedule here either — the focus
+        // driver's event below arms the relay sync on first use. The
+        // cached list still loads (see the login listener — Settings on
+        // the SV must show the real list).
+        this.relaySyncArmed = false;
+        if (this.loadCachedRelayList()) {
+          this.eventBus.emit('relays:loaded');
+        }
       })
       .catch(() => {
         // Auth init failure: no session, nothing to adopt
       });
+    // Arm the relay-list sync on the FIRST focus-enter (per session).
+    this.eventBus.on('focus:domain-focused', data => {
+      if (!data?.id || this.relaySyncArmed || !this.currentPubkey) return;
+      this.relaySyncArmed = true;
+      this.startResyncSchedule();
+      void this.loadRelayListForUser(this.currentPubkey);
+    });
   }
 
   public static getInstance(): RelayConfig {
@@ -103,23 +118,13 @@ export class RelayConfig {
   }
 
   /**
-   * Initialize with aggregator relays for new users / logged out state
+   * The user's relay map holds ONLY relays the user chose (published kind
+   * -10002 / added in Settings / adopted via consent). The aggregator
+   * fallback layer stays program-internal: getAggregatorRelays() feeds
+   * getReadRelays()/getMetadataRelays() directly and must never enter
+   * this map — it would leak into the published NIP-65 list and into
+   * every device that adopts it.
    */
-  private initializeDefaultRelays(): void {
-    if (this.relays.size === 0) {
-      const aggregatorUrls = this.getAggregatorRelays();
-      aggregatorUrls.forEach(url => {
-        const relay: RelayInfo = {
-          url,
-          types: ['read', 'write'],
-          isPaid: false,
-          requiresAuth: false,
-          isActive: true,
-        };
-        this.relays.set(url, relay);
-      });
-    }
-  }
 
   /**
    * Get relays filtered by type
@@ -326,7 +331,6 @@ export class RelayConfig {
             'wss://nos.lol',
             // 'wss://relay.ditto.pub', // disabled: +2 exclusive followers and never sends EOSE (times out every fetch)
             'wss://relay.primal.net',
-            'wss://nostr.oxtr.dev',
             'wss://nostr21.com',
             'wss://noornode.nostr1.com/',
           ]
@@ -339,7 +343,6 @@ export class RelayConfig {
             'wss://purplepag.es',
             'wss://relay.mostr.pub',
             'wss://relay.zapstore.dev',
-            'wss://nostr.oxtr.dev',
             'wss://nostr21.com',
             'wss://noornode.nostr1.com/',
           ];
@@ -443,11 +446,11 @@ export class RelayConfig {
   }
 
   /**
-   * Reset to default configuration (memory only)
+   * Clear the user's relay list (memory only — logged-out state owns no
+   * relays; reads keep working via the program-internal aggregator layer).
    */
   public resetToDefaults(): void {
     this.relays.clear();
-    this.initializeDefaultRelays();
   }
 
   /**
@@ -465,23 +468,44 @@ export class RelayConfig {
       'user:login',
       async (data: { npub: string; pubkey: string }) => {
         this.currentPubkey = data.pubkey;
-        this.startResyncSchedule();
-        await this.loadRelayListForUser(data.pubkey);
+        // Focus-scoped machinery (2026-11-30): NO relay fetch, NO resync
+        // schedule at login — the SV is absolutely silent. The relay-list
+        // sync arms when the FIRST focus enters (relays are about to be
+        // used); the once-per-session flag keeps later focus switches
+        // from re-fetching.
+        this.relaySyncArmed = false;
+        // The CACHED list still loads at login (sync localStorage read,
+        // zero network): Settings → Relays opens from the SV and must
+        // show the user's actual list, not a false "No relays
+        // configured" (the pre-focus cache-load was masked by the
+        // aggregator injection — after its removal the gap surfaced).
+        if (this.loadCachedRelayList()) {
+          this.eventBus.emit('relays:loaded');
+        }
       }
     );
 
     this.eventBus.on('user:logout', () => {
       this.systemLogger.info(
         'RelayConfig',
-        'User logged out, resetting to defaults'
+        'User logged out, clearing the relay list'
       );
       this.currentPubkey = null;
       this.pendingConsent = null;
+      this.relaySyncArmed = false;
       this.stopResyncSchedule();
       this.resetToDefaults();
       this.eventBus.emit('relays:updated');
       this.eventBus.emit('relays:loaded');
     });
+  }
+
+  /**
+   * Load the per-account cached relay list into the map (no network).
+   * Returns whether a cached list was applied.
+   */
+  private loadCachedRelayList(): boolean {
+    return this.loadFromCache();
   }
 
   /**

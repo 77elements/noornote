@@ -13,6 +13,7 @@
 import { RelayConfig } from './RelayConfig';
 import { SystemLogger } from './SystemLogger';
 import { NostrTransport } from './transport/NostrTransport';
+import { TypedEventBus } from '../core/TypedEventBus';
 import { LRUCache, getCacheSize } from '../helpers/LRUCache';
 import type { NDKFilter } from '@nostr-dev-kit/ndk';
 
@@ -62,11 +63,19 @@ export class FollowerCountService {
   );
   /** Single-flight registry: pubkey → running full sweep. */
   private inFlightSweeps = new Map<string, InFlightFollowerSweep>();
+  /** Focus generation (Load/Connect on Focus): bumped on every
+   * `focus:domain-focused`. A relay sweep started under an older generation
+   * stops between batches — the transport aborts its in-flight REQs, this
+   * check stops the chain from starting NEW ones after a focus change. */
+  private focusGeneration = 0;
 
   private constructor() {
     this.relayConfig = RelayConfig.getInstance();
     this.systemLogger = SystemLogger.getInstance();
     this.transport = NostrTransport.getInstance();
+    TypedEventBus.getInstance().on('focus:domain-focused', () => {
+      this.focusGeneration += 1;
+    });
   }
 
   public static getInstance(): FollowerCountService {
@@ -140,16 +149,25 @@ export class FollowerCountService {
       job.latestRelay = relay;
       for (const listener of listeners) listener(newPubkeys, total, relay);
     }).then(
-      followers => {
-        this.cache.set(pubkey, {
-          count: followers.length,
-          pubkeys: followers,
-          timestamp: Date.now(),
-        });
-        this.systemLogger.success(
-          'FollowerCount',
-          `✓ Follower count fetching completed: ${followers.length} followers`
-        );
+      ({ followers, aborted }) => {
+        // Focus-aborted sweep → partial data; never cache a truncated count
+        // (it would short-circuit getFollowerCount for the full 2 h TTL).
+        if (aborted) {
+          this.systemLogger.info(
+            'FollowerCount',
+            'Sweep aborted on focus change — partial result, not cached'
+          );
+        } else {
+          this.cache.set(pubkey, {
+            count: followers.length,
+            pubkeys: followers,
+            timestamp: Date.now(),
+          });
+          this.systemLogger.success(
+            'FollowerCount',
+            `✓ Follower count fetching completed: ${followers.length} followers`
+          );
+        }
         this.inFlightSweeps.delete(pubkey);
         return followers;
       },
@@ -218,7 +236,7 @@ export class FollowerCountService {
       return job.promise;
     }
 
-    const followers = await this.collectFollowers(
+    const { followers, aborted } = await this.collectFollowers(
       pubkey,
       newPubkeys => {
         if (newPubkeys.length > 0) onBatch(newPubkeys);
@@ -230,7 +248,8 @@ export class FollowerCountService {
     // Only a FULL sweep (no `since`) reflects the real follower count. An incremental
     // sweep returns just the lists updated since `since`, so it must not touch the count cache.
     // (Plain full sweeps write the cache once in the shared job's completion.)
-    if (opts?.since === undefined) {
+    // Focus-aborted sweeps carry partial data — skip the cache write as well.
+    if (opts?.since === undefined && !aborted) {
       this.cache.set(pubkey, {
         count: followers.length,
         pubkeys: followers,
@@ -244,6 +263,11 @@ export class FollowerCountService {
    * Core relay sweep shared by count and list: query read + aggregator relays in
    * parallel batches, deduplicate followers across all relays, and report each
    * batch's newly found pubkeys via `onBatch`.
+   *
+   * Focus-scoped (Load/Connect on Focus): the sweep captures the focus
+   * generation at start and stops between batches when a focus change happened
+   * (in-flight REQs are already aborted by the transport). Returns
+   * `aborted: true` so callers skip the cache write for partial data.
    */
   private async collectFollowers(
     pubkey: string,
@@ -254,7 +278,7 @@ export class FollowerCountService {
     ) => void,
     since?: number,
     forceFullRelays?: boolean
-  ): Promise<string[]> {
+  ): Promise<{ followers: string[]; aborted: boolean }> {
     const relays = [
       ...this.relayConfig.getReadRelays(),
       ...this.relayConfig.getAggregatorRelays(forceFullRelays),
@@ -271,9 +295,14 @@ export class FollowerCountService {
     // Global follower set (deduplicated across all relays)
     const followers = new Set<string>();
     const BATCH_SIZE = 3; // Query 3 relays at once
+    const gen = this.focusGeneration;
+    const isStale = (): boolean => gen !== this.focusGeneration;
 
     // Process relays in batches
     for (let i = 0; i < uniqueRelays.length; i += BATCH_SIZE) {
+      if (isStale()) {
+        return { followers: [...followers], aborted: true };
+      }
       const batch = uniqueRelays.slice(i, i + BATCH_SIZE);
       const batchNumber = Math.floor(i / BATCH_SIZE) + 1;
       const totalBatches = Math.ceil(uniqueRelays.length / BATCH_SIZE);
@@ -289,7 +318,8 @@ export class FollowerCountService {
           const relayFollowers = await this.queryRelayWithPagination(
             relay,
             pubkey,
-            since
+            since,
+            isStale
           );
           return { relay, followers: relayFollowers, success: true };
         } catch (error) {
@@ -332,7 +362,7 @@ export class FollowerCountService {
       if (onBatch) onBatch(newThisBatch, followers.size, lastRelay);
     }
 
-    return [...followers];
+    return { followers: [...followers], aborted: false };
   }
 
   /**
@@ -342,7 +372,8 @@ export class FollowerCountService {
   private async queryRelayWithPagination(
     relayUrl: string,
     targetPubkey: string,
-    since?: number
+    since?: number,
+    isStale?: () => boolean
   ): Promise<string[]> {
     const allFollowers: string[] = [];
     let until: number | undefined = undefined;
@@ -350,6 +381,9 @@ export class FollowerCountService {
     const MAX_BATCHES = 20; // Safety limit (20 batches × 500 = 10000 max)
 
     while (batchCount < MAX_BATCHES) {
+      // Focus change → stop paginating this relay (in-flight REQ already
+      // aborted by the transport; don't start the next page).
+      if (isStale?.()) break;
       try {
         const batch = await this.queryRelayBatch(
           relayUrl,

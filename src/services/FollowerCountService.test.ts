@@ -14,6 +14,12 @@ vi.mock('./transport/NostrTransport', () => ({
 
 import { FollowerCountService } from './FollowerCountService';
 
+/** Result contract of the (private) collectFollowers sweep. */
+interface SweepResult {
+  followers: string[];
+  aborted: boolean;
+}
+
 type CollectStub = (
   pubkey: string,
   onBatch: (
@@ -23,7 +29,7 @@ type CollectStub = (
   ) => void,
   since?: number,
   forceFull?: boolean
-) => Promise<string[]>;
+) => Promise<SweepResult>;
 
 interface TestableService {
   collectFollowers: CollectStub;
@@ -51,7 +57,7 @@ describe('FollowerCountService single-flight coalescing', () => {
 
   it('concurrent getFollowerCount calls share ONE sweep, all onUpdate listeners fire', async () => {
     const PK = 'a'.repeat(64);
-    const sweep = deferred<string[]>();
+    const sweep = deferred<SweepResult>();
     const collect = vi.fn<CollectStub>((_pk, onBatch) => {
       setTimeout(() => onBatch(['f1', 'f2'], 2, 'wss://r1'), 0);
       return sweep.promise;
@@ -63,7 +69,7 @@ describe('FollowerCountService single-flight coalescing', () => {
     const p1 = service.getFollowerCount(PK, onUpdateA);
     const p2 = service.getFollowerCount(PK, onUpdateB);
     await tick();
-    sweep.resolve(['f1', 'f2', 'f3']);
+    sweep.resolve({ followers: ['f1', 'f2', 'f3'], aborted: false });
 
     expect(await p1).toBe(3);
     expect(await p2).toBe(3);
@@ -74,7 +80,9 @@ describe('FollowerCountService single-flight coalescing', () => {
 
   it('cache hit after completion bypasses the sweep entirely', async () => {
     const PK = 'b'.repeat(64);
-    const collect = vi.fn((_pk, _onBatch) => Promise.resolve(['f1']));
+    const collect = vi.fn((_pk, _onBatch) =>
+      Promise.resolve({ followers: ['f1'], aborted: false })
+    );
     testable.collectFollowers = collect;
 
     await service.getFollowerCount(PK);
@@ -88,7 +96,7 @@ describe('FollowerCountService single-flight coalescing', () => {
 
   it('streamFollowerList late joiner replays discovered pubkeys, no second sweep', async () => {
     const PK = 'c'.repeat(64);
-    const sweep = deferred<string[]>();
+    const sweep = deferred<SweepResult>();
     const collect = vi.fn<CollectStub>((_pk, onBatch) => {
       setTimeout(() => onBatch(['f1'], 1, 'wss://r1'), 0);
       return sweep.promise;
@@ -105,7 +113,7 @@ describe('FollowerCountService single-flight coalescing', () => {
     const promiseC = service.getFollowerCount(PK, onUpdateC);
     await tick();
 
-    sweep.resolve(['f1', 'f2']);
+    sweep.resolve({ followers: ['f1', 'f2'], aborted: false });
     expect(await promiseA).toEqual(['f1', 'f2']);
     expect(await promiseB).toEqual(['f1', 'f2']);
     expect(await promiseC).toBe(2);
@@ -118,7 +126,9 @@ describe('FollowerCountService single-flight coalescing', () => {
 
   it('incremental (since) and forceFullRelays sweeps never coalesce', async () => {
     const PK = 'd'.repeat(64);
-    const collect = vi.fn((_pk, _onBatch) => Promise.resolve(['f1']));
+    const collect = vi.fn((_pk, _onBatch) =>
+      Promise.resolve({ followers: ['f1'], aborted: false })
+    );
     testable.collectFollowers = collect;
 
     await service.streamFollowerList(PK, vi.fn(), { since: 123 });
@@ -126,5 +136,23 @@ describe('FollowerCountService single-flight coalescing', () => {
     await service.streamFollowerList(PK, vi.fn(), { forceFullRelays: true });
 
     expect(collect).toHaveBeenCalledTimes(3);
+  });
+
+  it('focus-aborted sweep is never cached — the next call re-sweeps', async () => {
+    const PK = 'e'.repeat(64);
+    // First sweep resolves focus-aborted with a partial set, second is a
+    // normal completion.
+    const collect = vi
+      .fn<CollectStub>()
+      .mockResolvedValueOnce({ followers: ['f1'], aborted: true })
+      .mockResolvedValueOnce({ followers: ['f1', 'f2'], aborted: false });
+    testable.collectFollowers = collect;
+
+    // Aborted sweep: count is reported (partial), but NOT cached…
+    expect(await service.getFollowerCount(PK)).toBe(1);
+    // …so this call starts a fresh sweep instead of reading the cache.
+    expect(await service.getFollowerCount(PK)).toBe(2);
+
+    expect(collect).toHaveBeenCalledTimes(2);
   });
 });

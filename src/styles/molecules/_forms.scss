@@ -86,9 +86,12 @@
   color-scheme: dark; // Default: dark calendar popup
 
   // Light themes: native calendar in light mode
-  [data-theme='bright-superman'] &,
   [data-theme='soft-lilac'] &,
-  [data-theme='t-low'] & {
+  [data-theme='t-low'] &,
+  [data-theme='sea-salt'] &,
+  [data-theme='sorbet-sunrise'] &,
+  [data-theme='orchid-cream'] &,
+  [data-theme='perfume-drift'] & {
     color-scheme: light;
   }
 
@@ -105,9 +108,12 @@
 .input[type='time'] {
   color-scheme: dark;
 
-  [data-theme='bright-superman'] &,
   [data-theme='soft-lilac'] &,
-  [data-theme='t-low'] & {
+  [data-theme='t-low'] &,
+  [data-theme='sea-salt'] &,
+  [data-theme='sorbet-sunrise'] &,
+  [data-theme='orchid-cream'] &,
+  [data-theme='perfume-drift'] & {
     color-scheme: light;
   }
 
@@ -193,7 +199,7 @@ label {
   }
 
   &__description {
-    color: var(--color-3);
+    color: var(--color-5);
     line-height: 1.5;
   }
 
@@ -201,7 +207,7 @@ label {
     margin: calc($gap / 2) 0 0 0;
     padding-inline-start: $gap;
     @extend %small;
-    color: var(--color-3);
+    color: var(--color-5);
 
     li {
       margin-bottom: calc($gap / 4);
@@ -215,7 +221,7 @@ label {
 .form__note {
   margin-top: calc($gap / 2);
   @extend %small;
-  color: var(--color-3);
+  color: var(--color-5);
   font-style: italic;
 }
 
@@ -397,7 +403,7 @@ label {
     grid-column: 1 / -1;
     margin: 0;
     @extend %small;
-    color: var(--color-3);
+    color: var(--color-5);
     line-height: 1.4;
   }
 }

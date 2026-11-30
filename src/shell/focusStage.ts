@@ -23,6 +23,8 @@
 
 import { _ } from '../i18n';
 import { Tooltip } from '../components/ui/Tooltip';
+import { AuthService } from '../services/AuthService';
+import type { ListOpenPayload } from '../core/events';
 import { GlobalSettingsPanel } from './focusSettings';
 import { diagLog } from '../services/DiagnosticLogger';
 import { PlatformService } from '../services/PlatformService';
@@ -49,6 +51,7 @@ import {
   type FocusUrlState,
 } from './focusUrlState';
 import { isSelfNav, pushFocusUrl } from './focusHistorySync';
+import { closeAllPopups } from '../helpers/popupExclusion';
 import { setFocusUiAuthHost } from '../helpers/focusUiAuthHost';
 import {
   PerAccountLocalStorage,
@@ -90,10 +93,21 @@ import {
 } from './detachedDetails';
 import { HiddenFeaturesPanel } from './hiddenFeaturesPanel';
 import { FocusLogPanel } from './focusLogPanel';
+import {
+  WIDGET_IDS,
+  WIDGETS_BY_DOMAIN,
+  reconcileWidgetHosts,
+  widgetAllowed,
+  type FocusWidgetLike,
+  type WidgetGateDeps,
+} from './focusWidgetReconcile';
 import { PullToRefresh } from '../components/ui/PullToRefresh';
 import {
   applyDomainShutdown,
+  applyFocusMachinery,
+  isFocusMachineryActive,
   migrateV1AddonsToHiddenStore,
+  reapplyFocusMachinery,
   reconcileDomainShutdown,
 } from './domainShutdown';
 
@@ -132,23 +146,10 @@ const SCROLL_TOP_THRESHOLD = 100;
 type FocusStageMode = 'phone' | 'tablet';
 
 /**
- * Widgets mounted into the FV side stacks (v2). Only ids listed here get
- * a slot; the widget instance comes from the addon runtime (structural
- * contract, see FocusWidgetLike).
+ * Widgets mounted into the FV side stacks (v2) — ids, entitlement gate and
+ * host reconciliation live in ./focusWidgetReconcile (Inventory Principle,
+ * unit-tested; this class only applies the DOM).
  */
-const WIDGET_IDS = [
-  'live-streams',
-  'live-streams-mini-player',
-  'nostr-majlis',
-  'nostr-majlis-quran',
-  'btc-price',
-  'wallet-balance',
-] as const;
-
-/** Structural widget contract for the FV side-stack slots (v2). */
-interface FocusWidgetLike {
-  setFocusHost(host: HTMLElement | null): void;
-}
 
 /** A view type handed across objects: open this detail in the new column.
  *  param is optional — param-less view types (e.g. the composer) route to
@@ -206,7 +207,10 @@ export class FocusStage {
   /** Unread-diode drivers (v1 badge managers over the shell's diodes). */
   private badgeManagers: Array<{
     destroy(): void;
+    notifyMachinery(active: boolean): void;
   }> = [];
+  /** focus:domain-focused subscription syncing diode ⟺ machinery state. */
+  private diodeMachinerySubId: string | null = null;
   /**
    * Hidden object ids (user-hideable circles, docs/todos/hidden-objects.md).
    * Hidden circles are absent from the grid, their code fully unloaded
@@ -231,6 +235,8 @@ export class FocusStage {
   private btcWidgetSubId: string | null = null;
   /** wallet-balance:addon-toggle subscription (wallet display widget). */
   private walletSubId: string | null = null;
+  private addonRuntimeSubId: string | null = null;
+  private surfaceControlsSubId: string | null = null;
   /** Tooltip disposers for the persistent 30px controls (destroy contract). */
   private tooltipDisposers: Array<() => void> = [];
   /** Panel gesture disposers (drag-to-close + outside-click, destroy
@@ -396,6 +402,8 @@ export class FocusStage {
   private svHintEl: HTMLElement | null = null;
   /** focus:global-settings-open subscription (mount → destroy contract). */
   private globalSettingsOpenSubId: string | null = null;
+  /** list:open subscription (ProfileView count clicks — mount → destroy). */
+  private listOpenSubId: string | null = null;
   /** Touch armings of the SV circles (long-press reveals move/hide —
    *  pruned on re-creation, torn down in destroy). */
   private circleTouchArmings: Array<ReturnType<typeof attachTouchArming>> = [];
@@ -424,7 +432,18 @@ export class FocusStage {
     activeEl: HTMLElement;
     stash: HTMLElement | null;
     backWasHidden: boolean;
+    viewType: string;
+    param?: string;
   } | null = null;
+  /**
+   * Parked detached details (session cache): closing a user-list parks its
+   * component instead of destroying it, so reopening the same list (Back
+   * from a row's profile, or another count click) restores it INSTANTLY —
+   * no re-sweep of the follow graph. Park eviction destroys the oldest
+   * component beyond the cap. Torn down with the stage (destroy contract).
+   */
+  private detachedPark = new Map<string, DetachedDetailComponent>();
+  private static readonly DETACHED_PARK_CAP = 3;
   private lastWidth = window.innerWidth;
   /** SV scroll-to-top visibility: the document is the SV's scroller. */
   private onWindowScroll = (): void => {
@@ -491,6 +510,19 @@ export class FocusStage {
 
   /** Build the FS grid into the stage element. */
   mount(): void {
+    // Boot auth gate: a reload/cold-start on an auth route (/login, …)
+    // must not flash the SV while the boot awaits (connectivity + auth
+    // init) run before the Router's first navigate(). Mark the shell
+    // synchronously — same chrome-hiding as a filled auth slot;
+    // syncFromUrl keeps the flag in sync once routing is live.
+    const bootCandidates = [window.location.pathname];
+    const lastURL = Router.getInstance().getLastURL();
+    if (lastURL) bootCandidates.push(lastURL);
+    if (bootCandidates.some(p => AUTH_ROUTES.has(p))) {
+      this.root
+        .closest('.focus-shell')
+        ?.classList.add('focus-shell--auth-route');
+    }
     // One-time v1 → v2 migration (marker-guarded, no-op afterwards): the
     // v1 addon flags map into the hidden store BEFORE it is read — first
     // v2 boot / first toggle-to-v2, always synchronous in this same tick.
@@ -504,6 +536,13 @@ export class FocusStage {
     // corrected before anything builds (fresh profile: every visible
     // object's machinery starts; hidden ones stay cold).
     reconcileDomainShutdown(this.hiddenIds);
+    // Boot machinery (focus contract 2026-11-30): with no focus yet the
+    // driver starts only the visible diode-trio domains (notifications /
+    // messages / bookmarks — their unread diodes show on the SV and in
+    // every FV sidebar) plus the widget addons stay loaded via the
+    // stage's widget ensure-load. Everything else stays cold until a
+    // circle is entered.
+    void applyFocusMachinery(null);
     // The right settings sidebar: absorbed the SV top bar AND the ED-t
     // drawer (both removed). The lasche handles are the only triggers —
     // one entry point per concern: circles left (FV), settings right.
@@ -583,6 +622,35 @@ export class FocusStage {
     this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
 
+    // Boot focus template (same seam as the auth gate above): a cold
+    // start on a focus route must not squat the view in a start-view
+    // cell — without is-focused the desktop grid runs
+    // repeat(auto-fill, 230px) until open() flips the template, and with
+    // a slow sign-in that state lasts minutes (composer squeezed into a
+    // 230px circle cell, toolbar stacking vertically). Mark the shell
+    // synchronously; open()/close() own both classes from here on
+    // (idempotent re-adds, close() removes them).
+    for (const p of bootCandidates) {
+      if (AUTH_ROUTES.has(p)) continue;
+      let state: ReturnType<typeof parseFocusUrl> = null;
+      try {
+        state = parseFocusUrl(p);
+      } catch {
+        continue;
+      }
+      if (!state) continue;
+      const defId = state.defId;
+      const def = FOCUS_DOMAINS.find(d => d.id === defId);
+      if (!def?.createSurface || this.hiddenIds.includes(def.id)) continue;
+      this.grid.classList.add('is-focused');
+      const target = this.objects.get(defId);
+      if (target) {
+        target.classList.add('focus-content--active');
+        target.style.gridColumn = this.sidebarSide === 'right' ? '1' : '2';
+      }
+      break;
+    }
+
     // Auth/onboarding slot (seam: helpers/focusUiAuthHost.ts): the classic
     // auth screens render here while the shell owns the screen — the stage
     // background + brand watermark stay the visual anchor underneath. An
@@ -596,6 +664,23 @@ export class FocusStage {
     setFocusUiAuthHost(authHost);
     this.loginSubId = TypedEventBus.getInstance().on('user:login', () => {
       authHost.replaceChildren();
+      // Login leaves the auth flow — drop the boot auth gate flag (the
+      // post-login navigate is self-nav, syncFromUrl doesn't run).
+      this.root
+        .closest('.focus-shell')
+        ?.classList.remove('focus-shell--auth-route');
+      // Focus-scoped machinery: a session boundary destroyed every addon
+      // runtime. If an object is still focused (account switch), its
+      // closure re-enters — fresh runtime, fresh side-task fetches.
+      void reapplyFocusMachinery();
+      // Re-arm the sidebar widgets: the machinery delta keeps the widget
+      // addons on BOTH sides (it must never unload them), so it never
+      // re-loads them either — the stage's widgetFor ensure-load is the
+      // designed loader, and only this re-run fires it after the
+      // destroy-all of a session boundary (logout, account switch). Also
+      // drops the stale hosts that kept pointing at the destroyed
+      // runtimes; the runtime-ready listener completes the mounts.
+      this.remountWidgets();
     });
 
     window.addEventListener('resize', this.onResize);
@@ -650,11 +735,42 @@ export class FocusStage {
       'wallet-balance:addon-toggle',
       data => this.setWidgetAvailable('wallet-balance', !!data?.enabled)
     );
+    // An addon runtime finished init (boot, on-demand load, or the
+    // account-switch re-init). The re-init replaced every widget instance
+    // — stale host refs would keep the slots empty forever, because the
+    // flags didn't change and no toggle event re-triggers placement.
+    this.addonRuntimeSubId = TypedEventBus.getInstance().on(
+      'addons:runtime-ready',
+      data => {
+        if (data && (WIDGET_IDS as readonly string[]).includes(data.id)) {
+          this.remountWidgets();
+        }
+      }
+    );
+    // A surface view (re)mounted its refresh controls — portal them into
+    // the timeline header's tools cell now (deterministic; the observer
+    // misses login-race rebuilds, leaving a dead guest in the header and
+    // the live link stranded in its surface home).
+    this.surfaceControlsSubId = TypedEventBus.getInstance().on(
+      'focus:surface-controls-mounted',
+      () => {
+        if (this.timelineHeader && this.activeId) {
+          this.portalTimelineHeaderControls(this.activeId);
+        }
+      }
+    );
     // A view asks for the global settings panel (e.g. the wallet
     // object's "Open Zap Settings" link) — optional scroll target.
     this.globalSettingsOpenSubId = TypedEventBus.getInstance().on(
       'focus:global-settings-open',
       data => void this.onGlobalSettingsOpenRequest(data?.scrollTo ?? null)
+    );
+    // list:open seam (v1 MainLayout carried the handler; the shell owns it
+    // now): ProfileView's following/followers count clicks — own follows
+    // open the follows object, everything else renders the read-only
+    // user-list detached in the active column.
+    this.listOpenSubId = TypedEventBus.getInstance().on('list:open', data =>
+      this.onListOpen(data)
     );
     this.setupBadgeManagers();
   }
@@ -665,6 +781,12 @@ export class FocusStage {
    * grid; destroyed on shell unmount.
    */
   private setupBadgeManagers(): void {
+    // Idempotent: a grid re-setup destroys the managers and re-wires —
+    // the machinery-sync subscription must not stack.
+    if (this.diodeMachinerySubId) {
+      TypedEventBus.getInstance().off(this.diodeMachinerySubId);
+      this.diodeMachinerySubId = null;
+    }
     const notif = this.grid.querySelector(
       '[data-focus-diode="notifications"]:not([data-list-unread])'
     ) as HTMLElement | null;
@@ -691,6 +813,32 @@ export class FocusStage {
       );
     }
     this.badgeManagers.push(new ListsCountManager(this.root));
+
+    // Focus-scoped machinery (2026-11-30): the diode mirrors machinery
+    // state — the trio diodes show while their object's machinery runs
+    // (loaded) and hide while it is stopped. Synced at mount + on every
+    // focus/machinery change.
+    const syncDiodeMachinery = (): void => {
+      const notifActive = isFocusMachineryActive('notifications');
+      const dmActive = isFocusMachineryActive('messages');
+      const bookmarksActive = isFocusMachineryActive('bookmarks');
+      for (const manager of this.badgeManagers) {
+        if (manager instanceof NotificationsBadgeManager) {
+          manager.notifyMachinery(notifActive);
+        } else if (manager instanceof DMBadgeManager) {
+          manager.notifyMachinery(dmActive);
+        } else if (manager instanceof HamburgerBadgeManager) {
+          manager.notifyMachinery(notifActive || dmActive);
+        } else if (manager instanceof ListsCountManager) {
+          manager.notifyMachinery(bookmarksActive);
+        }
+      }
+    };
+    syncDiodeMachinery();
+    this.diodeMachinerySubId = TypedEventBus.getInstance().on(
+      'focus:domain-focused',
+      () => syncDiodeMachinery()
+    );
   }
 
   /**
@@ -714,7 +862,12 @@ export class FocusStage {
     const activeId = this.activeId;
     const activeEl = activeId ? this.objects.get(activeId) : null;
     if (!factory || !activeId || !activeEl) return;
-    const component = await factory(param);
+    // Park-first: a closed user-list re-hosts from the cache (its full
+    // row state intact — no factory call, no re-sweep).
+    const parkKey = `${viewType}:${param ?? ''}`;
+    const parked = this.detachedPark.get(parkKey);
+    const component = parked ?? (await factory(param));
+    if (parked) this.detachedPark.delete(parkKey);
     // A detached detail already open: unwind it first (back to the
     // stashed content), then swap — a quoted-note click inside the open
     // SNV replaces the detail, it never stacks.
@@ -734,6 +887,8 @@ export class FocusStage {
       activeEl,
       stash: (slot.firstElementChild as HTMLElement) ?? null,
       backWasHidden: backBtn?.hidden ?? true,
+      viewType,
+      ...(param !== undefined && { param }),
     };
     slot.replaceChildren(component.el);
     if (scrollTop) scrollTop.btn.hidden = true;
@@ -741,18 +896,30 @@ export class FocusStage {
     // History follows the owner's detail route — back unwinds via
     // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes
     // (DETACHED_ROUTES); the ownerless meta page keeps its plain classic
-    // route.
+    // route. The user-list is URL-less: it is a transient state of the
+    // hosting profile's /profile/:npub (no history entry of its own).
     if (!opts?.skipHistoryPush) {
-      pushFocusUrl((DETACHED_ROUTES[viewType] ?? (p => `/note/${p}`))(param));
+      const route = DETACHED_ROUTES[viewType];
+      if (route) pushFocusUrl(route(param));
     }
   }
 
-  /** Tear the detached detail down and restore the stashed column content. */
+  /** Tear the detached detail down and restore the stashed column content.
+   *  Cacheable types (user-list) PARK their component instead of
+   *  destroying it — reopening restores the full list without a re-sweep
+   *  (openDetachedDetail's park-first lookup). */
   private closeDetachedDetail(): void {
+    // A popup open inside the dying detail (zap pill, repost menu) must
+    // not linger — central takedown (closeAllPopups doc).
+    closeAllPopups();
     const d = this.detached;
     if (!d) return;
     this.detached = null;
-    d.component.destroy();
+    if (d.viewType === 'user-list') {
+      this.parkDetachedComponent(`${d.viewType}:${d.param ?? ''}`, d.component);
+    } else {
+      d.component.destroy();
+    }
     const slot = d.activeEl.querySelector('[data-focus-slot]') as HTMLElement;
     if (d.stash) slot.replaceChildren(d.stash);
     const backBtn = d.activeEl.querySelector(
@@ -761,17 +928,20 @@ export class FocusStage {
     if (backBtn) backBtn.hidden = d.backWasHidden;
   }
 
-  /**
-   * Widget ids (FV side-stack widgets) contributed by a domain — hiding
-   * the domain removes its widgets (RAM principle); widgetFor additionally
-   * refuses to ensure-load runtimes for hidden domains.
-   */
-  private static readonly WIDGETS_BY_DOMAIN: Record<string, string[]> = {
-    'live-streams': ['live-streams', 'live-streams-mini-player'],
-    majlis: ['nostr-majlis', 'nostr-majlis-quran'],
-    'btc-price': ['btc-price'],
-    'wallet-balance': ['wallet-balance'],
-  };
+  /** Park a detached component for instant reuse; evict (destroy) the
+   *  oldest beyond the cap. */
+  private parkDetachedComponent(
+    key: string,
+    component: DetachedDetailComponent
+  ): void {
+    this.detachedPark.delete(key); // re-insert → freshest position
+    this.detachedPark.set(key, component);
+    while (this.detachedPark.size > FocusStage.DETACHED_PARK_CAP) {
+      const oldest = this.detachedPark.keys().next().value as string;
+      this.detachedPark.get(oldest)?.destroy();
+      this.detachedPark.delete(oldest);
+    }
+  }
 
   /**
    * Hidden set changed: apply the delta to the live grid. Hide = circle
@@ -817,7 +987,7 @@ export class FocusStage {
       el.remove();
       this.objects.delete(id);
       membershipChanged = true;
-      for (const widgetId of FocusStage.WIDGETS_BY_DOMAIN[id] ?? []) {
+      for (const widgetId of WIDGETS_BY_DOMAIN[id] ?? []) {
         this.setWidgetAvailable(widgetId, false);
       }
     }
@@ -934,6 +1104,9 @@ export class FocusStage {
     this.drawerTabOcclusionTeardown = null;
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('scroll', this.onWindowScroll);
+    // Parked detached details (user-list session cache) — destroy contract.
+    for (const parked of this.detachedPark.values()) parked.destroy();
+    this.detachedPark.clear();
     this.setDropdown?.destroy();
     this.setDropdown = null;
     if (this.widgetToggleSubId) {
@@ -966,9 +1139,21 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.walletSubId);
       this.walletSubId = null;
     }
+    if (this.addonRuntimeSubId) {
+      TypedEventBus.getInstance().off(this.addonRuntimeSubId);
+      this.addonRuntimeSubId = null;
+    }
+    if (this.surfaceControlsSubId) {
+      TypedEventBus.getInstance().off(this.surfaceControlsSubId);
+      this.surfaceControlsSubId = null;
+    }
     if (this.globalSettingsOpenSubId) {
       TypedEventBus.getInstance().off(this.globalSettingsOpenSubId);
       this.globalSettingsOpenSubId = null;
+    }
+    if (this.listOpenSubId) {
+      TypedEventBus.getInstance().off(this.listOpenSubId);
+      this.listOpenSubId = null;
     }
     for (const arming of this.circleTouchArmings) arming.destroy();
     this.circleTouchArmings = [];
@@ -995,6 +1180,10 @@ export class FocusStage {
     this.scrollTopState.clear();
     for (const mgr of this.badgeManagers) mgr.destroy();
     this.badgeManagers = [];
+    if (this.diodeMachinerySubId) {
+      TypedEventBus.getInstance().off(this.diodeMachinerySubId);
+      this.diodeMachinerySubId = null;
+    }
     for (const mgr of this.trioBadgeManagers) mgr.destroy();
     this.trioBadgeManagers = [];
     this.trioRows.clear();
@@ -1026,6 +1215,11 @@ export class FocusStage {
   }
 
   async syncFromUrl(path: string): Promise<boolean> {
+    // Boot auth gate flag (see mount()): keep in sync with the live route
+    // — drop it once routing leaves the auth flow, restore on return.
+    this.root
+      .closest('.focus-shell')
+      ?.classList.toggle('focus-shell--auth-route', AUTH_ROUTES.has(path));
     if (this.morphing) return true; // a morph is running — do not fight it
     if (AUTH_ROUTES.has(path)) return true; // auth card state — see AUTH_ROUTES
     // Leaving the auth flow (or any non-auth route change): drop the card.
@@ -1464,6 +1658,34 @@ export class FocusStage {
     }
   }
 
+  /**
+   * list:open seam: ProfileView's following/followers count clicks (see
+   * ListOpenPayload). Own follows open the real follows object (editable
+   * list, machinery-owned); every followers list and a foreign user's
+   * follows render as the read-only user-list DETACHED in the active
+   * column — the global back unwinds it (openDetachedDetail contract).
+   * Other list types (mutes/tribes/… links) have their own objects and
+   * no v2 route yet — ignored here, exactly as before this handler.
+   */
+  private onListOpen(data: ListOpenPayload | undefined): void {
+    if (data?.listType !== 'follows' && data?.listType !== 'followers') return;
+    const pubkey = data.pubkey;
+    if (!pubkey) return;
+    const myPubkey = AuthService.getInstance().getCurrentUser()?.pubkey;
+    if (data.listType === 'follows' && pubkey === myPubkey) {
+      const def = FOCUS_DOMAINS.find(
+        d => d.id === 'follows' && !this.hiddenIds.includes(d.id)
+      );
+      if (def) {
+        void this.switchTo(def);
+        return;
+      }
+    }
+    void this.openDetachedDetail('user-list', `${data.listType}:${pubkey}`, {
+      skipHistoryPush: true,
+    });
+  }
+
   /** Drawer closed (any way): tear the settings panel down. */
   private onSettingsClosed(): void {
     this.unmountTabPanels();
@@ -1868,6 +2090,10 @@ export class FocusStage {
     nav?: FocusHandoff,
     restore?: FocusUrlState
   ): Promise<void> {
+    // Popups of the object we're leaving (zap pills, pickers, menus) die
+    // with it — central takedown, before the veto dialog so a claimed
+    // slot never coexists with the leave flow (closeAllPopups doc).
+    closeAllPopups();
     // Column content switches — object settings (ED-b) belong to the old
     // object and follow it out; the tab-open panels (Hidden Features,
     // log stream) too — they must not ride along into a focused view.
@@ -1901,6 +2127,11 @@ export class FocusStage {
 
     this.morphing = true;
     this.activeId = def.id;
+    // Focus-scoped machinery (2026-11-30): entering the circle starts
+    // THIS object's machinery + its dependency chain (and silences the
+    // previous object's). Awaited so the surface mounts with its runtime
+    // and live data path already up.
+    await applyFocusMachinery(def.id);
     // The hint is SV-only: entering a focus hides it (no persist — it
     // rides the next SV entry unless opted out).
     this.dismissSvHint(false);
@@ -1930,7 +2161,7 @@ export class FocusStage {
           backBtn.hidden =
             restore.kind === 'list' && !Router.getInstance().canGoBack();
       } catch {
-        surface.view?.syncUrl?.();
+        if (!this.detached) surface.view?.syncUrl?.();
       }
     } else if (nav) {
       if (surface.view?.openDetail) {
@@ -2022,7 +2253,10 @@ export class FocusStage {
     // syncs — a preserved detail keeps its route — falling back to the
     // domain route. Circle clicks PUSH (a real history step); restores
     // no-op (pushUrl's same-path guard — the URL is already correct).
-    if (!nav && !restore) {
+    // A hosted detached detail owns the URL — a deferred object open
+    // must NOT clobber it with the domain route (the observed deep-link
+    // redirect: list open, URL flipped to /timeline).
+    if (!nav && !restore && !this.detached) {
       if (surface.view?.syncUrl) surface.view.syncUrl();
       else if (def.route) pushFocusUrl(def.route);
     }
@@ -2053,6 +2287,9 @@ export class FocusStage {
   private close({ animate = true }: { animate?: boolean } = {}): void {
     if (!this.activeId) return;
     if (this.morphing && animate) return; // a morph is already running
+    // Popups of the object we're closing (zap pills, pickers, menus) die
+    // with it — central takedown (closeAllPopups doc).
+    closeAllPopups();
     const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
     const el = def ? this.objects.get(def.id) : undefined;
     if (!def || !el) return;
@@ -2106,6 +2343,9 @@ export class FocusStage {
     this.grid.classList.remove('is-focused');
     el.style.gridColumn = '';
     this.activeId = null;
+    // Focus-scoped machinery: leaving the focus silences everything —
+    // runtimes unload, live services stop, sockets idle down.
+    void applyFocusMachinery(null);
     this.syncSettingsState();
     this.scheduleDrawerTabOcclusion();
     // Back to the home grid URL (no-op when already there). PUSH: the
@@ -2263,50 +2503,49 @@ export class FocusStage {
   }
 
   /**
+   * Live flag snapshot for the widget gate (the store reads stay here —
+   * the reconcile module stays pure).
+   */
+  private widgetGateDeps(): WidgetGateDeps {
+    return {
+      hidden: this.hiddenIds,
+      liveStreams: {
+        enabled: isLiveStreamsEnabled(),
+        sidebarWidget: isLiveStreamsSidebarWidget(),
+        backgroundPin: hasLiveStreamsBackgroundPin(),
+      },
+      nostrMajlis: getNostrMajlisSettings(),
+      btcPrice: {
+        enabled: isBtcPriceEnabled(),
+        sidebarWidget: isBtcPriceSidebarWidget(),
+      },
+      walletBalance: { enabled: isWalletBalanceEnabled() },
+    };
+  }
+
+  /** Which addon runtime backs a widget id. */
+  private addonOfWidget(id: string): string {
+    if (id === 'nostr-majlis' || id === 'nostr-majlis-quran') {
+      return 'nostr-majlis';
+    }
+    if (id === 'btc-price') return 'btc-price';
+    if (id === 'wallet-balance') return 'wallet-balance';
+    return 'live-streams';
+  }
+
+  /**
    * The widget instance for a registered widget id — or null when its
    * runtime is not loaded yet (login race). The widget's enabled flag is
    * an always-on reason, so on first miss the runtime is loaded on
    * demand and the stacks re-applied as soon as it is up.
    */
   private widgetFor(id: string): FocusWidgetLike | null {
-    // Hidden domains contribute no widgets (RAM principle) — and their
-    // runtimes must not be ensure-loaded by a widget miss either.
-    const domainId = Object.entries(FocusStage.WIDGETS_BY_DOMAIN).find(
-      ([, widgetIds]) => widgetIds.includes(id)
-    )?.[0];
-    if (domainId && this.hiddenIds.includes(domainId)) return null;
-    let addonId = 'live-streams';
-    if (id === 'live-streams') {
-      // Same contract as classic: the widget exists only while the addon
-      // is enabled AND its "Show Live Streams Widget" switch is on —
-      // without the enabled gate a Master-OFF/Widget-ON combination
-      // would ensure-load a runtime whose widget never renders (zombie).
-      if (!isLiveStreamsEnabled() || !isLiveStreamsSidebarWidget()) {
-        return null;
-      }
-    } else if (id === 'live-streams-mini-player') {
-      // Shows only while a background stream is pinned — independent of
-      // the sidebar-widget setting.
-      if (!hasLiveStreamsBackgroundPin()) return null;
-    } else if (id === 'nostr-majlis') {
-      addonId = 'nostr-majlis';
-      if (!getNostrMajlisSettings().sidebarWidget) return null;
-    } else if (id === 'nostr-majlis-quran') {
-      addonId = 'nostr-majlis';
-      if (!getNostrMajlisSettings().quranDaily) return null;
-    } else if (id === 'btc-price') {
-      addonId = 'btc-price';
-      // Same contract as classic: the widget exists only while the addon
-      // is enabled AND its "Show BTC Sidebar Widget" switch is on.
-      if (!isBtcPriceEnabled() || !isBtcPriceSidebarWidget()) return null;
-    } else if (id === 'wallet-balance') {
-      addonId = 'wallet-balance';
-      // Same as classic: the display shows whenever the addon is enabled
-      // (no separate widget switch).
-      if (!isWalletBalanceEnabled()) return null;
-    } else {
-      return null;
-    }
+    // Entitlement gate (Inventory Principle): flags OFF or domain hidden
+    // contribute no widget — and their runtimes must not be ensure-loaded
+    // by a widget miss either (no zombie runtime whose widget never
+    // renders).
+    if (!widgetAllowed(id, this.widgetGateDeps())) return null;
+    const addonId = this.addonOfWidget(id);
     const loader = AddonLoader.getInstance();
     const runtime = loader.getRuntime<
       AddonRuntime & {
@@ -2336,16 +2575,35 @@ export class FocusStage {
    * their PERMANENT home (the single aside; below the object's primary
    * action row).
    */
+  /** One resolution pass over every widget id (fires the ensure-load on
+   * misses — the side effect lives here, not in the pure reconcile). */
+  private resolveWidgets(): Map<string, FocusWidgetLike | null> {
+    const resolved = new Map<string, FocusWidgetLike | null>();
+    for (const id of WIDGET_IDS) resolved.set(id, this.widgetFor(id));
+    return resolved;
+  }
+
+  /** The stored widget instances, keyed by widget id. */
+  private storedWidgets(): Map<string, FocusWidgetLike> {
+    const stored = new Map<string, FocusWidgetLike>();
+    for (const [id, entry] of this.widgetHosts) stored.set(id, entry.widget);
+    return stored;
+  }
+
   private placeWidgets(): void {
     const home = this.widgetsHome();
     if (!home) return;
-    for (const id of WIDGET_IDS) {
-      const widget = this.widgetFor(id);
-      if (!widget || this.widgetHosts.has(id)) continue;
-      const host = this.createWidgetHost(id);
+    const actions = reconcileWidgetHosts(
+      WIDGET_IDS,
+      this.resolveWidgets(),
+      this.storedWidgets()
+    );
+    for (const action of actions) {
+      if (action.kind !== 'mount') continue;
+      const host = this.createWidgetHost(action.id);
       home.appendChild(host);
-      this.widgetHosts.set(id, { widget, host });
-      widget.setFocusHost(host);
+      this.widgetHosts.set(action.id, { widget: action.widget, host });
+      action.widget.setFocusHost(host);
     }
   }
 
@@ -2360,6 +2618,41 @@ export class FocusStage {
     // fires ensureLoaded on the first miss; its guard skips ids that
     // already have a host).
     this.placeWidgets();
+  }
+
+  /**
+   * Re-resolve every mounted widget against its CURRENT runtime instance.
+   * The account-switch addon re-init (destroy + init) replaces all widget
+   * objects while the hosts keep pointing at the destroyed ones — without
+   * this, slots stay empty after a fresh login until an unrelated toggle
+   * re-triggers placement. Also drops hosts whose widget no longer exists
+   * under the new account (mirrors a toggle-off).
+   */
+  private remountWidgets(): void {
+    const home = this.widgetsHome();
+    if (!home) return;
+    const actions = reconcileWidgetHosts(
+      WIDGET_IDS,
+      this.resolveWidgets(),
+      this.storedWidgets()
+    );
+    for (const action of actions) {
+      if (action.kind === 'drop') {
+        this.setWidgetAvailable(action.id, false);
+        continue;
+      }
+      if (action.kind === 'rebind') {
+        const entry = this.widgetHosts.get(action.id);
+        if (!entry) continue;
+        entry.widget = action.widget;
+        action.widget.setFocusHost(entry.host);
+        continue;
+      }
+      const host = this.createWidgetHost(action.id);
+      home.appendChild(host);
+      this.widgetHosts.set(action.id, { widget: action.widget, host });
+      action.widget.setFocusHost(host);
+    }
   }
 
   /** Where the widget hosts live: the single aside's widgets section —
@@ -2852,24 +3145,49 @@ export class FocusStage {
     if (!this.timelineHeader) return;
     const host = this.objects.get(activeId);
     if (!host) return;
-    const refresh = host.querySelector(
+    // Scope the search to the surface's content slot: the timeline header
+    // lives INSIDE the host subtree, so a plain host.querySelector would
+    // re-find the already-portaled (stale, destroyed timeline's) guest
+    // instead of the rebuilt surface's fresh one — the parent check then
+    // skipped the move and the live link stayed stranded in its surface.
+    const scope =
+      (host.querySelector('[data-focus-slot]') as HTMLElement | null) ?? host;
+    const refresh = scope.querySelector(
       '.refresh-new-notes'
     ) as HTMLElement | null;
-    const link = host.querySelector(
+    const link = scope.querySelector(
       '.timeline-look-for-notes-link'
     ) as HTMLElement | null;
-    for (const guest of [refresh, link]) {
-      this.portalTimelineHeaderGuest(guest);
-    }
-    this.syncTimelineHeaderRefresh(host);
+    this.portalTimelineHeaderGuest(refresh, '.refresh-new-notes');
+    this.portalTimelineHeaderGuest(link, '.timeline-look-for-notes-link');
+    this.syncTimelineHeaderRefresh(scope);
   }
 
   /** Move one control into the timeline header's tools row, remembering
    * its original spot. ONE entry per element (refreshed on re-portal) —
    * duplicate entries with diverging anchors made the restore throw. */
-  private portalTimelineHeaderGuest(guest: HTMLElement | null): void {
+  private portalTimelineHeaderGuest(
+    guest: HTMLElement | null,
+    selector?: string
+  ): void {
     if (!guest || !guest.parentElement || !this.timelineHeaderTools) return;
     if (guest.parentElement === this.timelineHeaderTools) return;
+    // Evict a stale guest of the SAME kind left behind by a surface
+    // rebuild (login rerender): the destroyed timeline's link/pill was
+    // portaled here and its owner's teardown never saw it again (the
+    // element lives outside the destroyed view) — the rebuilt surface's
+    // guest would stack up NEXT to the dead one.
+    if (selector) {
+      for (const stale of Array.from(
+        this.timelineHeaderTools.querySelectorAll<HTMLElement>(selector)
+      )) {
+        if (stale === guest) continue;
+        stale.remove();
+        this.timelineHeaderGuests = this.timelineHeaderGuests.filter(
+          g => g.el !== stale
+        );
+      }
+    }
     const rec = {
       el: guest,
       parent: guest.parentElement,
@@ -2888,12 +3206,17 @@ export class FocusStage {
    * via the parent check. */
   private syncTimelineHeaderRefresh(host: HTMLElement): void {
     if (!this.timelineHeader) return;
+    // Same content-slot scope as portalTimelineHeaderControls: the host
+    // subtree contains the header itself — a plain host.querySelector
+    // would re-find the already-portaled stale guest.
+    const scope =
+      (host.querySelector('[data-focus-slot]') as HTMLElement | null) ?? host;
     for (const selector of [
       '.refresh-new-notes',
       '.timeline-look-for-notes-link',
     ]) {
-      const guest = host.querySelector(selector) as HTMLElement | null;
-      this.portalTimelineHeaderGuest(guest);
+      const guest = scope.querySelector(selector) as HTMLElement | null;
+      this.portalTimelineHeaderGuest(guest, selector);
     }
   }
 
@@ -2937,6 +3260,13 @@ export class FocusStage {
    */
   private objectBack(def: FocusDomainDef): void {
     if (this.activeId !== def.id || this.morphing) return;
+    // A hosted detached detail (URL-less user-list) unwinds FIRST — the
+    // list is a transient state of this object, the back returns to the
+    // stashed content before any history step.
+    if (this.detached) {
+      this.closeDetachedDetail();
+      return;
+    }
     if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
     NavigationDispatcher.goBack();
   }
@@ -2952,6 +3282,9 @@ export class FocusStage {
    * from somewhere else.
    */
   private backCanAct(def: FocusDomainDef): boolean {
+    // A hosted detached detail (URL-less user-list) always offers the
+    // unwind step (objectBack closes it).
+    if (this.detached) return true;
     if (this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false) return true;
     const router = Router.getInstance();
     if (!router.canGoBack()) return false;

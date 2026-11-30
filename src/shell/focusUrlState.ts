@@ -183,6 +183,13 @@ export function parseFocusUrl(
           return { defId: 'calendar', kind: 'detail', param: tail };
         }
         return null;
+      case 'analytics':
+        // '/analytics/top-posts' + '/analytics/diagrams' deep-link the
+        // analytics tabs (canonical short forms; overview = bare route).
+        if (tail === 'top-posts' || tail === 'diagrams') {
+          return { defId: 'analytics', kind: 'detail', param: tail };
+        }
+        return null;
       default:
         return null;
     }

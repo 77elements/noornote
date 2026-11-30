@@ -17,6 +17,8 @@ import { diagLog } from '../services/DiagnosticLogger';
 
 export interface FocusObjectSet {
   id: string;
+  /** Translated label — getter (see FOCUS_DOMAINS.label: module loads
+   * before the i18n catalog applies, eager strings freeze in English). */
   label: string;
   /** Registry ids that stay visible — everything else is hidden. */
   visible: string[];
@@ -54,17 +56,23 @@ const SOCIAL_MAX_VISIBLE = [
 export const FOCUS_OBJECT_SETS: FocusObjectSet[] = [
   {
     id: 'social-minimal',
-    label: _('Social min.'),
+    get label() {
+      return _('Social min.');
+    },
     visible: SOCIAL_MIN_VISIBLE,
   },
   {
     id: 'social-max',
-    label: _('Social max.'),
+    get label() {
+      return _('Social max.');
+    },
     visible: SOCIAL_MAX_VISIBLE,
   },
   {
     id: 'other-stuff',
-    label: _('Other Stuff'),
+    get label() {
+      return _('Other Stuff');
+    },
     // Nostr backronym: "Notes and other stuff transmitted by relays" —
     // this workspace is the other stuff: the STRICT complement of Social
     // max. (no social objects at all, computed so a future non-social
@@ -82,7 +90,9 @@ export const FOCUS_OBJECT_SETS: FocusObjectSet[] = [
   },
   {
     id: 'everything',
-    label: _('Everything'),
+    get label() {
+      return _('Everything');
+    },
     // Full registry, computed — a future domain is included automatically.
     visible: FOCUS_DOMAINS.map(d => d.id),
   },

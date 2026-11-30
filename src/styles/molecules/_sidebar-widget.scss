@@ -21,7 +21,7 @@
 
 .sidebar-widget {
   padding: calc($gap / 2) calc($gap * 0.75);
-  background: rgba($color-black, 0.25);
+  background: $sidebar-widget-bg;
   border-radius: $radius-xl;
   // Unified widget typography (all sidebar widgets — BTC price, Nostr Majlis,
   // Wallet Balance — inherit this; no per-widget overrides).

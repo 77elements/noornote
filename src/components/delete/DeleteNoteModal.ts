@@ -50,7 +50,6 @@ export class DeleteNoteModal {
       // Size to the content — the ModalService 50% viewport default
       // clamps this small confirm into a scrolling box.
       height: 'auto',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
     });

@@ -336,6 +336,20 @@
   }
 }
 
+// v2 composer: when the toolbar row wraps (2×4 buttons on narrow columns)
+// the wrapped rows space symmetrically — the inline pattern's inline-end
+// margins gain a block-end twin, and the container pulls the trailing
+// row's margin back out (net zero while the row does NOT wrap). Scoped to
+// the focus UI so the classic editor footers (article/video/listing —
+// grid-flow rows in _editor-shell.scss) keep their exact geometry.
+html.ui--focus .post-note-toolbar {
+  margin-block-end: calc($gap / -2);
+
+  > * {
+    margin-block-end: calc($gap / 2);
+  }
+}
+
 // Preview
 .post-note-preview {
   min-height: 200px;

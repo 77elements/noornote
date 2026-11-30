@@ -156,13 +156,18 @@ export class CalendarEventEditor {
             )
           : _('Public event: everyone on Nostr can read it.')
       }</p>
-      <div class="calendar-addon-editor__actions l-row--end-pair">
-        ${
-          this.existing
-            ? `<button class="btn-v2 btn-v2--filled btn-v2--danger" type="button" data-action="delete">${_('Delete')}</button>`
-            : ''
-        }
-        <button class="btn-v2 btn-v2--filled" type="button" data-action="save">${this.existing ? _('Save changes') : _('Create event')}</button>
+      <div class="calendar-addon-editor__actions l-row--split">
+        <div>
+          <button class="btn-v2 btn-v2--outline" type="button" data-action="cancel">${_('Cancel')}</button>
+        </div>
+        <div class="l-row">
+          ${
+            this.existing
+              ? `<button class="btn-v2 btn-v2--filled btn-v2--danger" type="button" data-action="delete">${_('Delete')}</button>`
+              : ''
+          }
+          <button class="btn-v2 btn-v2--filled" type="button" data-action="save">${this.existing ? _('Save changes') : _('Create event')}</button>
+        </div>
       </div>
     `;
 
@@ -278,6 +283,9 @@ export class CalendarEventEditor {
       .appendChild(this.remindDropdown.getElement());
 
     // Actions.
+    content
+      .querySelector('[data-action="cancel"]')
+      ?.addEventListener('click', () => ModalService.getInstance().hide());
     content
       .querySelector('[data-action="save"]')
       ?.addEventListener('click', () => {

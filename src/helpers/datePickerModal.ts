@@ -30,8 +30,6 @@ export interface PickDateRangeOptions {
   initialFrom?: Date;
   initialTo?: Date;
   confirmLabel?: string;
-  /** The corner × (Cancel already closes). Default: true. */
-  showCloseButton?: boolean;
 }
 
 function formatDateForInput(date: Date): string {
@@ -99,7 +97,6 @@ export function pickDate(options: PickDateOptions = {}): Promise<Date | null> {
       content: container,
       width: '380px',
       height: 'auto',
-      showCloseButton: true,
       closeOnOverlay: true,
       closeOnEsc: true,
       onClose: () => {
@@ -198,7 +195,6 @@ export function pickDateRange(
       content: container,
       width: '380px',
       height: 'auto',
-      showCloseButton: options.showCloseButton !== false,
       closeOnOverlay: true,
       closeOnEsc: true,
       onClose: () => {

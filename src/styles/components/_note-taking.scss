@@ -71,12 +71,15 @@ $note-taking-colors: (
   margin-bottom: $gap;
 }
 
-/* Label filter chips — wrapping row of inline pills, spacing via margins */
+/* Label filter chips — wrapping row of inline pills, spacing via margins.
+   NO negative inline-end margin here: this row sits directly in the
+   overflow-x: auto content host — the negative margin would bleed out of
+   the parent and produce a 4px horizontal scrollbar (the card-internal
+   variants are safe, they bleed into the card's own padding). */
 .note-taking__filters {
   display: block;
   padding-bottom: calc($gap / 2);
   margin-bottom: calc($gap / 2);
-  margin-inline-end: calc($gap / -4);
 
   &:empty {
     display: none;

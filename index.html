@@ -38,7 +38,9 @@
 
     body {
       margin: 0;
-      background-color: #0f0d23;
+      /* Theme-aware via the boot script below; fallback = 2.0 default
+         (Sorbet Sunrise) for the edge case of a fully failed boot script. */
+      background-color: var(--nn-boot-bg, #fff9f2);
       font-family: sans-serif;
     }
 
@@ -56,43 +58,62 @@
     /* The N-mark (v1 wheel logo): sized to the old 4rem gradient
        wordmark's visual height (the glyph fills ~half the 642 viewBox,
        hence 6rem), tinted in the interactive accent color — theme-aware
-       via the boot script below (fallback = default theme Noor Jadid). */
+       via the boot script below (fallback = 2.0 default Sorbet Sunrise). */
     .loading-logo svg {
       width: 6rem;
       height: 6rem;
-      color: var(--nn-boot-color-4, #e33796);
+      color: var(--nn-boot-color-4, #ff6b61);
     }
 
     .loading-text {
       font-size: 1.25rem;
-      color: #ede2da;
+      color: var(--nn-boot-color-5, #3a2e28);
       margin-top: 1rem;
       animation: pulsate 2.5s ease-in-out infinite;
     }
   </style>
   <script>
-    // Boot tint: the loading screen reacts to the selected theme before
-    // the bundle has loaded — the theme's --color-4 is mirrored here
-    // (source: src/styles/abstracts/_themes.scss). Fallback = the
-    // default theme (Noor Jadid); storage failure keeps the fallback.
-    try {
-      var BOOT_COLOR_4 = {
-        'noor-jadid': '#e33796',
-        'default': '#dc85ad',
-        'bright-superman': '#2563eb',
-        'code-bunker': '#9cdcfe',
-        'soft-lilac': '#c2447e',
-        't-low': '#8757ad',
-        'dark-symbiote': '#b13d4c',
-        'neon-harley': '#ed3a96',
-        'wake-up-neo': '#00ff41'
+    // Boot tint + theme attribute: the page background, loading screen and
+    // logo react to the selected theme BEFORE the bundle has loaded — no
+    // flash of the previous default theme. Setting data-theme here also
+    // means the real palette variables apply the instant the stylesheet
+    // arrives, so the first app paint is already on the right theme.
+    // BOOT_COLORS is generated from $theme-palettes by
+    // scripts/sync-boot-theme.ts — do not edit by hand.
+    <!-- boot-themes:sync (generated) -->
+      var BOOT_COLORS = {
+        'default': { bg: '#0f0d23', logo: '#dc85ad', text: '#ede2da' },
+        'code-bunker': { bg: '#1e1e1e', logo: '#9cdcfe', text: '#cccccc' },
+        'soft-lilac': { bg: '#f8f4ee', logo: '#c2447e', text: '#63606e' },
+        't-low': { bg: '#faf8ff', logo: '#8757ad', text: '#1e1e1e' },
+        'neon-harley': { bg: '#0a0a1a', logo: '#ed3a96', text: '#ffffff' },
+        'wake-up-neo': { bg: '#050505', logo: '#00ff41', text: '#88cc88' },
+        'noor-jadid': { bg: '#100d18', logo: '#e33796', text: '#ece9f5' },
+        'ember-noir': { bg: '#14100e', logo: '#e8956a', text: '#f2e9e0' },
+        'petrol-bloom': { bg: '#0a1a1e', logo: '#e88fb4', text: '#e6efee' },
+        'sea-salt': { bg: '#f4f9f8', logo: '#0d7a72', text: '#16282c' },
+        'sorbet-sunrise': { bg: '#fff9f2', logo: '#ff6b61', text: '#3a2e28' },
+        'orchid-cream': { bg: '#fff9e0', logo: '#da90d0', text: '#3a2833' },
+        'perfume-drift': { bg: '#fef9e7', logo: '#dc6ced', text: '#2f2438' }
       };
-      var bootTheme = localStorage.getItem('noornote_theme');
-      document.documentElement.style.setProperty(
-        '--nn-boot-color-4',
-        BOOT_COLOR_4[bootTheme] || BOOT_COLOR_4['noor-jadid']
-      );
-    } catch (e) { /* storage unavailable — the CSS fallback applies */ }
+      <!-- /boot-themes:sync (generated) -->
+    try {
+      var bootStored = localStorage.getItem('noornote_theme');
+      // Unset/unknown → the shipped default (mirrors ThemeService.DEFAULT_THEME).
+      var bootId = bootStored && BOOT_COLORS[bootStored] ? bootStored : 'sorbet-sunrise';
+      var boot = BOOT_COLORS[bootId];
+      var bootRoot = document.documentElement;
+      if (bootId === 'default') {
+        bootRoot.removeAttribute('data-theme'); // Deep Purple = :root palette
+      } else {
+        bootRoot.setAttribute('data-theme', bootId);
+      }
+      bootRoot.style.setProperty('--nn-boot-bg', boot.bg);
+      bootRoot.style.setProperty('--nn-boot-color-4', boot.logo);
+      bootRoot.style.setProperty('--nn-boot-color-5', boot.text);
+      var bootMeta = document.querySelector('meta[name="theme-color"]');
+      if (bootMeta) bootMeta.setAttribute('content', boot.bg);
+    } catch (e) { /* storage unavailable — the CSS fallbacks apply */ }
   </script>
 </head>
 <body>

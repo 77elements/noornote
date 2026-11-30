@@ -356,8 +356,14 @@ export class NnDropdown {
     if (left + menuW > window.innerWidth - m) {
       left = Math.max(m, t.right - menuW);
     }
-    if (top + menuH > window.innerHeight - m && t.top - menuH - 4 > m) {
-      top = t.top - menuH - 4;
+    if (top + menuH > window.innerHeight - m) {
+      if (t.top - menuH - 4 > m) {
+        top = t.top - menuH - 4;
+      } else {
+        // Neither side fits (long menu near the viewport bottom): clamp the
+        // menu inside the viewport — its body scrolls (max-height + overflow-y).
+        top = Math.max(m, window.innerHeight - m - menuH);
+      }
     }
 
     menu.style.top = `${Math.round(top)}px`;

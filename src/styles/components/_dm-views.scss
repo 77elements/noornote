@@ -374,7 +374,6 @@
   padding: $gap calc($gap * 1.5);
   margin-bottom: calc($gap * 2.5);
   border-top: 1px solid var(--color-2);
-  background: var(--color-1);
 }
 
 .conversation-view__quote {
@@ -424,11 +423,13 @@
   resize: none;
   border: 1px solid var(--color-2);
   border-radius: $radius-full;
-  padding: calc($gap * 0.75) $gap;
+  padding: calc($gap / 4) $gap;
   line-height: 1.4;
   background: var(--color-1);
   color: var(--color-5);
-  min-height: 40px;
+  // 32px single-line composer (form-element height rule, see scss skill);
+  // the JS auto-resize grows it up to max-height on multiline input.
+  min-height: 32px;
   max-height: 120px;
 
   &::placeholder {
@@ -443,15 +444,16 @@
 
 .conversation-view__send-btn {
   grid-area: send;
-  // Fixed 40x40 (circle) — stretching to the row height makes it egg-shaped.
+  // 32px pill with a "Send" label (form-element height rule) — replaces
+  // the old 40x40 icon-only circle.
   align-self: end;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  padding: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 calc($gap * 0.75);
   border-radius: $radius-full;
   display: grid;
   place-items: center;
+  white-space: nowrap;
 
   &:disabled {
     opacity: 0.4;

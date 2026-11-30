@@ -91,7 +91,6 @@ export class RelayConsentModal {
         </div>
       `,
       width: '560px',
-      showCloseButton: true,
       closeOnOverlay: false,
       closeOnEsc: false,
     });

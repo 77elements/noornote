@@ -19,11 +19,11 @@ import { ConnectivityService } from './services/ConnectivityService';
 import { OfflineOverlay } from './components/system/OfflineOverlay';
 import { CollapsibleManager } from './components/ui/note-features/CollapsibleManager';
 import { TextSelectionToolbar } from './components/ui/TextSelectionToolbar';
-import { DMToastNotifier } from './services/dm/DMToastNotifier';
 import { RelayConsentModal } from './components/relays/RelayConsentModal';
 import { RelayConfig } from './services/RelayConfig';
 import { FontSizeService } from './services/FontSizeService';
 import { ThemeService } from './services/ThemeService';
+import { MentionChipRegistry } from './helpers/MentionChipRegistry';
 import {
   initDiagnosticLogger,
   destroyDiagnosticLogger,
@@ -37,7 +37,6 @@ import {
   applyFocusUi,
   registerLoadHudTrigger,
   isFocusUiActive,
-  isFocusDomainHidden,
 } from './helpers/focusUiSetting';
 import { ensurePersistentStorage } from './helpers/ensurePersistentStorage';
 import { ModuleLoader } from './core/ModuleLoader';
@@ -123,23 +122,15 @@ export class App {
     FontSizeService.getInstance();
     ThemeService.getInstance();
 
-    // DM toasts on incoming DMs from unknown senders (they land in the
-    // Unknown tab; known senders only bump the sidebar diode). Singleton
-    // with reset(); instance lives for the app's lifetime. Hidden objects
-    // (v2): with the Messages object hidden, DMs are shut down entirely —
-    // the notifier stays down until the object is restored (live via
-    // focus:objects-hidden-changed).
-    DMToastNotifier.reset();
-    if (!isFocusDomainHidden('messages')) {
-      DMToastNotifier.getInstance();
-    }
-    this.eventBus.on('focus:objects-hidden-changed', data => {
-      if (isFocusUiActive() && !!data?.hidden?.includes('messages')) {
-        DMToastNotifier.reset();
-      } else {
-        DMToastNotifier.getInstance();
-      }
-    });
+    // Self-healing mention chips: one delegated observer hydrates EVERY
+    // a[data-mention][data-loading] chip inserted anywhere (all views, cached
+    // HTML, addons) and subscribes it to UserProfileService — chips can never
+    // stick on "…" regardless of render path. docs/todos/mention-chip-architecture.md
+    MentionChipRegistry.getInstance().init();
+
+    // DM toasts: focus-scoped machinery (2026-11-30) — the notifier comes
+    // up with the Messages object's machinery (applyFocusMachinery) and
+    // resets when it stops. Nothing DM-related lives at boot.
 
     // Relay-list consent dialog (no silent kind-10002/10050 overwrite):
     // singleton listening for 'relays:consent-required' from RelayConfig's
@@ -1098,6 +1089,24 @@ export class App {
       'addon-analytics',
       'adv',
       true
+    );
+    // Tab deep links (v2 focusTabbedObjectSurface — same shape as
+    // /calendar/booking): the analytics tabs are real URL states.
+    this.registerRoute(
+      '/analytics/top-posts',
+      'addon-analytics',
+      'addon-analytics',
+      'adv',
+      true,
+      () => 'top-posts'
+    );
+    this.registerRoute(
+      '/analytics/diagrams',
+      'addon-analytics',
+      'addon-analytics',
+      'adv',
+      true,
+      () => 'diagrams'
     );
     // /search → the Search object (v2, own circle in the SV; the stage
     // re-derives its state from the URL). Classic has no search page (the

@@ -402,7 +402,7 @@ msgstr "Settings are stored in the %s directory."
 #: src/addons/analytics/AnalyticsAddonView.ts:237
 #: src/components/settings/NotificationPrioritySection.ts:86
 #: src/components/views/ArticleTimelineView.ts:40
-#: src/components/views/ProfileView.ts:2502
+#: src/components/views/ProfileView.ts:2520
 #: src/components/views/ProfileView.ts:762
 #: src/shell/focusDomains.ts:308
 msgid "Articles"
@@ -410,8 +410,8 @@ msgstr "Articles"
 
 #: src/addons/addonI18n.ts:18
 #: src/addons/bookmarks/BookmarksAddonView.ts:122
-#: src/lists/bookmarks.ts:4513
-#: src/lists/bookmarks.ts:4549
+#: src/lists/bookmarks.ts:4511
+#: src/lists/bookmarks.ts:4547
 #: src/shell/focusDomains.ts:384
 msgid "Bookmarks"
 msgstr "Bookmarks"
@@ -501,78 +501,85 @@ msgstr "Tribes"
 msgid "Zaps"
 msgstr "Zaps"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:820
+#: src/addons/bulk-delete/BulkDeleteView.ts:819
 #: src/addons/calendar/BookingManager.ts:318
-#: src/addons/calendar/CalendarCollectionsModal.ts:157
+#: src/addons/calendar/CalendarCollectionsModal.ts:163
+#: src/addons/calendar/CalendarEventEditor.ts:161
 #: src/addons/feedback-board/FeedbackBoardView.ts:647
 #: src/addons/follow-packs/FollowPackManager.ts:536
 #: src/addons/marketplace/MyListingsView.ts:240
-#: src/addons/note-taking/NoteEditorModal.ts:367
+#: src/addons/nostr-majlis/DhikrModal.ts:60
+#: src/addons/nostr-majlis/DhikrModal.ts:78
+#: src/addons/note-taking/NoteEditorModal.ts:371
+#: src/addons/note-taking/NoteEditorModal.ts:92
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:119
 #: src/components/auth/AuthComponent.ts:507
-#: src/components/modals/EditFolderModal.ts:63
-#: src/components/modals/ImportToNoorSignerModal.ts:106
-#: src/components/modals/KeySignerPasswordModal.ts:72
-#: src/components/modals/NewFolderModal.ts:60
-#: src/components/modals/UnlockNoorSignerModal.ts:68
-#: src/components/modals/ZapModal.ts:148
+#: src/components/modals/EditFolderModal.ts:62
+#: src/components/modals/ImportToNoorSignerModal.ts:105
+#: src/components/modals/KeySignerPasswordModal.ts:71
+#: src/components/modals/NewFolderModal.ts:59
+#: src/components/modals/UnlockNoorSignerModal.ts:67
+#: src/components/modals/ZapModal.ts:147
 #: src/components/onboarding/AccountSetupWizard.ts:1510
 #: src/components/post/composerShared.ts:591
 #: src/components/profile/ProfileEditor.ts:119
-#: src/components/report/ReportModal.ts:135
+#: src/components/report/ReportModal.ts:134
 #: src/components/settings/CacheSettingsSection.ts:373
 #: src/components/settings/ListSettingsSection.ts:325
-#: src/components/settings/ListSettingsSection.ts:367
+#: src/components/settings/ListSettingsSection.ts:366
 #: src/components/settings/PrivacySettingsSection.ts:270
 #: src/components/settings/RelaySettingsSection.ts:607
-#: src/components/views/ConversationView.ts:801
-#: src/components/views/MessagesView.ts:1085
-#: src/components/views/MessagesView.ts:703
-#: src/components/views/MessagesView.ts:748
+#: src/components/ui/NoteMenu.ts:875
+#: src/components/views/ConversationView.ts:799
+#: src/components/views/MessagesView.ts:1229
+#: src/components/views/MessagesView.ts:796
+#: src/components/views/MessagesView.ts:841
+#: src/components/views/MessagesView.ts:902
 #: src/components/views/NewMessageView.ts:78
 #: src/components/views/ProfileBookingView.ts:326
 #: src/components/views/ProfileBookingView.ts:497
-#: src/helpers/datePickerModal.ts:191
-#: src/helpers/datePickerModal.ts:333
-#: src/helpers/datePickerModal.ts:92
-#: src/lists/bookmarks.ts:3811
-#: src/lists/bookmarks.ts:3988
+#: src/components/views/ProfileView.ts:1424
+#: src/helpers/datePickerModal.ts:188
+#: src/helpers/datePickerModal.ts:329
+#: src/helpers/datePickerModal.ts:90
+#: src/lists/bookmarks.ts:3810
+#: src/lists/bookmarks.ts:3986
 #: src/lists/tribes.ts:2735
-#: src/lists/tribes.ts:2933
+#: src/lists/tribes.ts:2932
 #: src/services/AuthService.ts:840
-#: src/services/ModalService.ts:188
-#: src/services/ModalService.ts:244
-#: src/services/ModalService.ts:257
+#: src/services/ModalService.ts:191
+#: src/services/ModalService.ts:246
+#: src/services/ModalService.ts:259
 msgid "Cancel"
 msgstr "Cancel"
 
 #: src/components/views/ProfileBookingView.ts:320
-#: src/helpers/datePickerModal.ts:73
-#: src/services/ModalService.ts:187
+#: src/helpers/datePickerModal.ts:71
+#: src/services/ModalService.ts:190
 msgid "Confirm"
 msgstr "Confirm"
 
-#: src/components/modals/NewFolderModal.ts:63
+#: src/components/modals/NewFolderModal.ts:62
 msgid "Create"
 msgstr "Create"
 
-#: src/components/modals/UpdateModal.ts:101
+#: src/components/modals/UpdateModal.ts:100
 msgid "Current:"
 msgstr "Current:"
 
-#: src/components/modals/UpdateModal.ts:117
+#: src/components/modals/UpdateModal.ts:116
 #: src/components/ui/ImageViewer.ts:215
 msgid "Download"
 msgstr "Download"
 
-#: src/components/modals/EditFolderModal.ts:57
-#: src/components/modals/NewFolderModal.ts:54
-#: src/lists/bookmarks.ts:3803
+#: src/components/modals/EditFolderModal.ts:56
+#: src/components/modals/NewFolderModal.ts:53
+#: src/lists/bookmarks.ts:3802
 msgid "Enter folder name..."
 msgstr "Enter folder name..."
 
-#: src/components/modals/KeySignerPasswordModal.ts:66
-#: src/components/modals/UnlockNoorSignerModal.ts:62
+#: src/components/modals/KeySignerPasswordModal.ts:65
+#: src/components/modals/UnlockNoorSignerModal.ts:61
 msgid "Enter NoorSigner password..."
 msgstr "Enter NoorSigner password..."
 
@@ -584,11 +591,11 @@ msgstr "Enter Password"
 msgid "Incorrect password"
 msgstr "Incorrect password"
 
-#: src/components/modals/UpdateModal.ts:98
+#: src/components/modals/UpdateModal.ts:97
 msgid "is available"
 msgstr "is available"
 
-#: src/components/modals/UpdateModal.ts:116
+#: src/components/modals/UpdateModal.ts:115
 msgid "Later"
 msgstr "Later"
 
@@ -596,7 +603,7 @@ msgstr "Later"
 msgid "New Folder"
 msgstr "New Folder"
 
-#: src/services/ModalService.ts:256
+#: src/services/ModalService.ts:258
 msgid "OK"
 msgstr "OK"
 
@@ -608,27 +615,27 @@ msgstr "Please enter your password"
 msgid "Rename Folder"
 msgstr "Rename Folder"
 
-#: src/addons/note-taking/NoteEditorModal.ts:92
-#: src/components/modals/EditFolderModal.ts:66
+#: src/addons/note-taking/NoteEditorModal.ts:93
+#: src/components/modals/EditFolderModal.ts:65
 #: src/components/settings/NotificationPrioritySection.ts:163
-#: src/lists/bookmarks.ts:3814
-#: src/lists/bookmarks.ts:3991
+#: src/lists/bookmarks.ts:3813
+#: src/lists/bookmarks.ts:3989
 msgid "Save"
 msgstr "Save"
 
-#: src/components/modals/UpdateModal.ts:115
+#: src/components/modals/UpdateModal.ts:114
 msgid "Skip this version"
 msgstr "Skip this version"
 
-#: src/components/modals/KeySignerPasswordModal.ts:75
+#: src/components/modals/KeySignerPasswordModal.ts:74
 msgid "Switch Account"
 msgstr "Switch Account"
 
-#: src/components/modals/KeySignerPasswordModal.ts:60
+#: src/components/modals/KeySignerPasswordModal.ts:59
 msgid "Switching to:"
 msgstr "Switching to:"
 
-#: src/components/modals/UnlockNoorSignerModal.ts:71
+#: src/components/modals/UnlockNoorSignerModal.ts:70
 msgid "Unlock"
 msgstr "Unlock"
 
@@ -640,26 +647,26 @@ msgstr "Unlock NoorSigner"
 msgid "Update Available"
 msgstr "Update Available"
 
-#: src/components/modals/UnlockNoorSignerModal.ts:56
+#: src/components/modals/UnlockNoorSignerModal.ts:55
 msgid "Your 24-hour trust session has expired. Enter your password to continue."
 msgstr "Your 24-hour trust session has expired. Enter your password to continue."
 
-#: src/components/modals/SyncConfirmationModal.ts:198
+#: src/components/modals/SyncConfirmationModal.ts:197
 msgid "%s item in different folders"
 msgid_plural "%s items in different folders"
 msgstr[0] "%s item in different folders"
 msgstr[1] ""
 
-#: src/components/modals/SyncConfirmationModal.ts:311
-#: src/components/modals/SyncConfirmationModal.ts:348
+#: src/components/modals/SyncConfirmationModal.ts:310
+#: src/components/modals/SyncConfirmationModal.ts:347
 msgid "+ %s more..."
 msgstr "+ %s more..."
 
-#: src/components/modals/ZapModal.ts:137
+#: src/components/modals/ZapModal.ts:136
 msgid "Comment (optional)"
 msgstr "Comment (optional)"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:92
+#: src/components/modals/ImportToNoorSignerModal.ts:91
 msgid "Confirm Password"
 msgstr "Confirm Password"
 
@@ -668,45 +675,45 @@ msgstr "Confirm Password"
 msgid "Failed to send message"
 msgstr "Failed to send message"
 
-#: src/components/modals/SyncConfirmationModal.ts:204
+#: src/components/modals/SyncConfirmationModal.ts:203
 msgid "Files: %s item, not stored locally"
 msgid_plural "Files: %s items, not stored locally"
 msgstr[0] "Files: %s item, not stored locally"
 msgstr[1] ""
 
-#: src/components/modals/ImportToNoorSignerModal.ts:180
+#: src/components/modals/ImportToNoorSignerModal.ts:179
 msgid "Importing..."
 msgstr "Importing..."
 
-#: src/components/modals/SyncConfirmationModal.ts:279
+#: src/components/modals/SyncConfirmationModal.ts:278
 msgid "Keep all"
 msgstr "Keep all"
 
-#: src/components/modals/SyncConfirmationModal.ts:285
+#: src/components/modals/SyncConfirmationModal.ts:284
 msgid "Keep local"
 msgstr "Keep local"
 
-#: src/components/modals/SyncConfirmationModal.ts:282
+#: src/components/modals/SyncConfirmationModal.ts:281
 msgid "Keep relay"
 msgstr "Keep relay"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:211
+#: src/components/modals/ImportToNoorSignerModal.ts:210
 msgid "Key successfully imported to NoorSigner"
 msgstr "Key successfully imported to NoorSigner"
 
-#: src/components/modals/SyncConfirmationModal.ts:188
+#: src/components/modals/SyncConfirmationModal.ts:187
 msgid "Locally: + %s item, not in the files"
 msgid_plural "Locally: + %s items, not in the files"
 msgstr[0] "Locally: + %s item, not in the files"
 msgstr[1] ""
 
-#: src/components/modals/SyncConfirmationModal.ts:193
+#: src/components/modals/SyncConfirmationModal.ts:192
 msgid "Locally: + %s item, not in the relays"
 msgid_plural "Locally: + %s items, not in the relays"
 msgstr[0] "Locally: + %s item, not in the relays"
 msgstr[1] ""
 
-#: src/components/modals/ZapModal.ts:283
+#: src/components/modals/ZapModal.ts:282
 msgid "Maximum 1,000,000 Sats per zap"
 msgstr "Maximum 1,000,000 Sats per zap"
 
@@ -715,13 +722,13 @@ msgstr "Maximum 1,000,000 Sats per zap"
 msgid "Message sent"
 msgstr "Message sent"
 
-#: src/components/views/MessagesView.ts:890
-#: src/components/views/MessagesView.ts:909
+#: src/components/views/MessagesView.ts:1034
+#: src/components/views/MessagesView.ts:1053
 #: src/components/views/NewMessageView.ts:67
 msgid "New Message"
 msgstr "New Message"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:60
+#: src/components/modals/ImportToNoorSignerModal.ts:59
 msgid ""
 "NoorSigner will securely store your private key with password encryption. "
 "You'll use this password to unlock your account."
@@ -729,19 +736,19 @@ msgstr ""
 "NoorSigner will securely store your private key with password encryption. "
 "You'll use this password to unlock your account."
 
-#: src/components/modals/SyncConfirmationModal.ts:267
+#: src/components/modals/SyncConfirmationModal.ts:266
 msgid "Other differences"
 msgstr "Other differences"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:81
+#: src/components/modals/ImportToNoorSignerModal.ts:80
 msgid "Password (min. 8 characters)"
 msgstr "Password (min. 8 characters)"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:167
+#: src/components/modals/ImportToNoorSignerModal.ts:166
 msgid "Password must be at least 8 characters"
 msgstr "Password must be at least 8 characters"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:173
+#: src/components/modals/ImportToNoorSignerModal.ts:172
 msgid "Passwords do not match"
 msgstr "Passwords do not match"
 
@@ -750,23 +757,23 @@ msgstr "Passwords do not match"
 msgid "Please connect Lightning Wallet"
 msgstr "Please connect Lightning Wallet"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:161
+#: src/components/modals/ImportToNoorSignerModal.ts:160
 msgid "Please enter a password"
 msgstr "Please enter a password"
 
-#: src/components/modals/ZapModal.ts:277
+#: src/components/modals/ZapModal.ts:276
 msgid "Please enter a valid amount (min. 1 Sat)"
 msgstr "Please enter a valid amount (min. 1 Sat)"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:148
+#: src/components/modals/ImportToNoorSignerModal.ts:147
 msgid "Please enter your private key (nsec)"
 msgstr "Please enter your private key (nsec)"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:67
+#: src/components/modals/ImportToNoorSignerModal.ts:66
 msgid "Private Key (nsec)"
 msgstr "Private Key (nsec)"
 
-#: src/components/modals/SyncConfirmationModal.ts:209
+#: src/components/modals/SyncConfirmationModal.ts:208
 msgid "Relays: %s item, not stored locally"
 msgid_plural "Relays: %s items, not stored locally"
 msgstr[0] "Relays: %s item, not stored locally"
@@ -782,25 +789,26 @@ msgid "Secure Your Key"
 msgstr "Secure Your Key"
 
 #: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:334
+#: src/components/views/ConversationView.ts:279
 #: src/components/views/NewMessageView.ts:80
 msgid "Send"
 msgstr "Send"
 
-#: src/components/modals/ZapModal.ts:151
+#: src/components/modals/ZapModal.ts:150
 #: src/components/views/NewMessageView.ts:81
 msgid "Sending..."
 msgstr "Sending..."
 
-#: src/components/modals/ImportToNoorSignerModal.ts:109
-#: src/components/modals/ImportToNoorSignerModal.ts:226
+#: src/components/modals/ImportToNoorSignerModal.ts:108
+#: src/components/modals/ImportToNoorSignerModal.ts:225
 msgid "Set Password"
 msgstr "Set Password"
 
-#: src/components/modals/ZapModal.ts:106
+#: src/components/modals/ZapModal.ts:105
 msgid "Silent Zap"
 msgstr "Silent Zap"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:220
+#: src/components/modals/ImportToNoorSignerModal.ts:219
 msgid "This account already exists in NoorSigner"
 msgstr "This account already exists in NoorSigner"
 
@@ -812,7 +820,7 @@ msgstr "To"
 msgid "Write your message..."
 msgstr "Write your message..."
 
-#: src/components/modals/ZapModal.ts:150
+#: src/components/modals/ZapModal.ts:149
 #: src/components/modals/ZapModal.ts:73
 #: src/components/ui/InteractionStatusLine.ts:369
 msgid "Zap"
@@ -980,7 +988,7 @@ msgstr ""
 #: src/addons/follow-packs/FollowPackManager.ts:464
 #: src/components/ui/note-rendering/RepostRenderer.ts:110
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:139
-#: src/components/views/MessagesView.ts:199
+#: src/components/views/MessagesView.ts:214
 #: src/components/views/ZapstoreAppView.ts:408
 msgid "Unknown"
 msgstr "Unknown"
@@ -1040,26 +1048,27 @@ msgid "Confirm booking"
 msgstr "Confirm booking"
 
 #: src/addons/badges/BadgesView.ts:357
-#: src/addons/bulk-delete/BulkDeleteView.ts:894
-#: src/addons/calendar/CalendarCollectionsModal.ts:61
-#: src/addons/calendar/CalendarCollectionsModal.ts:93
-#: src/addons/calendar/CalendarEventEditor.ts:162
-#: src/addons/calendar/CalendarEventEditor.ts:519
+#: src/addons/bulk-delete/BulkDeleteView.ts:892
+#: src/addons/calendar/CalendarCollectionsModal.ts:64
+#: src/addons/calendar/CalendarCollectionsModal.ts:99
+#: src/addons/calendar/CalendarEventEditor.ts:166
+#: src/addons/calendar/CalendarEventEditor.ts:527
 #: src/addons/calendar/CalendarEventModal.ts:121
-#: src/addons/calendar/CalendarEventModal.ts:544
+#: src/addons/calendar/CalendarEventModal.ts:548
 #: src/addons/feedback-board/FeedbackBoardView.ts:316
-#: src/addons/feedback-board/FeedbackBoardView.ts:826
-#: src/addons/feedback-board/FeedbackBoardView.ts:909
-#: src/addons/feedback-board/FeedbackBoardView.ts:951
+#: src/addons/feedback-board/FeedbackBoardView.ts:840
+#: src/addons/feedback-board/FeedbackBoardView.ts:923
+#: src/addons/feedback-board/FeedbackBoardView.ts:965
 #: src/addons/marketplace/MyListingsView.ts:238
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:596
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:672
-#: src/addons/note-taking/NoteEditorModal.ts:366
+#: src/addons/note-taking/NoteEditorModal.ts:370
 #: src/components/views/ArticleView.ts:162
-#: src/components/views/MessagesView.ts:702
-#: src/components/views/MessagesView.ts:747
+#: src/components/views/MessagesView.ts:795
+#: src/components/views/MessagesView.ts:840
+#: src/components/views/MessagesView.ts:901
 #: src/lists/tribes.ts:2736
-#: src/services/ModalService.ts:243
+#: src/services/ModalService.ts:245
 msgid "Delete"
 msgstr "Delete"
 
@@ -1133,7 +1142,7 @@ msgstr ""
 "The host received your booking as a private message. Add it to your "
 "calendar so you don't forget:"
 
-#: src/services/ModalService.ts:240
+#: src/services/ModalService.ts:242
 msgid "This will send a deletion request to all relays. This cannot be undone."
 msgstr "This will send a deletion request to all relays. This cannot be undone."
 
@@ -1186,77 +1195,77 @@ msgstr "⏱ Disappears in %s"
 msgid "⏱ Disappears in ~%s"
 msgstr "⏱ Disappears in ~%s"
 
-#: src/components/views/MessagesView.ts:1069
+#: src/components/views/MessagesView.ts:1213
 msgid "All messages marked as read"
 msgstr "All messages marked as read"
 
-#: src/components/views/MessagesView.ts:1075
+#: src/components/views/MessagesView.ts:1219
 msgid "All messages marked as unread"
 msgstr "All messages marked as unread"
 
 #: src/components/post/composerShared.ts:1347
-#: src/components/views/ConversationView.ts:802
+#: src/components/views/ConversationView.ts:800
 msgid "Apply"
 msgstr "Apply"
 
-#: src/components/views/ConversationView.ts:1108
-#: src/components/views/MessagesView.ts:724
+#: src/components/views/ConversationView.ts:1105
+#: src/components/views/MessagesView.ts:817
 msgid "Conversation deleted"
 msgstr "Conversation deleted"
 
-#: src/components/views/MessagesView.ts:723
+#: src/components/views/MessagesView.ts:816
 msgid "Conversation deleted & sender muted"
 msgstr "Conversation deleted & sender muted"
 
-#: src/components/views/ConversationView.ts:707
+#: src/components/views/ConversationView.ts:705
 msgid "Could not accept"
 msgstr "Could not accept"
 
-#: src/components/views/MessagesView.ts:338
+#: src/components/views/MessagesView.ts:371
 msgid "Could not load older messages"
 msgstr "Could not load older messages"
 
-#: src/components/views/ConversationView.ts:745
+#: src/components/views/ConversationView.ts:743
 msgid "Could not reject"
 msgstr "Could not reject"
 
-#: src/components/views/ConversationView.ts:682
+#: src/components/views/ConversationView.ts:680
 msgid "Could not update setting"
 msgstr "Could not update setting"
 
-#: src/components/views/ConversationView.ts:609
+#: src/components/views/ConversationView.ts:607
 msgid "Custom (%s)"
 msgstr "Custom (%s)"
 
-#: src/components/views/ConversationView.ts:910
+#: src/components/views/ConversationView.ts:908
 msgid "Custom duration"
 msgstr "Custom duration"
 
 #: src/components/post/composerShared.ts:702
-#: src/components/views/ConversationView.ts:610
+#: src/components/views/ConversationView.ts:608
 msgid "Custom…"
 msgstr "Custom…"
 
-#: src/components/views/ConversationView.ts:794
+#: src/components/views/ConversationView.ts:792
 msgid "Days"
 msgstr "Days"
 
-#: src/components/views/MessagesView.ts:692
+#: src/components/views/MessagesView.ts:785
 msgid "Delete & mute"
 msgstr "Delete & mute"
 
-#: src/components/views/MessagesView.ts:622
+#: src/components/views/MessagesView.ts:684
 msgid "Delete &amp; mute sender"
 msgstr "Delete &amp; mute sender"
 
-#: src/components/views/ConversationView.ts:1097
-#: src/components/views/ConversationView.ts:615
-#: src/components/views/MessagesView.ts:622
-#: src/components/views/MessagesView.ts:692
+#: src/components/views/ConversationView.ts:1094
+#: src/components/views/ConversationView.ts:613
+#: src/components/views/MessagesView.ts:684
+#: src/components/views/MessagesView.ts:785
 msgid "Delete conversation"
 msgstr "Delete conversation"
 
-#: src/components/views/MessagesView.ts:694
+#: src/components/views/MessagesView.ts:787
 msgid ""
 "Delete this conversation and mute %s? They won't appear in your messages "
 "again."
@@ -1264,11 +1273,11 @@ msgstr ""
 "Delete this conversation and mute %s? They won't appear in your messages "
 "again."
 
-#: src/components/views/MessagesView.ts:698
+#: src/components/views/MessagesView.ts:791
 msgid "Delete this conversation with %s? It's removed only from this device."
 msgstr "Delete this conversation with %s? It's removed only from this device."
 
-#: src/components/views/ConversationView.ts:1098
+#: src/components/views/ConversationView.ts:1095
 msgid "Delete this conversation? It is removed only from this device."
 msgstr "Delete this conversation? It is removed only from this device."
 
@@ -1279,8 +1288,8 @@ msgstr "Delete this conversation? It is removed only from this device."
 #: src/addons/follow-packs/FollowPackManager.ts:584
 #: src/addons/nostr-majlis/DhikrModal.ts:71
 #: src/components/views/VideoEditorView.ts:186
-#: src/lists/bookmarks.ts:3781
-#: src/lists/bookmarks.ts:3974
+#: src/lists/bookmarks.ts:3780
+#: src/lists/bookmarks.ts:3972
 msgid "Description"
 msgstr "Description"
 
@@ -1290,50 +1299,50 @@ msgstr "Description"
 msgid "Details"
 msgstr "Details"
 
-#: src/components/views/ConversationView.ts:618
+#: src/components/views/ConversationView.ts:616
 msgid "Disappearing messages"
 msgstr "Disappearing messages"
 
-#: src/components/views/ConversationView.ts:673
+#: src/components/views/ConversationView.ts:671
 msgid "Disappearing messages enabled"
 msgstr "Disappearing messages enabled"
 
-#: src/components/views/ConversationView.ts:672
+#: src/components/views/ConversationView.ts:670
 msgid "Disappearing messages off"
 msgstr "Disappearing messages off"
 
-#: src/components/views/ConversationView.ts:964
+#: src/components/views/ConversationView.ts:961
 msgid "Disappears in ~%s"
 msgstr "Disappears in ~%s"
 
-#: src/components/views/ConversationView.ts:966
+#: src/components/views/ConversationView.ts:963
 msgid "Do you accept the time limitation?"
 msgstr "Do you accept the time limitation?"
 
-#: src/components/views/ConversationView.ts:788
+#: src/components/views/ConversationView.ts:786
 msgid "Duration"
 msgstr "Duration"
 
-#: src/components/views/ConversationView.ts:889
+#: src/components/views/ConversationView.ts:887
 msgid "Duration must be at least 1 minute."
 msgstr "Duration must be at least 1 minute."
 
-#: src/components/views/ConversationView.ts:893
+#: src/components/views/ConversationView.ts:891
 msgid "Duration must be at most 1 year."
 msgstr "Duration must be at most 1 year."
 
-#: src/components/views/ConversationView.ts:1465
-#: src/components/views/MessagesView.ts:996
+#: src/components/views/ConversationView.ts:1462
+#: src/components/views/MessagesView.ts:1140
 msgid "Failed to load messages"
 msgstr "Failed to load messages"
 
-#: src/components/ui/NoteMenu.ts:709
-#: src/components/views/ConversationView.ts:1170
+#: src/components/ui/NoteMenu.ts:708
+#: src/components/views/ConversationView.ts:1167
 #: src/lists/mutes.ts:2367
 msgid "Failed to mute user"
 msgstr "Failed to mute user"
 
-#: src/components/views/ConversationView.ts:793
+#: src/components/views/ConversationView.ts:791
 msgid "Hours"
 msgstr "Hours"
 
@@ -1348,31 +1357,32 @@ msgstr "https://... or upload"
 msgid "Landscape"
 msgstr "Landscape"
 
-#: src/components/views/MessagesView.ts:224
-#: src/components/views/MessagesView.ts:325
-#: src/components/views/MessagesView.ts:335
+#: src/components/views/MessagesView.ts:252
+#: src/components/views/MessagesView.ts:358
+#: src/components/views/MessagesView.ts:368
 msgid "Load older messages"
 msgstr "Load older messages"
 
 #: src/components/views/ConversationView.ts:260
-#: src/components/views/MessagesView.ts:207
-#: src/components/views/MessagesView.ts:218
+#: src/components/views/MessagesView.ts:225
+#: src/components/views/MessagesView.ts:236
+#: src/components/views/MessagesView.ts:246
 msgid "Loading messages..."
 msgstr "Loading messages..."
 
-#: src/components/views/MessagesView.ts:99
+#: src/components/views/MessagesView.ts:101
 msgid "Loading more conversations..."
 msgstr "Loading more conversations..."
 
-#: src/components/views/MessagesView.ts:308
+#: src/components/views/MessagesView.ts:341
 msgid "Loading older messages…"
 msgstr "Loading older messages…"
 
-#: src/components/views/MessagesView.ts:937
+#: src/components/views/MessagesView.ts:1081
 msgid "Mark all read"
 msgstr "Mark all read"
 
-#: src/components/views/MessagesView.ts:941
+#: src/components/views/MessagesView.ts:1085
 msgid "Mark all unread"
 msgstr "Mark all unread"
 
@@ -1382,59 +1392,59 @@ msgstr "Mark all unread"
 msgid "Media module not available"
 msgstr "Media module not available"
 
-#: src/components/views/MessagesView.ts:899
-#: src/components/views/MessagesView.ts:910
+#: src/components/views/MessagesView.ts:1043
+#: src/components/views/MessagesView.ts:1054
 msgid "Message options"
 msgstr "Message options"
 
 #: src/components/search/GlobalSearchView.ts:398
-#: src/components/views/MessagesView.ts:185
-#: src/components/views/MessagesView.ts:978
+#: src/components/views/MessagesView.ts:1122
+#: src/components/views/MessagesView.ts:200
 #: src/shell/focusDomains.ts:375
 msgid "Messages"
 msgstr "Messages"
 
-#: src/components/views/ConversationView.ts:786
+#: src/components/views/ConversationView.ts:784
 msgid "Messages will disappear after this time. Minimum: 1 minute, maximum: 1 year."
 msgstr "Messages will disappear after this time. Minimum: 1 minute, maximum: 1 year."
 
-#: src/components/views/ConversationView.ts:792
+#: src/components/views/ConversationView.ts:790
 msgid "Minutes"
 msgstr "Minutes"
 
 #: src/components/ui/NoteMenu.ts:230
-#: src/components/views/ConversationView.ts:1119
+#: src/components/views/ConversationView.ts:1116
 msgid "Mute user"
 msgstr "Mute user"
 
 #: src/components/ui/NoteMenu.ts:220
-#: src/components/views/ConversationView.ts:1117
+#: src/components/views/ConversationView.ts:1114
 msgid "Mute user privately"
 msgstr "Mute user privately"
 
 #: src/components/ui/NoteMenu.ts:224
-#: src/components/views/ConversationView.ts:1119
+#: src/components/views/ConversationView.ts:1116
 msgid "Mute user publicly"
 msgstr "Mute user publicly"
 
-#: src/components/views/ConversationView.ts:970
+#: src/components/views/ConversationView.ts:967
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
 msgstr "No"
 
-#: src/components/views/MessagesView.ts:559
+#: src/components/views/MessagesView.ts:609
 msgid "No messages from people you follow"
 msgstr "No messages from people you follow"
 
-#: src/components/views/MessagesView.ts:560
+#: src/components/views/MessagesView.ts:612
 msgid "No messages from unknown users"
 msgstr "No messages from unknown users"
 
-#: src/components/views/ConversationView.ts:1248
+#: src/components/views/ConversationView.ts:1245
 msgid "No messages yet"
 msgstr "No messages yet"
 
-#: src/components/views/MessagesView.ts:322
+#: src/components/views/MessagesView.ts:355
 msgid "No older messages"
 msgstr "No older messages"
 
@@ -1464,12 +1474,12 @@ msgstr "Publish"
 msgid "Publishing..."
 msgstr "Publishing..."
 
-#: src/components/views/MessagesView.ts:1084
+#: src/components/views/MessagesView.ts:1228
 msgid "Re-sync"
 msgstr "Re-sync"
 
-#: src/components/views/MessagesView.ts:1080
-#: src/components/views/MessagesView.ts:945
+#: src/components/views/MessagesView.ts:1089
+#: src/components/views/MessagesView.ts:1224
 msgid "Re-sync messages"
 msgstr "Re-sync messages"
 
@@ -1478,16 +1488,16 @@ msgstr "Re-sync messages"
 #: src/components/relay-browser/RelayBrowser.ts:308
 #: src/components/system/OfflineOverlay.ts:49
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:102
-#: src/components/views/ConversationView.ts:1466
-#: src/components/views/MessagesView.ts:997
+#: src/components/views/ConversationView.ts:1463
+#: src/components/views/MessagesView.ts:1141
 msgid "Retry"
 msgstr "Retry"
 
-#: src/components/views/ConversationView.ts:1249
+#: src/components/views/ConversationView.ts:1246
 msgid "Send a message to start the conversation"
 msgstr "Send a message to start the conversation"
 
-#: src/components/views/MessagesView.ts:566
+#: src/components/views/MessagesView.ts:618
 msgid "Start a conversation by clicking \"New Message\""
 msgstr "Start a conversation by clicking \"New Message\""
 
@@ -1505,7 +1515,7 @@ msgstr "Tags"
 msgid "Thumbnail"
 msgstr "Thumbnail"
 
-#: src/components/views/ConversationView.ts:791
+#: src/components/views/ConversationView.ts:789
 msgid "Time unit"
 msgstr "Time unit"
 
@@ -1542,12 +1552,12 @@ msgstr "Upload thumbnail"
 msgid "User options"
 msgstr "User options"
 
-#: src/components/views/ConversationView.ts:795
+#: src/components/views/ConversationView.ts:793
 msgid "Weeks"
 msgstr "Weeks"
 
 #: src/components/onboarding/AccountSetupWizard.ts:1673
-#: src/components/views/ConversationView.ts:969
+#: src/components/views/ConversationView.ts:966
 #: src/components/views/NewNoteView.ts:1106
 msgid "Yes"
 msgstr "Yes"
@@ -1615,7 +1625,7 @@ msgid "Distraction-free writing (Esc to exit)"
 msgstr "Distraction-free writing (Esc to exit)"
 
 #: src/addons/badges/BadgesView.ts:356
-#: src/addons/calendar/CalendarCollectionsModal.ts:60
+#: src/addons/calendar/CalendarCollectionsModal.ts:63
 #: src/addons/calendar/CalendarEventModal.ts:120
 #: src/addons/marketplace/ListingEditorView.ts:214
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:593
@@ -1686,7 +1696,7 @@ msgstr "Recipe (zap.cooking)"
 msgid "Recipe hint: add a %s section so recipe clients can parse it."
 msgstr "Recipe hint: add a %s section so recipe clients can parse it."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:681
+#: src/addons/bulk-delete/BulkDeleteView.ts:680
 #: src/addons/calendar/CalendarImportExport.ts:118
 #: src/addons/calendar/CalendarImportExport.ts:131
 #: src/components/views/ArticleEditorView.ts:520
@@ -1701,7 +1711,7 @@ msgstr "Save Draft"
 
 #: src/components/profile/ProfileEditor.ts:122
 #: src/components/views/ArticleEditorView.ts:1229
-#: src/lists/bookmarks.ts:5418
+#: src/lists/bookmarks.ts:5416
 #: src/lists/follows.ts:1861
 #: src/lists/mutes.ts:2000
 msgid "Saving..."
@@ -1712,7 +1722,7 @@ msgstr "Saving..."
 #: src/components/post/composerShared.ts:912
 #: src/components/post/composerShared.ts:937
 #: src/components/views/ArticleEditorView.ts:1137
-#: src/helpers/datePickerModal.ts:306
+#: src/helpers/datePickerModal.ts:302
 msgid "Schedule"
 msgstr "Schedule"
 
@@ -1777,7 +1787,7 @@ msgstr "Write your article in Markdown..."
 msgid "You have unsaved changes. Discard them?"
 msgstr "You have unsaved changes. Discard them?"
 
-#: src/components/views/ProfileView.ts:1511
+#: src/components/views/ProfileView.ts:1523
 #: src/lists/follows.ts:2328
 msgid ""
 "⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads "
@@ -1786,7 +1796,7 @@ msgstr ""
 "⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads "
 "your follow list can see it."
 
-#: src/components/views/ProfileView.ts:1576
+#: src/components/views/ProfileView.ts:1588
 #: src/lists/follows.ts:2357
 msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr "🔒 Encrypted note about this user. Only you can decrypt and read it."
@@ -1795,7 +1805,7 @@ msgstr "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgid "Add to Tribe"
 msgstr "Add to Tribe"
 
-#: src/components/views/ProfileView.ts:1857
+#: src/components/views/ProfileView.ts:1869
 msgid "Added to tribe \"%s\""
 msgstr "Added to tribe \"%s\""
 
@@ -1803,20 +1813,20 @@ msgstr "Added to tribe \"%s\""
 msgid "Article alerts"
 msgstr "Article alerts"
 
-#: src/components/views/ProfileView.ts:1443
+#: src/components/views/ProfileView.ts:1455
 #: src/components/views/ProfileView.ts:719
 msgid "Award Badge"
 msgstr "Award Badge"
 
 #: src/addons/addonI18n.ts:44
 #: src/addons/badges/BadgesView.ts:45
-#: src/components/views/ProfileView.ts:2414
+#: src/components/views/ProfileView.ts:2426
 #: src/components/views/ProfileView.ts:768
 #: src/shell/focusDomains.ts:669
 msgid "Badges"
 msgstr "Badges"
 
-#: src/components/views/ProfileView.ts:2457
+#: src/components/views/ProfileView.ts:2469
 msgid "by"
 msgstr "by"
 
@@ -1825,13 +1835,13 @@ msgstr "by"
 #: src/addons/calendar/CalendarAddonView.ts:66
 #: src/addons/calendar/CalendarAddonView.ts:76
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:206
-#: src/components/views/ProfileView.ts:2349
+#: src/components/views/ProfileView.ts:2361
 #: src/components/views/ProfileView.ts:767
 #: src/shell/focusDomains.ts:589
 msgid "Calendar"
 msgstr "Calendar"
 
-#: src/components/views/ProfileView.ts:1726
+#: src/components/views/ProfileView.ts:1738
 msgid "Choose a tribe"
 msgstr "Choose a tribe"
 
@@ -1844,12 +1854,12 @@ msgstr "Copied!"
 msgid "Copy npub"
 msgstr "Copy npub"
 
-#: src/components/views/ProfileView.ts:1515
+#: src/components/views/ProfileView.ts:1527
 #: src/lists/follows.ts:2332
 msgid "e.g. Bob from work"
 msgstr "e.g. Bob from work"
 
-#: src/components/views/ProfileView.ts:1555
+#: src/components/views/ProfileView.ts:1567
 #: src/lists/follows.ts:2288
 #: src/lists/follows.ts:2370
 msgid "Edit private note"
@@ -1859,7 +1869,7 @@ msgstr "Edit private note"
 msgid "Edit your profile"
 msgstr "Edit your profile"
 
-#: src/components/views/ProfileView.ts:1860
+#: src/components/views/ProfileView.ts:1872
 msgid "Failed to add to tribe"
 msgstr "Failed to add to tribe"
 
@@ -1899,14 +1909,14 @@ msgstr "Invalid profile ID"
 msgid "Joined Nostr on %s"
 msgstr "Joined Nostr on %s"
 
-#: src/components/qrcode/QRCodeModal.ts:128
-#: src/components/qrcode/QRCodeModal.ts:155
-#: src/components/qrcode/QRCodeModal.ts:163
+#: src/components/qrcode/QRCodeModal.ts:152
+#: src/components/qrcode/QRCodeModal.ts:181
+#: src/components/qrcode/QRCodeModal.ts:190
 #: src/components/views/ProfileView.ts:734
 msgid "Lightning QR Code"
 msgstr "Lightning QR Code"
 
-#: src/components/views/ProfileView.ts:2503
+#: src/components/views/ProfileView.ts:2521
 msgid "Loading articles…"
 msgstr "Loading articles…"
 
@@ -1914,11 +1924,11 @@ msgstr "Loading articles…"
 msgid "Loading profile..."
 msgstr "Loading profile..."
 
-#: src/components/views/ProfileView.ts:2521
+#: src/components/views/ProfileView.ts:2539
 msgid "Loading videos…"
 msgstr "Loading videos…"
 
-#: src/components/views/ProfileView.ts:2539
+#: src/components/views/ProfileView.ts:2557
 msgid "Loading websites…"
 msgstr "Loading websites…"
 
@@ -1926,7 +1936,7 @@ msgstr "Loading websites…"
 msgid "No badges created yet. Create one in Addons → Badges."
 msgstr "No badges created yet. Create one in Addons → Badges."
 
-#: src/components/views/ProfileView.ts:1718
+#: src/components/views/ProfileView.ts:1730
 msgid "No tribes found. Create a tribe first in the Tribe view."
 msgstr "No tribes found. Create a tribe first in the Tribe view."
 
@@ -1943,7 +1953,7 @@ msgstr "npub QR Code"
 msgid "Only suppresses notifications from this user's interactions with your notes"
 msgstr "Only suppresses notifications from this user's interactions with your notes"
 
-#: src/components/views/ProfileView.ts:1575
+#: src/components/views/ProfileView.ts:1587
 #: src/lists/follows.ts:2356
 msgid "Private Note"
 msgstr "Private Note"
@@ -1953,11 +1963,11 @@ msgstr "Private Note"
 msgid "Products"
 msgstr "Products"
 
-#: src/components/views/ProfileView.ts:2037
+#: src/components/views/ProfileView.ts:2049
 msgid "Profile module not available"
 msgstr "Profile module not available"
 
-#: src/components/views/ProfileView.ts:2064
+#: src/components/views/ProfileView.ts:2076
 msgid "Search failed: %s"
 msgstr "Search failed: %s"
 
@@ -1965,12 +1975,12 @@ msgstr "Search failed: %s"
 msgid "Send message"
 msgstr "Send message"
 
-#: src/components/views/ProfileView.ts:1510
+#: src/components/views/ProfileView.ts:1522
 #: src/lists/follows.ts:2327
 msgid "Set Petname"
 msgstr "Set Petname"
 
-#: src/components/views/ProfileView.ts:1639
+#: src/components/views/ProfileView.ts:1651
 msgid "Set status…"
 msgstr "Set status…"
 
@@ -2017,7 +2027,7 @@ msgstr "This user's reactions are hidden from your timeline again"
 msgid "This user's reactions now appear in your timeline"
 msgstr "This user's reactions now appear in your timeline"
 
-#: src/components/views/ProfileView.ts:1826
+#: src/components/views/ProfileView.ts:1838
 msgid "Tribe not found"
 msgstr "Tribe not found"
 
@@ -2025,21 +2035,21 @@ msgstr "Tribe not found"
 msgid "Turn off Highlights"
 msgstr "Turn off Highlights"
 
-#: src/components/views/ProfileView.ts:1838
+#: src/components/views/ProfileView.ts:1850
 msgid "User is already in tribe \"%s\""
 msgstr "User is already in tribe \"%s\""
 
-#: src/components/views/ProfileView.ts:2520
+#: src/components/views/ProfileView.ts:2538
 #: src/components/views/ProfileView.ts:763
 msgid "Videos"
 msgstr "Videos"
 
-#: src/components/views/ProfileView.ts:2538
+#: src/components/views/ProfileView.ts:2556
 #: src/components/views/ProfileView.ts:766
 msgid "Websites"
 msgstr "Websites"
 
-#: src/components/views/ProfileView.ts:1580
+#: src/components/views/ProfileView.ts:1592
 #: src/lists/follows.ts:2361
 msgid "Write anything you want to remember about this user…"
 msgstr "Write anything you want to remember about this user…"
@@ -2049,16 +2059,16 @@ msgid "Zap this user"
 msgstr "Zap this user"
 
 #: src/components/ui/NoteMenu.ts:254
-#: src/components/ui/NoteMenu.ts:868
+#: src/components/ui/NoteMenu.ts:867
 msgid "Add author to Tribe"
 msgstr "Add author to Tribe"
 
 #: src/components/ui/InteractionStatusLine.ts:625
-#: src/components/ui/NoteMenu.ts:827
+#: src/components/ui/NoteMenu.ts:826
 msgid "Added to bookmarks"
 msgstr "Added to bookmarks"
 
-#: src/components/ui/NoteMenu.ts:827
+#: src/components/ui/NoteMenu.ts:826
 msgid "Added to private bookmarks"
 msgstr "Added to private bookmarks"
 
@@ -2070,18 +2080,28 @@ msgstr "Added to private bookmarks"
 msgid "Analytics"
 msgstr "Analytics"
 
-#: src/components/ui/NoteMenu.ts:767
+#: src/components/ui/NoteMenu.ts:766
 msgid "Article notifications disabled"
 msgstr "Article notifications disabled"
 
 #: src/components/ui/InteractionStatusLine.ts:338
 #: src/components/ui/NoteMenu.ts:179
-#: src/lists/bookmarks.ts:4538
+#: src/lists/bookmarks.ts:4536
 msgid "Bookmark"
 msgstr "Bookmark"
 
+#: src/addons/calendar/CalendarCollectionDetailModal.ts:68
+#: src/addons/calendar/CalendarCollectionsModal.ts:48
+#: src/addons/calendar/CalendarEventModal.ts:133
+#: src/addons/feedback-board/FeedbackBoardView.ts:813
+#: src/components/analytics/AnalyticsModal.ts:130
+#: src/components/modals/TranslationPreviewModal.ts:49
+#: src/components/post/PostEditorToolbar.ts:56
+#: src/components/qrcode/QRCodeModal.ts:35
+#: src/components/raw-event/RawEventModal.ts:72
 #: src/components/ui/ImageViewer.ts:221
 #: src/components/ui/NoteMenu.ts:581
+#: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
 #: src/shell/focusStage.ts:2671
@@ -2107,7 +2127,7 @@ msgstr "Copy user ID"
 msgid "Delete note"
 msgstr "Delete note"
 
-#: src/components/ui/NoteMenu.ts:920
+#: src/components/ui/NoteMenu.ts:924
 msgid "Failed to add author to tribe"
 msgstr "Failed to add author to tribe"
 
@@ -2117,12 +2137,12 @@ msgstr "Failed to open editor"
 
 #: src/addons/marketplace/ListingView.ts:318
 #: src/components/ui/InteractionStatusLine.ts:632
-#: src/components/ui/NoteMenu.ts:837
-#: src/lists/bookmarks.ts:4905
+#: src/components/ui/NoteMenu.ts:836
+#: src/lists/bookmarks.ts:4903
 msgid "Failed to update bookmark"
 msgstr "Failed to update bookmark"
 
-#: src/components/ui/NoteMenu.ts:743
+#: src/components/ui/NoteMenu.ts:742
 msgid "Failed to update thread mute"
 msgstr "Failed to update thread mute"
 
@@ -2134,7 +2154,7 @@ msgstr "Invalid event"
 msgid "Like"
 msgstr "Like"
 
-#: src/components/ui/NoteMenu.ts:607
+#: src/components/ui/NoteMenu.ts:606
 msgid "Link"
 msgstr "Link"
 
@@ -2142,7 +2162,7 @@ msgstr "Link"
 msgid "Mute thread"
 msgstr "Mute thread"
 
-#: src/components/ui/NoteMenu.ts:854
+#: src/components/ui/NoteMenu.ts:853
 msgid "No tribes found. Create a tribe first."
 msgstr "No tribes found. Create a tribe first."
 
@@ -2177,7 +2197,7 @@ msgstr "Public Bookmark"
 msgid "Quoted Repost"
 msgstr "Quoted Repost"
 
-#: src/components/ui/NoteMenu.ts:622
+#: src/components/ui/NoteMenu.ts:621
 msgid "Raw event data not available"
 msgstr "Raw event data not available"
 
@@ -2194,17 +2214,17 @@ msgid "Remove Public Bookmark"
 msgstr "Remove Public Bookmark"
 
 #: src/components/ui/InteractionStatusLine.ts:622
-#: src/components/ui/NoteMenu.ts:820
+#: src/components/ui/NoteMenu.ts:819
 msgid "Removed from bookmarks"
 msgstr "Removed from bookmarks"
 
-#: src/components/ui/NoteMenu.ts:819
+#: src/components/ui/NoteMenu.ts:818
 msgid "Removed from private bookmarks"
 msgstr "Removed from private bookmarks"
 
 #: src/components/post/composerShared.ts:545
 #: src/components/ui/InteractionStatusLine.ts:364
-#: src/components/views/ConversationView.ts:1332
+#: src/components/views/ConversationView.ts:1329
 #: src/components/views/NewNoteView.ts:1267
 #: src/components/views/NewNoteView.ts:1283
 #: src/services/PostService.ts:540
@@ -2225,7 +2245,7 @@ msgstr "Report"
 msgid "Repost"
 msgstr "Repost"
 
-#: src/components/ui/NoteMenu.ts:871
+#: src/components/ui/NoteMenu.ts:870
 msgid "Select a tribe to add this author to:"
 msgstr "Select a tribe to add this author to:"
 
@@ -2248,11 +2268,11 @@ msgstr "Stop article notifications"
 msgid "This user has no Lightning wallet configured"
 msgstr "This user has no Lightning wallet configured"
 
-#: src/components/ui/NoteMenu.ts:735
+#: src/components/ui/NoteMenu.ts:734
 msgid "Thread muted"
 msgstr "Thread muted"
 
-#: src/components/ui/NoteMenu.ts:732
+#: src/components/ui/NoteMenu.ts:731
 #: src/lists/mutes.ts:1707
 #: src/lists/mutes.ts:2221
 msgid "Thread unmuted"
@@ -2262,11 +2282,11 @@ msgstr "Thread unmuted"
 msgid "Unmute thread"
 msgstr "Unmute thread"
 
-#: src/components/ui/NoteMenu.ts:690
+#: src/components/ui/NoteMenu.ts:689
 msgid "User muted privately"
 msgstr "User muted privately"
 
-#: src/components/ui/NoteMenu.ts:690
+#: src/components/ui/NoteMenu.ts:689
 msgid "User muted publicly"
 msgstr "User muted publicly"
 
@@ -2279,11 +2299,11 @@ msgstr "View raw event"
 msgid "You cannot zap your own notes"
 msgstr "You cannot zap your own notes"
 
-#: src/components/ui/NoteMenu.ts:763
+#: src/components/ui/NoteMenu.ts:762
 msgid "You will be notified about new articles"
 msgstr "You will be notified about new articles"
 
-#: src/addons/calendar/CalendarEventModal.ts:175
+#: src/addons/calendar/CalendarEventModal.ts:179
 #: src/addons/calendar/CalendarGridView.ts:434
 #: src/addons/calendar/CalendarGridView.ts:457
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:135
@@ -2312,14 +2332,14 @@ msgid_plural "Added %s custom emojis to your collection"
 msgstr[0] "Added %s custom emoji to your collection"
 msgstr[1] ""
 
-#: src/addons/calendar/CalendarEventModal.ts:483
+#: src/addons/calendar/CalendarEventModal.ts:487
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:183
 msgid "Added to your calendar grid"
 msgstr "Added to your calendar grid"
 
 #: src/addons/marketplace/ListingView.ts:444
-#: src/components/analytics/AnalyticsModal.ts:240
-#: src/components/analytics/AnalyticsModal.ts:278
+#: src/components/analytics/AnalyticsModal.ts:264
+#: src/components/analytics/AnalyticsModal.ts:302
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:127
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:44
 #: src/components/ui/ThreadContextIndicator.ts:171
@@ -2590,7 +2610,7 @@ msgstr "Pull Request Update"
 msgid "Quoted note (max depth reached)"
 msgstr "Quoted note (max depth reached)"
 
-#: src/addons/calendar/CalendarEventModal.ts:479
+#: src/addons/calendar/CalendarEventModal.ts:483
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:180
 msgid "Removed from your calendar"
 msgstr "Removed from your calendar"
@@ -2660,7 +2680,7 @@ msgstr "Toggle visibility"
 msgid "Unlock on fanfares.io"
 msgstr "Unlock on fanfares.io"
 
-#: src/addons/calendar/CalendarCollectionDetailModal.ts:182
+#: src/addons/calendar/CalendarCollectionDetailModal.ts:188
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:240
 msgid "Unsubscribed from calendar"
 msgstr "Unsubscribed from calendar"
@@ -2727,7 +2747,7 @@ msgstr "Applying..."
 msgid "Bold"
 msgstr "Bold"
 
-#: src/addons/note-taking/NoteEditorModal.ts:305
+#: src/addons/note-taking/NoteEditorModal.ts:309
 #: src/components/post/composerShared.ts:825
 #: src/components/post/composerShared.ts:878
 msgid "Clear"
@@ -2924,7 +2944,7 @@ msgstr "Bookmark List"
 msgid "bookmarks"
 msgstr "bookmarks"
 
-#: src/components/settings/ListSettingsSection.ts:423
+#: src/components/settings/ListSettingsSection.ts:421
 msgid "Bookmarks reset. Reloading..."
 msgstr "Bookmarks reset. Reloading..."
 
@@ -3121,7 +3141,7 @@ msgstr "Failed to clear cache"
 msgid "Failed to clear cache tables"
 msgstr "Failed to clear cache tables"
 
-#: src/components/settings/RelaySettingsSection.ts:746
+#: src/components/settings/RelaySettingsSection.ts:745
 msgid "Failed to save relay settings"
 msgstr "Failed to save relay settings"
 
@@ -3150,15 +3170,15 @@ msgstr "follow lists"
 msgid "Follow Lists"
 msgstr "Follow Lists"
 
-#: src/components/settings/PrivacySettingsSection.ts:299
+#: src/components/settings/PrivacySettingsSection.ts:298
 msgid "Follows migrated to private list"
 msgstr "Follows migrated to private list"
 
-#: src/components/settings/PrivacySettingsSection.ts:300
+#: src/components/settings/PrivacySettingsSection.ts:299
 msgid "Follows migrated to public list"
 msgstr "Follows migrated to public list"
 
-#: src/components/settings/ListSettingsSection.ts:443
+#: src/components/settings/ListSettingsSection.ts:441
 msgid "Follows reset. Reloading..."
 msgstr "Follows reset. Reloading..."
 
@@ -3208,7 +3228,7 @@ msgstr ""
 "If you synced to relays before: Go to List Settings → Manual Mode → \"Sync "
 "from relays\""
 
-#: src/components/settings/ListSettingsSection.ts:357
+#: src/components/settings/ListSettingsSection.ts:356
 msgid ""
 "If you synced your %s to relays before: Go to List Settings → Switch to "
 "Manual Mode → \"Sync from relays\""
@@ -3265,7 +3285,7 @@ msgstr "Listing frequency: %s"
 msgid "Loading relay health status..."
 msgstr "Loading relay health status..."
 
-#: src/components/settings/RelaySettingsSection.ts:705
+#: src/components/settings/RelaySettingsSection.ts:704
 msgid "Local Relay"
 msgstr "Local Relay"
 
@@ -3312,11 +3332,11 @@ msgstr "Mentions"
 msgid "Migrate"
 msgstr "Migrate"
 
-#: src/components/settings/PrivacySettingsSection.ts:307
+#: src/components/settings/PrivacySettingsSection.ts:306
 msgid "Migration error: %s"
 msgstr "Migration error: %s"
 
-#: src/components/settings/PrivacySettingsSection.ts:303
+#: src/components/settings/PrivacySettingsSection.ts:302
 msgid "Migration failed"
 msgstr "Migration failed"
 
@@ -3367,7 +3387,7 @@ msgstr "Muted users will appear in your timeline again."
 msgid "mutes"
 msgstr "mutes"
 
-#: src/components/settings/ListSettingsSection.ts:433
+#: src/components/settings/ListSettingsSection.ts:431
 msgid "Mutes reset. Reloading..."
 msgstr "Mutes reset. Reloading..."
 
@@ -3462,7 +3482,7 @@ msgid "NWC String"
 msgstr "NWC String"
 
 #: src/components/settings/ListSettingsSection.ts:320
-#: src/components/settings/ListSettingsSection.ts:358
+#: src/components/settings/ListSettingsSection.ts:357
 msgid "Otherwise: <strong>Data is lost forever</strong>"
 msgstr "Otherwise: <strong>Data is lost forever</strong>"
 
@@ -3480,7 +3500,7 @@ msgstr "Please enter NWC connection string"
 msgid "Please log in to migrate follow lists"
 msgstr "Please log in to migrate follow lists"
 
-#: src/components/settings/RelaySettingsSection.ts:642
+#: src/components/settings/RelaySettingsSection.ts:641
 msgid "Please log in to save relay settings"
 msgstr "Please log in to save relay settings"
 
@@ -3597,11 +3617,11 @@ msgid "Read"
 msgstr "Read"
 
 #: src/components/settings/ListSettingsSection.ts:316
-#: src/components/settings/ListSettingsSection.ts:355
+#: src/components/settings/ListSettingsSection.ts:354
 msgid "Recovery options:"
 msgstr "Recovery options:"
 
-#: src/components/settings/RelaySettingsSection.ts:744
+#: src/components/settings/RelaySettingsSection.ts:743
 msgid "Relay settings saved"
 msgstr "Relay settings saved"
 
@@ -3616,8 +3636,8 @@ msgstr "Relay URL must start with wss:// or ws://"
 #: src/addons/calendar/BookingManager.ts:334
 #: src/addons/calendar/BookingManager.ts:609
 #: src/addons/calendar/CalendarEventModal.ts:126
-#: src/addons/calendar/CalendarEventModal.ts:473
-#: src/addons/calendar/CalendarEventModal.ts:490
+#: src/addons/calendar/CalendarEventModal.ts:477
+#: src/addons/calendar/CalendarEventModal.ts:494
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:101
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:188
 #: src/addons/follow-packs/FollowPackManager.ts:801
@@ -3648,7 +3668,7 @@ msgstr "Replies"
 msgid "Reposts"
 msgstr "Reposts"
 
-#: src/components/settings/ListSettingsSection.ts:368
+#: src/components/settings/ListSettingsSection.ts:367
 msgid "Reset %s"
 msgstr "Reset %s"
 
@@ -3769,7 +3789,7 @@ msgstr ""
 "you have corrupted data that prevents normal operation."
 
 #: src/components/settings/CacheSettingsSection.ts:370
-#: src/components/settings/ListSettingsSection.ts:363
+#: src/components/settings/ListSettingsSection.ts:362
 msgid "This action cannot be undone."
 msgstr "This action cannot be undone."
 
@@ -3835,7 +3855,7 @@ msgstr "Tribe timeline tabs"
 msgid "tribes"
 msgstr "tribes"
 
-#: src/components/settings/ListSettingsSection.ts:409
+#: src/components/settings/ListSettingsSection.ts:407
 msgid "Tribes reset. Reloading..."
 msgstr "Tribes reset. Reloading..."
 
@@ -3882,7 +3902,7 @@ msgstr "Warning:"
 msgid "Write"
 msgstr "Write"
 
-#: src/components/settings/RelaySettingsSection.ts:656
+#: src/components/settings/RelaySettingsSection.ts:655
 msgid "You need at least one read-relay and one write-relay configured."
 msgstr "You need at least one read-relay and one write-relay configured."
 
@@ -4011,7 +4031,7 @@ msgstr "instant, no middleman"
 msgid "Keys: Your Identity"
 msgstr "Keys: Your Identity"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:646
+#: src/addons/bulk-delete/BulkDeleteView.ts:645
 #: src/components/onboarding/PublicTimelineComponent.ts:78
 #: src/components/relay-browser/RelayBrowser.ts:56
 #: src/components/timeline/Timeline.ts:175
@@ -4193,8 +4213,8 @@ msgid_plural "%s inbox relays"
 msgstr[0] "%s inbox relay"
 msgstr[1] ""
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:1022
-#: src/addons/bulk-delete/BulkDeleteView.ts:1027
+#: src/addons/bulk-delete/BulkDeleteView.ts:1020
+#: src/addons/bulk-delete/BulkDeleteView.ts:1025
 #: src/components/onboarding/AccountSetupWizard.ts:3053
 msgid "%s relay"
 msgid_plural "%s relays"
@@ -5171,7 +5191,7 @@ msgstr "Reload"
 msgid "Scroll to top"
 msgstr "Scroll to top"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:821
+#: src/addons/bulk-delete/BulkDeleteView.ts:820
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:82
 #: src/shell/focusDomains.ts:458
 #: src/shell/focusSearchSurface.ts:42
@@ -5215,11 +5235,11 @@ msgstr "\"%s\" is already being tracked."
 msgid "\"%s\" is already in the filter list"
 msgstr "\"%s\" is already in the filter list"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:771
+#: src/addons/bulk-delete/BulkDeleteView.ts:770
 msgid "(Article)"
 msgstr "(Article)"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:767
+#: src/addons/bulk-delete/BulkDeleteView.ts:766
 msgid "(Audio)"
 msgstr "(Audio)"
 
@@ -5228,7 +5248,7 @@ msgstr "(Audio)"
 msgid "(empty)"
 msgstr "(empty)"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:768
+#: src/addons/bulk-delete/BulkDeleteView.ts:767
 msgid "(Image)"
 msgstr "(Image)"
 
@@ -5236,15 +5256,15 @@ msgstr "(Image)"
 msgid "(no text content)"
 msgstr "(no text content)"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:772
+#: src/addons/bulk-delete/BulkDeleteView.ts:771
 msgid "(no text)"
 msgstr "(no text)"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:748
+#: src/addons/bulk-delete/BulkDeleteView.ts:747
 msgid "(Repost)"
 msgstr "(Repost)"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:765
+#: src/addons/bulk-delete/BulkDeleteView.ts:764
 msgid "(Video)"
 msgstr "(Video)"
 
@@ -5310,7 +5330,7 @@ msgstr "%s enabled"
 msgid "%s enabled (90 days)"
 msgstr "%s enabled (90 days)"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:58
+#: src/addons/calendar/CalendarCollectionsModal.ts:61
 msgid "%s event"
 msgid_plural "%s events"
 msgstr[0] "%s event"
@@ -5365,8 +5385,8 @@ msgstr[1] ""
 msgid "%s people added to your follows"
 msgstr "%s people added to your follows"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:1007
-#: src/addons/bulk-delete/BulkDeleteView.ts:892
+#: src/addons/bulk-delete/BulkDeleteView.ts:1005
+#: src/addons/bulk-delete/BulkDeleteView.ts:890
 msgid "%s post"
 msgid_plural "%s posts"
 msgstr[0] "%s post"
@@ -5394,7 +5414,7 @@ msgid "%s starts %s"
 msgstr "%s starts %s"
 
 #: src/addons/calendar/CalendarEventModal.ts:126
-#: src/addons/calendar/CalendarEventModal.ts:490
+#: src/addons/calendar/CalendarEventModal.ts:494
 msgid "+ Add to my cal"
 msgstr "+ Add to my cal"
 
@@ -5411,7 +5431,7 @@ msgstr "+%s more"
 msgid "A description for this follow list..."
 msgstr "A description for this follow list..."
 
-#: src/addons/calendar/CalendarEventModal.ts:235
+#: src/addons/calendar/CalendarEventModal.ts:239
 msgid "a guest"
 msgstr "a guest"
 
@@ -5452,7 +5472,7 @@ msgstr "Add label and press Enter…"
 msgid "Add Product"
 msgstr "Add Product"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:146
+#: src/addons/calendar/CalendarCollectionsModal.ts:152
 msgid "Add public events"
 msgstr "Add public events"
 
@@ -5495,7 +5515,7 @@ msgstr "All"
 msgid "all day"
 msgstr "all day"
 
-#: src/addons/calendar/CalendarEventModal.ts:586
+#: src/addons/calendar/CalendarEventModal.ts:590
 #: src/addons/calendar/CalendarGridView.ts:598
 msgid "All day"
 msgstr "All day"
@@ -5523,7 +5543,7 @@ msgstr "Appointment title"
 #: src/addons/feedback-board/FeedbackBoardView.ts:434
 #: src/addons/feedback-board/FeedbackBoardView.ts:475
 #: src/addons/feedback-board/FeedbackBoardView.ts:571
-#: src/addons/note-taking/NoteEditorModal.ts:126
+#: src/addons/note-taking/NoteEditorModal.ts:127
 #: src/addons/note-taking/NoteEditorModal.ts:82
 #: src/addons/note-taking/NoteTakingView.ts:49
 msgid "Archive"
@@ -5615,7 +5635,7 @@ msgstr "Blink the avatars of profiles you already interacted with."
 msgid "Bookable window"
 msgstr "Bookable window"
 
-#: src/addons/calendar/CalendarEventModal.ts:229
+#: src/addons/calendar/CalendarEventModal.ts:233
 msgid "booked"
 msgstr "booked"
 
@@ -5657,7 +5677,7 @@ msgid "Bookmark read-state sync enabled"
 msgstr "Bookmark read-state sync enabled"
 
 #: src/addons/marketplace/ListingView.ts:299
-#: src/lists/bookmarks.ts:4814
+#: src/lists/bookmarks.ts:4812
 msgid "Bookmark removed"
 msgstr "Bookmark removed"
 
@@ -5673,7 +5693,7 @@ msgstr "Bookmarks enabled"
 msgid "Brief description for listing cards..."
 msgstr "Brief description for listing cards..."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:1008
+#: src/addons/bulk-delete/BulkDeleteView.ts:1006
 msgid "Broadcasting deletion in the background…"
 msgstr "Broadcasting deletion in the background…"
 
@@ -5711,19 +5731,19 @@ msgstr "Bulk delete"
 msgid "Calendar cleared on this device"
 msgstr "Calendar cleared on this device"
 
-#: src/addons/calendar/CalendarEventEditor.ts:263
+#: src/addons/calendar/CalendarEventEditor.ts:268
 msgid "Calendar default (%s)"
 msgstr "Calendar default (%s)"
 
-#: src/addons/calendar/CalendarEventEditor.ts:262
+#: src/addons/calendar/CalendarEventEditor.ts:267
 msgid "Calendar default (never)"
 msgstr "Calendar default (never)"
 
-#: src/addons/calendar/CalendarEventModal.ts:142
+#: src/addons/calendar/CalendarEventModal.ts:143
 msgid "Calendar file downloaded"
 msgstr "Calendar file downloaded"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:141
+#: src/addons/calendar/CalendarCollectionsModal.ts:147
 msgid "Calendar name"
 msgstr "Calendar name"
 
@@ -5733,8 +5753,8 @@ msgstr "Calibrating baseline (%s followers)…"
 
 #: src/addons/calendar/BookingManager.ts:404
 #: src/addons/calendar/BookingManager.ts:409
-#: src/addons/calendar/CalendarEventModal.ts:506
-#: src/addons/calendar/CalendarEventModal.ts:513
+#: src/addons/calendar/CalendarEventModal.ts:510
+#: src/addons/calendar/CalendarEventModal.ts:517
 msgid "Cancel booking"
 msgstr "Cancel booking"
 
@@ -5783,11 +5803,11 @@ msgstr "City"
 msgid "Commit"
 msgstr "Commit"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:100
+#: src/addons/nostr-majlis/DhikrModal.ts:103
 msgid "commit to a dhikr"
 msgstr "commit to a dhikr"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:94
+#: src/addons/nostr-majlis/DhikrModal.ts:97
 msgid "Commit to this dhikr"
 msgstr "Commit to this dhikr"
 
@@ -5795,7 +5815,7 @@ msgstr "Commit to this dhikr"
 msgid "Community Dhikr"
 msgstr "Community Dhikr"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:107
+#: src/addons/nostr-majlis/DhikrModal.ts:110
 msgid "Community Dhikr is not available"
 msgstr "Community Dhikr is not available"
 
@@ -5819,16 +5839,16 @@ msgstr "Contact Seller"
 msgid "Could not accept invitation"
 msgstr "Could not accept invitation"
 
-#: src/addons/calendar/CalendarEventEditor.ts:546
-#: src/addons/calendar/CalendarEventModal.ts:571
+#: src/addons/calendar/CalendarEventEditor.ts:554
+#: src/addons/calendar/CalendarEventModal.ts:575
 msgid "Could not delete the event"
 msgstr "Could not delete the event"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:115
+#: src/addons/calendar/CalendarCollectionsModal.ts:121
 msgid "Could not delete the event calendar"
 msgstr "Could not delete the event calendar"
 
-#: src/addons/calendar/CalendarEventModal.ts:148
+#: src/addons/calendar/CalendarEventModal.ts:149
 msgid "Could not export event"
 msgstr "Could not export event"
 
@@ -5848,12 +5868,12 @@ msgstr "Could not load districts"
 msgid "Could not load regions"
 msgstr "Could not load regions"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:166
+#: src/addons/nostr-majlis/DhikrModal.ts:169
 msgid "Could not publish to the dhikr relays"
 msgstr "Could not publish to the dhikr relays"
 
-#: src/addons/calendar/CalendarEventModal.ts:310
-#: src/addons/calendar/CalendarEventModal.ts:430
+#: src/addons/calendar/CalendarEventModal.ts:314
+#: src/addons/calendar/CalendarEventModal.ts:434
 msgid "Could not publish your response"
 msgstr "Could not publish your response"
 
@@ -5869,11 +5889,11 @@ msgstr ""
 msgid "Could not resolve the invite link."
 msgstr "Could not resolve the invite link."
 
-#: src/addons/calendar/CalendarEventEditor.ts:504
+#: src/addons/calendar/CalendarEventEditor.ts:512
 msgid "Could not save the event"
 msgstr "Could not save the event"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:252
+#: src/addons/calendar/CalendarCollectionsModal.ts:258
 msgid "Could not save the event calendar"
 msgstr "Could not save the event calendar"
 
@@ -5896,7 +5916,7 @@ msgstr "Count a follow as &quot;new&quot; for (days)"
 msgid "Country"
 msgstr "Country"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:98
+#: src/addons/nostr-majlis/DhikrModal.ts:101
 msgid "create a dhikr"
 msgstr "create a dhikr"
 
@@ -5908,7 +5928,7 @@ msgstr "Create Badge"
 msgid "Create badge definitions and award badges to profiles."
 msgstr "Create badge definitions and award badges to profiles."
 
-#: src/addons/calendar/CalendarEventEditor.ts:165
+#: src/addons/calendar/CalendarEventEditor.ts:169
 msgid "Create event"
 msgstr "Create event"
 
@@ -5917,7 +5937,7 @@ msgid "Create Follow Pack"
 msgstr "Create Follow Pack"
 
 #: src/addons/nostr-majlis/DhikrModal.ts:51
-#: src/addons/nostr-majlis/DhikrModal.ts:92
+#: src/addons/nostr-majlis/DhikrModal.ts:95
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:441
 msgid "Create new dhikr"
 msgstr "Create new dhikr"
@@ -5960,8 +5980,8 @@ msgstr ""
 "small background checks every few hours. Enable anyway?"
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
-#: src/helpers/datePickerModal.ts:323
-#: src/helpers/datePickerModal.ts:86
+#: src/helpers/datePickerModal.ts:319
+#: src/helpers/datePickerModal.ts:84
 #: src/lists/follows.ts:2122
 msgid "Date"
 msgstr "Date"
@@ -5978,13 +5998,13 @@ msgstr ""
 msgid "Days before"
 msgstr "Days before"
 
-#: src/addons/calendar/CalendarEventModal.ts:245
-#: src/addons/calendar/CalendarEventModal.ts:394
+#: src/addons/calendar/CalendarEventModal.ts:249
+#: src/addons/calendar/CalendarEventModal.ts:398
 msgid "declined"
 msgstr "declined"
 
-#: src/addons/calendar/CalendarEventEditor.ts:514
-#: src/addons/calendar/CalendarEventModal.ts:539
+#: src/addons/calendar/CalendarEventEditor.ts:522
+#: src/addons/calendar/CalendarEventModal.ts:543
 msgid "Delete \"%s\"%s? A deletion request is published to relays."
 msgstr "Delete \"%s\"%s? A deletion request is published to relays."
 
@@ -5992,12 +6012,12 @@ msgstr "Delete \"%s\"%s? A deletion request is published to relays."
 msgid "Delete dhikr"
 msgstr "Delete dhikr"
 
-#: src/addons/calendar/CalendarEventEditor.ts:513
-#: src/addons/calendar/CalendarEventModal.ts:538
+#: src/addons/calendar/CalendarEventEditor.ts:521
+#: src/addons/calendar/CalendarEventModal.ts:542
 msgid "Delete event"
 msgstr "Delete event"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:88
+#: src/addons/calendar/CalendarCollectionsModal.ts:94
 msgid "Delete event calendar"
 msgstr "Delete event calendar"
 
@@ -6014,17 +6034,17 @@ msgid "Delete many of your notes at once via NIP-09 requests."
 msgstr "Delete many of your notes at once via NIP-09 requests."
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:192
-#: src/addons/bulk-delete/BulkDeleteView.ts:874
-#: src/components/views/MessagesView.ts:214
-#: src/components/views/MessagesView.ts:802
+#: src/addons/bulk-delete/BulkDeleteView.ts:872
+#: src/components/views/MessagesView.ts:232
+#: src/components/views/MessagesView.ts:930
 msgid "Delete selected (%s)"
 msgstr "Delete selected (%s)"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:889
+#: src/addons/bulk-delete/BulkDeleteView.ts:887
 msgid "Delete selected posts"
 msgstr "Delete selected posts"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:89
+#: src/addons/calendar/CalendarCollectionsModal.ts:95
 msgid ""
 "Delete the calendar \"%s\"? Subscribers keep their events, but it will no "
 "longer exist as a calendar."
@@ -6032,7 +6052,7 @@ msgstr ""
 "Delete the calendar \"%s\"? Subscribers keep their events, but it will no "
 "longer exist as a calendar."
 
-#: src/addons/note-taking/NoteEditorModal.ts:365
+#: src/addons/note-taking/NoteEditorModal.ts:369
 msgid "Delete this note? This removes it from this device."
 msgstr "Delete this note? This removes it from this device."
 
@@ -6040,7 +6060,7 @@ msgstr "Delete this note? This removes it from this device."
 msgid "Deleted %s items from your relays"
 msgstr "Deleted %s items from your relays"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:1007
+#: src/addons/bulk-delete/BulkDeleteView.ts:1005
 msgid "Deleting %s…"
 msgstr "Deleting %s…"
 
@@ -6052,8 +6072,8 @@ msgstr ""
 "Deleting a note <strong>physically overwrites</strong> its content on the "
 "relays. It is not a deletion request they might ignore."
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:104
-#: src/addons/calendar/CalendarEventEditor.ts:535
+#: src/addons/calendar/CalendarCollectionsModal.ts:110
+#: src/addons/calendar/CalendarEventEditor.ts:543
 msgid "Deletion was not acknowledged"
 msgstr "Deletion was not acknowledged"
 
@@ -6075,7 +6095,7 @@ msgstr "Description (optional)"
 msgid "Dhikr"
 msgstr "Dhikr"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:150
+#: src/addons/nostr-majlis/DhikrModal.ts:153
 msgid "Dhikr created"
 msgstr "Dhikr created"
 
@@ -6083,7 +6103,7 @@ msgstr "Dhikr created"
 msgid "Dhikr hidden"
 msgstr "Dhikr hidden"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:147
+#: src/addons/nostr-majlis/DhikrModal.ts:150
 msgid "Dhikr updated"
 msgstr "Dhikr updated"
 
@@ -6143,7 +6163,7 @@ msgstr "e.g. Early Supporter"
 msgid "e.g. early-supporter"
 msgstr "e.g. early-supporter"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:143
+#: src/addons/calendar/CalendarCollectionsModal.ts:149
 msgid "e.g. My meetups 2026"
 msgstr "e.g. My meetups 2026"
 
@@ -6151,7 +6171,7 @@ msgstr "e.g. My meetups 2026"
 msgid "e.g. Nostr Developers to Follow"
 msgstr "e.g. Nostr Developers to Follow"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:99
+#: src/addons/nostr-majlis/DhikrModal.ts:102
 msgid "edit a dhikr"
 msgstr "edit a dhikr"
 
@@ -6159,15 +6179,15 @@ msgstr "edit a dhikr"
 msgid "Edit calendar"
 msgstr "Edit calendar"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:93
+#: src/addons/nostr-majlis/DhikrModal.ts:96
 msgid "Edit dhikr"
 msgstr "Edit dhikr"
 
-#: src/addons/calendar/CalendarEventEditor.ts:293
+#: src/addons/calendar/CalendarEventEditor.ts:301
 msgid "Edit event"
 msgstr "Edit event"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:193
+#: src/addons/calendar/CalendarCollectionsModal.ts:199
 msgid "Edit event calendar"
 msgstr "Edit event calendar"
 
@@ -6183,7 +6203,7 @@ msgstr "Edit listing"
 msgid "Edit Listing"
 msgstr "Edit Listing"
 
-#: src/addons/note-taking/NoteEditorModal.ts:201
+#: src/addons/note-taking/NoteEditorModal.ts:205
 msgid "Edit note"
 msgstr "Edit note"
 
@@ -6259,12 +6279,12 @@ msgstr "engagement"
 msgid "Engagement over time"
 msgstr "Engagement over time"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:138
+#: src/addons/nostr-majlis/DhikrModal.ts:141
 msgid "Enter a dhikr"
 msgstr "Enter a dhikr"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:142
-#: src/addons/nostr-majlis/DhikrModal.ts:158
+#: src/addons/nostr-majlis/DhikrModal.ts:145
+#: src/addons/nostr-majlis/DhikrModal.ts:161
 msgid "Enter a valid count"
 msgstr "Enter a valid count"
 
@@ -6276,28 +6296,28 @@ msgstr "Enter hashtag (without #)"
 msgid "Enter word to filter"
 msgstr "Enter word to filter"
 
-#: src/addons/calendar/CalendarCollectionDetailModal.ts:71
+#: src/addons/calendar/CalendarCollectionDetailModal.ts:74
 msgid "Event calendar"
 msgstr "Event calendar"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:107
+#: src/addons/calendar/CalendarCollectionsModal.ts:113
 msgid "Event calendar deleted"
 msgstr "Event calendar deleted"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:242
+#: src/addons/calendar/CalendarCollectionsModal.ts:248
 msgid "Event calendar published"
 msgstr "Event calendar published"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:241
+#: src/addons/calendar/CalendarCollectionsModal.ts:247
 msgid "Event calendar updated"
 msgstr "Event calendar updated"
 
-#: src/addons/calendar/CalendarEventEditor.ts:538
-#: src/addons/calendar/CalendarEventModal.ts:563
+#: src/addons/calendar/CalendarEventEditor.ts:546
+#: src/addons/calendar/CalendarEventModal.ts:567
 msgid "Event deleted"
 msgstr "Event deleted"
 
-#: src/addons/calendar/CalendarEventEditor.ts:494
+#: src/addons/calendar/CalendarEventEditor.ts:502
 msgid "Event published"
 msgstr "Event published"
 
@@ -6305,11 +6325,11 @@ msgstr "Event published"
 msgid "Event title"
 msgstr "Event title"
 
-#: src/addons/calendar/CalendarEventEditor.ts:494
+#: src/addons/calendar/CalendarEventEditor.ts:502
 msgid "Event updated"
 msgstr "Event updated"
 
-#: src/addons/calendar/CalendarCollectionDetailModal.ts:130
+#: src/addons/calendar/CalendarCollectionDetailModal.ts:136
 msgid "Events could not be loaded."
 msgstr "Events could not be loaded."
 
@@ -6380,7 +6400,7 @@ msgstr "Failed to load scheduled posts"
 msgid "Failed to load transactions"
 msgstr "Failed to load transactions"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:573
+#: src/addons/bulk-delete/BulkDeleteView.ts:572
 msgid "Failed to load your notes"
 msgstr "Failed to load your notes"
 
@@ -6458,8 +6478,8 @@ msgstr "Follow Pack updated"
 msgid "Follow Packs"
 msgstr "Follow Packs"
 
-#: src/addons/calendar/CalendarEventEditor.ts:517
-#: src/addons/calendar/CalendarEventModal.ts:542
+#: src/addons/calendar/CalendarEventEditor.ts:525
+#: src/addons/calendar/CalendarEventModal.ts:546
 msgid "for everyone"
 msgstr "for everyone"
 
@@ -6493,8 +6513,8 @@ msgstr ""
 "background; each new follower is verified against their own contact list, "
 "so there are no false alarms."
 
-#: src/addons/calendar/CalendarEventModal.ts:245
-#: src/addons/calendar/CalendarEventModal.ts:394
+#: src/addons/calendar/CalendarEventModal.ts:249
+#: src/addons/calendar/CalendarEventModal.ts:398
 msgid "going"
 msgstr "going"
 
@@ -6660,7 +6680,7 @@ msgstr ""
 "community dhikr. Pick Diyanet for official times, or a calculation method "
 "computed on your device."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:895
+#: src/addons/bulk-delete/BulkDeleteView.ts:893
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:132
 #: src/components/views/ProfileBookingView.ts:321
 msgid "Keep"
@@ -6701,7 +6721,7 @@ msgstr "Likes"
 msgid "List"
 msgstr "List"
 
-#: src/addons/note-taking/NoteEditorModal.ts:227
+#: src/addons/note-taking/NoteEditorModal.ts:231
 msgid "List item"
 msgstr "List item"
 
@@ -6790,7 +6810,7 @@ msgstr "Loading transactions…"
 msgid "Loading your listings..."
 msgstr "Loading your listings..."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:694
+#: src/addons/bulk-delete/BulkDeleteView.ts:693
 msgid "Loading your notes..."
 msgstr "Loading your notes..."
 
@@ -6844,8 +6864,8 @@ msgstr ""
 "Marks ALL bookmarks as unread again (also on your other devices after their "
 "next sync)."
 
-#: src/addons/calendar/CalendarEventModal.ts:245
-#: src/addons/calendar/CalendarEventModal.ts:394
+#: src/addons/calendar/CalendarEventModal.ts:249
+#: src/addons/calendar/CalendarEventModal.ts:398
 msgid "maybe"
 msgstr "maybe"
 
@@ -6877,11 +6897,11 @@ msgstr "My Listings"
 msgid "Name"
 msgstr "Name"
 
-#: src/addons/calendar/CalendarEventEditor.ts:293
+#: src/addons/calendar/CalendarEventEditor.ts:301
 msgid "New calendar event"
 msgstr "New calendar event"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:193
+#: src/addons/calendar/CalendarCollectionsModal.ts:199
 msgid "New event calendar"
 msgstr "New event calendar"
 
@@ -6889,7 +6909,7 @@ msgstr "New event calendar"
 msgid "New Listing"
 msgstr "New Listing"
 
-#: src/addons/note-taking/NoteEditorModal.ts:201
+#: src/addons/note-taking/NoteEditorModal.ts:205
 #: src/addons/note-taking/NoteTakingView.ts:204
 #: src/addons/note-taking/NoteTakingView.ts:44
 msgid "New note"
@@ -6927,7 +6947,7 @@ msgstr "No custom emojis yet. Add your first one above."
 msgid "No dhikr actions yet. Create the first one."
 msgstr "No dhikr actions yet. Create the first one."
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:51
+#: src/addons/calendar/CalendarCollectionsModal.ts:54
 msgid "No event calendars yet. Create one and add your public events to it."
 msgstr "No event calendars yet. Create one and add your public events to it."
 
@@ -6980,15 +7000,15 @@ msgstr "No notes yet"
 msgid "No own posts found yet."
 msgstr "No own posts found yet."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:703
+#: src/addons/bulk-delete/BulkDeleteView.ts:702
 msgid "No posts found in this range."
 msgstr "No posts found in this range."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:704
+#: src/addons/bulk-delete/BulkDeleteView.ts:703
 msgid "No posts found."
 msgstr "No posts found."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:701
+#: src/addons/bulk-delete/BulkDeleteView.ts:700
 msgid "No posts match your search."
 msgstr "No posts match your search."
 
@@ -7000,8 +7020,8 @@ msgstr "No recent notes from this pack"
 msgid "No recipients yet"
 msgstr "No recipients yet"
 
-#: src/addons/calendar/CalendarEventModal.ts:246
-#: src/addons/calendar/CalendarEventModal.ts:395
+#: src/addons/calendar/CalendarEventModal.ts:250
+#: src/addons/calendar/CalendarEventModal.ts:399
 msgid "No responses yet"
 msgstr "No responses yet"
 
@@ -7045,7 +7065,7 @@ msgstr "No valid backup found"
 msgid "Nostr-Majlis"
 msgstr "Nostr-Majlis"
 
-#: src/addons/note-taking/NoteEditorModal.ts:375
+#: src/addons/note-taking/NoteEditorModal.ts:379
 msgid "Note deleted"
 msgstr "Note deleted"
 
@@ -7053,7 +7073,7 @@ msgstr "Note deleted"
 msgid "Note reminder"
 msgstr "Note reminder"
 
-#: src/addons/note-taking/NoteEditorModal.ts:358
+#: src/addons/note-taking/NoteEditorModal.ts:362
 msgid "Note saved"
 msgstr "Note saved"
 
@@ -7181,7 +7201,7 @@ msgstr "Pick a from and to date first"
 msgid "Pick another label or “%s”."
 msgstr "Pick another label or “%s”."
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:147
+#: src/addons/calendar/CalendarCollectionsModal.ts:153
 msgid ""
 "Pick from the events currently in your grid. Subscribers get all of them "
 "and any future changes."
@@ -7197,15 +7217,15 @@ msgstr "Pin to top"
 msgid "Play NIP-53 live streams inline in the timeline."
 msgstr "Play NIP-53 live streams inline in the timeline."
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:226
+#: src/addons/calendar/CalendarCollectionsModal.ts:232
 msgid "Please enter a calendar name"
 msgstr "Please enter a calendar name"
 
-#: src/addons/calendar/CalendarEventEditor.ts:426
+#: src/addons/calendar/CalendarEventEditor.ts:434
 msgid "Please enter a title"
 msgstr "Please enter a title"
 
-#: src/addons/calendar/CalendarEventEditor.ts:430
+#: src/addons/calendar/CalendarEventEditor.ts:438
 msgid "Please pick a valid start"
 msgstr "Please pick a valid start"
 
@@ -7220,7 +7240,7 @@ msgstr "Please select an image file"
 msgid "Poll"
 msgstr "Poll"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:884
+#: src/addons/bulk-delete/BulkDeleteView.ts:882
 msgid "Posts module not ready"
 msgstr "Posts module not ready"
 
@@ -7256,12 +7276,12 @@ msgstr "Price and currency are required"
 msgid "Price unavailable"
 msgstr "Price unavailable"
 
-#: src/addons/calendar/CalendarEventEditor.ts:230
+#: src/addons/calendar/CalendarEventEditor.ts:235
 msgid "Private (encrypted)"
 msgstr "Private (encrypted)"
 
 #: src/addons/calendar/CalendarEventEditor.ts:154
-#: src/addons/calendar/CalendarEventEditor.ts:214
+#: src/addons/calendar/CalendarEventEditor.ts:219
 msgid ""
 "Private event: NIP-44-encrypted, only readable by you. Syncs across your "
 "devices via your relays."
@@ -7287,7 +7307,7 @@ msgid "Progress"
 msgstr "Progress"
 
 #: src/addons/calendar/CalendarEventEditor.ts:157
-#: src/addons/calendar/CalendarEventEditor.ts:217
+#: src/addons/calendar/CalendarEventEditor.ts:222
 msgid "Public event: everyone on Nostr can read it."
 msgstr "Public event: everyone on Nostr can read it."
 
@@ -7297,7 +7317,7 @@ msgid_plural "Publish %s events"
 msgstr[0] "Publish %s event"
 msgstr[1] ""
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:158
+#: src/addons/calendar/CalendarCollectionsModal.ts:164
 msgid "Publish calendar"
 msgstr "Publish calendar"
 
@@ -7362,7 +7382,7 @@ msgid "Re-include"
 msgstr "Re-include"
 
 #: src/addons/calendar/BookingManager.ts:406
-#: src/addons/calendar/CalendarEventModal.ts:510
+#: src/addons/calendar/CalendarEventModal.ts:514
 #: src/components/views/ProfileBookingView.ts:318
 msgid "Reason (optional)"
 msgstr "Reason (optional)"
@@ -7425,7 +7445,7 @@ msgstr "Reminder default updated"
 msgid "Reminder Settings"
 msgstr "Reminder Settings"
 
-#: src/addons/note-taking/NoteEditorModal.ts:304
+#: src/addons/note-taking/NoteEditorModal.ts:308
 msgid "Reminder: %s"
 msgstr "Reminder: %s"
 
@@ -7440,15 +7460,15 @@ msgstr "Remove bookmark"
 msgid "Remove community"
 msgstr "Remove community"
 
-#: src/addons/calendar/CalendarEventModal.ts:471
+#: src/addons/calendar/CalendarEventModal.ts:475
 msgid "Remove from your calendar"
 msgstr "Remove from your calendar"
 
-#: src/addons/note-taking/NoteEditorModal.ts:228
+#: src/addons/note-taking/NoteEditorModal.ts:232
 msgid "Remove item"
 msgstr "Remove item"
 
-#: src/addons/note-taking/NoteEditorModal.ts:254
+#: src/addons/note-taking/NoteEditorModal.ts:258
 msgid "Remove label"
 msgstr "Remove label"
 
@@ -7488,7 +7508,7 @@ msgstr "Reset calendar?"
 msgid "Reset failed: %s"
 msgstr "Reset failed: %s"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:681
+#: src/addons/bulk-delete/BulkDeleteView.ts:680
 msgid "Reset filters"
 msgstr "Reset filters"
 
@@ -7506,13 +7526,13 @@ msgstr "Reset read state"
 msgid "Resolving…"
 msgstr "Resolving…"
 
-#: src/addons/calendar/CalendarEventModal.ts:300
-#: src/addons/calendar/CalendarEventModal.ts:419
+#: src/addons/calendar/CalendarEventModal.ts:304
+#: src/addons/calendar/CalendarEventModal.ts:423
 msgid "Response published"
 msgstr "Response published"
 
-#: src/addons/calendar/CalendarEventModal.ts:201
-#: src/addons/calendar/CalendarEventModal.ts:357
+#: src/addons/calendar/CalendarEventModal.ts:205
+#: src/addons/calendar/CalendarEventModal.ts:361
 msgid "Responses could not be loaded."
 msgstr "Responses could not be loaded."
 
@@ -7541,8 +7561,8 @@ msgstr "Salah"
 msgid "Save & publish slots"
 msgstr "Save & publish slots"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:158
-#: src/addons/calendar/CalendarEventEditor.ts:165
+#: src/addons/calendar/CalendarCollectionsModal.ts:164
+#: src/addons/calendar/CalendarEventEditor.ts:169
 #: src/addons/nostr-majlis/DhikrModal.ts:51
 msgid "Save changes"
 msgstr "Save changes"
@@ -7583,15 +7603,15 @@ msgstr "Scheduled time cannot be more than 30 days in the future"
 msgid "Scheduled time must be at least 1 minute in the future"
 msgstr "Scheduled time must be at least 1 minute in the future"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:671
+#: src/addons/bulk-delete/BulkDeleteView.ts:670
 msgid "Search “%s”"
 msgstr "Search “%s”"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:491
+#: src/addons/bulk-delete/BulkDeleteView.ts:490
 msgid "Search failed"
 msgstr "Search failed"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:460
+#: src/addons/bulk-delete/BulkDeleteView.ts:459
 msgid "Search is not available right now"
 msgstr "Search is not available right now"
 
@@ -7607,11 +7627,11 @@ msgstr "Search notes…"
 msgid "Search source…"
 msgstr "Search source…"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:817
+#: src/addons/bulk-delete/BulkDeleteView.ts:816
 msgid "Search terms..."
 msgstr "Search terms..."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:826
+#: src/addons/bulk-delete/BulkDeleteView.ts:825
 msgid "Search your posts"
 msgstr "Search your posts"
 
@@ -7619,7 +7639,7 @@ msgstr "Search your posts"
 msgid "Search…"
 msgstr "Search…"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:693
+#: src/addons/bulk-delete/BulkDeleteView.ts:692
 msgid "Searching your posts…"
 msgstr "Searching your posts…"
 
@@ -7629,9 +7649,9 @@ msgid "See more"
 msgstr "See more"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:197
-#: src/addons/bulk-delete/BulkDeleteView.ts:802
-#: src/components/views/MessagesView.ts:212
-#: src/components/views/MessagesView.ts:814
+#: src/addons/bulk-delete/BulkDeleteView.ts:801
+#: src/components/views/MessagesView.ts:230
+#: src/components/views/MessagesView.ts:942
 msgid "Select all visible"
 msgstr "Select all visible"
 
@@ -7656,7 +7676,7 @@ msgstr "Select country…"
 msgid "Select district…"
 msgstr "Select district…"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:739
+#: src/addons/bulk-delete/BulkDeleteView.ts:738
 msgid "Select for deletion"
 msgstr "Select for deletion"
 
@@ -7673,7 +7693,7 @@ msgid "Select time range"
 msgstr "Select time range"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:419
-#: src/helpers/datePickerModal.ts:164
+#: src/helpers/datePickerModal.ts:161
 msgid "Select Time Range"
 msgstr "Select Time Range"
 
@@ -7689,7 +7709,7 @@ msgstr "Select your location to see prayer times."
 msgid "Seller"
 msgstr "Seller"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:890
+#: src/addons/bulk-delete/BulkDeleteView.ts:888
 msgid ""
 "Send a deletion request for %s? This broadcasts a NIP-09 request to relays "
 "and cannot be undone. Relays may or may not honor it."
@@ -7702,7 +7722,7 @@ msgstr ""
 msgid "Send DM"
 msgstr "Send DM"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:1014
+#: src/addons/bulk-delete/BulkDeleteView.ts:1012
 msgid "Sending request to %s (%s/%s)"
 msgstr "Sending request to %s (%s/%s)"
 
@@ -7716,11 +7736,11 @@ msgstr "Sending…"
 msgid "Sent"
 msgstr "Sent"
 
-#: src/addons/note-taking/NoteEditorModal.ts:144
+#: src/addons/note-taking/NoteEditorModal.ts:145
 msgid "Set"
 msgstr "Set"
 
-#: src/addons/note-taking/NoteEditorModal.ts:139
+#: src/addons/note-taking/NoteEditorModal.ts:140
 #: src/addons/note-taking/NoteEditorModal.ts:76
 msgid "Set reminder"
 msgstr "Set reminder"
@@ -7742,7 +7762,7 @@ msgstr "Share in TL"
 msgid "Share this pack to your timeline"
 msgstr "Share this pack to your timeline"
 
-#: src/addons/calendar/CalendarEventEditor.ts:490
+#: src/addons/calendar/CalendarEventEditor.ts:498
 msgid "Shared in timeline"
 msgstr "Shared in timeline"
 
@@ -7767,7 +7787,7 @@ msgid "Show me the Custom Emojis of this user…"
 msgstr "Show me the Custom Emojis of this user…"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:420
-#: src/helpers/datePickerModal.ts:165
+#: src/helpers/datePickerModal.ts:162
 msgid "Show Notes"
 msgstr "Show Notes"
 
@@ -7890,7 +7910,7 @@ msgstr ""
 msgid "The cancellation was not accepted by any relay. Try again."
 msgstr "The cancellation was not accepted by any relay. Try again."
 
-#: src/addons/calendar/CalendarEventModal.ts:507
+#: src/addons/calendar/CalendarEventModal.ts:511
 msgid ""
 "The guest and all participants will be informed about the cancellation by "
 "DM."
@@ -7914,12 +7934,12 @@ msgstr "The vacation end must be after the start"
 msgid "They receive an encrypted invitation containing the event's view key."
 msgstr "They receive an encrypted invitation containing the event's view key."
 
-#: src/addons/calendar/CalendarCollectionDetailModal.ts:139
+#: src/addons/calendar/CalendarCollectionDetailModal.ts:145
 msgid "This calendar has no events yet."
 msgstr "This calendar has no events yet."
 
-#: src/addons/calendar/CalendarEventEditor.ts:516
-#: src/addons/calendar/CalendarEventModal.ts:541
+#: src/addons/calendar/CalendarEventEditor.ts:524
+#: src/addons/calendar/CalendarEventModal.ts:545
 msgid "this event"
 msgstr "this event"
 
@@ -7955,7 +7975,7 @@ msgstr "time left"
 msgid "Title *"
 msgstr "Title *"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:669
+#: src/addons/bulk-delete/BulkDeleteView.ts:668
 msgid "to"
 msgstr "to"
 
@@ -7994,13 +8014,13 @@ msgstr ""
 msgid "Un-hide"
 msgstr "Un-hide"
 
-#: src/addons/note-taking/NoteEditorModal.ts:126
+#: src/addons/note-taking/NoteEditorModal.ts:127
 #: src/addons/note-taking/NoteEditorModal.ts:82
 msgid "Unarchive"
 msgstr "Unarchive"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:801
-#: src/components/views/MessagesView.ts:813
+#: src/addons/bulk-delete/BulkDeleteView.ts:800
+#: src/components/views/MessagesView.ts:941
 msgid "Unselect all visible"
 msgstr "Unselect all visible"
 
@@ -8008,8 +8028,8 @@ msgstr "Unselect all visible"
 msgid "Unsubscribe"
 msgstr "Unsubscribe"
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:57
-#: src/addons/calendar/CalendarCollectionsModal.ts:91
+#: src/addons/calendar/CalendarCollectionsModal.ts:60
+#: src/addons/calendar/CalendarCollectionsModal.ts:97
 msgid "Untitled calendar"
 msgstr "Untitled calendar"
 
@@ -8132,7 +8152,7 @@ msgstr "Your booked meeting starts now."
 msgid "Your count"
 msgstr "Your count"
 
-#: src/addons/nostr-majlis/DhikrModal.ts:162
+#: src/addons/nostr-majlis/DhikrModal.ts:165
 msgid "Your dhikr was submitted"
 msgstr "Your dhikr was submitted"
 
@@ -8140,11 +8160,11 @@ msgstr "Your dhikr was submitted"
 msgid "Your event calendars"
 msgstr "Your event calendars"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:673
+#: src/addons/bulk-delete/BulkDeleteView.ts:672
 msgid "Your posts from %s to %s"
 msgstr "Your posts from %s to %s"
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:661
+#: src/addons/bulk-delete/BulkDeleteView.ts:660
 msgid "Your recent posts"
 msgstr "Your recent posts"
 
@@ -8176,100 +8196,100 @@ msgstr "Zaps sent"
 msgid "Look for new notes"
 msgstr "Look for new notes"
 
-#: src/components/views/ProfileView.ts:1556
+#: src/components/views/ProfileView.ts:1568
 msgid "Add private note. Only readable by you under this npub."
 msgstr "Add private note. Only readable by you under this npub."
 
-#: src/components/analytics/AnalyticsModal.ts:118
+#: src/components/analytics/AnalyticsModal.ts:120
 msgid "Failed to load analytics data"
 msgstr "Failed to load analytics data"
 
-#: src/components/analytics/AnalyticsModal.ts:495
-#: src/components/analytics/AnalyticsModal.ts:501
+#: src/components/analytics/AnalyticsModal.ts:521
+#: src/components/analytics/AnalyticsModal.ts:527
 msgid "Likes (%s)"
 msgstr "Likes (%s)"
 
-#: src/components/analytics/AnalyticsModal.ts:130
+#: src/components/analytics/AnalyticsModal.ts:152
 msgid "Loading analytics data..."
 msgstr "Loading analytics data..."
 
-#: src/components/analytics/AnalyticsModal.ts:496
+#: src/components/analytics/AnalyticsModal.ts:522
 msgid "No likes yet"
 msgstr "No likes yet"
 
-#: src/components/analytics/AnalyticsModal.ts:470
+#: src/components/analytics/AnalyticsModal.ts:496
 msgid "No quoted reposts yet"
 msgstr "No quoted reposts yet"
 
-#: src/components/analytics/AnalyticsModal.ts:369
+#: src/components/analytics/AnalyticsModal.ts:395
 msgid "No replies yet"
 msgstr "No replies yet"
 
-#: src/components/analytics/AnalyticsModal.ts:443
+#: src/components/analytics/AnalyticsModal.ts:469
 msgid "No reposts yet"
 msgstr "No reposts yet"
 
-#: src/components/analytics/AnalyticsModal.ts:393
+#: src/components/analytics/AnalyticsModal.ts:419
 msgid "No zaps yet"
 msgstr "No zaps yet"
 
-#: src/components/analytics/AnalyticsModal.ts:469
-#: src/components/analytics/AnalyticsModal.ts:482
+#: src/components/analytics/AnalyticsModal.ts:495
+#: src/components/analytics/AnalyticsModal.ts:508
 msgid "Quoted Reposts (%s)"
 msgstr "Quoted Reposts (%s)"
 
-#: src/components/analytics/AnalyticsModal.ts:103
+#: src/components/analytics/AnalyticsModal.ts:104
 msgid "Reactions module not available"
 msgstr "Reactions module not available"
 
-#: src/components/analytics/AnalyticsModal.ts:368
-#: src/components/analytics/AnalyticsModal.ts:380
+#: src/components/analytics/AnalyticsModal.ts:394
+#: src/components/analytics/AnalyticsModal.ts:406
 msgid "Replies (%s)"
 msgstr "Replies (%s)"
 
-#: src/components/analytics/AnalyticsModal.ts:442
-#: src/components/analytics/AnalyticsModal.ts:455
+#: src/components/analytics/AnalyticsModal.ts:468
+#: src/components/analytics/AnalyticsModal.ts:481
 msgid "Reposts (%s)"
 msgstr "Reposts (%s)"
 
-#: src/components/analytics/AnalyticsModal.ts:308
+#: src/components/analytics/AnalyticsModal.ts:332
 msgid "Seen on %s"
 msgstr "Seen on %s"
 
-#: src/components/analytics/AnalyticsModal.ts:551
+#: src/components/analytics/AnalyticsModal.ts:577
 #: src/components/ui/LikesList.ts:193
 #: src/helpers/reactionThreadView.ts:326
 msgid "Show reactions to this reaction"
 msgstr "Show reactions to this reaction"
 
-#: src/components/analytics/AnalyticsModal.ts:317
+#: src/components/analytics/AnalyticsModal.ts:341
 msgid "via %s"
 msgstr "via %s"
 
-#: src/components/analytics/AnalyticsModal.ts:392
-#: src/components/analytics/AnalyticsModal.ts:423
+#: src/components/analytics/AnalyticsModal.ts:418
+#: src/components/analytics/AnalyticsModal.ts:449
 msgid "Zaps (%s): %s Sats"
 msgstr "Zaps (%s): %s Sats"
 
-#: src/components/post/PostEditorToolbar.ts:91
+#: src/components/post/PostEditorToolbar.ts:114
 msgid "Add a GIF"
 msgstr "Add a GIF"
 
-#: src/components/post/PostEditorToolbar.ts:73
+#: src/components/post/PostEditorToolbar.ts:96
 msgid "Create poll"
 msgstr "Create poll"
 
-#: src/components/post/PostEditorToolbar.ts:86
-#: src/components/views/ConversationView.ts:286
-#: src/components/views/ConversationView.ts:287
+#: src/components/post/PostEditorToolbar.ts:109
+#: src/components/views/ConversationView.ts:284
+#: src/components/views/ConversationView.ts:285
 msgid "Insert emoji"
 msgstr "Insert emoji"
 
-#: src/components/post/PostEditorToolbar.ts:111
+#: src/components/post/PostEditorToolbar.ts:134
 msgid "Schedule post"
 msgstr "Schedule post"
 
-#: src/components/post/PostEditorToolbar.ts:83
+#: src/components/post/PostEditorToolbar.ts:106
 msgid "Upload media"
 msgstr "Upload media"
 
@@ -8795,17 +8815,17 @@ msgstr "Loading more…"
 msgid "Loading recipes..."
 msgstr "Loading recipes..."
 
-#: src/components/views/MessagesView.ts:195
+#: src/components/views/MessagesView.ts:210
 msgid "Known"
 msgstr "Known"
 
-#: src/lists/tribes.ts:2919
+#: src/lists/tribes.ts:2918
 msgid "@alice, @bob, @charlie..."
 msgstr "@alice, @bob, @charlie..."
 
 #: src/components/bookmarks/FolderCard.ts:180
 #: src/components/bookmarks/FolderCard.ts:66
-#: src/lists/bookmarks.ts:5133
+#: src/lists/bookmarks.ts:5131
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s item"
@@ -8817,7 +8837,7 @@ msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] "%s user follows <strong>%s</strong>"
 msgstr[1] ""
 
-#: src/lists/bookmarks.ts:3848
+#: src/lists/bookmarks.ts:3847
 msgid "+ Create new folder..."
 msgstr "+ Create new folder..."
 
@@ -8832,11 +8852,11 @@ msgstr[1] ""
 msgid "🔒 Private"
 msgstr "🔒 Private"
 
-#: src/lists/tribes.ts:2936
+#: src/lists/tribes.ts:2935
 msgid "Add Members"
 msgstr "Add Members"
 
-#: src/lists/tribes.ts:2945
+#: src/lists/tribes.ts:2944
 msgid "Add Members to Tribe"
 msgstr "Add Members to Tribe"
 
@@ -8845,13 +8865,13 @@ msgstr "Add Members to Tribe"
 msgid "Add private note"
 msgstr "Add private note"
 
-#: src/lists/tribes.ts:3070
+#: src/lists/tribes.ts:3068
 msgid "Added %s member"
 msgid_plural "Added %s members"
 msgstr[0] "Added %s member"
 msgstr[1] ""
 
-#: src/lists/tribes.ts:3252
+#: src/lists/tribes.ts:3250
 msgid "Already up to date with relays"
 msgstr "Already up to date with relays"
 
@@ -8859,15 +8879,15 @@ msgstr "Already up to date with relays"
 msgid "Backup list to file"
 msgstr "Backup list to file"
 
-#: src/lists/bookmarks.ts:5223
+#: src/lists/bookmarks.ts:5221
 msgid "Bookmark created"
 msgstr "Bookmark created"
 
-#: src/lists/bookmarks.ts:4901
+#: src/lists/bookmarks.ts:4899
 msgid "Bookmark updated"
 msgstr "Bookmark updated"
 
-#: src/lists/bookmarks.ts:5404
+#: src/lists/bookmarks.ts:5402
 msgid "Bookmarks published successfully"
 msgstr "Bookmarks published successfully"
 
@@ -8892,7 +8912,7 @@ msgstr "Delete tribe \"%s\"?"
 msgid "Draft"
 msgstr "Draft"
 
-#: src/lists/tribes.ts:3496
+#: src/lists/tribes.ts:3494
 msgid "Edit ›"
 msgstr "Edit ›"
 
@@ -8900,27 +8920,27 @@ msgstr "Edit ›"
 msgid "Edit bookmark"
 msgstr "Edit bookmark"
 
-#: src/lists/bookmarks.ts:3937
+#: src/lists/bookmarks.ts:3936
 msgid "Edit Bookmark"
 msgstr "Edit Bookmark"
 
-#: src/lists/tribes.ts:3082
+#: src/lists/tribes.ts:3080
 msgid "Failed to add members"
 msgstr "Failed to add members"
 
-#: src/lists/bookmarks.ts:5230
+#: src/lists/bookmarks.ts:5228
 msgid "Failed to create bookmark"
 msgstr "Failed to create bookmark"
 
-#: src/lists/bookmarks.ts:5160
+#: src/lists/bookmarks.ts:5158
 msgid "Failed to create folder"
 msgstr "Failed to create folder"
 
-#: src/lists/bookmarks.ts:5075
+#: src/lists/bookmarks.ts:5073
 msgid "Failed to delete folder"
 msgstr "Failed to delete folder"
 
-#: src/lists/tribes.ts:2838
+#: src/lists/tribes.ts:2837
 msgid "Failed to delete tribe"
 msgstr "Failed to delete tribe"
 
@@ -8936,7 +8956,7 @@ msgstr "Failed to follow user"
 msgid "Failed to load"
 msgstr "Failed to load"
 
-#: src/lists/bookmarks.ts:4373
+#: src/lists/bookmarks.ts:4371
 msgid "Failed to load bookmarks"
 msgstr "Failed to load bookmarks"
 
@@ -8952,23 +8972,23 @@ msgstr "Failed to load mute list"
 msgid "Failed to load tribes"
 msgstr "Failed to load tribes"
 
-#: src/lists/bookmarks.ts:5138
+#: src/lists/bookmarks.ts:5136
 msgid "Failed to move bookmark"
 msgstr "Failed to move bookmark"
 
-#: src/lists/tribes.ts:2884
+#: src/lists/tribes.ts:2883
 msgid "Failed to move member"
 msgstr "Failed to move member"
 
-#: src/lists/bookmarks.ts:5412
+#: src/lists/bookmarks.ts:5410
 #: src/lists/follows.ts:1852
 #: src/lists/mutes.ts:1584
 #: src/lists/mutes.ts:1994
-#: src/lists/tribes.ts:3270
+#: src/lists/tribes.ts:3268
 msgid "Failed to publish to relays"
 msgstr "Failed to publish to relays"
 
-#: src/lists/bookmarks.ts:4839
+#: src/lists/bookmarks.ts:4837
 msgid "Failed to remove bookmark"
 msgstr "Failed to remove bookmark"
 
@@ -8976,7 +8996,7 @@ msgstr "Failed to remove bookmark"
 msgid "Failed to remove member"
 msgstr "Failed to remove member"
 
-#: src/lists/bookmarks.ts:4991
+#: src/lists/bookmarks.ts:4989
 msgid "Failed to rename folder"
 msgstr "Failed to rename folder"
 
@@ -8990,17 +9010,17 @@ msgstr "Failed to restore: %s"
 msgid "Failed to save"
 msgstr "Failed to save"
 
-#: src/lists/bookmarks.ts:5427
+#: src/lists/bookmarks.ts:5425
 #: src/lists/mutes.ts:1599
-#: src/lists/tribes.ts:3288
+#: src/lists/tribes.ts:3286
 msgid "Failed to save to file"
 msgstr "Failed to save to file"
 
-#: src/lists/bookmarks.ts:5394
+#: src/lists/bookmarks.ts:5392
 #: src/lists/follows.ts:1837
 #: src/lists/mutes.ts:1574
 #: src/lists/mutes.ts:1983
-#: src/lists/tribes.ts:3256
+#: src/lists/tribes.ts:3254
 msgid "Failed to sync from relays"
 msgstr "Failed to sync from relays"
 
@@ -9024,11 +9044,11 @@ msgstr "Failed to unmute thread"
 msgid "Failed to unmute user"
 msgstr "Failed to unmute user"
 
-#: src/lists/bookmarks.ts:5313
+#: src/lists/bookmarks.ts:5311
 #: src/lists/follows.ts:1766
 #: src/lists/mutes.ts:1527
 #: src/lists/mutes.ts:1936
-#: src/lists/tribes.ts:3145
+#: src/lists/tribes.ts:3143
 msgid "Fetching from relays..."
 msgstr "Fetching from relays..."
 
@@ -9040,11 +9060,11 @@ msgstr "File is empty. Use \"Sync from Relays\" to restore your mutes."
 msgid "File is empty. Use \"Sync from Relays\" to restore your tribes."
 msgstr "File is empty. Use \"Sync from Relays\" to restore your tribes."
 
-#: src/lists/bookmarks.ts:5547
+#: src/lists/bookmarks.ts:5545
 #: src/lists/follows.ts:1962
 #: src/lists/mutes.ts:1670
 #: src/lists/mutes.ts:2080
-#: src/lists/tribes.ts:3407
+#: src/lists/tribes.ts:3405
 msgid "File is identical to current list"
 msgstr "File is identical to current list"
 
@@ -9053,15 +9073,15 @@ msgstr "File is identical to current list"
 msgid "Filter by name..."
 msgstr "Filter by name..."
 
-#: src/lists/bookmarks.ts:4533
+#: src/lists/bookmarks.ts:4531
 msgid "Folder"
 msgstr "Folder"
 
-#: src/lists/bookmarks.ts:5069
+#: src/lists/bookmarks.ts:5067
 msgid "Folder deleted, bookmarks moved to root"
 msgstr "Folder deleted, bookmarks moved to root"
 
-#: src/lists/bookmarks.ts:4987
+#: src/lists/bookmarks.ts:4985
 msgid "Folder renamed"
 msgstr "Folder renamed"
 
@@ -9103,8 +9123,8 @@ msgstr "Highlight"
 msgid "Highlight: %s"
 msgstr "Highlight: %s"
 
-#: src/lists/bookmarks.ts:3775
-#: src/lists/bookmarks.ts:3967
+#: src/lists/bookmarks.ts:3774
+#: src/lists/bookmarks.ts:3965
 msgid "https://..."
 msgstr "https://..."
 
@@ -9116,7 +9136,7 @@ msgstr "Last: %s"
 msgid "Live Stream"
 msgstr "Live Stream"
 
-#: src/lists/bookmarks.ts:4363
+#: src/lists/bookmarks.ts:4361
 msgid "Loading bookmarks..."
 msgstr "Loading bookmarks..."
 
@@ -9138,8 +9158,8 @@ msgstr "Loading mute list..."
 msgid "Loading tribes..."
 msgstr "Loading tribes..."
 
-#: src/lists/bookmarks.ts:5379
-#: src/lists/bookmarks.ts:5532
+#: src/lists/bookmarks.ts:5377
+#: src/lists/bookmarks.ts:5530
 msgid "Local bookmarks pushed to relays"
 msgstr "Local bookmarks pushed to relays"
 
@@ -9155,12 +9175,12 @@ msgstr "Local follows pushed to relays"
 msgid "Local mutes pushed to relays"
 msgstr "Local mutes pushed to relays"
 
-#: src/lists/tribes.ts:3221
-#: src/lists/tribes.ts:3385
+#: src/lists/tribes.ts:3219
+#: src/lists/tribes.ts:3383
 msgid "Local tribes pushed to relays"
 msgstr "Local tribes pushed to relays"
 
-#: src/lists/bookmarks.ts:4356
+#: src/lists/bookmarks.ts:4354
 msgid "Log in to see your bookmarks"
 msgstr "Log in to see your bookmarks"
 
@@ -9188,11 +9208,11 @@ msgstr "Member"
 msgid "Member removed"
 msgstr "Member removed"
 
-#: src/lists/tribes.ts:2915
+#: src/lists/tribes.ts:2914
 msgid "Members (@username, comma-separated)"
 msgstr "Members (@username, comma-separated)"
 
-#: src/lists/tribes.ts:2855
+#: src/lists/tribes.ts:2854
 msgid "Members must be in a tribe"
 msgstr "Members must be in a tribe"
 
@@ -9204,15 +9224,15 @@ msgstr "Merged %s from file and synced to relays"
 msgid "Merged %s new follows and synced to relays"
 msgstr "Merged %s new follows and synced to relays"
 
-#: src/lists/tribes.ts:3361
+#: src/lists/tribes.ts:3359
 msgid "Merged and synced to file + relays"
 msgstr "Merged and synced to file + relays"
 
-#: src/lists/tribes.ts:3195
+#: src/lists/tribes.ts:3193
 msgid "Merged and synced to relays"
 msgstr "Merged and synced to relays"
 
-#: src/lists/bookmarks.ts:5365
+#: src/lists/bookmarks.ts:5363
 msgid "Merged bookmarks and synced to relays"
 msgstr "Merged bookmarks and synced to relays"
 
@@ -9220,8 +9240,8 @@ msgstr "Merged bookmarks and synced to relays"
 msgid "Move bookmark"
 msgstr "Move bookmark"
 
-#: src/lists/bookmarks.ts:5117
-#: src/lists/tribes.ts:2880
+#: src/lists/bookmarks.ts:5115
+#: src/lists/tribes.ts:2879
 msgid "Moved to %s"
 msgstr "Moved to %s"
 
@@ -9251,11 +9271,11 @@ msgstr "Never"
 msgid "New Bookmark"
 msgstr "New Bookmark"
 
-#: src/lists/bookmarks.ts:3798
+#: src/lists/bookmarks.ts:3797
 msgid "New folder name"
 msgstr "New folder name"
 
-#: src/lists/bookmarks.ts:4622
+#: src/lists/bookmarks.ts:4620
 msgid "No bookmarks yet"
 msgstr "No bookmarks yet"
 
@@ -9267,7 +9287,7 @@ msgstr "No followers found"
 msgid "No follows yet"
 msgstr "No follows yet"
 
-#: src/lists/tribes.ts:3078
+#: src/lists/tribes.ts:3076
 msgid "No members added"
 msgstr "No members added"
 
@@ -9283,15 +9303,15 @@ msgstr "No muted users or threads"
 msgid "No tribe members yet"
 msgstr "No tribe members yet"
 
-#: src/lists/tribes.ts:2973
+#: src/lists/tribes.ts:2971
 msgid "No tribes available"
 msgstr "No tribes available"
 
-#: src/lists/tribes.ts:3463
+#: src/lists/tribes.ts:3461
 msgid "No tribes found. Create one in the sidebar."
 msgstr "No tribes found. Create one in the sidebar."
 
-#: src/lists/tribes.ts:3036
+#: src/lists/tribes.ts:3034
 msgid "No valid npubs or mentions found."
 msgstr "No valid npubs or mentions found."
 
@@ -9307,8 +9327,8 @@ msgstr "NoorNote deleted tribes"
 msgid "Open"
 msgstr "Open"
 
-#: src/lists/bookmarks.ts:3786
-#: src/lists/bookmarks.ts:3979
+#: src/lists/bookmarks.ts:3785
+#: src/lists/bookmarks.ts:3977
 msgid "Optional description..."
 msgstr "Optional description..."
 
@@ -9316,11 +9336,11 @@ msgstr "Optional description..."
 msgid "Picture"
 msgstr "Picture"
 
-#: src/lists/tribes.ts:2998
+#: src/lists/tribes.ts:2996
 msgid "Please enter members and select a tribe"
 msgstr "Please enter members and select a tribe"
 
-#: src/lists/tribes.ts:3140
+#: src/lists/tribes.ts:3138
 msgid "Please log in first"
 msgstr "Please log in first"
 
@@ -9328,7 +9348,7 @@ msgstr "Please log in first"
 msgid "Please log in to view your mute list."
 msgstr "Please log in to view your mute list."
 
-#: src/lists/tribes.ts:3455
+#: src/lists/tribes.ts:3453
 msgid "Please login to view tribes"
 msgstr "Please login to view tribes"
 
@@ -9340,27 +9360,27 @@ msgstr "Poll: %s"
 msgid "Profile of a user you have muted"
 msgstr "Profile of a user you have muted"
 
-#: src/lists/tribes.ts:3267
+#: src/lists/tribes.ts:3265
 msgid "Published to relays"
 msgstr "Published to relays"
 
-#: src/lists/bookmarks.ts:5401
+#: src/lists/bookmarks.ts:5399
 #: src/lists/follows.ts:1846
 #: src/lists/mutes.ts:1580
 #: src/lists/mutes.ts:1989
-#: src/lists/tribes.ts:3265
+#: src/lists/tribes.ts:3263
 msgid "Publishing to relays..."
 msgstr "Publishing to relays..."
 
-#: src/lists/bookmarks.ts:5452
+#: src/lists/bookmarks.ts:5450
 #: src/lists/follows.ts:1904
 #: src/lists/mutes.ts:1623
 #: src/lists/mutes.ts:2034
-#: src/lists/tribes.ts:3320
+#: src/lists/tribes.ts:3318
 msgid "Reading from file..."
 msgstr "Reading from file..."
 
-#: src/lists/tribes.ts:3678
+#: src/lists/tribes.ts:3676
 msgid "Remove member"
 msgstr "Remove member"
 
@@ -9384,15 +9404,15 @@ msgid "Restored from file (added %s, removed %s)"
 msgstr "Restored from file (added %s, removed %s)"
 
 #: src/lists/bookmarks.ts:2934
-#: src/lists/bookmarks.ts:4649
+#: src/lists/bookmarks.ts:4647
 msgid "Root"
 msgstr "Root"
 
-#: src/lists/bookmarks.ts:3843
+#: src/lists/bookmarks.ts:3842
 msgid "Root Level"
 msgstr "Root Level"
 
-#: src/lists/bookmarks.ts:3793
+#: src/lists/bookmarks.ts:3792
 msgid "Save to"
 msgstr "Save to"
 
@@ -9403,13 +9423,13 @@ msgstr "Save to File"
 
 #: src/helpers/downloadMedia.ts:21
 #: src/helpers/downloadMedia.ts:39
-#: src/lists/bookmarks.ts:5424
+#: src/lists/bookmarks.ts:5422
 #: src/lists/follows.ts:1869
 #: src/lists/mutes.ts:2007
 msgid "Saved successfully"
 msgstr "Saved successfully"
 
-#: src/lists/tribes.ts:3285
+#: src/lists/tribes.ts:3283
 msgid "Saved to file"
 msgstr "Saved to file"
 
@@ -9418,7 +9438,7 @@ msgid "Saved to local file"
 msgstr "Saved to local file"
 
 #: src/lists/mutes.ts:1590
-#: src/lists/tribes.ts:3279
+#: src/lists/tribes.ts:3277
 msgid "Saving to file..."
 msgstr "Saving to file..."
 
@@ -9456,21 +9476,21 @@ msgid_plural "Synced %s new follows from relays"
 msgstr[0] "Synced %s new follow from relays"
 msgstr[1] ""
 
-#: src/lists/bookmarks.ts:5373
-#: src/lists/bookmarks.ts:5388
+#: src/lists/bookmarks.ts:5371
+#: src/lists/bookmarks.ts:5386
 msgid "Synced from relays"
 msgstr "Synced from relays"
 
 #: src/lists/follows.ts:1803
-#: src/lists/tribes.ts:3208
+#: src/lists/tribes.ts:3206
 msgid "Synced from relays (added %s, removed %s)"
 msgstr "Synced from relays (added %s, removed %s)"
 
-#: src/lists/tribes.ts:2861
+#: src/lists/tribes.ts:2860
 msgid "Target tribe not found"
 msgstr "Target tribe not found"
 
-#: src/lists/bookmarks.ts:5199
+#: src/lists/bookmarks.ts:5197
 msgid "This URL is already bookmarked"
 msgstr "This URL is already bookmarked"
 
@@ -9483,15 +9503,15 @@ msgid "Threads you muted to stop notifications from replies."
 msgstr "Threads you muted to stop notifications from replies."
 
 #: src/lists/tribes.ts:2377
-#: src/lists/tribes.ts:2927
+#: src/lists/tribes.ts:2926
 msgid "Tribe"
 msgstr "Tribe"
 
-#: src/lists/tribes.ts:2895
+#: src/lists/tribes.ts:2894
 msgid "Tribe created"
 msgstr "Tribe created"
 
-#: src/lists/tribes.ts:2805
+#: src/lists/tribes.ts:2804
 msgid "Tribe deleted"
 msgstr "Tribe deleted"
 
@@ -9499,7 +9519,7 @@ msgstr "Tribe deleted"
 msgid "Tribe renamed"
 msgstr "Tribe renamed"
 
-#: src/lists/tribes.ts:2923
+#: src/lists/tribes.ts:2922
 msgid "Type @ to search your follows"
 msgstr "Type @ to search your follows"
 
@@ -9715,7 +9735,7 @@ msgid "Extension handles signing"
 msgstr "Extension handles signing"
 
 #: src/components/auth/AuthComponent.ts:165
-#: src/components/qrcode/QRCodeModal.ts:86
+#: src/components/qrcode/QRCodeModal.ts:107
 msgid "Generating QR code..."
 msgstr "Generating QR code..."
 
@@ -9813,43 +9833,43 @@ msgstr "Latest + Replies"
 msgid "Time Range"
 msgstr "Time Range"
 
-#: src/helpers/datePickerModal.ts:128
+#: src/helpers/datePickerModal.ts:125
 msgid "Date is out of range."
 msgstr "Date is out of range."
 
-#: src/helpers/datePickerModal.ts:181
+#: src/helpers/datePickerModal.ts:178
 msgid "From"
 msgstr "From"
 
-#: src/helpers/datePickerModal.ts:415
+#: src/helpers/datePickerModal.ts:411
 msgid "Invalid date or time."
 msgstr "Invalid date or time."
 
-#: src/helpers/datePickerModal.ts:72
+#: src/helpers/datePickerModal.ts:70
 msgid "Pick a date"
 msgstr "Pick a date"
 
-#: src/helpers/datePickerModal.ts:122
+#: src/helpers/datePickerModal.ts:119
 msgid "Please select a date."
 msgstr "Please select a date."
 
-#: src/helpers/datePickerModal.ts:232
+#: src/helpers/datePickerModal.ts:228
 msgid "Please select both dates."
 msgstr "Please select both dates."
 
-#: src/helpers/datePickerModal.ts:410
+#: src/helpers/datePickerModal.ts:406
 msgid "Please select date and time."
 msgstr "Please select date and time."
 
-#: src/helpers/datePickerModal.ts:419
+#: src/helpers/datePickerModal.ts:415
 msgid "Selected time is too early."
 msgstr "Selected time is too early."
 
-#: src/helpers/datePickerModal.ts:423
+#: src/helpers/datePickerModal.ts:419
 msgid "Selected time is too far in the future."
 msgstr "Selected time is too far in the future."
 
-#: src/helpers/datePickerModal.ts:327
+#: src/helpers/datePickerModal.ts:323
 msgid "Time"
 msgstr "Time"
 
@@ -9881,7 +9901,7 @@ msgstr "Accept"
 msgid "Accepted"
 msgstr "Accepted"
 
-#: src/components/report/ReportModal.ts:122
+#: src/components/report/ReportModal.ts:121
 msgid "Additional details (optional)"
 msgstr "Additional details (optional)"
 
@@ -9923,11 +9943,11 @@ msgid "Client tag"
 msgstr "Client tag"
 
 #: src/components/ui/ImageViewer.ts:221
-#: src/services/ModalService.ts:96
+#: src/services/ModalService.ts:99
 msgid "Close (ESC)"
 msgstr "Close (ESC)"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:97
+#: src/components/modals/ImportToNoorSignerModal.ts:96
 msgid "Confirm password..."
 msgstr "Confirm password..."
 
@@ -9972,7 +9992,7 @@ msgstr "Delete draft"
 msgid "Delete Note"
 msgstr "Delete Note"
 
-#: src/components/views/MessagesView.ts:982
+#: src/components/views/MessagesView.ts:1126
 msgid "Direct messages are not available with Bunker URL login"
 msgstr "Direct messages are not available with Bunker URL login"
 
@@ -9997,7 +10017,7 @@ msgstr "Edit article"
 msgid "Edit Profile"
 msgstr "Edit Profile"
 
-#: src/components/modals/ImportToNoorSignerModal.ts:86
+#: src/components/modals/ImportToNoorSignerModal.ts:85
 msgid "Enter password..."
 msgstr "Enter password..."
 
@@ -10009,7 +10029,7 @@ msgstr "Error"
 msgid "Failed"
 msgstr "Failed"
 
-#: src/components/qrcode/QRCodeModal.ts:164
+#: src/components/qrcode/QRCodeModal.ts:191
 msgid "Failed to generate QR code"
 msgstr "Failed to generate QR code"
 
@@ -10120,7 +10140,7 @@ msgstr "Looks like you're not following anyone yet."
 msgid "Mark as Seen"
 msgstr "Mark as Seen"
 
-#: src/components/post/PostEditorToolbar.ts:280
+#: src/components/post/PostEditorToolbar.ts:303
 msgid "Media module is not available. Please try again later."
 msgstr "Media module is not available. Please try again later."
 
@@ -10220,13 +10240,13 @@ msgstr "Post to:"
 msgid "Previous image"
 msgstr "Previous image"
 
-#: src/components/qrcode/QRCodeModal.ts:37
-#: src/components/qrcode/QRCodeModal.ts:58
-#: src/components/qrcode/QRCodeModal.ts:71
+#: src/components/qrcode/QRCodeModal.ts:56
+#: src/components/qrcode/QRCodeModal.ts:77
+#: src/components/qrcode/QRCodeModal.ts:91
 msgid "Profile QR Code"
 msgstr "Profile QR Code"
 
-#: src/components/report/ReportModal.ts:125
+#: src/components/report/ReportModal.ts:124
 msgid "Provide additional context for your report..."
 msgstr "Provide additional context for your report..."
 
@@ -10270,11 +10290,11 @@ msgstr "Report Content"
 msgid "Reset Zoom"
 msgstr "Reset Zoom"
 
-#: src/components/qrcode/QRCodeModal.ts:115
+#: src/components/qrcode/QRCodeModal.ts:138
 msgid "Scan for npub"
 msgstr "Scan for npub"
 
-#: src/components/qrcode/QRCodeModal.ts:150
+#: src/components/qrcode/QRCodeModal.ts:175
 msgid "Scan with Lightning wallet"
 msgstr "Scan with Lightning wallet"
 
@@ -10282,7 +10302,7 @@ msgstr "Scan with Lightning wallet"
 msgid "Search failed. Please try again."
 msgstr "Search failed. Please try again."
 
-#: src/components/report/ReportModal.ts:115
+#: src/components/report/ReportModal.ts:114
 msgid "Select report reason"
 msgstr "Select report reason"
 
@@ -10298,7 +10318,7 @@ msgstr "Share as Quote"
 msgid "Show this folder inline on your Profile View"
 msgstr "Show this folder inline on your Profile View"
 
-#: src/components/post/PostEditorToolbar.ts:332
+#: src/components/post/PostEditorToolbar.ts:353
 msgid "Some Uploads Failed"
 msgstr "Some Uploads Failed"
 
@@ -10307,13 +10327,13 @@ msgstr "Some Uploads Failed"
 msgid "Someone"
 msgstr "Someone"
 
-#: src/components/report/ReportModal.ts:136
-#: src/components/report/ReportModal.ts:258
-#: src/components/report/ReportModal.ts:270
+#: src/components/report/ReportModal.ts:135
+#: src/components/report/ReportModal.ts:257
+#: src/components/report/ReportModal.ts:269
 msgid "Submit Report"
 msgstr "Submit Report"
 
-#: src/components/report/ReportModal.ts:223
+#: src/components/report/ReportModal.ts:222
 msgid "Submitting..."
 msgstr "Submitting..."
 
@@ -10337,7 +10357,7 @@ msgstr "Timeline not ready. Please try again."
 msgid "Unexpected error during bunker connection"
 msgstr "Unexpected error during bunker connection"
 
-#: src/components/post/PostEditorToolbar.ts:306
+#: src/components/post/PostEditorToolbar.ts:328
 msgid "Unknown error occurred"
 msgstr "Unknown error occurred"
 
@@ -10349,13 +10369,13 @@ msgstr ""
 "Unlike regular notes, polls are not widely supported and may not display on "
 "other clients."
 
-#: src/components/post/PostEditorToolbar.ts:279
-#: src/components/post/PostEditorToolbar.ts:305
-#: src/components/post/PostEditorToolbar.ts:345
+#: src/components/post/PostEditorToolbar.ts:302
+#: src/components/post/PostEditorToolbar.ts:327
+#: src/components/post/PostEditorToolbar.ts:365
 msgid "Upload Failed"
 msgstr "Upload Failed"
 
-#: src/components/post/PostEditorToolbar.ts:346
+#: src/components/post/PostEditorToolbar.ts:366
 #: src/components/profile/ImageUploader.ts:179
 msgid "Upload failed. Please try again."
 msgstr "Upload failed. Please try again."
@@ -10373,15 +10393,15 @@ msgstr "Watch on YouTube"
 msgid "Where:"
 msgstr "Where:"
 
-#: src/components/report/ReportModal.ts:88
+#: src/components/report/ReportModal.ts:87
 msgid "You are reporting a specific note by"
 msgstr "You are reporting a specific note by"
 
-#: src/components/report/ReportModal.ts:89
+#: src/components/report/ReportModal.ts:88
 msgid "You are reporting user"
 msgstr "You are reporting user"
 
-#: src/components/views/MessagesView.ts:983
+#: src/components/views/MessagesView.ts:1127
 msgid ""
 "Your remote signer does not support NIP-44 encryption required for private "
 "messages. Use a browser extension or NoorSigner for full DM access."
@@ -10430,7 +10450,7 @@ msgstr ""
 "You could shower this note with a thousand emojis, but you'll need an "
 "account first."
 
-#: src/components/post/PostEditorToolbar.ts:333
+#: src/components/post/PostEditorToolbar.ts:354
 msgid "1 file failed:"
 msgid_plural "%s files failed:"
 msgstr[0] "1 file failed:"
@@ -10445,12 +10465,12 @@ msgid "Delete tribe \"%s\"? 1 member will be deleted."
 msgstr "Delete tribe \"%s\"? 1 member will be deleted."
 
 #: src/addons/calendar/BookingManager.ts:433
-#: src/addons/calendar/CalendarEventModal.ts:525
+#: src/addons/calendar/CalendarEventModal.ts:529
 msgid "failed DM: 1"
 msgstr "failed DM: 1"
 
 #: src/addons/calendar/BookingManager.ts:433
-#: src/addons/calendar/CalendarEventModal.ts:525
+#: src/addons/calendar/CalendarEventModal.ts:529
 msgid "failed DMs: %s"
 msgstr "failed DMs: %s"
 
@@ -10510,19 +10530,19 @@ msgstr "Poll posted successfully!"
 msgid "Zap timeout - please try again"
 msgstr "Zap timeout - please try again"
 
-#: src/lists/bookmarks.ts:4728
+#: src/lists/bookmarks.ts:4726
 msgid "\"%s\" mounted to profile"
 msgstr "\"%s\" mounted to profile"
 
-#: src/lists/bookmarks.ts:4731
+#: src/lists/bookmarks.ts:4729
 msgid "\"%s\" unmounted from profile"
 msgstr "\"%s\" unmounted from profile"
 
-#: src/components/delete/DeleteNoteModal.ts:142
+#: src/components/delete/DeleteNoteModal.ts:141
 msgid "An error occurred while deleting the note"
 msgstr "An error occurred while deleting the note"
 
-#: src/components/ui/NoteMenu.ts:917
+#: src/components/ui/NoteMenu.ts:921
 msgid "Author added to %s"
 msgstr "Author added to %s"
 
@@ -10550,7 +10570,7 @@ msgstr "Failed to open share editor"
 msgid "Failed to save image"
 msgstr "Failed to save image"
 
-#: src/components/delete/DeleteNoteModal.ts:137
+#: src/components/delete/DeleteNoteModal.ts:136
 msgid "Failed to send deletion request"
 msgstr "Failed to send deletion request"
 
@@ -10558,7 +10578,7 @@ msgstr "Failed to send deletion request"
 msgid "Failed to upload image"
 msgstr "Failed to upload image"
 
-#: src/lists/bookmarks.ts:5155
+#: src/lists/bookmarks.ts:5153
 msgid "Folder \"%s\" created"
 msgstr "Folder \"%s\" created"
 
@@ -10570,7 +10590,7 @@ msgstr "No changes detected"
 msgid "Nothing to save"
 msgstr "Nothing to save"
 
-#: src/components/report/ReportModal.ts:208
+#: src/components/report/ReportModal.ts:207
 msgid "Please select a report reason"
 msgstr "Please select a report reason"
 
@@ -10590,23 +10610,23 @@ msgstr "Unsubscribe from #%s"
 msgid "Unsubscribed from #%s"
 msgstr "Unsubscribed from #%s"
 
-#: src/components/modals/TranslationPreviewModal.ts:117
+#: src/components/modals/TranslationPreviewModal.ts:126
 msgid "%s fuzzy (preview shows them anyway)"
 msgstr "%s fuzzy (preview shows them anyway)"
 
-#: src/components/modals/TranslationPreviewModal.ts:114
+#: src/components/modals/TranslationPreviewModal.ts:123
 msgid "%s of %s strings translated"
 msgstr "%s of %s strings translated"
 
-#: src/components/modals/TranslationPreviewModal.ts:120
+#: src/components/modals/TranslationPreviewModal.ts:129
 msgid "%s untranslated (shown in English)"
 msgstr "%s untranslated (shown in English)"
 
-#: src/components/modals/TranslationPreviewModal.ts:113
+#: src/components/modals/TranslationPreviewModal.ts:122
 msgid "Language:"
 msgstr "Language:"
 
-#: src/components/modals/TranslationPreviewModal.ts:83
+#: src/components/modals/TranslationPreviewModal.ts:92
 msgid "Not a valid .po file"
 msgstr "Not a valid .po file"
 
@@ -10614,7 +10634,7 @@ msgstr "Not a valid .po file"
 msgid "PO file"
 msgstr "PO file"
 
-#: src/components/modals/TranslationPreviewModal.ts:50
+#: src/components/modals/TranslationPreviewModal.ts:55
 msgid "Translation Preview"
 msgstr "Translation Preview"
 
@@ -10710,7 +10730,7 @@ msgstr "Archived tickets stay visible to you only. Archive \"%s\"?"
 msgid "Bug"
 msgstr "Bug"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:993
+#: src/addons/feedback-board/FeedbackBoardView.ts:1007
 msgid "Comment sent"
 msgstr "Comment sent"
 
@@ -10772,7 +10792,7 @@ msgstr "Ticket archived"
 msgid "Ticket posted to the board"
 msgstr "Ticket posted to the board"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:881
+#: src/addons/feedback-board/FeedbackBoardView.ts:895
 msgid "Ticket updated"
 msgstr "Ticket updated"
 
@@ -10806,11 +10826,11 @@ msgid_plural "%s tickets"
 msgstr[0] "%s ticket"
 msgstr[1] ""
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:822
+#: src/addons/feedback-board/FeedbackBoardView.ts:836
 msgid "Delete ticket"
 msgstr "Delete ticket"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:858
+#: src/addons/feedback-board/FeedbackBoardView.ts:872
 msgid "Ticket deleted"
 msgstr "Ticket deleted"
 
@@ -10822,19 +10842,19 @@ msgstr "Question"
 msgid "Refinement"
 msgstr "Refinement"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:964
+#: src/addons/feedback-board/FeedbackBoardView.ts:978
 msgid "Comment deleted"
 msgstr "Comment deleted"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:947
+#: src/addons/feedback-board/FeedbackBoardView.ts:961
 msgid "Delete comment"
 msgstr "Delete comment"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:948
+#: src/addons/feedback-board/FeedbackBoardView.ts:962
 msgid "The comment will be removed from relays that honor NIP-09. Delete it?"
 msgstr "The comment will be removed from relays that honor NIP-09. Delete it?"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:823
+#: src/addons/feedback-board/FeedbackBoardView.ts:837
 msgid ""
 "The ticket and all its comments will be removed from relays that honor "
 "NIP-09. Copies may persist elsewhere. Delete \"%s\"?"
@@ -10850,48 +10870,32 @@ msgstr "Media unavailable"
 msgid "Tap to load media"
 msgstr "Tap to load media"
 
-#: src/components/views/MessagesView.ts:786
+#: src/components/views/MessagesView.ts:879
 msgid "%s of %s conversations deleted"
 msgstr "%s of %s conversations deleted"
 
-#: src/components/views/MessagesView.ts:783
-msgid "Conversations deleted & senders muted"
-msgstr "Conversations deleted & senders muted"
-
-#: src/components/views/MessagesView.ts:741
-msgid ""
-"Delete %s conversation and mute its sender? It won't appear in your "
-"messages again."
-msgid_plural ""
-"Delete %s conversations and mute their senders? They won't appear in your "
-"messages again."
-msgstr[0] ""
-"Delete %s conversation and mute its sender? It won't appear in your "
-"messages again."
-msgstr[1] ""
-
-#: src/components/views/MessagesView.ts:740
+#: src/components/views/MessagesView.ts:833
 msgid "Delete selected conversations"
 msgstr "Delete selected conversations"
 
-#: src/components/views/MessagesView.ts:639
+#: src/components/views/MessagesView.ts:701
 msgid "Select conversation for deletion"
 msgstr "Select conversation for deletion"
 
-#: src/components/views/MessagesView.ts:188
-#: src/components/views/MessagesView.ts:854
+#: src/components/views/MessagesView.ts:203
+#: src/components/views/MessagesView.ts:982
 msgid "Spam mode"
 msgstr "Spam mode"
 
-#: src/components/views/MessagesView.ts:854
+#: src/components/views/MessagesView.ts:982
 msgid "Spam mode active"
 msgstr "Spam mode active"
 
-#: src/components/views/MessagesView.ts:257
+#: src/components/views/MessagesView.ts:285
 msgid "Spam mode disabled"
 msgstr "Spam mode disabled"
 
-#: src/components/views/MessagesView.ts:264
+#: src/components/views/MessagesView.ts:292
 msgid ""
 "Silences alerts for new messages from unknown senders. Stays on for 24 h, "
 "then turns off automatically."
@@ -10929,7 +10933,7 @@ msgstr ""
 "than this is treated as a long-standing follower discovered late, added to "
 "the baseline silently, no notification."
 
-#: src/components/modals/TranslationPreviewModal.ts:106
+#: src/components/modals/TranslationPreviewModal.ts:115
 msgid "A preview is active, it survives reloads."
 msgstr "A preview is active, it survives reloads."
 
@@ -10961,7 +10965,7 @@ msgstr ""
 msgid "Article feed source, main view"
 msgstr "Article feed source, main view"
 
-#: src/addons/calendar/CalendarEventModal.ts:238
+#: src/addons/calendar/CalendarEventModal.ts:242
 msgid "Booked appointment, guest:"
 msgstr "Booked appointment, guest:"
 
@@ -10970,7 +10974,7 @@ msgstr "Booked appointment, guest:"
 msgid "Booking cancelled, 1 recipient informed"
 msgstr "Booking cancelled, 1 recipient informed"
 
-#: src/addons/calendar/CalendarEventModal.ts:526
+#: src/addons/calendar/CalendarEventModal.ts:530
 msgid "Booking cancelled, guest and participants informed"
 msgstr "Booking cancelled, guest and participants informed"
 
@@ -11014,7 +11018,7 @@ msgstr "Connection not ready yet, try again in a moment."
 msgid "Copy Permalink"
 msgstr "Copy Permalink"
 
-#: src/components/views/ConversationView.ts:1417
+#: src/components/views/ConversationView.ts:1414
 msgid "Could not send message, please try again"
 msgstr "Could not send message, please try again"
 
@@ -11060,7 +11064,7 @@ msgstr ""
 "imported to this device. Publishing them to your relays is a separate step "
 "afterwards."
 
-#: src/components/modals/ImportToNoorSignerModal.ts:153
+#: src/components/modals/ImportToNoorSignerModal.ts:152
 msgid "Invalid format, must start with nsec1"
 msgstr "Invalid format, must start with nsec1"
 
@@ -11090,7 +11094,7 @@ msgstr "No data yet, run a Refresh."
 msgid "No open slots at the moment, check back later."
 msgstr "No open slots at the moment, check back later."
 
-#: src/addons/calendar/CalendarCollectionsModal.ts:151
+#: src/addons/calendar/CalendarCollectionsModal.ts:157
 msgid "No public events in your grid yet, create an event first."
 msgstr "No public events in your grid yet, create an event first."
 
@@ -11125,7 +11129,7 @@ msgstr ""
 "about this booking."
 
 #: src/components/timeline/Timeline.ts:437
-#: src/components/views/ProfileView.ts:2189
+#: src/components/views/ProfileView.ts:2201
 msgid "Nothing published here yet, or not available on your relays."
 msgstr "Nothing published here yet, or not available on your relays."
 
@@ -11141,18 +11145,18 @@ msgstr "pilot translation (partial, untranslated text stays English)"
 msgid "Private, encrypted"
 msgstr "Private, encrypted"
 
+#: src/addons/feedback-board/FeedbackBoardView.ts:1004
 #: src/addons/feedback-board/FeedbackBoardView.ts:579
 #: src/addons/feedback-board/FeedbackBoardView.ts:583
 #: src/addons/feedback-board/FeedbackBoardView.ts:705
 #: src/addons/feedback-board/FeedbackBoardView.ts:709
-#: src/addons/feedback-board/FeedbackBoardView.ts:845
-#: src/addons/feedback-board/FeedbackBoardView.ts:849
-#: src/addons/feedback-board/FeedbackBoardView.ts:875
-#: src/addons/feedback-board/FeedbackBoardView.ts:878
-#: src/addons/feedback-board/FeedbackBoardView.ts:957
-#: src/addons/feedback-board/FeedbackBoardView.ts:961
-#: src/addons/feedback-board/FeedbackBoardView.ts:985
-#: src/addons/feedback-board/FeedbackBoardView.ts:990
+#: src/addons/feedback-board/FeedbackBoardView.ts:859
+#: src/addons/feedback-board/FeedbackBoardView.ts:863
+#: src/addons/feedback-board/FeedbackBoardView.ts:889
+#: src/addons/feedback-board/FeedbackBoardView.ts:892
+#: src/addons/feedback-board/FeedbackBoardView.ts:971
+#: src/addons/feedback-board/FeedbackBoardView.ts:975
+#: src/addons/feedback-board/FeedbackBoardView.ts:999
 msgid "Publishing failed, try again."
 msgstr "Publishing failed, try again."
 
@@ -11226,7 +11230,7 @@ msgstr ""
 "Texts load from public static CDNs once per day and are cached on your "
 "device."
 
-#: src/components/views/ConversationView.ts:1416
+#: src/components/views/ConversationView.ts:1413
 msgid "Signer did not respond, message not sent"
 msgstr "Signer did not respond, message not sent"
 
@@ -11234,7 +11238,7 @@ msgstr "Signer did not respond, message not sent"
 msgid "Soft muted, their interactions no longer notify you"
 msgstr "Soft muted, their interactions no longer notify you"
 
-#: src/components/views/MessagesView.ts:256
+#: src/components/views/MessagesView.ts:284
 msgid "Spam mode enabled, alerts off for 24 h"
 msgstr "Spam mode enabled, alerts off for 24 h"
 
@@ -11254,7 +11258,7 @@ msgstr ""
 "The daily ayah could not be loaded. Check your connection, it will retry "
 "automatically."
 
-#: src/addons/calendar/CalendarEventModal.ts:287
+#: src/addons/calendar/CalendarEventModal.ts:291
 msgid "The response could not be published, no relay accepted it"
 msgstr "The response could not be published, no relay accepted it"
 
@@ -11379,7 +11383,7 @@ msgstr ""
 msgid "Organize notes, articles and links in bookmark folders, private or public."
 msgstr "Organize notes, articles and links in bookmark folders, private or public."
 
-#: src/components/views/MessagesView.ts:1081
+#: src/components/views/MessagesView.ts:1225
 msgid ""
 "Re-fetch your full message history from the relays. Existing messages are "
 "kept, this only pulls anything missing. May take a moment."
@@ -11528,7 +11532,7 @@ msgstr "Expiry notices shown"
 msgid "Failed to load live streams"
 msgstr "Failed to load live streams"
 
-#: src/components/ui/NoteMenu.ts:661
+#: src/components/ui/NoteMenu.ts:660
 msgid "Failed to update pin"
 msgstr "Failed to update pin"
 
@@ -11565,11 +11569,11 @@ msgstr "Never expires"
 msgid "No live streams found."
 msgstr "No live streams found."
 
-#: src/components/ui/NoteMenu.ts:654
+#: src/components/ui/NoteMenu.ts:653
 msgid "Note pinned to profile"
 msgstr "Note pinned to profile"
 
-#: src/components/ui/NoteMenu.ts:657
+#: src/components/ui/NoteMenu.ts:656
 msgid "Note unpinned from profile"
 msgstr "Note unpinned from profile"
 
@@ -11761,7 +11765,7 @@ msgstr "Keep editing"
 msgid "You have unsaved profile changes. Discard them?"
 msgstr "You have unsaved profile changes. Discard them?"
 
-#: src/components/views/ProfileView.ts:1490
+#: src/components/views/ProfileView.ts:1502
 msgid ""
 "Public petname — click to set one. Stored in your contact list (NIP-02), "
 "visible to everyone."
@@ -11769,7 +11773,7 @@ msgstr ""
 "Public petname — click to set one. Stored in your contact list (NIP-02), "
 "visible to everyone."
 
-#: src/components/views/ProfileView.ts:1487
+#: src/components/views/ProfileView.ts:1499
 msgid ""
 "Public petname — stored in your contact list (NIP-02), visible to everyone. "
 "Click to edit."
@@ -12092,7 +12096,7 @@ msgstr "Add client tag"
 msgid "Marks notes you publish with a \"via NoorNote\" tag. Off by default."
 msgstr "Marks notes you publish with a \"via NoorNote\" tag. Off by default."
 
-#: src/components/delete/DeleteNoteModal.ts:126
+#: src/components/delete/DeleteNoteModal.ts:125
 msgid "Deletion request is being sent"
 msgstr "Deletion request is being sent"
 
@@ -12152,8 +12156,8 @@ msgstr ""
 "%s can’t be hidden, because %s depends on it. If you want to hide it, hide "
 "%s first."
 
-#: src/addons/bulk-delete/BulkDeleteView.ts:1022
-#: src/addons/bulk-delete/BulkDeleteView.ts:1027
+#: src/addons/bulk-delete/BulkDeleteView.ts:1020
+#: src/addons/bulk-delete/BulkDeleteView.ts:1025
 msgid "Deletion request sent to %s relays."
 msgstr "Deletion request sent to %s relays."
 
@@ -12182,6 +12186,7 @@ msgid "No sus spam"
 msgstr "No sus spam"
 
 #: src/components/notifications/NotificationItem.ts:143
+#: src/components/views/MessagesView.ts:676
 msgid "Not spam"
 msgstr "Not spam"
 
@@ -12189,12 +12194,14 @@ msgstr "Not spam"
 msgid "Sus authors muted"
 msgstr "Sus authors muted"
 
+#: src/components/views/MessagesView.ts:218
 #: src/components/views/NotificationsView.ts:129
 #: src/components/views/NotificationsView.ts:484
 msgid "Sus Spam"
 msgstr "Sus Spam"
 
 #: src/components/notifications/NotificationItem.ts:154
+#: src/components/views/MessagesView.ts:681
 msgid "Mark as spam"
 msgstr "Mark as spam"
 
@@ -12236,7 +12243,7 @@ msgstr "⚡ In %s | Out %s"
 msgid "⚡ Loading..."
 msgstr "⚡ Loading..."
 
-#: src/lists/bookmarks.ts:4524
+#: src/lists/bookmarks.ts:4522
 msgid "Mark all bookmarks as read"
 msgstr "Mark all bookmarks as read"
 
@@ -12248,7 +12255,7 @@ msgstr "Relay list changed"
 msgid "From relays"
 msgstr "From relays"
 
-#: src/components/relays/RelayConsentModal.ts:154
+#: src/components/relays/RelayConsentModal.ts:153
 msgid "New relays applied"
 msgstr "New relays applied"
 
@@ -12280,7 +12287,55 @@ msgstr ""
 "Plays the animated hide/unhide flights of objects. Switch off to hide and "
 "unhide instantly, without the flights."
 
-#: src/addons/note-taking/NoteEditorModal.ts:364
+#: src/components/views/MessagesView.ts:919
+msgid "%s sender muted"
+msgid_plural "%s senders muted"
+msgstr[0] "%s sender muted"
+msgstr[1] ""
+
+#: src/components/views/MessagesView.ts:242
+msgid "Delete &amp; mute all"
+msgstr "Delete &amp; mute all"
+
+#: src/components/views/MessagesView.ts:765
+msgid "Marked as not spam"
+msgstr "Marked as not spam"
+
+#: src/components/views/MessagesView.ts:752
+msgid "Marked as spam — moved to Sus Spam"
+msgstr "Marked as spam — moved to Sus Spam"
+
+#: src/components/views/MessagesView.ts:898
+msgid ""
+"Mute every sender in this tab and delete their conversations? The mute list "
+"is published to your relays."
+msgstr ""
+"Mute every sender in this tab and delete their conversations? The mute list "
+"is published to your relays."
+
+#: src/components/views/MessagesView.ts:611
+msgid "No sus spam — senders with no follows land here"
+msgstr "No sus spam — senders with no follows land here"
+
+#: src/components/views/MessagesView.ts:681
+msgid "Spam"
+msgstr "Spam"
+
+#: src/components/views/MessagesView.ts:876
+msgid "Conversations deleted"
+msgstr "Conversations deleted"
+
+#: src/components/views/MessagesView.ts:834
+msgid "Delete %s conversation? It's removed only from this device."
+msgid_plural "Delete %s conversations? They're removed only from this device."
+msgstr[0] "Delete %s conversation? It's removed only from this device."
+msgstr[1] ""
+
+#: src/components/views/MessagesView.ts:897
+msgid "Delete & mute all suspected spam"
+msgstr "Delete & mute all suspected spam"
+
+#: src/addons/note-taking/NoteEditorModal.ts:368
 #: src/addons/note-taking/NoteEditorModal.ts:85
 msgctxt "note-taking"
 msgid "Delete note"
@@ -12577,7 +12632,7 @@ msgctxt "notif-dat"
 msgid "community"
 msgstr "community"
 
-#: src/helpers/datePickerModal.ts:185
+#: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"
 msgid "To"
 msgstr "To"

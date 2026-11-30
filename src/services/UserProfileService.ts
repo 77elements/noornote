@@ -290,10 +290,15 @@ export class UserProfileService {
     // Same memory → IndexedDB → network order as the event fetch path. Runs
     // BEFORE the in-flight dedup check: an already-running relay fetch must
     // not hold us up when the store already has the answer.
-    const fromStore = await profileStore.get(pubkey);
+    const fromStore = await profileStore.getWithAge(pubkey);
     if (fromStore) {
-      this.cacheProfile(pubkey, fromStore, { notify: false });
-      return fromStore;
+      this.cacheProfile(pubkey, fromStore.profile, { notify: false });
+      if (fromStore.stale) {
+        // Stale ≠ miss: serve the week-old name instantly, refresh quietly
+        // in the background (single-profile scope — no login-time burst).
+        void this.refreshStaleProfile(pubkey);
+      }
+      return fromStore.profile;
     }
 
     // Deduplication: if already fetching, wait for that request
@@ -317,7 +322,6 @@ export class UserProfileService {
     // Start new fetch
     const fetchPromise = this.fetchProfileFromRelays(pubkey, relayHints);
     this.fetchingProfiles.set(pubkey, fetchPromise);
-
     try {
       const { profile, timedOut } = await fetchPromise;
 
@@ -463,6 +467,33 @@ export class UserProfileService {
   /**
    * Fetch single profile from relays (via ProfileOrchestrator)
    */
+  /**
+   * Stale ≠ miss background refresh: the store stage served an expired
+   * persisted profile — quietly fetch a fresh one and notify subscribers on
+   * success (chips/headers re-render, Profile Recognition sees the change).
+   * Single-profile scope (access-driven, like the fetch path — no login-time
+   * burst), deduped via fetchingProfiles; a failed refresh keeps the stale
+   * data instead of poisoning anything.
+   */
+  private refreshStaleProfile(pubkey: string): void {
+    if (this.staleRefreshInFlight.has(pubkey)) return;
+    this.staleRefreshInFlight.add(pubkey);
+    void this.fetchProfileFromRelays(pubkey)
+      .then(({ profile }) => {
+        if (profile) {
+          this.failedFetches.delete(pubkey);
+          this.cacheProfile(pubkey, profile, { notify: true });
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        this.staleRefreshInFlight.delete(pubkey);
+      });
+  }
+  /** Dedup for access-driven stale-store refreshes (Promise<void> semantics,
+   *  separate from fetchingProfiles which carries the fetch result). */
+  private staleRefreshInFlight = new Set<string>();
+
   private async fetchProfileFromRelays(
     pubkey: string,
     relayHints?: string[]
