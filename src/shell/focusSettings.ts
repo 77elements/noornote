@@ -14,6 +14,7 @@
 import { Switch } from '../components/ui/Switch';
 import { NnDropdown } from '../components/ui/NnDropdown';
 import { KeySignerClient } from '../services/KeySignerClient';
+import { PlatformService } from '../services/PlatformService';
 import { NotificationPrioritySection } from '../components/settings/NotificationPrioritySection';
 import { confirmResetBookmarkReadState } from '../services/confirmResetBookmarkReadState';
 import { BookmarkReadStateService } from '../services/BookmarkReadStateService';
@@ -615,57 +616,6 @@ export class FocusPrivateListSettings extends FocusSettingsPanel {
   }
 }
 
-export class FocusFollowsSettings extends FocusSettingsPanel {
-  // Two composed one-toggle panels (the private-lists machinery, toasts
-  // and caution lines included): the NIP-51 follows encryption + the
-  // NIP-78 private petnames notes (no caution — not a NIP-51 feature).
-  private readonly followsPanel = new FocusPrivateListSettings({
-    hook: 'private-follows',
-    label: _('Use private follows (NIP-51)'),
-    description: _(
-      'Private Follows (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
-    ),
-    listName: _('follow lists'),
-    isEnabled: () => isPrivateFollowsEnabled(),
-    setEnabled: setPrivateFollowsEnabled,
-  });
-
-  private readonly petnamesPanel = new FocusPrivateListSettings({
-    hook: 'private-petnames',
-    label: _('Private petnames'),
-    description: _(
-      'Adds a note icon next to each profile where you can store an encrypted, private note about that user (NIP-78). Notes are NIP-44 self-encrypted, only you can read them, and they are never published unencrypted. This is separate from public petnames, which live in your contact list and are visible to everyone.'
-    ),
-    listName: _('petnames'),
-    isEnabled: () => PetnameService.getInstance().isPrivateNotesEnabled(),
-    setEnabled: enabled =>
-      PetnameService.getInstance().setPrivateNotesEnabled(enabled),
-    caution: false,
-  });
-
-  protected render(): string {
-    return `
-      <div data-panel="follows"></div>
-      <div data-panel="petnames"></div>
-    `;
-  }
-
-  protected bind(el: HTMLElement): void {
-    const followsHost = el.querySelector(
-      '[data-panel="follows"]'
-    ) as HTMLElement;
-    const petnamesHost = el.querySelector(
-      '[data-panel="petnames"]'
-    ) as HTMLElement;
-    this.followsPanel.mount(followsHost);
-    this.petnamesPanel.mount(petnamesHost);
-    this.teardown(() => {
-      this.followsPanel.destroy();
-      this.petnamesPanel.destroy();
-    });
-  }
-}
-
 /**
  * List-sync panel (ED-b) — the sync section that used to sit on top of
  * every list view (Easy-Mode hint with the Backup link, or the four
@@ -729,9 +679,19 @@ export class FocusListSyncSettings extends FocusSettingsPanel {
 export const followsSettings = (): FocusSettingsView =>
   composePanels([
     // Sync controls first (moved up from the list view head), then the
-    // private-lists machinery.
+    // private-lists machinery. (Private petnames live on the Profile
+    // object settings — profileSettings — not here.)
     new FocusListSyncSettings('follows'),
-    new FocusFollowsSettings(),
+    new FocusPrivateListSettings({
+      hook: 'private-follows',
+      label: _('Use private follows (NIP-51)'),
+      description: _(
+        'Private Follows (NIP-51) allow you to follow users without publicly revealing who you follow. Your follow list is encrypted and only you can see it.'
+      ),
+      listName: _('follow lists'),
+      isEnabled: () => isPrivateFollowsEnabled(),
+      setEnabled: setPrivateFollowsEnabled,
+    }),
   ]);
 
 export const mutesSettings = (): FocusSettingsView =>
@@ -945,28 +905,28 @@ export class GlobalSettingsPanel implements FocusSettingsView {
         <h2 class="focus-settings__section-title">${_('Cache')}</h2>
         <div id="cache-settings-content" class="settings-sub-page__content"></div>
       </section>
-      <section class="key-signer" data-global-section="key-signer">
+      ${
+        // Key signer is desktop-only: it manages the local NoorSigner
+        // process, which exists only in the Electron app — web/mobile
+        // have no local signer to start or stop.
+        PlatformService.getInstance().isDesktop
+          ? `<section class="key-signer" data-global-section="key-signer">
         <h2 class="focus-settings__section-title">${_('Key Signer')}</h2>
         <div id="key-signer-content" class="settings-sub-page__content"></div>
-      </section>
-      <section class="privacy" data-global-section="privacy">
-        <h2 class="focus-settings__section-title">${_('Privacy')}</h2>
-        <div id="privacy-settings-content" class="settings-sub-page__content"></div>
-      </section>`;
+      </section>`
+          : ''
+      }`;
     void this.mountSections(el);
   }
 
   private async mountSections(host: HTMLElement): Promise<void> {
-    const [general, relays, media, zaps, cache, keySigner, privacy] =
-      await Promise.all([
-        import('../components/settings/GeneralSettingsSection'),
-        import('../components/settings/RelaySettingsSection'),
-        import('../components/settings/MediaServerSection'),
-        import('../components/settings/NWCSettingsSection'),
-        import('../components/settings/CacheSettingsSection'),
-        import('../components/settings/KeySignerSection'),
-        import('../components/settings/PrivacySettingsSection'),
-      ]);
+    const [general, relays, media, zaps, cache] = await Promise.all([
+      import('../components/settings/GeneralSettingsSection'),
+      import('../components/settings/RelaySettingsSection'),
+      import('../components/settings/MediaServerSection'),
+      import('../components/settings/NWCSettingsSection'),
+      import('../components/settings/CacheSettingsSection'),
+    ]);
     // The drawer may have closed while the chunks were loading.
     if (this.host !== host) return;
     const defs: Array<
@@ -983,7 +943,6 @@ export class GlobalSettingsPanel implements FocusSettingsView {
       [media.MediaServerSection, '[data-global-section="media"]'],
       [zaps.NWCSettingsSection, '[data-global-section="zaps"]'],
       [cache.CacheSettingsSection, '[data-global-section="cache"]'],
-      [privacy.PrivacySettingsSection, '[data-global-section="privacy"]'],
     ];
     for (const [Ctor, selector] of defs) {
       const wrap = host.querySelector(selector) as HTMLElement | null;
@@ -997,7 +956,11 @@ export class GlobalSettingsPanel implements FocusSettingsView {
       this.mounted.push(section);
     }
     // KeySigner: takes its client via constructor (classic KeySignerView
-    // shape), so it mounts outside the generic no-arg defs loop.
+    // shape), so it mounts outside the generic no-arg defs loop. The
+    // section markup above only renders on desktop — skip the chunk on
+    // web/mobile (no local NoorSigner process to manage).
+    if (!PlatformService.getInstance().isDesktop) return;
+    const keySigner = await import('../components/settings/KeySignerSection');
     const keySignerWrap = host.querySelector(
       '[data-global-section="key-signer"]'
     ) as HTMLElement | null;

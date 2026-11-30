@@ -65,7 +65,17 @@ export class RelayListOrchestrator extends Orchestrator {
         'RelayListOrch'
       );
 
-      const event = events[0];
+      // Multiple bootstrap relays answer the same limit:1 filter — the
+      // arrival order is arbitrary, so explicitly pick the NEWEST event
+      // (a stale one would make the sync compare against an outdated
+      // list and silently miss newer published changes).
+      const event = events.reduce<NostrEvent | null>(
+        (newest, e) =>
+          !newest || (e.created_at ?? 0) > (newest.created_at ?? 0)
+            ? e
+            : newest,
+        null
+      );
       if (!event) return null;
 
       return {

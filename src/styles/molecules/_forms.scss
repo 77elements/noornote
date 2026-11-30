@@ -199,7 +199,7 @@ label {
   }
 
   &__description {
-    color: var(--color-3);
+    color: var(--color-5);
     line-height: 1.5;
   }
 
@@ -207,7 +207,7 @@ label {
     margin: calc($gap / 2) 0 0 0;
     padding-inline-start: $gap;
     @extend %small;
-    color: var(--color-3);
+    color: var(--color-5);
 
     li {
       margin-bottom: calc($gap / 4);
@@ -221,7 +221,7 @@ label {
 .form__note {
   margin-top: calc($gap / 2);
   @extend %small;
-  color: var(--color-3);
+  color: var(--color-5);
   font-style: italic;
 }
 
@@ -403,7 +403,7 @@ label {
     grid-column: 1 / -1;
     margin: 0;
     @extend %small;
-    color: var(--color-3);
+    color: var(--color-5);
     line-height: 1.4;
   }
 }

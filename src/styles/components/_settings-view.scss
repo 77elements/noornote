@@ -106,7 +106,7 @@
   }
 
   &__description {
-    color: $color-3;
+    color: $color-5;
     line-height: 1.4;
     margin: 0 0 $gap 0;
   }
@@ -126,13 +126,12 @@
 // Relay Health Summary
 .relay-health-summary {
   padding: $gap;
-  background: $alpha-medium;
   border-radius: $radius-xl;
   text-align: center;
 }
 
 .health-summary-empty {
-  color: $color-3;
+  color: $color-5;
   font-style: italic;
 }
 
@@ -286,7 +285,7 @@
 
 .relay-nips__empty {
   @extend %small;
-  color: var(--color-3);
+  color: var(--color-5);
   line-height: 1.4;
 }
 
@@ -334,7 +333,7 @@
 
 // Media server info text (standalone)
 .media-server-info-text {
-  color: $color-3;
+  color: $color-5;
   line-height: 1.5;
 }
 
@@ -403,7 +402,7 @@
 
 // Sensitive media info text (standalone)
 .sensitive-media-info-text {
-  color: $color-3;
+  color: $color-5;
   line-height: 1.5;
 }
 
@@ -618,7 +617,7 @@
   border-radius: $radius-xl;
 
   p {
-    color: $color-3;
+    color: $color-5;
     line-height: 1.5;
   }
 }
@@ -777,7 +776,7 @@
 
   &__description {
     @extend %small;
-    color: $color-3;
+    color: $color-5;
     margin: calc($gap / 4) 0 0 0;
   }
 
@@ -925,7 +924,7 @@
 
       p {
         @extend %small;
-        color: $color-3;
+        color: $color-5;
         line-height: 1.4;
         margin: 0;
 
@@ -987,7 +986,7 @@
     ul {
       margin: 0 0 0 $gap;
       @extend %small;
-      color: $color-3;
+      color: $color-5;
     }
   }
 

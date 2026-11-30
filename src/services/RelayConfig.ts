@@ -66,7 +66,6 @@ export class RelayConfig {
     this.systemLogger = SystemLogger.getInstance();
     this.perAccountStorage = PerAccountLocalStorage.getInstance();
 
-    this.initializeDefaultRelays();
     this.setupLoginListener();
     this.adoptRestoredSession();
   }
@@ -91,8 +90,13 @@ export class RelayConfig {
         if (!user) return;
         this.currentPubkey = user.pubkey;
         // Focus-scoped: no boot fetch/schedule here either — the focus
-        // driver's event below arms the relay sync on first use.
+        // driver's event below arms the relay sync on first use. The
+        // cached list still loads (see the login listener — Settings on
+        // the SV must show the real list).
         this.relaySyncArmed = false;
+        if (this.loadCachedRelayList()) {
+          this.eventBus.emit('relays:loaded');
+        }
       })
       .catch(() => {
         // Auth init failure: no session, nothing to adopt
@@ -114,23 +118,13 @@ export class RelayConfig {
   }
 
   /**
-   * Initialize with aggregator relays for new users / logged out state
+   * The user's relay map holds ONLY relays the user chose (published kind
+   * -10002 / added in Settings / adopted via consent). The aggregator
+   * fallback layer stays program-internal: getAggregatorRelays() feeds
+   * getReadRelays()/getMetadataRelays() directly and must never enter
+   * this map — it would leak into the published NIP-65 list and into
+   * every device that adopts it.
    */
-  private initializeDefaultRelays(): void {
-    if (this.relays.size === 0) {
-      const aggregatorUrls = this.getAggregatorRelays();
-      aggregatorUrls.forEach(url => {
-        const relay: RelayInfo = {
-          url,
-          types: ['read', 'write'],
-          isPaid: false,
-          requiresAuth: false,
-          isActive: true,
-        };
-        this.relays.set(url, relay);
-      });
-    }
-  }
 
   /**
    * Get relays filtered by type
@@ -452,11 +446,11 @@ export class RelayConfig {
   }
 
   /**
-   * Reset to default configuration (memory only)
+   * Clear the user's relay list (memory only — logged-out state owns no
+   * relays; reads keep working via the program-internal aggregator layer).
    */
   public resetToDefaults(): void {
     this.relays.clear();
-    this.initializeDefaultRelays();
   }
 
   /**
@@ -480,13 +474,21 @@ export class RelayConfig {
         // used); the once-per-session flag keeps later focus switches
         // from re-fetching.
         this.relaySyncArmed = false;
+        // The CACHED list still loads at login (sync localStorage read,
+        // zero network): Settings → Relays opens from the SV and must
+        // show the user's actual list, not a false "No relays
+        // configured" (the pre-focus cache-load was masked by the
+        // aggregator injection — after its removal the gap surfaced).
+        if (this.loadCachedRelayList()) {
+          this.eventBus.emit('relays:loaded');
+        }
       }
     );
 
     this.eventBus.on('user:logout', () => {
       this.systemLogger.info(
         'RelayConfig',
-        'User logged out, resetting to defaults'
+        'User logged out, clearing the relay list'
       );
       this.currentPubkey = null;
       this.pendingConsent = null;
@@ -496,6 +498,14 @@ export class RelayConfig {
       this.eventBus.emit('relays:updated');
       this.eventBus.emit('relays:loaded');
     });
+  }
+
+  /**
+   * Load the per-account cached relay list into the map (no network).
+   * Returns whether a cached list was applied.
+   */
+  private loadCachedRelayList(): boolean {
+    return this.loadFromCache();
   }
 
   /**

@@ -1254,10 +1254,12 @@ function generateRandomAvatars(count: number): string[] {
 // reliability metrics. nos.lol, relay.primal.net and nostr.oxtr.dev are large,
 // high-uptime general relays (verified to serve reads + accept writes for new
 // accounts).
+// Onboarding starter write-set (user-changeable in Settings → Relays).
+// Only live, general-purpose relays — never aggregator-layer URLs that
+// the app connects programmatically (oxtr.dev was dropped: dead relay).
 const DEFAULT_CONTENT_RELAYS: string[] = [
   'wss://nos.lol',
   'wss://relay.primal.net',
-  'wss://nostr.oxtr.dev',
 ];
 
 // NIP-17 DM inbox relays, hard-coded for every new account. Both relays
