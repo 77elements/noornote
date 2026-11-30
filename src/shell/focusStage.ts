@@ -93,6 +93,14 @@ import {
 } from './detachedDetails';
 import { HiddenFeaturesPanel } from './hiddenFeaturesPanel';
 import { FocusLogPanel } from './focusLogPanel';
+import {
+  WIDGET_IDS,
+  WIDGETS_BY_DOMAIN,
+  reconcileWidgetHosts,
+  widgetAllowed,
+  type FocusWidgetLike,
+  type WidgetGateDeps,
+} from './focusWidgetReconcile';
 import { PullToRefresh } from '../components/ui/PullToRefresh';
 import {
   applyDomainShutdown,
@@ -138,23 +146,10 @@ const SCROLL_TOP_THRESHOLD = 100;
 type FocusStageMode = 'phone' | 'tablet';
 
 /**
- * Widgets mounted into the FV side stacks (v2). Only ids listed here get
- * a slot; the widget instance comes from the addon runtime (structural
- * contract, see FocusWidgetLike).
+ * Widgets mounted into the FV side stacks (v2) — ids, entitlement gate and
+ * host reconciliation live in ./focusWidgetReconcile (Inventory Principle,
+ * unit-tested; this class only applies the DOM).
  */
-const WIDGET_IDS = [
-  'live-streams',
-  'live-streams-mini-player',
-  'nostr-majlis',
-  'nostr-majlis-quran',
-  'btc-price',
-  'wallet-balance',
-] as const;
-
-/** Structural widget contract for the FV side-stack slots (v2). */
-interface FocusWidgetLike {
-  setFocusHost(host: HTMLElement | null): void;
-}
 
 /** A view type handed across objects: open this detail in the new column.
  *  param is optional — param-less view types (e.g. the composer) route to
@@ -678,6 +673,14 @@ export class FocusStage {
       // runtime. If an object is still focused (account switch), its
       // closure re-enters — fresh runtime, fresh side-task fetches.
       void reapplyFocusMachinery();
+      // Re-arm the sidebar widgets: the machinery delta keeps the widget
+      // addons on BOTH sides (it must never unload them), so it never
+      // re-loads them either — the stage's widgetFor ensure-load is the
+      // designed loader, and only this re-run fires it after the
+      // destroy-all of a session boundary (logout, account switch). Also
+      // drops the stale hosts that kept pointing at the destroyed
+      // runtimes; the runtime-ready listener completes the mounts.
+      this.remountWidgets();
     });
 
     window.addEventListener('resize', this.onResize);
@@ -941,18 +944,6 @@ export class FocusStage {
   }
 
   /**
-   * Widget ids (FV side-stack widgets) contributed by a domain — hiding
-   * the domain removes its widgets (RAM principle); widgetFor additionally
-   * refuses to ensure-load runtimes for hidden domains.
-   */
-  private static readonly WIDGETS_BY_DOMAIN: Record<string, string[]> = {
-    'live-streams': ['live-streams', 'live-streams-mini-player'],
-    majlis: ['nostr-majlis', 'nostr-majlis-quran'],
-    'btc-price': ['btc-price'],
-    'wallet-balance': ['wallet-balance'],
-  };
-
-  /**
    * Hidden set changed: apply the delta to the live grid. Hide = circle
    * removed + its surface destroyed and evicted (RAM principle: the
    * object's code is fully unloaded — a fresh surface is created lazily
@@ -996,7 +987,7 @@ export class FocusStage {
       el.remove();
       this.objects.delete(id);
       membershipChanged = true;
-      for (const widgetId of FocusStage.WIDGETS_BY_DOMAIN[id] ?? []) {
+      for (const widgetId of WIDGETS_BY_DOMAIN[id] ?? []) {
         this.setWidgetAvailable(widgetId, false);
       }
     }
@@ -2512,50 +2503,49 @@ export class FocusStage {
   }
 
   /**
+   * Live flag snapshot for the widget gate (the store reads stay here —
+   * the reconcile module stays pure).
+   */
+  private widgetGateDeps(): WidgetGateDeps {
+    return {
+      hidden: this.hiddenIds,
+      liveStreams: {
+        enabled: isLiveStreamsEnabled(),
+        sidebarWidget: isLiveStreamsSidebarWidget(),
+        backgroundPin: hasLiveStreamsBackgroundPin(),
+      },
+      nostrMajlis: getNostrMajlisSettings(),
+      btcPrice: {
+        enabled: isBtcPriceEnabled(),
+        sidebarWidget: isBtcPriceSidebarWidget(),
+      },
+      walletBalance: { enabled: isWalletBalanceEnabled() },
+    };
+  }
+
+  /** Which addon runtime backs a widget id. */
+  private addonOfWidget(id: string): string {
+    if (id === 'nostr-majlis' || id === 'nostr-majlis-quran') {
+      return 'nostr-majlis';
+    }
+    if (id === 'btc-price') return 'btc-price';
+    if (id === 'wallet-balance') return 'wallet-balance';
+    return 'live-streams';
+  }
+
+  /**
    * The widget instance for a registered widget id — or null when its
    * runtime is not loaded yet (login race). The widget's enabled flag is
    * an always-on reason, so on first miss the runtime is loaded on
    * demand and the stacks re-applied as soon as it is up.
    */
   private widgetFor(id: string): FocusWidgetLike | null {
-    // Hidden domains contribute no widgets (RAM principle) — and their
-    // runtimes must not be ensure-loaded by a widget miss either.
-    const domainId = Object.entries(FocusStage.WIDGETS_BY_DOMAIN).find(
-      ([, widgetIds]) => widgetIds.includes(id)
-    )?.[0];
-    if (domainId && this.hiddenIds.includes(domainId)) return null;
-    let addonId = 'live-streams';
-    if (id === 'live-streams') {
-      // Same contract as classic: the widget exists only while the addon
-      // is enabled AND its "Show Live Streams Widget" switch is on —
-      // without the enabled gate a Master-OFF/Widget-ON combination
-      // would ensure-load a runtime whose widget never renders (zombie).
-      if (!isLiveStreamsEnabled() || !isLiveStreamsSidebarWidget()) {
-        return null;
-      }
-    } else if (id === 'live-streams-mini-player') {
-      // Shows only while a background stream is pinned — independent of
-      // the sidebar-widget setting.
-      if (!hasLiveStreamsBackgroundPin()) return null;
-    } else if (id === 'nostr-majlis') {
-      addonId = 'nostr-majlis';
-      if (!getNostrMajlisSettings().sidebarWidget) return null;
-    } else if (id === 'nostr-majlis-quran') {
-      addonId = 'nostr-majlis';
-      if (!getNostrMajlisSettings().quranDaily) return null;
-    } else if (id === 'btc-price') {
-      addonId = 'btc-price';
-      // Same contract as classic: the widget exists only while the addon
-      // is enabled AND its "Show BTC Sidebar Widget" switch is on.
-      if (!isBtcPriceEnabled() || !isBtcPriceSidebarWidget()) return null;
-    } else if (id === 'wallet-balance') {
-      addonId = 'wallet-balance';
-      // Same as classic: the display shows whenever the addon is enabled
-      // (no separate widget switch).
-      if (!isWalletBalanceEnabled()) return null;
-    } else {
-      return null;
-    }
+    // Entitlement gate (Inventory Principle): flags OFF or domain hidden
+    // contribute no widget — and their runtimes must not be ensure-loaded
+    // by a widget miss either (no zombie runtime whose widget never
+    // renders).
+    if (!widgetAllowed(id, this.widgetGateDeps())) return null;
+    const addonId = this.addonOfWidget(id);
     const loader = AddonLoader.getInstance();
     const runtime = loader.getRuntime<
       AddonRuntime & {
@@ -2585,16 +2575,35 @@ export class FocusStage {
    * their PERMANENT home (the single aside; below the object's primary
    * action row).
    */
+  /** One resolution pass over every widget id (fires the ensure-load on
+   * misses — the side effect lives here, not in the pure reconcile). */
+  private resolveWidgets(): Map<string, FocusWidgetLike | null> {
+    const resolved = new Map<string, FocusWidgetLike | null>();
+    for (const id of WIDGET_IDS) resolved.set(id, this.widgetFor(id));
+    return resolved;
+  }
+
+  /** The stored widget instances, keyed by widget id. */
+  private storedWidgets(): Map<string, FocusWidgetLike> {
+    const stored = new Map<string, FocusWidgetLike>();
+    for (const [id, entry] of this.widgetHosts) stored.set(id, entry.widget);
+    return stored;
+  }
+
   private placeWidgets(): void {
     const home = this.widgetsHome();
     if (!home) return;
-    for (const id of WIDGET_IDS) {
-      const widget = this.widgetFor(id);
-      if (!widget || this.widgetHosts.has(id)) continue;
-      const host = this.createWidgetHost(id);
+    const actions = reconcileWidgetHosts(
+      WIDGET_IDS,
+      this.resolveWidgets(),
+      this.storedWidgets()
+    );
+    for (const action of actions) {
+      if (action.kind !== 'mount') continue;
+      const host = this.createWidgetHost(action.id);
       home.appendChild(host);
-      this.widgetHosts.set(id, { widget, host });
-      widget.setFocusHost(host);
+      this.widgetHosts.set(action.id, { widget: action.widget, host });
+      action.widget.setFocusHost(host);
     }
   }
 
@@ -2622,16 +2631,27 @@ export class FocusStage {
   private remountWidgets(): void {
     const home = this.widgetsHome();
     if (!home) return;
-    this.placeWidgets(); // mount ids that have no host yet
-    for (const [id, entry] of [...this.widgetHosts]) {
-      const current = this.widgetFor(id);
-      if (current === entry.widget) continue;
-      if (current) {
-        entry.widget = current;
-        current.setFocusHost(entry.host);
-      } else {
-        this.setWidgetAvailable(id, false);
+    const actions = reconcileWidgetHosts(
+      WIDGET_IDS,
+      this.resolveWidgets(),
+      this.storedWidgets()
+    );
+    for (const action of actions) {
+      if (action.kind === 'drop') {
+        this.setWidgetAvailable(action.id, false);
+        continue;
       }
+      if (action.kind === 'rebind') {
+        const entry = this.widgetHosts.get(action.id);
+        if (!entry) continue;
+        entry.widget = action.widget;
+        action.widget.setFocusHost(entry.host);
+        continue;
+      }
+      const host = this.createWidgetHost(action.id);
+      home.appendChild(host);
+      this.widgetHosts.set(action.id, { widget: action.widget, host });
+      action.widget.setFocusHost(host);
     }
   }
 
