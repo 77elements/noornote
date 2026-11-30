@@ -42,7 +42,7 @@ export interface DevLoadSnapshot {
   /** The APPLIED interface mode (`ui--focus` class) — what the user sees. */
   focusUiActive: boolean;
   relaySubscriptions: LiveSubSnapshot[];
-  fetches: { active: number; peak: number; last60s: number };
+  fetches: { active: number; peak: number; last60s: number; callers: string[] };
   intervals: Array<{ id: number; origin: string; ageMin: number }>;
   timeoutsActive: number;
   modules: { loaded: string[]; registered: number };
@@ -238,7 +238,11 @@ function dumpLoadSnapshot(): DevLoadSnapshot {
 
   console.groupCollapsed(
     `One-shot fetches: ${snapshot.fetches.active} active, ` +
-      `peak ${snapshot.fetches.peak}, ${snapshot.fetches.last60s} in the last 60 s`
+      `peak ${snapshot.fetches.peak}, ${snapshot.fetches.last60s} in the last 60 s${
+        snapshot.fetches.callers.length
+          ? ` — by: ${snapshot.fetches.callers.join(', ')}`
+          : ''
+      }`
   );
   console.groupEnd();
 

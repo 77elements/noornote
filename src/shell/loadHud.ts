@@ -64,6 +64,31 @@ function subsBy(subs: string[]): string {
   return joined.length > 110 ? `${joined.slice(0, 109)}…` : joined;
 }
 
+/** Transport fetch caller strings → readable labels (raw string fallback). */
+const FETCH_OWNERS: Readonly<Record<string, string>> = Object.freeze({
+  FeedOrch: 'Timeline',
+  'FeedOrch-PV': 'Timeline (PV)',
+  ThreadOrch: 'Thread',
+  search: 'Search',
+  dhikr: 'Majlis',
+  unlabeled: 'unlabeled (no caller tag)',
+});
+
+/** Grouped caller labels of the live fetches — analog to subsBy(). */
+function fetchesBy(callers: string[]): string {
+  const counts = new Map<string, number>();
+  for (const raw of callers) {
+    const known = FETCH_OWNERS[raw];
+    const label = known ?? (raw.length > 20 ? `${raw.slice(0, 19)}…` : raw);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  const parts = [...counts.entries()].map(([label, n]) =>
+    n > 1 ? `${label} ×${n}` : label
+  );
+  const joined = parts.join(', ');
+  return joined.length > 110 ? `${joined.slice(0, 109)}…` : joined;
+}
+
 let hudEl: HTMLElement | null = null;
 let pollTimer: number | null = null;
 let events: string[][] = [];
@@ -202,6 +227,7 @@ function render(): void {
     <div class="load-hud__row load-hud__row--head">relay subs ${subs.length}</div>
     ${byText ? `<div class="load-hud__row load-hud__row--sub">by: ${esc(byText)}</div>` : ''}
     <div class="load-hud__row load-hud__row--head">relay fetches ${fetches.active} live · peak ${fetches.peak} · ${fetches.last60s}/60s</div>
+    ${fetches.callers.length ? `<div class="load-hud__row load-hud__row--sub">by: ${esc(fetchesBy(fetches.callers))}</div>` : ''}
     <div class="load-hud__row load-hud__row--head">${esc(objectsText)}</div>
     <div class="load-hud__row load-hud__row--head">hidden ${hidden.length}</div>
     ${savedRow}

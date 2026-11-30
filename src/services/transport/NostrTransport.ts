@@ -255,9 +255,15 @@ export class NostrTransport {
   private eventBus: TypedEventBus;
   private subscriptions: Map<string, LiveSubscription> = new Map();
   /** One-shot fetch accounting (DevLoadMonitor): active in-flight REQs,
-   * start timestamps of the recent window (pruned on read — no timer) and
-   * the peak concurrent REQs (resettable per measurement phase). */
-  private fetchActivity = { active: 0, peak: 0, startTimes: [] as number[] };
+   * start timestamps of the recent window (pruned on read — no timer), the
+   * peak concurrent REQs (resettable per measurement phase) and the callers
+   * currently in flight (parallel array — HUD "by:" line). */
+  private fetchActivity = {
+    active: 0,
+    peak: 0,
+    startTimes: [] as number[],
+    callers: [] as string[],
+  };
   /** In-flight one-shot fetches with their abort handles — focus-scoped:
    * a focus change/leave discards the old view's data, so its in-flight
    * fetches are stopped instead of draining for seconds after leave. */
@@ -832,7 +838,8 @@ export class NostrTransport {
     return this.tracked(
       this.fetchCore(relays, filters, timeout, skipCache, caller).then(
         r => r.events
-      )
+      ),
+      caller
     );
   }
 
@@ -852,7 +859,8 @@ export class NostrTransport {
     caller: string = ''
   ): Promise<{ events: NostrEvent[]; timedOut: boolean }> {
     return this.tracked(
-      this.fetchCore(relays, filters, timeout, skipCache, caller)
+      this.fetchCore(relays, filters, timeout, skipCache, caller),
+      caller
     );
   }
 
@@ -1297,7 +1305,8 @@ export class NostrTransport {
         caller,
         undefined,
         waitForAll
-      ).then(r => r.events)
+      ).then(r => r.events),
+      caller
     );
   }
 
@@ -1330,7 +1339,8 @@ export class NostrTransport {
         caller,
         perRelayUntil,
         waitForAll
-      )
+      ),
+      caller
     );
   }
 
@@ -1977,10 +1987,11 @@ export class NostrTransport {
   }
 
   /** Mark a one-shot fetch as in-flight (DevLoadMonitor accounting). */
-  private trackFetchStart(): void {
+  private trackFetchStart(caller: string): void {
     this.fetchActivity.active += 1;
     if (this.fetchActivity.active > this.fetchActivity.peak)
       this.fetchActivity.peak = this.fetchActivity.active;
+    this.fetchActivity.callers.push(caller || 'unlabeled');
     const times = this.fetchActivity.startTimes;
     times.push(Date.now());
     // Hard cap of the rolling window store (60 s pruned on read; a burst
@@ -1989,8 +2000,11 @@ export class NostrTransport {
   }
 
   /** Mark a one-shot fetch as settled. */
-  private trackFetchEnd(): void {
+  private trackFetchEnd(caller: string): void {
     this.fetchActivity.active = Math.max(0, this.fetchActivity.active - 1);
+    const callers = this.fetchActivity.callers;
+    const idx = callers.indexOf(caller || 'unlabeled');
+    if (idx !== -1) callers.splice(idx, 1);
   }
 
   /**
@@ -2018,9 +2032,9 @@ export class NostrTransport {
   }
 
   /** Wrap a fetch promise with in-flight accounting. */
-  private tracked<T>(p: Promise<T>): Promise<T> {
-    this.trackFetchStart();
-    return p.finally(() => this.trackFetchEnd());
+  private tracked<T>(p: Promise<T>, caller: string): Promise<T> {
+    this.trackFetchStart(caller);
+    return p.finally(() => this.trackFetchEnd(caller));
   }
 
   /**
@@ -2033,14 +2047,22 @@ export class NostrTransport {
     active: number;
     peak: number;
     last60s: number;
+    callers: string[];
   } {
     const times = this.fetchActivity.startTimes;
     const cutoff = Date.now() - 60_000;
     while (times.length > 0 && (times[0] ?? 0) < cutoff) times.shift();
+    // Aggregate duplicate callers ("FeedOrch ×2") so the HUD line stays short.
+    const counts = new Map<string, number>();
+    for (const c of this.fetchActivity.callers)
+      counts.set(c, (counts.get(c) ?? 0) + 1);
     return {
       active: this.fetchActivity.active,
       peak: this.fetchActivity.peak,
       last60s: times.length,
+      callers: [...counts.entries()].map(([name, n]) =>
+        n > 1 ? `${name} ×${n}` : name
+      ),
     };
   }
 
