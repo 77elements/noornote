@@ -80,4 +80,8 @@ export const STARTER_ACCOUNTS: string[] = [
   'npub1s05p3ha7en49dv8429tkk07nnfa9pcwczkf5x5qrdraqshxdje9sq6eyhe',
   'npub1xy04u0vum29hx3j6kzm9raaykakg6ru3kcgg88pywxqaxusyytsqvrpf8a',
   'npub1ghcetnluhryhynhuyj8s2pazldjm27wl40nu6dfeskvpv09twcnsneygat',
+  'npub1c26yf3vn9m06cy2kw8snfl30xyj4ffy2q2mra5wspux8ga3pxdnsufac7w',
+  'npub1ckp277xl73p8qrk9ncshsefj5ur5cq973da3atycnwlky6vqd8xq5r7tnx',
+  'npub1f6ugxyxkknket3kkdgu4k0fu74vmshawermkj8d06sz6jts9t4kslazcka',
+  'npub1f6fnucs4gzf33xvc0ysel8j2x2elvad0ssn6xe9gd72mty477t8qp8tg76',
 ];
