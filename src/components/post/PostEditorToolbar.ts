@@ -101,24 +101,27 @@ export class PostEditorToolbar {
       ? this.scheduleButtonHtml()
       : '';
 
-    const inner = `
-      <input type="file" accept="image/*,video/*,audio/*" multiple style="display: none;" data-file-input />
-      <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="upload" title="${_('Upload media')}">
-        <svg width="20" height="20"><use href="#icon-upload"/></svg>
-      </button>
-      <button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="emoji" title="${_('Insert emoji')}">
-        <svg width="20" height="20"><use href="#icon-emoji"/></svg>
-      </button>
-      ${
-        this.config.onGifSelected
-          ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
+    // Join the row children without whitespace: .post-note-toolbar uses
+    // the inline pattern (margins do the spacing; the row must be able to
+    // wrap), so a collapsed template space stacks ~4px on top of the 8px
+    // margin — uneven gaps vs the JS-appended chrome trio, which carries
+    // no text nodes between its elements.
+    const inner = [
+      '<input type="file" accept="image/*,video/*,audio/*" multiple style="display: none;" data-file-input />',
+      `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="upload" title="${_('Upload media')}">
+          <svg width="20" height="20"><use href="#icon-upload"/></svg>
+        </button>`,
+      `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="emoji" title="${_('Insert emoji')}">
+          <svg width="20" height="20"><use href="#icon-emoji"/></svg>
+        </button>`,
+      this.config.onGifSelected
+        ? `<button class="btn-v2 btn-v2--outline btn-v2--circle" data-action="gif" title="${_('Add a GIF')}">
           <svg width="20" height="20"><use href="#icon-image-play"/></svg>
         </button>`
-          : ''
-      }
-      ${pollButtonHtml}
-      ${scheduleButtonHtml}
-    `;
+        : '',
+      pollButtonHtml,
+      scheduleButtonHtml,
+    ].join('');
 
     // bare: no .post-note-toolbar root — the markup lands flat in the
     // caller's container (the v2 footer row). The hidden file input keeps

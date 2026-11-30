@@ -627,6 +627,35 @@ export class FocusStage {
     this.root.appendChild(svHeader);
     this.root.appendChild(this.grid);
 
+    // Boot focus template (same seam as the auth gate above): a cold
+    // start on a focus route must not squat the view in a start-view
+    // cell — without is-focused the desktop grid runs
+    // repeat(auto-fill, 230px) until open() flips the template, and with
+    // a slow sign-in that state lasts minutes (composer squeezed into a
+    // 230px circle cell, toolbar stacking vertically). Mark the shell
+    // synchronously; open()/close() own both classes from here on
+    // (idempotent re-adds, close() removes them).
+    for (const p of bootCandidates) {
+      if (AUTH_ROUTES.has(p)) continue;
+      let state: ReturnType<typeof parseFocusUrl> = null;
+      try {
+        state = parseFocusUrl(p);
+      } catch {
+        continue;
+      }
+      if (!state) continue;
+      const defId = state.defId;
+      const def = FOCUS_DOMAINS.find(d => d.id === defId);
+      if (!def?.createSurface || this.hiddenIds.includes(def.id)) continue;
+      this.grid.classList.add('is-focused');
+      const target = this.objects.get(defId);
+      if (target) {
+        target.classList.add('focus-content--active');
+        target.style.gridColumn = this.sidebarSide === 'right' ? '1' : '2';
+      }
+      break;
+    }
+
     // Auth/onboarding slot (seam: helpers/focusUiAuthHost.ts): the classic
     // auth screens render here while the shell owns the screen — the stage
     // background + brand watermark stay the visual anchor underneath. An
