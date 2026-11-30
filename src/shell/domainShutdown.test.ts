@@ -456,7 +456,10 @@ describe('applyFocusMachinery — focus-scoped machinery driver (2026-11-30)', (
     // noise is cleared and each test asserts only ITS OWN delta.
     bus.emit('user:logout' as never, undefined);
     reconcileDomainShutdown([]);
-    await applyFocusMachinery(null);
+    const baseline = await applyFocusMachinery(null);
+    // The side tasks run detached — settle them BEFORE clearing the
+    // recording noise, so every test asserts only ITS OWN delta.
+    await baseline.sideTasks;
     loader.stops.dms.mockClear();
     loader.stops.notifications.mockClear();
     loader.starts.dms.mockClear();
@@ -615,7 +618,8 @@ describe('applyFocusMachinery — focus-scoped machinery driver (2026-11-30)', (
     expect(sideTaskSpies.softMutesSync).not.toHaveBeenCalled();
 
     bus.emit('user:login' as never, undefined);
-    await reapplyFocusMachinery();
+    const rearm = await reapplyFocusMachinery();
+    await rearm.sideTasks;
 
     expect(sideTaskSpies.bookmarkReadStateStart).toHaveBeenCalledTimes(1);
     // The full re-establishment: services restarted on the fresh baseline.

@@ -589,11 +589,19 @@ function focusClosure(id: string): Set<string> {
  * (domain id), object switch (next domain id) and focus leave (null).
  * Service domains start/stop via the module APIs; addon runtimes
  * load/unload via the on-demand pair — flags untouched. Settles when
- * every load completed, so the surface mounts with its machinery live.
+ * every ADDON/SERVICE load completed, so the surface mounts with its
+ * machinery live. The one-shot side tasks (data prefetches) run
+ * DETACHED — callers that need them settled (tests asserting the
+ * prefetches) await the returned promise.
  */
+export interface FocusMachineryApply {
+  /** Detached one-shot side-task batch (resolves immediately when empty). */
+  sideTasks: Promise<void>;
+}
+
 export async function applyFocusMachinery(
   nextFocused: string | null
-): Promise<void> {
+): Promise<FocusMachineryApply> {
   bindSessionReset();
   // Capture BEFORE the reassignment: the prev-addons delta must be
   // computed under the focus the prev state was applied WITH — using the
@@ -684,7 +692,13 @@ export async function applyFocusMachinery(
     }
   }
 
-  // One-shot side tasks for everything in the desired state.
+  // One-shot side tasks for everything in the desired state. They are
+  // data prefetches (follow list, petnames, mutes, …) — the focus-enter
+  // must not pay their relay latency: surfaces render from cache and
+  // stream the rest in (one relay answering is enough to show notes;
+  // the rest arrives and re-sorts chronologically). So they START here
+  // (the ledger is marked synchronously) but run DETACHED — only the
+  // addon/service loads block the caller.
   const tasks: Promise<void>[] = [];
   for (const id of desiredDomains) {
     const list = FOCUS_SIDE_TASKS[id] ?? [];
@@ -696,7 +710,10 @@ export async function applyFocusMachinery(
     });
   }
 
-  await Promise.all([...loads, ...tasks]);
+  await Promise.all(loads);
+  // Each task already swallows its own rejection — the batch cannot
+  // reject; hand it to callers that need the prefetches settled.
+  return { sideTasks: Promise.all(tasks).then(() => {}) };
 }
 
 /**
@@ -705,9 +722,9 @@ export async function applyFocusMachinery(
  * for the still-focused domain: everything in its closure starts fresh,
  * one-shot side tasks re-run (new pubkey → new lists).
  */
-export async function reapplyFocusMachinery(): Promise<void> {
+export async function reapplyFocusMachinery(): Promise<FocusMachineryApply> {
   appliedDomains = null;
-  await applyFocusMachinery(focusedDomainId);
+  return applyFocusMachinery(focusedDomainId);
 }
 
 /**

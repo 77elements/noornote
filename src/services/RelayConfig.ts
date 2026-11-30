@@ -337,7 +337,6 @@ export class RelayConfig {
             'wss://nos.lol',
             // 'wss://relay.ditto.pub', // disabled: +2 exclusive followers and never sends EOSE (times out every fetch)
             'wss://relay.primal.net',
-            'wss://nostr.oxtr.dev',
             'wss://nostr21.com',
             'wss://noornode.nostr1.com/',
           ]
@@ -350,7 +349,6 @@ export class RelayConfig {
             'wss://purplepag.es',
             'wss://relay.mostr.pub',
             'wss://relay.zapstore.dev',
-            'wss://nostr.oxtr.dev',
             'wss://nostr21.com',
             'wss://noornode.nostr1.com/',
           ];
