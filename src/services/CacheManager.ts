@@ -4,6 +4,7 @@
  */
 
 import { getStorageSize } from '../helpers/getStorageSize';
+import { reloadApp } from '../helpers/reloadApp';
 
 export interface CacheStats {
   localStorage: {
@@ -198,7 +199,7 @@ export class CacheManager {
       // Reload page if requested
       if (reload) {
         setTimeout(() => {
-          window.location.reload();
+          reloadApp();
         }, 500);
       }
     } catch (error) {

@@ -216,7 +216,10 @@ export function applyLocaleState(
 
 /**
  * Async bootstrap: resolve the stored/system locale, load its catalog if
- * needed, apply html lang/dir. Re-runs on `user:login` (per-account setting).
+ * needed, apply html lang/dir. Re-runs on `user:login` and once AuthService
+ * initialization resolves (per-account setting; the latter covers the
+ * desktop key-signer auto-login that can emit `user:login` before the
+ * listener is registered).
  */
 export async function initI18n(): Promise<void> {
   applyRtlBootParam();
@@ -244,6 +247,18 @@ export async function initI18n(): Promise<void> {
     TypedEventBus.getInstance().on('user:login', () => {
       void applyStoredLocale();
     });
+    // Desktop key-signer auto-login can complete BEFORE this listener is
+    // registered: AuthService is constructed during initial module evaluation
+    // and its constructor starts the daemon auto-login right away, so the
+    // `user:login` emit is lost and the stored per-account locale is never
+    // applied (packaged app boots English despite a stored language —
+    // reproduced and verified live via CDP). Applying once AuthService
+    // initialization resolves covers that lost emit; idempotent with the
+    // listener above.
+    const { AuthService } = await import('../services/AuthService');
+    void AuthService.getInstance()
+      .waitForInitialization()
+      .then(() => void applyStoredLocale());
   }
 }
 

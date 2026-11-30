@@ -22,6 +22,7 @@
  */
 
 import { _ } from '../i18n';
+import { reloadApp } from '../helpers/reloadApp';
 import { Tooltip } from '../components/ui/Tooltip';
 import { AuthService } from '../services/AuthService';
 import type { ListOpenPayload } from '../core/events';
@@ -1094,7 +1095,7 @@ export class FocusStage {
     `;
     banner
       .querySelector('.web-update-banner__reload')
-      ?.addEventListener('click', () => window.location.reload());
+      ?.addEventListener('click', () => reloadApp());
     this.root.appendChild(banner);
   }
 

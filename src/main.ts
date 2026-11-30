@@ -3,6 +3,12 @@
  * Main application entry point
  */
 
+// Pristine document URL snapshot for reloadApp() — captured at body start,
+// before the Router's first navigate rewrites the URL under file://.
+import { captureBootUrl, reloadApp } from './helpers/reloadApp';
+
+captureBootUrl();
+
 // Load SVG sprite sheet — inject into DOM before any components render
 import spriteContent from '/icons.svg?raw';
 const spriteDiv = document.createElement('div');
@@ -196,9 +202,12 @@ async function init(): Promise<void> {
         <div class="error-screen">
           <h2>Failed to load Noornote</h2> <!-- i18n-ok: pre-i18n boot error screen -->
           <p>Please refresh the page to try again.</p> <!-- i18n-ok -->
-          <button onclick="window.location.reload()">Refresh</button> <!-- i18n-ok -->
+          <button data-action="reload-app">Refresh</button> <!-- i18n-ok -->
         </div>
       `;
+      appElement
+        .querySelector('button[data-action="reload-app"]')
+        ?.addEventListener('click', () => reloadApp());
     }
   }
 }

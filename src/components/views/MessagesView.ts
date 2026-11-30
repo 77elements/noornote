@@ -8,6 +8,7 @@
  */
 
 import { errMessage } from '../../helpers/errorMessage';
+import { reloadApp } from '../../helpers/reloadApp';
 import { escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { _, tn } from '../../i18n';
 import { View } from './View';
@@ -1138,9 +1139,12 @@ export class MessagesView extends View {
     list.innerHTML = `
       <div class="messages-view__error">
         <p>${_('Failed to load messages')}</p>
-        <button class="btn-v2 btn-v2--filled" onclick="location.reload()">${_('Retry')}</button>
+        <button class="btn-v2 btn-v2--filled" data-action="reload-app">${_('Retry')}</button>
       </div>
     `;
+    list
+      .querySelector('button[data-action="reload-app"]')
+      ?.addEventListener('click', () => reloadApp());
   }
 
   /**
