@@ -502,6 +502,11 @@ export interface AppEvents {
    * MutationObserver path misses rebuilds, so this is the deterministic
    * ping. No payload: the stage syncs the ACTIVE surface's controls. */
   'focus:surface-controls-mounted': void;
+  /** The focus machinery driver applied a new focus state (focus-scoped
+   * machinery, 2026-11-30). id = the focused domain, null = back on the
+   * SV (everything silent). Infrastructure that must ride relay ACTIVITY
+   * (e.g. the relay-list resync schedule) arms on the first non-null. */
+  'focus:domain-focused': { id: string | null };
 
   // ── Media Upload ────────────────────────────
   'media-upload:status': UploadStatus;

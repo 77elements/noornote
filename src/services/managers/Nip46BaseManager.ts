@@ -110,6 +110,11 @@ export abstract class Nip46BaseManager {
   // NIP-46 session state: connect handshake completed?
   private sessionEstablished = false;
 
+  /** Stale-payload identity healing done? One-shot after the first lazy
+   * connect (moved out of restoreSession — the boot path no longer
+   * handshakes under the focus-scoped machinery contract). */
+  private identityHealed = false;
+
   // Circuit breaker state
   private circuitOpen = false;
   private circuitOpenSince = 0;
@@ -385,6 +390,7 @@ export abstract class Nip46BaseManager {
           .then(() => {
             this.sessionEstablished = true;
             sysLog().success('Auth', 'Remote signer connected');
+            void this.healIdentityOnce();
           })
           .finally(() => {
             this.connectInFlight = null;
@@ -401,6 +407,32 @@ export abstract class Nip46BaseManager {
     }
 
     return this.signer;
+  }
+
+  /**
+   * One-time stale-payload healing (moved from restoreSession): an
+   * identity equal to the bunker pubkey is only trustworthy for hardware
+   * signers — ask the signer once who it signs for; on failure the URI
+   * pubkey stays, which is correct for single-key devices. Runs after
+   * the FIRST lazy connect (guardRpcReady), never at boot.
+   */
+  private async healIdentityOnce(): Promise<void> {
+    if (this.identityHealed) return;
+    this.identityHealed = true;
+    const signer = this.signer;
+    const bunkerPubkey = signer?.bunkerPubkey;
+    if (!signer || !bunkerPubkey) return;
+    if (signer.userPubkey && signer.userPubkey !== bunkerPubkey) return;
+    try {
+      const resolved = await this.resolveUserPubkey(bunkerPubkey);
+      if (resolved !== bunkerPubkey) {
+        // Persist the healed identity — next boot restores correctly
+        // without another get_public_key round-trip.
+        localStorage.setItem(NIP46_STORAGE_KEY, signer.toPayload());
+      }
+    } catch {
+      // URI pubkey stays — correct for single-key devices.
+    }
   }
 
   private async encryptOrDecrypt(
@@ -602,42 +634,16 @@ export abstract class Nip46BaseManager {
       // answerable, and a failed identity check must not delay boot.
 
       this.lockEncryptionType(this.signer);
-      this.activateRpcPool(this.signer);
 
-      // Lazy connect: try handshake but keep signer alive if remote signer is offline.
-      // guardRpcReady() will reconnect before the first actual sign/encrypt operation.
-      try {
-        await this.subscribeAndConnect(15000, 'Session restore');
-        this.sessionEstablished = true;
-        nip46Log.info('Session restored successfully');
-        sysLog().success('Auth', 'Remote signer session restored');
-
-        // Stale-payload healing: an identity equal to the bunker pubkey is
-        // only trustworthy for hardware signers — ask the signer once who
-        // it signs for; on failure the URI pubkey stays, which is correct
-        // for single-key devices.
-        if (
-          bunkerPubkey &&
-          (!this.signer.userPubkey || this.signer.userPubkey === bunkerPubkey)
-        ) {
-          const resolved = await this.resolveUserPubkey(bunkerPubkey);
-          if (resolved !== bunkerPubkey) {
-            // Persist the healed identity — next boot restores correctly
-            // without another get_public_key round-trip.
-            localStorage.setItem(NIP46_STORAGE_KEY, this.signer.toPayload());
-          }
-        }
-      } catch (connectErr) {
-        // Signer stays alive, guardRpcReady() will retry the connect handshake on demand
-        nip46Log.warn(
-          'Remote signer offline at startup, will reconnect on demand:',
-          connectErr
-        );
-        sysLog().warn(
-          'Auth',
-          'Remote signer offline — will reconnect when needed'
-        );
-      }
+      // Focus-scoped machinery (2026-11-30): the SV is ABSOLUTELY silent
+      // — no RPC pool sockets, no connect handshake, no get_public_key at
+      // boot. The signer object itself is RAM-only; guardRpcReady()
+      // connects + subscribes lazily before the first sign/encrypt, and
+      // the stale-payload identity healing runs once after that first
+      // lazy handshake (healIdentityOnce).
+      this.sessionEstablished = false;
+      nip46Log.info('Session restored lazily — signer connects on demand');
+      sysLog().success('Auth', 'Remote signer session restored');
 
       return true;
     } catch (err) {

@@ -124,6 +124,8 @@ export class FeedOrchestrator extends Orchestrator {
   private noteService: NoteService;
   private systemLogger: SystemLogger;
   private mutedPubkeys: Set<string> = new Set();
+  /** Muted-users fetch armed? (focus-scoped: first poll, not login.) */
+  private mutedUsersLoaded = false;
 
   /** Registered callbacks for event updates */
   private callbacks: Set<FeedCallback> = new Set();
@@ -185,7 +187,9 @@ export class FeedOrchestrator extends Orchestrator {
         this.pollingInterval
       );
     });
-    void this.loadMutedUsers();
+    // Focus-scoped machinery (2026-11-30): the muted-users relay fetch
+    // moves to the first poll — the singleton instantiates at login via
+    // the timeline module, but the SV fires no fetches.
   }
 
   public static getInstance(): FeedOrchestrator {
@@ -1673,6 +1677,8 @@ export class FeedOrchestrator extends Orchestrator {
     // Start polling after delay (store timeout ID for cancellation)
     this.pollingTimeoutId = window.setTimeout(() => {
       this.pollingTimeoutId = null; // Clear reference after firing
+      // First poll arms the muted-users fetch (lazy — boot silence).
+      if (!this.mutedUsersLoaded) this.loadMutedUsers();
       void this.poll(); // First poll immediately after delay
       this.pollingIntervalId = window.setInterval(
         () => this.poll(),
@@ -1902,6 +1908,7 @@ export class FeedOrchestrator extends Orchestrator {
    * Load muted users from MuteOrchestrator
    */
   private loadMutedUsers(): void {
+    this.mutedUsersLoaded = true;
     try {
       const currentUser = AuthService.getInstance().getCurrentUser();
       if (!currentUser) return;
@@ -2111,6 +2118,7 @@ export class FeedOrchestrator extends Orchestrator {
    * Refresh muted users list (called when mute list is updated)
    */
   public refreshMutedUsers(): void {
+    this.mutedUsersLoaded = true;
     this.loadMutedUsers();
   }
 

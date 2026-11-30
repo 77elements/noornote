@@ -93,7 +93,10 @@ import { FocusLogPanel } from './focusLogPanel';
 import { PullToRefresh } from '../components/ui/PullToRefresh';
 import {
   applyDomainShutdown,
+  applyFocusMachinery,
+  isFocusMachineryActive,
   migrateV1AddonsToHiddenStore,
+  reapplyFocusMachinery,
   reconcileDomainShutdown,
 } from './domainShutdown';
 
@@ -206,7 +209,10 @@ export class FocusStage {
   /** Unread-diode drivers (v1 badge managers over the shell's diodes). */
   private badgeManagers: Array<{
     destroy(): void;
+    notifyMachinery(active: boolean): void;
   }> = [];
+  /** focus:domain-focused subscription syncing diode ⟺ machinery state. */
+  private diodeMachinerySubId: string | null = null;
   /**
    * Hidden object ids (user-hideable circles, docs/todos/hidden-objects.md).
    * Hidden circles are absent from the grid, their code fully unloaded
@@ -519,6 +525,13 @@ export class FocusStage {
     // corrected before anything builds (fresh profile: every visible
     // object's machinery starts; hidden ones stay cold).
     reconcileDomainShutdown(this.hiddenIds);
+    // Boot machinery (focus contract 2026-11-30): with no focus yet the
+    // driver starts only the visible diode-trio domains (notifications /
+    // messages / bookmarks — their unread diodes show on the SV and in
+    // every FV sidebar) plus the widget addons stay loaded via the
+    // stage's widget ensure-load. Everything else stays cold until a
+    // circle is entered.
+    void applyFocusMachinery(null);
     // The right settings sidebar: absorbed the SV top bar AND the ED-t
     // drawer (both removed). The lasche handles are the only triggers —
     // one entry point per concern: circles left (FV), settings right.
@@ -616,6 +629,10 @@ export class FocusStage {
       this.root
         .closest('.focus-shell')
         ?.classList.remove('focus-shell--auth-route');
+      // Focus-scoped machinery: a session boundary destroyed every addon
+      // runtime. If an object is still focused (account switch), its
+      // closure re-enters — fresh runtime, fresh side-task fetches.
+      void reapplyFocusMachinery();
     });
 
     window.addEventListener('resize', this.onResize);
@@ -709,6 +726,12 @@ export class FocusStage {
    * grid; destroyed on shell unmount.
    */
   private setupBadgeManagers(): void {
+    // Idempotent: a grid re-setup destroys the managers and re-wires —
+    // the machinery-sync subscription must not stack.
+    if (this.diodeMachinerySubId) {
+      TypedEventBus.getInstance().off(this.diodeMachinerySubId);
+      this.diodeMachinerySubId = null;
+    }
     const notif = this.grid.querySelector(
       '[data-focus-diode="notifications"]:not([data-list-unread])'
     ) as HTMLElement | null;
@@ -735,6 +758,32 @@ export class FocusStage {
       );
     }
     this.badgeManagers.push(new ListsCountManager(this.root));
+
+    // Focus-scoped machinery (2026-11-30): the diode mirrors machinery
+    // state — the trio diodes show while their object's machinery runs
+    // (loaded) and hide while it is stopped. Synced at mount + on every
+    // focus/machinery change.
+    const syncDiodeMachinery = (): void => {
+      const notifActive = isFocusMachineryActive('notifications');
+      const dmActive = isFocusMachineryActive('messages');
+      const bookmarksActive = isFocusMachineryActive('bookmarks');
+      for (const manager of this.badgeManagers) {
+        if (manager instanceof NotificationsBadgeManager) {
+          manager.notifyMachinery(notifActive);
+        } else if (manager instanceof DMBadgeManager) {
+          manager.notifyMachinery(dmActive);
+        } else if (manager instanceof HamburgerBadgeManager) {
+          manager.notifyMachinery(notifActive || dmActive);
+        } else if (manager instanceof ListsCountManager) {
+          manager.notifyMachinery(bookmarksActive);
+        }
+      }
+    };
+    syncDiodeMachinery();
+    this.diodeMachinerySubId = TypedEventBus.getInstance().on(
+      'focus:domain-focused',
+      () => syncDiodeMachinery()
+    );
   }
 
   /**
@@ -1047,6 +1096,10 @@ export class FocusStage {
     this.scrollTopState.clear();
     for (const mgr of this.badgeManagers) mgr.destroy();
     this.badgeManagers = [];
+    if (this.diodeMachinerySubId) {
+      TypedEventBus.getInstance().off(this.diodeMachinerySubId);
+      this.diodeMachinerySubId = null;
+    }
     for (const mgr of this.trioBadgeManagers) mgr.destroy();
     this.trioBadgeManagers = [];
     this.trioRows.clear();
@@ -1958,6 +2011,11 @@ export class FocusStage {
 
     this.morphing = true;
     this.activeId = def.id;
+    // Focus-scoped machinery (2026-11-30): entering the circle starts
+    // THIS object's machinery + its dependency chain (and silences the
+    // previous object's). Awaited so the surface mounts with its runtime
+    // and live data path already up.
+    await applyFocusMachinery(def.id);
     // The hint is SV-only: entering a focus hides it (no persist — it
     // rides the next SV entry unless opted out).
     this.dismissSvHint(false);
@@ -2163,6 +2221,9 @@ export class FocusStage {
     this.grid.classList.remove('is-focused');
     el.style.gridColumn = '';
     this.activeId = null;
+    // Focus-scoped machinery: leaving the focus silences everything —
+    // runtimes unload, live services stop, sockets idle down.
+    void applyFocusMachinery(null);
     this.syncSettingsState();
     this.scheduleDrawerTabOcclusion();
     // Back to the home grid URL (no-op when already there). PUSH: the

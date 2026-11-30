@@ -97,6 +97,20 @@ export class DMBadgeManager {
     if (this.badgeElement) this.badgeElement.style.display = 'none';
   }
 
+  /**
+   * Focus-scoped machinery (2026-11-30): the diode mirrors machinery
+   * state — hidden while the DM service is stopped (diode ⟺ object
+   * loaded), repainted fresh when it starts. Driven by the stage on
+   * focus:domain-focused.
+   */
+  public notifyMachinery(active: boolean): void {
+    if (!active) {
+      this.hide();
+      return;
+    }
+    void this.updateBadgeCount();
+  }
+
   public destroy(): void {
     this.subscriptionIds.forEach(id => this.eventBus.off(id));
     this.subscriptionIds = [];

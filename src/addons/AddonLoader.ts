@@ -50,6 +50,7 @@
 import { TypedEventBus } from '../core/TypedEventBus';
 import type { AddonTogglePayload } from '../core/events';
 import { diagLog } from '../services/DiagnosticLogger';
+import { isFocusUiActive } from '../helpers/focusUiSetting';
 import { resetGlobalAddonEnabledFlags } from './addonEnabledStorage';
 
 export interface AddonContext {
@@ -168,6 +169,11 @@ export class AddonLoader {
         id: entry.id,
       });
       if (enabled) {
+        // Focus-scoped machinery (2026-11-30): a visibility flag ON must
+        // NOT load the runtime — machinery follows the FOCUS, not flags
+        // (unhide / boot flag alignment only restore availability). The
+        // focus driver loads runtimes via ensureLoaded().
+        if (isFocusUiActive()) return;
         void this.activate(entry.id);
       } else {
         void this.deactivate(entry.id);
@@ -315,6 +321,23 @@ export class AddonLoader {
     //  - a queued destroy (on-demand release) must be followed by a fresh
     //    init when the new interface DOES auto-load the addon.
     const gen = ++this.loginGeneration;
+    // Focus-scoped machinery (2026-11-30): under v2 NOTHING auto-loads at
+    // login — the SV is absolutely silent (no runtimes, no pollers, no
+    // sockets). Only runtimes that are ALREADY loaded (the focused
+    // closure's) re-init for a pubkey change; everything else waits for
+    // a circle to be entered (applyFocusMachinery → ensureLoaded).
+    if (isFocusUiActive()) {
+      for (const entry of this.entries.values()) {
+        if (!entry.instance) continue;
+        if (!pubkey || entry.loadedForPubkey === pubkey) continue;
+        this.enqueue(entry, async () => {
+          entry.destroyQueued = true;
+          await this.runDestroy(entry);
+          await this.runInit(entry, gen);
+        });
+      }
+      return;
+    }
     for (const entry of this.entries.values()) {
       const enabled =
         this.safeIsEnabled(entry) && (entry.bootLoad ? entry.bootLoad() : true);

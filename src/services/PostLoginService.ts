@@ -8,15 +8,12 @@
  */
 
 import { Router } from './Router';
-import { AppState } from './AppState';
 import { TypedEventBus } from '../core/TypedEventBus';
-import { isFocusDomainHidden } from '../helpers/focusUiSetting';
 
 export class PostLoginService {
   private static instance: PostLoginService;
 
   private router = Router.getInstance();
-  private appState = AppState.getInstance();
   /**
    * Event-bus subscription for the runtime v2↔v1 interface switch. The
    * v2 background gates (article polling, mention-profile preload) are
@@ -104,42 +101,16 @@ export class PostLoginService {
       }
       localStorage.setItem('noornote_last_logged_in_pubkey', data.pubkey);
 
-      // Start all post-login services in parallel
+      // Start the ONE thing that is neither machinery nor relay traffic:
+      // the local profile LRU warm-up (pure IndexedDB read) so the first
+      // focused renders show names/pictures instead of @npub fallbacks.
+      // Focus-scoped machinery (2026-11-30): everything else — live subs,
+      // relay fetches, addon runtimes — starts when a circle is ENTERED
+      // (shell/domainShutdown.ts applyFocusMachinery). The SV is silent.
       await Promise.all([
-        this.loadFollowList(data.pubkey),
-        // Warm the profile LRU from the per-account ProfileStore so the first
-        // renders show names/pictures instead of @npub fallbacks. Runs before
-        // the timeline mounts in practice (IDB read of ~1-2k entries is fast).
         this.startService('profile store warm-up', async () => {
           const { UserProfileService } = await import('./UserProfileService');
           await UserProfileService.getInstance().warmFromStore();
-        }),
-        this.startService('notifications', async () => {
-          // Focus UI (v2): hidden objects are stilllegung — a hidden
-          // domain starts no machinery at login (unhide starts it fresh
-          // via the module API, shell/domainShutdown.ts Phase 4.5).
-          if (isFocusDomainHidden('notifications')) return;
-          const { NotificationsOrchestrator } = await import(
-            './orchestration/NotificationsOrchestrator'
-          );
-          await NotificationsOrchestrator.getInstance().start();
-          // Focus UI (v2): no background article fetching — the Articles
-          // object fetches when the user opens it. (Notifications itself
-          // stays: it drives the notifications diode.) The switch bridge
-          // below re-applies this on every interface toggle.
-          this.syncBackgroundFetchGate();
-        }),
-        // hashtag-subscriptions is managed by AddonLoader via the user:login event.
-        // Its runtime calls service.startPolling() — no explicit bootstrap here.
-        // profile-recognition is managed by AddonLoader via the user:login event.
-        // Its runtime calls service.init() as part of the addon lifecycle —
-        // no explicit bootstrap needed here anymore.
-        this.startService('DM service', async () => {
-          // Focus UI (v2): hidden Messages = stilllegung (Phase 4.5) —
-          // no dm-subscription, no timers at login.
-          if (isFocusDomainHidden('messages')) return;
-          const { DMService } = await import('./dm/DMService');
-          await DMService.getInstance().start();
         }),
       ]);
 
@@ -151,39 +122,9 @@ export class PostLoginService {
       // carries only the diode trio. Idempotent.
       autoSync.pauseForFocusUi();
 
-      // Sync petnames from relays (NIP-78 encrypted, non-blocking)
-      void import('./PetnameService').then(({ PetnameService }) => {
-        PetnameService.getInstance()
-          .syncFromRelays()
-          .catch(() => {});
-      });
-
-      // Sync soft-mutes from relays (NIP-78 encrypted, non-blocking).
-      // Notification-only suppression — consumed by NotificationsOrchestrator.
-      void import('./SoftMuteService').then(({ SoftMuteService }) => {
-        SoftMuteService.getInstance()
-          .syncFromRelays()
-          .catch(() => {});
-      });
-
-      // Sync the sus-spam registry from relays (NIP-78 encrypted,
-      // non-blocking). Spam-bot authors flagged on another device are
-      // hidden here too; LWW merge per entry, 14-day lazy expiry.
-      void import('./SusSpamService').then(({ SusSpamService }) => {
-        SusSpamService.getInstance()
-          .syncFromRelays()
-          .catch(() => {});
-      });
-
-      // Bookmark read-state sync (unread counter) — part of the bookmark
-      // diode: cross-device read markers must sync on EVERY interface (v1
-      // also starts it via the sidebar managers; start() is idempotent).
-      // No-op unless the bookmarks addon and its sync toggle are on.
-      void import('./BookmarkReadStateService').then(
-        ({ BookmarkReadStateService }) => {
-          void BookmarkReadStateService.getInstance().start();
-        }
-      );
+      // Petname / soft-mute / sus-spam / bookmark-read-state relay syncs
+      // moved into the focus closure (shell/domainShutdown.ts
+      // FOCUS_SIDE_TASKS) — the SV fires no relay fetches at all.
 
       // Runtime interface switch (instant, no reload): keep the v1-only
       // background fetches in sync with the active interface.
@@ -220,21 +161,6 @@ export class PostLoginService {
       await fn();
     } catch (error) {
       console.error(`[PostLoginService] Failed to start ${name}:`, error);
-    }
-  }
-
-  private async loadFollowList(pubkey: string): Promise<void> {
-    try {
-      const { UserService } = await import('./UserService');
-
-      const followingPubkeys =
-        await UserService.getInstance().getUserFollowing(pubkey);
-      this.appState.setState('user', { followingPubkeys });
-
-      // Focus UI (v2): skip the mention-profile preload (relay fetches for
-      // EVERY follow) — profiles load on demand when surfaces render them.
-    } catch (error) {
-      console.error('[PostLoginService] Failed to load follow list:', error);
     }
   }
 

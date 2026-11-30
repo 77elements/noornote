@@ -56,6 +56,9 @@ export class RelayConfig {
   /** Periodic divergence check (30 min). */
   private resyncInterval: ReturnType<typeof setInterval> | null = null;
   /** Newest remote lists awaiting the user's consent decision. */
+  /** Relay-list sync armed for the current session? (focus-scoped: arms
+   * on the FIRST focus-enter, not at login — silent SV.) */
+  private relaySyncArmed = false;
   private pendingConsent: RelayConsentPayload | null = null;
 
   private constructor() {
@@ -87,12 +90,20 @@ export class RelayConfig {
         const user = AuthService.getInstance().getCurrentUser();
         if (!user) return;
         this.currentPubkey = user.pubkey;
-        this.startResyncSchedule();
-        void this.loadRelayListForUser(user.pubkey);
+        // Focus-scoped: no boot fetch/schedule here either — the focus
+        // driver's event below arms the relay sync on first use.
+        this.relaySyncArmed = false;
       })
       .catch(() => {
         // Auth init failure: no session, nothing to adopt
       });
+    // Arm the relay-list sync on the FIRST focus-enter (per session).
+    this.eventBus.on('focus:domain-focused', data => {
+      if (!data?.id || this.relaySyncArmed || !this.currentPubkey) return;
+      this.relaySyncArmed = true;
+      this.startResyncSchedule();
+      void this.loadRelayListForUser(this.currentPubkey);
+    });
   }
 
   public static getInstance(): RelayConfig {
@@ -465,8 +476,12 @@ export class RelayConfig {
       'user:login',
       async (data: { npub: string; pubkey: string }) => {
         this.currentPubkey = data.pubkey;
-        this.startResyncSchedule();
-        await this.loadRelayListForUser(data.pubkey);
+        // Focus-scoped machinery (2026-11-30): NO relay fetch, NO resync
+        // schedule at login — the SV is absolutely silent. The relay-list
+        // sync arms when the FIRST focus enters (relays are about to be
+        // used); the once-per-session flag keeps later focus switches
+        // from re-fetching.
+        this.relaySyncArmed = false;
       }
     );
 
@@ -477,6 +492,7 @@ export class RelayConfig {
       );
       this.currentPubkey = null;
       this.pendingConsent = null;
+      this.relaySyncArmed = false;
       this.stopResyncSchedule();
       this.resetToDefaults();
       this.eventBus.emit('relays:updated');

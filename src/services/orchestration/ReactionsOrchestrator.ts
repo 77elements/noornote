@@ -163,7 +163,15 @@ export class ReactionsOrchestrator extends Orchestrator {
     });
     this.loadTombstones();
 
-    // Start periodic eviction sweep
+    // Eviction sweep starts LAZILY (focus-scoped machinery, 2026-11-30):
+    // the singleton instantiates at login via the reactions module, but
+    // the SV must not hold a timer. First stats activity arms it.
+  }
+
+  /** Arm the 60 s eviction sweep on first cache activity (lazy — the
+   * constructor must not schedule anything: boot silence contract). */
+  private ensureEvictionTimer(): void {
+    if (this.evictionTimer) return;
     this.evictionTimer = window.setInterval(
       () => this.evictExpiredEntries(),
       ReactionsOrchestrator.EVICTION_INTERVAL
@@ -375,6 +383,7 @@ export class ReactionsOrchestrator extends Orchestrator {
     try {
       const stats = await fetchPromise;
       this.detailedStatsCache.set(noteId, stats);
+      this.ensureEvictionTimer();
       return stats;
     } finally {
       this.fetchingDetailedStats.delete(noteId);
@@ -1018,6 +1027,7 @@ export class ReactionsOrchestrator extends Orchestrator {
       cached.lastUpdated = Date.now();
       // NOTE: We don't modify event arrays - only the counts derived from getStats() will reflect updates
       this.detailedStatsCache.set(noteId, cached);
+      this.ensureEvictionTimer();
     }
   }
 
@@ -1149,6 +1159,7 @@ export class ReactionsOrchestrator extends Orchestrator {
 
     for (const [id, stats] of collectors) {
       this.detailedStatsCache.set(id, stats);
+      this.ensureEvictionTimer();
       result.set(id, {
         replies: countVisibleReplies(stats.replyEvents),
         reposts: stats.repostEvents.length,
@@ -1652,6 +1663,7 @@ export class ReactionsOrchestrator extends Orchestrator {
           lastUpdated: Date.now(),
         };
         this.detailedStatsCache.set(noteId, cached);
+        this.ensureEvictionTimer();
         this.systemLogger.info(
           'ReactionsOrchestrator',
           'Live-stats cache was EMPTY — created fresh buckets'

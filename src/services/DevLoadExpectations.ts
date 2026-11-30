@@ -94,30 +94,22 @@ export interface DevLoadExpectations {
 export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   requiresFocusUi: true,
 
-  // 22 = main.ts ×2, AddonLoader.runInit ×7, NostrTransport (prune) ×1,
-  // PostLoginService.handleLogin ×3, BookmarkReadStateService ×1 (diode:
-  // cross-device read markers), 8 NDK per-connection monitors + 8 anonymous
-  // module-layer timers (DM ×2, Notifications ×1, Reactions ×2, Feed ×1,
-  // DiagLogger ×2). The 7th addon job (2026-11-19): the reference account
-  // enabled more user addons since calibration (calendar / marketplace /
-  // follow-packs family) — addon background intervals scale with the
-  // user's addon toggles, every running job has an always-on reason.
-  // +3 (2026-11-19): the group-chats always-on poller starts ~25–30 s
-  // AFTER login (delayed by design) — GroupChatsService.tick ×1 +
-  // GroupChatsGroupClient fetch loops ×2 — and were below the original
-  // ~18 s calibration window. +1 (2026-11-24): faces (profile-recognition)
-  // joined as a focus object — visible circle = machinery ON, the
-  // profile-blinking interval runs while the recognition window is active.
-  // +1 (2026-11-28): RelayConfig.ts — 30-min relay-list
-  // consent check (see knownIntervalOrigins rationale).
-  // NOTE (2026-11-29): the MentionChipRegistry adds ONE always-on document
-  // MutationObserver (not an interval — invisible to this guard by design).
-  // Rationale: single delegated hydration point for every mention chip in
-  // every view; callback cost is a cheap [data-mention][data-loading] check
-  // on inserted nodes only (mentions are rare in feeds). The registry's
-  // blinker sweep interval replaces the one that previously lived in
-  // ContentProcessor (same 20 s pattern, lazy-started, self-stopping).
-  maxIntervals: 27,
+  // Focus-scoped machinery (2026-11-30): the boot surface (SV) keeps only
+  // the VISIBLE SIDEBAR WIDGETS active (user decision — the widgets ARE
+  // SV content) plus measurement/app-shell infrastructure:
+  // - widget pollers (btc-price, wallet-balance, live-streams,
+  //   nostr-majlis reminder + sidebar), loaded via the stage's
+  //   widget ensure-load (widgetFor),
+  // - NostrTransport pool prune (runs once the widget relays connect),
+  // - main.ts boot timers ×2, DiagnosticLogger flush/rotation ×2.
+  // The RelayConfig consent interval arms on the FIRST focus-enter, not
+  // at login — kept with cap 1 so a focused scene does not report it as
+  // unaccounted.
+  // Everything else (diode subs, DM/notifications machinery, non-widget
+  // addon jobs, NDK per-relay monitors beyond the connected pool) starts
+  // when a circle is ENTERED (shell/domainShutdown.ts
+  // applyFocusMachinery) and belongs to that object's dependency chain.
+  maxIntervals: 10,
   knownIntervalOrigins: [
     {
       pattern: 'main.ts',
@@ -125,52 +117,52 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
       max: 2,
     },
     {
-      pattern: 'AddonLoader',
+      pattern: 'DiagnosticLogger',
       reason:
-        'Addon runtime background jobs (always-on reasons only; count ' +
-        'scales with user-enabled addons — 7th job from the newly ' +
-        'enabled calendar/marketplace/follow-packs family; 8th job from ' +
-        'faces (profile-recognition) joining as a focus object — ' +
-        'visible circle = machinery ON, profile blinking runs while the ' +
-        'recognition window is active)',
-      max: 8,
-    },
-    {
-      pattern: 'NostrTransport.doConnect',
-      reason: 'Relay pool prune (12 s) — single instance by design',
-      max: 1,
-    },
-    {
-      pattern: 'PostLoginService',
-      reason:
-        'Login-sync timers (custom emojis / petnames / soft-mutes, NIP-78)',
-      max: 3,
-    },
-    {
-      pattern: 'BookmarkReadStateService',
-      reason: 'Bookmark diode — cross-device unread read markers (NIP-78)',
-      max: 1,
-    },
-    {
-      // File-based pattern: origins are file:line since the monitor
-      // attribution fix — function names never appear in them.
-      pattern: 'GroupChatsService',
-      reason: 'Group-chats addon poller (always-on while user-enabled)',
-      max: 1,
-    },
-    {
-      pattern: 'GroupChatsGroupClient',
-      reason: 'Per-group client fetch loops (always-on while user-enabled)',
+        'Log flush/rotation (local IndexedDB ring) — the monitor layer itself',
       max: 2,
+    },
+    {
+      pattern: 'NostrTransport.ts',
+      reason:
+        'Relay pool prune (12 s) — single instance, runs once the widget ' +
+        'relays connect at boot',
+      max: 1,
+    },
+    {
+      pattern: 'BtcPriceSidebarWidget',
+      reason: 'Visible sidebar widget — price poller (SV content)',
+      max: 1,
+    },
+    {
+      pattern: 'WalletBalanceDisplay',
+      reason: 'Visible sidebar widget — balance poller (SV content)',
+      max: 1,
+    },
+    {
+      pattern: 'LiveStreamsSidebarWidget',
+      reason: 'Visible sidebar widget — live-events poller (SV content)',
+      max: 1,
+    },
+    {
+      pattern: 'NostrMajlisReminderService',
+      reason: 'Visible sidebar widget — dhikr reminder (SV content)',
+      max: 1,
+    },
+    {
+      pattern: 'NostrMajlisSidebarWidget',
+      reason: 'Visible sidebar widget — dhikr state poller (SV content)',
+      max: 1,
     },
     {
       pattern: 'RelayConfig.ts',
       reason:
-        'Relay-list consent check (30 min): the published NIP-65/NIP-17 ' +
-        'lists must be re-checked while logged in so changes from other ' +
-        'clients/devices surface the consent dialog instead of silently ' +
-        'overwriting (or being silently missed) — user decision ' +
-        '2026-11-28. Single interval, cleared on logout.',
+        'Relay-list consent check (30 min): armed on the FIRST focus-enter ' +
+        '(focus-scoped: silent at pure boot). The published NIP-65/NIP-17 ' +
+        'lists must be re-checked while relays are in use so changes from ' +
+        'other clients/devices surface the consent dialog instead of ' +
+        'silently overwriting — user decision 2026-11-28. Single interval, ' +
+        'cleared on logout.',
       max: 1,
     },
   ],
@@ -263,26 +255,21 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
     },
   ],
 
-  // 12 = registry(18) − 5 on-demand (note-taking, bulk-delete, analytics,
-  // badges, feedback-board) − 1 widget-gated (live-streams).
-  maxAddons: 12,
-  onDemandAddonIds: [
-    'note-taking',
-    'bulk-delete',
-    'analytics',
-    'badges',
-    'feedback-board',
-  ],
+  // Focus-scoped machinery (2026-11-30): ZERO non-widget addons at boot.
+  // The four sidebar-widget addons (wallet-balance, btc-price,
+  // live-streams, nostr-majlis) are the ONLY legitimate boot loads —
+  // their widgets ARE the SV content (user decision). Everything else
+  // loads when its circle is entered (on-demand pair) — any other boot
+  // load is a violation, so every registry id is on-demand here.
+  maxAddons: 4,
+  onDemandAddonIds: Object.values(HIDDEN_ADDON_DOMAINS),
   widgetGatedAddonIds: [
     'live-streams', // loads only while the sidebar widget / pin is on stage
   ],
 
-  // Diodes: DMs + notifications (p-tag/etag) always on; nostr-majlis dhikr
-  // runs while its widget surfaces exist (3 subscriptions).
+  // Focus-scoped: no live subscriptions at boot EXCEPT the majlis dhikr
+  // trio (they belong to the visible majlis widget — SV content).
   allowedRelaySubscriptionIds: [
-    'dm-subscription',
-    'notifications-ptag',
-    'notifications-etag',
     'nostr-majlis-dhikr-rounds',
     'nostr-majlis-dhikr-commits',
     'nostr-majlis-dhikr-moderation',
@@ -453,8 +440,9 @@ const SERVICE_HIDDEN_SUBS: Readonly<Record<string, readonly string[]>> =
 
 export function resolveExpectationsForHiddenState(
   hiddenIds: readonly string[],
-  /** Live registry size (snapshot) — keeps the budget drift-free. */
-  registeredAddons?: number
+  /** Unused under the focus-scoped contract (boot budget is zero) — kept
+   * for call-site compatibility. */
+  _registeredAddons?: number
 ): DevLoadExpectations {
   const e: DevLoadExpectations = {
     ...DEV_LOAD_EXPECTATIONS,
@@ -463,13 +451,12 @@ export function resolveExpectationsForHiddenState(
     })),
     hiddenAddonIds: [],
   };
-  let hiddenAlwaysOn = 0;
   for (const id of hiddenIds) {
     const addonId = HIDDEN_ADDON_DOMAINS[id];
     if (!addonId) {
-      // Service-backed domain (Phase 4.5): a hidden messages/notifications
-      // domain must not hold its live subscriptions — a lingering one is
-      // a violation (same philosophy as hiddenAddonIds).
+      // Service-backed domain: a hidden messages/notifications domain
+      // must not hold its live subscriptions — a lingering one is a
+      // violation (same philosophy as hiddenAddonIds).
       const subs = SERVICE_HIDDEN_SUBS[id];
       if (subs) {
         e.allowedRelaySubscriptionIds = e.allowedRelaySubscriptionIds.filter(
@@ -479,43 +466,14 @@ export function resolveExpectationsForHiddenState(
       continue; // non-addon domain (mutes/follows: no addon, graph-locked)
     }
     e.hiddenAddonIds?.push(addonId);
-    const onDemand = e.onDemandAddonIds.includes(addonId);
-    const widgetGated = e.widgetGatedAddonIds.includes(addonId);
-    if (onDemand || widgetGated) continue;
-    hiddenAlwaysOn += 1;
-    if (addonId === 'group-chats') {
-      const tick = e.knownIntervalOrigins.find(
-        k => k.pattern === 'GroupChatsService'
-      );
-      if (tick) tick.max = 0;
-      const client = e.knownIntervalOrigins.find(
-        k => k.pattern === 'GroupChatsGroupClient'
-      );
-      if (client) client.max = 0;
-    }
-    if (addonId === 'bookmarks') {
-      // Flag sync (2026-11-23): the read-marker interval is login-started
-      // CORE machinery feeding only the bookmarks diode — hidden = no
-      // diode row, the service's focus:objects-hidden-changed stop() must
-      // have killed the timer (lingering interval = violation).
-      const read = e.knownIntervalOrigins.find(
-        k => k.pattern === 'BookmarkReadStateService'
-      );
-      if (read) read.max = 0;
-    }
   }
-  // The boot budget derives from the LIVE registry (registered − on-demand
-  // − widget-gated), minus the hidden always-on addons (their runtimes are
-  // switched off — shell/domainShutdown.ts). Deriving from the snapshot
-  // makes the budget immune to registry growth; the committed maxAddons is
-  // only the fallback when no snapshot size is available.
-  const baseline =
-    registeredAddons && registeredAddons > 0
-      ? registeredAddons -
-        e.onDemandAddonIds.length -
-        e.widgetGatedAddonIds.length
-      : e.maxAddons;
-  e.maxAddons = baseline - hiddenAlwaysOn;
+  // Focus-scoped machinery (2026-11-30): the boot budget is the FOUR
+  // widget-backed addons (visible sidebar widgets = SV content) —
+  // nothing else auto-loads; machinery follows the focus. The hidden set
+  // only tightens hiddenAddonIds enforcement (loaded hidden runtime =
+  // leak). Focused scenes legitimately exceed the boot contract; the
+  // guard's clean-boot run measures the SV.
+  e.maxAddons = 4;
   return e;
 }
 

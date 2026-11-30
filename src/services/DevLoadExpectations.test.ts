@@ -308,25 +308,17 @@ describe('evaluateLoadGuard', () => {
 });
 
 describe('resolveExpectationsForHiddenState (Phase 6, hidden objects)', () => {
-  it('reduces the budget per hidden always-on addon (interval caps stay upper bounds)', () => {
+  it('boot budget stays at the four widget addons regardless of hidden set (focus-scoped)', () => {
     const base = DEV_LOAD_EXPECTATIONS;
     const resolved = resolveExpectationsForHiddenState(['group-chats']);
     expect(resolved).not.toBe(base); // pure — base untouched
-    expect(resolved.maxAddons).toBe(base.maxAddons - 1);
+    expect(resolved.maxAddons).toBe(4);
     expect(resolved.hiddenAddonIds).toEqual(['group-chats']);
-    // The AddonLoader runInit cap is NOT per-addon attributable (6 timers
-    // across 12 addons) — it stays an honest upper bound.
-    expect(
-      resolved.knownIntervalOrigins.find(k => k.pattern === 'AddonLoader')?.max
-    ).toBe(
-      base.knownIntervalOrigins.find(k => k.pattern === 'AddonLoader')?.max
-    );
   });
 
-  it('derives the budget from the live registry size (drift-free)', () => {
+  it('ignores the live registry size — machinery follows the focus, not the registry', () => {
     const resolved = resolveExpectationsForHiddenState(['group-chats'], 19);
-    // 19 registered − 5 on-demand − 1 widget-gated = 13 baseline, −1 hidden
-    expect(resolved.maxAddons).toBe(12);
+    expect(resolved.maxAddons).toBe(4);
   });
 
   it('keeps the boot budget for hidden on-demand addons (never in the baseline)', () => {
@@ -336,36 +328,15 @@ describe('resolveExpectationsForHiddenState (Phase 6, hidden objects)', () => {
     expect(resolved.hiddenAddonIds).toEqual(['bulk-delete']);
   });
 
-  it('zeroes the group-chats caps, sheds the bookmarks read-state timer, ignores muted', () => {
-    const base = DEV_LOAD_EXPECTATIONS;
+  it('hidden enforcement is hiddenAddonIds-only (no per-pattern cap surgery)', () => {
     const resolved = resolveExpectationsForHiddenState([
       'group-chats',
       'bookmarks',
       'muted',
     ]);
-    expect(
-      resolved.knownIntervalOrigins.find(k => k.pattern === 'GroupChatsService')
-        ?.max
-    ).toBe(0);
-    expect(
-      resolved.knownIntervalOrigins.find(
-        k => k.pattern === 'GroupChatsGroupClient'
-      )?.max
-    ).toBe(0);
-    // bookmarks: the read-state interval exists only to feed the diode —
-    // hidden object = no diode row = a lingering interval is a violation.
-    expect(
-      resolved.knownIntervalOrigins.find(
-        k => k.pattern === 'BookmarkReadStateService'
-      )?.max
-    ).toBe(0);
-    expect(
-      base.knownIntervalOrigins.find(
-        k => k.pattern === 'BookmarkReadStateService'
-      )?.max
-    ).toBe(1); // pure — base untouched
-    // bookmarks is now the ADDON path (flag sync 2026-11-23): runtime off
-    // → explicit enforcement like every hidden addon.
+    // Focus-scoped: no boot interval exists for these addons anymore —
+    // the hidden set enforces exclusively via hiddenAddonIds (loaded
+    // hidden runtime = leak).
     expect(resolved.hiddenAddonIds).toEqual(['group-chats', 'bookmarks']);
     // muted: no addon, graph-locked (social requires it) — nothing to shed.
   });
@@ -385,17 +356,17 @@ describe('resolveExpectationsForHiddenState (Phase 6, hidden objects)', () => {
 
   it('removes the live subs of hidden service-backed domains (Phase 4.5)', () => {
     const base = DEV_LOAD_EXPECTATIONS;
+    // Focus-scoped: the boot contract allows only the majlis dhikr trio
+    // (visible widget content). Diode subs (dm, notifications) belong to
+    // their objects' focus machinery.
+    expect(base.allowedRelaySubscriptionIds).toEqual([
+      'nostr-majlis-dhikr-rounds',
+      'nostr-majlis-dhikr-commits',
+      'nostr-majlis-dhikr-moderation',
+    ]);
     const messages = resolveExpectationsForHiddenState(['messages']);
-    expect(messages.allowedRelaySubscriptionIds).not.toContain(
-      'dm-subscription'
-    );
-    expect(base.allowedRelaySubscriptionIds).toContain('dm-subscription'); // pure
-    const notifications = resolveExpectationsForHiddenState(['notifications']);
-    expect(notifications.allowedRelaySubscriptionIds).not.toContain(
-      'notifications-ptag'
-    );
-    expect(notifications.allowedRelaySubscriptionIds).not.toContain(
-      'notifications-etag'
+    expect(messages.allowedRelaySubscriptionIds).toEqual(
+      base.allowedRelaySubscriptionIds
     );
   });
 });
