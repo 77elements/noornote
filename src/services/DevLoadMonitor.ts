@@ -42,6 +42,7 @@ export interface DevLoadSnapshot {
   /** The APPLIED interface mode (`ui--focus` class) — what the user sees. */
   focusUiActive: boolean;
   relaySubscriptions: LiveSubSnapshot[];
+  fetches: { active: number; peak: number; last60s: number };
   intervals: Array<{ id: number; origin: string; ageMin: number }>;
   timeoutsActive: number;
   modules: { loaded: string[]; registered: number };
@@ -199,6 +200,7 @@ function gatherSnapshot(): DevLoadSnapshot {
     focusUi: true,
     focusUiActive: isFocusUiActive(),
     relaySubscriptions: transport.getLiveSubscriptionSnapshot(),
+    fetches: transport.getFetchActivitySnapshot(),
     intervals: Array.from(trackedIntervals.values()).map(entry => ({
       id: entry.id,
       origin: entry.origin,
@@ -232,6 +234,12 @@ function dumpLoadSnapshot(): DevLoadSnapshot {
     `Relay subscriptions (live): ${snapshot.relaySubscriptions.length}`
   );
   console.table(snapshot.relaySubscriptions);
+  console.groupEnd();
+
+  console.groupCollapsed(
+    `One-shot fetches: ${snapshot.fetches.active} active, ` +
+      `peak ${snapshot.fetches.peak}, ${snapshot.fetches.last60s} in the last 60 s`
+  );
   console.groupEnd();
 
   console.groupCollapsed(`Intervals: ${snapshot.intervals.length} active`);
@@ -324,6 +332,7 @@ function exposeConsoleApi(): void {
   scope.__loadmon = {
     enable: () => setLoadMonitorEnabled(true),
     disable: () => setLoadMonitorEnabled(false),
+    resetFetchPeak: () => NostrTransport.getInstance().resetFetchPeak(),
     status: () => {
       console.debug(
         `Load monitor: ${enabled ? 'ON' : 'OFF'} ` +

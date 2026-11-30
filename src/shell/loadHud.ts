@@ -19,7 +19,6 @@
 
 import { NostrTransport } from '../services/transport/NostrTransport';
 import { AddonLoader } from '../addons/AddonLoader';
-import { ADDON_RUNTIME_CODE_BYTES } from '../generated/addonCodeSizes';
 import { loadHiddenObjectIds } from './hiddenObjectsStore';
 import { HIDDEN_ADDON_DOMAINS } from './hiddenAddonDomains';
 import { FOCUS_DOMAINS } from './focusDomains';
@@ -74,20 +73,10 @@ let lastHidden: Set<string> | null = null;
 /** Last rendered rows HTML — identical output is not re-written, so a
  * text selection the user is making inside the HUD survives the 1 s poll. */
 let lastRowsHtml: string | null = null;
-/** Baseline counts at HUD-open — the "saved" row shows the live delta. */
+/** Baseline sub count at HUD-open — the "saved" row shows the live delta. */
 let baselineSubs = 0;
+/** Baseline object set at HUD-open — the objects row shows "+N new". */
 let baselineAddons: Set<string> = new Set();
-
-/**
- * Human format for a build-measured code size; null when the addon has
- * no measured size (then the HUD simply omits the number — it never
- * invents one).
- */
-function fmtKb(bytes: number | undefined): string | null {
-  if (!bytes || bytes <= 0) return null;
-  if (bytes < 1024) return '<1 KB';
-  return `${Math.round(bytes / 1024)} KB`;
-}
 
 function domainLabel(id: string): string {
   return FOCUS_DOMAINS.find(d => d.id === id)?.label ?? id;
@@ -148,11 +137,7 @@ function collectEvents(
   }
   for (const addonId of prevAddons) {
     if (addons.has(addonId)) continue;
-    const kb = fmtKb(ADDON_RUNTIME_CODE_BYTES[addonId]);
-    const lines = [
-      `${addonLabel(addonId)} object unloaded`,
-      ...(kb ? [`${kb} of code unloaded`] : []),
-    ];
+    const lines = [`${addonLabel(addonId)} object unloaded`];
     if (subsDropped) {
       lines.push('Relay activity stopped');
       subsDropped = false;
@@ -163,10 +148,8 @@ function collectEvents(
   for (const addonId of addons) {
     if (prevAddons.has(addonId)) continue;
     subsAdded = false; // the load block already narrates the resume
-    const kb = fmtKb(ADDON_RUNTIME_CODE_BYTES[addonId]);
     pushEvent([
       `${addonLabel(addonId)} object loaded`,
-      ...(kb ? [`${kb} of code loaded`] : []),
       'Relay activity resumed',
     ]);
   }
@@ -201,39 +184,25 @@ function render(): void {
       .join('') ||
     '<div class="load-hud__ev"><div class="load-hud__ev-line">watching — hide an object</div></div>';
   // The "saved" row: live delta vs the baseline captured at HUD-open —
-  // exactly "how much do I save right now" for the demo. KB only for
-  // addon runtimes (service domains shed subs, not code), from the
-  // build-measured per-addon sizes; unknown addons contribute nothing.
-  let savedCodeBytes = 0;
-  for (const addonId of baselineAddons) {
-    if (!addonSet.has(addonId))
-      savedCodeBytes += ADDON_RUNTIME_CODE_BYTES[addonId] ?? 0;
-  }
-  for (const addonId of addonSet) {
-    if (!baselineAddons.has(addonId))
-      savedCodeBytes -= ADDON_RUNTIME_CODE_BYTES[addonId] ?? 0;
-  }
-  const savedKbText = fmtKb(savedCodeBytes);
+  // exactly "how much do I save right now" for the demo (subs only —
+  // code bytes are browser-invisible, MB-level numbers live in DevTools).
   const savedSubs = baselineSubs - subs.length;
-  const savedParts: string[] = [];
-  if (savedKbText) savedParts.push(savedKbText);
-  if (savedSubs !== 0)
-    savedParts.push(`${savedSubs} sub${savedSubs === 1 ? '' : 's'}`);
   const savedRow =
-    savedParts.length > 0
-      ? `<div class="load-hud__row load-hud__row--head">saved ${esc(savedParts.join(' · '))}</div>`
+    savedSubs !== 0
+      ? `<div class="load-hud__row load-hud__row--head">saved ${savedSubs} sub${savedSubs === 1 ? '' : 's'}</div>`
       : '';
   const byText = subsBy(subs.map(s => s.subId));
-  const loadedCode = addons.reduce(
-    (sum, id) => sum + (ADDON_RUNTIME_CODE_BYTES[id] ?? 0),
-    0
-  );
-  const codeText = fmtKb(loadedCode);
+  const fetches = NostrTransport.getInstance().getFetchActivitySnapshot();
+  const newObjects = addons.filter(id => !baselineAddons.has(id)).length;
+  const objectsText =
+    newObjects > 0
+      ? `objects ${baselineAddons.size} + ${newObjects} new`
+      : `objects ${addons.length}`;
   const html = `
     <div class="load-hud__row load-hud__row--head">relay subs ${subs.length}</div>
     ${byText ? `<div class="load-hud__row load-hud__row--sub">by: ${esc(byText)}</div>` : ''}
-    <div class="load-hud__row load-hud__row--head">addons ${addons.length}</div>
-    ${codeText ? `<div class="load-hud__row load-hud__row--sub">code loaded ${esc(codeText)}</div>` : ''}
+    <div class="load-hud__row load-hud__row--head">relay fetches ${fetches.active} live · peak ${fetches.peak} · ${fetches.last60s}/60s</div>
+    <div class="load-hud__row load-hud__row--head">${esc(objectsText)}</div>
     <div class="load-hud__row load-hud__row--head">hidden ${hidden.length}</div>
     ${savedRow}
     <div class="load-hud__row load-hud__row--head">events</div>
