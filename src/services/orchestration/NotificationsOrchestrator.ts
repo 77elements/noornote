@@ -1591,6 +1591,8 @@ export class NotificationsOrchestrator extends Orchestrator {
   private loadSusSpamRegistry(): void {
     try {
       this.susPubkeys = new Set(SusSpamService.getInstance().getSusPubkeys());
+      // One-time strict-criteria migration (legacy false-positive sweep).
+      void SusSpamService.getInstance().migrateIfNeeded();
       if (this.susPubkeys.size > 0) {
         this.systemLogger.info(
           'NotificationsOrchestrator',

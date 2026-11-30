@@ -99,11 +99,11 @@
 }
 
 // Spam hint ("SP"): smaller, deliberately low-key — a spam wave must
-// never look like important mail.
+// never look like important mail. Type size ONLY: the .diode / .diode--big
+// boxes are fixed (20/30px) — a min-width or padding here would override
+// the big circle's 30px box and stretch "SP" into an oval (2026-11-30).
 .diode--spam {
   font-size: 9px;
-  padding: 0 calc($gap / 4);
-  min-width: 16px;
 }
 
 @keyframes badge-pulse {

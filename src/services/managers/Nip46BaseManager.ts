@@ -26,6 +26,7 @@ import NDK, {
 } from '@nostr-dev-kit/ndk';
 import { SystemLogger } from '../SystemLogger';
 import { errMessage } from '../../helpers/errorMessage';
+import { PacedRpcQueue } from '../../helpers/PacedRpcQueue';
 import type { SignableEvent } from '../AuthService';
 
 export const NIP46_STORAGE_KEY = 'noornote_nip46_payload';
@@ -41,6 +42,28 @@ const CIRCUIT_COOLDOWN_MS = 30_000;
 // first. A request published into a dead socket is queued by NDK forever
 // ("Relay not connected, waiting…") and was the boot publish-storm source.
 const RELAY_CONNECT_WAIT_MS = 10_000;
+
+// NIP-46 request pacing: minimum gap between request starts. Every
+// request makes the remote signer publish a kind-24133 response to the
+// bunker relays — parallel bursts (DM unwrap waves fire two decrypts per
+// gift wrap) stampeded those relays into "rate limited" / "ephemeral
+// event expired" / LMDB write errors, which Amber reports to the user
+// as "Error sending bunker response" notifications (2026-11-30). 1.1s
+// ≈ 54 requests/min, under the common 60/min relay limits with headroom
+// for the signer's other traffic.
+const NIP46_REQUEST_GAP_MS = 1_100;
+
+// Decrypt result cache size (LRU). Long DM texts are ~2-4 KB; 400
+// entries ≈ ~1-2 MB worst case — bounded RAM for cutting the replay
+// re-decrypt storm at the source.
+const NIP46_DECRYPT_CACHE_MAX = 400;
+
+// RPC request relay cap. NDK publishes every request to the WHOLE
+// connected relay set and the signer answers EVERY copy it receives
+// (its persistent dedup cache loses the race when copies arrive in
+// parallel — log 2026-11-30: 1680 ids answered twice). Two relays keep
+// delivery redundancy while halving the signer's duplicate work.
+const NIP46_REQUEST_RELAY_CAP = 2;
 
 // Technical debug logger (DevTools console only)
 export const nip46Log = {
@@ -106,6 +129,23 @@ export abstract class Nip46BaseManager {
    * ensureRpcRelayConnected() reconnect path would otherwise stack
    * duplicate subscriptions (each replays every response). */
   private rpcSubscribed = false;
+
+  /** RPC pacing queue — serialize + gap every request round-trip so the
+   * remote signer's kind-24133 response publishes never stampede the
+   * bunker relays (see NIP46_REQUEST_GAP_MS + PacedRpcQueue doc). */
+  private rpcQueue = new PacedRpcQueue(NIP46_REQUEST_GAP_MS);
+
+  /**
+   * Decrypt result cache (LRU, session-lifetime). Relays replay their
+   * backlog on every (re)connect and the DM store dedupes stored
+   * messages — but until a wrap is STORED each replay re-fires the same
+   * decrypt round-trip. Amber answered those repeats thousands of times
+   * in one morning (log 2026-11-30: ~7k requests, 1680 duplicated ids)
+   * and every repeat burned a paced-queue slot. Same ciphertext + key =
+   * same plaintext (NIP-04/44 are deterministic), so serving repeats
+   * from RAM is exact. Cleared on stop() (identity change).
+   */
+  private decryptCache = new Map<string, string>();
 
   // NIP-46 session state: connect handshake completed?
   private sessionEstablished = false;
@@ -309,10 +349,10 @@ export abstract class Nip46BaseManager {
   /**
    * Amethyst scheme step 2: publish RPC requests ONLY to relays that are
    * actually connected. Dead relays in NDK's relaySet hold every publish
-   * until the socket opens — they must never receive requests. One live
-   * relay is enough for NIP-46 (the signer listens on all of them); a
-   * later-widening is unnecessary complexity, the reconnect path
-   * re-restricts anyway.
+   * until the socket opens — they must never receive requests. The set is
+   * capped at NIP46_REQUEST_RELAY_CAP (see constant doc): one live relay
+   * is enough for NIP-46 delivery, two add redundancy while bounding the
+   * duplicate answers the signer produces per request copy.
    */
   private restrictRelaySetToConnected(): void {
     const rpc = this.signer!.rpc as unknown as Nip46RpcInternals;
@@ -323,15 +363,22 @@ export abstract class Nip46BaseManager {
       relay => relay.status >= RELAY_STATUS_CONNECTED
     ) as unknown as NDKRelay[];
     if (connected.length === 0) return;
-    if (connected.length === rpc.relaySet.relays.size) return;
+    // Cap at NIP46_REQUEST_RELAY_CAP: every extra relay publishes a
+    // DUPLICATE request the signer answers separately (its dedup cache
+    // loses the race on parallel copies). Two relays = delivery
+    // redundancy without doubling the signer's work.
+    const capped = connected.slice(0, NIP46_REQUEST_RELAY_CAP);
+    if (
+      capped.length === connected.length &&
+      connected.length === rpc.relaySet.relays.size
+    )
+      return;
 
     rpc.relaySet = new NDKRelaySet(
-      new Set(connected),
+      new Set(capped),
       rpc.ndk
     ) as unknown as NonNullable<Nip46RpcInternals['relaySet']>;
-    nip46Log.info(
-      `RPC publish set restricted to ${connected.length} connected relay(s)`
-    );
+    nip46Log.info(`RPC publish set restricted to ${capped.length} relay(s)`);
   }
 
   /**
@@ -444,11 +491,42 @@ export abstract class Nip46BaseManager {
     const signer = await this.guardRpcReady();
     const user = new NDKUser({ pubkey });
     const operation = `${scheme}_${method}`;
-    return this.withTimeout(
-      signer[method](user, text, scheme),
-      15000,
-      operation
-    );
+    // Decrypts are deterministic — identical repeats (relay backlog
+    // replays re-firing the same gift wraps) are served from the LRU
+    // without a round-trip (see decryptCache doc).
+    if (method === 'decrypt') {
+      const cacheKey = `${scheme}:${pubkey}:${text}`;
+      const cached = this.decryptCache.get(cacheKey);
+      if (cached !== undefined) {
+        // LRU refresh: re-insert so the entry counts as recently used.
+        this.decryptCache.delete(cacheKey);
+        this.decryptCache.set(cacheKey, cached);
+        return cached;
+      }
+      const plaintext = await this.rpcQueue.run({
+        key: cacheKey,
+        task: () =>
+          this.withTimeout(
+            signer.decrypt(user, text, scheme),
+            15000,
+            operation
+          ),
+      });
+      this.decryptCache.set(cacheKey, plaintext);
+      if (this.decryptCache.size > NIP46_DECRYPT_CACHE_MAX) {
+        // Evict the oldest entry (Map iteration = insertion order).
+        const oldest = this.decryptCache.keys().next().value;
+        if (oldest !== undefined) this.decryptCache.delete(oldest);
+      }
+      return plaintext;
+    }
+    // Paced + deduped round-trip: unpaced parallel encrypts made the
+    // signer's responses hit relay rate limits.
+    return this.rpcQueue.run({
+      key: `${operation}:${pubkey}:${text}`,
+      task: () =>
+        this.withTimeout(signer.encrypt(user, text, scheme), 15000, operation),
+    });
   }
 
   public async signEvent(event: SignableEvent): Promise<string> {
@@ -461,7 +539,12 @@ export abstract class Nip46BaseManager {
       created_at: event.created_at ?? Math.floor(Date.now() / 1000),
       pubkey: event.pubkey ?? '',
     } as NostrEvent;
-    return this.withTimeout(signer.sign(complete), 30000, 'sign_event');
+    // Priority lane: publishing a note must not wait behind a decrypt
+    // backlog in the pacing queue.
+    return this.rpcQueue.run({
+      priority: true,
+      task: () => this.withTimeout(signer.sign(complete), 30000, 'sign_event'),
+    });
   }
 
   public async nip44Encrypt(
@@ -667,6 +750,12 @@ export abstract class Nip46BaseManager {
   }
 
   public stop(): void {
+    // Queued-but-not-started RPC requests die with the session — waiting
+    // callers get a clean rejection instead of hanging on a dead signer.
+    this.rpcQueue.flush(new Error('Remote signer disconnected'));
+    // Decrypts are identity-scoped: a new session may use another key, so
+    // cached plaintexts must not leak across sessions.
+    this.decryptCache.clear();
     if (this.signer) {
       this.stopSignerAndPool(this.signer);
       this.signer = null;

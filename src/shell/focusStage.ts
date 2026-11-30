@@ -23,6 +23,8 @@
 
 import { _ } from '../i18n';
 import { Tooltip } from '../components/ui/Tooltip';
+import { AuthService } from '../services/AuthService';
+import type { ListOpenPayload } from '../core/events';
 import { GlobalSettingsPanel } from './focusSettings';
 import { diagLog } from '../services/DiagnosticLogger';
 import { PlatformService } from '../services/PlatformService';
@@ -49,6 +51,7 @@ import {
   type FocusUrlState,
 } from './focusUrlState';
 import { isSelfNav, pushFocusUrl } from './focusHistorySync';
+import { closeAllPopups } from '../helpers/popupExclusion';
 import { setFocusUiAuthHost } from '../helpers/focusUiAuthHost';
 import {
   PerAccountLocalStorage,
@@ -404,6 +407,8 @@ export class FocusStage {
   private svHintEl: HTMLElement | null = null;
   /** focus:global-settings-open subscription (mount → destroy contract). */
   private globalSettingsOpenSubId: string | null = null;
+  /** list:open subscription (ProfileView count clicks — mount → destroy). */
+  private listOpenSubId: string | null = null;
   /** Touch armings of the SV circles (long-press reveals move/hide —
    *  pruned on re-creation, torn down in destroy). */
   private circleTouchArmings: Array<ReturnType<typeof attachTouchArming>> = [];
@@ -432,7 +437,18 @@ export class FocusStage {
     activeEl: HTMLElement;
     stash: HTMLElement | null;
     backWasHidden: boolean;
+    viewType: string;
+    param?: string;
   } | null = null;
+  /**
+   * Parked detached details (session cache): closing a user-list parks its
+   * component instead of destroying it, so reopening the same list (Back
+   * from a row's profile, or another count click) restores it INSTANTLY —
+   * no re-sweep of the follow graph. Park eviction destroys the oldest
+   * component beyond the cap. Torn down with the stage (destroy contract).
+   */
+  private detachedPark = new Map<string, DetachedDetailComponent>();
+  private static readonly DETACHED_PARK_CAP = 3;
   private lastWidth = window.innerWidth;
   /** SV scroll-to-top visibility: the document is the SV's scroller. */
   private onWindowScroll = (): void => {
@@ -717,6 +733,13 @@ export class FocusStage {
       'focus:global-settings-open',
       data => void this.onGlobalSettingsOpenRequest(data?.scrollTo ?? null)
     );
+    // list:open seam (v1 MainLayout carried the handler; the shell owns it
+    // now): ProfileView's following/followers count clicks — own follows
+    // open the follows object, everything else renders the read-only
+    // user-list detached in the active column.
+    this.listOpenSubId = TypedEventBus.getInstance().on('list:open', data =>
+      this.onListOpen(data)
+    );
     this.setupBadgeManagers();
   }
 
@@ -807,7 +830,12 @@ export class FocusStage {
     const activeId = this.activeId;
     const activeEl = activeId ? this.objects.get(activeId) : null;
     if (!factory || !activeId || !activeEl) return;
-    const component = await factory(param);
+    // Park-first: a closed user-list re-hosts from the cache (its full
+    // row state intact — no factory call, no re-sweep).
+    const parkKey = `${viewType}:${param ?? ''}`;
+    const parked = this.detachedPark.get(parkKey);
+    const component = parked ?? (await factory(param));
+    if (parked) this.detachedPark.delete(parkKey);
     // A detached detail already open: unwind it first (back to the
     // stashed content), then swap — a quoted-note click inside the open
     // SNV replaces the detail, it never stacks.
@@ -827,6 +855,8 @@ export class FocusStage {
       activeEl,
       stash: (slot.firstElementChild as HTMLElement) ?? null,
       backWasHidden: backBtn?.hidden ?? true,
+      viewType,
+      ...(param !== undefined && { param }),
     };
     slot.replaceChildren(component.el);
     if (scrollTop) scrollTop.btn.hidden = true;
@@ -834,24 +864,51 @@ export class FocusStage {
     // History follows the owner's detail route — back unwinds via
     // syncFromUrl. Routes mirror the owner surfaces' detailRoute shapes
     // (DETACHED_ROUTES); the ownerless meta page keeps its plain classic
-    // route.
+    // route. The user-list is URL-less: it is a transient state of the
+    // hosting profile's /profile/:npub (no history entry of its own).
     if (!opts?.skipHistoryPush) {
-      pushFocusUrl((DETACHED_ROUTES[viewType] ?? (p => `/note/${p}`))(param));
+      const route = DETACHED_ROUTES[viewType];
+      if (route) pushFocusUrl(route(param));
     }
   }
 
-  /** Tear the detached detail down and restore the stashed column content. */
+  /** Tear the detached detail down and restore the stashed column content.
+   *  Cacheable types (user-list) PARK their component instead of
+   *  destroying it — reopening restores the full list without a re-sweep
+   *  (openDetachedDetail's park-first lookup). */
   private closeDetachedDetail(): void {
+    // A popup open inside the dying detail (zap pill, repost menu) must
+    // not linger — central takedown (closeAllPopups doc).
+    closeAllPopups();
     const d = this.detached;
     if (!d) return;
     this.detached = null;
-    d.component.destroy();
+    if (d.viewType === 'user-list') {
+      this.parkDetachedComponent(`${d.viewType}:${d.param ?? ''}`, d.component);
+    } else {
+      d.component.destroy();
+    }
     const slot = d.activeEl.querySelector('[data-focus-slot]') as HTMLElement;
     if (d.stash) slot.replaceChildren(d.stash);
     const backBtn = d.activeEl.querySelector(
       "[data-focus-action='back']"
     ) as HTMLElement | null;
     if (backBtn) backBtn.hidden = d.backWasHidden;
+  }
+
+  /** Park a detached component for instant reuse; evict (destroy) the
+   *  oldest beyond the cap. */
+  private parkDetachedComponent(
+    key: string,
+    component: DetachedDetailComponent
+  ): void {
+    this.detachedPark.delete(key); // re-insert → freshest position
+    this.detachedPark.set(key, component);
+    while (this.detachedPark.size > FocusStage.DETACHED_PARK_CAP) {
+      const oldest = this.detachedPark.keys().next().value as string;
+      this.detachedPark.get(oldest)?.destroy();
+      this.detachedPark.delete(oldest);
+    }
   }
 
   /**
@@ -1027,6 +1084,9 @@ export class FocusStage {
     this.drawerTabOcclusionTeardown = null;
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('scroll', this.onWindowScroll);
+    // Parked detached details (user-list session cache) — destroy contract.
+    for (const parked of this.detachedPark.values()) parked.destroy();
+    this.detachedPark.clear();
     this.setDropdown?.destroy();
     this.setDropdown = null;
     if (this.widgetToggleSubId) {
@@ -1070,6 +1130,10 @@ export class FocusStage {
     if (this.globalSettingsOpenSubId) {
       TypedEventBus.getInstance().off(this.globalSettingsOpenSubId);
       this.globalSettingsOpenSubId = null;
+    }
+    if (this.listOpenSubId) {
+      TypedEventBus.getInstance().off(this.listOpenSubId);
+      this.listOpenSubId = null;
     }
     for (const arming of this.circleTouchArmings) arming.destroy();
     this.circleTouchArmings = [];
@@ -1574,6 +1638,34 @@ export class FocusStage {
     }
   }
 
+  /**
+   * list:open seam: ProfileView's following/followers count clicks (see
+   * ListOpenPayload). Own follows open the real follows object (editable
+   * list, machinery-owned); every followers list and a foreign user's
+   * follows render as the read-only user-list DETACHED in the active
+   * column — the global back unwinds it (openDetachedDetail contract).
+   * Other list types (mutes/tribes/… links) have their own objects and
+   * no v2 route yet — ignored here, exactly as before this handler.
+   */
+  private onListOpen(data: ListOpenPayload | undefined): void {
+    if (data?.listType !== 'follows' && data?.listType !== 'followers') return;
+    const pubkey = data.pubkey;
+    if (!pubkey) return;
+    const myPubkey = AuthService.getInstance().getCurrentUser()?.pubkey;
+    if (data.listType === 'follows' && pubkey === myPubkey) {
+      const def = FOCUS_DOMAINS.find(
+        d => d.id === 'follows' && !this.hiddenIds.includes(d.id)
+      );
+      if (def) {
+        void this.switchTo(def);
+        return;
+      }
+    }
+    void this.openDetachedDetail('user-list', `${data.listType}:${pubkey}`, {
+      skipHistoryPush: true,
+    });
+  }
+
   /** Drawer closed (any way): tear the settings panel down. */
   private onSettingsClosed(): void {
     this.unmountTabPanels();
@@ -1978,6 +2070,10 @@ export class FocusStage {
     nav?: FocusHandoff,
     restore?: FocusUrlState
   ): Promise<void> {
+    // Popups of the object we're leaving (zap pills, pickers, menus) die
+    // with it — central takedown, before the veto dialog so a claimed
+    // slot never coexists with the leave flow (closeAllPopups doc).
+    closeAllPopups();
     // Column content switches — object settings (ED-b) belong to the old
     // object and follow it out; the tab-open panels (Hidden Features,
     // log stream) too — they must not ride along into a focused view.
@@ -2045,7 +2141,7 @@ export class FocusStage {
           backBtn.hidden =
             restore.kind === 'list' && !Router.getInstance().canGoBack();
       } catch {
-        surface.view?.syncUrl?.();
+        if (!this.detached) surface.view?.syncUrl?.();
       }
     } else if (nav) {
       if (surface.view?.openDetail) {
@@ -2137,7 +2233,10 @@ export class FocusStage {
     // syncs — a preserved detail keeps its route — falling back to the
     // domain route. Circle clicks PUSH (a real history step); restores
     // no-op (pushUrl's same-path guard — the URL is already correct).
-    if (!nav && !restore) {
+    // A hosted detached detail owns the URL — a deferred object open
+    // must NOT clobber it with the domain route (the observed deep-link
+    // redirect: list open, URL flipped to /timeline).
+    if (!nav && !restore && !this.detached) {
       if (surface.view?.syncUrl) surface.view.syncUrl();
       else if (def.route) pushFocusUrl(def.route);
     }
@@ -2168,6 +2267,9 @@ export class FocusStage {
   private close({ animate = true }: { animate?: boolean } = {}): void {
     if (!this.activeId) return;
     if (this.morphing && animate) return; // a morph is already running
+    // Popups of the object we're closing (zap pills, pickers, menus) die
+    // with it — central takedown (closeAllPopups doc).
+    closeAllPopups();
     const def = FOCUS_DOMAINS.find(d => d.id === this.activeId);
     const el = def ? this.objects.get(def.id) : undefined;
     if (!def || !el) return;
@@ -3109,6 +3211,13 @@ export class FocusStage {
    */
   private objectBack(def: FocusDomainDef): void {
     if (this.activeId !== def.id || this.morphing) return;
+    // A hosted detached detail (URL-less user-list) unwinds FIRST — the
+    // list is a transient state of this object, the back returns to the
+    // stashed content before any history step.
+    if (this.detached) {
+      this.closeDetachedDetail();
+      return;
+    }
     if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
     NavigationDispatcher.goBack();
   }
@@ -3124,6 +3233,9 @@ export class FocusStage {
    * from somewhere else.
    */
   private backCanAct(def: FocusDomainDef): boolean {
+    // A hosted detached detail (URL-less user-list) always offers the
+    // unwind step (objectBack closes it).
+    if (this.detached) return true;
     if (this.surfaces.get(def.id)?.view?.isDetailOpen?.() ?? false) return true;
     const router = Router.getInstance();
     if (!router.canGoBack()) return false;

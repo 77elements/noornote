@@ -23,6 +23,7 @@
 
 import type { SingleNoteView } from '../components/views/SingleNoteView';
 import type { ArticleView } from '../components/views/ArticleView';
+import { decodeNip19 } from '../services/NostrToolsAdapter';
 
 export interface DetachedDetailComponent {
   el: HTMLElement;
@@ -32,6 +33,24 @@ export interface DetachedDetailComponent {
 type DetachedDetailFactory = (
   param?: string
 ) => Promise<DetachedDetailComponent>;
+
+/**
+ * Decode a user-list param pubkey: deep links carry npub/nprofile (the
+ * /profile/:npub URL convention) while ExternalFollowListManager needs
+ * the raw hex pubkey. Unknown shapes pass through — the sweep resolves
+ * them to an empty list, never an error dialog.
+ */
+function decodeListPubkey(key: string): string {
+  if (!key.startsWith('npub1') && !key.startsWith('nprofile1')) return key;
+  try {
+    const decoded = decodeNip19(key);
+    return decoded.type === 'nprofile'
+      ? (decoded.data as { pubkey: string }).pubkey
+      : (decoded.data as string);
+  } catch {
+    return key;
+  }
+}
 
 /** View types whose owner can be hidden, keyed by seam view type. */
 export const DETACHED_DETAILS: Record<string, DetachedDetailFactory> = {
@@ -85,6 +104,33 @@ export const DETACHED_DETAILS: Record<string, DetachedDetailFactory> = {
     const view = new RelayBrowserView(param as string);
     return { el: view.getElement(), destroy: () => view.destroy() };
   },
+  // A target's user list (PV following/followers count click, deep link
+  // /list/:mode/:pubkey) — read-only ExternalFollowListManager rendering
+  // header + progressive list into the bare column slot (the same
+  // container contract as its classic scc tab). Param = `mode:pubkey`.
+  'user-list': async param => {
+    const { ExternalFollowListManager } = await import('../lists/follows');
+    const sep = param?.indexOf(':') ?? -1;
+    const mode =
+      sep > 0 && param!.slice(0, sep) === 'followers'
+        ? ('followers' as const)
+        : ('follows' as const);
+    const pubkey = sep > 0 ? param!.slice(sep + 1) : '';
+    const manager = ExternalFollowListManager.create(
+      decodeListPubkey(pubkey),
+      mode
+    );
+    const el = document.createElement('div');
+    // Progressive mount: renderListTab paints its loading shell
+    // synchronously and streams rows as the sweep delivers them.
+    // Awaiting the full sweep here would leave the column empty for the
+    // whole relay walk (minutes on flaky relays) — the factory must
+    // resolve as soon as the element is live, the stream continues
+    // detached. destroy() mid-stream is safe: the manager's destroyed
+    // guards short-circuit every stage (error text is rendered in-DOM).
+    manager.renderListTab(el).catch(() => undefined);
+    return { el, destroy: () => manager.destroy() };
+  },
 };
 
 /**
@@ -101,4 +147,7 @@ export const DETACHED_ROUTES: Record<string, (param?: string) => string> = {
   'epub-reader': param => `/reader/${encodeURIComponent(param ?? '')}`,
   'profile-booking': param => `/profile/${param}/book`,
   'relay-browser': param => `/relay/${encodeURIComponent(param ?? '')}`,
+  // 'user-list' has NO route: it hosts URL-less in the active column (the
+  // URL stays the hosting profile's /profile/:npub — the list is a
+  // transient state of that profile view, never a /list/ URL).
 };

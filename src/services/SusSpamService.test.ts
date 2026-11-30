@@ -2,9 +2,11 @@ import { describe, it, expect } from 'vitest';
 import type { FollowVerdict } from './FollowVerificationService';
 import {
   SUS_CAP,
+  SUS_CRITERIA_VERSION,
   SUS_TTL_DAYS,
   MUTE_RECYCLE_THRESHOLD,
   MUTE_RECYCLE_COUNT,
+  applyStrictMigration,
   capSus,
   mergeSusRegistries,
   pickRecyclableSusMutes,
@@ -17,7 +19,7 @@ const NOW = 1_700_000_000_000;
 const DAY = 24 * 60 * 60 * 1000;
 
 const registry = (
-  sus: Record<string, { mutedAt: number }>,
+  sus: Record<string, { mutedAt: number; manual?: boolean; criteria?: number }>,
   whitelist: string[] = []
 ): SusSpamRegistry => ({ sus, whitelist });
 
@@ -186,12 +188,12 @@ describe('verdictMarksSus', () => {
     ).toBe(false);
   });
 
-  it('marks unknown/no-event (no kind:3 anywhere = follows nobody)', () => {
+  it('never marks unknown/no-event (kind:3 not on the queried relays ≠ follows nobody)', () => {
     expect(
       verdictMarksSus(
         verdict({ status: 'unknown', reason: 'no-event' } as FollowVerdict)
       )
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('never marks fetch failures or stale snapshots (false-positive guard)', () => {
@@ -250,5 +252,79 @@ describe('pickRecyclableSusMutes', () => {
   it('recycle constants match the spec (threshold 1000, count 100)', () => {
     expect(MUTE_RECYCLE_THRESHOLD).toBe(1000);
     expect(MUTE_RECYCLE_COUNT).toBe(100);
+  });
+});
+
+describe('applyStrictMigration', () => {
+  const verdict = (v: FollowVerdict): FollowVerdict => v;
+
+  it('keeps only entries with positive evidence (found kind:3 + 0 follows)', () => {
+    const input = registry({
+      bot: { mutedAt: 100 },
+      legit: { mutedAt: 200 },
+      legit2: { mutedAt: 300 },
+    });
+    const { registry: out, dropped } = applyStrictMigration(input, {
+      bot: verdict({
+        status: 'does-not-follow',
+        theirFollowCount: 0,
+      } as FollowVerdict),
+      legit: verdict({
+        status: 'follows',
+        theirFollowCount: 5,
+      } as FollowVerdict),
+      legit2: verdict({
+        status: 'does-not-follow',
+        theirFollowCount: 42,
+      } as FollowVerdict),
+    });
+    expect(Object.keys(out.sus)).toEqual(['bot']);
+    expect(dropped.sort()).toEqual(['legit', 'legit2']);
+  });
+
+  it('drops entries with no verdict and unknown verdicts (no positive evidence)', () => {
+    const input = registry({ a: { mutedAt: 1 }, b: { mutedAt: 2 } });
+    const { registry: out, dropped } = applyStrictMigration(input, {
+      b: verdict({ status: 'unknown', reason: 'no-event' } as FollowVerdict),
+    });
+    expect(out.sus).toEqual({});
+    expect(dropped.sort()).toEqual(['a', 'b']);
+  });
+
+  it('never drops manual entries (explicit user intent)', () => {
+    const input = registry({
+      manual: { mutedAt: 1, manual: true },
+      auto: { mutedAt: 2 },
+    });
+    const { registry: out, dropped } = applyStrictMigration(input, {});
+    expect(Object.keys(out.sus)).toEqual(['manual']);
+    expect(dropped).toEqual(['auto']);
+  });
+
+  it('never touches the whitelist', () => {
+    const input = registry({ a: { mutedAt: 1 } }, ['a', 'b']);
+    const { registry: out } = applyStrictMigration(input, {});
+    expect(out.whitelist).toEqual(['a', 'b']);
+  });
+
+  it('stamps surviving entries with the criteria version', () => {
+    const input = registry({ a: { mutedAt: 1 } });
+    const { registry: out } = applyStrictMigration(input, {
+      a: verdict({
+        status: 'does-not-follow',
+        theirFollowCount: 0,
+      } as FollowVerdict),
+    });
+    expect(out.sus['a']?.criteria).toBe(SUS_CRITERIA_VERSION);
+  });
+
+  it('keeps already-validated entries without re-verifying (no verdict needed)', () => {
+    const input = registry({
+      fresh: { mutedAt: 1, criteria: SUS_CRITERIA_VERSION },
+      legacy: { mutedAt: 2 },
+    });
+    const { registry: out, dropped } = applyStrictMigration(input, {});
+    expect(out.sus['fresh']).toBeDefined();
+    expect(dropped).toEqual(['legacy']);
   });
 });

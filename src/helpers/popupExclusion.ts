@@ -59,3 +59,20 @@ export function releasePopup(id: string): void {
     if (i > idx) claim.close();
   }
 }
+
+/**
+ * Close EVERY open popup (outermost first, each claim's own close runs —
+ * the close path's release() is a no-op by then, same as claimPopup's
+ * splice-before-close). The central view-switch takedown: a popup whose
+ * owning view went away must never ride along into the next view (the
+ * SNV zap-pill ghost, 2026-11-30). Callers: FocusStage.open / close /
+ * closeDetachedDetail — every object switch, object close and detail
+ * unwind passes through one of them.
+ */
+export function closeAllPopups(): void {
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const claim = stack[i]!;
+    stack.splice(i, 1);
+    claim.close();
+  }
+}

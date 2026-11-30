@@ -9,6 +9,8 @@
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { AuthService } from '../../services/AuthService';
 import { ModuleLoader } from '../../core/ModuleLoader';
+import { Tooltip } from '../ui/Tooltip';
+import { _ } from '../../i18n';
 import type { DMsModuleApi } from '../../modules/dms/contracts';
 
 export class DMBadgeManager {
@@ -16,6 +18,10 @@ export class DMBadgeManager {
   private authService: AuthService;
   private badgeElement: HTMLElement | null = null;
   private subscriptionIds: string[] = [];
+  /** SP tooltip disposer — set while the diode shows "SP", torn down on
+   *  every state change and in destroy() (the tooltip target is the row,
+   *  which outlives individual state flips). */
+  private spamTooltipDisposer: (() => void) | null = null;
 
   constructor(
     badgeElement: HTMLElement,
@@ -76,13 +82,16 @@ export class DMBadgeManager {
         this.badgeElement.textContent = 'SP'; // i18n-ok — language-neutral abbreviation, like the 99+ cap
         this.badgeElement.classList.add(this.spamClass);
         this.show();
+        this.attachSpamTooltip();
       } else if (unreadTotal > 0) {
         this.badgeElement.textContent =
           unreadTotal > 99 ? '99+' : unreadTotal.toString();
         this.badgeElement.classList.remove(this.spamClass);
         this.show();
+        this.detachSpamTooltip();
       } else {
         this.hide();
+        this.detachSpamTooltip();
       }
     } catch {
       this.hide();
@@ -111,8 +120,31 @@ export class DMBadgeManager {
     void this.updateBadgeCount();
   }
 
+  /**
+   * "You got spam 🙂" hint on the row carrying the SP diode (sidebar
+   * Messages link + the FV trio rows — the same manager drives both).
+   * Attached while the SP state holds, disposed on every other state.
+   * Target: the row button when the diode lives inside one (trio rows);
+   * the object panel itself otherwise (the SV diode sits directly under
+   * main.focus-content). The diode span can never be the target — the
+   * atom sets pointer-events: none.
+   */
+  private attachSpamTooltip(): void {
+    if (this.spamTooltipDisposer || !this.badgeElement) return;
+    const row =
+      this.badgeElement.closest('button') ?? this.badgeElement.parentElement;
+    if (!row) return;
+    this.spamTooltipDisposer = Tooltip.attach(row, _('You got spam 🙂'));
+  }
+
+  private detachSpamTooltip(): void {
+    this.spamTooltipDisposer?.();
+    this.spamTooltipDisposer = null;
+  }
+
   public destroy(): void {
     this.subscriptionIds.forEach(id => this.eventBus.off(id));
     this.subscriptionIds = [];
+    this.detachSpamTooltip();
   }
 }

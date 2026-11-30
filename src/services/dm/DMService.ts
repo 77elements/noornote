@@ -2234,6 +2234,8 @@ export class DMService {
     // 'sus-spam:changed' event repaints the view when a verdict lands.
     const susSpam = SusSpamService.getInstance();
     const isSus = (pubkey: string) => susSpam.isSus(pubkey);
+    // One-time strict-criteria migration (legacy false-positive sweep).
+    void susSpam.migrateIfNeeded();
     if (filter === 'unknown') {
       for (const c of allConversations) {
         if (
