@@ -12014,7 +12014,7 @@ msgstr "Social min."
 
 #: src/shell/focusStage.ts:3264
 msgid "Workspace"
-msgstr "Workspace"
+msgstr "Arbeitsfläche"
 
 #: src/shell/focusObjectSets.ts:85
 msgid "Everything"
@@ -12176,7 +12176,7 @@ msgstr "Social max."
 
 #: src/shell/focusObjectSets.ts:67
 msgid "Other Stuff"
-msgstr "Other Stuff"
+msgstr "Anderes Zeugs"
 
 #: src/components/settings/RelaySettingsSection.ts:437
 msgid "Unhide DM object on start page to activate inbox relays"

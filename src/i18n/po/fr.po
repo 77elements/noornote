@@ -11505,7 +11505,7 @@ msgstr ""
 
 #: src/shell/focusStage.ts:3264
 msgid "Workspace"
-msgstr ""
+msgstr "Espace de travail"
 
 #: src/shell/focusObjectSets.ts:85
 msgid "Everything"
@@ -11662,7 +11662,7 @@ msgstr ""
 
 #: src/shell/focusObjectSets.ts:67
 msgid "Other Stuff"
-msgstr ""
+msgstr "Autres trucs"
 
 #: src/components/settings/RelaySettingsSection.ts:437
 msgid "Unhide DM object on start page to activate inbox relays"
