@@ -69,10 +69,11 @@ export interface FocusListTabSurfaceConfig {
   /**
    * List type for the on-open pull (`AutoSyncService.syncListOnOpen`) —
    * the Focus UI pauses startup/periodic list sync, so the surface open
-   * is the v1→v2 pull trigger. Omitted by surfaces without relay-sync
-   * semantics (bookmarks: fetched on profile mount).
+   * is the v1→v2 pull trigger. ALL FOUR list surfaces wire this: with
+   * auto-triggers paused, a surface without it never pulls (bookmarks
+   * shipped without one — 2026-11-30, see docs/features/lists.md).
    */
-  syncListType?: 'follows' | 'mutes' | 'tribes';
+  syncListType?: 'follows' | 'mutes' | 'tribes' | 'bookmarks';
   /**
    * List identity for the ED-b list-sync panel — the surface registers
    * the mounted manager in the ListSyncMode bridge on attach and
