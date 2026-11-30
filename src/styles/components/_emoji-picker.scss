@@ -158,7 +158,12 @@
 .emoji-picker-custom .tabs .tab .custom-emoji {
   height: 1.2em;
   width: auto;
-  max-width: 100%;
+  // NO percentage max-width here: the tab button is shrink-to-fit (its
+  // width comes from the img alone), so max-width:100% resolves against
+  // the img's own contribution → circular → the img collapses to 0 width
+  // (blank tab, 2026-11-30). An em cap keeps wide assets bounded without
+  // the circularity.
+  max-width: 1.2em;
   display: block;
 }
 
