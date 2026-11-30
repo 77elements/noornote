@@ -38,6 +38,13 @@ export const bookmarksSurface = (): Promise<FocusDomainSurface> =>
       innerHTML: `<div class="bookmarks-empty-state"><p>${_('Enable Bookmarks in Settings.')}</p></div>`,
     },
     listType: 'bookmarks',
+    // On-open pull — same contract as follows/mutes/tribes: with the
+    // startup/periodic sync paused under v2, opening the object IS the
+    // relay pull. (The profile's Portfolio fetch is a different feature
+    // and never pulled the list itself — before 2026-11-30 this surface
+    // had no pull at all and a fresh/remote-only bookmark set stayed
+    // empty until a manual sync button.)
+    syncListType: 'bookmarks',
     // The "+ New" dropdown (folder/bookmark) rides the fv-header's
     // __action cell instead of the in-content header row.
     headerLeadSelector: '[data-list-header-dropdown]',
