@@ -64,41 +64,13 @@
     text-overflow: ellipsis;
   }
 
-  .actions {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: calc($gap / 4);
-  }
+  // The Move+Delete pair: structure from the .l-row--end-pair molecule
+  // (right-aligned, 0.5rem gap). Both buttons render as the identical
+  // shared v2 circle — no card-side styles at all.
 
-  button.delete {
-    display: grid;
-    place-content: center;
-    width: 32px;
-    height: 32px;
-    background: none;
-    border: none;
-    border-radius: $radius-xl;
-    color: $color-red;
-    cursor: pointer;
-    transition: $transition-colors;
-    opacity: 0.6;
-
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    &:hover {
-      background: $bg-error;
-      opacity: 1;
-    }
-  }
-
-  // Match the Move trigger to the Delete button's footprint so the two icons
-  // line up at equal height. Keeps the btn--secondary pill border (matches
-  // the Bookmark cards' Move trigger look).
-  @include move-trigger-badge(32px);
+  // The Move trigger itself is the shared v2 circle (btn-v2--circle on
+  // MoveDropdown's button) — no card-side trigger styles anymore.
+  @include card-private-badge;
 }
 
 // Drag placeholder

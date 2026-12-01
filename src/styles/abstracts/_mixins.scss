@@ -319,27 +319,10 @@
   }
 }
 
-// Move-trigger + private badge pair shared by bookmark/tribe cards.
-@mixin move-trigger-badge($size: 28px) {
-  .actions > span.move > .move-dropdown__trigger {
-    width: $size;
-    height: $size;
-    padding: 0;
-    background: none;
-    color: var(--color-5);
-    opacity: 0.6;
-
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    &:hover {
-      background: var(--color-2);
-      opacity: 1;
-    }
-  }
-
+// Private badge pinned to bookmark/tribe cards. (The Move trigger next
+// to it is the shared v2 circle — btn-v2--circle on MoveDropdown's
+// button, no card-side styles.)
+@mixin card-private-badge {
   .private-badge {
     position: absolute;
     top: calc($gap / 2);

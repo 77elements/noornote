@@ -8,17 +8,6 @@
 @use '../base/typography' as *;
 
 .move-dropdown {
-  &__trigger {
-    display: inline-grid;
-    place-content: center;
-    padding: 2px 4px;
-    line-height: 1;
-
-    svg {
-      display: block;
-    }
-  }
-
   &__menu {
     position: fixed;
     z-index: 1001;

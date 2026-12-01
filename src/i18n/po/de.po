@@ -258,8 +258,8 @@ msgstr "Artikel"
 
 #: src/addons/addonI18n.ts:18
 #: src/addons/bookmarks/BookmarksAddonView.ts:122
-#: src/lists/bookmarks.ts:4633
-#: src/lists/bookmarks.ts:4669
+#: src/lists/bookmarks.ts:4635
+#: src/lists/bookmarks.ts:4671
 #: src/shell/focusDomains.ts:409
 msgid "Bookmarks"
 msgstr "Lesezeichen"
@@ -330,8 +330,8 @@ msgid "Timeline"
 msgstr "Timeline"
 
 #: src/addons/addonI18n.ts:20
-#: src/lists/tribes.ts:2372
-#: src/lists/tribes.ts:2389
+#: src/lists/tribes.ts:2373
+#: src/lists/tribes.ts:2390
 #: src/shell/focusDomains.ts:420
 msgid "Tribes"
 msgstr "Tribes"
@@ -376,10 +376,10 @@ msgstr "Tribes"
 #: src/helpers/datePickerModal.ts:188
 #: src/helpers/datePickerModal.ts:329
 #: src/helpers/datePickerModal.ts:90
-#: src/lists/bookmarks.ts:3930
-#: src/lists/bookmarks.ts:4106
-#: src/lists/tribes.ts:2735
-#: src/lists/tribes.ts:2932
+#: src/lists/bookmarks.ts:3932
+#: src/lists/bookmarks.ts:4108
+#: src/lists/tribes.ts:2736
+#: src/lists/tribes.ts:2933
 #: src/services/AuthService.ts:840
 #: src/services/ModalService.ts:191
 #: src/services/ModalService.ts:246
@@ -408,7 +408,7 @@ msgstr "Download"
 
 #: src/components/modals/EditFolderModal.ts:56
 #: src/components/modals/NewFolderModal.ts:53
-#: src/lists/bookmarks.ts:3922
+#: src/lists/bookmarks.ts:3924
 msgid "Enter folder name..."
 msgstr "Ordnernamen eingeben…"
 
@@ -452,8 +452,8 @@ msgstr "Ordner umbenennen"
 #: src/addons/note-taking/NoteEditorModal.ts:93
 #: src/components/modals/EditFolderModal.ts:65
 #: src/components/settings/NotificationPrioritySection.ts:163
-#: src/lists/bookmarks.ts:3933
-#: src/lists/bookmarks.ts:4109
+#: src/lists/bookmarks.ts:3935
+#: src/lists/bookmarks.ts:4111
 msgid "Save"
 msgstr "Speichern"
 
@@ -871,7 +871,9 @@ msgstr "Buchung bestätigen"
 #: src/components/views/MessagesView.ts:796
 #: src/components/views/MessagesView.ts:841
 #: src/components/views/MessagesView.ts:902
-#: src/lists/tribes.ts:2736
+#: src/lists/bookmarks.ts:3631
+#: src/lists/tribes.ts:2737
+#: src/lists/tribes.ts:3714
 #: src/services/ModalService.ts:245
 msgid "Delete"
 msgstr "Löschen"
@@ -1067,8 +1069,8 @@ msgstr "Beschreibe deine Medien…"
 #: src/addons/follow-packs/FollowPackManager.ts:584
 #: src/addons/nostr-majlis/DhikrModal.ts:71
 #: src/components/views/VideoEditorView.ts:186
-#: src/lists/bookmarks.ts:3900
-#: src/lists/bookmarks.ts:4092
+#: src/lists/bookmarks.ts:3902
+#: src/lists/bookmarks.ts:4094
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -1425,7 +1427,7 @@ msgstr "Ablenkungsfreies Schreiben (Esc zum Verlassen)"
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:593
 #: src/components/ui/note-rendering/EmojiPackRenderer.ts:97
 #: src/components/views/ArticleEditorView.ts:360
-#: src/lists/bookmarks.ts:3371
+#: src/lists/bookmarks.ts:3372
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -1502,7 +1504,7 @@ msgstr "Entwurf speichern"
 
 #: src/components/profile/ProfileEditor.ts:122
 #: src/components/views/ArticleEditorView.ts:1229
-#: src/lists/bookmarks.ts:5539
+#: src/lists/bookmarks.ts:5541
 #: src/lists/follows.ts:1861
 #: src/lists/mutes.ts:2000
 msgid "Saving..."
@@ -1780,7 +1782,7 @@ msgstr "Artikel-Benachrichtigungen deaktiviert"
 
 #: src/components/ui/InteractionStatusLine.ts:338
 #: src/components/ui/NoteMenu.ts:179
-#: src/lists/bookmarks.ts:4658
+#: src/lists/bookmarks.ts:4660
 msgid "Bookmark"
 msgstr "Lesezeichen"
 
@@ -1832,7 +1834,7 @@ msgstr "Editor konnte nicht geöffnet werden"
 #: src/addons/marketplace/ListingView.ts:318
 #: src/components/ui/InteractionStatusLine.ts:632
 #: src/components/ui/NoteMenu.ts:836
-#: src/lists/bookmarks.ts:5026
+#: src/lists/bookmarks.ts:5028
 msgid "Failed to update bookmark"
 msgstr "Lesezeichen konnte nicht aktualisiert werden"
 
@@ -2040,8 +2042,8 @@ msgstr "Zu deinem Kalender hinzugefügt"
 #: src/components/ui/UserStatus.ts:104
 #: src/components/ui/UserStatus.ts:92
 #: src/components/user-search/userSearchRows.ts:17
-#: src/lists/bookmarks.ts:3264
-#: src/lists/bookmarks.ts:3463
+#: src/lists/bookmarks.ts:3265
+#: src/lists/bookmarks.ts:3464
 msgid "Anonymous"
 msgstr "Anonym"
 
@@ -2163,7 +2165,7 @@ msgid "Font Size"
 msgstr "Schriftgröße"
 
 #: src/components/ui/note-rendering/GitEventRenderer.ts:160
-#: src/lists/bookmarks.ts:3793
+#: src/lists/bookmarks.ts:3795
 msgid "Git Issue"
 msgstr "Git Issue"
 
@@ -2188,7 +2190,7 @@ msgid "Invalid repost (no event reference)"
 msgstr "Ungültiger Repost (keine Event-Referenz)"
 
 #: src/components/ui/ThreadContextIndicator.ts:230
-#: src/lists/bookmarks.ts:3326
+#: src/lists/bookmarks.ts:3327
 msgid "Listing"
 msgstr "Listing"
 
@@ -2230,12 +2232,11 @@ msgid "Missing secret"
 msgstr "Secret fehlt"
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:738
-#: src/components/ui/MoveDropdown.ts:104
+#: src/components/ui/MoveDropdown.ts:113
 msgid "Move to"
 msgstr "Verschieben nach"
 
-#: src/components/ui/MoveDropdown.ts:68
-#: src/components/ui/MoveDropdown.ts:70
+#: src/components/ui/MoveDropdown.ts:74
 msgid "Move to..."
 msgstr "Verschieben nach…"
 
@@ -4609,7 +4610,7 @@ msgid "No Internet Connection"
 msgstr "Keine Internetverbindung"
 
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:109
-#: src/lists/bookmarks.ts:3344
+#: src/lists/bookmarks.ts:3345
 msgid "Note"
 msgstr "Notiz"
 
@@ -4863,7 +4864,7 @@ msgid "+ New event calendar"
 msgstr "+ Neuer Ereigniskalender"
 
 #: src/addons/calendar/CalendarGridView.ts:377
-#: src/components/ui/note-rendering/BadgeAwardRenderer.ts:202
+#: src/components/ui/note-rendering/BadgeAwardRenderer.ts:218
 msgid "+%s more"
 msgstr "+%s weitere"
 
@@ -5090,7 +5091,7 @@ msgid "Bookmark read-state sync enabled"
 msgstr "Lesestatus-Sync für Bookmarks aktiviert"
 
 #: src/addons/marketplace/ListingView.ts:299
-#: src/lists/bookmarks.ts:4935
+#: src/lists/bookmarks.ts:4937
 msgid "Bookmark removed"
 msgstr "Bookmark entfernt"
 
@@ -6494,7 +6495,7 @@ msgid "Please select an image file"
 msgstr "Bitte eine Bilddatei auswählen"
 
 #: src/addons/scheduled-posts/ScheduledPostsList.ts:109
-#: src/lists/bookmarks.ts:3771
+#: src/lists/bookmarks.ts:3773
 msgid "Poll"
 msgstr "Umfrage"
 
@@ -6712,8 +6713,8 @@ msgstr "Erinnerung: %s"
 
 #: src/addons/marketplace/ListingView.ts:131
 #: src/addons/marketplace/ListingView.ts:304
-#: src/lists/bookmarks.ts:3285
-#: src/lists/bookmarks.ts:3376
+#: src/lists/bookmarks.ts:3286
+#: src/lists/bookmarks.ts:3377
 msgid "Remove bookmark"
 msgstr "Bookmark entfernen"
 
@@ -7626,7 +7627,7 @@ msgstr "Löschung wird im Hintergrund übertragen …"
 msgid "Browse, create and share curated follow packs."
 msgstr "Stöbere in kuratierten Follow-Packs, erstelle und teile eigene."
 
-#: src/components/ui/note-rendering/BadgeAwardRenderer.ts:147
+#: src/components/ui/note-rendering/BadgeAwardRenderer.ts:150
 #: src/components/ui/note-rendering/BadgeDefinitionRenderer.ts:106
 #: src/components/ui/note-rendering/CommunityDefinitionRenderer.ts:164
 #: src/components/views/AboutView.ts:138
@@ -8826,13 +8827,13 @@ msgstr "Verdiente Zaps"
 msgid "Zaps sent"
 msgstr "Gesendete Zaps"
 
-#: src/lists/tribes.ts:2918
+#: src/lists/tribes.ts:2919
 msgid "@alice, @bob, @charlie..."
 msgstr "@alice, @bob, @charlie …"
 
 #: src/components/bookmarks/FolderCard.ts:180
 #: src/components/bookmarks/FolderCard.ts:66
-#: src/lists/bookmarks.ts:5254
+#: src/lists/bookmarks.ts:5256
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s Element"
@@ -8844,7 +8845,7 @@ msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] "%s Benutzer folgt <strong>%s</strong>"
 msgstr[1] "%s Benutzer folgen <strong>%s</strong>"
 
-#: src/lists/bookmarks.ts:3967
+#: src/lists/bookmarks.ts:3969
 msgid "+ Create new folder..."
 msgstr "+ Neuen Ordner erstellen …"
 
@@ -8859,11 +8860,11 @@ msgstr[1] "<strong>%s</strong> folgt %s Benutzern"
 msgid "🔒 Private"
 msgstr "🔒 Privat"
 
-#: src/lists/tribes.ts:2935
+#: src/lists/tribes.ts:2936
 msgid "Add Members"
 msgstr "Mitglieder hinzufügen"
 
-#: src/lists/tribes.ts:2944
+#: src/lists/tribes.ts:2945
 msgid "Add Members to Tribe"
 msgstr "Mitglieder zum Tribe hinzufügen"
 
@@ -8872,13 +8873,13 @@ msgstr "Mitglieder zum Tribe hinzufügen"
 msgid "Add private note"
 msgstr "Private Notiz hinzufügen"
 
-#: src/lists/tribes.ts:3068
+#: src/lists/tribes.ts:3069
 msgid "Added %s member"
 msgid_plural "Added %s members"
 msgstr[0] "%s Mitglied hinzugefügt"
 msgstr[1] "%s Mitglieder hinzugefügt"
 
-#: src/lists/tribes.ts:3250
+#: src/lists/tribes.ts:3251
 msgid "Already up to date with relays"
 msgstr "Bereits auf dem Stand der Relays"
 
@@ -8886,19 +8887,19 @@ msgstr "Bereits auf dem Stand der Relays"
 msgid "Backup list to file"
 msgstr "Liste in Datei sichern"
 
-#: src/lists/bookmarks.ts:5344
+#: src/lists/bookmarks.ts:5346
 msgid "Bookmark created"
 msgstr "Bookmark erstellt"
 
-#: src/lists/bookmarks.ts:5022
+#: src/lists/bookmarks.ts:5024
 msgid "Bookmark updated"
 msgstr "Bookmark aktualisiert"
 
-#: src/lists/bookmarks.ts:5525
+#: src/lists/bookmarks.ts:5527
 msgid "Bookmarks published successfully"
 msgstr "Bookmarks veröffentlicht"
 
-#: src/lists/bookmarks.ts:3809
+#: src/lists/bookmarks.ts:3811
 msgid "Closed"
 msgstr "Geschlossen"
 
@@ -8906,48 +8907,48 @@ msgstr "Geschlossen"
 msgid "Content unavailable"
 msgstr "Inhalt nicht verfügbar"
 
-#: src/lists/tribes.ts:2729
+#: src/lists/tribes.ts:2730
 msgid "Delete Tribe"
 msgstr "Tribe löschen"
 
-#: src/lists/tribes.ts:2726
+#: src/lists/tribes.ts:2727
 msgid "Delete tribe \"%s\"?"
 msgstr "Tribe „%s“ löschen?"
 
 #: src/components/profile/ProfileArticlesCarousel.ts:203
-#: src/lists/bookmarks.ts:3810
+#: src/lists/bookmarks.ts:3812
 msgid "Draft"
 msgstr "Entwurf"
 
-#: src/lists/tribes.ts:3494
+#: src/lists/tribes.ts:3495
 msgid "Edit ›"
 msgstr "Bearbeiten ›"
 
-#: src/lists/bookmarks.ts:3370
+#: src/lists/bookmarks.ts:3371
 msgid "Edit bookmark"
 msgstr "Bookmark bearbeiten"
 
-#: src/lists/bookmarks.ts:4056
+#: src/lists/bookmarks.ts:4058
 msgid "Edit Bookmark"
 msgstr "Bookmark bearbeiten"
 
-#: src/lists/tribes.ts:3080
+#: src/lists/tribes.ts:3081
 msgid "Failed to add members"
 msgstr "Mitglieder konnten nicht hinzugefügt werden"
 
-#: src/lists/bookmarks.ts:5351
+#: src/lists/bookmarks.ts:5353
 msgid "Failed to create bookmark"
 msgstr "Bookmark konnte nicht erstellt werden"
 
-#: src/lists/bookmarks.ts:5281
+#: src/lists/bookmarks.ts:5283
 msgid "Failed to create folder"
 msgstr "Ordner konnte nicht erstellt werden"
 
-#: src/lists/bookmarks.ts:5196
+#: src/lists/bookmarks.ts:5198
 msgid "Failed to delete folder"
 msgstr "Ordner konnte nicht gelöscht werden"
 
-#: src/lists/tribes.ts:2837
+#: src/lists/tribes.ts:2838
 msgid "Failed to delete tribe"
 msgstr "Tribe konnte nicht gelöscht werden"
 
@@ -8963,7 +8964,7 @@ msgstr "Folgen fehlgeschlagen"
 msgid "Failed to load"
 msgstr "Laden fehlgeschlagen"
 
-#: src/lists/bookmarks.ts:4491
+#: src/lists/bookmarks.ts:4493
 msgid "Failed to load bookmarks"
 msgstr "Bookmarks konnten nicht geladen werden"
 
@@ -8975,35 +8976,35 @@ msgstr "Folgungen konnten nicht geladen werden"
 msgid "Failed to load mute list"
 msgstr "Mute-Liste konnte nicht geladen werden"
 
-#: src/lists/tribes.ts:2251
+#: src/lists/tribes.ts:2252
 msgid "Failed to load tribes"
 msgstr "Tribes konnten nicht geladen werden"
 
-#: src/lists/bookmarks.ts:5259
+#: src/lists/bookmarks.ts:5261
 msgid "Failed to move bookmark"
 msgstr "Bookmark konnte nicht verschoben werden"
 
-#: src/lists/tribes.ts:2883
+#: src/lists/tribes.ts:2884
 msgid "Failed to move member"
 msgstr "Mitglied konnte nicht verschoben werden"
 
-#: src/lists/bookmarks.ts:5533
+#: src/lists/bookmarks.ts:5535
 #: src/lists/follows.ts:1852
 #: src/lists/mutes.ts:1584
 #: src/lists/mutes.ts:1994
-#: src/lists/tribes.ts:3268
+#: src/lists/tribes.ts:3269
 msgid "Failed to publish to relays"
 msgstr "Veröffentlichen zu Relays fehlgeschlagen"
 
-#: src/lists/bookmarks.ts:4960
+#: src/lists/bookmarks.ts:4962
 msgid "Failed to remove bookmark"
 msgstr "Bookmark konnte nicht entfernt werden"
 
-#: src/lists/tribes.ts:2642
+#: src/lists/tribes.ts:2643
 msgid "Failed to remove member"
 msgstr "Mitglied konnte nicht entfernt werden"
 
-#: src/lists/bookmarks.ts:5112
+#: src/lists/bookmarks.ts:5114
 msgid "Failed to rename folder"
 msgstr "Ordner konnte nicht umbenannt werden"
 
@@ -9017,17 +9018,17 @@ msgstr "Wiederherstellung fehlgeschlagen: %s"
 msgid "Failed to save"
 msgstr "Speichern fehlgeschlagen"
 
-#: src/lists/bookmarks.ts:5548
+#: src/lists/bookmarks.ts:5550
 #: src/lists/mutes.ts:1599
-#: src/lists/tribes.ts:3286
+#: src/lists/tribes.ts:3287
 msgid "Failed to save to file"
 msgstr "Speichern in Datei fehlgeschlagen"
 
-#: src/lists/bookmarks.ts:5515
+#: src/lists/bookmarks.ts:5517
 #: src/lists/follows.ts:1837
 #: src/lists/mutes.ts:1574
 #: src/lists/mutes.ts:1983
-#: src/lists/tribes.ts:3254
+#: src/lists/tribes.ts:3255
 msgid "Failed to sync from relays"
 msgstr "Sync von Relays fehlgeschlagen"
 
@@ -9051,11 +9052,11 @@ msgstr "Thread-Stummschaltung konnte nicht aufgehoben werden"
 msgid "Failed to unmute user"
 msgstr "Stummschaltung konnte nicht aufgehoben werden"
 
-#: src/lists/bookmarks.ts:5434
+#: src/lists/bookmarks.ts:5436
 #: src/lists/follows.ts:1766
 #: src/lists/mutes.ts:1527
 #: src/lists/mutes.ts:1936
-#: src/lists/tribes.ts:3143
+#: src/lists/tribes.ts:3144
 msgid "Fetching from relays..."
 msgstr "Wird von Relays abgerufen …"
 
@@ -9065,17 +9066,17 @@ msgstr ""
 "Datei ist leer. Nutze „Von Relays synchronisieren“, um deine Mutes "
 "wiederherzustellen."
 
-#: src/lists/tribes.ts:948
+#: src/lists/tribes.ts:949
 msgid "File is empty. Use \"Sync from Relays\" to restore your tribes."
 msgstr ""
 "Datei ist leer. Nutze „Von Relays synchronisieren“, um deine Tribes "
 "wiederherzustellen."
 
-#: src/lists/bookmarks.ts:5668
+#: src/lists/bookmarks.ts:5670
 #: src/lists/follows.ts:1962
 #: src/lists/mutes.ts:1670
 #: src/lists/mutes.ts:2080
-#: src/lists/tribes.ts:3405
+#: src/lists/tribes.ts:3406
 msgid "File is identical to current list"
 msgstr "Datei ist identisch zur aktuellen Liste"
 
@@ -9084,15 +9085,15 @@ msgstr "Datei ist identisch zur aktuellen Liste"
 msgid "Filter by name..."
 msgstr "Nach Name filtern …"
 
-#: src/lists/bookmarks.ts:4653
+#: src/lists/bookmarks.ts:4655
 msgid "Folder"
 msgstr "Ordner"
 
-#: src/lists/bookmarks.ts:5190
+#: src/lists/bookmarks.ts:5192
 msgid "Folder deleted, bookmarks moved to root"
 msgstr "Ordner gelöscht, Bookmarks nach Hauptebene verschoben"
 
-#: src/lists/bookmarks.ts:5108
+#: src/lists/bookmarks.ts:5110
 msgid "Folder renamed"
 msgstr "Ordner umbenannt"
 
@@ -9122,20 +9123,20 @@ msgstr "Folge …"
 msgid "Follows published successfully"
 msgstr "Folgelist veröffentlicht"
 
-#: src/lists/bookmarks.ts:3320
+#: src/lists/bookmarks.ts:3321
 msgid "Hashtag"
 msgstr "Hashtag"
 
-#: src/lists/bookmarks.ts:3776
+#: src/lists/bookmarks.ts:3778
 msgid "Highlight"
 msgstr "Highlight"
 
-#: src/lists/bookmarks.ts:3776
+#: src/lists/bookmarks.ts:3778
 msgid "Highlight: %s"
 msgstr "Highlight: %s"
 
-#: src/lists/bookmarks.ts:3894
-#: src/lists/bookmarks.ts:4085
+#: src/lists/bookmarks.ts:3896
+#: src/lists/bookmarks.ts:4087
 msgid "https://..."
 msgstr "https:// …"
 
@@ -9143,11 +9144,11 @@ msgstr "https:// …"
 msgid "Last: %s"
 msgstr "Zuletzt: %s"
 
-#: src/lists/bookmarks.ts:3328
+#: src/lists/bookmarks.ts:3329
 msgid "Live Stream"
 msgstr "Livestream"
 
-#: src/lists/bookmarks.ts:4481
+#: src/lists/bookmarks.ts:4483
 msgid "Loading bookmarks..."
 msgstr "Lade Bookmarks …"
 
@@ -9165,12 +9166,12 @@ msgstr "Lade Follows …"
 msgid "Loading mute list..."
 msgstr "Lade Mute-Liste …"
 
-#: src/lists/tribes.ts:2238
+#: src/lists/tribes.ts:2239
 msgid "Loading tribes..."
 msgstr "Lade Tribes …"
 
-#: src/lists/bookmarks.ts:5500
-#: src/lists/bookmarks.ts:5653
+#: src/lists/bookmarks.ts:5502
+#: src/lists/bookmarks.ts:5655
 msgid "Local bookmarks pushed to relays"
 msgstr "Lokale Bookmarks zu Relays übertragen"
 
@@ -9186,12 +9187,12 @@ msgstr "Lokale Folgelist zu Relays übertragen"
 msgid "Local mutes pushed to relays"
 msgstr "Lokale Mutes zu Relays übertragen"
 
-#: src/lists/tribes.ts:3219
-#: src/lists/tribes.ts:3383
+#: src/lists/tribes.ts:3220
+#: src/lists/tribes.ts:3384
 msgid "Local tribes pushed to relays"
 msgstr "Lokale Tribes zu Relays übertragen"
 
-#: src/lists/bookmarks.ts:4474
+#: src/lists/bookmarks.ts:4476
 msgid "Log in to see your bookmarks"
 msgstr "Melde dich an, um deine Bookmarks zu sehen"
 
@@ -9199,7 +9200,7 @@ msgstr "Melde dich an, um deine Bookmarks zu sehen"
 msgid "Log in to see your follows"
 msgstr "Melde dich an, um deine Folgungen zu sehen"
 
-#: src/lists/tribes.ts:2230
+#: src/lists/tribes.ts:2231
 msgid "Log in to see your tribes"
 msgstr "Melde dich an, um deine Tribes zu sehen"
 
@@ -9211,19 +9212,19 @@ msgstr ""
 "Verwalte stummgeschaltete Benutzer und Threads. Stummgeschaltete Inhalte "
 "erscheinen nicht in deiner Timeline oder deinen Mitteilungen."
 
-#: src/lists/tribes.ts:2382
+#: src/lists/tribes.ts:2383
 msgid "Member"
 msgstr "Mitglied"
 
-#: src/lists/tribes.ts:2618
+#: src/lists/tribes.ts:2619
 msgid "Member removed"
 msgstr "Mitglied entfernt"
 
-#: src/lists/tribes.ts:2914
+#: src/lists/tribes.ts:2915
 msgid "Members (@username, comma-separated)"
 msgstr "Mitglieder (@benutzername, kommagetrennt)"
 
-#: src/lists/tribes.ts:2854
+#: src/lists/tribes.ts:2855
 msgid "Members must be in a tribe"
 msgstr "Mitglieder müssen in einem Tribe sein"
 
@@ -9235,24 +9236,24 @@ msgstr "%s aus Datei zusammengeführt und zu Relays synchronisiert"
 msgid "Merged %s new follows and synced to relays"
 msgstr "%s neue Folgungen zusammengeführt und zu Relays synchronisiert"
 
-#: src/lists/tribes.ts:3359
+#: src/lists/tribes.ts:3360
 msgid "Merged and synced to file + relays"
 msgstr "Zusammengeführt und zu Datei + Relays synchronisiert"
 
-#: src/lists/tribes.ts:3193
+#: src/lists/tribes.ts:3194
 msgid "Merged and synced to relays"
 msgstr "Zusammengeführt und zu Relays synchronisiert"
 
-#: src/lists/bookmarks.ts:5486
+#: src/lists/bookmarks.ts:5488
 msgid "Merged bookmarks and synced to relays"
 msgstr "Bookmarks zusammengeführt und zu Relays synchronisiert"
 
-#: src/lists/bookmarks.ts:3641
+#: src/lists/bookmarks.ts:3643
 msgid "Move bookmark"
 msgstr "Bookmark verschieben"
 
-#: src/lists/bookmarks.ts:5238
-#: src/lists/tribes.ts:2879
+#: src/lists/bookmarks.ts:5240
+#: src/lists/tribes.ts:2880
 msgid "Moved to %s"
 msgstr "Verschoben nach %s"
 
@@ -9278,15 +9279,15 @@ msgstr "Stummgeschaltete Benutzer"
 msgid "Never"
 msgstr "Nie"
 
-#: src/lists/bookmarks.ts:3862
+#: src/lists/bookmarks.ts:3864
 msgid "New Bookmark"
 msgstr "Neues Bookmark"
 
-#: src/lists/bookmarks.ts:3917
+#: src/lists/bookmarks.ts:3919
 msgid "New folder name"
 msgstr "Neuer Ordnername"
 
-#: src/lists/bookmarks.ts:4742
+#: src/lists/bookmarks.ts:4744
 msgid "No bookmarks yet"
 msgstr "Noch keine Bookmarks"
 
@@ -9298,7 +9299,7 @@ msgstr "Keine Folgenden gefunden"
 msgid "No follows yet"
 msgstr "Noch keine Folgungen"
 
-#: src/lists/tribes.ts:3076
+#: src/lists/tribes.ts:3077
 msgid "No members added"
 msgstr "Keine Mitglieder hinzugefügt"
 
@@ -9310,48 +9311,48 @@ msgstr "Keine stummgeschalteten Inhalte"
 msgid "No muted users or threads"
 msgstr "Keine stummgeschalteten Benutzer oder Threads"
 
-#: src/lists/tribes.ts:2453
+#: src/lists/tribes.ts:2454
 msgid "No tribe members yet"
 msgstr "Noch keine Tribe-Mitglieder"
 
-#: src/lists/tribes.ts:2971
+#: src/lists/tribes.ts:2972
 msgid "No tribes available"
 msgstr "Keine Tribes verfügbar"
 
-#: src/lists/tribes.ts:3461
+#: src/lists/tribes.ts:3462
 msgid "No tribes found. Create one in the sidebar."
 msgstr "Keine Tribes gefunden. Erstelle einen in der Sidebar."
 
-#: src/lists/tribes.ts:3034
+#: src/lists/tribes.ts:3035
 msgid "No valid npubs or mentions found."
 msgstr "Keine gültigen npubs oder Erwähnungen gefunden."
 
-#: src/lists/bookmarks.ts:2029
+#: src/lists/bookmarks.ts:2030
 msgid "NoorNote deleted bookmark folders"
 msgstr "NoorNote hat Bookmark-Ordner gelöscht"
 
-#: src/lists/tribes.ts:1776
+#: src/lists/tribes.ts:1777
 msgid "NoorNote deleted tribes"
 msgstr "NoorNote hat Tribes gelöscht"
 
-#: src/lists/bookmarks.ts:3805
+#: src/lists/bookmarks.ts:3807
 msgid "Open"
 msgstr "Offen"
 
-#: src/lists/bookmarks.ts:3905
-#: src/lists/bookmarks.ts:4097
+#: src/lists/bookmarks.ts:3907
+#: src/lists/bookmarks.ts:4099
 msgid "Optional description..."
 msgstr "Optionale Beschreibung …"
 
-#: src/lists/bookmarks.ts:3765
+#: src/lists/bookmarks.ts:3767
 msgid "Picture"
 msgstr "Bild"
 
-#: src/lists/tribes.ts:2996
+#: src/lists/tribes.ts:2997
 msgid "Please enter members and select a tribe"
 msgstr "Bitte Mitglieder eingeben und Tribe wählen"
 
-#: src/lists/tribes.ts:3138
+#: src/lists/tribes.ts:3139
 msgid "Please log in first"
 msgstr "Bitte zuerst anmelden"
 
@@ -9359,11 +9360,11 @@ msgstr "Bitte zuerst anmelden"
 msgid "Please log in to view your mute list."
 msgstr "Bitte melde dich an, um deine Mute-Liste zu sehen."
 
-#: src/lists/tribes.ts:3453
+#: src/lists/tribes.ts:3454
 msgid "Please login to view tribes"
 msgstr "Bitte anmelden, um Tribes zu sehen"
 
-#: src/lists/bookmarks.ts:3771
+#: src/lists/bookmarks.ts:3773
 msgid "Poll: %s"
 msgstr "Umfrage: %s"
 
@@ -9371,31 +9372,31 @@ msgstr "Umfrage: %s"
 msgid "Profile of a user you have muted"
 msgstr "Profil eines stummgeschalteten Benutzers"
 
-#: src/lists/tribes.ts:3265
+#: src/lists/tribes.ts:3266
 msgid "Published to relays"
 msgstr "Zu Relays veröffentlicht"
 
-#: src/lists/bookmarks.ts:5522
+#: src/lists/bookmarks.ts:5524
 #: src/lists/follows.ts:1846
 #: src/lists/mutes.ts:1580
 #: src/lists/mutes.ts:1989
-#: src/lists/tribes.ts:3263
+#: src/lists/tribes.ts:3264
 msgid "Publishing to relays..."
 msgstr "Wird zu Relays veröffentlicht …"
 
-#: src/lists/bookmarks.ts:5573
+#: src/lists/bookmarks.ts:5575
 #: src/lists/follows.ts:1904
 #: src/lists/mutes.ts:1623
 #: src/lists/mutes.ts:2034
-#: src/lists/tribes.ts:3318
+#: src/lists/tribes.ts:3319
 msgid "Reading from file..."
 msgstr "Wird aus Datei gelesen …"
 
-#: src/lists/tribes.ts:3676
+#: src/lists/tribes.ts:3677
 msgid "Remove member"
 msgstr "Mitglied entfernen"
 
-#: src/lists/bookmarks.ts:3779
+#: src/lists/bookmarks.ts:3781
 msgid "Repo"
 msgstr "Repo"
 
@@ -9414,16 +9415,16 @@ msgstr[1] "%s Elemente aus Datei wiederhergestellt"
 msgid "Restored from file (added %s, removed %s)"
 msgstr "Aus Datei wiederhergestellt (%s hinzugefügt, %s entfernt)"
 
-#: src/lists/bookmarks.ts:3022
-#: src/lists/bookmarks.ts:4770
+#: src/lists/bookmarks.ts:3023
+#: src/lists/bookmarks.ts:4772
 msgid "Root"
 msgstr "Hauptebene"
 
-#: src/lists/bookmarks.ts:3962
+#: src/lists/bookmarks.ts:3964
 msgid "Root Level"
 msgstr "Hauptebene"
 
-#: src/lists/bookmarks.ts:3912
+#: src/lists/bookmarks.ts:3914
 msgid "Save to"
 msgstr "Speichern unter"
 
@@ -9434,13 +9435,13 @@ msgstr "In Datei speichern"
 
 #: src/helpers/downloadMedia.ts:21
 #: src/helpers/downloadMedia.ts:39
-#: src/lists/bookmarks.ts:5545
+#: src/lists/bookmarks.ts:5547
 #: src/lists/follows.ts:1869
 #: src/lists/mutes.ts:2007
 msgid "Saved successfully"
 msgstr "Erfolgreich gespeichert"
 
-#: src/lists/tribes.ts:3283
+#: src/lists/tribes.ts:3284
 msgid "Saved to file"
 msgstr "In Datei gespeichert"
 
@@ -9449,7 +9450,7 @@ msgid "Saved to local file"
 msgstr "In lokale Datei gespeichert"
 
 #: src/lists/mutes.ts:1590
-#: src/lists/tribes.ts:3277
+#: src/lists/tribes.ts:3278
 msgid "Saving to file..."
 msgstr "Wird in Datei gespeichert …"
 
@@ -9487,21 +9488,21 @@ msgid_plural "Synced %s new follows from relays"
 msgstr[0] "%s neue Folgung von Relays synchronisiert"
 msgstr[1] "%s neue Folgungen von Relays synchronisiert"
 
-#: src/lists/bookmarks.ts:5494
-#: src/lists/bookmarks.ts:5509
+#: src/lists/bookmarks.ts:5496
+#: src/lists/bookmarks.ts:5511
 msgid "Synced from relays"
 msgstr "Von Relays synchronisiert"
 
 #: src/lists/follows.ts:1803
-#: src/lists/tribes.ts:3206
+#: src/lists/tribes.ts:3207
 msgid "Synced from relays (added %s, removed %s)"
 msgstr "Von Relays synchronisiert (%s hinzugefügt, %s entfernt)"
 
-#: src/lists/tribes.ts:2860
+#: src/lists/tribes.ts:2861
 msgid "Target tribe not found"
 msgstr "Ziel-Tribe nicht gefunden"
 
-#: src/lists/bookmarks.ts:5320
+#: src/lists/bookmarks.ts:5322
 msgid "This URL is already bookmarked"
 msgstr "Diese URL ist bereits gemerkt"
 
@@ -9515,24 +9516,24 @@ msgstr ""
 "Threads, die du stummgeschaltet hast, um Mitteilungen zu Antworten zu "
 "stoppen."
 
-#: src/lists/tribes.ts:2377
-#: src/lists/tribes.ts:2926
+#: src/lists/tribes.ts:2378
+#: src/lists/tribes.ts:2927
 msgid "Tribe"
 msgstr "Tribe"
 
-#: src/lists/tribes.ts:2894
+#: src/lists/tribes.ts:2895
 msgid "Tribe created"
 msgstr "Tribe erstellt"
 
-#: src/lists/tribes.ts:2804
+#: src/lists/tribes.ts:2805
 msgid "Tribe deleted"
 msgstr "Tribe gelöscht"
 
-#: src/lists/tribes.ts:2701
+#: src/lists/tribes.ts:2702
 msgid "Tribe renamed"
 msgstr "Tribe umbenannt"
 
-#: src/lists/tribes.ts:2922
+#: src/lists/tribes.ts:2923
 msgid "Type @ to search your follows"
 msgstr "Tippe @, um deine Folgungen zu durchsuchen"
 
@@ -10477,11 +10478,11 @@ msgid_plural "%s files failed:"
 msgstr[0] "1 Datei fehlgeschlagen:"
 msgstr[1] "%s Dateien fehlgeschlagen:"
 
-#: src/lists/tribes.ts:2721
+#: src/lists/tribes.ts:2722
 msgid "Delete tribe \"%s\"? %s members will be deleted."
 msgstr "Tribe „%s“ löschen? %s Mitglieder werden gelöscht."
 
-#: src/lists/tribes.ts:2720
+#: src/lists/tribes.ts:2721
 msgid "Delete tribe \"%s\"? 1 member will be deleted."
 msgstr "Tribe „%s“ löschen? 1 Mitglied wird gelöscht."
 
@@ -10551,11 +10552,11 @@ msgstr "Umfrage erfolgreich gepostet!"
 msgid "Zap timeout - please try again"
 msgstr "Zap-Timeout - bitte erneut versuchen"
 
-#: src/lists/bookmarks.ts:4849
+#: src/lists/bookmarks.ts:4851
 msgid "\"%s\" mounted to profile"
 msgstr "„%s\" am Profil angehängt"
 
-#: src/lists/bookmarks.ts:4852
+#: src/lists/bookmarks.ts:4854
 msgid "\"%s\" unmounted from profile"
 msgstr "„%s\" vom Profil getrennt"
 
@@ -10599,7 +10600,7 @@ msgstr "Löschanfrage konnte nicht gesendet werden"
 msgid "Failed to upload image"
 msgstr "Bild-Upload fehlgeschlagen"
 
-#: src/lists/bookmarks.ts:5276
+#: src/lists/bookmarks.ts:5278
 msgid "Folder \"%s\" created"
 msgstr "Ordner „%s\" erstellt"
 
@@ -10688,7 +10689,7 @@ msgid_plural "%s recipients"
 msgstr[0] "%s Empfänger"
 msgstr[1] "%s Empfänger"
 
-#: src/components/ui/note-rendering/BadgeAwardRenderer.ts:203
+#: src/components/ui/note-rendering/BadgeAwardRenderer.ts:219
 msgid "Awarded to %s"
 msgstr "Verliehen an %s"
 
@@ -12240,7 +12241,7 @@ msgstr "⚡ In %s | Out %s"
 msgid "⚡ Loading..."
 msgstr "⚡ Lädt..."
 
-#: src/lists/bookmarks.ts:4644
+#: src/lists/bookmarks.ts:4646
 msgid "Mark all bookmarks as read"
 msgstr "Alle Lesezeichen als gelesen markieren"
 
@@ -12332,7 +12333,7 @@ msgstr[1] "%s Unterhaltungen löschen? Sie werden nur von diesem Gerät entfernt
 msgid "Delete & mute all suspected spam"
 msgstr "Gesamten verdächtigen Spam löschen und stummschalten"
 
-#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:51
+#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:50
 #: src/components/ui/ThreadContextIndicator.ts:212
 msgid "Accepted badges"
 msgstr "Akzeptierte Badges"
@@ -12349,17 +12350,21 @@ msgstr "Keine akzeptierten Badges"
 msgid "You got spam 🙂"
 msgstr ""
 
-#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:110
+#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:109
 msgid "Accepted %1$s badges from %2$s"
 msgstr "%1$s Badges akzeptiert von %2$s"
 
-#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:112
+#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:115
 msgid "Accepted %s badges"
 msgstr "%s Badges akzeptiert"
 
-#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:108
+#: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:107
 msgid "Accepted badge from %s"
 msgstr "Badge akzeptiert von %s"
+
+#: src/components/ui/MoveDropdown.ts:79
+msgid "Move"
+msgstr "Verschieben"
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"

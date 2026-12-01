@@ -67,6 +67,7 @@ import {
 } from '../components/bookmarks/FolderCard';
 import { UpNavigator } from '../components/bookmarks/UpNavigator';
 import { MoveDropdown } from '../components/ui/MoveDropdown';
+import { Tooltip } from '../components/ui/Tooltip';
 
 // Shared helpers from /src/lists/
 import {
@@ -3278,11 +3279,11 @@ export class BookmarkCard {
             <span class="author-name">${escapeHtml(username)}</span>
           </div>
           <div class="snippet">${escapeHtml(snippet)}</div>
-          <div class="footer">
+          <div class="footer l-row--split">
             <span class="timestamp">${timeAgo}</span>
             <div class="actions">
               <span class="move"></span>
-              <button class="delete" aria-label="${_('Remove bookmark')}" title="${_('Remove bookmark')}">
+              <button class="delete btn-v2 btn-v2--outline btn-v2--circle" aria-label="${_('Remove bookmark')}" title="${_('Remove bookmark')}">
                 ${ICON_TRASH_16}
               </button>
             </div>
@@ -3360,7 +3361,7 @@ export class BookmarkCard {
           <div class="snippet" data-snippet-mode="${snippetMode}">
             ${isContentHtml ? displayContent : escapeHtml(displayContent)}
           </div>
-          <div class="footer">
+          <div class="footer l-row--split">
             <span class="timestamp">${escapeHtml(footerText)}</span>
             <div class="actions">
               <span class="move"></span>
@@ -3373,7 +3374,7 @@ export class BookmarkCard {
               `
                   : ''
               }
-              <button class="delete" aria-label="${_('Remove bookmark')}" title="${_('Remove bookmark')}">
+              <button class="delete btn-v2 btn-v2--outline btn-v2--circle" aria-label="${_('Remove bookmark')}" title="${_('Remove bookmark')}">
                 ${ICON_TRASH_16}
               </button>
             </div>
@@ -3621,12 +3622,13 @@ export class BookmarkCard {
       this.options.onEdit?.(id);
     });
 
-    const deleteBtn = card.querySelector('button.delete');
+    const deleteBtn = card.querySelector<HTMLButtonElement>('button.delete');
     deleteBtn?.addEventListener('click', async e => {
       e.stopPropagation();
       await this.options.onDelete(id);
       card.remove();
     });
+    if (deleteBtn) Tooltip.attach(deleteBtn, _('Delete'));
 
     // Mount move dropdown (browser only)
     const moveMount = card.querySelector('.move');
