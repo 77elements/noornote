@@ -16,9 +16,13 @@ export interface FocusWidgetLike {
 /**
  * Widget ids (FV side-stack widgets) mounted into the sidebar. Only ids
  * listed here get a slot; the widget instance comes from the addon runtime
- * (structural contract, see FocusWidgetLike).
+ * (structural contract, see FocusWidgetLike) — except the core chrome
+ * widgets (whats-new: a locked static page has no addon runtime; the stage
+ * provides the instance directly). DOM order in the widgets section =
+ * this array's order — whats-new rides FIRST (top of the stack).
  */
 export const WIDGET_IDS = [
+  'whats-new',
   'live-streams',
   'live-streams-mini-player',
   'nostr-majlis',
@@ -34,6 +38,7 @@ export const WIDGET_IDS = [
  * miss.
  */
 export const WIDGETS_BY_DOMAIN: Readonly<Record<string, readonly string[]>> = {
+  'whats-new': ['whats-new'],
   'live-streams': ['live-streams', 'live-streams-mini-player'],
   majlis: ['nostr-majlis', 'nostr-majlis-quran'],
   'btc-price': ['btc-price'],
@@ -60,6 +65,9 @@ export interface WidgetGateDeps {
   nostrMajlis: { sidebarWidget: boolean; quranDaily: boolean };
   btcPrice: { enabled: boolean; sidebarWidget: boolean };
   walletBalance: { enabled: boolean };
+  /** whats-new hint: version-scoped, per-account dismissal (X button).
+   * Not an object flag — the LOCKED domain stays visible regardless. */
+  whatsNew: { dismissed: boolean };
 }
 
 /**
@@ -89,6 +97,11 @@ export function widgetAllowed(id: string, deps: WidgetGateDeps): boolean {
       // Same as classic: the display shows whenever the addon is enabled
       // (no separate widget switch).
       return deps.walletBalance.enabled;
+    case 'whats-new':
+      // Core chrome on a LOCKED domain — entitled by visibility alone;
+      // the X-dismiss is version-scoped (returns next release), not an
+      // object off-switch.
+      return !deps.whatsNew.dismissed;
     default:
       return false;
   }

@@ -591,6 +591,7 @@ export interface AppEvents {
   'live-streams:widget-toggle': { enabled: boolean };
   'live-streams:background-player': { pinned: boolean };
   'btc-price:widget-toggle': { enabled: boolean };
+  'whats-new:widget-dismiss': Record<string, never>;
   'marketplace:addon-toggle': AddonTogglePayload;
   'note-taking:addon-toggle': AddonTogglePayload;
   'nostr-majlis:addon-toggle': AddonTogglePayload;

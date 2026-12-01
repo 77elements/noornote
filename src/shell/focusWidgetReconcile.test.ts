@@ -28,6 +28,7 @@ const ALL_ON: WidgetGateDeps = {
   nostrMajlis: { sidebarWidget: true, quranDaily: true },
   btcPrice: { enabled: true, sidebarWidget: true },
   walletBalance: { enabled: true },
+  whatsNew: { dismissed: false },
 };
 
 describe('widgetAllowed — Inventory Principle entitlement gate', () => {
@@ -107,6 +108,18 @@ describe('widgetAllowed — Inventory Principle entitlement gate', () => {
       widgetAllowed('wallet-balance', {
         ...ALL_ON,
         walletBalance: { enabled: false },
+      })
+    ).toBe(false);
+  });
+
+  it('whats-new hint: entitled by default, gone once dismissed for this version', () => {
+    expect(widgetAllowed('whats-new', ALL_ON)).toBe(true);
+    // Dismissed for this version → gone; the next release bumps
+    // __APP_VERSION__ and the hint re-entitles itself.
+    expect(
+      widgetAllowed('whats-new', {
+        ...ALL_ON,
+        whatsNew: { dismissed: true },
       })
     ).toBe(false);
   });

@@ -45,6 +45,8 @@ import {
   isBtcPriceSidebarWidget,
 } from '../addons/btc-price/index';
 import { isWalletBalanceEnabled } from '../addons/wallet-balance/index';
+import { isWhatsNewDismissed, setWhatsNewDismissed } from '../helpers/whatsNew';
+import { WhatsNewSidebarWidget } from './WhatsNewSidebarWidget';
 import {
   parseFocusUrl,
   parseDetachedUrl,
@@ -234,6 +236,11 @@ export class FocusStage {
   private majlisSettingsSubId: string | null = null;
   /** btc-price:widget-toggle subscription (btc price widget). */
   private btcWidgetSubId: string | null = null;
+  /** whats-new:widget-dismiss subscription (X button on the hint widget). */
+  private whatsNewDismissSubId: string | null = null;
+  /** Core whats-new widget instance (no addon runtime — cached so the
+   * reconcile sees a stable object instead of rebind churn). */
+  private whatsNewWidget: WhatsNewSidebarWidget | null = null;
   /** wallet-balance:addon-toggle subscription (wallet display widget). */
   private walletSubId: string | null = null;
   private addonRuntimeSubId: string | null = null;
@@ -736,6 +743,17 @@ export class FocusStage {
       'wallet-balance:addon-toggle',
       data => this.setWidgetAvailable('wallet-balance', !!data?.enabled)
     );
+    // The whats-new hint's X: persist the per-account dismissal for THIS
+    // version, then drop the host via the reconcile-consistent path (a
+    // later place/remount re-resolves and stays away — dismissed until
+    // the next version bump re-entitles the hint).
+    this.whatsNewDismissSubId = TypedEventBus.getInstance().on(
+      'whats-new:widget-dismiss',
+      () => {
+        setWhatsNewDismissed(__APP_VERSION__);
+        this.setWidgetAvailable('whats-new', false);
+      }
+    );
     // An addon runtime finished init (boot, on-demand load, or the
     // account-switch re-init). The re-init replaced every widget instance
     // — stale host refs would keep the slots empty forever, because the
@@ -1152,6 +1170,14 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.walletSubId);
       this.walletSubId = null;
     }
+    if (this.whatsNewDismissSubId) {
+      TypedEventBus.getInstance().off(this.whatsNewDismissSubId);
+      this.whatsNewDismissSubId = null;
+    }
+    // Core whats-new widget: full teardown (markup + host ref), singleton
+    // instance dropped so the next mount builds fresh.
+    this.whatsNewWidget?.destroy();
+    this.whatsNewWidget = null;
     if (this.addonRuntimeSubId) {
       TypedEventBus.getInstance().off(this.addonRuntimeSubId);
       this.addonRuntimeSubId = null;
@@ -2533,6 +2559,9 @@ export class FocusStage {
         sidebarWidget: isBtcPriceSidebarWidget(),
       },
       walletBalance: { enabled: isWalletBalanceEnabled() },
+      // Live per-account read at every resolve pass — after a login
+      // (remountWidgets) the NEW account's dismissal state decides.
+      whatsNew: { dismissed: isWhatsNewDismissed(__APP_VERSION__) },
     };
   }
 
@@ -2558,6 +2587,16 @@ export class FocusStage {
     // by a widget miss either (no zombie runtime whose widget never
     // renders).
     if (!widgetAllowed(id, this.widgetGateDeps())) return null;
+    // Core chrome first: the whats-new hint has NO addon runtime. This
+    // branch MUST precede the addon path — addonOfWidget's unknown-id
+    // fallthrough ('live-streams') would otherwise ensure-load an
+    // unrelated addon on every resolve miss.
+    if (id === 'whats-new') {
+      if (!this.whatsNewWidget) {
+        this.whatsNewWidget = new WhatsNewSidebarWidget();
+      }
+      return this.whatsNewWidget;
+    }
     const addonId = this.addonOfWidget(id);
     const loader = AddonLoader.getInstance();
     const runtime = loader.getRuntime<
