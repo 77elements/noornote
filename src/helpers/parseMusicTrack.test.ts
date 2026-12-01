@@ -72,7 +72,26 @@ describe('parseMusicTrack', () => {
     });
     expect(track!.artist).toBeUndefined();
     expect(track!.durationSec).toBeUndefined();
+    expect(track!.fallback).toBeUndefined();
+    expect(track!.audioUrl).toBeUndefined();
     expect(track!.zapSplits).toEqual([]);
+  });
+
+  it('parses the fallback and wavlake audio tags', () => {
+    const track = parseMusicTrack({
+      pubkey: AUTHOR,
+      tags: [
+        ['d', 't1'],
+        ['title', 'Noise'],
+        ['url', 'https://stream.wavlake.com/v1/audio/uuid?preview=true'],
+        ['audio', 'https://stream.wavlake.com/v1/audio/uuid'],
+        ['fallback', 'https://blossom.example.com/uuid.mp3'],
+        ['access_mode', 'paywall'],
+      ],
+    });
+    expect(track!.url).toContain('preview=true');
+    expect(track!.fallback).toBe('https://blossom.example.com/uuid.mp3');
+    expect(track!.audioUrl).toBe('https://stream.wavlake.com/v1/audio/uuid');
   });
 });
 

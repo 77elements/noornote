@@ -4,8 +4,9 @@
  * the Nostr Event Kinds Registry):
  *
  * - kind 36787 "Music Track": addressable event whose tags carry the track
- *   metadata (`title`, `url` (audio), `image`, `artist`, `album`,
- *   `track_number`, `duration` (seconds), `license`, `zap` splits, `alt`).
+ *   metadata (`title`, `url` (audio), `fallback`, `audio` (wavlake full
+ *   stream), `image`, `artist`, `album`, `track_number`, `duration` (seconds),
+ *   `license`, `zap` splits, `alt`).
  * - kind 34139 "Music Playlist": addressable event referencing tracks via
  *   `a` tags shaped `36787:<pubkey>:<d-tag>`.
  *
@@ -25,6 +26,13 @@ export interface MusicTrackData {
   title: string;
   /** Audio file URL from the `url` tag (may be empty — unplayable track). */
   url: string;
+  /** Alternate stream URL from the `fallback` tag (nstr.app convention). */
+  fallback?: string | undefined;
+  /**
+   * Full-stream URL from the `audio` tag (wavlake "streaming door" —
+   * 402 without payment; with `?preview=true` it serves the free preview).
+   */
+  audioUrl?: string | undefined;
   /** Cover/artwork URL from the `image` tag. */
   image?: string | undefined;
   artist?: string | undefined;
@@ -71,6 +79,8 @@ export function parseMusicTrack(event: {
     id,
     title: title || id,
     url,
+    fallback: tagValue(tags, 'fallback') || undefined,
+    audioUrl: tagValue(tags, 'audio') || undefined,
     image: tagValue(tags, 'image') || undefined,
     artist: tagValue(tags, 'artist') || undefined,
     album: tagValue(tags, 'album') || undefined,

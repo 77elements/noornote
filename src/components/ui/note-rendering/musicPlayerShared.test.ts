@@ -66,4 +66,29 @@ describe('buildMusicPlayerHtml', () => {
     });
     expect(html).toContain('https://example.com/a.mp3');
   });
+
+  it('carries fallback urls as a JSON attribute, dropping non-http refs', () => {
+    const html = buildMusicTrackRowHtml({
+      ref: 'https://example.com/a.mp3',
+      title: 'A',
+      indexLabel: '1',
+      fallbackUrls: [
+        'https://example.com/a-fallback.mp3',
+        'nostr-ref-not-a-url',
+      ],
+    });
+    expect(html).toContain(
+      'data-fallbacks="[&quot;https://example.com/a-fallback.mp3&quot;]"'
+    );
+  });
+
+  it('omits the fallback attribute when no alternates exist', () => {
+    const html = buildMusicTrackRowHtml({
+      ref: 'https://example.com/a.mp3',
+      title: 'A',
+      indexLabel: '1',
+      fallbackUrls: [],
+    });
+    expect(html).not.toContain('data-fallbacks');
+  });
 });

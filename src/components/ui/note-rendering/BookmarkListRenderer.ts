@@ -77,13 +77,17 @@ export class BookmarkListRenderer {
     }
 
     // Route through the central controller so the SNV opens in the right
-    // pane in right-pane mode. Links/buttons/player controls never navigate.
+    // pane in right-pane mode. Links/buttons/player controls and the
+    // player's track rows never navigate — a row click starts playback,
+    // and a re-render here would tear the running audio element out of
+    // the document ("play() interrupted: media removed").
     card.addEventListener('click', e => {
       const target = e.target as HTMLElement;
       if (
         target.closest('.note-image--clickable, .note-media, video, audio') ||
         target.closest('button') ||
-        target.closest('a')
+        target.closest('a') ||
+        target.closest('.bookmark-list__track')
       ) {
         return;
       }
