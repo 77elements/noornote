@@ -17,18 +17,21 @@ export interface FocusWidgetLike {
  * Widget ids (FV side-stack widgets) mounted into the sidebar. Only ids
  * listed here get a slot; the widget instance comes from the addon runtime
  * (structural contract, see FocusWidgetLike) — except the core chrome
- * widgets (whats-new: a locked static page has no addon runtime; the stage
- * provides the instance directly). DOM order in the widgets section =
- * this array's order — whats-new rides FIRST (top of the stack).
+ * widgets (web-update: service-backed reload card; whats-new: a locked
+ * static page has no addon runtime) — the stage provides those instances
+ * directly. DOM order in the widgets section = the persisted
+ * FOCUS_WIDGET_ORDER (defaults to this array's order — web-update rides
+ * FIRST, top of the stack).
  */
 export const WIDGET_IDS = [
+  'web-update',
   'whats-new',
-  'live-streams',
-  'live-streams-mini-player',
+  'wallet-balance',
+  'btc-price',
   'nostr-majlis',
   'nostr-majlis-quran',
-  'btc-price',
-  'wallet-balance',
+  'live-streams',
+  'live-streams-mini-player',
 ] as const;
 
 /**
@@ -65,6 +68,9 @@ export interface WidgetGateDeps {
   nostrMajlis: { sidebarWidget: boolean; quranDaily: boolean };
   btcPrice: { enabled: boolean; sidebarWidget: boolean };
   walletBalance: { connected: boolean };
+  /** web-update reload card: core chrome, entitled by the service's
+   * sticky detection state alone (no addon flag, no hidden domain). */
+  webUpdate: { available: boolean };
   /** whats-new hint: version-scoped, per-account dismissal (X button).
    * Not an object flag — the LOCKED domain stays visible regardless. */
   whatsNew: { dismissed: boolean };
@@ -99,6 +105,10 @@ export function widgetAllowed(id: string, deps: WidgetGateDeps): boolean {
       // the top of this function). No addon-flag condition here: the flag
       // gates the RUNTIME (AddonLoader), not the widget slot.
       return deps.walletBalance.connected;
+    case 'web-update':
+      // Core chrome — the reload card shows exactly while the service
+      // holds a detected newer deployment (sticky, single-shot per tab).
+      return deps.webUpdate.available;
     case 'whats-new':
       // Core chrome on a LOCKED domain — entitled by visibility alone;
       // the X-dismiss is version-scoped (returns next release), not an

@@ -28,6 +28,7 @@ const ALL_ON: WidgetGateDeps = {
   nostrMajlis: { sidebarWidget: true, quranDaily: true },
   btcPrice: { enabled: true, sidebarWidget: true },
   walletBalance: { connected: true },
+  webUpdate: { available: true },
   whatsNew: { dismissed: false },
 };
 
@@ -108,6 +109,15 @@ describe('widgetAllowed — Inventory Principle entitlement gate', () => {
       widgetAllowed('wallet-balance', {
         ...ALL_ON,
         walletBalance: { connected: false },
+      })
+    ).toBe(false);
+  });
+
+  it('web-update: no newer deployment detected → no widget', () => {
+    expect(
+      widgetAllowed('web-update', {
+        ...ALL_ON,
+        webUpdate: { available: false },
       })
     ).toBe(false);
   });
@@ -204,6 +214,9 @@ describe('reconcileWidgetHosts — host lifecycle decisions', () => {
 describe('widget registry sanity', () => {
   it('every widget id maps to a domain', () => {
     for (const id of WIDGET_IDS) {
+      // web-update is core chrome backed by WebUpdateCheck state — no SV
+      // object exists to hide, so it has no domain by design.
+      if (id === 'web-update') continue;
       expect(domainOfWidget(id)).toBeDefined();
     }
   });
