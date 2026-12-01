@@ -630,6 +630,29 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     },
   },
   {
+    id: 'follower-notification',
+    pullToRefresh: true,
+    get label() {
+      return _('Follower Alerts');
+    },
+    icon: 'icon-bell',
+    addon: true,
+    route: '/follower-alerts',
+    // On-demand addon object: entering the object loads the addon,
+    // leaving it unloads again (ephemeral surface) — unless the
+    // notification system is user-enabled (always-on reason, guarded in
+    // the view's destroy).
+    createSurface: focusAddonObjectSurface({
+      ephemeral: true,
+      load: async () => {
+        const { FollowerNotificationAddonView } = await import(
+          '../addons/follower-notification/FollowerNotificationAddonView'
+        );
+        return new FollowerNotificationAddonView();
+      },
+    }),
+  },
+  {
     id: 'calendar',
     get label() {
       return _('Calendar');
@@ -695,6 +718,26 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     }),
   },
   {
+    id: 'badges',
+    pullToRefresh: true,
+    get label() {
+      return _('Badges');
+    },
+    icon: 'icon-badge',
+    addon: true,
+    route: '/badges',
+    // On-demand addon object: entering the object loads the addon,
+    // leaving it unloads again (ephemeral surface) — unless the addon is
+    // user-enabled (always-on reason, guarded in the view's destroy).
+    createSurface: focusAddonObjectSurface({
+      ephemeral: true,
+      load: async () => {
+        const { BadgesView } = await import('../addons/badges/BadgesView');
+        return new BadgesView();
+      },
+    }),
+  },
+  {
     id: 'analytics',
     pullToRefresh: true,
     get label() {
@@ -721,26 +764,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
           : null,
       defaultTab: 'overview',
       tabUrl: tab => (tab ? `/analytics/${tab}` : '/analytics'),
-    }),
-  },
-  {
-    id: 'badges',
-    pullToRefresh: true,
-    get label() {
-      return _('Badges');
-    },
-    icon: 'icon-badge',
-    addon: true,
-    route: '/badges',
-    // On-demand addon object: entering the object loads the addon,
-    // leaving it unloads again (ephemeral surface) — unless the addon is
-    // user-enabled (always-on reason, guarded in the view's destroy).
-    createSurface: focusAddonObjectSurface({
-      ephemeral: true,
-      load: async () => {
-        const { BadgesView } = await import('../addons/badges/BadgesView');
-        return new BadgesView();
-      },
     }),
   },
   {
@@ -845,29 +868,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     }),
   },
   {
-    id: 'follower-notification',
-    pullToRefresh: true,
-    get label() {
-      return _('Follower Alerts');
-    },
-    icon: 'icon-bell',
-    addon: true,
-    route: '/follower-alerts',
-    // On-demand addon object: entering the object loads the addon,
-    // leaving it unloads again (ephemeral surface) — unless the
-    // notification system is user-enabled (always-on reason, guarded in
-    // the view's destroy).
-    createSurface: focusAddonObjectSurface({
-      ephemeral: true,
-      load: async () => {
-        const { FollowerNotificationAddonView } = await import(
-          '../addons/follower-notification/FollowerNotificationAddonView'
-        );
-        return new FollowerNotificationAddonView();
-      },
-    }),
-  },
-  {
     id: 'group-chats',
     pullToRefresh: true,
     get label() {
@@ -951,6 +951,20 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     }),
   },
   {
+    id: 'whats-new',
+    get label() {
+      return _("What's New");
+    },
+    icon: 'icon-sparkles',
+    route: '/whats-new',
+    // The classic WhatsNewView as its own object (before the About
+    // circle, which closes the row): release highlight + notes of the
+    // current version — the sidebar widget it linked from is classic
+    // chrome. Static page: no seam views, no settings, no edges.
+    viewTypes: ['whats-new'],
+    createSurface: whatsNewSurface,
+  },
+  {
     id: 'about',
     get label() {
       return _('About');
@@ -965,19 +979,5 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // static page itself. No seam views, no settings, no edges.
     viewTypes: ['about'],
     createSurface: aboutSurface,
-  },
-  {
-    id: 'whats-new',
-    get label() {
-      return _("What's New");
-    },
-    icon: 'icon-sparkles',
-    route: '/whats-new',
-    // The classic WhatsNewView as its own object (AFTER the About circle):
-    // release highlight + notes of the current version — the sidebar
-    // widget it linked from is classic chrome. Static page: no seam
-    // views, no settings, no edges.
-    viewTypes: ['whats-new'],
-    createSurface: whatsNewSurface,
   },
 ];
