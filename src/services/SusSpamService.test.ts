@@ -11,6 +11,7 @@ import {
   mergeSusRegistries,
   pickRecyclableSusMutes,
   pruneExpiredSus,
+  privateSusMuteTargets,
   verdictMarksSus,
   type SusSpamRegistry,
 } from './SusSpamService';
@@ -326,5 +327,38 @@ describe('applyStrictMigration', () => {
     const { registry: out, dropped } = applyStrictMigration(input, {});
     expect(out.sus['fresh']).toBeDefined();
     expect(dropped).toEqual(['legacy']);
+  });
+});
+
+describe('privateSusMuteTargets', () => {
+  const status = (
+    pub: boolean,
+    priv: boolean
+  ): Map<string, { public: boolean; private: boolean }> =>
+    new Map(Object.entries({ a: { public: pub, private: priv } }));
+
+  it('targets sus entries muted privately only (the legacy DM spam flow)', () => {
+    const input = registry({ a: { mutedAt: 1 } });
+    expect(privateSusMuteTargets(input, status(false, true))).toEqual(['a']);
+  });
+
+  it('targets sus entries listed in both halves (drop the private half)', () => {
+    const input = registry({ a: { mutedAt: 1 } });
+    expect(privateSusMuteTargets(input, status(true, true))).toEqual(['a']);
+  });
+
+  it('never targets sus entries already muted publicly only', () => {
+    const input = registry({ a: { mutedAt: 1 } });
+    expect(privateSusMuteTargets(input, status(true, false))).toEqual([]);
+  });
+
+  it('never targets non-sus private mutes (real user mutes stay untouched)', () => {
+    const input = registry({});
+    expect(privateSusMuteTargets(input, status(false, true))).toEqual([]);
+  });
+
+  it('never targets sus entries with no mute information', () => {
+    const input = registry({ a: { mutedAt: 1 } });
+    expect(privateSusMuteTargets(input, new Map())).toEqual([]);
   });
 });
