@@ -956,6 +956,18 @@ export class FocusStage {
   private onObjectsHiddenChanged(hidden: string[]): void {
     const previous = this.hiddenIds;
     this.hiddenIds = hidden;
+    // A hidden-set change that takes away the FOCUSED object (workspace
+    // switch from inside an FV, hide on the active circle) throws the
+    // user back to the SV — staying inside a hidden object's surface is
+    // not a state: its circle leaves the grid and its addon shuts down.
+    // Generic for every object: the dependency graph already blocks
+    // hiding a REQUIREMENT of a visible object (sanitizeHiddenIds), so
+    // the focused object itself is the only one a hidden-set change can
+    // pull out from under the user. close() may veto (composer unsaved
+    // guard) — the dialog then decides the leave, as with back.
+    if (this.activeId && hidden.includes(this.activeId)) {
+      this.close({ animate: true });
+    }
     // RAM principle (Phase 4): newly hidden addon domains are switched
     // OFF entirely (runtime destroyed), unhidden ones re-enabled — same
     // code path as the classic settings toggle.
