@@ -1,76 +1,17 @@
 /**
- * ContentWordFilterSettings
- * Settings UI for the content word filter addon — v1 ONLY.
- * Renders a Switch (enable/disable) + word management (input + list).
- * v2 has no switch: "enabled" is the object's unhidden state (the
- * hidden store drives the machinery flag), so WordFilterAddonView
- * mounts the word manager directly there.
+ * Word Filter object UI — the word management zone (input + filter-word
+ * list) mounted by WordFilterAddonView.
  *
- * @used-by AddonsView (v1: mounted in settings zone + content zone)
+ * v2: no enable switch (v1 relic) — "enabled" is the object's unhidden
+ * state (the hidden store drives the machinery flag); the view mounts the
+ * word manager unconditionally. The flag survives only as machinery state
+ * (isWordFilterAutoLoaded = always-on reason when words are configured).
  */
 
-import { SettingsSection } from '../../components/settings/SettingsSection';
-import { Switch } from '../../components/ui/Switch';
 import { ToastService } from '../../services/ToastService';
-import { TypedEventBus } from '../../core/TypedEventBus';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { _ } from '../../i18n';
-import {
-  isContentWordFilterEnabled,
-  setContentWordFilterEnabled,
-  getFilterWords,
-  setFilterWords,
-} from './index';
-
-export class ContentWordFilterSettings extends SettingsSection {
-  private enableSwitch: Switch | null = null;
-
-  constructor() {
-    super('content-word-filter-settings');
-  }
-
-  public mount(parentContainer: HTMLElement): void {
-    const contentContainer = this.getContentContainer(parentContainer);
-    if (!contentContainer) return;
-
-    const enabled = isContentWordFilterEnabled();
-
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: enabled,
-      onChange: checked => {
-        setContentWordFilterEnabled(checked);
-        // Emit the uniform AddonLoader toggle event (id matches ADDON_REGISTRY).
-        // Also emit the legacy event so existing listeners (WordFilterAddonView)
-        // keep working.
-        const bus = TypedEventBus.getInstance();
-        bus.emit('wordfilter:addon-toggle', { enabled: checked });
-        bus.emit('content-word-filter:toggle', { enabled: checked });
-        ToastService.show(
-          checked
-            ? _('%s enabled', _('Word Filter'))
-            : _('%s disabled', _('Word Filter')),
-          'success'
-        );
-      },
-    });
-
-    const switchWrapper = document.createElement('div');
-    switchWrapper.innerHTML = `
-      <div class="setting">
-        <span class="setting__label">${_('Enable Word Filter')}</span>
-        <div class="setting__control">${this.enableSwitch.render()}</div>
-        <p class="setting__desc">${_('Hide notes containing specific words from all timelines. Manage your blocked words below.')}</p>
-      </div>
-    `;
-    contentContainer.appendChild(switchWrapper);
-    this.enableSwitch.setupEventListeners(switchWrapper);
-  }
-
-  public unmount(): void {
-    this.enableSwitch = null;
-  }
-}
+import { getFilterWords, setFilterWords } from './index';
 
 /**
  * Mount the word management UI into the content zone of AddonsView.

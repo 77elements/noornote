@@ -6,6 +6,7 @@
  */
 
 import { _ } from '../../i18n';
+import { Tooltip } from './Tooltip';
 
 export interface MoveTarget {
   id: string;
@@ -56,19 +57,27 @@ export class MoveDropdown {
   private targets: MoveTarget[];
   private boundClose: (e: MouseEvent) => void;
   private boundEscape: (e: KeyboardEvent) => void;
+  private disposeTooltip: (() => void) | null = null;
 
   constructor(options: MoveDropdownOptions) {
     this.targets = options.targets;
     this.onSelect = options.onSelect;
 
     this.button = document.createElement('button');
-    this.button.className = 'btn-v2 btn-v2--outline move-dropdown__trigger';
+    // The trigger renders as the standard v2 circle (2rem ring, glyph
+    // from the shared v2 svg sizing) — identical to every other Move
+    // affordance in the app (bookmarks, tribes, settings).
+    this.button.className =
+      'btn-v2 btn-v2--outline btn-v2--circle move-dropdown__trigger';
     this.button.setAttribute(
       'aria-label',
       options.ariaLabel || _('Move to...')
     );
-    this.button.title = _('Move to...');
-    this.button.innerHTML = `<svg width="14" height="14"><use href="#icon-move"/></svg>`;
+    // nn-tooltip carries the visible label (the native title tooltip is
+    // replaced — no double popup). Hides on the pointer-down that opens
+    // the menu.
+    this.disposeTooltip = Tooltip.attach(this.button, _('Move'));
+    this.button.innerHTML = `<svg><use href="#icon-move"/></svg>`;
 
     this.boundClose = (e: MouseEvent) => {
       if (
@@ -158,6 +167,8 @@ export class MoveDropdown {
   }
 
   public destroy(): void {
+    this.disposeTooltip?.();
+    this.disposeTooltip = null;
     this.close();
     this.button.remove();
   }

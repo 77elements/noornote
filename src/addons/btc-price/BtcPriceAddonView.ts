@@ -1,10 +1,11 @@
 /**
  * BtcPriceAddonView
  *
- * View for the BTC Price addon page (`/addons/btc-price`): enable toggle on
- * top, then — while the addon is enabled — the live "1 BTC = …" rate display
- * plus the "Show BTC Sidebar Widget" switch and the shared Fiat Currency
- * dropdown in the addon content zone.
+ * View for the BTC Price object (start view): the live "1 BTC = …" rate
+ * display plus the "Show BTC Sidebar Widget" switch and the shared Fiat
+ * Currency dropdown in the addon content zone. Enable/disable lives in
+ * the OBJECT visibility — hiding the object shuts the addon down
+ * (domainShutdown), no in-view switch (the old v1 toggle is gone).
  */
 
 import { View } from '../../components/views/View';
@@ -17,7 +18,6 @@ import { KeychainStorage } from '../../services/KeychainStorage';
 import { AddonLoader } from '../AddonLoader';
 import {
   isBtcPriceEnabled,
-  setBtcPriceEnabled,
   isBtcPriceSidebarWidget,
   setBtcPriceSidebarWidget,
 } from './index';
@@ -28,7 +28,6 @@ import { _ } from '../../i18n';
 export class BtcPriceAddonView extends View {
   private container: HTMLElement;
   private contentEl: HTMLElement | null = null;
-  private enableSwitch: Switch | null = null;
   private widgetSwitch: Switch | null = null;
   private currencyDropdown: NnDropdown | null = null;
   private display: BtcPriceSidebarWidget | null = null;
@@ -40,51 +39,20 @@ export class BtcPriceAddonView extends View {
     this.container.className =
       'view-content view-content--addon view-content--addon-btc-price';
 
-    const enabled = isBtcPriceEnabled();
-
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: enabled,
-      onChange: checked => {
-        setBtcPriceEnabled(checked);
-        TypedEventBus.getInstance().emit('btc-price:addon-toggle', {
-          enabled: checked,
-        });
-        ToastService.show(
-          checked
-            ? _('%s enabled', _('BTC Price'))
-            : _('%s disabled', _('BTC Price')),
-          'success'
-        );
-        if (checked) void this.mountContent();
-        else this.unmountContent();
-      },
-    });
-
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('BTC Price')}</h1>
-        <section class="section">
-          <div class="setting">
-            <span class="setting__label">${_('Enable BTC Price')}</span>
-            <div class="setting__control"></div>
-            <p class="setting__desc">${_('Show the current Bitcoin exchange rate on this page and, via the switch below, as a widget in the sidebar.')}</p>
-          </div>
-        </section>
         <div data-addon-content="btc-price"></div>
       </div>
     `;
-    const controlEl = this.container.querySelector('.setting__control');
-    if (controlEl) controlEl.innerHTML = this.enableSwitch.render();
-    this.enableSwitch.setupEventListeners(this.container);
 
     this.contentEl = this.container.querySelector(
       '[data-addon-content="btc-price"]'
     );
 
-    if (enabled) {
-      void this.mountContent();
-    }
+    // The runtime is loaded (the object is open) — the content always
+    // mounts; the legacy enable flag only still gates the sidebar chip.
+    void this.mountContent();
 
     this.toggleSubId = TypedEventBus.getInstance().on(
       'btc-price:addon-toggle',
@@ -210,8 +178,6 @@ export class BtcPriceAddonView extends View {
       TypedEventBus.getInstance().off(this.toggleSubId);
       this.toggleSubId = null;
     }
-    this.enableSwitch?.destroy();
-    this.enableSwitch = null;
     this.unmountContent();
     this.contentEl = null;
     this.container.innerHTML = '';

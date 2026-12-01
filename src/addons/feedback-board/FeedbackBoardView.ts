@@ -3,19 +3,17 @@
  * between NoorNote users and the developer, kanbanstr-compatible (NIP-100
  * draft). See docs/todos/feedback-board.md.
  *
- * Pattern B addon view: enable-switch section + feature UI mounted into
+ * v2: no enable switch (v1 relic) — the addon turns on/off by hide/unhide;
+ * visible in the SV = active. Feature UI mounts into
  * div[data-addon-content="feedback-board"].
  */
 
 import { View } from '../../components/views/View';
 import { AddonLoader } from '../AddonLoader';
-import { SettingsSection } from '../../components/settings/SettingsSection';
-import { Switch } from '../../components/ui/Switch';
 import { NnDropdown } from '../../components/ui/NnDropdown';
 import { ModalService } from '../../services/ModalService';
 import { ToastService } from '../../services/ToastService';
 import { ErrorService } from '../../services/ErrorService';
-import { TypedEventBus } from '../../core/TypedEventBus';
 import { canonicalShareUrl } from '../../helpers/canonicalShareUrl';
 import { escapeHtml } from '../../helpers/escapeHtml';
 import { formatTimeAgo } from '../../helpers/formatTimeAgo';
@@ -43,53 +41,10 @@ import {
   type FeedbackTicketType,
   cardAddress,
 } from './feedbackBoardConstants';
-import { isFeedbackBoardEnabled, setFeedbackBoardEnabled } from './index';
-
-export class FeedbackBoardSettings extends SettingsSection {
-  private enableSwitch: Switch | null = null;
-  private eventBus: TypedEventBus;
-  /** Called after the flag changed so the host view can re-render instantly. */
-  public onToggled: ((enabled: boolean) => void) | null = null;
-
-  constructor() {
-    super('feedback-board-settings');
-    this.eventBus = TypedEventBus.getInstance();
-  }
-
-  public mount(parentContainer: HTMLElement): void {
-    const contentContainer = this.getContentContainer(parentContainer);
-    if (!contentContainer) return;
-
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: isFeedbackBoardEnabled(),
-      onChange: checked => {
-        setFeedbackBoardEnabled(checked);
-        this.eventBus.emit('feedback-board:addon-toggle', {
-          enabled: checked,
-        });
-        this.onToggled?.(checked);
-      },
-    });
-
-    contentContainer.innerHTML = `
-      <div class="setting">
-        <span class="setting__label">${_('Enable Feedback Board')}</span>
-        <div class="setting__control">${this.enableSwitch.render()}</div>
-        <p class="setting__desc">${_('A public board between you and the developer: file wishes and bugs, follow their progress, get a DM on every update. Tickets are public Nostr events.')}</p>
-      </div>
-    `;
-    this.enableSwitch.setupEventListeners(contentContainer);
-  }
-
-  public unmount(): void {
-    this.enableSwitch = null;
-  }
-}
+import { isFeedbackBoardEnabled } from './index';
 
 export class FeedbackBoardAddonView extends View {
   private container: HTMLElement;
-  private settings: FeedbackBoardSettings | null = null;
   private boardZone: HTMLElement | null = null;
   private service: FeedbackBoardService;
   private state: FeedbackBoardState | null = null;
@@ -110,28 +65,15 @@ export class FeedbackBoardAddonView extends View {
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Feedback Board')}</h1>
-        <section class="section" id="feedback-board-settings-content"></section>
         <div data-addon-content="feedback-board"></div>
       </div>
     `;
-    this.settings = new FeedbackBoardSettings();
-    this.settings.mount(this.container);
-    this.settings.onToggled = enabled => {
-      if (enabled) {
-        void this.refresh();
-      } else if (this.boardZone) {
-        this.boardZone.innerHTML = '';
-        this.state = null;
-      }
-    };
 
     this.boardZone = this.container.querySelector(
       '[data-addon-content="feedback-board"]'
     );
 
-    if (isFeedbackBoardEnabled()) {
-      void this.refresh();
-    }
+    void this.refresh();
   }
 
   public getElement(): HTMLElement {
@@ -139,16 +81,14 @@ export class FeedbackBoardAddonView extends View {
   }
 
   public destroy(): void {
-    this.settings?.unmount();
-    this.settings = null;
     if (this.cardMenuOutsideHandler) {
       document.removeEventListener('click', this.cardMenuOutsideHandler);
       this.cardMenuOutsideHandler = null;
     }
     this.container.innerHTML = '';
     // v2 on-demand release: unload after the object is left — unless the
-    // addon is user-enabled (its always-on reason; the toggle lives in
-    // this view).
+    // addon is user-enabled (its always-on reason; activation follows the
+    // hide/unhide state, not an in-view switch).
     if (!isFeedbackBoardEnabled()) {
       void AddonLoader.getInstance().deactivateOnDemand('feedback-board');
     }
@@ -175,9 +115,8 @@ export class FeedbackBoardAddonView extends View {
       };
       if (data.kind !== FEEDBACK_CARD_KIND) return;
 
-      // The constructor kicks off refresh() only when the addon is enabled;
-      // make sure the board state is available before searching for the
-      // ticket.
+      // The constructor kicks off refresh() on mount; make sure the board
+      // state is available before searching for the ticket.
       if (!this.state) {
         await this.refresh();
       }

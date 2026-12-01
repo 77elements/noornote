@@ -2049,14 +2049,15 @@ export class DMService {
   }
 
   /**
-   * Hard-delete a conversation AND mute the sender (privately). Used for spam:
+   * Hard-delete a conversation AND mute the sender (publicly). Used for spam:
    * purges local messages and adds the pubkey to the mute list, so it stays
-   * excluded from every tab even if the sender messages again.
+   * excluded from every tab even if the sender messages again. Sus mutes are
+   * never private (user rule, 2026-12-01).
    */
   public async deleteAndMute(partnerPubkey: string): Promise<void> {
     await this.dmStore.purgeConversation(partnerPubkey);
     this.tombstonedPubkeys.add(partnerPubkey);
-    muteUser(partnerPubkey, true); // private mute — emits 'mute:updated'
+    muteUser(partnerPubkey); // public mute — emits 'mute:updated'
     // Registry entry (NIP-78, synced): DM spam mutes join the same
     // sus-spam pool as the reply-spam mutes, so the mute-list recycling
     // threshold counts the TOTAL (DM + replies) and oldest spam mutes
@@ -2119,7 +2120,7 @@ export class DMService {
       try {
         await this.dmStore.purgeConversation(pubkey);
         this.tombstonedPubkeys.add(pubkey);
-        muteUser(pubkey, true);
+        muteUser(pubkey); // public mute — sus mutes are never private
         muted++;
         diagLog('lists', 'Sus-spam DM sender muted (local)', { pubkey });
       } catch (error) {

@@ -449,7 +449,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
       return _('Muted');
     },
     icon: 'icon-mute',
-    addon: true,
     route: '/lists/muted',
     createSurface: mutesSurface,
     createSettings: mutesSettings,

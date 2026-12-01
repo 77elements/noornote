@@ -22,6 +22,7 @@ import { HighlightRenderer } from './HighlightRenderer';
 import { PodcastEpisodeRenderer } from './PodcastEpisodeRenderer';
 import { SnoRenderer } from './SnoRenderer';
 import { BadgeAwardRenderer } from './BadgeAwardRenderer';
+import { ProfileBadgesRenderer } from './ProfileBadgesRenderer';
 import { BadgeDefinitionRenderer } from './BadgeDefinitionRenderer';
 import { EmojiPackRenderer } from './EmojiPackRenderer';
 import { LiveStreamRenderer } from './LiveStreamRenderer';
@@ -71,6 +72,8 @@ export class NoteRendererFactory {
         return BadgeAwardRenderer.render(note, options);
       case 'badge-definition':
         return BadgeDefinitionRenderer.render(note, options);
+      case 'profile-badges':
+        return ProfileBadgesRenderer.render(note, options);
       case 'community-definition':
         return CommunityDefinitionRenderer.render(note, options);
       case 'emoji-pack':

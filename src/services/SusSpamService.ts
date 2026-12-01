@@ -206,6 +206,25 @@ export function verdictMarksSus(verdict: FollowVerdict): boolean {
 }
 
 /**
+ * Pure: which sus-registry pubkeys still carry a PRIVATE mute? The DM
+ * spam flow (deleteAndMute / deleteAndMuteSusSpam) used to mute sus
+ * senders privately — sus mutes are public by rule (user decision after
+ * the private-mute bug report, 2026-12-01). The one-time conversion
+ * (convertLegacyPrivateMutes) unmutes these privately and, when no
+ * public mute exists yet, re-mutes publicly; a pubkey listed in BOTH
+ * halves only drops its private half.
+ */
+export function privateSusMuteTargets(
+  registry: SusSpamRegistry,
+  muteStatus: Map<string, { public: boolean; private: boolean }>
+): string[] {
+  return Object.keys(registry.sus).filter(pk => {
+    const status = muteStatus.get(pk);
+    return !!status?.private;
+  });
+}
+
+/**
  * Pure: enforce the strict criteria on a registry (SUS_CRITERIA_VERSION).
  * Legacy entries (no criteria stamp — marked under the false-positive
  * "kind:3 not found → sus" rule) are re-verified against their follow
@@ -458,6 +477,9 @@ export class SusSpamService extends Nip78EncryptedListService {
   public async migrateIfNeeded(): Promise<void> {
     if (this.migrating) return;
     this.migrating = true;
+    // Recurring touchpoint for the legacy private-mute conversion (the
+    // registry load paths) — cheap, idempotent, fire-and-forget.
+    void this.convertLegacyPrivateMutes();
     try {
       this.ensureCache();
       const registry = this.loadFromStorage();
@@ -504,6 +526,67 @@ export class SusSpamService extends Nip78EncryptedListService {
     return Object.fromEntries(results);
   }
 
+  // ── Legacy private-mute conversion ───────────────────────────
+
+  /**
+   * One-time cleanup (2026-12-01): the DM spam flow (deleteAndMute /
+   * deleteAndMuteSusSpam) used to mute sus senders PRIVATELY — sus mutes
+   * must be public (user rule after private mutes showed up in the mute
+   * list with "Use Private Mutes" off). Every registry pubkey still
+   * privately muted is converted (private unmute → public mute unless a
+   * public mute already exists) and the mute list is published detached.
+   * Idempotent: no private sus mutes remain afterwards, repeat runs
+   * no-op. Fired from the registry load paths (migrateIfNeeded) and
+   * after relay sync.
+   */
+  public async convertLegacyPrivateMutes(): Promise<void> {
+    this.ensureCache();
+    // Dynamic import: mutes.ts drags DOM-dependent singletons
+    // (SystemLogger) that must not load in non-DOM contexts.
+    const { MuteOrchestrator, getAllMutedUsersWithStatus } = await import(
+      '../lists/mutes'
+    );
+    const status = getAllMutedUsersWithStatus();
+    const targets = privateSusMuteTargets(this.cache, status);
+    if (targets.length === 0) return;
+    const orch = MuteOrchestrator.getInstance();
+    let converted = 0;
+    for (const pk of targets) {
+      try {
+        await orch.unmuteUser(pk, true);
+        if (!status.get(pk)?.public) {
+          await orch.muteUser(pk);
+        }
+        converted++;
+        diagLog('lists', 'Sus-spam legacy private mute converted to public', {
+          pubkey: pk.slice(0, 8),
+        });
+      } catch (error) {
+        diagLog('lists', 'Sus-spam private-mute conversion FAILED', {
+          pubkey: pk.slice(0, 8),
+          error: String(error),
+        });
+      }
+    }
+    if (converted > 0) {
+      // Detached publish — same pattern as the sus "Delete all" flow:
+      // the Focus-UI pause silences the event-driven AutoSync push, so
+      // this explicit conversion must push itself.
+      void orch
+        .publishToRelays()
+        .then(() =>
+          diagLog('lists', 'Sus-spam converted mute list published', {
+            converted,
+          })
+        )
+        .catch((error: unknown) =>
+          diagLog('lists', 'Sus-spam converted mute list publish FAILED', {
+            error: String(error),
+          })
+        );
+    }
+  }
+
   // ── Relay sync ───────────────────────────────────────────────
 
   /**
@@ -514,6 +597,10 @@ export class SusSpamService extends Nip78EncryptedListService {
     const user = this.auth.getCurrentUser();
     if (!user) return;
     this.ensureCache();
+    // Legacy private sus mutes (DM spam flow, fixed 2026-12-01) are
+    // converted to public on every registry sync — independent of the
+    // remote merge outcome below.
+    void this.convertLegacyPrivateMutes();
 
     const remote = await this.fetchEncryptedMap();
     if (!remote) return;

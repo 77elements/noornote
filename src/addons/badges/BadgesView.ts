@@ -1,10 +1,8 @@
 import { View } from '../../components/views/View';
 import { BadgeService, type OwnBadgeDefinition } from './BadgeService';
-import { isBadgesEnabled, setBadgesEnabled } from './index';
+import { isBadgesEnabled } from './index';
 import { AddonLoader } from '../AddonLoader';
-import { Switch } from '../../components/ui/Switch';
 import { ToastService } from '../../services/ToastService';
-import { TypedEventBus } from '../../core/TypedEventBus';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { uploadImageToUrlField } from '../../helpers/mediaUpload';
 import { _ } from '../../i18n';
@@ -30,23 +28,17 @@ export class BadgesView extends View {
   public destroy(): void {
     this.container.innerHTML = '';
     // v2 on-demand release: unload after the object is left — unless the
-    // addon is user-enabled (its always-on reason; the toggle lives in
-    // this view).
+    // addon is user-enabled (its always-on reason; activation follows the
+    // hide/unhide state, not an in-view switch).
     if (!isBadgesEnabled()) {
       void AddonLoader.getInstance().deactivateOnDemand('badges');
     }
   }
 
   private render(): void {
-    const enabled = isBadgesEnabled();
-
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Badges')}</h1>
-        <section class="section" data-role="toggle-section"></section>
-        ${
-          enabled
-            ? `
         <section class="section">
           <h2>${_('Create Badge')}</h2>
           <div class="form__row">
@@ -78,33 +70,11 @@ export class BadgesView extends View {
           <h2>${_('Your Badge Gallery')}</h2>
           <div data-role="gallery" class="pulsate">${_('Loading…')}</div>
         </section>
-        `
-            : ''
-        }
       </div>
     `;
 
-    const toggleSection = this.container.querySelector(
-      '[data-role="toggle-section"]'
-    )!;
-    const sw = new Switch({
-      label: _('Enable Badges'),
-      checked: enabled,
-      onChange: checked => {
-        setBadgesEnabled(checked);
-        TypedEventBus.getInstance().emit('badges:addon-toggle', {
-          enabled: checked,
-        });
-        this.render();
-      },
-    });
-    toggleSection.innerHTML = sw.render();
-    sw.setupEventListeners(toggleSection as HTMLElement);
-
-    if (enabled) {
-      this.setupCreateForm();
-      void this.loadGallery();
-    }
+    this.setupCreateForm();
+    void this.loadGallery();
   }
 
   private setupCreateForm(): void {

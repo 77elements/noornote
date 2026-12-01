@@ -82,6 +82,7 @@ import { PlatformService } from '../services/PlatformService';
 import { escapeHtml, escapeHtmlAttr } from '../helpers/escapeHtml';
 import { ICON_TRASH_16 } from '../helpers/svgIcons';
 import { MoveDropdown } from '../components/ui/MoveDropdown';
+import { Tooltip } from '../components/ui/Tooltip';
 import { NnDropdown } from '../components/ui/NnDropdown';
 import { getTag } from '../helpers/tagUtils';
 
@@ -3671,9 +3672,9 @@ export class TribeMemberCard {
           <span class="username">${escapeHtml(username)}</span>
           ${nip05Display ? `<span class="nip05">${escapeHtml(nip05Display)}</span>` : `<span class="pubkey">${escapeHtml(pubkey.slice(0, 8))}...</span>`}
         </div>
-        <div class="actions">
+        <div class="actions l-row--end-pair">
           <span class="move"></span>
-          <button class="delete" aria-label="${_('Remove member')}" title="${_('Remove member')}">
+          <button class="delete btn-v2 btn-v2--outline btn-v2--circle" aria-label="${_('Remove member')}" title="${_('Remove member')}">
             ${ICON_TRASH_16}
           </button>
         </div>
@@ -3704,12 +3705,13 @@ export class TribeMemberCard {
     });
 
     // Delete button
-    const deleteBtn = card.querySelector('button.delete');
+    const deleteBtn = card.querySelector<HTMLButtonElement>('button.delete');
     deleteBtn?.addEventListener('click', async e => {
       e.stopPropagation();
       await this.options.onDelete(pubkey);
       card.remove();
     });
+    if (deleteBtn) Tooltip.attach(deleteBtn, _('Delete'));
 
     // Mount move dropdown (browser only)
     const moveMount = card.querySelector('.move');

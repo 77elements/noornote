@@ -1,10 +1,9 @@
 /**
  * LiveStreamsAddonView
  *
- * View for the Live Streams addon page (`/addons/live-streams`): enable
- * toggle on top, then — while the addon is enabled — the sidebar-widget
- * switch and the list of currently running NIP-53 live streams
- * (zap.stream et al.), paged via infinite scroll, newest first.
+ * View for the Live Streams addon page (`/addons/live-streams`): the
+ * sidebar-widget switch and the list of currently running NIP-53 live
+ * streams (zap.stream et al.), paged via infinite scroll, newest first.
  * Clicking a stream opens the dedicated detail route
  * `/addons/live-streams/stream/<naddr>` (inline player, not an SNV).
  */
@@ -25,8 +24,6 @@ import { formatTimeAgo } from '../../helpers/formatTimeAgo';
 import { AddonLoader } from '../AddonLoader';
 import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
 import {
-  isLiveStreamsEnabled,
-  setLiveStreamsEnabled,
   isLiveStreamsSidebarWidget,
   setLiveStreamsSidebarWidget,
   isLiveStreamsAutoLoaded,
@@ -40,10 +37,8 @@ const PAGE_SIZE = 20;
 export class LiveStreamsAddonView extends View {
   private container: HTMLElement;
   private contentEl: HTMLElement | null = null;
-  private enableSwitch: Switch | null = null;
   private widgetSwitch: Switch | null = null;
   private infiniteScroll: InfiniteScroll | null = null;
-  private toggleSubId: string | null = null;
   /** Live-updates author names when profile fetches resolve (npub-fallback patch). */
   private profileUnsub: (() => void) | null = null;
 
@@ -59,65 +54,22 @@ export class LiveStreamsAddonView extends View {
     this.container.className =
       'view-content view-content--addon view-content--addon-live-streams';
 
-    const enabled = isLiveStreamsEnabled();
-
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: enabled,
-      onChange: checked => {
-        setLiveStreamsEnabled(checked);
-        TypedEventBus.getInstance().emit('live-streams:addon-toggle', {
-          enabled: checked,
-        });
-        ToastService.show(
-          checked
-            ? _('%s enabled', _('Live Streams'))
-            : _('%s disabled', _('Live Streams')),
-          'success'
-        );
-        if (checked) void this.mountContent();
-        else this.unmountContent();
-      },
-    });
-
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Live Streams')}</h1>
-        <section class="section">
-          <div class="setting">
-            <span class="setting__label">${_('Enable Live Streams in Timeline')}</span>
-            <div class="setting__control"></div>
-            <p class="setting__desc">${_('Play NIP-53 live streams inline right from the timeline, no need to leave NoorNote. Uses hls.js; large providers like zap.stream are supported out of the box. Currently running streams are listed below.')}</p>
-          </div>
-        </section>
         <div data-addon-content="livestreams"></div>
       </div>
     `;
-    const controlEl = this.container.querySelector('.setting__control');
-    if (controlEl) controlEl.innerHTML = this.enableSwitch.render();
-    this.enableSwitch.setupEventListeners(this.container);
 
     this.contentEl = this.container.querySelector(
       '[data-addon-content="livestreams"]'
     );
 
-    if (enabled) {
-      void this.mountContent();
-    }
-
-    // v2 on-demand: the object loads the addon regardless of the stored
-    // preference — the widget switch (the always-on reason) and the list
-    // render either way. Released again in destroy().
+    // v2 on-demand: the object loads the addon — the widget switch (the
+    // always-on reason) and the list render unconditionally. Released
+    // again in destroy().
     void AddonLoader.getInstance().ensureLoaded('live-streams');
-    if (!enabled) void this.mountContent();
-
-    this.toggleSubId = TypedEventBus.getInstance().on(
-      'live-streams:addon-toggle',
-      (payload: { enabled: boolean }) => {
-        if (payload.enabled) void this.mountContent();
-        else this.unmountContent();
-      }
-    );
+    void this.mountContent();
 
     // Card → detail route (delegated, survives re-renders)
     this.container.addEventListener('click', this.onCardClick);
@@ -317,15 +269,9 @@ export class LiveStreamsAddonView extends View {
   }
 
   public destroy(): void {
-    if (this.toggleSubId) {
-      TypedEventBus.getInstance().off(this.toggleSubId);
-      this.toggleSubId = null;
-    }
     this.profileUnsub?.();
     this.profileUnsub = null;
     this.container.removeEventListener('click', this.onCardClick);
-    this.enableSwitch?.destroy();
-    this.enableSwitch = null;
     this.unmountContent();
     this.contentEl = null;
     this.container.innerHTML = '';

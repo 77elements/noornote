@@ -73,21 +73,12 @@
     color: var(--color-3);
   }
 
+  // Row structure comes from the .l-row--split molecule (timestamp left,
+  // action pair pinned right, 0.5rem inside the pair) — only the card's
+  // own separators live here.
   .footer {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: auto;
-    justify-content: space-between;
-    align-items: center;
     padding-top: calc($gap / 2);
     border-top: 1px solid var(--color-3);
-  }
-
-  .actions {
-    display: grid;
-    grid-auto-flow: column;
-    align-items: center;
-    gap: calc($gap / 4);
   }
 
   .edit {
@@ -100,33 +91,12 @@
     color: color-mix(in srgb, var(--color-5) 40%, $color-black);
   }
 
-  .delete {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    background: none;
-    border: none;
-    border-radius: $radius-xl;
-    color: $color-red;
-    cursor: pointer;
-    transition: $transition-colors;
-    opacity: 0.6;
+  // The delete button renders as the identical shared v2 circle (same
+  // classes as the Move trigger) — no card-side styles at all.
 
-    svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    &:hover {
-      background: $bg-error;
-      opacity: 1;
-    }
-  }
-
-  // Match the Move trigger to the Delete button's footprint so the two icons
-  // line up at equal height and the move icon is properly readable.
-  @include move-trigger-badge(28px);
+  // The Move trigger itself is the shared v2 circle (btn-v2--circle on
+  // MoveDropdown's button) — no card-side trigger styles anymore.
+  @include card-private-badge;
 
   // Type indicator icons for the author-pic placeholder when no profile-pic
   .author-pic[data-pic-type="r"] {

@@ -21,6 +21,10 @@ import { GitEventProcessor } from './GitEventProcessor';
 import { HighlightProcessor } from './HighlightProcessor';
 import { BadgeAwardProcessor } from './BadgeAwardProcessor';
 import { BadgeDefinitionProcessor } from './BadgeDefinitionProcessor';
+import {
+  isProfileBadgesEvent,
+  ProfileBadgesProcessor,
+} from './ProfileBadgesProcessor';
 import { CommunityDefinitionProcessor } from './CommunityDefinitionProcessor';
 import { NsiteProcessor, isNsiteManifest } from './NsiteProcessor';
 import { LiveStreamProcessor } from './LiveStreamProcessor';
@@ -82,6 +86,14 @@ export class NoteProcessor {
         case 30009:
           // NIP-58 badge definition (self-contained addressable metadata).
           return BadgeDefinitionProcessor.process(event);
+        case 10008:
+        case 30008:
+          // NIP-58 Profile Badges — the accepted-badge list (a/e pairs).
+          // Legacy 30008 only counts with d=profile_badges; other 30008
+          // d-values are NIP-51 badge sets (unsupported, different feature).
+          return isProfileBadgesEvent(event)
+            ? ProfileBadgesProcessor.process(event)
+            : this.createUnsupportedNote(event, eventId);
         case 32222:
           // Communikeys community definition (self-contained addressable
           // metadata — see CommunityDefinitionProcessor for the deliberate

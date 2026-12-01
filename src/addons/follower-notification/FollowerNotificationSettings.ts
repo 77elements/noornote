@@ -1,10 +1,7 @@
 import { SettingsSection } from '../../components/settings/SettingsSection';
-import { Switch } from '../../components/ui/Switch';
 import { ToastService } from '../../services/ToastService';
-import { ModalService } from '../../services/ModalService';
-import { isDataSaverEnabled } from '../../services/DataSaverService';
-import { TypedEventBus } from '../../core/TypedEventBus';
 import { AddonLoader } from '../AddonLoader';
+import { TypedEventBus } from '../../core/TypedEventBus';
 import { UserIdentity } from '../../components/shared/UserIdentity';
 import { formatTimeAgo } from '../../helpers/formatTimeAgo';
 import { escapeHtml } from '../../helpers/escapeHtml';
@@ -14,14 +11,9 @@ import {
   DEFAULT_RECENCY_DAYS,
   type FollowerChange,
 } from '../../lists/FollowerSnapshotStorage';
-import {
-  isFollowerNotificationEnabled,
-  setFollowerNotificationEnabled,
-} from './index';
 import type { FollowerNotificationRuntime } from './runtime';
 
 export class FollowerNotificationSettings extends SettingsSection {
-  private enableSwitch: Switch | null = null;
   private eventBus: TypedEventBus;
   private storage: FollowerSnapshotStorage;
   private contentZone: HTMLElement | null = null;
@@ -42,72 +34,15 @@ export class FollowerNotificationSettings extends SettingsSection {
       '[data-addon-content="follower-notification"]'
     );
 
-    const enabled = isFollowerNotificationEnabled();
-
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: enabled,
-      onChange: checked => {
-        void this.handleToggle(checked);
-      },
-    });
-
-    contentContainer.innerHTML = `
-      <div class="setting">
-        <span class="setting__label">${_('Enable Follower Alerts')}</span>
-        <div class="setting__control">${this.enableSwitch.render()}</div>
-        <p class="setting__desc">${_('Get notified when someone new follows you. Checks every 3 hours in the background; each new follower is verified against their own contact list, so there are no false alarms.')}</p>
-      </div>
-    `;
-    this.enableSwitch.setupEventListeners(contentContainer);
-
     // Re-render the panel whenever a check finds changes or they're marked seen.
     this.subIds.push(
-      this.eventBus.on('follower-changes:detected', () =>
-        this.renderPanel(isFollowerNotificationEnabled())
-      )
+      this.eventBus.on('follower-changes:detected', () => this.renderPanel())
     );
     this.subIds.push(
-      this.eventBus.on('follower-changes:seen', () =>
-        this.renderPanel(isFollowerNotificationEnabled())
-      )
+      this.eventBus.on('follower-changes:seen', () => this.renderPanel())
     );
 
-    this.renderPanel(enabled);
-  }
-
-  /**
-   * Enabling on mobile while Data Saver is on is a conflict: the addon's baseline sweep ignores
-   * Data Saver (forces the full relay set so it doesn't miss followers) and pulls a few MB. Get
-   * informed consent before turning it on; if declined, revert the switch and stay off.
-   */
-  private async handleToggle(checked: boolean): Promise<void> {
-    if (checked && isDataSaverEnabled()) {
-      const proceed = await ModalService.getInstance().confirm({
-        title: _('Conflicts with Data Saver'),
-        message: _(
-          'Data Saver is on. To find followers reliably this addon ignores it for its scan: a one-time pull of all your followers’ contact lists (a few MB), then small background checks every few hours. Enable anyway?'
-        ),
-        confirmText: _('Enable anyway'),
-        cancelText: _('Keep off'),
-      });
-      if (!proceed) {
-        this.enableSwitch?.setChecked(false);
-        return;
-      }
-    }
-
-    setFollowerNotificationEnabled(checked);
-    this.eventBus.emit('follower-notification:addon-toggle', {
-      enabled: checked,
-    });
-    ToastService.show(
-      checked
-        ? _('%s enabled', _('Follower Alerts'))
-        : _('%s disabled', _('Follower Alerts')),
-      'success'
-    );
-    this.renderPanel(checked);
+    this.renderPanel();
   }
 
   private getService(): FollowerNotificationRuntime['service'] | null {
@@ -118,14 +53,9 @@ export class FollowerNotificationSettings extends SettingsSection {
     return rt?.service ?? null;
   }
 
-  private renderPanel(enabled: boolean): void {
+  private renderPanel(): void {
     this.disposeIdentities();
     if (!this.contentZone) return;
-
-    if (!enabled) {
-      this.contentZone.innerHTML = '';
-      return;
-    }
 
     const snapshot = this.storage.getSnapshot();
     const followerCount = snapshot?.followerPubkeys.length ?? null;
@@ -153,6 +83,7 @@ export class FollowerNotificationSettings extends SettingsSection {
 
     this.contentZone.innerHTML = `
       <section class="section follower-notification">
+        <p class="form__note">${_('Get notified when someone new follows you. Checks every 3 hours in the background; each new follower is verified against their own contact list, so there are no false alarms.')}</p>
         <div class="l-row--split">
           <div>
             <p class="follower-notification__status">${escapeHtml(statusText)}</p>
@@ -259,7 +190,7 @@ export class FollowerNotificationSettings extends SettingsSection {
     btn.classList.add('pulsate');
     try {
       await service.runCheck();
-      this.renderPanel(true);
+      this.renderPanel();
     } finally {
       btn.disabled = false;
       btn.textContent = original;
@@ -272,7 +203,7 @@ export class FollowerNotificationSettings extends SettingsSection {
     if (service) {
       await service.markAsSeen();
     }
-    this.renderPanel(isFollowerNotificationEnabled());
+    this.renderPanel();
   }
 
   private disposeIdentities(): void {
@@ -284,7 +215,6 @@ export class FollowerNotificationSettings extends SettingsSection {
     this.subIds.forEach(id => this.eventBus.off(id));
     this.subIds = [];
     this.disposeIdentities();
-    this.enableSwitch = null;
     this.contentZone = null;
   }
 }

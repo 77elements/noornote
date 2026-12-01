@@ -48,7 +48,7 @@
   display: grid;
   grid-template-columns: auto auto;
   justify-content: end;
-  gap: 10px;
+  gap: calc($gap / 2);
 }
 
 // Split: THE one two-group row — the left group pinned to the start
