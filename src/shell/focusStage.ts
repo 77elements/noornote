@@ -1155,7 +1155,13 @@ export class FocusStage {
     const valid = stored.filter(id =>
       (WIDGET_IDS as readonly string[]).includes(id)
     );
-    return [...valid, ...WIDGET_IDS.filter(id => !valid.includes(id))];
+    const order = [...valid, ...WIDGET_IDS.filter(id => !valid.includes(id))];
+    diagLog('system', 'widget slot order restored', {
+      storedIds: valid.length,
+      unknownDropped: stored.length - valid.length,
+      order: order.join(','),
+    });
+    return order;
   }
 
   /** Full teardown (shell unmount): destroy every cached surface. */
