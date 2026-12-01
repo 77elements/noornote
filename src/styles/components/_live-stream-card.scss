@@ -129,7 +129,10 @@
 
 .live-stream-card__watch {
   align-self: center;
-  text-decoration: none;
+  // Compact, centered — never stretch to full content width (the grid
+  // default would make the button 100% wide).
+  justify-self: center;
+  width: fit-content;
 }
 
 .live-stream-card__chat {
