@@ -29,6 +29,10 @@ import {
   formatNumberWithCommas,
 } from '../../helpers/zapUtils';
 import { applyAuthorRelationshipRing } from '../../helpers/applyAuthorRelationshipRing';
+import {
+  isProfileBadgesEvent,
+  parseProfileBadgeRefs,
+} from '../../helpers/profileBadges';
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
 
 export interface ThreadContextIndicatorOptions {
@@ -193,6 +197,27 @@ export class ThreadContextIndicator {
           e
         );
       };
+    } else if (kind === 8 || isProfileBadgesEvent({ kind, tags })) {
+      // NIP-58 badge events have no body — show a kind-aware label
+      // instead of "[Empty note]" (kind 8: the award; 10008 / legacy
+      // 30008 profile_badges: the accepted-badge list, with pair count).
+      if (kind === 8) {
+        const slug = (tags.find(t => t[0] === 'a')?.[1] ?? '')
+          .split(':')
+          .slice(2)
+          .join(':');
+        previewHtml = `<strong>🏅 ${escapeHtml(_('Badge award'))}</strong>${slug ? `: ${escapeHtml(slug)}` : ''}`;
+      } else {
+        const count = parseProfileBadgeRefs(tags).length;
+        previewHtml = `<strong>🏅 ${escapeHtml(_('Accepted badges'))}</strong> (${count})`;
+      }
+      onClick = (e?: MouseEvent) => {
+        getViewNavigationController().openView(
+          'single-note',
+          encodeNevent(eventId),
+          e
+        );
+      };
     } else if (isAddressable) {
       const titleTag =
         tags.find(t => t[0] === 'title')?.[1] ||
@@ -207,7 +232,9 @@ export class ThreadContextIndicator {
               ? _('App')
               : kind === 39089
                 ? _('Follow Pack')
-                : `Kind ${kind}`;
+                : kind === 30009
+                  ? _('Badge')
+                  : `Kind ${kind}`;
       previewHtml = `<strong>${escapeHtmlAttr(label)}:</strong> ${escapeHtmlAttr(titleTag)}`;
 
       const dtag = tags.find(t => t[0] === 'd')?.[1] || '';

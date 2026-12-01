@@ -69,9 +69,21 @@ export class BadgeAwardRenderer {
     return card;
   }
 
-  private static buildSkeletonHtml(slug: string, awardees: string[]): string {
-    const awardeeCount = awardees.length;
-    const countLabel = tn('%s recipient', '%s recipients', awardeeCount);
+  /** Shared with ProfileBadgesRenderer (kind 10008 accepted-badge cards).
+   *  `awardees = null` omits the recipient line entirely — the Profile
+   *  Badges list event carries no awardee info of its own. */
+  public static buildSkeletonHtml(
+    slug: string,
+    awardees: string[] | null
+  ): string {
+    const countLabel =
+      awardees === null
+        ? ''
+        : tn('%s recipient', '%s recipients', awardees.length);
+    const awardeesRow =
+      awardees === null
+        ? ''
+        : `<div class="badge-award__awardees">${escapeHtml(countLabel)}</div>`;
 
     // NOTE: whitespace-free markup — .event-content uses white-space:pre-wrap,
     // so newlines between tags would render as extra line boxes and stretch
@@ -82,10 +94,79 @@ export class BadgeAwardRenderer {
       '<div class="badge-award__info">',
       `<div class="badge-award__name">${escapeHtml(slug)}</div>`,
       '<div class="badge-award__desc"></div>',
-      `<div class="badge-award__awardees">${escapeHtml(countLabel)}</div>`,
+      awardeesRow,
       '</div>',
       '</div>',
     ].join('');
+  }
+
+  /**
+   * Shared with ProfileBadgesRenderer: fill a `.badge-award` card from a
+   * resolved badge definition (name, description, thumb, issuer link).
+   */
+  public static applyDefinition(
+    card: HTMLElement,
+    def: import('../../../services/orchestration/BadgeOrchestrator').BadgeDefinition
+  ): void {
+    const nameEl = card.querySelector('.badge-award__name');
+    if (nameEl) nameEl.textContent = def.name;
+
+    const descEl = card.querySelector('.badge-award__desc');
+    if (descEl && def.description) {
+      const truncated =
+        def.description.length > 120
+          ? `${def.description.slice(0, 120)}…`
+          : def.description;
+      descEl.textContent = truncated;
+    }
+
+    const thumbEl = card.querySelector('.badge-award__thumb') as HTMLElement;
+    if (thumbEl) {
+      const imgUrl = def.thumb || def.image;
+      if (imgUrl) {
+        thumbEl.innerHTML = `<img src="${escapeHtmlAttr(imgUrl)}" alt="${escapeHtmlAttr(def.name)}" loading="lazy" />`;
+      } else {
+        thumbEl.textContent = '🏅';
+        thumbEl.classList.add('badge-award__thumb--emoji');
+      }
+    }
+
+    const issuerNpub = hexToNpub(def.issuerPubkey);
+    if (issuerNpub) {
+      const nameDisplay = card.querySelector('.badge-award__name');
+      if (nameDisplay && !card.querySelector('.badge-award__issuer')) {
+        const issuerEl = document.createElement('div');
+        issuerEl.className = 'badge-award__issuer';
+        // Cached name first (falls back to @npub… when cold), then the
+        // async profile fetch upgrades the anchor — same pattern as
+        // upgradeAwardeeNames below.
+        const profile = UserProfileService.getInstance().getCachedProfile(
+          def.issuerPubkey
+        );
+        const issuerName = UserProfileService.displayNameOf(
+          profile,
+          def.issuerPubkey
+        );
+        issuerEl.innerHTML = _(
+          'by %s',
+          `<a href="/profile/${issuerNpub}" class="mention-link" data-profile-pubkey="${def.issuerPubkey}">${escapeHtml(issuerName)}</a>`
+        );
+        nameDisplay.insertAdjacentElement('afterend', issuerEl);
+        UserProfileService.getInstance()
+          .getUserProfile(def.issuerPubkey)
+          .then(fresh => {
+            const resolved = UserProfileService.displayNameOf(
+              fresh,
+              def.issuerPubkey
+            );
+            const anchor = issuerEl.querySelector('a');
+            if (anchor && resolved) anchor.textContent = resolved;
+          })
+          .catch(() => {
+            /* keep the @npub fallback */
+          });
+      }
+    }
   }
 
   private static upgradeWithDefinition(
@@ -98,51 +179,7 @@ export class BadgeAwardRenderer {
       ?.fetchBadgeDefinition(coordinate)
       .then(def => {
         if (!def) return;
-        const nameEl = container.querySelector('.badge-award__name');
-        if (nameEl) nameEl.textContent = def.name;
-
-        const descEl = container.querySelector('.badge-award__desc');
-        if (descEl && def.description) {
-          const truncated =
-            def.description.length > 120
-              ? `${def.description.slice(0, 120)}…`
-              : def.description;
-          descEl.textContent = truncated;
-        }
-
-        const thumbEl = container.querySelector(
-          '.badge-award__thumb'
-        ) as HTMLElement;
-        if (thumbEl) {
-          const imgUrl = def.thumb || def.image;
-          if (imgUrl) {
-            thumbEl.innerHTML = `<img src="${escapeHtmlAttr(imgUrl)}" alt="${escapeHtmlAttr(def.name)}" loading="lazy" />`;
-          } else {
-            thumbEl.textContent = '🏅';
-            thumbEl.classList.add('badge-award__thumb--emoji');
-          }
-        }
-
-        const issuerNpub = hexToNpub(def.issuerPubkey);
-        if (issuerNpub) {
-          const nameDisplay = container.querySelector('.badge-award__name');
-          if (nameDisplay && !container.querySelector('.badge-award__issuer')) {
-            const issuerEl = document.createElement('div');
-            issuerEl.className = 'badge-award__issuer';
-            const profile = UserProfileService.getInstance().getCachedProfile(
-              def.issuerPubkey
-            );
-            const issuerName = UserProfileService.displayNameOf(
-              profile,
-              def.issuerPubkey
-            );
-            issuerEl.innerHTML = _(
-              'by %s',
-              `<a href="/profile/${issuerNpub}" class="mention-link" data-profile-pubkey="${def.issuerPubkey}">${escapeHtml(issuerName)}</a>`
-            );
-            nameDisplay.insertAdjacentElement('afterend', issuerEl);
-          }
-        }
+        BadgeAwardRenderer.applyDefinition(container, def);
       })
       .catch(() => {
         /* definition not found — slug stays as fallback */

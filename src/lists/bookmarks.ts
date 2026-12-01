@@ -15,6 +15,10 @@
  */
 
 import { errMessage } from '../helpers/errorMessage';
+import {
+  isProfileBadgesEvent,
+  parseProfileBadgeRefs,
+} from '../helpers/profileBadges';
 import { _, tn } from '../i18n';
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { SystemLogger } from '../services/SystemLogger';
@@ -3698,6 +3702,17 @@ export class BookmarkCard {
     if (event.kind === 32267) {
       const name = event.tags.find(t => t[0] === 'name')?.[1] || 'App';
       return `App: ${name}`;
+    }
+    if (event.kind === 8) {
+      const slug =
+        (event.tags.find(t => t[0] === 'a')?.[1] ?? '')
+          .split(':')
+          .slice(2)
+          .join(':') || 'badge';
+      return `Badge award: ${slug}`;
+    }
+    if (isProfileBadgesEvent(event)) {
+      return `Profile Badges (${parseProfileBadgeRefs(event.tags).length})`;
     }
     if (event.kind === 30009) {
       const title =
