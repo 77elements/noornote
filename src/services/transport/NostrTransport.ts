@@ -1523,6 +1523,24 @@ export class NostrTransport {
   }
 
   /**
+   * Persistent provenance for an event: relays it was ever seen on
+   * (eventRelays table), independent of the session seen-on map. Used by the
+   * bookmark layer to capture relay hints at add time and for hint backfill.
+   */
+  public async getProvenanceRelays(eventId: string): Promise<string[]> {
+    if (!ndkCacheDb) return [];
+    try {
+      const rows = await ndkCacheDb.eventRelays
+        .where('eventId')
+        .equals(eventId)
+        .toArray();
+      return [...new Set(rows.map(r => r.relayUrl))];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
    * Persistent event store lookup — the Jumble-style deep-link path.
    *
    * Reads the NDK Dexie database DIRECTLY (raw IndexedDB get by id — no LRU,

@@ -276,16 +276,37 @@ async function storedLocale(): Promise<string> {
   const { PerAccountLocalStorage, StorageKeys } = await import(
     '../services/PerAccountLocalStorage'
   );
-  const stored = PerAccountLocalStorage.getInstance().get<string>(
-    StorageKeys.LANGUAGE,
-    ''
-  );
+  const pal = PerAccountLocalStorage.getInstance();
+  const stored = pal.get<string>(StorageKeys.LANGUAGE, '');
+  if (stored) return normalizeLocale(stored);
+
+  // Pre-login boot fallback (desktop key-signer auto-login completes AFTER
+  // the shell renders): resolve the locale of the last logged-in account so
+  // the FIRST render already uses the right language. The current-user
+  // lookup above returns '' while nobody is logged in — without this, every
+  // desktop boot renders English and the post-login re-application cannot
+  // repaint already-rendered surfaces (no repaint-on-locale-change exists;
+  // the settings switch works only because it reloads the app). Device-level
+  // global key by design — not per-user data (same pattern as the RTL flag).
+  try {
+    const lastPubkey = localStorage.getItem('noornote_last_logged_in_pubkey');
+    if (lastPubkey) {
+      const last = pal.getForPubkey<string>(
+        StorageKeys.LANGUAGE,
+        lastPubkey,
+        ''
+      );
+      if (last) return normalizeLocale(last);
+    }
+  } catch {
+    // storage unavailable — stay English
+  }
   // No system-locale auto-detection: without an explicit user choice the UI
   // stays English. Auto-detecting `navigator.language` would switch existing
   // users to German (or any other registered language) the moment this
   // version ships — never do that. A language question belongs in onboarding
   // (WP12), where the user answers explicitly.
-  return stored ? normalizeLocale(stored) : 'en';
+  return 'en';
 }
 
 /**

@@ -23,6 +23,7 @@ import { AuthService } from '../services/AuthService';
 import { ToastService } from '../services/ToastService';
 import { ModalService } from '../services/ModalService';
 import { NoteService } from '../services/NoteService';
+import { NostrTransport } from '../services/transport/NostrTransport';
 import { DeletionService } from '../services/DeletionService';
 import { UserProfileService } from '../services/UserProfileService';
 import { ProfileMountsService } from '../services/ProfileMountsService';
@@ -132,6 +133,8 @@ export interface BookmarkTag {
   type: 'e' | 'a' | 't' | 'r';
   value: string;
   description?: string;
+  /** Relay hint(s) for e-items (NIP-51 recommended-relay slot). Public path only. */
+  hints?: string[];
 }
 
 /**
@@ -168,6 +171,12 @@ export interface BookmarkItem {
   isPrivate?: boolean;
   category?: string; // d-tag value (folder name)
   description?: string;
+  /**
+   * Relay hint(s) where this event was seen (e-items only). Captured from
+   * provenance at add time, carried through sync (NIP-51 e-tag 3rd slot).
+   * Lets the resolver query hint relays outside the read set — Jumble-style.
+   */
+  hints?: string[];
 }
 
 /**
@@ -506,7 +515,14 @@ function tagsToItems(tags: string[][], timestamp: number): BookmarkItem[] {
       value: tagValue,
       addedAt: timestamp,
     };
-    if (description) item.description = description;
+    // NIP-51 e-tag 3rd slot = recommended relay hint. Only treat wss:// as a
+    // hint — a plain description in that slot from foreign clients stays one.
+    if (tagType === 'e' && description) {
+      if (description.startsWith('wss://')) item.hints = [description];
+      else item.description = description;
+    } else if (description) {
+      item.description = description;
+    }
     items.push(item);
   }
   diagLog('lists', 'tagsToItems: output', {
@@ -1520,6 +1536,24 @@ export async function addBookmark(
   const items = readBrowserBookmarks();
   if (items.some(b => b.id === noteId)) return true;
 
+  // Capture relay hints from provenance (where this device saw the event) so
+  // the bookmark stays resolvable even if the event later leaves the read-set
+  // relays. Public e-items only — private path stays untouched.
+  let hints: string[] | undefined;
+  if (!isPrivate && tagType === 'e') {
+    try {
+      const transport = NostrTransport.getInstance();
+      const provenance = await transport.getProvenanceRelays(noteId);
+      const session = transport.getEventRelays(noteId);
+      const merged = [...new Set([...session, ...provenance])].filter(r =>
+        r.startsWith('wss://')
+      );
+      if (merged.length > 0) hints = merged;
+    } catch {
+      // Provenance unavailable — bookmark works as before, just without hints.
+    }
+  }
+
   items.push({
     id: noteId,
     type: tagType,
@@ -1527,6 +1561,7 @@ export async function addBookmark(
     addedAt: now(),
     isPrivate,
     category,
+    ...(hints ? { hints } : {}),
     ...(description ? { description } : {}),
   });
   writeBrowserBookmarks(items);
@@ -1613,6 +1648,47 @@ export async function getAllBookmarksWithMetadata(): Promise<
 }
 
 /**
+ * One-shot migration: backfill relay hints for existing public e-bookmarks
+ * from local provenance (eventRelays table + session seen-on). Idempotent —
+ * items that already carry hints are skipped. Runs once per session at first
+ * bookmarks load; on failure the flag resets so the next load retries.
+ */
+let bookmarkHintsBackfilled = false;
+
+export async function backfillBookmarkHintsFromProvenance(): Promise<void> {
+  if (bookmarkHintsBackfilled) return;
+  bookmarkHintsBackfilled = true;
+  try {
+    const items = readBrowserBookmarks();
+    const targets = items.filter(
+      i => i.type === 'e' && !i.isPrivate && !i.hints?.length
+    );
+    if (targets.length === 0) return;
+    const transport = NostrTransport.getInstance();
+    let changed = false;
+    for (const item of targets) {
+      const relays = [
+        ...new Set([
+          ...transport.getEventRelays(item.id),
+          ...(await transport.getProvenanceRelays(item.id)),
+        ]),
+      ].filter(r => r.startsWith('wss://'));
+      if (relays.length > 0) {
+        item.hints = relays;
+        changed = true;
+      }
+    }
+    if (changed) writeBrowserBookmarks(items);
+    diagLog('lists', 'backfillBookmarkHintsFromProvenance', {
+      targets: targets.length,
+      changed,
+    });
+  } catch {
+    bookmarkHintsBackfilled = false;
+  }
+}
+
+/**
  * Build BookmarkSetData from localStorage
  */
 function buildSetDataFromLocalStorage(): BookmarkSetData {
@@ -1643,6 +1719,7 @@ function buildSetDataFromLocalStorage(): BookmarkSetData {
       type: item.type,
       value: item.value,
       ...(item.description && { description: item.description }),
+      ...(item.hints?.length && { hints: item.hints }),
     };
     (item.isPrivate ? set.privateTags : set.publicTags).push(tag);
   };
@@ -2137,11 +2214,18 @@ export async function publishBookmarksToRelays(
       ['title', set.d],
     ];
     for (const tag of set.publicTags) {
-      tags.push(
-        tag.description
-          ? [tag.type, tag.value, tag.description]
-          : [tag.type, tag.value]
-      );
+      // NIP-51: e-tag 3rd slot = recommended relay hint. Hints only apply to
+      // e-items without a description (description keeps the slot for r-tags
+      // and any legacy e-tag descriptions).
+      if (tag.type === 'e' && !tag.description && tag.hints?.length) {
+        tags.push([tag.type, tag.value, tag.hints[0]!]);
+      } else {
+        tags.push(
+          tag.description
+            ? [tag.type, tag.value, tag.description]
+            : [tag.type, tag.value]
+        );
+      }
     }
 
     let content = '';
@@ -3132,6 +3216,7 @@ export interface BookmarkCardData {
   isPrivate: boolean;
   folderId?: string;
   description?: string;
+  hints?: string[];
 }
 
 export interface BookmarkCardOptions {
@@ -3340,6 +3425,26 @@ export class BookmarkCard {
           '../helpers/resolveAddressableFromReferences'
         );
         event = await resolveAddressableFromReferences(id);
+      }
+
+      // Stage 3: Relay hints. The bookmark carries the relays where this event
+      // was seen when it was added (NIP-51 e-tag 3rd slot, provenance at add
+      // time). The read-set may no longer hold the event — hint relays still
+      // can (Jumble resolves via the same hints). Store→read-set→hints.
+      if (!event && this.data.hints?.length) {
+        const hintRelays = [
+          ...new Set(this.data.hints.filter(r => r.startsWith('wss://'))),
+        ];
+        if (hintRelays.length > 0) {
+          const byId = await NostrTransport.getInstance().fetch(
+            hintRelays,
+            [{ ids: [id], limit: 1 }],
+            8000,
+            true,
+            'bookmark-hint-resolve'
+          );
+          event = byId[0] ?? null;
+        }
       }
 
       if (!event) return;
@@ -4379,6 +4484,7 @@ export class BookmarkManager {
     this.isLoading = true;
 
     try {
+      await backfillBookmarkHintsFromProvenance();
       let bookmarks = this.adapter.getBrowserItems();
 
       // Cascade restore only in Easy Mode
@@ -4470,6 +4576,7 @@ export class BookmarkManager {
           cacheEntry.category = bookmark.category;
         if (bookmark.description !== undefined)
           cacheEntry.description = bookmark.description;
+        if (bookmark.hints?.length) cacheEntry.hints = bookmark.hints;
         if (event) cacheEntry.event = event;
         this.bookmarksCache.set(bookmark.id, cacheEntry);
 
@@ -4638,6 +4745,7 @@ export class BookmarkManager {
     if (bookmark.event) cardData.event = bookmark.event;
     if (bookmark.description !== undefined)
       cardData.description = bookmark.description;
+    if (bookmark.hints?.length) cardData.hints = bookmark.hints;
 
     // Build move targets: all folders (excluding current) + root if in a folder
     const currentFolderId = cardData.folderId || '';
