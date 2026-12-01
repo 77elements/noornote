@@ -1,14 +1,12 @@
 /**
  * CalendarAddonView - settings page + inline grid (route `/addons/calendar`).
  *
- * Toggle (emits `calendar:addon-toggle`). When enabled, the calendar grid is
- * rendered directly below the toggle — no separate full-screen route.
+ * v2: no enable switch (v1 relic) — the addon turns on/off by hide/unhide;
+ * visible in the SV = active. The calendar grid renders inline.
  * Create/edit arrives in phase 2, private encrypted events in phase 3.
  */
 
 import { View } from '../../components/views/View';
-import { Switch } from '../../components/ui/Switch';
-import { TypedEventBus } from '../../core/TypedEventBus';
 import { ToastService } from '../../services/ToastService';
 import { AuthService } from '../../services/AuthService';
 import { NnDropdown } from '../../components/ui/NnDropdown';
@@ -16,7 +14,6 @@ import {
   setupTabClickHandlers,
   switchTabWithContent,
 } from '../../helpers/TabsHelper';
-import { isCalendarEnabled, setCalendarEnabled } from './index';
 import { CalendarGridView } from './CalendarGridView';
 import { BookingManager } from './BookingManager';
 import { CalendarImportExportManager } from './CalendarImportExport';
@@ -31,7 +28,6 @@ const CALENDAR_TABS: string[] = ['personal', 'booking'];
 
 export class CalendarAddonView extends View {
   private container: HTMLElement;
-  private enableSwitch: Switch | null = null;
   private leadDropdown: NnDropdown | null = null;
   private grid: CalendarGridView | null = null;
   private bookingManager: BookingManager | null = null;
@@ -52,34 +48,10 @@ export class CalendarAddonView extends View {
   }
 
   private render(): void {
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: isCalendarEnabled(),
-      onChange: checked => {
-        setCalendarEnabled(checked);
-        TypedEventBus.getInstance().emit('calendar:addon-toggle', {
-          enabled: checked,
-        });
-        ToastService.show(
-          checked
-            ? _('%s enabled', _('Calendar'))
-            : _('%s disabled', _('Calendar')),
-          'success'
-        );
-        this.renderGrid();
-        this.renderImportExport();
-      },
-    });
-
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Calendar')}</h1>
         <section class="section">
-          <div class="setting">
-            <span class="setting__label">${_('Enable Calendar')}</span>
-            <div class="setting__control">${this.enableSwitch.render()}</div>
-            <p class="setting__desc">${_("Your personal calendar on Nostr: keep your own appointments in month, week and list views, subscribe to public event calendars you're interested in, and add private events that only you can see. With reminders, and when you join someone's event, you can let them know you're coming.")}</p>
-          </div>
           <div class="setting">
             <span class="setting__label">${_('Remind me before events start')}</span>
             <div class="setting__control" data-slot="reminder-lead"></div>
@@ -99,7 +71,6 @@ export class CalendarAddonView extends View {
         </div>
       </div>
     `;
-    this.enableSwitch.setupEventListeners(this.container);
     this.renderLeadDropdown();
     setupTabClickHandlers(this.container, tabId => {
       switchTabWithContent(this.container, tabId);
@@ -120,7 +91,7 @@ export class CalendarAddonView extends View {
     }
   }
 
-  /** Mount the import/export section inline when enabled. */
+  /** Mount the import/export section inline; tear it down without a user. */
   private renderImportExport(): void {
     const slot = this.container.querySelector(
       '[data-addon-content="calendar-io"]'
@@ -128,7 +99,7 @@ export class CalendarAddonView extends View {
     if (!slot) return;
 
     const npub = AuthService.getInstance().getCurrentUser()?.npub ?? '';
-    const shouldShow = isCalendarEnabled() && !!npub;
+    const shouldShow = !!npub;
 
     if (!shouldShow) {
       this.importExport?.destroy();
@@ -161,7 +132,7 @@ export class CalendarAddonView extends View {
     slot.appendChild(this.leadDropdown.getElement());
   }
 
-  /** Mount the grid inline when enabled; tear it down when disabled. */
+  /** Mount the grid inline; tear it down without a user. */
   private renderGrid(): void {
     const slot = this.container.querySelector(
       '[data-addon-content="calendar-grid"]'
@@ -169,7 +140,7 @@ export class CalendarAddonView extends View {
     if (!slot) return;
 
     const npub = AuthService.getInstance().getCurrentUser()?.npub ?? '';
-    const shouldShow = isCalendarEnabled() && !!npub;
+    const shouldShow = !!npub;
 
     if (!shouldShow) {
       this.grid?.destroy();
@@ -183,7 +154,7 @@ export class CalendarAddonView extends View {
     slot.appendChild(this.grid.getElement());
   }
 
-  /** Mount the booking manager inline when enabled; tear down when disabled. */
+  /** Mount the booking manager inline; tear it down without a user. */
   private renderBooking(): void {
     const slot = this.container.querySelector(
       '[data-addon-content="calendar-booking"]'
@@ -191,7 +162,7 @@ export class CalendarAddonView extends View {
     if (!slot) return;
 
     const npub = AuthService.getInstance().getCurrentUser()?.npub ?? '';
-    const shouldShow = isCalendarEnabled() && !!npub;
+    const shouldShow = !!npub;
 
     if (!shouldShow) {
       this.bookingManager?.destroy();
@@ -215,8 +186,6 @@ export class CalendarAddonView extends View {
     this.importExport = null;
     this.bookingManager?.destroy();
     this.bookingManager = null;
-    this.enableSwitch?.destroy();
-    this.enableSwitch = null;
     this.leadDropdown?.destroy();
     this.leadDropdown = null;
     this.container.innerHTML = '';

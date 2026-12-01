@@ -340,7 +340,7 @@ msgstr "Tribes"
 #: src/addons/calendar/BookingManager.ts:318
 #: src/addons/calendar/CalendarCollectionsModal.ts:163
 #: src/addons/calendar/CalendarEventEditor.ts:161
-#: src/addons/feedback-board/FeedbackBoardView.ts:647
+#: src/addons/feedback-board/FeedbackBoardView.ts:586
 #: src/addons/follow-packs/FollowPackManager.ts:536
 #: src/addons/marketplace/MyListingsView.ts:240
 #: src/addons/nostr-majlis/DhikrModal.ts:60
@@ -776,7 +776,7 @@ msgstr "Größe"
 msgid "Sold"
 msgstr "Verkauft"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:785
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:756
 #: src/components/views/ZapstoreAppView.ts:301
 msgid "Source"
 msgstr "Quelle"
@@ -851,7 +851,7 @@ msgstr "Buche…"
 msgid "Confirm booking"
 msgstr "Buchung bestätigen"
 
-#: src/addons/badges/BadgesView.ts:357
+#: src/addons/badges/BadgesView.ts:327
 #: src/addons/bulk-delete/BulkDeleteView.ts:892
 #: src/addons/calendar/CalendarCollectionsModal.ts:64
 #: src/addons/calendar/CalendarCollectionsModal.ts:99
@@ -859,13 +859,13 @@ msgstr "Buchung bestätigen"
 #: src/addons/calendar/CalendarEventEditor.ts:527
 #: src/addons/calendar/CalendarEventModal.ts:121
 #: src/addons/calendar/CalendarEventModal.ts:548
-#: src/addons/feedback-board/FeedbackBoardView.ts:316
-#: src/addons/feedback-board/FeedbackBoardView.ts:831
-#: src/addons/feedback-board/FeedbackBoardView.ts:914
-#: src/addons/feedback-board/FeedbackBoardView.ts:956
+#: src/addons/feedback-board/FeedbackBoardView.ts:255
+#: src/addons/feedback-board/FeedbackBoardView.ts:770
+#: src/addons/feedback-board/FeedbackBoardView.ts:853
+#: src/addons/feedback-board/FeedbackBoardView.ts:895
 #: src/addons/marketplace/MyListingsView.ts:238
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:596
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:672
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:567
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:643
 #: src/addons/note-taking/NoteEditorModal.ts:370
 #: src/components/views/ArticleView.ts:162
 #: src/components/views/MessagesView.ts:796
@@ -944,7 +944,7 @@ msgstr ""
 msgid "Your name (optional)"
 msgstr "Dein Name (optional)"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:210
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:141
 #: src/addons/profile-recognition/ProfileRecognitionSettings.ts:190
 #: src/services/dm/DMExpiration.ts:140
 msgid "%s day"
@@ -1062,10 +1062,10 @@ msgstr "Diese Unterhaltung löschen? Sie wird nur von diesem Gerät entfernt."
 msgid "Describe your media..."
 msgstr "Beschreibe deine Medien…"
 
-#: src/addons/badges/BadgesView.ts:61
+#: src/addons/badges/BadgesView.ts:53
 #: src/addons/calendar/BookingManager.ts:357
 #: src/addons/calendar/CalendarEventEditor.ts:149
-#: src/addons/feedback-board/FeedbackBoardView.ts:642
+#: src/addons/feedback-board/FeedbackBoardView.ts:581
 #: src/addons/follow-packs/FollowPackManager.ts:584
 #: src/addons/nostr-majlis/DhikrModal.ts:71
 #: src/components/views/VideoEditorView.ts:186
@@ -1296,7 +1296,7 @@ msgid "Time unit"
 msgstr "Zeiteinheit"
 
 #: src/addons/calendar/CalendarEventEditor.ts:98
-#: src/addons/feedback-board/FeedbackBoardView.ts:634
+#: src/addons/feedback-board/FeedbackBoardView.ts:573
 #: src/addons/note-taking/NoteEditorModal.ts:55
 #: src/components/views/ArticleEditorView.ts:1401
 #: src/components/views/ArticleEditorView.ts:410
@@ -1304,7 +1304,7 @@ msgstr "Zeiteinheit"
 msgid "Title"
 msgstr "Titel"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:477
+#: src/addons/feedback-board/FeedbackBoardView.ts:416
 #: src/addons/marketplace/ListingEditorView.ts:310
 #: src/components/settings/SettingsSection.ts:43
 #: src/components/views/ArticleEditorView.ts:437
@@ -1420,11 +1420,11 @@ msgstr "Discovery-Tags"
 msgid "Distraction-free writing (Esc to exit)"
 msgstr "Ablenkungsfreies Schreiben (Esc zum Verlassen)"
 
-#: src/addons/badges/BadgesView.ts:356
+#: src/addons/badges/BadgesView.ts:326
 #: src/addons/calendar/CalendarCollectionsModal.ts:63
 #: src/addons/calendar/CalendarEventModal.ts:120
 #: src/addons/marketplace/ListingEditorView.ts:214
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:593
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:564
 #: src/components/ui/note-rendering/EmojiPackRenderer.ts:97
 #: src/components/views/ArticleEditorView.ts:360
 #: src/lists/bookmarks.ts:3372
@@ -1590,7 +1590,7 @@ msgid "Award Badge"
 msgstr "Abzeichen verleihen"
 
 #: src/addons/addonI18n.ts:44
-#: src/addons/badges/BadgesView.ts:45
+#: src/addons/badges/BadgesView.ts:41
 #: src/components/views/ProfileView.ts:2426
 #: src/components/views/ProfileView.ts:768
 #: src/shell/focusDomains.ts:731
@@ -1602,9 +1602,7 @@ msgid "by"
 msgstr "von"
 
 #: src/addons/addonI18n.ts:58
-#: src/addons/calendar/CalendarAddonView.ts:65
-#: src/addons/calendar/CalendarAddonView.ts:66
-#: src/addons/calendar/CalendarAddonView.ts:76
+#: src/addons/calendar/CalendarAddonView.ts:53
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:206
 #: src/components/views/ProfileView.ts:2361
 #: src/components/views/ProfileView.ts:767
@@ -1789,7 +1787,7 @@ msgstr "Lesezeichen"
 #: src/addons/calendar/CalendarCollectionDetailModal.ts:68
 #: src/addons/calendar/CalendarCollectionsModal.ts:48
 #: src/addons/calendar/CalendarEventModal.ts:133
-#: src/addons/feedback-board/FeedbackBoardView.ts:763
+#: src/addons/feedback-board/FeedbackBoardView.ts:702
 #: src/components/analytics/AnalyticsModal.ts:130
 #: src/components/modals/TranslationPreviewModal.ts:50
 #: src/components/post/PostEditorToolbar.ts:56
@@ -1805,7 +1803,7 @@ msgstr "Lesezeichen"
 msgid "Close"
 msgstr "Schließen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:309
+#: src/addons/feedback-board/FeedbackBoardView.ts:248
 #: src/components/ui/NoteMenu.ts:237
 msgid "Copy event ID"
 msgstr "Event-ID kopieren"
@@ -2208,10 +2206,10 @@ msgstr "Repostete Notiz wird geladen…"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:277
 #: src/addons/analytics/AnalyticsAddonView.ts:378
-#: src/addons/badges/BadgesView.ts:353
-#: src/addons/badges/BadgesView.ts:79
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1139
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:859
+#: src/addons/badges/BadgesView.ts:323
+#: src/addons/badges/BadgesView.ts:71
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1110
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:830
 #: src/components/settings/RelaySettingsSection.ts:405
 #: src/components/ui/note-rendering/ReactionFeedRenderer.ts:40
 msgid "Loading…"
@@ -2231,7 +2229,7 @@ msgstr "Marktplatz"
 msgid "Missing secret"
 msgstr "Secret fehlt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:738
+#: src/addons/feedback-board/FeedbackBoardView.ts:677
 #: src/components/ui/MoveDropdown.ts:113
 msgid "Move to"
 msgstr "Verschieben nach"
@@ -2384,8 +2382,8 @@ msgstr "Ohne Titel"
 msgid "Untitled App"
 msgstr "Unbetitelte App"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:283
-#: src/addons/live-streams/LiveStreamsAddonView.ts:295
+#: src/addons/live-streams/LiveStreamsAddonView.ts:235
+#: src/addons/live-streams/LiveStreamsAddonView.ts:247
 #: src/addons/live-streams/LiveStreamsMiniPlayerWidget.ts:79
 #: src/addons/live-streams/LiveStreamsSidebarWidget.ts:156
 #: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:172
@@ -3180,7 +3178,7 @@ msgstr "Relay-URL muss mit wss:// oder ws:// beginnen"
 #: src/addons/calendar/CalendarEventModal.ts:126
 #: src/addons/calendar/CalendarEventModal.ts:477
 #: src/addons/calendar/CalendarEventModal.ts:494
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:101
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:42
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:188
 #: src/addons/follow-packs/FollowPackManager.ts:801
 #: src/addons/marketplace/ListingEditorView.ts:279
@@ -4314,7 +4312,7 @@ msgstr "Artikel erfolgreich veröffentlicht!"
 msgid "Authentication failed. Please log in again."
 msgstr "Authentifizierung fehlgeschlagen. Bitte melde dich erneut an."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:762
+#: src/addons/feedback-board/FeedbackBoardView.ts:701
 #: src/services/PostService.ts:540
 msgid "Comment"
 msgstr "Kommentar"
@@ -4676,7 +4674,7 @@ msgstr "Nutzer"
 msgid "\"%s\" is already being tracked."
 msgstr "„%s“ wird bereits verfolgt."
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:140
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:81
 msgid "\"%s\" is already in the filter list"
 msgstr "„%s“ ist bereits in der Filterliste"
 
@@ -4723,7 +4721,7 @@ msgid_plural "%s channels tracked"
 msgstr[0] "%s Kanal verfolgt"
 msgstr[1] "%s Kanäle verfolgt"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:368
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:339
 msgid "%s day before"
 msgid_plural "%s days before"
 msgstr[0] "%s Tag vorher"
@@ -4734,14 +4732,8 @@ msgid "%s days"
 msgstr "%s Tage"
 
 #: src/addons/AddonToggleView.ts:88
-#: src/addons/calendar/CalendarAddonView.ts:66
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:52
-#: src/addons/follow-packs/FollowPacksSettings.ts:42
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:107
 #: src/addons/group-chats/GroupChatsSettings.ts:105
 #: src/addons/group-chats/GroupChatsSettings.ts:118
-#: src/addons/live-streams/LiveStreamsAddonView.ts:75
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:178
 #: src/addons/profile-recognition/ProfileRecognitionSettings.ts:106
 #: src/components/settings/MediaServerSection.ts:760
 #: src/components/settings/MediaServerSection.ts:782
@@ -4756,13 +4748,7 @@ msgstr[0] "%s Emoji"
 msgstr[1] "%s Emojis"
 
 #: src/addons/AddonToggleView.ts:87
-#: src/addons/calendar/CalendarAddonView.ts:65
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:51
-#: src/addons/follow-packs/FollowPacksSettings.ts:41
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:106
 #: src/addons/group-chats/GroupChatsSettings.ts:104
-#: src/addons/live-streams/LiveStreamsAddonView.ts:74
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:177
 #: src/components/settings/MediaServerSection.ts:759
 #: src/components/settings/MediaServerSection.ts:781
 #: src/components/settings/MediaServerSection.ts:803
@@ -4886,7 +4872,7 @@ msgid "a Nostrord group"
 msgstr "einer Nostrord-Gruppe"
 
 #: src/addons/calendar/BookingManager.ts:383
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:90
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:31
 #: src/addons/follow-packs/FollowPackManager.ts:675
 #: src/addons/group-chats/GroupChatsSettings.ts:277
 #: src/addons/group-chats/GroupChatsSettings.ts:369
@@ -4929,7 +4915,7 @@ msgstr "Benutzer hinzufügen"
 msgid "Added :%s:"
 msgstr ":%s: hinzugefügt"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:149
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:90
 msgid "Added \"%s\" to filter"
 msgstr "„%s“ zum Filter hinzugefügt"
 
@@ -4970,9 +4956,9 @@ msgstr "einer Armada-Community"
 msgid "Appointment title"
 msgstr "Termin-Titel"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:434
-#: src/addons/feedback-board/FeedbackBoardView.ts:475
-#: src/addons/feedback-board/FeedbackBoardView.ts:571
+#: src/addons/feedback-board/FeedbackBoardView.ts:373
+#: src/addons/feedback-board/FeedbackBoardView.ts:414
+#: src/addons/feedback-board/FeedbackBoardView.ts:510
 #: src/addons/note-taking/NoteEditorModal.ts:127
 #: src/addons/note-taking/NoteEditorModal.ts:82
 #: src/addons/note-taking/NoteTakingView.ts:49
@@ -4991,7 +4977,7 @@ msgstr "Archiviert"
 msgid "Audio Compression"
 msgstr "Audiokomprimierung"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:694
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:665
 msgid "Author excluded"
 msgstr "Autor ausgeschlossen"
 
@@ -5031,7 +5017,7 @@ msgstr "Badge verliehen"
 msgid "Badge created"
 msgstr "Badge erstellt"
 
-#: src/addons/badges/BadgesView.ts:252
+#: src/addons/badges/BadgesView.ts:222
 msgid "Badge deleted"
 msgstr "Badge gelöscht"
 
@@ -5151,7 +5137,7 @@ msgstr "Kalenderdatei heruntergeladen"
 msgid "Calendar name"
 msgstr "Kalendername"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:140
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:70
 msgid "Calibrating baseline (%s followers)…"
 msgstr "Basislinie wird kalibriert (%s Folgende) …"
 
@@ -5186,12 +5172,12 @@ msgstr "Chatte in Invite-only-Gruppen und folge Armada-Communities."
 msgid "Check frequency for all supported group clients"
 msgstr "Prüffrequenz für alle unterstützten Gruppen-Clients"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:162
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:93
 #: src/components/settings/GeneralSettingsSection.ts:77
 msgid "Check now"
 msgstr "Jetzt prüfen"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:258
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:189
 msgid "Checking…"
 msgstr "Wird geprüft …"
 
@@ -5209,7 +5195,7 @@ msgstr ""
 "Wähle, wo Bilder, Videos und andere Mediendateien hochgeladen werden. "
 "NoorNote unterstützt sowohl das Blossom- als auch das NIP-96-Protokoll."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:561
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:532
 msgid "Commit"
 msgstr "Zusage"
 
@@ -5221,7 +5207,7 @@ msgstr "eine Dhikr-Zusage geben"
 msgid "Commit to this dhikr"
 msgstr "Dhikr-Zusage geben"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:201
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:173
 msgid "Community Dhikr"
 msgstr "Community-Dhikr"
 
@@ -5238,10 +5224,6 @@ msgid "Configure how follows, mutes, bookmarks and tribes sync to relays."
 msgstr ""
 "Konfiguriere, wie Folgungen, Stummschaltungen, Bookmarks und Tribes mit "
 "Relays synchronisiert werden."
-
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:87
-msgid "Conflicts with Data Saver"
-msgstr "Kollidiert mit Data Saver"
 
 #: src/addons/marketplace/ListingView.ts:130
 msgid "Contact Seller"
@@ -5268,19 +5250,19 @@ msgstr "Ereigniskalender konnte nicht gelöscht werden"
 msgid "Could not export event"
 msgstr "Ereignis konnte nicht exportiert werden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1123
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1094
 msgid "Could not fetch prayer times"
 msgstr "Gebetszeiten konnten nicht abgerufen werden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1145
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1116
 msgid "Could not load city data."
 msgstr "Stadtdaten konnten nicht geladen werden."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1042
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1013
 msgid "Could not load districts"
 msgstr "Bezirke konnten nicht geladen werden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1011
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:982
 msgid "Could not load regions"
 msgstr "Regionen konnten nicht geladen werden"
 
@@ -5293,7 +5275,7 @@ msgstr "Konnte nicht an die Dhikr-Relays veröffentlicht werden"
 msgid "Could not publish your response"
 msgstr "Deine Rückmeldung konnte nicht veröffentlicht werden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:866
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:837
 msgid ""
 "Could not reach the Diyanet service. Check your connection and reopen this "
 "page."
@@ -5313,22 +5295,22 @@ msgstr "Ereignis konnte nicht gespeichert werden"
 msgid "Could not save the event calendar"
 msgstr "Ereigniskalender konnte nicht gespeichert werden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:707
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:678
 msgid "Could not update moderation"
 msgstr "Moderation konnte nicht aktualisiert werden"
 
 #: src/addons/nostr-majlis/DhikrModal.ts:55
 #: src/addons/nostr-majlis/DhikrModal.ts:67
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 msgid "Count"
 msgstr "Anzahl"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:166
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:97
 msgid "Count a follow as &quot;new&quot; for (days)"
 msgstr "Folgung gilt für (Tage) als &quot;neu&quot;"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1161
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:880
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1132
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:851
 msgid "Country"
 msgstr "Land"
 
@@ -5336,7 +5318,7 @@ msgstr "Land"
 msgid "create a dhikr"
 msgstr "einen Dhikr erstellen"
 
-#: src/addons/badges/BadgesView.ts:51
+#: src/addons/badges/BadgesView.ts:43
 msgid "Create Badge"
 msgstr "Badge erstellen"
 
@@ -5354,7 +5336,7 @@ msgstr "Follow-Pack erstellen"
 
 #: src/addons/nostr-majlis/DhikrModal.ts:51
 #: src/addons/nostr-majlis/DhikrModal.ts:95
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:441
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:412
 msgid "Create new dhikr"
 msgstr "Neuen Dhikr erstellen"
 
@@ -5371,7 +5353,7 @@ msgstr "Umfrage erstellen"
 msgid "Custom Server URL:"
 msgstr "Eigene Server-URL:"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:492
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:463
 msgid "Daily Quran ayah"
 msgstr "Täglicher Quran-Ayah"
 
@@ -5379,18 +5361,7 @@ msgstr "Täglicher Quran-Ayah"
 msgid "Dashboard"
 msgstr "Übersicht"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:88
-msgid ""
-"Data Saver is on. To find followers reliably this addon ignores it for its "
-"scan: a one-time pull of all your followers’ contact lists (a few MB), then "
-"small background checks every few hours. Enable anyway?"
-msgstr ""
-"Data Saver ist aktiv. Um Folgende zuverlässig zu finden, ignoriert dieses "
-"Addon ihn für den Scan: ein einmaliger Abruf aller Kontaktlisten deiner "
-"Folgenden (einige MB), danach kleine Hintergrundprüfungen alle paar "
-"Stunden. Trotzdem aktivieren?"
-
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 #: src/helpers/datePickerModal.ts:319
 #: src/helpers/datePickerModal.ts:84
 #: src/lists/follows.ts:2122
@@ -5489,7 +5460,7 @@ msgstr "Beschreibung (optional)"
 msgid "Device info stripping"
 msgstr "Entfernung von Geräte-Infos"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:676
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:647
 msgid "Dhikr hidden"
 msgstr "Dhikr ausgeblendet"
 
@@ -5529,11 +5500,11 @@ msgstr "z. B. 10000"
 msgid "e.g. Alhamdulillah"
 msgstr "z. B. Alhamdulillah"
 
-#: src/addons/badges/BadgesView.ts:58
+#: src/addons/badges/BadgesView.ts:50
 msgid "e.g. Early Supporter"
 msgstr "z. B. Early Supporter"
 
-#: src/addons/badges/BadgesView.ts:54
+#: src/addons/badges/BadgesView.ts:46
 msgid "e.g. early-supporter"
 msgstr "z. B. early-supporter"
 
@@ -5589,17 +5560,9 @@ msgstr "Elektronik, Vintage (kommagetrennt)"
 msgid "Enable %s"
 msgstr "%s aktivieren"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:91
-msgid "Enable anyway"
-msgstr "Trotzdem aktivieren"
-
 #: src/addons/group-chats/GroupChatsSettings.ts:84
 msgid "Enable Armada"
 msgstr "Armada aktivieren"
-
-#: src/addons/badges/BadgesView.ts:91
-msgid "Enable Badges"
-msgstr "Badges aktivieren"
 
 #: src/addons/calendar/BookingManager.ts:349
 msgid "Enable booking page"
@@ -5609,29 +5572,13 @@ msgstr "Buchungsseite aktivieren"
 msgid "Enable Bookmarks"
 msgstr "Bookmarks aktivieren"
 
-#: src/addons/calendar/CalendarAddonView.ts:79
-msgid "Enable Calendar"
-msgstr "Kalender aktivieren"
-
-#: src/addons/follow-packs/FollowPacksSettings.ts:50
-msgid "Enable Follow Packs"
-msgstr "Follow-Packs aktivieren"
-
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:193
-msgid "Enable Nostr-Majlis"
-msgstr "Nostr-Majlis aktivieren"
-
 #: src/addons/group-chats/GroupChatsSettings.ts:79
 msgid "Enable Nostrord"
 msgstr "Nostrord aktivieren"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:506
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:477
 msgid "Enable the daily ayah to see it here."
 msgstr "Aktiviere den täglichen Ayah, um ihn hier zu sehen."
-
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:61
-msgid "Enable Word Filter"
-msgstr "Wortfilter aktivieren"
 
 #: src/addons/calendar/CalendarEventEditor.ts:127
 msgid "End date (optional, exclusive)"
@@ -5662,7 +5609,7 @@ msgstr "Gültige Anzahl eingeben"
 msgid "Enter hashtag (without #)"
 msgstr "Hashtag eingeben (ohne #)"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:89
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:30
 msgid "Enter word to filter"
 msgstr "Wort zum Filtern eingeben"
 
@@ -5703,22 +5650,22 @@ msgstr "Ereignis aktualisiert"
 msgid "Events could not be loaded."
 msgstr "Ereignisse konnten nicht geladen werden."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:688
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:659
 msgid "Exclude"
 msgstr "Ausschließen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:684
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:655
 msgid "Exclude %s? Their dhikrs disappear and all their submissions stop counting."
 msgstr ""
 "%s ausschließen? Dessen Dhikrs verschwinden und alle Übermittlungen zählen "
 "nicht mehr."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:599
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:683
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:570
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:654
 msgid "Exclude author"
 msgstr "Autor ausschließen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:562
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:533
 msgid "excluded"
 msgstr "ausgeschlossen"
 
@@ -5804,8 +5751,8 @@ msgstr "Cancel-Challenge konnte nicht signiert werden"
 msgid "Failed to sign event"
 msgstr "Ereignis konnte nicht signiert werden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1127
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:888
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1098
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:859
 msgid "Fetch Prayer Times"
 msgstr "Gebetszeiten abrufen"
 
@@ -5821,7 +5768,7 @@ msgstr "Emoji-Packs werden geladen …"
 msgid "Fetching more results from Relays..."
 msgstr "Hole weitere Ergebnisse von Relays …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1115
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1086
 msgid "Fetching…"
 msgstr "Wird abgerufen …"
 
@@ -5838,7 +5785,7 @@ msgid "Follow Pack updated"
 msgstr "Follow-Pack aktualisiert"
 
 #: src/addons/addonI18n.ts:28
-#: src/addons/follow-packs/FollowPacksView.ts:35
+#: src/addons/follow-packs/FollowPacksView.ts:31
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:147
 #: src/shell/focusDomains.ts:547
 msgid "Follow Packs"
@@ -5869,7 +5816,7 @@ msgstr ""
 msgid "Get notified when someone follows or unfollows you."
 msgstr "Werde benachrichtigt, wenn dir jemand folgt oder nicht mehr folgt."
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:59
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:86
 msgid ""
 "Get notified when someone new follows you. Checks every 3 hours in the "
 "background; each new follower is verified against their own contact list, "
@@ -5906,7 +5853,7 @@ msgstr "Gruppen-Chats: eigene Beiträge eingeschlossen"
 msgid "guest"
 msgstr "Gast"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:562
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:533
 msgid "hidden"
 msgstr "ausgeblendet"
 
@@ -6011,10 +5958,6 @@ msgstr "Emoji einfügen"
 msgid "Keep"
 msgstr "Behalten"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:92
-msgid "Keep off"
-msgstr "Ausgeschaltet lassen"
-
 #: src/components/views/MessagesView.ts:211
 msgid "Known"
 msgstr "Bekannt"
@@ -6100,7 +6043,7 @@ msgstr "Geplante Beiträge werden geladen …"
 msgid "Loading slots…"
 msgstr "Slots werden geladen …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:510
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:481
 #: src/addons/nostr-majlis/NostrMajlisQuranWidget.ts:108
 #: src/addons/nostr-majlis/NostrMajlisQuranWidget.ts:122
 msgid "Loading the daily ayah…"
@@ -6158,7 +6101,7 @@ msgstr ""
 msgid "Max resolution"
 msgstr "Maximale Auflösung"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 msgid "Moderation"
 msgstr "Moderation"
 
@@ -6174,7 +6117,7 @@ msgstr "Meine Emojis"
 msgid "My Listings"
 msgstr "Meine Listings"
 
-#: src/addons/badges/BadgesView.ts:57
+#: src/addons/badges/BadgesView.ts:49
 msgid "Name"
 msgstr "Name"
 
@@ -6200,7 +6143,7 @@ msgstr "Neue Notiz"
 msgid "New post tagged #%s"
 msgstr "Neuer Beitrag mit #%s"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:313
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:284
 msgid "Next year"
 msgstr "Nächstes Jahr"
 
@@ -6216,7 +6159,7 @@ msgstr "Keine archivierten Notizen"
 msgid "No articles found"
 msgstr "Keine Artikel gefunden"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:181
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:112
 msgid "No changes detected yet."
 msgstr "Noch keine Änderungen erkannt."
 
@@ -6224,7 +6167,7 @@ msgstr "Noch keine Änderungen erkannt."
 msgid "No custom emojis yet. Add your first one above."
 msgstr "Noch keine eigenen Emojis. Füge oben dein erstes hinzu."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:542
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:513
 msgid "No dhikr actions yet. Create the first one."
 msgstr "Noch keine Dhikr-Aktionen. Erstelle die erste."
 
@@ -6242,7 +6185,7 @@ msgstr "Keine Ereignisse im gewählten Zeitraum"
 msgid "No events to export"
 msgstr "Keine Ereignisse zum Exportieren"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:108
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:49
 msgid "No filter words yet."
 msgstr "Noch keine Filterwörter."
 
@@ -6305,7 +6248,7 @@ msgstr ""
 "Noch keine Slots veröffentlicht. Speichere die Konfiguration, um sie zu "
 "erzeugen."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1101
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1072
 msgid "no times cached, tap “Fetch Prayer Times”"
 msgstr "keine Zeiten gespeichert - tippe auf „Gebetszeiten abrufen“"
 
@@ -6372,7 +6315,7 @@ msgstr "Nichts gefunden für „%s“."
 msgid "Nothing to restore (notes already up to date)"
 msgstr "Nichts wiederherzustellen (Notizen bereits aktuell)"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:357
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:328
 msgid ""
 "Notifies you ahead of each holiday, through the same channels as the prayer "
 "reminders."
@@ -6384,7 +6327,7 @@ msgstr ""
 msgid "Notify me about my own posts"
 msgstr "Über eigene Beiträge benachrichtigen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:428
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:399
 msgid "Notify on activity"
 msgstr "Bei Aktivität benachrichtigen"
 
@@ -6392,7 +6335,7 @@ msgstr "Bei Aktivität benachrichtigen"
 msgid "Now also searching for \"%s\" without #"
 msgstr "Suche jetzt zusätzlich nach „%s“ ohne #"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:241
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:172
 msgid "now follows you"
 msgstr "folgt dir jetzt"
 
@@ -6456,7 +6399,7 @@ msgstr ""
 msgid "Periodically fetch new notes for hashtags you follow."
 msgstr "Periodisch neue Beiträge für deine Hashtags abrufen."
 
-#: src/addons/calendar/CalendarAddonView.ts:90
+#: src/addons/calendar/CalendarAddonView.ts:62
 msgid "Personal calendar"
 msgstr "Persönlicher Kalender"
 
@@ -6488,7 +6431,7 @@ msgstr "Bitte einen Titel eingeben"
 msgid "Please pick a valid start"
 msgstr "Bitte einen gültigen Start wählen"
 
-#: src/addons/badges/BadgesView.ts:122
+#: src/addons/badges/BadgesView.ts:92
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:226
 #: src/components/profile/ImageUploader.ts:135
 msgid "Please select an image file"
@@ -6503,7 +6446,7 @@ msgstr "Umfrage"
 msgid "Post truncation disabled - all posts will be shown in full"
 msgstr "Beitrags-Kürzung deaktiviert - alle Beiträge werden vollständig angezeigt"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1121
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1092
 msgid "Prayer times updated"
 msgstr "Gebetszeiten aktualisiert"
 
@@ -6511,7 +6454,7 @@ msgstr "Gebetszeiten aktualisiert"
 msgid "Prayer times, dhikr and holiday reminders."
 msgstr "Gebetszeiten, Dhikr und Feiertags-Erinnerungen."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:312
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:283
 msgid "Previous year"
 msgstr "Vorheriges Jahr"
 
@@ -6553,7 +6496,7 @@ msgstr "Produktname …"
 msgid "Profile Recognition"
 msgstr "Profil-Erkennung"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 msgid "Progress"
 msgstr "Fortschritt"
 
@@ -6622,7 +6565,7 @@ msgstr "Wird veröffentlicht …"
 msgid "Quality"
 msgstr "Qualität"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:522
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:493
 msgid "Quran"
 msgstr "Quran"
 
@@ -6634,7 +6577,7 @@ msgstr "Zeitraum"
 msgid "Ranking your posts…"
 msgstr "Deine Beiträge werden gerankt …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:598
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:569
 msgid "Re-include"
 msgstr "Wieder einschließen"
 
@@ -6657,7 +6600,7 @@ msgstr "Grund:"
 msgid "Received"
 msgstr "Empfangen"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:176
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:107
 msgid "Recent changes (%s)"
 msgstr "Letzte Änderungen (%s)"
 
@@ -6674,8 +6617,8 @@ msgstr "Aktualisierungsintervall"
 msgid "Refreshing…"
 msgstr "Wird aktualisiert …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1162
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:881
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1133
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:852
 msgid "Region"
 msgstr "Region"
 
@@ -6694,16 +6637,16 @@ msgstr ""
 msgid "Remind me"
 msgstr "Erinnere mich"
 
-#: src/addons/calendar/CalendarAddonView.ts:84
+#: src/addons/calendar/CalendarAddonView.ts:56
 msgid "Remind me before events start"
 msgstr "Erinnere mich vor Ereignisbeginn"
 
-#: src/addons/calendar/CalendarAddonView.ts:158
+#: src/addons/calendar/CalendarAddonView.ts:129
 msgid "Reminder default updated"
 msgstr "Erinnerungs-Standard aktualisiert"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1300
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:357
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1271
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:328
 msgid "Reminder Settings"
 msgstr "Erinnerungseinstellungen"
 
@@ -6738,7 +6681,7 @@ msgstr "Label entfernen"
 msgid "Removed :%s:"
 msgstr ":%s: entfernt"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:119
+#: src/addons/content-word-filter/ContentWordFilterSettings.ts:60
 msgid "Removed \"%s\" from filter"
 msgstr "„%s“ aus dem Filter entfernt"
 
@@ -6811,7 +6754,7 @@ msgstr "%s Notizen wiederhergestellt"
 msgid "Reviews & Quotes (%s)"
 msgstr "Rezensionen & Zitate (%s)"
 
-#: src/addons/badges/BadgesView.ts:294
+#: src/addons/badges/BadgesView.ts:264
 msgid "Revoke"
 msgstr "Entziehen"
 
@@ -6832,7 +6775,7 @@ msgstr ""
 "Speichere Notizen und Links in Bookmark-Ordnern mit "
 "Drag-and-drop-Organisation."
 
-#: src/addons/badges/BadgesView.ts:74
+#: src/addons/badges/BadgesView.ts:66
 msgid "Save to Badge Gallery"
 msgstr "In Badge-Galerie speichern"
 
@@ -6880,7 +6823,7 @@ msgstr "Notizen durchsuchen"
 msgid "Search notes…"
 msgstr "Notizen durchsuchen …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:799
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:770
 msgid "Search source…"
 msgstr "Quelle durchsuchen …"
 
@@ -6892,7 +6835,7 @@ msgstr "Suchbegriffe …"
 msgid "Search your posts"
 msgstr "Deine Beiträge durchsuchen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:935
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:906
 msgid "Search…"
 msgstr "Suchen …"
 
@@ -6909,20 +6852,20 @@ msgstr "Mehr sehen"
 msgid "Seen on %s"
 msgstr "Gesehen auf %s"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1195
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1166
 msgid "Select city…"
 msgstr "Stadt wählen …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1170
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:895
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1141
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:866
 msgid "Select country…"
 msgstr "Land wählen …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1022
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1036
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:909
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:965
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:992
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1007
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:880
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:936
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:963
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:993
 msgid "Select district…"
 msgstr "Bezirk wählen …"
 
@@ -6930,11 +6873,11 @@ msgstr "Bezirk wählen …"
 msgid "Select for deletion"
 msgstr "Zum Löschen auswählen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1005
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1184
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:902
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:954
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:985
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1155
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:873
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:925
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:956
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:976
 msgid "Select region…"
 msgstr "Region wählen …"
 
@@ -6947,11 +6890,11 @@ msgstr "Zeitraum wählen"
 msgid "Select Time Range"
 msgstr "Zeitraum wählen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1269
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1240
 msgid "Select your city to see prayer times."
 msgstr "Wähle deine Stadt, um Gebetszeiten zu sehen."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:849
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:820
 msgid "Select your location to see prayer times."
 msgstr "Wähle deinen Standort, um Gebetszeiten zu sehen."
 
@@ -7050,11 +6993,11 @@ msgstr ""
 msgid "Show your NIP-60 Lightning wallet balance in the sidebar."
 msgstr "Zeige dein NIP-60-Lightning-Wallet-Guthaben in der Sidebar."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1300
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1271
 msgid "Shows a banner before each prayer while NoorNote is open."
 msgstr "Zeigt vor jedem Gebet ein Banner, solange NoorNote offen ist."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:293
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:264
 msgid ""
 "Shows the current prayer and the time left until the next one in the "
 "sidebar."
@@ -7062,11 +7005,11 @@ msgstr ""
 "Zeigt das aktuelle Gebet und die verbleibende Zeit bis zum nächsten in der "
 "Sidebar."
 
-#: src/addons/badges/BadgesView.ts:53
+#: src/addons/badges/BadgesView.ts:45
 msgid "Slug (unique identifier)"
 msgstr "Slug (eindeutige Kennung)"
 
-#: src/addons/badges/BadgesView.ts:155
+#: src/addons/badges/BadgesView.ts:125
 msgid "Slug and Name are required"
 msgstr "Slug und Name sind erforderlich"
 
@@ -7103,7 +7046,7 @@ msgstr "Jetzt synchronisieren"
 msgid "Sync read bookmarks across relays"
 msgstr "Gelesene Bookmarks über Relays synchronisieren"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:525
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:496
 msgid "Tafsir (Al-Mukhtasar)"
 msgstr "Tafsir (Al-Mukhtasar)"
 
@@ -7270,7 +7213,7 @@ msgstr "Wird aktualisiert …"
 msgid "Upload failed"
 msgstr "Upload fehlgeschlagen"
 
-#: src/addons/badges/BadgesView.ts:70
+#: src/addons/badges/BadgesView.ts:62
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:87
 msgid "Upload image…"
 msgstr "Bild hochladen …"
@@ -7299,7 +7242,7 @@ msgstr "Urlaub bis"
 msgid "via %s"
 msgstr "via %s"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:144
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:74
 msgid "Watching %s followers for changes."
 msgstr "Beobachte %s Folgende auf Änderungen."
 
@@ -7311,7 +7254,7 @@ msgstr "Woche"
 msgid "Weekly availability"
 msgstr "Wöchentliche Verfügbarkeit"
 
-#: src/addons/badges/BadgesView.ts:62
+#: src/addons/badges/BadgesView.ts:54
 msgid "What this badge represents…"
 msgstr "Was dieses Badge bedeutet …"
 
@@ -7527,7 +7470,7 @@ msgstr "Termin"
 msgid "Article scheduled for %s"
 msgstr "Artikel geplant für %s"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1164
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1135
 msgid "Asr madhab"
 msgstr "Asr-Madhhab"
 
@@ -7547,7 +7490,7 @@ msgstr ""
 "Audiodateien werden vor dem Hochladen lokal mit einem hardwaregestützten "
 "Codec komprimiert."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 msgid "Author"
 msgstr "Autor"
 
@@ -7634,7 +7577,7 @@ msgstr "Stöbere in kuratierten Follow-Packs, erstelle und teile eigene."
 msgid "by %s"
 msgstr "von %s"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1163
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1134
 msgid "City"
 msgstr "Stadt"
 
@@ -7680,11 +7623,11 @@ msgstr "Eigene Emojis"
 msgid "Custom..."
 msgstr "Benutzerdefiniert …"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:202
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:174
 msgid "Daily Ayah"
 msgstr "Täglicher Ayah"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:315
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:286
 msgid ""
 "Dates are calculated (Umm al-Qura calendar); local moon-sighting may shift "
 "Ramadan and the Eids by a day."
@@ -7692,7 +7635,7 @@ msgstr ""
 "Die Daten sind berechnet (Umm-al-Qura-Kalender); eine lokale Mondsichtung "
 "kann Ramadan und die Feste um einen Tag verschieben."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:359
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:330
 msgid "Days before"
 msgstr "Tage vorher"
 
@@ -7717,7 +7660,7 @@ msgstr "Grad 3 (Freunde von Freunden von Folgungen)"
 msgid "Delete \"%s\"%s? A deletion request is published to relays."
 msgstr "„%s“%s löschen? Eine Löschanfrage wird an Relays veröffentlicht."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:670
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:641
 msgid "Delete dhikr"
 msgstr "Dhikr löschen"
 
@@ -7731,7 +7674,7 @@ msgstr "Lösche deine Folgeliste. <strong>Mach vorher ein Backup!</strong>"
 
 #: src/addons/nostr-majlis/DhikrModal.ts:53
 #: src/addons/nostr-majlis/DhikrModal.ts:65
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:577
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 msgid "Dhikr"
 msgstr "Dhikr"
 
@@ -7747,19 +7690,11 @@ msgstr "Eigene Reposts jünger als ausblenden:"
 msgid "Discard imported events?"
 msgstr "Importierte Ereignisse verwerfen?"
 
-#: src/addons/follow-packs/FollowPacksSettings.ts:52
-msgid ""
-"Discover and share curated lists of Nostr users to follow. Find the users "
-"that are most interesting to you or create your own lists."
-msgstr ""
-"Entdecke und teile kuratierte Follow-Packs. Finde die für dich "
-"interessantesten Konten oder erstelle eigene Listen."
-
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:293
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:264
 msgid "Display sidebar widget"
 msgstr "Sidebar-Widget anzeigen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:882
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:853
 msgid "District"
 msgstr "Bezirk"
 
@@ -7796,7 +7731,7 @@ msgstr "Notizen konnten nicht geladen werden"
 msgid "Failed to publish: %s"
 msgstr "Veröffentlichen fehlgeschlagen: %s"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1090
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1061
 #: src/addons/nostr-majlis/NostrMajlisSidebarWidget.ts:205
 msgid "Fetching times…"
 msgstr "Zeiten werden abgerufen …"
@@ -7813,19 +7748,11 @@ msgstr "hat dich stummgeschaltet"
 msgid "Hashtags"
 msgstr "Hashtags"
 
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:63
-msgid ""
-"Hide notes containing specific words from all timelines. Manage your "
-"blocked words below."
-msgstr ""
-"Blendet Notes mit bestimmten Wörtern aus allen Timelines aus. Verwalte "
-"deine blockierten Wörter unten."
-
 #: src/shell/focusSettings.ts:150
 msgid "Hide self-reposts"
 msgstr "Eigene Reposts ausblenden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:671
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:642
 msgid "Hide this dhikr from everyone? You can un-hide it later."
 msgstr "Diesen Dhikr für alle ausblenden? Du kannst ihn später wieder einblenden."
 
@@ -7863,15 +7790,15 @@ msgstr "Highlights wieder eingeblendet"
 msgid "Hijri"
 msgstr "Hijri"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:357
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:328
 msgid "Holiday reminders"
 msgstr "Feiertags-Erinnerungen"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:200
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:172
 msgid "Holidays"
 msgstr "Feiertage"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:745
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:716
 msgid "Holidays %s"
 msgstr "Feiertage %s"
 
@@ -7902,11 +7829,11 @@ msgstr "Bildkomprimierung aktiviert"
 msgid "Image Tags"
 msgstr "Bild-Tags"
 
-#: src/addons/badges/BadgesView.ts:130
+#: src/addons/badges/BadgesView.ts:100
 msgid "Image uploaded"
 msgstr "Bild hochgeladen"
 
-#: src/addons/badges/BadgesView.ts:65
+#: src/addons/badges/BadgesView.ts:57
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:82
 msgid "Image URL"
 msgstr "Bild-URL"
@@ -7939,21 +7866,11 @@ msgstr "folgt dir jetzt"
 msgid "Islamic calendar (e.g., \"26. Rabi' ath-Thani 1446\")"
 msgstr "Islamischer Kalender (z. B. „26. Rabi' ath-Thani 1446“)"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:195
-msgid ""
-"Islamic features for NoorNote: prayer times (Salah), Islamic holidays, and "
-"community dhikr. Pick Diyanet for official times, or a calculation method "
-"computed on your device."
-msgstr ""
-"Islamische Funktionen für NoorNote: Gebetszeiten (Salah), islamische "
-"Feiertage und Gemeinschafts-Dhikr. Wähle Diyanet für offizielle Zeiten oder "
-"eine auf deinem Gerät berechnete Methode."
-
 #: src/components/views/ProfileView.ts:576
 msgid "Joined Nostr on %s"
 msgstr "Bei Nostr seit %s"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:150
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:80
 msgid "Last checked %s."
 msgstr "Zuletzt geprüft: %s."
 
@@ -8028,7 +7945,7 @@ msgstr "Melde dich an, um Notizen zu sichern"
 msgid "Log in to bookmark listings"
 msgstr "Melde dich an, um Listings zu merken"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:543
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:514
 msgid "Looking for existing dhikrs…"
 msgstr "Bestehende Dhikrs werden gesucht …"
 
@@ -8048,7 +7965,7 @@ msgstr ""
 "ALLE Lesezeichen wieder als ungelesen markieren? Deine anderen Geräte "
 "übernehmen das beim nächsten Sync."
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:177
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:108
 msgid "Mark all seen"
 msgstr "Alle als gesehen markieren"
 
@@ -8082,7 +7999,7 @@ msgstr "Mindestvorlauf"
 msgid "Minutes"
 msgstr "Minuten"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1302
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1273
 msgid "Minutes before"
 msgstr "Minuten vorher"
 
@@ -8090,7 +8007,7 @@ msgstr "Minuten vorher"
 msgid "New calendar event"
 msgstr "Neuer Kalendertermin"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:208
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:139
 msgid "New-follower window: %s"
 msgstr "Neue-Folgende-Fenster: %s"
 
@@ -8102,7 +8019,7 @@ msgstr "NIP-05-Verifizierung:"
 msgid "No articles from your follows yet."
 msgstr "Noch keine Artikel von deinen Folgungen."
 
-#: src/addons/badges/BadgesView.ts:208
+#: src/addons/badges/BadgesView.ts:178
 msgid "No badges created yet."
 msgstr "Noch keine Badges erstellt."
 
@@ -8118,7 +8035,7 @@ msgstr "Noch keine Listings"
 msgid "No recent notes from this pack"
 msgstr "Keine aktuellen Notes aus diesem Pack"
 
-#: src/addons/badges/BadgesView.ts:282
+#: src/addons/badges/BadgesView.ts:252
 msgid "No recipients yet"
 msgstr "Noch keine Empfänger"
 
@@ -8150,9 +8067,7 @@ msgid "NoorNote is a web application. All data stays in your browser:"
 msgstr "NoorNote ist eine Web-Anwendung. Alle Daten bleiben in deinem Browser:"
 
 #: src/addons/addonI18n.ts:50
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:177
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:178
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:190
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:169
 msgid "Nostr-Majlis"
 msgstr "Nostr-Majlis"
 
@@ -8200,7 +8115,7 @@ msgstr "Füge deinen Einmalcode von Rizful unten ein."
 msgid "Phone:"
 msgstr "Telefon:"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1107
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1078
 msgid "Pick a district first"
 msgstr "Wähle zuerst einen Bezirk"
 
@@ -8232,7 +8147,7 @@ msgstr "Beiträge werden mit „via NoorNote“ signiert"
 msgid "Posts will be signed without client tag"
 msgstr "Beiträge werden ohne Client-Tag signiert"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1300
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1271
 msgid "Prayer reminders"
 msgstr "Gebets-Erinnerungen"
 
@@ -8329,7 +8244,7 @@ msgstr "Reposts (%s)"
 msgid "Reposts & quotes"
 msgstr "Reposts & Zitate"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:199
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:171
 msgid "Salah"
 msgstr "Salah"
 
@@ -8399,7 +8314,7 @@ msgstr "Tafsir anzeigen"
 msgid "Show the \"1 BTC = …\" rate line in the sidebar."
 msgstr "Zeige die Kurszeile „1 BTC = …“ in der Sidebar."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:293
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:264
 msgid "Sidebar Widget"
 msgstr "Sidebar-Widget"
 
@@ -8421,7 +8336,7 @@ msgstr "Komprimierung überspringen für Dateien unter"
 msgid "Slot length"
 msgstr "Slot-Länge"
 
-#: src/addons/badges/BadgesView.ts:352
+#: src/addons/badges/BadgesView.ts:322
 msgid "slug"
 msgstr "Slug"
 
@@ -8593,7 +8508,7 @@ msgstr "bis"
 msgid "Tribe not found"
 msgstr "Tribe nicht gefunden"
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:595
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:566
 msgid "Un-hide"
 msgstr "Wieder einblenden"
 
@@ -8723,9 +8638,7 @@ msgstr ""
 "Profilbild"
 
 #: src/addons/addonI18n.ts:38
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:51
-#: src/addons/content-word-filter/ContentWordFilterSettings.ts:52
-#: src/addons/content-word-filter/WordFilterAddonView.ts:31
+#: src/addons/content-word-filter/WordFilterAddonView.ts:24
 #: src/shell/focusDomains.ts:936
 msgid "Word Filter"
 msgstr "Wortfilter"
@@ -8751,7 +8664,7 @@ msgstr ""
 msgid "Your account is a key you own"
 msgstr "Dein Konto ist ein Schlüssel, der dir gehört"
 
-#: src/addons/badges/BadgesView.ts:78
+#: src/addons/badges/BadgesView.ts:70
 msgid "Your Badge Gallery"
 msgstr "Deine Badge-Galerie"
 
@@ -9691,7 +9604,7 @@ msgstr "Video-Beiträge"
 msgid "Zaps received"
 msgstr "Erhaltene Zaps"
 
-#: src/addons/calendar/CalendarAddonView.ts:91
+#: src/addons/calendar/CalendarAddonView.ts:63
 msgid "Booking Calendar"
 msgstr "Terminbuchung"
 
@@ -10717,44 +10630,31 @@ msgstr ""
 "Die Desktop-App hat kein Relay-Verbindungslimit des Browsers - für ein "
 "besseres Erlebnis im Following-Feed."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:79
-msgid ""
-"A public board between you and the developer: file wishes and bugs, follow "
-"their progress, get a DM on every update. Tickets are public Nostr events."
-msgstr ""
-"Ein öffentliches Board zwischen dir und dem Entwickler: Wünsche und Bugs "
-"einreichen, den Fortschritt verfolgen, bei jedem Update eine DM bekommen. "
-"Tickets sind öffentliche Nostr-Events."
-
-#: src/addons/feedback-board/FeedbackBoardView.ts:695
+#: src/addons/feedback-board/FeedbackBoardView.ts:634
 msgid "A title is required."
 msgstr "Ein Titel ist erforderlich."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:758
+#: src/addons/feedback-board/FeedbackBoardView.ts:697
 msgid "Add comment"
 msgstr "Kommentar hinzufügen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:567
+#: src/addons/feedback-board/FeedbackBoardView.ts:506
 msgid "Archive ticket"
 msgstr "Ticket archivieren"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:568
+#: src/addons/feedback-board/FeedbackBoardView.ts:507
 msgid "Archived tickets stay visible to you only. Archive \"%s\"?"
 msgstr "Archivierte Tickets sind nur noch für dich sichtbar. „%s“ archivieren?"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:281
+#: src/addons/feedback-board/FeedbackBoardView.ts:220
 msgid "Bug"
 msgstr "Bug"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:998
+#: src/addons/feedback-board/FeedbackBoardView.ts:937
 msgid "Comment sent"
 msgstr "Kommentar gesendet"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:77
-msgid "Enable Feedback Board"
-msgstr "Feedback-Board aktivieren"
-
-#: src/addons/feedback-board/FeedbackBoardView.ts:112
+#: src/addons/feedback-board/FeedbackBoardView.ts:67
 #: src/shell/focusDomains.ts:751
 msgid "Feedback Board"
 msgstr "Feedback-Board"
@@ -10763,7 +10663,7 @@ msgstr "Feedback-Board"
 msgid "In Progress"
 msgstr "In Arbeit"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:205
+#: src/addons/feedback-board/FeedbackBoardView.ts:144
 msgid "Loading board…"
 msgstr "Board wird geladen…"
 
@@ -10775,12 +10675,12 @@ msgstr "Neuer Kommentar zu „%s“: %s"
 msgid "New feedback board ticket: \"%s\""
 msgstr "Neues Feedback-Board-Ticket: „%s“"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:264
-#: src/addons/feedback-board/FeedbackBoardView.ts:673
+#: src/addons/feedback-board/FeedbackBoardView.ts:203
+#: src/addons/feedback-board/FeedbackBoardView.ts:612
 msgid "New Ticket"
 msgstr "Neues Ticket"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:482
+#: src/addons/feedback-board/FeedbackBoardView.ts:421
 msgid "No archived tickets yet."
 msgstr "Noch keine archivierten Tickets."
 
@@ -10788,7 +10688,7 @@ msgstr "Noch keine archivierten Tickets."
 msgid "Only readable in NoorNote."
 msgstr "Nur in NoorNote lesbar."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:648
+#: src/addons/feedback-board/FeedbackBoardView.ts:587
 msgid "Post Ticket"
 msgstr "Ticket veröffentlichen"
 
@@ -10800,77 +10700,77 @@ msgstr "Status-Update für „%s“: %s"
 msgid "Ticket \"%s\" was archived"
 msgstr "Ticket „%s“ wurde archiviert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:589
+#: src/addons/feedback-board/FeedbackBoardView.ts:528
 msgid "Ticket archived"
 msgstr "Ticket archiviert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:716
+#: src/addons/feedback-board/FeedbackBoardView.ts:655
 msgid "Ticket posted to the board"
 msgstr "Ticket wurde gepostet"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:886
+#: src/addons/feedback-board/FeedbackBoardView.ts:825
 msgid "Ticket updated"
 msgstr "Ticket aktualisiert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:638
+#: src/addons/feedback-board/FeedbackBoardView.ts:577
 msgid "Type"
 msgstr "Typ"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:280
+#: src/addons/feedback-board/FeedbackBoardView.ts:219
 msgid "Wish"
 msgstr "Wunsch"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:749
+#: src/addons/feedback-board/FeedbackBoardView.ts:688
 msgid "Withdraw Ticket"
 msgstr "Ticket zurückziehen"
 
 #: src/addons/feedback-board/FeedbackBoardService.ts:632
-#: src/addons/feedback-board/FeedbackBoardView.ts:430
-#: src/addons/feedback-board/FeedbackBoardView.ts:452
+#: src/addons/feedback-board/FeedbackBoardView.ts:369
+#: src/addons/feedback-board/FeedbackBoardView.ts:391
 msgid "Withdrawn"
 msgstr "Zurückgezogen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:433
+#: src/addons/feedback-board/FeedbackBoardView.ts:372
 msgid "%s comment"
 msgid_plural "%s comments"
 msgstr[0] "%s Kommentar"
 msgstr[1] "%s Kommentare"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:255
+#: src/addons/feedback-board/FeedbackBoardView.ts:194
 msgid "%s ticket"
 msgid_plural "%s tickets"
 msgstr[0] "%s Ticket"
 msgstr[1] "%s Tickets"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:827
+#: src/addons/feedback-board/FeedbackBoardView.ts:766
 msgid "Delete ticket"
 msgstr "Ticket löschen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:863
+#: src/addons/feedback-board/FeedbackBoardView.ts:802
 msgid "Ticket deleted"
 msgstr "Ticket gelöscht"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:282
+#: src/addons/feedback-board/FeedbackBoardView.ts:221
 msgid "Question"
 msgstr "Frage"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:283
+#: src/addons/feedback-board/FeedbackBoardView.ts:222
 msgid "Refinement"
 msgstr "Verfeinerung"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:969
+#: src/addons/feedback-board/FeedbackBoardView.ts:908
 msgid "Comment deleted"
 msgstr "Kommentar gelöscht"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:952
+#: src/addons/feedback-board/FeedbackBoardView.ts:891
 msgid "Delete comment"
 msgstr "Kommentar löschen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:953
+#: src/addons/feedback-board/FeedbackBoardView.ts:892
 msgid "The comment will be removed from relays that honor NIP-09. Delete it?"
 msgstr "Der Kommentar wird von Relays entfernt, die NIP-09 umsetzen. Löschen?"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:828
+#: src/addons/feedback-board/FeedbackBoardView.ts:767
 msgid ""
 "The ticket and all its comments will be removed from relays that honor "
 "NIP-09. Copies may persist elsewhere. Delete \"%s\"?"
@@ -10939,7 +10839,7 @@ msgstr "Neue Nachricht von unbekanntem Sender"
 msgid "To Do"
 msgstr "Offen"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:170
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:101
 msgid ""
 "A follower whose contact list (including you) was last published longer ago "
 "than this is treated as a long-standing follower discovered late, added to "
@@ -10953,7 +10853,7 @@ msgstr ""
 msgid "A preview is active, it survives reloads."
 msgstr "Eine Vorschau ist aktiv, sie überlebt Neuladen."
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:251
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:182
 msgid "Addon is still starting up, try again in a moment"
 msgstr "Addon startet noch, versuche es gleich noch einmal"
 
@@ -11004,7 +10904,7 @@ msgstr "Buchung storniert, Gastgeber und 1 Teilnehmer informiert"
 msgid "Booking page disabled, published slots removed"
 msgstr "Buchungsseite deaktiviert, veröffentlichte Slots entfernt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:422
+#: src/addons/feedback-board/FeedbackBoardView.ts:361
 msgid "Card options"
 msgstr "Kartenoptionen"
 
@@ -11032,7 +10932,7 @@ msgstr ""
 msgid "Connection not ready yet, try again in a moment."
 msgstr "Verbindung noch nicht bereit, gleich nochmal versuchen."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:305
+#: src/addons/feedback-board/FeedbackBoardView.ts:244
 msgid "Copy Permalink"
 msgstr "Permalink kopieren"
 
@@ -11048,7 +10948,7 @@ msgstr "Täglicher Ayah nicht verfügbar, wird morgen erneut versucht."
 msgid "Data Saver is on, tap to load book"
 msgstr "Datensparmodus aktiv, tippe, um das Buch zu laden"
 
-#: src/addons/calendar/CalendarAddonView.ts:86
+#: src/addons/calendar/CalendarAddonView.ts:58
 msgid ""
 "Default reminder lead for all events. Reminders stay local to this device, "
 "nothing is published. Single events can override this in their editor."
@@ -11101,7 +11001,7 @@ msgstr ""
 "und Sicherheitszwecke (z. B. DDoS-Abwehr, Serverstabilität). NoorNote "
 "selbst greift nicht auf diese Logs zu und nutzt sie nicht."
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:138
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:68
 msgid "No baseline yet, the first check runs a few minutes after start."
 msgstr ""
 "Noch keine Basislinie, die erste Prüfung läuft wenige Minuten nach dem "
@@ -11159,7 +11059,7 @@ msgstr ""
 "Hier wurde noch nichts veröffentlicht, oder ist auf deinen Relays nicht "
 "verfügbar."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:335
+#: src/addons/feedback-board/FeedbackBoardView.ts:274
 msgid "Permalink"
 msgstr "Permalink"
 
@@ -11171,18 +11071,18 @@ msgstr "Pilot-Übersetzung (unvollständig, unübersetzter Text bleibt Englisch)
 msgid "Private, encrypted"
 msgstr "Privat, verschlüsselt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:579
-#: src/addons/feedback-board/FeedbackBoardView.ts:583
-#: src/addons/feedback-board/FeedbackBoardView.ts:705
-#: src/addons/feedback-board/FeedbackBoardView.ts:709
-#: src/addons/feedback-board/FeedbackBoardView.ts:850
-#: src/addons/feedback-board/FeedbackBoardView.ts:854
-#: src/addons/feedback-board/FeedbackBoardView.ts:880
-#: src/addons/feedback-board/FeedbackBoardView.ts:883
-#: src/addons/feedback-board/FeedbackBoardView.ts:962
-#: src/addons/feedback-board/FeedbackBoardView.ts:966
-#: src/addons/feedback-board/FeedbackBoardView.ts:990
-#: src/addons/feedback-board/FeedbackBoardView.ts:995
+#: src/addons/feedback-board/FeedbackBoardView.ts:518
+#: src/addons/feedback-board/FeedbackBoardView.ts:522
+#: src/addons/feedback-board/FeedbackBoardView.ts:644
+#: src/addons/feedback-board/FeedbackBoardView.ts:648
+#: src/addons/feedback-board/FeedbackBoardView.ts:789
+#: src/addons/feedback-board/FeedbackBoardView.ts:793
+#: src/addons/feedback-board/FeedbackBoardView.ts:819
+#: src/addons/feedback-board/FeedbackBoardView.ts:822
+#: src/addons/feedback-board/FeedbackBoardView.ts:901
+#: src/addons/feedback-board/FeedbackBoardView.ts:905
+#: src/addons/feedback-board/FeedbackBoardView.ts:929
+#: src/addons/feedback-board/FeedbackBoardView.ts:934
 msgid "Publishing failed, try again."
 msgstr "Veröffentlichen fehlgeschlagen, versuch es erneut."
 
@@ -11234,7 +11134,7 @@ msgid ""
 "everywhere."
 msgstr "Geteilt mit Zaps und dem Wallet-Guthaben-Addon, eine Änderung wirkt überall."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:494
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:465
 msgid ""
 "Shows one ayah per day in the sidebar widget, Arabic Uthmani text, the "
 "English translation (The Clear Quran) and the English tafsir Al-Mukhtasar. "
@@ -11262,11 +11162,11 @@ msgstr "Spam-Modus aktiviert, Alarme 24 h aus"
 msgid "Subscribed, events added to your calendar grid"
 msgstr "Abonniert, Events zu deinem Kalender hinzugefügt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:221
+#: src/addons/feedback-board/FeedbackBoardView.ts:160
 msgid "The board could not be loaded, check your connection."
 msgstr "Das Board konnte nicht geladen werden, prüfe deine Verbindung."
 
-#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:518
+#: src/addons/nostr-majlis/NostrMajlisAddonView.ts:489
 msgid ""
 "The daily ayah could not be loaded. Check your connection, it will retry "
 "automatically."
@@ -11280,7 +11180,7 @@ msgstr ""
 "Die Rückmeldung konnte nicht veröffentlicht werden, kein Relay hat sie "
 "akzeptiert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:644
+#: src/addons/feedback-board/FeedbackBoardView.ts:583
 msgid ""
 "Tickets are public Nostr events, visible in every Nostr client "
 "(kanbanstr-compatible), not only in NoorNote. Do not include private data."
@@ -11289,7 +11189,7 @@ msgstr ""
 "(kanbanstr-kompatibel), nicht nur in NoorNote. Keine privaten Daten "
 "eintragen."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:266
+#: src/addons/feedback-board/FeedbackBoardView.ts:205
 msgid ""
 "Tickets are public, visible in every Nostr client (kanbanstr-compatible), "
 "not only in NoorNote."
@@ -11297,7 +11197,7 @@ msgstr ""
 "Tickets sind öffentlich, in jedem Nostr-Client sichtbar "
 "(kanbanstr-kompatibel), nicht nur in NoorNote."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:429
+#: src/addons/feedback-board/FeedbackBoardView.ts:368
 msgid "Zap the developer"
 msgstr "Zap an den Entwickler senden"
 
@@ -11492,23 +11392,6 @@ msgstr ""
 "Willst du eine private Mitteilung schicken? Verschlüsselt, Peer-to-Peer, "
 "aber zuerst brauchst du einen Schlüssel."
 
-#: src/addons/calendar/CalendarAddonView.ts:81
-msgid ""
-"Your personal calendar on Nostr: keep your own appointments in month, week "
-"and list views, subscribe to public event calendars you're interested in, "
-"and add private events that only you can see. With reminders, and when you "
-"join someone's event, you can let them know you're coming."
-msgstr ""
-"Dein persönlicher Kalender auf Nostr: Verwalte eigene Termine in Monats-, "
-"Wochen- und Listenansicht, abonniere öffentliche Kalender, die dich "
-"interessieren, und lege private Termine an, die nur du siehst. Mit "
-"Erinnerungen, und wenn du an einem Termin von jemandem teilnimmst, kannst "
-"du ihn wissen lassen, dass du kommst.Dein persönlicher Kalender auf Nostr: "
-"Verwalte eigene Termine in Monats-, Wochen- und Listenansicht, abonniere "
-"öffentliche Ereigniskalender, die dich interessieren, und füge private "
-"Ereignisse hinzu, die nur du siehst. Mit Erinnerungen, und wenn du an einem "
-"Ereignis teilnimmst, kannst du Bescheid geben, dass du kommst."
-
 #: src/components/settings/RelaySettingsSection.ts:277
 msgid ""
 "Your relays are your sovereignty surface. <strong>Read</strong> = where "
@@ -11541,11 +11424,11 @@ msgstr "hat dich in %s erwähnt oder dir geantwortet"
 msgid "(Author)"
 msgstr "(Autor)"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:169
+#: src/addons/live-streams/LiveStreamsAddonView.ts:121
 msgid "Currently live"
 msgstr "Gerade live"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:269
+#: src/addons/live-streams/LiveStreamsAddonView.ts:221
 msgid "Ended"
 msgstr "Beendet"
 
@@ -11557,7 +11440,7 @@ msgstr "Ablaufhinweise ausgeblendet"
 msgid "Expiry notices shown"
 msgstr "Ablaufhinweise eingeblendet"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:251
+#: src/addons/live-streams/LiveStreamsAddonView.ts:203
 msgid "Failed to load live streams"
 msgstr "Livestreams konnten nicht geladen werden"
 
@@ -11569,20 +11452,18 @@ msgstr "Pin konnte nicht aktualisiert werden"
 msgid "Highlight of v%s"
 msgstr "Highlight von v%s"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:267
+#: src/addons/live-streams/LiveStreamsAddonView.ts:219
 #: src/addons/live-streams/LiveStreamsSidebarWidget.ts:161
 msgid "Live"
 msgstr "Live"
 
 #: src/addons/addonI18n.ts:40
-#: src/addons/live-streams/LiveStreamsAddonView.ts:74
-#: src/addons/live-streams/LiveStreamsAddonView.ts:75
-#: src/addons/live-streams/LiveStreamsAddonView.ts:85
+#: src/addons/live-streams/LiveStreamsAddonView.ts:59
 #: src/shell/focusDomains.ts:529
 msgid "Live Streams"
 msgstr "Live Streams"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:186
+#: src/addons/live-streams/LiveStreamsAddonView.ts:138
 msgid "Loading more streams..."
 msgstr "Lade weitere Streams..."
 
@@ -11594,7 +11475,7 @@ msgstr "Stream wird geladen…"
 msgid "Never expires"
 msgstr "Läuft nie ab"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:173
+#: src/addons/live-streams/LiveStreamsAddonView.ts:125
 msgid "No live streams found."
 msgstr "Keine Livestreams gefunden."
 
@@ -11614,7 +11495,7 @@ msgstr "Pause"
 msgid "Pin to profile"
 msgstr "Ans Profil heften"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:270
+#: src/addons/live-streams/LiveStreamsAddonView.ts:222
 msgid "Planned"
 msgstr "Geplant"
 
@@ -11638,7 +11519,7 @@ msgstr "Note läuft am %s ab"
 msgid "Set expiry"
 msgstr "Ablaufzeit setzen"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:165
+#: src/addons/live-streams/LiveStreamsAddonView.ts:117
 msgid ""
 "Show a widget in the sidebar with the currently-live streams of people you "
 "follow (max 3). The widget is hidden when nobody you follow is live."
@@ -11651,11 +11532,11 @@ msgstr ""
 msgid "Show expiry notice"
 msgstr "Ablaufhinweis anzeigen"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:163
+#: src/addons/live-streams/LiveStreamsAddonView.ts:115
 msgid "Show Live Streams Widget"
 msgstr "Live-Streams-Widget anzeigen"
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:297
+#: src/addons/live-streams/LiveStreamsAddonView.ts:249
 #: src/addons/live-streams/LiveStreamsSidebarWidget.ts:157
 msgid "Started %s"
 msgstr "Gestartet %s"
@@ -11697,16 +11578,6 @@ msgid ""
 msgstr ""
 "Nicht verfügbar: Dieses Relay veröffentlicht kein NIP-11-Info-Dokument "
 "(oder CORS blockiert es im Browser)."
-
-#: src/addons/live-streams/LiveStreamsAddonView.ts:90
-msgid ""
-"Play NIP-53 live streams inline right from the timeline, no need to leave "
-"NoorNote. Uses hls.js; large providers like zap.stream are supported out of "
-"the box. Currently running streams are listed below."
-msgstr ""
-"Spiele NIP-53-Livestreams direkt aus der Timeline ab, ohne NoorNote zu "
-"verlassen. Nutzt hls.js; große Anbieter wie zap.stream funktionieren ohne "
-"Einrichtung. Laufende Streams werden unten gelistet."
 
 #: src/shell/focusShell.ts:110
 msgid "Bottom panel"
@@ -11832,10 +11703,6 @@ msgstr ""
 msgid "Enable Bookmarks in Settings."
 msgstr "Lesezeichen in den Einstellungen aktivieren."
 
-#: src/addons/live-streams/LiveStreamsAddonView.ts:88
-msgid "Enable Live Streams in Timeline"
-msgstr "Live Streams in der Timeline aktivieren"
-
 #: src/shell/focusSearchSurface.ts:48
 msgid "Search notes, users and hashtags…"
 msgstr "Notizen, Nutzer und Hashtags suchen…"
@@ -11928,14 +11795,8 @@ msgstr "Navigation öffnen"
 msgid "Open UI settings"
 msgstr "UI-Einstellungen öffnen"
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:57
-msgid "Enable Follower Alerts"
-msgstr "Follower-Alarme aktivieren"
-
 #: src/addons/addonI18n.ts:30
 #: src/addons/follower-notification/FollowerNotificationAddonView.ts:21
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:106
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:107
 #: src/shell/focusDomains.ts:852
 msgid "Follower Alerts"
 msgstr "Follower-Alarme"
@@ -12348,7 +12209,7 @@ msgstr "Keine akzeptierten Badges"
 
 #: src/components/badges/DMBadgeManager.ts:137
 msgid "You got spam 🙂"
-msgstr ""
+msgstr "Du hast Spam 🙂"
 
 #: src/components/ui/note-rendering/ProfileBadgesRenderer.ts:109
 msgid "Accepted %1$s badges from %2$s"

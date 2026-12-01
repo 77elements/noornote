@@ -1,7 +1,5 @@
 import { View } from '../../components/views/View';
-import { FollowPacksSettings } from './FollowPacksSettings';
 import { FollowPackManager } from './FollowPackManager';
-import { TypedEventBus } from '../../core/TypedEventBus';
 import type { FollowPack } from '../../helpers/parseFollowPack';
 import { _ } from '../../i18n';
 
@@ -9,8 +7,6 @@ export class FollowPacksView extends View {
   private container: HTMLElement;
   private contentEl: HTMLElement | null = null;
   private manager: FollowPackManager | null = null;
-  private settings: FollowPacksSettings | null = null;
-  private toggleSubId: string | null = null;
   /** v2: routed detail open (surface-wired, fv-header chrome). */
   private readonly onOpenDetail: ((pack: FollowPack) => void) | undefined;
   /** v2: the fv-header quill owns the create affordance. */
@@ -86,12 +82,6 @@ export class FollowPacksView extends View {
   }
 
   public destroy(): void {
-    if (this.toggleSubId) {
-      TypedEventBus.getInstance().off(this.toggleSubId);
-      this.toggleSubId = null;
-    }
-    this.settings?.unmount();
-    this.settings = null;
     this.manager = null;
     this.container.innerHTML = '';
     this.contentEl = null;

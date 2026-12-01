@@ -1,8 +1,11 @@
 /**
- * NostrMajlisAddonView - settings page + inline Salah panel (route `/addons/nostr-majlis`).
+ * NostrMajlisAddonView - the Nostr Majlis object view (tabs: Salah, Holidays,
+ * Community Dhikr, Daily Ayah).
  *
- * Toggle (emits `nostr-majlis:addon-toggle`). When enabled: one panel section holds the
- * Source dropdown + location picker + today's prayer times. Source is either
+ * v2: no enable switch (v1 relic) — the addon turns on/off by hide/unhide;
+ * visible in the SV = active, AddonLoader owns the runtime lifecycle.
+ * The Salah panel holds the Source dropdown + location picker + today's
+ * prayer times. Source is either
  *  - Diyanet (official, online): Diyanet's Country->Region->District list, official times
  *    fetched + persistently cached; a "Fetch Prayer Times" button appends the next ~30 days.
  *  - a calculation method (MWL, ISNA, …): GeoNames Country->Region->City + Asr madhab,
@@ -33,9 +36,7 @@ import { ModalService } from '../../services/ModalService';
 import type { DhikrService } from './DhikrService';
 import type { DhikrRound } from './dhikr';
 import {
-  isNostrMajlisEnabled,
   isNostrMajlisAutoLoaded,
-  setNostrMajlisEnabled,
   getNostrMajlisSettings,
   setNostrMajlisSettings,
   type ReminderPrayers,
@@ -99,7 +100,6 @@ function shortDate(d: Date): string {
 
 export class NostrMajlisAddonView extends View {
   private container: HTMLElement;
-  private enableSwitch: Switch | null = null;
   private sourceDD: NnDropdown | null = null;
   private dropdowns: NnDropdown[] = []; // location dropdowns, disposed on panel switch
 
@@ -157,44 +157,16 @@ export class NostrMajlisAddonView extends View {
       'view-content view-content--addon view-content--addon-nostr-majlis';
     this.initialTab = initialTab ?? 'salah';
     // v2 on-demand: the object loads the addon regardless of the stored
-    // preference — the enable switch and the tabs render either way.
+    // preference — the tabs render either way.
     // Released again in destroy().
     void AddonLoader.getInstance().ensureLoaded('nostr-majlis');
     this.render();
   }
 
   private render(): void {
-    this.enableSwitch = new Switch({
-      label: '',
-      checked: isNostrMajlisEnabled(),
-      onChange: checked => {
-        setNostrMajlisEnabled(checked);
-        TypedEventBus.getInstance().emit('nostr-majlis:addon-toggle', {
-          enabled: checked,
-        });
-        ToastService.show(
-          checked
-            ? _('%s enabled', _('Nostr-Majlis'))
-            : _('%s disabled', _('Nostr-Majlis')),
-          'success'
-        );
-        void this.renderSalah();
-        this.renderHolidays();
-        this.renderDhikr();
-        void this.renderDailyAyah();
-      },
-    });
-
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1>${_('Nostr-Majlis')}</h1>
-        <section class="section">
-          <div class="setting">
-            <span class="setting__label">${_('Enable Nostr-Majlis')}</span>
-            <div class="setting__control">${this.enableSwitch.render()}</div>
-            <p class="setting__desc">${_('Islamic features for NoorNote: prayer times (Salah), Islamic holidays, and community dhikr. Pick Diyanet for official times, or a calculation method computed on your device.')}</p>
-          </div>
-        </section>
         <div class="tabs tabs--scrollable" data-el="majlis-tabs" hidden>
           <button class="tab tab--active" data-tab="salah">${_('Salah')}</button>
           <button class="tab" data-tab="holidays">${_('Holidays')}</button>
@@ -207,7 +179,6 @@ export class NostrMajlisAddonView extends View {
         <div class="tab-content" data-tab-content="daily-ayah" data-addon-content="daily-ayah"></div>
       </div>
     `;
-    this.enableSwitch.setupEventListeners(this.container);
     setupTabClickHandlers(this.container, tabId => {
       switchTabWithContent(this.container, tabId);
       this.onTabChange?.(tabId);
@@ -1382,8 +1353,6 @@ export class NostrMajlisAddonView extends View {
     this.quranSwitch = null;
     this.sourceDD?.destroy();
     this.sourceDD = null;
-    this.enableSwitch?.destroy();
-    this.enableSwitch = null;
     this.notifySwitch?.destroy();
     this.notifySwitch = null;
     // v2 on-demand: leaving the object releases the addon — unless an
