@@ -27,7 +27,7 @@ const ALL_ON: WidgetGateDeps = {
   liveStreams: { enabled: true, sidebarWidget: true, backgroundPin: false },
   nostrMajlis: { sidebarWidget: true, quranDaily: true },
   btcPrice: { enabled: true, sidebarWidget: true },
-  walletBalance: { enabled: true },
+  walletBalance: { connected: true },
   whatsNew: { dismissed: false },
 };
 
@@ -103,11 +103,21 @@ describe('widgetAllowed — Inventory Principle entitlement gate', () => {
     ).toBe(true);
   });
 
-  it('wallet-balance rides the enabled flag only (no separate widget switch)', () => {
+  it('wallet-balance: no live NWC connection → no widget', () => {
     expect(
       widgetAllowed('wallet-balance', {
         ...ALL_ON,
-        walletBalance: { enabled: false },
+        walletBalance: { connected: false },
+      })
+    ).toBe(false);
+  });
+
+  it('wallet-balance: object hidden in the SV → no widget (even connected)', () => {
+    expect(
+      widgetAllowed('wallet-balance', {
+        ...ALL_ON,
+        hidden: ['wallet-balance'],
+        walletBalance: { connected: true },
       })
     ).toBe(false);
   });

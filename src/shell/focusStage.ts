@@ -25,6 +25,7 @@ import { _ } from '../i18n';
 import { reloadApp } from '../helpers/reloadApp';
 import { Tooltip } from '../components/ui/Tooltip';
 import { AuthService } from '../services/AuthService';
+import { NWCService } from '../services/NWCService';
 import type { ListOpenPayload } from '../core/events';
 import { GlobalSettingsPanel } from './focusSettings';
 import { diagLog } from '../services/DiagnosticLogger';
@@ -44,7 +45,6 @@ import {
   isBtcPriceEnabled,
   isBtcPriceSidebarWidget,
 } from '../addons/btc-price/index';
-import { isWalletBalanceEnabled } from '../addons/wallet-balance/index';
 import { isWhatsNewDismissed, setWhatsNewDismissed } from '../helpers/whatsNew';
 import { WhatsNewSidebarWidget } from './WhatsNewSidebarWidget';
 import {
@@ -459,6 +459,19 @@ export class FocusStage {
       this.svScrollTopBtn.hidden = window.scrollY <= SCROLL_TOP_THRESHOLD;
     }
   };
+  /**
+   * NWC connect/disconnect (window events from NWCService): the wallet
+   * balance widget follows the LIVE connection — mounts on connect,
+   * unloads when the user removes the wallet. Gate = addon flag AND
+   * connected, same decision the reconcile pass makes after a reload.
+   */
+  private onNwcConnectionChanged = (): void => {
+    this.setWidgetAvailable(
+      'wallet-balance',
+      NWCService.getInstance().isConnected()
+    );
+  };
+
   private onResize = (): void => {
     const width = window.innerWidth;
     if (width === this.lastWidth) return;
@@ -693,6 +706,17 @@ export class FocusStage {
 
     window.addEventListener('resize', this.onResize);
     window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+    // Wallet balance widget follows the live NWC connection (see
+    // onNwcConnectionChanged) — connect mounts the slot, removing the
+    // wallet in settings unloads it. No reload needed.
+    window.addEventListener(
+      'nwc-connection-restored',
+      this.onNwcConnectionChanged
+    );
+    window.addEventListener(
+      'nwc-connection-removed',
+      this.onNwcConnectionChanged
+    );
 
     // Web-deploy "App updated." banner (v2): the service owns detection,
     // the stage owns the DOM (fixed top bar over the stage — the classic
@@ -1170,6 +1194,14 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.walletSubId);
       this.walletSubId = null;
     }
+    window.removeEventListener(
+      'nwc-connection-restored',
+      this.onNwcConnectionChanged
+    );
+    window.removeEventListener(
+      'nwc-connection-removed',
+      this.onNwcConnectionChanged
+    );
     if (this.whatsNewDismissSubId) {
       TypedEventBus.getInstance().off(this.whatsNewDismissSubId);
       this.whatsNewDismissSubId = null;
@@ -2558,7 +2590,9 @@ export class FocusStage {
         enabled: isBtcPriceEnabled(),
         sidebarWidget: isBtcPriceSidebarWidget(),
       },
-      walletBalance: { enabled: isWalletBalanceEnabled() },
+      walletBalance: {
+        connected: NWCService.getInstance().isConnected(),
+      },
       // Live per-account read at every resolve pass — after a login
       // (remountWidgets) the NEW account's dismissal state decides.
       whatsNew: { dismissed: isWhatsNewDismissed(__APP_VERSION__) },

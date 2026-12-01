@@ -64,7 +64,7 @@ export interface WidgetGateDeps {
   };
   nostrMajlis: { sidebarWidget: boolean; quranDaily: boolean };
   btcPrice: { enabled: boolean; sidebarWidget: boolean };
-  walletBalance: { enabled: boolean };
+  walletBalance: { connected: boolean };
   /** whats-new hint: version-scoped, per-account dismissal (X button).
    * Not an object flag — the LOCKED domain stays visible regardless. */
   whatsNew: { dismissed: boolean };
@@ -94,9 +94,11 @@ export function widgetAllowed(id: string, deps: WidgetGateDeps): boolean {
     case 'btc-price':
       return deps.btcPrice.enabled && deps.btcPrice.sidebarWidget;
     case 'wallet-balance':
-      // Same as classic: the display shows whenever the addon is enabled
-      // (no separate widget switch).
-      return deps.walletBalance.enabled;
+      // Exactly two criteria (user spec): a live NWC connection AND the
+      // object visible in the SV (unhidden — the generic domain check at
+      // the top of this function). No addon-flag condition here: the flag
+      // gates the RUNTIME (AddonLoader), not the widget slot.
+      return deps.walletBalance.connected;
     case 'whats-new':
       // Core chrome on a LOCKED domain — entitled by visibility alone;
       // the X-dismiss is version-scoped (returns next release), not an
