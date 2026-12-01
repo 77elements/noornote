@@ -309,6 +309,20 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     },
   },
   {
+    id: 'profile',
+    pullToRefresh: true,
+    get label() {
+      return _('Profile');
+    },
+    icon: 'icon-profile',
+    route: '/profile',
+    viewTypes: ['profile', 'profile-edit'],
+    createSurface: profileSurface,
+    createSettings: profileSettings,
+    // list = own profile (circle click), detail = foreign profile (seam
+    // 'profile'), secondary = the flat profile editor (/profile/edit).
+  },
+  {
     id: 'articles',
     pullToRefresh: true,
     get label() {
@@ -344,6 +358,24 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
       },
       run: () => delegateToFocusUi('write-video'),
     },
+  },
+  {
+    id: 'live-streams',
+    pullToRefresh: true,
+    get label() {
+      return _('Live Streams');
+    },
+    icon: 'icon-play',
+    addon: true,
+    route: '/live-streams',
+    viewTypes: ['live-stream-detail'],
+    // On-demand addon object (ephemeral surface): entering the object
+    // loads the addon, leaving it unloads again — unless the sidebar
+    // widget is on or a background stream stays pinned (always-on
+    // reasons, see live-streams/index.ts isLiveStreamsAutoLoaded).
+    // list = the addon view (switches + live feed), detail = a stream
+    // (/live-streams/stream/:naddr, inline player + background pin).
+    createSurface: focusLiveStreamsSurface,
   },
   {
     id: 'marketplace',
@@ -403,32 +435,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSurface: messagesSurface,
   },
   {
-    id: 'bookmarks',
-    pullToRefresh: true,
-    get label() {
-      return _('Bookmarks');
-    },
-    icon: 'icon-bookmark',
-    route: '/lists/bookmarks',
-    createSurface: bookmarksSurface,
-    createSettings: bookmarksSettings,
-  },
-  {
-    id: 'tribes',
-    pullToRefresh: true,
-    get label() {
-      return _('Tribes');
-    },
-    icon: 'icon-tribe',
-    route: '/lists/tribes',
-    viewTypes: ['tribes'],
-    createSurface: tribesSurface,
-    createSettings: tribesSettings,
-    // Every manager change emits tribe:updated; the TV tab row rebuilds
-    // on it (TimelineView), the TV "Edit tribes" link routes here via
-    // the 'tribes' view type (focus navigation seam).
-  },
-  {
     id: 'follows',
     pullToRefresh: true,
     get label() {
@@ -454,18 +460,30 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSettings: mutesSettings,
   },
   {
-    id: 'profile',
+    id: 'bookmarks',
     pullToRefresh: true,
     get label() {
-      return _('Profile');
+      return _('Bookmarks');
     },
-    icon: 'icon-profile',
-    route: '/profile',
-    viewTypes: ['profile', 'profile-edit'],
-    createSurface: profileSurface,
-    createSettings: profileSettings,
-    // list = own profile (circle click), detail = foreign profile (seam
-    // 'profile'), secondary = the flat profile editor (/profile/edit).
+    icon: 'icon-bookmark',
+    route: '/lists/bookmarks',
+    createSurface: bookmarksSurface,
+    createSettings: bookmarksSettings,
+  },
+  {
+    id: 'tribes',
+    pullToRefresh: true,
+    get label() {
+      return _('Tribes');
+    },
+    icon: 'icon-tribe',
+    route: '/lists/tribes',
+    viewTypes: ['tribes'],
+    createSurface: tribesSurface,
+    createSettings: tribesSettings,
+    // Every manager change emits tribe:updated; the TV tab row rebuilds
+    // on it (TimelineView), the TV "Edit tribes" link routes here via
+    // the 'tribes' view type (focus navigation seam).
   },
   {
     id: 'faces',
@@ -520,24 +538,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
         return new CustomEmojisView();
       },
     }),
-  },
-  {
-    id: 'live-streams',
-    pullToRefresh: true,
-    get label() {
-      return _('Live Streams');
-    },
-    icon: 'icon-play',
-    addon: true,
-    route: '/live-streams',
-    viewTypes: ['live-stream-detail'],
-    // On-demand addon object (ephemeral surface): entering the object
-    // loads the addon, leaving it unloads again — unless the sidebar
-    // widget is on or a background stream stays pinned (always-on
-    // reasons, see live-streams/index.ts isLiveStreamsAutoLoaded).
-    // list = the addon view (switches + live feed), detail = a stream
-    // (/live-streams/stream/:naddr, inline player + background pin).
-    createSurface: focusLiveStreamsSurface,
   },
   {
     id: 'follow-packs',
