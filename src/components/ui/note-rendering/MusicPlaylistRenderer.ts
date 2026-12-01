@@ -26,6 +26,15 @@ import { appendPackISL } from './packCardShared';
 import { buildMusicTrackRowHtml, wireMusicPlayer } from './musicPlayerShared';
 
 export class MusicPlaylistRenderer {
+  /**
+   * Wavlake hosts the music catalog on its own relay (restricted writes —
+   * general relays carry only scattered copies). Encoded as the track
+   * naddr's stage-1 relay hint so the quote pipeline tries it first; a
+   * miss there (tracks published by other clients) falls through to the
+   * standard stages unchanged.
+   */
+  private static readonly WAVLAKE_RELAY = 'wss://relay.wavlake.com';
+
   static render(note: ProcessedNote, _opts: NoteUIOptions): HTMLElement {
     const event = note.rawEvent;
     const playlist = note.musicPlaylist;
@@ -76,13 +85,17 @@ export class MusicPlaylistRenderer {
     }
 
     // Route through the central controller so the SNV opens in the right
-    // pane in right-pane mode. Links/buttons/player controls never navigate.
+    // pane in right-pane mode. Links/buttons/player controls and the
+    // player's track rows never navigate — a row click starts playback,
+    // and a re-render here would tear the running audio element out of
+    // the document ("play() interrupted: media removed").
     card.addEventListener('click', e => {
       const target = e.target as HTMLElement;
       if (
         target.closest('.note-image--clickable, .note-media, video, audio') ||
         target.closest('button') ||
-        target.closest('a')
+        target.closest('a') ||
+        target.closest('.bookmark-list__track')
       ) {
         return;
       }
@@ -131,7 +144,7 @@ export class MusicPlaylistRenderer {
           kind: MUSIC_TRACK_KIND,
           pubkey: parts.pubkey,
           identifier: parts.identifier,
-          relays: [],
+          relays: [MusicPlaylistRenderer.WAVLAKE_RELAY],
         });
         const result = await fetcher.fetchQuotedEventWithError(naddr);
         if (!result.success) return;
@@ -155,9 +168,17 @@ export class MusicPlaylistRenderer {
     const url = getTag(event.tags, 'url');
     if (!title && !url) return null;
     const durationSec = Number(getTag(event.tags, 'duration'));
+    // Alternates tried when the primary url fails: the provider's own
+    // `fallback` (nstr.app convention) and the wavlake full-stream door
+    // with its free-preview switch (402 without it on paywalled tracks).
+    const fallbackUrls = [getTag(event.tags, 'fallback')];
+    const audio = getTag(event.tags, 'audio');
+    if (audio) fallbackUrls.push(`${audio}?preview=true`);
+    const alternates = fallbackUrls.filter(u => u && u !== url);
     const html = buildMusicTrackRowHtml({
       ref: url,
       title,
+      fallbackUrls: alternates,
       durationSec:
         Number.isFinite(durationSec) && durationSec > 0
           ? Math.round(durationSec)

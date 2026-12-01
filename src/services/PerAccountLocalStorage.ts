@@ -105,6 +105,7 @@ export const StorageKeys = {
   // are dropped (focusStage.loadOrder). Set by drag & drop on the circles'
   // move handles; drop on another circle SWAPS the two positions.
   FOCUS_UI_ORDER: 'noornote_focus_ui_object_order_map',
+  FOCUS_WIDGET_ORDER: 'noornote_focus_widget_order_map',
   // Focus UI (per-account): circle arrangement in the FOCUSED layout (FV)
   // only — { left: string[], right: string[] } domain-id lists, explicit
   // per-column positions. null (default) = alternating distribution

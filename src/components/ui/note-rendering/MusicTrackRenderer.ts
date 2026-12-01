@@ -98,10 +98,14 @@ export class MusicTrackRenderer {
 
   /** Audio element + one track row via the shared music player. */
   private static buildPlayerHtml(data: MusicTrackData): string {
+    // Alternates tried when the primary url fails (see MusicPlaylistRenderer).
+    const fallbackUrls = [data.fallback ?? ''];
+    if (data.audioUrl) fallbackUrls.push(`${data.audioUrl}?preview=true`);
     return buildMusicPlayerHtml([
       {
         ref: data.url,
         title: data.title,
+        fallbackUrls: fallbackUrls.filter(u => u && u !== data.url),
         durationSec: data.durationSec,
         indexLabel: '▶',
       },

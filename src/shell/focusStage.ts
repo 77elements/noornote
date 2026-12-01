@@ -22,9 +22,9 @@
  */
 
 import { _ } from '../i18n';
-import { reloadApp } from '../helpers/reloadApp';
 import { Tooltip } from '../components/ui/Tooltip';
 import { AuthService } from '../services/AuthService';
+import { NWCService } from '../services/NWCService';
 import type { ListOpenPayload } from '../core/events';
 import { GlobalSettingsPanel } from './focusSettings';
 import { diagLog } from '../services/DiagnosticLogger';
@@ -44,7 +44,9 @@ import {
   isBtcPriceEnabled,
   isBtcPriceSidebarWidget,
 } from '../addons/btc-price/index';
-import { isWalletBalanceEnabled } from '../addons/wallet-balance/index';
+import { isWhatsNewDismissed, setWhatsNewDismissed } from '../helpers/whatsNew';
+import { WhatsNewSidebarWidget } from './WhatsNewSidebarWidget';
+import { WebUpdateBannerWidget } from './WebUpdateBannerWidget';
 import {
   parseFocusUrl,
   parseDetachedUrl,
@@ -205,6 +207,10 @@ export class FocusStage {
     string,
     { widget: FocusWidgetLike; host: HTMLElement }
   >();
+  /** Persisted widget slot order (permutation of WIDGET_IDS). */
+  private widgetOrder: string[] = [];
+  /** Web-update reload card (core chrome, no addon runtime). */
+  private webUpdateWidget: WebUpdateBannerWidget | null = null;
   /** Unread-diode drivers (v1 badge managers over the shell's diodes). */
   private badgeManagers: Array<{
     destroy(): void;
@@ -234,6 +240,11 @@ export class FocusStage {
   private majlisSettingsSubId: string | null = null;
   /** btc-price:widget-toggle subscription (btc price widget). */
   private btcWidgetSubId: string | null = null;
+  /** whats-new:widget-dismiss subscription (X button on the hint widget). */
+  private whatsNewDismissSubId: string | null = null;
+  /** Core whats-new widget instance (no addon runtime — cached so the
+   * reconcile sees a stable object instead of rebind churn). */
+  private whatsNewWidget: WhatsNewSidebarWidget | null = null;
   /** wallet-balance:addon-toggle subscription (wallet display widget). */
   private walletSubId: string | null = null;
   private addonRuntimeSubId: string | null = null;
@@ -452,6 +463,19 @@ export class FocusStage {
       this.svScrollTopBtn.hidden = window.scrollY <= SCROLL_TOP_THRESHOLD;
     }
   };
+  /**
+   * NWC connect/disconnect (window events from NWCService): the wallet
+   * balance widget follows the LIVE connection — mounts on connect,
+   * unloads when the user removes the wallet. Gate = addon flag AND
+   * connected, same decision the reconcile pass makes after a reload.
+   */
+  private onNwcConnectionChanged = (): void => {
+    this.setWidgetAvailable(
+      'wallet-balance',
+      NWCService.getInstance().isConnected()
+    );
+  };
+
   private onResize = (): void => {
     const width = window.innerWidth;
     if (width === this.lastWidth) return;
@@ -612,6 +636,7 @@ export class FocusStage {
     this.grid = document.createElement('div');
     this.grid.className = 'focus-main-layout';
     this.order = this.loadOrder();
+    this.widgetOrder = this.loadWidgetOrder();
     // The settings sidebar mounted before the order existed (it is built
     // first) — now that the order is known, gate the reset button.
     this.syncResetOrderVisibility();
@@ -686,11 +711,23 @@ export class FocusStage {
 
     window.addEventListener('resize', this.onResize);
     window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+    // Wallet balance widget follows the live NWC connection (see
+    // onNwcConnectionChanged) — connect mounts the slot, removing the
+    // wallet in settings unloads it. No reload needed.
+    window.addEventListener(
+      'nwc-connection-restored',
+      this.onNwcConnectionChanged
+    );
+    window.addEventListener(
+      'nwc-connection-removed',
+      this.onNwcConnectionChanged
+    );
 
-    // Web-deploy "App updated." banner (v2): the service owns detection,
-    // the stage owns the DOM (fixed top bar over the stage — the classic
-    // sidebar slot it used is hidden). Web only, dev-skipped in the service.
-    WebUpdateCheck.getInstance().start(() => this.mountWebUpdateBanner());
+    // Web-deploy "App updated." reload card (v2): the service owns
+    // detection, the stage owns the DOM — slot 1 of the widget stack.
+    WebUpdateCheck.getInstance().start(() =>
+      this.setWidgetAvailable('web-update', true)
+    );
     // The SV is the boot surface — the hint rides every SV entry.
     this.maybeShowSvHint();
     // Hidden set changed (a circle was hidden via its hide button or
@@ -735,6 +772,17 @@ export class FocusStage {
     this.walletSubId = TypedEventBus.getInstance().on(
       'wallet-balance:addon-toggle',
       data => this.setWidgetAvailable('wallet-balance', !!data?.enabled)
+    );
+    // The whats-new hint's X: persist the per-account dismissal for THIS
+    // version, then drop the host via the reconcile-consistent path (a
+    // later place/remount re-resolves and stays away — dismissed until
+    // the next version bump re-entitles the hint).
+    this.whatsNewDismissSubId = TypedEventBus.getInstance().on(
+      'whats-new:widget-dismiss',
+      () => {
+        setWhatsNewDismissed(__APP_VERSION__);
+        this.setWidgetAvailable('whats-new', false);
+      }
     );
     // An addon runtime finished init (boot, on-demand load, or the
     // account-switch re-init). The re-init replaced every widget instance
@@ -1092,23 +1140,28 @@ export class FocusStage {
   }
 
   /**
-   * "App updated." fixed top bar (v2) — a newer deployed web build was
-   * detected. Non-dismissable by design (one clean reload resolves it).
-   * The `--v2` modifier pins it over the stage; base styles shared with
-   * the classic sidebar banner.
+   * The persisted widget slot order, validated against WIDGET_IDS: stale
+   * ids dropped, unknown widgets appended in registry order — the array
+   * is always a permutation of WIDGET_IDS. Default = the canonical
+   * registry order (web-update, whats-new, wallet-balance, btc-price,
+   * majlis, quran, live-streams, mini-player).
    */
-  private mountWebUpdateBanner(): void {
-    if (this.root.querySelector('.web-update-banner')) return;
-    const banner = document.createElement('div');
-    banner.className = 'web-update-banner web-update-banner--v2';
-    banner.innerHTML = `
-      <span class="web-update-banner__text">${_('App updated.')}</span>
-      <button type="button" class="btn-v2 btn-v2--filled web-update-banner__reload">${_('Reload')}</button>
-    `;
-    banner
-      .querySelector('.web-update-banner__reload')
-      ?.addEventListener('click', () => reloadApp());
-    this.root.appendChild(banner);
+  private loadWidgetOrder(): string[] {
+    const stored = PerAccountLocalStorage.getInstance().get<string[] | null>(
+      StorageKeys.FOCUS_WIDGET_ORDER,
+      null
+    );
+    if (!Array.isArray(stored)) return [...WIDGET_IDS];
+    const valid = stored.filter(id =>
+      (WIDGET_IDS as readonly string[]).includes(id)
+    );
+    const order = [...valid, ...WIDGET_IDS.filter(id => !valid.includes(id))];
+    diagLog('system', 'widget slot order restored', {
+      storedIds: valid.length,
+      unknownDropped: stored.length - valid.length,
+      order: order.join(','),
+    });
+    return order;
   }
 
   /** Full teardown (shell unmount): destroy every cached surface. */
@@ -1143,7 +1196,8 @@ export class FocusStage {
     // Stop the web-deploy check + drop the banner (fresh mount re-creates
     // both; the service's sticky detection state is reset by destroy()).
     WebUpdateCheck.getInstance().destroy();
-    this.root.querySelector('.web-update-banner')?.remove();
+    this.webUpdateWidget?.destroy();
+    this.webUpdateWidget = null;
     if (this.btcWidgetSubId) {
       TypedEventBus.getInstance().off(this.btcWidgetSubId);
       this.btcWidgetSubId = null;
@@ -1152,6 +1206,22 @@ export class FocusStage {
       TypedEventBus.getInstance().off(this.walletSubId);
       this.walletSubId = null;
     }
+    window.removeEventListener(
+      'nwc-connection-restored',
+      this.onNwcConnectionChanged
+    );
+    window.removeEventListener(
+      'nwc-connection-removed',
+      this.onNwcConnectionChanged
+    );
+    if (this.whatsNewDismissSubId) {
+      TypedEventBus.getInstance().off(this.whatsNewDismissSubId);
+      this.whatsNewDismissSubId = null;
+    }
+    // Core whats-new widget: full teardown (markup + host ref), singleton
+    // instance dropped so the next mount builds fresh.
+    this.whatsNewWidget?.destroy();
+    this.whatsNewWidget = null;
     if (this.addonRuntimeSubId) {
       TypedEventBus.getInstance().off(this.addonRuntimeSubId);
       this.addonRuntimeSubId = null;
@@ -2532,7 +2602,17 @@ export class FocusStage {
         enabled: isBtcPriceEnabled(),
         sidebarWidget: isBtcPriceSidebarWidget(),
       },
-      walletBalance: { enabled: isWalletBalanceEnabled() },
+      walletBalance: {
+        connected: NWCService.getInstance().isConnected(),
+      },
+      // Sticky single-shot service state — once a newer deployment is
+      // detected this stays true for the tab's lifetime.
+      webUpdate: {
+        available: WebUpdateCheck.getInstance().isUpdateAvailable(),
+      },
+      // Live per-account read at every resolve pass — after a login
+      // (remountWidgets) the NEW account's dismissal state decides.
+      whatsNew: { dismissed: isWhatsNewDismissed(__APP_VERSION__) },
     };
   }
 
@@ -2558,6 +2638,22 @@ export class FocusStage {
     // by a widget miss either (no zombie runtime whose widget never
     // renders).
     if (!widgetAllowed(id, this.widgetGateDeps())) return null;
+    // Core chrome first: web-update and whats-new have NO addon runtime.
+    // This branch MUST precede the addon path — addonOfWidget's unknown-id
+    // fallthrough ('live-streams') would otherwise ensure-load an
+    // unrelated addon on every resolve miss.
+    if (id === 'whats-new') {
+      if (!this.whatsNewWidget) {
+        this.whatsNewWidget = new WhatsNewSidebarWidget();
+      }
+      return this.whatsNewWidget;
+    }
+    if (id === 'web-update') {
+      if (!this.webUpdateWidget) {
+        this.webUpdateWidget = new WebUpdateBannerWidget();
+      }
+      return this.webUpdateWidget;
+    }
     const addonId = this.addonOfWidget(id);
     const loader = AddonLoader.getInstance();
     const runtime = loader.getRuntime<
@@ -2592,7 +2688,7 @@ export class FocusStage {
    * misses — the side effect lives here, not in the pure reconcile). */
   private resolveWidgets(): Map<string, FocusWidgetLike | null> {
     const resolved = new Map<string, FocusWidgetLike | null>();
-    for (const id of WIDGET_IDS) resolved.set(id, this.widgetFor(id));
+    for (const id of this.widgetOrder) resolved.set(id, this.widgetFor(id));
     return resolved;
   }
 
@@ -2607,7 +2703,7 @@ export class FocusStage {
     const home = this.widgetsHome();
     if (!home) return;
     const actions = reconcileWidgetHosts(
-      WIDGET_IDS,
+      this.widgetOrder,
       this.resolveWidgets(),
       this.storedWidgets()
     );
@@ -2618,19 +2714,26 @@ export class FocusStage {
       this.widgetHosts.set(action.id, { widget: action.widget, host });
       action.widget.setFocusHost(host);
     }
+    this.applyWidgetOrderToDom(home);
   }
 
-  /** Re-insert the mounted hosts at their default spot. */
+  /** Re-insert the mounted hosts at their persisted slot order. */
   private reapplyWidgets(): void {
     const home = this.widgetsHome();
     if (!home) return;
-    for (const [, entry] of this.widgetHosts) {
-      home.appendChild(entry.host);
-    }
+    this.applyWidgetOrderToDom(home);
     // Mount widgets that became available in the meantime (widgetFor
     // fires ensureLoaded on the first miss; its guard skips ids that
     // already have a host).
     this.placeWidgets();
+  }
+
+  /** Mirror the persisted widget order into the slot DOM. */
+  private applyWidgetOrderToDom(home: HTMLElement): void {
+    for (const id of this.widgetOrder) {
+      const entry = this.widgetHosts.get(id);
+      if (entry) home.appendChild(entry.host);
+    }
   }
 
   /**
@@ -2645,7 +2748,7 @@ export class FocusStage {
     const home = this.widgetsHome();
     if (!home) return;
     const actions = reconcileWidgetHosts(
-      WIDGET_IDS,
+      this.widgetOrder,
       this.resolveWidgets(),
       this.storedWidgets()
     );
@@ -2666,8 +2769,11 @@ export class FocusStage {
       this.widgetHosts.set(action.id, { widget: action.widget, host });
       action.widget.setFocusHost(host);
     }
+    this.applyWidgetOrderToDom(home);
   }
 
+  /** Where the widget hosts live: the single aside's widgets section —
+   * the same nodes in every surface/mode. */
   /** Where the widget hosts live: the single aside's widgets section —
    * the same nodes in every surface/mode. */
   private widgetsHome(): HTMLElement | null {

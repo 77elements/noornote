@@ -86,6 +86,51 @@
   }
 }
 
+// Links styled as v2 buttons keep the underline-free pill look in every
+// interaction state: the global link styles underline on hover/active/
+// focus with (0,1,1) — enough to outrank the `.btn-v2` base rule.
+a.btn-v2:hover,
+a.btn-v2:active,
+a.btn-v2:focus {
+  text-decoration: none;
+}
+
+// :visited companions for links styled as v2 buttons. When painting a
+// visited link, Chromium ignores every author rule whose selector lacks
+// :visited (link-history privacy) — the button look would repaint in the
+// browser's visited color. Each variant therefore re-asserts its resting
+// and hover colors under a :visited selector (only color-like properties
+// are honored there; geometry comes from the unvisited rules).
+a.btn-v2:visited {
+  color: var(--color-5);
+
+  &:hover {
+    color: var(--color-4);
+  }
+}
+
+a.btn-v2--outline:visited {
+  color: var(--color-4);
+  background-color: var(--color-1);
+  border-color: var(--color-4);
+
+  &:hover {
+    color: var(--color-5);
+  }
+}
+
+a.btn-v2--filled:visited {
+  color: var(--color-1);
+  background-color: var(--color-4);
+  border-color: var(--color-4);
+
+  &:hover,
+  &:active,
+  &:focus {
+    color: var(--color-5);
+  }
+}
+
 // Semantic color states on the filled chip: identical geometry and
 // hover read — only border + background switch the interactive pink
 // for a semantic color (danger = destructive action, success =

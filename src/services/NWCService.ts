@@ -26,6 +26,10 @@ import { ToastService } from './ToastService';
 import { KeychainStorage } from './KeychainStorage';
 import { AuthService } from './AuthService';
 import { TypedEventBus } from '../core/TypedEventBus';
+import {
+  isWalletBalanceUndecided,
+  setWalletBalanceEnabled,
+} from '../addons/wallet-balance/index';
 import { errMessage } from '../helpers/errorMessage';
 import { SignatureVerificationService } from './security/SignatureVerificationService';
 import { _ } from '../i18n';
@@ -362,6 +366,18 @@ export class NWCService {
         connection.walletPubkey.slice(0, 8)
       );
       ToastService.show(_('Lightning Wallet connected'), 'success');
+      // First successful connect: auto-enable the wallet-balance addon for
+      // users who never decided about it (fresh install) — the balance
+      // widget appears without a detour through the addon settings. An
+      // explicit OFF stays off. Flag first, then the same toggle event the
+      // settings switch emits (AddonLoader loads the runtime, the focus
+      // stage mounts the slot).
+      if (isWalletBalanceUndecided()) {
+        setWalletBalanceEnabled(true);
+        TypedEventBus.getInstance().emit('wallet-balance:addon-toggle', {
+          enabled: true,
+        });
+      }
       // Same signal the auto-reconnect fires: live consumers (the wallet
       // object's transaction list, the zaps settings panel) reload and
       // show the connected state WITHOUT a reload.
@@ -468,6 +484,11 @@ export class NWCService {
 
     this.setConnectionForCurrentUser(null);
     this.setStateForCurrentUser('disconnected');
+    // Mirror of 'nwc-connection-restored': live consumers react to the
+    // USER removing the wallet — the focus stage drops the balance widget
+    // slot immediately. Transient relay errors keep the widget: they fail
+    // in testConnection BEFORE the connection object is replaced/removed.
+    window.dispatchEvent(new CustomEvent('nwc-connection-removed'));
 
     // Delete from both storage locations (one will fail, that's ok)
     try {

@@ -81,8 +81,7 @@
   line-height: 1;
   @include compact;
   font-weight: 700;
-  color: var(--color-5);
-  text-shadow: $diode-text-shadow;
+  color: var(--color-1);
 }
 
 // High priority unread (replies, zaps): the pill pulses.

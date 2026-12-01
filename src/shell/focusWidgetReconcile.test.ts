@@ -27,7 +27,9 @@ const ALL_ON: WidgetGateDeps = {
   liveStreams: { enabled: true, sidebarWidget: true, backgroundPin: false },
   nostrMajlis: { sidebarWidget: true, quranDaily: true },
   btcPrice: { enabled: true, sidebarWidget: true },
-  walletBalance: { enabled: true },
+  walletBalance: { connected: true },
+  webUpdate: { available: true },
+  whatsNew: { dismissed: false },
 };
 
 describe('widgetAllowed — Inventory Principle entitlement gate', () => {
@@ -102,11 +104,42 @@ describe('widgetAllowed — Inventory Principle entitlement gate', () => {
     ).toBe(true);
   });
 
-  it('wallet-balance rides the enabled flag only (no separate widget switch)', () => {
+  it('wallet-balance: no live NWC connection → no widget', () => {
     expect(
       widgetAllowed('wallet-balance', {
         ...ALL_ON,
-        walletBalance: { enabled: false },
+        walletBalance: { connected: false },
+      })
+    ).toBe(false);
+  });
+
+  it('web-update: no newer deployment detected → no widget', () => {
+    expect(
+      widgetAllowed('web-update', {
+        ...ALL_ON,
+        webUpdate: { available: false },
+      })
+    ).toBe(false);
+  });
+
+  it('wallet-balance: object hidden in the SV → no widget (even connected)', () => {
+    expect(
+      widgetAllowed('wallet-balance', {
+        ...ALL_ON,
+        hidden: ['wallet-balance'],
+        walletBalance: { connected: true },
+      })
+    ).toBe(false);
+  });
+
+  it('whats-new hint: entitled by default, gone once dismissed for this version', () => {
+    expect(widgetAllowed('whats-new', ALL_ON)).toBe(true);
+    // Dismissed for this version → gone; the next release bumps
+    // __APP_VERSION__ and the hint re-entitles itself.
+    expect(
+      widgetAllowed('whats-new', {
+        ...ALL_ON,
+        whatsNew: { dismissed: true },
       })
     ).toBe(false);
   });
@@ -181,6 +214,9 @@ describe('reconcileWidgetHosts — host lifecycle decisions', () => {
 describe('widget registry sanity', () => {
   it('every widget id maps to a domain', () => {
     for (const id of WIDGET_IDS) {
+      // web-update is core chrome backed by WebUpdateCheck state — no SV
+      // object exists to hide, so it has no domain by design.
+      if (id === 'web-update') continue;
       expect(domainOfWidget(id)).toBeDefined();
     }
   });

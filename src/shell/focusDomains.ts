@@ -309,6 +309,20 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     },
   },
   {
+    id: 'profile',
+    pullToRefresh: true,
+    get label() {
+      return _('Profile');
+    },
+    icon: 'icon-profile',
+    route: '/profile',
+    viewTypes: ['profile', 'profile-edit'],
+    createSurface: profileSurface,
+    createSettings: profileSettings,
+    // list = own profile (circle click), detail = foreign profile (seam
+    // 'profile'), secondary = the flat profile editor (/profile/edit).
+  },
+  {
     id: 'articles',
     pullToRefresh: true,
     get label() {
@@ -344,6 +358,24 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
       },
       run: () => delegateToFocusUi('write-video'),
     },
+  },
+  {
+    id: 'live-streams',
+    pullToRefresh: true,
+    get label() {
+      return _('Live Streams');
+    },
+    icon: 'icon-play',
+    addon: true,
+    route: '/live-streams',
+    viewTypes: ['live-stream-detail'],
+    // On-demand addon object (ephemeral surface): entering the object
+    // loads the addon, leaving it unloads again — unless the sidebar
+    // widget is on or a background stream stays pinned (always-on
+    // reasons, see live-streams/index.ts isLiveStreamsAutoLoaded).
+    // list = the addon view (switches + live feed), detail = a stream
+    // (/live-streams/stream/:naddr, inline player + background pin).
+    createSurface: focusLiveStreamsSurface,
   },
   {
     id: 'marketplace',
@@ -403,32 +435,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSurface: messagesSurface,
   },
   {
-    id: 'bookmarks',
-    pullToRefresh: true,
-    get label() {
-      return _('Bookmarks');
-    },
-    icon: 'icon-bookmark',
-    route: '/lists/bookmarks',
-    createSurface: bookmarksSurface,
-    createSettings: bookmarksSettings,
-  },
-  {
-    id: 'tribes',
-    pullToRefresh: true,
-    get label() {
-      return _('Tribes');
-    },
-    icon: 'icon-tribe',
-    route: '/lists/tribes',
-    viewTypes: ['tribes'],
-    createSurface: tribesSurface,
-    createSettings: tribesSettings,
-    // Every manager change emits tribe:updated; the TV tab row rebuilds
-    // on it (TimelineView), the TV "Edit tribes" link routes here via
-    // the 'tribes' view type (focus navigation seam).
-  },
-  {
     id: 'follows',
     pullToRefresh: true,
     get label() {
@@ -454,18 +460,30 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     createSettings: mutesSettings,
   },
   {
-    id: 'profile',
+    id: 'bookmarks',
     pullToRefresh: true,
     get label() {
-      return _('Profile');
+      return _('Bookmarks');
     },
-    icon: 'icon-profile',
-    route: '/profile',
-    viewTypes: ['profile', 'profile-edit'],
-    createSurface: profileSurface,
-    createSettings: profileSettings,
-    // list = own profile (circle click), detail = foreign profile (seam
-    // 'profile'), secondary = the flat profile editor (/profile/edit).
+    icon: 'icon-bookmark',
+    route: '/lists/bookmarks',
+    createSurface: bookmarksSurface,
+    createSettings: bookmarksSettings,
+  },
+  {
+    id: 'tribes',
+    pullToRefresh: true,
+    get label() {
+      return _('Tribes');
+    },
+    icon: 'icon-tribe',
+    route: '/lists/tribes',
+    viewTypes: ['tribes'],
+    createSurface: tribesSurface,
+    createSettings: tribesSettings,
+    // Every manager change emits tribe:updated; the TV tab row rebuilds
+    // on it (TimelineView), the TV "Edit tribes" link routes here via
+    // the 'tribes' view type (focus navigation seam).
   },
   {
     id: 'faces',
@@ -520,24 +538,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
         return new CustomEmojisView();
       },
     }),
-  },
-  {
-    id: 'live-streams',
-    pullToRefresh: true,
-    get label() {
-      return _('Live Streams');
-    },
-    icon: 'icon-play',
-    addon: true,
-    route: '/live-streams',
-    viewTypes: ['live-stream-detail'],
-    // On-demand addon object (ephemeral surface): entering the object
-    // loads the addon, leaving it unloads again — unless the sidebar
-    // widget is on or a background stream stays pinned (always-on
-    // reasons, see live-streams/index.ts isLiveStreamsAutoLoaded).
-    // list = the addon view (switches + live feed), detail = a stream
-    // (/live-streams/stream/:naddr, inline player + background pin).
-    createSurface: focusLiveStreamsSurface,
   },
   {
     id: 'follow-packs',
@@ -630,6 +630,29 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     },
   },
   {
+    id: 'follower-notification',
+    pullToRefresh: true,
+    get label() {
+      return _('Follower Alerts');
+    },
+    icon: 'icon-bell',
+    addon: true,
+    route: '/follower-alerts',
+    // On-demand addon object: entering the object loads the addon,
+    // leaving it unloads again (ephemeral surface) — unless the
+    // notification system is user-enabled (always-on reason, guarded in
+    // the view's destroy).
+    createSurface: focusAddonObjectSurface({
+      ephemeral: true,
+      load: async () => {
+        const { FollowerNotificationAddonView } = await import(
+          '../addons/follower-notification/FollowerNotificationAddonView'
+        );
+        return new FollowerNotificationAddonView();
+      },
+    }),
+  },
+  {
     id: 'calendar',
     get label() {
       return _('Calendar');
@@ -695,6 +718,26 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     }),
   },
   {
+    id: 'badges',
+    pullToRefresh: true,
+    get label() {
+      return _('Badges');
+    },
+    icon: 'icon-badge',
+    addon: true,
+    route: '/badges',
+    // On-demand addon object: entering the object loads the addon,
+    // leaving it unloads again (ephemeral surface) — unless the addon is
+    // user-enabled (always-on reason, guarded in the view's destroy).
+    createSurface: focusAddonObjectSurface({
+      ephemeral: true,
+      load: async () => {
+        const { BadgesView } = await import('../addons/badges/BadgesView');
+        return new BadgesView();
+      },
+    }),
+  },
+  {
     id: 'analytics',
     pullToRefresh: true,
     get label() {
@@ -721,26 +764,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
           : null,
       defaultTab: 'overview',
       tabUrl: tab => (tab ? `/analytics/${tab}` : '/analytics'),
-    }),
-  },
-  {
-    id: 'badges',
-    pullToRefresh: true,
-    get label() {
-      return _('Badges');
-    },
-    icon: 'icon-badge',
-    addon: true,
-    route: '/badges',
-    // On-demand addon object: entering the object loads the addon,
-    // leaving it unloads again (ephemeral surface) — unless the addon is
-    // user-enabled (always-on reason, guarded in the view's destroy).
-    createSurface: focusAddonObjectSurface({
-      ephemeral: true,
-      load: async () => {
-        const { BadgesView } = await import('../addons/badges/BadgesView');
-        return new BadgesView();
-      },
     }),
   },
   {
@@ -845,29 +868,6 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     }),
   },
   {
-    id: 'follower-notification',
-    pullToRefresh: true,
-    get label() {
-      return _('Follower Alerts');
-    },
-    icon: 'icon-bell',
-    addon: true,
-    route: '/follower-alerts',
-    // On-demand addon object: entering the object loads the addon,
-    // leaving it unloads again (ephemeral surface) — unless the
-    // notification system is user-enabled (always-on reason, guarded in
-    // the view's destroy).
-    createSurface: focusAddonObjectSurface({
-      ephemeral: true,
-      load: async () => {
-        const { FollowerNotificationAddonView } = await import(
-          '../addons/follower-notification/FollowerNotificationAddonView'
-        );
-        return new FollowerNotificationAddonView();
-      },
-    }),
-  },
-  {
     id: 'group-chats',
     pullToRefresh: true,
     get label() {
@@ -951,6 +951,20 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     }),
   },
   {
+    id: 'whats-new',
+    get label() {
+      return _("What's New");
+    },
+    icon: 'icon-sparkles',
+    route: '/whats-new',
+    // The classic WhatsNewView as its own object (before the About
+    // circle, which closes the row): release highlight + notes of the
+    // current version — the sidebar widget it linked from is classic
+    // chrome. Static page: no seam views, no settings, no edges.
+    viewTypes: ['whats-new'],
+    createSurface: whatsNewSurface,
+  },
+  {
     id: 'about',
     get label() {
       return _('About');
@@ -965,19 +979,5 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     // static page itself. No seam views, no settings, no edges.
     viewTypes: ['about'],
     createSurface: aboutSurface,
-  },
-  {
-    id: 'whats-new',
-    get label() {
-      return _("What's New");
-    },
-    icon: 'icon-sparkles',
-    route: '/whats-new',
-    // The classic WhatsNewView as its own object (AFTER the About circle):
-    // release highlight + notes of the current version — the sidebar
-    // widget it linked from is classic chrome. Static page: no seam
-    // views, no settings, no edges.
-    viewTypes: ['whats-new'],
-    createSurface: whatsNewSurface,
   },
 ];

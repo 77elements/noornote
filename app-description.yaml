@@ -47,8 +47,8 @@ paragraph_2: >
   aspect of Nostr. Things like marketplace products, Zap Streams, tribes, drag and drop
   bookmark lists with folders, follow packs, custom emojis, an onboarding wizard,
   plus tons of other Nostr services and innovative features you won't find in other
-  clients are all built in as addons. Great for Nostr newbies as well as advanced
-  users.
+  clients are all built in as objects you switch right from the Start View. Great
+  for Nostr newbies as well as advanced users.
 
 urls_block: |
   Web Version: https://noornote.app/
