@@ -60,10 +60,10 @@ const ADDON_LIST_ROUTES: Record<string, string> = {
   analytics: 'analytics',
   badges: 'badges',
   'feedback-board': 'feedback-board',
-  'hashtag-subscriptions': 'hashtag-alerts',
+  'hashtag-subscriptions': 'hashtag-subscriptions',
   'bulk-delete': 'bulk-delete',
   'nostr-majlis': 'majlis',
-  'follower-notification': 'follower-alerts',
+  'follower-notification': 'follower-notification',
   'group-chats': 'group-chats',
   faces: 'faces',
   'wallet-balance': 'wallet-balance',
@@ -72,6 +72,18 @@ const ADDON_LIST_ROUTES: Record<string, string> = {
   wordfilter: 'word-filter',
   // /addons/live-streams is a classic alias of the canonical /live-streams.
   'live-streams': 'live-streams',
+};
+
+/**
+ * Canonical SHORT URLs (focusDomains routes — what the stage pushes)
+ * whose slug differs from the defId. The one-segment branch resolves
+ * them back to the owning object; identity slugs need no entry (the
+ * ADDON_LIST_ROUTES identity keys already answer). Missing/unknown
+ * one-segment slugs stay unresolvable.
+ */
+const ADDON_SHORT_SLUG_TO_DEF: Record<string, string> = {
+  'hashtag-alerts': 'hashtag-subscriptions',
+  'follower-alerts': 'follower-notification',
 };
 
 /**
@@ -259,7 +271,7 @@ export function parseFocusUrl(
   // their short canonical slugs (the /addons/<slug> aliases above).
   if (segments.length === 1) {
     const [slug] = segments as [string];
-    const addonDefId = ADDON_LIST_ROUTES[slug];
+    const addonDefId = ADDON_SHORT_SLUG_TO_DEF[slug] ?? ADDON_LIST_ROUTES[slug];
     if (addonDefId) return { defId: addonDefId, kind: 'list' };
     switch (slug) {
       case 'timeline':

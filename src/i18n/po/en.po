@@ -462,10 +462,10 @@ msgstr "Please login to view timeline"
 msgid "Relays"
 msgstr "Relays"
 
-#: src/shell/focusStage.ts:3594
-#: src/shell/focusStage.ts:3602
-#: src/shell/focusStage.ts:586
-#: src/shell/focusStage.ts:597
+#: src/shell/focusStage.ts:3658
+#: src/shell/focusStage.ts:3666
+#: src/shell/focusStage.ts:600
+#: src/shell/focusStage.ts:611
 msgid "Settings"
 msgstr "Settings"
 
@@ -1568,9 +1568,9 @@ msgstr "Article title..."
 msgid "auto-generated, change only if you know what you're doing"
 msgstr "auto-generated, change only if you know what you're doing"
 
-#: src/shell/focusStage.ts:1840
-#: src/shell/focusStage.ts:2011
-#: src/shell/focusStage.ts:3389
+#: src/shell/focusStage.ts:1881
+#: src/shell/focusStage.ts:2052
+#: src/shell/focusStage.ts:3453
 msgid "Back"
 msgstr "Back"
 
@@ -2095,8 +2095,8 @@ msgstr "Bookmark"
 #: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:3019
-#: src/shell/focusStage.ts:3426
+#: src/shell/focusStage.ts:3083
+#: src/shell/focusStage.ts:3490
 msgid "Close"
 msgstr "Close"
 
@@ -2575,8 +2575,8 @@ msgid "PLANNED"
 msgstr "PLANNED"
 
 #: src/components/ui/note-rendering/BookmarkListRenderer.ts:70
-#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:67
-#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:68
+#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:76
+#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:77
 msgid "Playlist"
 msgstr "Playlist"
 
@@ -4862,11 +4862,11 @@ msgstr "Key signer stopped"
 msgid "KeySigner daemon connection lost"
 msgstr "KeySigner daemon connection lost"
 
-#: src/services/NWCService.ts:364
+#: src/services/NWCService.ts:368
 msgid "Lightning Wallet connected"
 msgstr "Lightning Wallet connected"
 
-#: src/services/NWCService.ts:502
+#: src/services/NWCService.ts:523
 msgid "Lightning Wallet disconnected"
 msgstr "Lightning Wallet disconnected"
 
@@ -4944,7 +4944,7 @@ msgstr "Request timed out. Please try again."
 msgid "Signing failed"
 msgstr "Signing failed"
 
-#: src/App.ts:1383
+#: src/App.ts:1404
 #: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr "Stop NoorSigner Daemon?"
@@ -4971,7 +4971,7 @@ msgstr "User ID copied"
 msgid "Video published successfully!"
 msgstr "Video published successfully!"
 
-#: src/services/NWCService.ts:348
+#: src/services/NWCService.ts:352
 msgid "Wallet connection failed"
 msgstr "Wallet connection failed"
 
@@ -5013,7 +5013,7 @@ msgstr "(loading…)"
 msgid "Add Account"
 msgstr "Add Account"
 
-#: src/shell/focusStage.ts:1126
+#: src/shell/WebUpdateBannerWidget.ts:23
 msgid "App updated."
 msgstr "App updated."
 
@@ -5053,14 +5053,14 @@ msgstr "Profile"
 msgid "Recipes"
 msgstr "Recipes"
 
-#: src/shell/focusStage.ts:1127
+#: src/shell/WebUpdateBannerWidget.ts:24
 msgid "Reload"
 msgstr "Reload"
 
-#: src/shell/focusStage.ts:1845
-#: src/shell/focusStage.ts:2012
-#: src/shell/focusStage.ts:608
-#: src/shell/focusStage.ts:615
+#: src/shell/focusStage.ts:1886
+#: src/shell/focusStage.ts:2053
+#: src/shell/focusStage.ts:622
+#: src/shell/focusStage.ts:629
 msgid "Scroll to top"
 msgstr "Scroll to top"
 
@@ -9669,7 +9669,7 @@ msgid "+ New Event"
 msgstr "+ New Event"
 
 #: src/shell/focusDomains.ts:970
-#: src/shell/focusStage.ts:4097
+#: src/shell/focusStage.ts:4161
 msgid "About"
 msgstr "About"
 
@@ -9745,7 +9745,7 @@ msgid "Could not connect to relay"
 msgstr "Could not connect to relay"
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3666
+#: src/shell/focusStage.ts:3730
 msgid "Custom"
 msgstr "Custom"
 
@@ -10386,6 +10386,7 @@ msgid "Subscribed to #%s"
 msgstr "Subscribed to #%s"
 
 #: src/components/notifications/NotificationItem.ts:358
+#: src/components/search/SearchResultsView.ts:200
 msgid "Unsubscribe from #%s"
 msgstr "Unsubscribe from #%s"
 
@@ -11453,8 +11454,8 @@ msgstr ""
 msgid "Hides reposts of users' own notes from your timeline."
 msgstr "Hides reposts of users' own notes from your timeline."
 
-#: src/shell/focusStage.ts:1830
-#: src/shell/focusStage.ts:2010
+#: src/shell/focusStage.ts:1871
+#: src/shell/focusStage.ts:2051
 msgid "Reorder"
 msgstr "Reorder"
 
@@ -11584,7 +11585,7 @@ msgstr "Enable Bookmarks in Settings."
 msgid "Search notes, users and hashtags…"
 msgstr "Search notes, users and hashtags…"
 
-#: src/shell/focusStage.ts:1833
+#: src/shell/focusStage.ts:1874
 msgid "Hide"
 msgstr "Hide"
 
@@ -11604,8 +11605,8 @@ msgstr "Unhide"
 msgid "Unhide all"
 msgstr "Unhide all"
 
-#: src/shell/focusStage.ts:3721
-#: src/shell/focusStage.ts:3730
+#: src/shell/focusStage.ts:3785
+#: src/shell/focusStage.ts:3794
 msgid "Load Resource Monitor"
 msgstr "Load Resource Monitor"
 
@@ -11613,7 +11614,7 @@ msgstr "Load Resource Monitor"
 msgid "Social min."
 msgstr "Social min."
 
-#: src/shell/focusStage.ts:3652
+#: src/shell/focusStage.ts:3716
 msgid "Workspace"
 msgstr "Workspace"
 
@@ -11621,7 +11622,7 @@ msgstr "Workspace"
 msgid "Everything"
 msgstr "Everything"
 
-#: src/shell/focusStage.ts:2044
+#: src/shell/focusStage.ts:2085
 msgid ""
 "Hide feature, it will be hidden and unloaded from the app memory. All "
 "background requests are stopped. You can unhide it in the Edge Drawer at "
@@ -11651,22 +11652,22 @@ msgstr ""
 msgid "See what's happening on NoorNote"
 msgstr "See what's happening on NoorNote"
 
-#: src/shell/focusStage.ts:574
+#: src/shell/focusStage.ts:588
 msgid "Restore default order"
 msgstr "Restore default order"
 
-#: src/shell/focusStage.ts:3096
+#: src/shell/focusStage.ts:3160
 msgid "Close navigation"
 msgstr "Close navigation"
 
-#: src/shell/focusStage.ts:3096
-#: src/shell/focusStage.ts:3777
+#: src/shell/focusStage.ts:3160
+#: src/shell/focusStage.ts:3841
 msgid "Open navigation"
 msgstr "Open navigation"
 
-#: src/shell/focusStage.ts:3751
-#: src/shell/focusStage.ts:3876
-#: src/shell/focusStage.ts:4137
+#: src/shell/focusStage.ts:3815
+#: src/shell/focusStage.ts:3940
+#: src/shell/focusStage.ts:4201
 msgid "Open UI settings"
 msgstr "Open UI settings"
 
@@ -11682,15 +11683,15 @@ msgstr "Follower Alerts"
 msgid "Hashtag Alerts"
 msgstr "Hashtag Alerts"
 
-#: src/shell/focusStage.ts:3833
+#: src/shell/focusStage.ts:3897
 msgid "Left"
 msgstr "Left"
 
-#: src/shell/focusStage.ts:3832
+#: src/shell/focusStage.ts:3896
 msgid "Right"
 msgstr "Right"
 
-#: src/shell/focusStage.ts:3854
+#: src/shell/focusStage.ts:3918
 msgid "Sidebar side"
 msgstr "Sidebar side"
 
@@ -11698,11 +11699,11 @@ msgstr "Sidebar side"
 msgid "Account"
 msgstr "Account"
 
-#: src/shell/focusStage.ts:3816
+#: src/shell/focusStage.ts:3880
 msgid "Activate LoadMon"
 msgstr "Activate LoadMon"
 
-#: src/shell/focusStage.ts:4092
+#: src/shell/focusStage.ts:4156
 msgid "Download NoorNote"
 msgstr "Download NoorNote"
 
@@ -11739,27 +11740,27 @@ msgstr "Enable post truncation"
 msgid "Long posts are collapsed behind a \"Show More\" button."
 msgstr "Long posts are collapsed behind a \"Show More\" button."
 
-#: src/shell/focusStage.ts:1366
-#: src/shell/focusStage.ts:1424
+#: src/shell/focusStage.ts:1407
+#: src/shell/focusStage.ts:1465
 msgid "%s unloaded from memory"
 msgstr "%s unloaded from memory"
 
-#: src/shell/focusStage.ts:1431
+#: src/shell/focusStage.ts:1472
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
 msgstr "%s loaded into memory"
 
-#: src/shell/focusStage.ts:1423
+#: src/shell/focusStage.ts:1464
 msgid "%s objects unloaded from memory"
 msgstr "%s objects unloaded from memory"
 
-#: src/shell/focusStage.ts:1430
+#: src/shell/focusStage.ts:1471
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr "%s objects loaded into memory"
 
-#: src/shell/focusStage.ts:1413
+#: src/shell/focusStage.ts:1454
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr "%s objects unloaded, %s loaded into memory"
 
@@ -11806,12 +11807,12 @@ msgstr ""
 "about-text — and marks them in your timelines. Choose how long a change "
 "stays marked."
 
-#: src/shell/focusStage.ts:3876
-#: src/shell/focusStage.ts:4137
+#: src/shell/focusStage.ts:3940
+#: src/shell/focusStage.ts:4201
 msgid "Close UI settings"
 msgstr "Close UI settings"
 
-#: src/shell/focusStage.ts:3750
+#: src/shell/focusStage.ts:3814
 msgid "UI settings"
 msgstr "UI settings"
 
@@ -11839,7 +11840,7 @@ msgstr "replied to your reaction"
 msgid "Connect your Lightning wallet to see your balance and transactions here."
 msgstr "Connect your Lightning wallet to see your balance and transactions here."
 
-#: src/shell/focusStage.ts:3034
+#: src/shell/focusStage.ts:3098
 msgid "Don't show again"
 msgstr "Don't show again"
 
@@ -11851,7 +11852,7 @@ msgstr "Expires in %s"
 msgid "Expires on %s"
 msgstr "Expires on %s"
 
-#: src/shell/focusStage.ts:3018
+#: src/shell/focusStage.ts:3082
 msgid "Hint"
 msgstr "Hint"
 
@@ -11859,7 +11860,7 @@ msgstr "Hint"
 msgid "Open Zap Settings"
 msgstr "Open Zap Settings"
 
-#: src/shell/focusStage.ts:3028
+#: src/shell/focusStage.ts:3092
 msgid ""
 "To move a circle to another position or unload it from memory, hover over "
 "the circle. The hide and move buttons appear."
@@ -11867,7 +11868,7 @@ msgstr ""
 "To move a circle to another position or unload it from memory, hover over "
 "the circle. The hide and move buttons appear."
 
-#: src/shell/focusStage.ts:3025
+#: src/shell/focusStage.ts:3089
 msgid ""
 "To move a circle to another position or unload it from memory, long-press "
 "the circle. The hide and move buttons will appear."
@@ -11875,7 +11876,7 @@ msgstr ""
 "To move a circle to another position or unload it from memory, long-press "
 "the circle. The hide and move buttons will appear."
 
-#: src/shell/focusStage.ts:2058
+#: src/shell/focusStage.ts:2099
 msgid ""
 "%s can’t be hidden, because %s depends on it. If you want to hide it, hide "
 "%s first."
@@ -11896,15 +11897,15 @@ msgstr "General"
 msgid "Non-mutuals"
 msgstr "Non-mutuals"
 
-#: src/shell/focusStage.ts:2052
+#: src/shell/focusStage.ts:2093
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr "The legal information must stay reachable — it can’t be hidden."
 
-#: src/shell/focusStage.ts:2050
+#: src/shell/focusStage.ts:2091
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr "The profile belongs to every login — it can’t be hidden."
 
-#: src/shell/focusStage.ts:2053
+#: src/shell/focusStage.ts:2094
 msgid "This object can’t be hidden."
 msgstr "This object can’t be hidden."
 
@@ -12098,6 +12099,10 @@ msgstr "Move"
 #: src/shell/WhatsNewSidebarWidget.ts:36
 msgid "What's new in v%s"
 msgstr "What's new in v%s"
+
+#: src/components/search/SearchResultsView.ts:201
+msgid "Subscribe to #%s"
+msgstr "Subscribe to #%s"
 
 #: src/addons/note-taking/NoteEditorModal.ts:368
 #: src/addons/note-taking/NoteEditorModal.ts:85
