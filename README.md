@@ -14,7 +14,7 @@ It focuses not just on the social media side but also heavily on the other stuff
 
 ### Object-based Focus UI
 
-NoorNote's interface is organized around **objects**: every feature lives in its own object on the Start View. Visible means active, hidden means off — there are no enable switches buried in settings pages. The point is resource discipline: hidden objects load nothing (no timers, no relay subscriptions), so RAM usage, background activity and relay load only ever cover what you are actually looking at. The code of optional features stays out of the app bundle until you first open them.
+NoorNote's interface is organized around **objects**: every feature lives in its own object on the Start View. Visible means active, hidden means off. The point is resource discipline: hidden objects load nothing (no timers, no relay subscriptions), so RAM usage, background activity and relay load only ever cover what you are actually looking at. The code of optional features stays out of the app bundle until you open them.
 
 Two principles drive this architecture:
 
@@ -79,12 +79,11 @@ Lists (follows, bookmarks, mutes) are stored locally first with an explicit **Sy
 ### More highlights
 
 - **Beginner-friendly onboarding** - Step-by-step profile setup with guided explanations, first follows via [calle's Follow Packs](https://github.com/callebtc/following.space), and Lightning wallet setup with [Rizful](https://rizful.com)
-- **Spotlight-like search** - Search by Event, Username, npub and full-text. With built-in browsing history. Quick access to anything with CMD+K/CTRL+K
 - **Custom Bookmarks** - Bookmark any URL, just like in a browser
 - **Quoted reposts** - Shown in note's replies
 - **Article notifications** - Get notified on new articles per user
 - **Thread mention alerts** - Get notified when someone replies to a note you were mentioned in
-- **Local list backups** - Never lose your follows, bookmarks, or mutes again
+- **Local list backups** - Never lose your follows, bookmarks, mutes, or tribe members
 - **Multiple NIP-05 support** - Add multiple verified addresses to your profile
 - **Image reposts** - Share images with automatic source attribution
 - **Notification priorities** - Drag & drop to customize notification order
@@ -95,12 +94,11 @@ Lists (follows, bookmarks, mutes) are stored locally first with an explicit **Sy
 - **Silent Zaps** - Send anonymous zaps signed with a throwaway ephemeral key — your npub never appears on the kind:9734 request, recipient and onlookers see "Someone silently zapped"
 - **EXIF stripping** - Strip GPS location, timestamps and camera fingerprints from photos before upload, in three selectable privacy levels — so a shared picture never leaks where or how it was taken
 - **Multi-account** - Keep several identities and switch with one tap (full in-app on Desktop and Android; NIP-46 bunker accounts on every platform), with strict per-account isolation of settings and data
-- **9 color themes** - Noor jadīd, Deep Purple, Bright Superman, Code Bunker, Soft Lilac, T-Low, Dark Symbiote, Neon Harley, Wake up Neo
+- **13 color themes** - Sorbet Sunrise, Noor jadīd, Deep Purple, Code Bunker, Soft Lilac, T-Low, Neon Harley, Wake up Neo, Ember Noir, Petrol Bloom, Sea Salt, Orchid Cream, Perfume Drift
 - **Font size controls** - Adjustable text size with persistent preference
-- **Layout modes** - Phone mode and customizable layout options
 - **Opt-in client tag** - Choose whether your posts identify NoorNote as the publishing client
 
-...and many more to come.
+and many features more.
 
 ## Get Started
 
@@ -135,7 +133,7 @@ xattr -cr /Applications/Noornote.app
 
 - **No tracking** - Zero analytics, no data collection
 - **Local-first lists** - Follows, bookmarks, and mutes are stored locally with optional relay sync
-- **Encrypted local storage** - Sensitive data (nsec, NWC string) stored in encrypted local files
+- **Encrypted local storage** - Sensitive data (NWC string) stored in encrypted local files; your nsec lives in a dedicated key signer (Amber, Web Signer or [NoorSigner](https://github.com/77elements/noorsigner/) on Desktop)
 - **No false anonymity** - NoorNote makes sure the client itself reveals nothing about you (no client tag by default, no device/OS fingerprint, no analytics). It does not, and no Nostr client can, make you anonymous: your key is your identity, and your OS still sees your plaintext and IP.
 - **No bundled Tor/VPN, on purpose** - An in-app proxy toggle would create a false sense of safety on a platform we don't control, and real anonymity is a whole-system discipline (Tails/Whonix level), not a checkbox. If you want IP-level privacy, run a system-wide VPN or Tor yourself; NoorNote routes through it transparently. If you want **full anonymity, that is on you, end to end**: from the OS stack down to your online behavior. No single switch and no single tool can deliver it.
 
