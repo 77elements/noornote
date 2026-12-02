@@ -34,6 +34,7 @@ import {
   MUTE_RECYCLE_THRESHOLD,
   MUTE_RECYCLE_COUNT,
 } from '../SusSpamService';
+import { rebucketSusSpam } from './susSpamRebucket';
 import { AuthGuard } from '../AuthGuard';
 import { USER_CONTENT_KINDS } from '../../types/nostr';
 import { getCacheSize } from '../../helpers/LRUCache';
@@ -104,6 +105,15 @@ export class NotificationsOrchestrator extends Orchestrator {
 
   /** Sus-spam bucket (spam-bot replies) — NEVER counted by the diode/badge. */
   private susSpamNotifications: NotificationEvent[] = [];
+
+  /**
+   * Authors waiting for sus classification. Batched per microtask so a
+   * 300-notification load produces a handful of throttled probes, not one
+   * per event.
+   */
+  private classifyQueue: Set<string> = new Set();
+  private classifyScheduled = false;
+
   private mutedEventIds: Set<string> = new Set(); // Thread muting (Hell Thread protection)
 
   /** Active subscription ID for #p filter */
@@ -862,19 +872,32 @@ export class NotificationsOrchestrator extends Orchestrator {
       this.noteService.registerNote(event);
     }
 
-    // Fire-and-forget sus classification for unclassified comment authors
-    // (one kind:3 verdict check per author, shared 30-min cache). If the
-    // verdict says spam bot, markSus → 'sus-spam:changed' re-buckets this
-    // notification out of the main list.
-    if (
-      added &&
-      type === 'reply' &&
-      SusSpamService.getInstance().needsClassification(event.pubkey)
-    ) {
-      void SusSpamService.getInstance().classify(event.pubkey);
+    // Fire-and-forget sus classification for comment authors. Queued and
+    // batched per microtask; SusSpamService throttles probes and memoizes
+    // definitive verdicts. NOT gated on `added` — the backlog (cache +
+    // initial load) must be classified too.
+    if (type === 'reply' && !this.susPubkeys.has(event.pubkey)) {
+      this.queueSusClassification(event.pubkey);
     }
 
     return added;
+  }
+
+  /** Queue one author for the next batched sus-classification round. */
+  private queueSusClassification(pubkey: string): void {
+    if (!pubkey) return;
+    if (!SusSpamService.getInstance().needsClassification(pubkey)) return;
+    this.classifyQueue.add(pubkey);
+    if (this.classifyScheduled) return;
+    this.classifyScheduled = true;
+    queueMicrotask(() => {
+      this.classifyScheduled = false;
+      const batch = [...this.classifyQueue];
+      this.classifyQueue.clear();
+      if (batch.length > 0) {
+        void SusSpamService.getInstance().classifyBatch(batch);
+      }
+    });
   }
 
   /**
@@ -1062,6 +1085,8 @@ export class NotificationsOrchestrator extends Orchestrator {
     this.notifications = [];
     this.susSpamNotifications = [];
     this.susPubkeys = new Set();
+    this.classifyQueue.clear();
+    this.classifyScheduled = false;
     this.onNewNotificationCallback = null;
 
     this.systemLogger.info(
@@ -1545,6 +1570,10 @@ export class NotificationsOrchestrator extends Orchestrator {
           `Loaded ${mutedPubkeys.length} muted users, ${mutedEventIds.length} muted threads`
         );
       }
+
+      // 7-day sweep: unmute spam mutes whose origin expired (manual mutes
+      // never carry an origin stamp, so they are untouched).
+      void SusSpamService.getInstance().recycleExpiredMuteOrigins();
     } catch (error) {
       this.systemLogger.error(
         'NotificationsOrchestrator',
@@ -1621,31 +1650,31 @@ export class NotificationsOrchestrator extends Orchestrator {
 
   /** Move cached notifications between main list and sus bucket. */
   private rebucketSusSpamNotifications(): void {
-    const toSus: NotificationEvent[] = [];
-    this.notifications = this.notifications.filter(n => {
-      if (n.type === 'reply' && this.susPubkeys.has(n.event.pubkey)) {
-        toSus.push(n);
-        return false;
-      }
-      return true;
-    });
+    const { main, sus, restored } = rebucketSusSpam(
+      this.notifications,
+      this.susSpamNotifications,
+      pubkey => this.susPubkeys.has(pubkey)
+    );
 
-    const restored: NotificationEvent[] = [];
-    this.susSpamNotifications = this.susSpamNotifications.filter(n => {
-      if (this.susPubkeys.has(n.event.pubkey)) return true;
-      restored.push(n);
-      return false;
-    });
+    const changed =
+      main.length !== this.notifications.length ||
+      sus.length !== this.susSpamNotifications.length ||
+      restored.length > 0;
 
-    if (toSus.length === 0 && restored.length === 0) return;
+    this.notifications = main;
+    this.susSpamNotifications = sus;
+
+    if (!changed) return;
 
     this.susSpamNotifications.sort((a, b) => b.timestamp - a.timestamp);
+    if (this.susSpamNotifications.length > this.MAX_NOTIFICATIONS) {
+      this.susSpamNotifications.length = this.MAX_NOTIFICATIONS;
+    }
     for (const n of restored) {
       this.addNotification(n);
     }
     this.eventBus.emit('notifications:badge-update');
     diagLog('system', 'Sus-spam rebucket', {
-      toSus: toSus.length,
       restored: restored.length,
       susCount: this.susSpamNotifications.length,
     });
@@ -1698,26 +1727,29 @@ export class NotificationsOrchestrator extends Orchestrator {
   }
 
   /**
-   * "Delete all": mute every sus author (NIP-51 via MuteOrchestrator — the
-   * NoteMenu mute path, relay publish stays with AutoSync), then clear the
-   * registry and the bucket. Returns the number of muted authors.
+   * "Delete all": mute every sus author shown in the bucket (NIP-51 via
+   * MuteOrchestrator — the NoteMenu mute path, relay publish stays with
+   * AutoSync), stamp their mute origin in the registry, then empty the
+   * bucket. The CLASSIFICATION entries stay in the registry (never
+   * expire); only the mute-origin stamps make them recyclable later.
+   * Returns the number of muted authors.
    */
   public async clearSusSpamByMuting(): Promise<number> {
     if (!AuthGuard.requireAuth('delete all sus spam')) {
       return 0;
     }
 
-    const authors = new Set<string>([
-      ...SusSpamService.getInstance().getSusPubkeys(),
-      ...this.susSpamNotifications.map(n => n.event.pubkey),
-    ]);
+    // Only the authors visible in THIS tab are muted — the registry also
+    // contains DM-only and already-handled authors.
+    const authors = new Set<string>(
+      this.susSpamNotifications.map(n => n.event.pubkey)
+    );
 
-    // Fall-specific recycling: when the existing mute list plus the
-    // incoming mutes would reach the ~1000-entry NIP-51 practice limit,
-    // unmute the OLDEST spam mutes first (registry-compared — real user
-    // mutes are never in the registry, so they are never touched). They
-    // also leave the authors set: they are forgotten, and if a bot
-    // spams again it is re-classified fresh. No periodic recycling.
+    // Recycling: when the existing mute list plus the incoming mutes would
+    // reach the ~1000-entry NIP-51 practice limit, unmute the OLDEST spam
+    // mutes first (only entries with a mute origin — manual mutes are
+    // never touched). They leave the authors set; their mute origin is
+    // cleared, the classification stays.
     const existingMutes = this.muteOrchestrator.getAllMutedUsers();
     if (existingMutes.length + authors.size >= MUTE_RECYCLE_THRESHOLD) {
       const recycled = SusSpamService.getInstance().getOldestSusMutes(
@@ -1740,6 +1772,7 @@ export class NotificationsOrchestrator extends Orchestrator {
         }
       }
       if (recycled.length > 0) {
+        SusSpamService.getInstance().clearMuteOrigins(recycled);
         diagLog('lists', 'Sus-spam recycling applied', {
           recycled: recycled.length,
           muteListBefore: existingMutes.length,
@@ -1749,10 +1782,12 @@ export class NotificationsOrchestrator extends Orchestrator {
     }
 
     let muted = 0;
+    const mutedPubkeys: string[] = [];
     for (const pubkey of authors) {
       try {
         await this.muteOrchestrator.muteUser(pubkey);
         muted++;
+        mutedPubkeys.push(pubkey);
         diagLog('lists', 'Sus-spam author muted (local)', { pubkey });
       } catch (error) {
         this.systemLogger.error(
@@ -1765,6 +1800,10 @@ export class NotificationsOrchestrator extends Orchestrator {
         });
       }
     }
+
+    // Registry keeps the classification; stamp the mute origin so ONLY
+    // these mutes are recyclable (manual mutes never carry the stamp).
+    SusSpamService.getInstance().markMutesApplied(mutedPubkeys);
 
     // Publish the mute list (kind 10000) DETACHED: the v2 Focus-UI pause
     // silences the event-driven AutoSync push (focusUiPaused →
@@ -1795,10 +1834,9 @@ export class NotificationsOrchestrator extends Orchestrator {
       this.loadMutedUsers(this.userPubkey);
     }
 
-    SusSpamService.getInstance().clearSus();
     this.susSpamNotifications = [];
     this.eventBus.emit('notifications:filtered');
-    diagLog('system', 'Sus-spam cleared (authors muted)', {
+    diagLog('system', 'Sus-spam bucket cleared (authors muted)', {
       muted,
     });
     return muted;

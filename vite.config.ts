@@ -24,10 +24,10 @@ function buildIdPlugin(): PluginOption {
   };
 }
 
-// Dev-only: resolve /download/ to public/download/index.html instead of
-// falling into the SPA fallback (which renders an empty view). Production
-// web servers resolve directory indexes natively — this keeps dev behaving
-// like prod.
+// Dev-only: resolve /download/ and /ad-banners/ to their public/*/index.html
+// instead of falling into the SPA fallback (which renders an empty view and
+// the app router bounces to /). Production web servers resolve directory
+// indexes natively — this keeps dev behaving like prod.
 function staticDirIndexPlugin(): PluginOption {
   return {
     name: 'noornote-static-dir-index',
@@ -36,7 +36,7 @@ function staticDirIndexPlugin(): PluginOption {
       server.middlewares.use((req, _res, next) => {
         const raw = (req.url || '').split('?')[0] ?? '';
         const path = raw.split('#')[0] ?? '';
-        if (/^\/download\/?$/.test(path)) {
+        if (/^\/(download|ad-banners)\/?$/.test(path)) {
           req.url = path.replace(/\/$/, '') + '/index.html';
         }
         next();

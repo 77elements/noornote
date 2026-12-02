@@ -1,7 +1,7 @@
 {
   "name": "noornote",
   "version": "1.9.15",
-  "description": "A slim yet feature rich Nostr client for Web, Desktop and Android — no Google services, open source",
+  "description": "A slim yet feature rich Nostr client for Web, Desktop and Android. No Google services, open source",
   "type": "module",
   "main": "electron/main/index.js",
   "scripts": {
@@ -10,7 +10,7 @@
     "desc:check": "bun scripts/sync-descriptions.ts --check",
     "addon:sizes": "bun scripts/addon-code-sizes.ts",
     "nip:check": "bun scripts/publish-noornote-nip.ts --dry-run",
-    "build": "tsc --noEmit && bun scripts/flexbox-ban.ts && bun scripts/style-token-gate.ts && bun scripts/machinery-gate.ts && bun scripts/principles-gate.ts && bun run i18n:compile && bun scripts/sync-boot-theme.ts && vite build && bun run addon:sizes && bun run build:static-css",
+    "build": "tsc --noEmit && bun scripts/flexbox-ban.ts && bun scripts/style-token-gate.ts && bun scripts/version-freeze-gate.ts && bun scripts/machinery-gate.ts && bun scripts/principles-gate.ts && bun run i18n:compile && bun scripts/sync-boot-theme.ts && vite build && bun run addon:sizes && bun run build:static-css",
     "i18n:extract": "bun scripts/i18n-extract.ts",
     "i18n:compile": "bun scripts/i18n-compile.ts",
     "preview": "vite preview",

@@ -144,8 +144,17 @@ export class SearchResultsView {
   /**
    * Build subscribe button and insert into headerRow. The hashtag service is
    * fetched fresh via AddonLoader on every interaction — no local caching.
+   *
+   * The hashtag-subscriptions runtime is NOT loaded on /search (the
+   * dependency edge points alerts → search, so the focus delta shuts the
+   * addon down when the search object is focused). The subscribe button is
+   * part of the hashtag search flow — ensure the runtime here (on-demand,
+   * entitled by the visible hashtag results) so label and click work;
+   * destroy() releases it again.
    */
   private async loadSubscribeButton(headerRow: HTMLElement): Promise<void> {
+    await AddonLoader.getInstance().ensureLoaded('hashtag-subscriptions');
+
     this.subscribeButton = document.createElement('button');
     this.subscribeButton.className = 'btn-v2 btn-v2--filled';
     this.updateSubscribeButton();
@@ -188,8 +197,8 @@ export class SearchResultsView {
 
     const isSubscribed = service.isSubscribed(this.config.hashtag);
     this.subscribeButton.textContent = isSubscribed
-      ? `Unsubscribe from #${this.config.hashtag}`
-      : `Subscribe to #${this.config.hashtag}`;
+      ? _('Unsubscribe from #%s', this.config.hashtag)
+      : _('Subscribe to #%s', this.config.hashtag);
   }
 
   /**
@@ -312,6 +321,10 @@ export class SearchResultsView {
     if (this.subscriptionUpdatedId) {
       this.eventBus.off(this.subscriptionUpdatedId);
     }
+    // On-demand counterpart of loadSubscribeButton's ensureLoaded: the
+    // subscribe affordance is gone — release the runtime (the alerts
+    // object re-loads it on its own surface when needed).
+    void AddonLoader.getInstance().deactivateOnDemand('hashtag-subscriptions');
     this.infiniteScroll?.destroy();
     this.container.remove();
   }

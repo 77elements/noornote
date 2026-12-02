@@ -794,6 +794,16 @@ export class App {
       'adv',
       true
     );
+    // Short alias (v2 Focus UI URL): /btc-price is the canonical object
+    // route — a REAL route, else the nip19 catch-all (/:entity) hijacks
+    // it and navigates home (same Back-breaker as /hashtag-alerts).
+    this.registerRoute(
+      '/btc-price',
+      'addon-btc-price',
+      'addon-btc-price',
+      'adv',
+      true
+    );
     this.registerRoute(
       '/addons/calendar',
       'addon-calendar',
@@ -1033,6 +1043,17 @@ export class App {
     );
     this.registerRoute(
       '/hashtag-subscriptions',
+      'addon-hashtag-subscriptions',
+      'addon-hashtag-subscriptions',
+      'adv',
+      true
+    );
+    // Short alias (v2 Focus UI URL): /hashtag-alerts is the canonical
+    // object route (focusDomains) — it must be a REAL route, else the
+    // nip19 catch-all (/:entity) hijacks it and navigates home (Back
+    // from /search onto /hashtag-alerts landed in the SV).
+    this.registerRoute(
+      '/hashtag-alerts',
       'addon-hashtag-subscriptions',
       'addon-hashtag-subscriptions',
       'adv',

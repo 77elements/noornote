@@ -97,7 +97,7 @@ msgstr ""
 msgid "%s · %s sats"
 msgstr ""
 
-#: src/shell/focusStage.ts:2058
+#: src/shell/focusStage.ts:2099
 msgid "%s can’t be hidden, because %s depends on it. If you want to hide it, hide %s first."
 msgstr ""
 
@@ -262,7 +262,7 @@ msgstr[1] ""
 msgid "%s left"
 msgstr ""
 
-#: src/shell/focusStage.ts:1431
+#: src/shell/focusStage.ts:1472
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
@@ -313,16 +313,16 @@ msgstr ""
 msgid "%s new posts tagged #%s"
 msgstr ""
 
-#: src/shell/focusStage.ts:1430
+#: src/shell/focusStage.ts:1471
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1423
+#: src/shell/focusStage.ts:1464
 msgid "%s objects unloaded from memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1413
+#: src/shell/focusStage.ts:1454
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr ""
 
@@ -414,8 +414,8 @@ msgid_plural "%s tickets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/shell/focusStage.ts:1366
-#: src/shell/focusStage.ts:1424
+#: src/shell/focusStage.ts:1407
+#: src/shell/focusStage.ts:1465
 msgid "%s unloaded from memory"
 msgstr ""
 
@@ -572,7 +572,7 @@ msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr ""
 
 #: src/lists/follows.ts:2289
-#: src/lists/mutes.ts:2108
+#: src/lists/mutes.ts:2116
 msgid "🔒 Private"
 msgstr ""
 
@@ -651,7 +651,7 @@ msgid "A title is required."
 msgstr ""
 
 #: src/shell/focusDomains.ts:970
-#: src/shell/focusStage.ts:4097
+#: src/shell/focusStage.ts:4161
 msgid "About"
 msgstr ""
 
@@ -689,7 +689,7 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: src/shell/focusStage.ts:3816
+#: src/shell/focusStage.ts:3880
 msgid "Activate LoadMon"
 msgstr ""
 
@@ -1053,7 +1053,7 @@ msgstr ""
 msgid "App not found"
 msgstr ""
 
-#: src/shell/focusStage.ts:1126
+#: src/shell/WebUpdateBannerWidget.ts:23
 msgid "App updated."
 msgstr ""
 
@@ -1267,9 +1267,9 @@ msgstr ""
 msgid "awarded you a badge"
 msgstr ""
 
-#: src/shell/focusStage.ts:1840
-#: src/shell/focusStage.ts:2011
-#: src/shell/focusStage.ts:3389
+#: src/shell/focusStage.ts:1881
+#: src/shell/focusStage.ts:2052
+#: src/shell/focusStage.ts:3453
 msgid "Back"
 msgstr ""
 
@@ -1958,8 +1958,8 @@ msgstr ""
 #: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:3019
-#: src/shell/focusStage.ts:3426
+#: src/shell/focusStage.ts:3083
+#: src/shell/focusStage.ts:3490
 msgid "Close"
 msgstr ""
 
@@ -1976,12 +1976,12 @@ msgstr ""
 msgid "Close hidden features"
 msgstr ""
 
-#: src/shell/focusStage.ts:3096
+#: src/shell/focusStage.ts:3160
 msgid "Close navigation"
 msgstr ""
 
-#: src/shell/focusStage.ts:3876
-#: src/shell/focusStage.ts:4137
+#: src/shell/focusStage.ts:3940
+#: src/shell/focusStage.ts:4201
 msgid "Close UI settings"
 msgstr ""
 
@@ -2170,7 +2170,7 @@ msgstr ""
 msgid "Content is required"
 msgstr ""
 
-#: src/lists/mutes.ts:2143
+#: src/lists/mutes.ts:2151
 msgid "Content unavailable"
 msgstr ""
 
@@ -2446,7 +2446,7 @@ msgid "Currently live"
 msgstr ""
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3666
+#: src/shell/focusStage.ts:3730
 msgid "Custom"
 msgstr ""
 
@@ -3003,7 +3003,7 @@ msgstr ""
 msgid "Do you accept the time limitation?"
 msgstr ""
 
-#: src/shell/focusStage.ts:3034
+#: src/shell/focusStage.ts:3098
 msgid "Don't show again"
 msgstr ""
 
@@ -3039,7 +3039,7 @@ msgstr ""
 msgid "Download Epub File"
 msgstr ""
 
-#: src/shell/focusStage.ts:4092
+#: src/shell/focusStage.ts:4156
 msgid "Download NoorNote"
 msgstr ""
 
@@ -3690,7 +3690,7 @@ msgstr ""
 msgid "Failed to load messages"
 msgstr ""
 
-#: src/lists/mutes.ts:1906
+#: src/lists/mutes.ts:1914
 msgid "Failed to load mute list"
 msgstr ""
 
@@ -3752,7 +3752,7 @@ msgstr ""
 
 #: src/components/ui/NoteMenu.ts:708
 #: src/components/views/ConversationView.ts:1168
-#: src/lists/mutes.ts:2367
+#: src/lists/mutes.ts:2375
 msgid "Failed to mute user"
 msgstr ""
 
@@ -3774,8 +3774,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5535
 #: src/lists/follows.ts:1852
-#: src/lists/mutes.ts:1584
-#: src/lists/mutes.ts:1994
+#: src/lists/mutes.ts:1592
+#: src/lists/mutes.ts:2002
 #: src/lists/tribes.ts:3269
 msgid "Failed to publish to relays"
 msgstr ""
@@ -3797,7 +3797,7 @@ msgid "Failed to rename folder"
 msgstr ""
 
 #: src/lists/follows.ts:1966
-#: src/lists/mutes.ts:2084
+#: src/lists/mutes.ts:2092
 msgid "Failed to restore: %s"
 msgstr ""
 
@@ -3806,7 +3806,7 @@ msgid "Failed to revoke badge"
 msgstr ""
 
 #: src/lists/follows.ts:1872
-#: src/lists/mutes.ts:2010
+#: src/lists/mutes.ts:2018
 msgid "Failed to save"
 msgstr ""
 
@@ -3827,7 +3827,7 @@ msgid "Failed to save status"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5550
-#: src/lists/mutes.ts:1599
+#: src/lists/mutes.ts:1607
 #: src/lists/tribes.ts:3287
 msgid "Failed to save to file"
 msgstr ""
@@ -3876,8 +3876,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5517
 #: src/lists/follows.ts:1837
-#: src/lists/mutes.ts:1574
-#: src/lists/mutes.ts:1983
+#: src/lists/mutes.ts:1582
+#: src/lists/mutes.ts:1991
 #: src/lists/tribes.ts:3255
 msgid "Failed to sync from relays"
 msgstr ""
@@ -3895,14 +3895,14 @@ msgstr ""
 msgid "Failed to unfollow user"
 msgstr ""
 
-#: src/lists/mutes.ts:1715
-#: src/lists/mutes.ts:2230
+#: src/lists/mutes.ts:1723
+#: src/lists/mutes.ts:2238
 msgid "Failed to unmute thread"
 msgstr ""
 
-#: src/lists/mutes.ts:1700
-#: src/lists/mutes.ts:2211
-#: src/lists/mutes.ts:2416
+#: src/lists/mutes.ts:1708
+#: src/lists/mutes.ts:2219
+#: src/lists/mutes.ts:2424
 msgid "Failed to unmute user"
 msgstr ""
 
@@ -3949,8 +3949,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5436
 #: src/lists/follows.ts:1766
-#: src/lists/mutes.ts:1527
-#: src/lists/mutes.ts:1936
+#: src/lists/mutes.ts:1535
+#: src/lists/mutes.ts:1944
 #: src/lists/tribes.ts:3144
 msgid "Fetching from relays..."
 msgstr ""
@@ -3990,8 +3990,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5670
 #: src/lists/follows.ts:1962
-#: src/lists/mutes.ts:1670
-#: src/lists/mutes.ts:2080
+#: src/lists/mutes.ts:1678
+#: src/lists/mutes.ts:2088
 #: src/lists/tribes.ts:3406
 msgid "File is identical to current list"
 msgstr ""
@@ -4371,11 +4371,11 @@ msgstr ""
 msgid "Hidden Features"
 msgstr ""
 
-#: src/shell/focusStage.ts:1833
+#: src/shell/focusStage.ts:1874
 msgid "Hide"
 msgstr ""
 
-#: src/shell/focusStage.ts:2044
+#: src/shell/focusStage.ts:2085
 msgid "Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom."
 msgstr ""
 
@@ -4459,7 +4459,7 @@ msgstr ""
 msgid "Hijri (Islamic) calendar"
 msgstr ""
 
-#: src/shell/focusStage.ts:3018
+#: src/shell/focusStage.ts:3082
 msgid "Hint"
 msgstr ""
 
@@ -4949,7 +4949,7 @@ msgstr ""
 msgid "Launching daemon..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3833
+#: src/shell/focusStage.ts:3897
 msgid "Left"
 msgstr ""
 
@@ -4989,7 +4989,7 @@ msgstr ""
 msgid "Lightning Wallet"
 msgstr ""
 
-#: src/services/NWCService.ts:364
+#: src/services/NWCService.ts:368
 msgid "Lightning Wallet connected"
 msgstr ""
 
@@ -4997,7 +4997,7 @@ msgstr ""
 msgid "Lightning Wallet Connected"
 msgstr ""
 
-#: src/services/NWCService.ts:502
+#: src/services/NWCService.ts:523
 msgid "Lightning Wallet disconnected"
 msgstr ""
 
@@ -5109,8 +5109,8 @@ msgstr ""
 msgid "Load older messages"
 msgstr ""
 
-#: src/shell/focusStage.ts:3721
-#: src/shell/focusStage.ts:3730
+#: src/shell/focusStage.ts:3785
+#: src/shell/focusStage.ts:3794
 msgid "Load Resource Monitor"
 msgstr ""
 
@@ -5260,7 +5260,7 @@ msgid "Loading music…"
 msgstr ""
 
 #: src/lists/mutes.ts:1331
-#: src/lists/mutes.ts:1839
+#: src/lists/mutes.ts:1847
 msgid "Loading mute list..."
 msgstr ""
 
@@ -5399,10 +5399,10 @@ msgstr ""
 msgid "Local logs"
 msgstr ""
 
-#: src/lists/mutes.ts:1560
-#: src/lists/mutes.ts:1657
-#: src/lists/mutes.ts:1968
-#: src/lists/mutes.ts:2067
+#: src/lists/mutes.ts:1568
+#: src/lists/mutes.ts:1665
+#: src/lists/mutes.ts:1976
+#: src/lists/mutes.ts:2075
 msgid "Local mutes pushed to relays"
 msgstr ""
 
@@ -5847,11 +5847,11 @@ msgstr ""
 msgid "Mute List"
 msgstr ""
 
-#: src/lists/mutes.ts:1582
+#: src/lists/mutes.ts:1590
 msgid "Mute list published successfully"
 msgstr ""
 
-#: src/lists/mutes.ts:1991
+#: src/lists/mutes.ts:1999
 msgid "Mute List published successfully"
 msgstr ""
 
@@ -5879,13 +5879,13 @@ msgstr ""
 msgid "Muted"
 msgstr ""
 
-#: src/lists/mutes.ts:1484
-#: src/lists/mutes.ts:1875
+#: src/lists/mutes.ts:1492
+#: src/lists/mutes.ts:1883
 msgid "Muted Threads"
 msgstr ""
 
-#: src/lists/mutes.ts:1444
-#: src/lists/mutes.ts:1863
+#: src/lists/mutes.ts:1452
+#: src/lists/mutes.ts:1871
 msgid "Muted Users"
 msgstr ""
 
@@ -6270,11 +6270,11 @@ msgstr ""
 msgid "No messages yet"
 msgstr ""
 
-#: src/lists/mutes.ts:1397
+#: src/lists/mutes.ts:1405
 msgid "No Muted Content"
 msgstr ""
 
-#: src/lists/mutes.ts:1851
+#: src/lists/mutes.ts:1859
 msgid "No muted users or threads"
 msgstr ""
 
@@ -6386,12 +6386,12 @@ msgstr ""
 msgid "No slots published yet. Save the config to generate them."
 msgstr ""
 
-#: src/components/views/NotificationsView.ts:416
-msgid "No sus spam"
+#: src/components/views/MessagesView.ts:612
+msgid "No spam DMs here"
 msgstr ""
 
-#: src/components/views/MessagesView.ts:612
-msgid "No sus spam — senders with no follows land here"
+#: src/components/views/NotificationsView.ts:416
+msgid "No sus spam"
 msgstr ""
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1072
@@ -6880,8 +6880,8 @@ msgstr ""
 msgid "Open in Armada"
 msgstr ""
 
-#: src/shell/focusStage.ts:3096
-#: src/shell/focusStage.ts:3777
+#: src/shell/focusStage.ts:3160
+#: src/shell/focusStage.ts:3841
 msgid "Open navigation"
 msgstr ""
 
@@ -6905,9 +6905,9 @@ msgstr ""
 msgid "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 msgstr ""
 
-#: src/shell/focusStage.ts:3751
-#: src/shell/focusStage.ts:3876
-#: src/shell/focusStage.ts:4137
+#: src/shell/focusStage.ts:3815
+#: src/shell/focusStage.ts:3940
+#: src/shell/focusStage.ts:4201
 msgid "Open UI settings"
 msgstr ""
 
@@ -7169,8 +7169,8 @@ msgid "Play NIP-53 live streams inline in the timeline."
 msgstr ""
 
 #: src/components/ui/note-rendering/BookmarkListRenderer.ts:70
-#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:67
-#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:68
+#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:76
+#: src/components/ui/note-rendering/MusicPlaylistRenderer.ts:77
 msgid "Playlist"
 msgstr ""
 
@@ -7549,7 +7549,7 @@ msgstr ""
 msgid "Profile module not available"
 msgstr ""
 
-#: src/lists/mutes.ts:2387
+#: src/lists/mutes.ts:2395
 msgid "Profile of a user you have muted"
 msgstr ""
 
@@ -7700,8 +7700,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5524
 #: src/lists/follows.ts:1846
-#: src/lists/mutes.ts:1580
-#: src/lists/mutes.ts:1989
+#: src/lists/mutes.ts:1588
+#: src/lists/mutes.ts:1997
 #: src/lists/tribes.ts:3264
 msgid "Publishing to relays..."
 msgstr ""
@@ -7894,8 +7894,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5575
 #: src/lists/follows.ts:1904
-#: src/lists/mutes.ts:1623
-#: src/lists/mutes.ts:2034
+#: src/lists/mutes.ts:1631
+#: src/lists/mutes.ts:2042
 #: src/lists/tribes.ts:3319
 msgid "Reading from file..."
 msgstr ""
@@ -8030,7 +8030,7 @@ msgstr ""
 msgid "Release Date"
 msgstr ""
 
-#: src/shell/focusStage.ts:1127
+#: src/shell/WebUpdateBannerWidget.ts:24
 msgid "Reload"
 msgstr ""
 
@@ -8173,8 +8173,8 @@ msgstr ""
 msgid "Rename Folder"
 msgstr ""
 
-#: src/shell/focusStage.ts:1830
-#: src/shell/focusStage.ts:2010
+#: src/shell/focusStage.ts:1871
+#: src/shell/focusStage.ts:2051
 msgid "Reorder"
 msgstr ""
 
@@ -8411,7 +8411,7 @@ msgstr ""
 msgid "Restart"
 msgstr ""
 
-#: src/shell/focusStage.ts:574
+#: src/shell/focusStage.ts:588
 msgid "Restore default order"
 msgstr ""
 
@@ -8456,7 +8456,7 @@ msgstr ""
 msgid "Revoke"
 msgstr ""
 
-#: src/shell/focusStage.ts:3832
+#: src/shell/focusStage.ts:3896
 msgid "Right"
 msgstr ""
 
@@ -8549,7 +8549,7 @@ msgstr ""
 #: src/helpers/downloadMedia.ts:39
 #: src/lists/bookmarks.ts:5547
 #: src/lists/follows.ts:1869
-#: src/lists/mutes.ts:2007
+#: src/lists/mutes.ts:2015
 msgid "Saved successfully"
 msgstr ""
 
@@ -8557,7 +8557,7 @@ msgstr ""
 msgid "Saved to file"
 msgstr ""
 
-#: src/lists/mutes.ts:1597
+#: src/lists/mutes.ts:1605
 msgid "Saved to local file"
 msgstr ""
 
@@ -8565,7 +8565,7 @@ msgstr ""
 msgid "Saved. Reload app for changes to take effect."
 msgstr ""
 
-#: src/lists/mutes.ts:1590
+#: src/lists/mutes.ts:1598
 #: src/lists/tribes.ts:3278
 msgid "Saving to file..."
 msgstr ""
@@ -8574,7 +8574,7 @@ msgstr ""
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/lists/bookmarks.ts:5541
 #: src/lists/follows.ts:1861
-#: src/lists/mutes.ts:2000
+#: src/lists/mutes.ts:2008
 msgid "Saving..."
 msgstr ""
 
@@ -8647,10 +8647,10 @@ msgstr ""
 msgid "Scheduling..."
 msgstr ""
 
-#: src/shell/focusStage.ts:1845
-#: src/shell/focusStage.ts:2012
-#: src/shell/focusStage.ts:608
-#: src/shell/focusStage.ts:615
+#: src/shell/focusStage.ts:1886
+#: src/shell/focusStage.ts:2053
+#: src/shell/focusStage.ts:622
+#: src/shell/focusStage.ts:629
 msgid "Scroll to top"
 msgstr ""
 
@@ -8986,10 +8986,10 @@ msgstr ""
 msgid "Setting up relays..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3594
-#: src/shell/focusStage.ts:3602
-#: src/shell/focusStage.ts:586
-#: src/shell/focusStage.ts:597
+#: src/shell/focusStage.ts:3658
+#: src/shell/focusStage.ts:3666
+#: src/shell/focusStage.ts:600
+#: src/shell/focusStage.ts:611
 msgid "Settings"
 msgstr ""
 
@@ -9164,7 +9164,7 @@ msgstr ""
 msgid "Shows the current prayer and the time left until the next one in the sidebar."
 msgstr ""
 
-#: src/shell/focusStage.ts:3854
+#: src/shell/focusStage.ts:3918
 msgid "Sidebar side"
 msgstr ""
 
@@ -9485,7 +9485,7 @@ msgstr ""
 msgid "Stop Key Signer & Logout"
 msgstr ""
 
-#: src/App.ts:1383
+#: src/App.ts:1404
 #: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr ""
@@ -9535,6 +9535,10 @@ msgstr ""
 
 #: src/components/report/ReportModal.ts:222
 msgid "Submitting..."
+msgstr ""
+
+#: src/components/search/SearchResultsView.ts:201
+msgid "Subscribe to #%s"
 msgstr ""
 
 #: src/addons/addonI18n.ts:72
@@ -9837,7 +9841,7 @@ msgstr ""
 msgid "The host received your booking as a private message. Add it to your calendar so you don't forget:"
 msgstr ""
 
-#: src/shell/focusStage.ts:2052
+#: src/shell/focusStage.ts:2093
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 
@@ -9845,7 +9849,7 @@ msgstr ""
 msgid "the Nostrord group \"%s\""
 msgstr ""
 
-#: src/shell/focusStage.ts:2050
+#: src/shell/focusStage.ts:2091
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr ""
 
@@ -9963,7 +9967,7 @@ msgstr ""
 msgid "This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. Use these buttons to control how the list stays synced across those three."
 msgstr ""
 
-#: src/shell/focusStage.ts:2053
+#: src/shell/focusStage.ts:2094
 msgid "This object can’t be hidden."
 msgstr ""
 
@@ -10061,12 +10065,12 @@ msgid "Thread Replies"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:731
-#: src/lists/mutes.ts:1707
-#: src/lists/mutes.ts:2221
+#: src/lists/mutes.ts:1715
+#: src/lists/mutes.ts:2229
 msgid "Thread unmuted"
 msgstr ""
 
-#: src/lists/mutes.ts:1487
+#: src/lists/mutes.ts:1495
 msgid "Threads you muted to stop notifications from replies."
 msgstr ""
 
@@ -10188,11 +10192,11 @@ msgstr ""
 msgid "To Do"
 msgstr ""
 
-#: src/shell/focusStage.ts:3028
+#: src/shell/focusStage.ts:3092
 msgid "To move a circle to another position or unload it from memory, hover over the circle. The hide and move buttons appear."
 msgstr ""
 
-#: src/shell/focusStage.ts:3025
+#: src/shell/focusStage.ts:3089
 msgid "To move a circle to another position or unload it from memory, long-press the circle. The hide and move buttons will appear."
 msgstr ""
 
@@ -10301,7 +10305,7 @@ msgstr ""
 msgid "Type a message..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3750
+#: src/shell/focusStage.ts:3814
 msgid "UI settings"
 msgstr ""
 
@@ -10405,9 +10409,9 @@ msgstr ""
 msgid "Unlock on fanfares.io"
 msgstr ""
 
-#: src/lists/mutes.ts:1432
-#: src/lists/mutes.ts:1472
-#: src/lists/mutes.ts:2391
+#: src/lists/mutes.ts:1440
+#: src/lists/mutes.ts:1480
+#: src/lists/mutes.ts:2399
 msgid "Unmute"
 msgstr ""
 
@@ -10433,6 +10437,7 @@ msgid "Unsubscribe"
 msgstr ""
 
 #: src/components/notifications/NotificationItem.ts:358
+#: src/components/search/SearchResultsView.ts:200
 msgid "Unsubscribe from #%s"
 msgstr ""
 
@@ -10623,9 +10628,9 @@ msgstr ""
 msgid "User options"
 msgstr ""
 
-#: src/lists/mutes.ts:1683
-#: src/lists/mutes.ts:2191
-#: src/lists/mutes.ts:2412
+#: src/lists/mutes.ts:1691
+#: src/lists/mutes.ts:2199
+#: src/lists/mutes.ts:2420
 msgid "User unmuted"
 msgstr ""
 
@@ -10765,7 +10770,7 @@ msgstr ""
 msgid "Wallet Balance"
 msgstr ""
 
-#: src/services/NWCService.ts:348
+#: src/services/NWCService.ts:352
 msgid "Wallet connection failed"
 msgstr ""
 
@@ -10927,7 +10932,7 @@ msgstr ""
 msgid "Word Filter"
 msgstr ""
 
-#: src/shell/focusStage.ts:3652
+#: src/shell/focusStage.ts:3716
 msgid "Workspace"
 msgstr ""
 
@@ -11028,7 +11033,7 @@ msgstr ""
 msgid "You have unsaved profile changes. Discard them?"
 msgstr ""
 
-#: src/lists/mutes.ts:1398
+#: src/lists/mutes.ts:1406
 msgid "You haven't muted anyone or any threads yet."
 msgstr ""
 
@@ -11081,7 +11086,7 @@ msgstr ""
 msgid "You're All Set!"
 msgstr ""
 
-#: src/lists/mutes.ts:2388
+#: src/lists/mutes.ts:2396
 msgid "You've muted %s."
 msgstr ""
 

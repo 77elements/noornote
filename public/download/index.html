@@ -9,7 +9,7 @@
   <!-- /desc-sync:meta-download -->
   <meta property="og:title" content="NoorNote - Nostr Desktop Client">
   <!-- desc-sync:og-download -->
-  <meta property="og:description" content="A slim yet feature rich Nostr client for Linux & macOS. Personal websites, marketplace, Zap Streams, tribes, drag & drop bookmarks — no Google services, open source.">
+  <meta property="og:description" content="A slim yet feature rich Nostr client for Linux & macOS. Personal websites, marketplace, Zap Streams, tribes, drag & drop bookmarks. No Google services, open source.">
   <!-- /desc-sync:og-download -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://noornote.app/download/">
@@ -180,6 +180,9 @@
       /* Inline-level buttons wrap naturally; 0.5rem side margins give the
          1rem spacing the old gap produced, vertical margins the row gap. */
       margin: 0.5rem;
+      /* Middle alignment (not text baseline) so the img-only Zapstore badge
+         lines up with the text buttons instead of hanging below them. */
+      vertical-align: middle;
     }
     .btn {
       display: inline-grid; grid-auto-flow: column; align-items: center; gap: 0.65rem;
@@ -226,6 +229,10 @@
     /* ── Zapstore Badge ── */
     .zapstore-badge {
       display: inline-grid; align-items: center;
+      /* The row aligns by box middle, not text baseline: an img-only
+         inline-grid has no text baseline, so baseline alignment makes the
+         badge hang below the .btn neighbours. */
+      vertical-align: middle;
       transition: transform 0.25s ease;
     }
     .zapstore-badge:hover { transform: translateY(-3px); }
@@ -233,7 +240,9 @@
     .zapstore-badge .badge-hover { display: none; }
     .zapstore-badge:hover .badge-normal { display: none; }
     .zapstore-badge:hover .badge-hover { display: block; }
-    .zapstore-badge--hero img { height: 59px; }
+    /* Hero buttons: svg 22px + 2×0.95rem padding ≈ 52px, the badge
+       matches that height so the row stays even. */
+    .zapstore-badge--hero img { height: 52px; }
     .zapstore-badge--sm img { height: 40px; }
 
     /* ── Sub-links ── */
@@ -353,8 +362,8 @@
       padding: 10px;
       transform: perspective(1200px) rotateY(-15deg) rotateX(5deg);
       box-shadow:
-        0 30px 80px rgba(0,0,0,0.5),
-        0 0 40px rgba(var(--color-logo-start-rgb),0.08);
+        0 18px 40px rgba(0,0,0,0.1),
+        0 0 30px rgba(var(--color-logo-start-rgb),0.05);
       transition: transform 0.5s ease;
     }
     .device-frame:hover {
@@ -372,35 +381,10 @@
       gap: 3rem;
       align-items: center;
     }
-    .mobile-phones {
-      position: relative;
-      height: 480px;
-    }
-    .phone-frame {
-      display: inline-block;
-      background: rgba(0,0,0,0.2);
-      border: 1px solid rgba(var(--color-3-rgb),0.1);
-      border-radius: 18px;
-      padding: 6px;
-      box-shadow:
-        0 20px 60px rgba(0,0,0,0.45),
-        0 0 30px rgba(var(--color-logo-start-rgb),0.06);
-      position: absolute;
-      width: 220px;
-    }
-    .phone-frame img {
+    /* One pre-composed image (both phone screens, tilted + overlapped,
+       frames and shadows baked in) instead of two CSS phone frames. */
+    .mobile-phones img {
       display: block; width: 100%; height: auto;
-      border-radius: 13px;
-    }
-    .phone-1 {
-      transform: rotate(-10deg);
-      z-index: 1;
-      top: 0; left: 10%;
-    }
-    .phone-2 {
-      transform: rotate(10deg);
-      z-index: 2;
-      top: 40px; left: 42%;
     }
 
     /* ── Responsive ── */
@@ -431,14 +415,7 @@
       }
       .hero-footer .btn { width: 100%; max-width: 320px; justify-content: center; }
       .mobile-grid { grid-template-columns: 1fr; }
-      .mobile-phones {
-        height: 380px;
-        width: 320px;
-        margin: 0 auto;
-      }
-      .phone-frame { width: 170px; }
-      .phone-1 { left: 0; }
-      .phone-2 { left: auto; right: 0; }
+      .mobile-phones { max-width: 320px; margin: 0 auto; }
       .card { padding: 1.8rem; border-radius: 16px; }
       .about-grid { grid-template-columns: 1fr; }
       .meta-links { grid-auto-flow: row; justify-items: center; gap: 0.8rem; }
@@ -491,15 +468,15 @@
           <div class="hero-text">
             <!-- desc-sync:hero -->
             <p class="hero-desc">
-              A slim yet feature rich Nostr client that doesn't rely on any Google services, under an open source license.
+              A slim yet feature rich Nostr client for Web, Desktop and Android that doesn't rely on any Google services, under an open source license.
             </p>
             <p class="hero-desc">
-              It focuses not just on the social media side but also heavily on the other stuff aspect of Nostr. Things like marketplace products, Zap Streams, tribes, drag and drop bookmark lists with folders, follow packs, custom emojis, an onboarding wizard, plus tons of other Nostr services and innovative features you won't find in other clients are all built in as objects you switch right from the Start View. Great for Nostr newbies as well as advanced users.
+              It is built modular: every feature area is an object you can show, hide and arrange to fit your needs, and what you don't use stays completely unloaded, keeping NoorNote lightweight on any hardware, from a budget phone to a full desktop. The look and layout are customizable too, and the coverage goes far past the social media side into the wider Nostr ecosystem. Great for Nostr newbies as well as advanced users.
             </p>
             <!-- /desc-sync:hero -->
           </div>
           <div class="device-frame">
-            <img src="noornote-sc.png" alt="NoorNote Desktop Client — Timeline View">
+            <img src="noornote-sc.png" alt="NoorNote Desktop Client, Timeline View">
           </div>
         </div>
 
@@ -523,7 +500,7 @@
             </a>
           </div>
 
-          <p style="opacity:0.6;font-size:0.85rem;margin-top:0.5rem;margin-bottom:1rem;">Mac users: After installing, run <code style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:4px;">xattr -cr /Applications/Noornote.app</code> in Terminal.</p>
+          <p style="opacity:0.6;font-size:0.85rem;margin-top:0.5rem;margin-bottom:1rem;">Mac users: After installing, run <code style="background:rgba(var(--color-5-rgb),0.08);padding:2px 6px;border-radius:4px;">xattr -cr /Applications/Noornote.app</code> in Terminal.</p>
 
           <div class="sub-links">
             <span>More:</span>
@@ -601,12 +578,7 @@
 
         <div class="mobile-grid">
           <div class="mobile-phones">
-            <div class="phone-frame phone-1">
-              <img src="noornote-sc-mobile1.png" alt="NoorNote Mobile — Timeline">
-            </div>
-            <div class="phone-frame phone-2">
-              <img src="noornote-sc-mobile2.png" alt="NoorNote Mobile — Sidebar">
-            </div>
+            <img src="noornote-sc-mobile-combo.png" alt="NoorNote Mobile: Start View & Timeline">
           </div>
 
           <div class="card">

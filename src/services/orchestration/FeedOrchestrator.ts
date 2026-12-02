@@ -1200,9 +1200,9 @@ export class FeedOrchestrator extends Orchestrator {
     );
 
     // Filter self-reposts (user boosting their own note) when enabled.
-    // Applies in ProfileView too — unlike the mute/word filters, the profile
-    // owner's exemption does not shield their own self-reposts here.
-    if (isHideSelfRepostsEnabled()) {
+    // TIMELINE-ONLY: a profile shows its author's posts unfiltered —
+    // the mute exemption (ProfileView context) skips this filter too.
+    if (isHideSelfRepostsEnabled() && !exemptFromMuteFilter) {
       filteredEvents = this.filterSelfReposts(filteredEvents);
     }
 

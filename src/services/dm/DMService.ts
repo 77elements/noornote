@@ -2061,17 +2061,21 @@ export class DMService {
     // Registry entry (NIP-78, synced): DM spam mutes join the same
     // sus-spam pool as the reply-spam mutes, so the mute-list recycling
     // threshold counts the TOTAL (DM + replies) and oldest spam mutes
-    // can be recycled regardless of which flow produced them.
+    // can be recycled regardless of which flow produced them. The
+    // mute-origin stamp makes THIS mute recyclable (manual mutes never
+    // carry it).
     SusSpamService.getInstance().markSusManually(partnerPubkey);
+    SusSpamService.getInstance().markMutesApplied([partnerPubkey]);
     this.eventBus.emit('dm:badge-update');
   }
 
   /**
    * "Delete & Mute all" on the DM Sus Spam tab — mirrors the
    * NotificationsOrchestrator flow (same registry, same recycling): mute
-   * every sus sender (existing mute list + incoming >= 1000 recycles the
-   * OLDEST registry spam mutes first), purge their conversations,
-   * clear the registry, publish the mute list detached.
+   * every sus sender shown in the tab (existing mute list + incoming >=
+   * 1000 recycles the OLDEST spam mute origins first), purge their
+   * conversations, stamp the mute origin, publish the mute list detached.
+   * The classifications stay in the registry (never expire).
    * @returns number of muted senders
    */
   public async deleteAndMuteSusSpam(): Promise<number> {
@@ -2082,13 +2086,10 @@ export class DMService {
 
     await this.loadMutedPubkeys();
     const susConversations = await this.getConversationsFiltered('sus-spam');
-    const authors = new Set<string>([
-      ...SusSpamService.getInstance().getSusPubkeys(),
-      ...susConversations.map(c => c.pubkey),
-    ]);
+    const authors = new Set<string>(susConversations.map(c => c.pubkey));
 
-    // Recycling: shared with the reply-spam flow — registry-compared, so
-    // real user mutes are never touched. Oldest spam mutes go first.
+    // Recycling: shared with the reply-spam flow — only entries with a
+    // mute origin are touched, so real user mutes are never recycled.
     const existingMutes = this.muteOrchestrator.getAllMutedUsers();
     if (existingMutes.length + authors.size >= MUTE_RECYCLE_THRESHOLD) {
       const recycled = SusSpamService.getInstance().getOldestSusMutes(
@@ -2107,6 +2108,7 @@ export class DMService {
         }
       }
       if (recycled.length > 0) {
+        SusSpamService.getInstance().clearMuteOrigins(recycled);
         diagLog('lists', 'Sus-spam DM recycling applied', {
           recycled: recycled.length,
           muteListBefore: existingMutes.length,
@@ -2116,12 +2118,14 @@ export class DMService {
     }
 
     let muted = 0;
+    const mutedPubkeys: string[] = [];
     for (const pubkey of authors) {
       try {
         await this.dmStore.purgeConversation(pubkey);
         this.tombstonedPubkeys.add(pubkey);
         muteUser(pubkey); // public mute — sus mutes are never private
         muted++;
+        mutedPubkeys.push(pubkey);
         diagLog('lists', 'Sus-spam DM sender muted (local)', { pubkey });
       } catch (error) {
         this.systemLogger.error(
@@ -2135,7 +2139,9 @@ export class DMService {
       }
     }
 
-    SusSpamService.getInstance().clearSus();
+    // Registry keeps the classification; stamp the mute origin so ONLY
+    // these mutes are recyclable (manual mutes never carry the stamp).
+    SusSpamService.getInstance().markMutesApplied(mutedPubkeys);
 
     // Publish the mute list (kind 10000) DETACHED — same reasoning as the
     // notifications flow: the explicit user action pushes itself.
@@ -2230,23 +2236,23 @@ export class DMService {
 
     // Sus-spam separation (same registry as the reply-spam flow): senders
     // flagged in the registry leave the Unknown tab and gather in the
-    // Sus Spam tab. Unclassified unknown senders are classified fire-and-
-    // forget (shared verdict cache, one kind-3 fetch per sender) — the
+    // Sus Spam tab. Every unclassified unknown sender is classified in one
+    // throttled batch (independent of which tab triggered the load); the
     // 'sus-spam:changed' event repaints the view when a verdict lands.
     const susSpam = SusSpamService.getInstance();
     const isSus = (pubkey: string) => susSpam.isSus(pubkey);
     // One-time strict-criteria migration (legacy false-positive sweep).
     void susSpam.migrateIfNeeded();
-    if (filter === 'unknown') {
-      for (const c of allConversations) {
-        if (
+    const pendingClassification = allConversations
+      .filter(
+        c =>
           !blocked(c.pubkey) &&
           !this.followCheckService.isFollowingSync(c.pubkey) &&
           susSpam.needsClassification(c.pubkey)
-        ) {
-          void susSpam.classify(c.pubkey);
-        }
-      }
+      )
+      .map(c => c.pubkey);
+    if (pendingClassification.length > 0) {
+      void susSpam.classifyBatch(pendingClassification);
     }
 
     let filtered: DMConversation[];
@@ -2318,6 +2324,10 @@ export class DMService {
       }
 
       this.mutedPubkeysLoaded = true;
+
+      // 7-day sweep: unmute spam mutes whose origin expired (manual mutes
+      // never carry an origin stamp, so they are untouched).
+      void SusSpamService.getInstance().recycleExpiredMuteOrigins();
     } catch (error) {
       this.systemLogger.error(
         'DMService',

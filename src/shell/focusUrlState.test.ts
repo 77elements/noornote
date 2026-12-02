@@ -298,6 +298,32 @@ describe('parseFocusUrl', () => {
     });
   });
 
+  it('maps the canonical short routes the stage pushes (Back lands on the object, not the nip19 catch-all)', () => {
+    // Regression: /hashtag-alerts is pushed by the stage (focusDomains
+    // route) but was never registered as a Router route — every Back
+    // step onto it fell through to the nip19 catch-all and navigated
+    // home (SV). The parse side must resolve the canonical URLs.
+    expect(parseFocusUrl('/hashtag-alerts')).toEqual({
+      defId: 'hashtag-subscriptions',
+      kind: 'list',
+    });
+    expect(parseFocusUrl('/btc-price')).toEqual({
+      defId: 'btc-price',
+      kind: 'list',
+    });
+    // Short slug ≠ defId: follower-alerts (same bug class).
+    expect(parseFocusUrl('/follower-alerts')).toEqual({
+      defId: 'follower-notification',
+      kind: 'list',
+    });
+    // Classic alias resolves to the DEFID, not the short slug (was
+    // broken for every addon whose short slug differs from the defId).
+    expect(parseFocusUrl('/addons/hashtag-subscriptions')).toEqual({
+      defId: 'hashtag-subscriptions',
+      kind: 'list',
+    });
+  });
+
   it('maps the addon object param deep links', () => {
     // Canonical short tab deep links.
     expect(parseFocusUrl('/nostr-majlis/daily-ayah')).toEqual({

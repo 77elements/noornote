@@ -1,7 +1,7 @@
 {
   "name": "Noornote",
   "short_name": "Noornote",
-  "description": "A slim yet feature rich Nostr client for Web, Desktop and Android — no Google services, open source.",
+  "description": "A slim yet feature rich Nostr client for Web, Desktop and Android. No Google services, open source.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a1a",

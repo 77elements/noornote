@@ -301,8 +301,8 @@ $theme-palettes: (
     'surface-tint': rgba($color-black, 0.06),
     'color-logo-start': #ff6b61,
     'color-logo-end': #ffb861,
-    'bg-section-inner': rgba(#ffdfb0, 0.35),
-    'bg-section-outer': rgba(#ffeed1, 0.35)
+    'bg-section-inner': rgba(#ffdfb0, 0.15),
+    'bg-section-outer': rgba(#ffeed1, 0.08)
   ),
   // Orchid Cream: pink pastel set (Gin Fizz, Tuft Bush, Sundown,
   // Light Orchid). Light Orchid pops most (most saturated) = interactive.
@@ -337,17 +337,17 @@ $theme-palettes: (
 );
 
 // Landing-page palette (public/static.css). Static pages don't use the app's
-// data-theme system, so the palette is pinned here. Kept verbatim — its
-// color-3 intentionally differs from the noor-jadid theme value.
+// data-theme system, so the palette is pinned here. Mirrors the sorbet-sunrise
+// theme (the 2.0 default) so the landing pages match the app's shipped look.
 $static-page-palette: (
-  'color-1': #100d18,
-  'color-2': #271f3b,
-  'color-3': #9b6dde,
-  'color-4': #e0218a,
-  'color-5': #ece9f5,
-  'color-6': #3ddc84,
-  'color-logo-start': #7b2ff7,
-  'color-logo-end': #e0218a
+  'color-1': #fff9f2,
+  'color-2': #ffeed1,
+  'color-3': #fe8b00,
+  'color-4': #ff6b61,
+  'color-5': #3a2e28,
+  'color-6': #6cc5a4,
+  'color-logo-start': #ff6b61,
+  'color-logo-end': #ffb861
 );
 
 // ========================================
