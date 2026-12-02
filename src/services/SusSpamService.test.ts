@@ -1,21 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import {
   MUTE_ORIGIN_TTL_DAYS,
   MUTE_RECYCLE_COUNT,
   MUTE_RECYCLE_THRESHOLD,
-  MIN_CONFIRMING_RELAYS,
+  MIN_CONFIRMING_READS,
   SUS_CAP,
   SUS_CRITERIA_VERSION,
   capSus,
-  evaluateFollowProbe,
+  evaluateFollowReads,
   expiredMuteOrigins,
+  followReadIsConclusive,
   mergeSusRegistries,
   pickRecyclableSusMutes,
   privateSusMuteTargets,
   probeMarksSus,
   withoutMuteOrigins,
   type FollowProbe,
+  type FollowRead,
   type SusSpamRegistry,
 } from './SusSpamService';
 
@@ -35,66 +36,154 @@ const registry = (
   whitelist: string[] = []
 ): SusSpamRegistry => ({ sus, whitelist });
 
-const kind3 = (createdAt: number, follows: number): NostrEvent => ({
-  id: `id-${createdAt}-${follows}`,
-  pubkey: 'b'.repeat(64),
-  created_at: createdAt,
-  kind: 3,
-  tags: Array.from({ length: follows }, (_, i) => [
-    'p',
-    `${i}`.padStart(64, '0'),
-  ]),
-  content: '',
-  sig: '',
+describe('followReadIsConclusive', () => {
+  it('conclusive: 0 follows, enough author relays, all EOSE', () => {
+    expect(
+      followReadIsConclusive({
+        followCount: 0,
+        authoritativeRelays: 2,
+        authoritativeEosed: 2,
+        evidence: 'author-relays',
+      })
+    ).toBe(true);
+  });
+
+  it('not conclusive: an author relay timed out (we never got to look)', () => {
+    expect(
+      followReadIsConclusive({
+        followCount: 0,
+        authoritativeRelays: 3,
+        authoritativeEosed: 2,
+        evidence: 'author-relays',
+      })
+    ).toBe(false);
+  });
+
+  it('not conclusive: too few relays', () => {
+    expect(
+      followReadIsConclusive({
+        followCount: 0,
+        authoritativeRelays: 1,
+        authoritativeEosed: 1,
+        evidence: 'author-relays',
+      })
+    ).toBe(false);
+  });
+
+  it('not conclusive when follows were found (nothing to confirm)', () => {
+    expect(
+      followReadIsConclusive({
+        followCount: 5,
+        authoritativeRelays: 2,
+        authoritativeEosed: 2,
+        evidence: 'author-relays',
+      })
+    ).toBe(false);
+  });
+
+  it('fallback: majority of the queried relays answering is enough (bot without relay list)', () => {
+    expect(
+      followReadIsConclusive({
+        followCount: 0,
+        authoritativeRelays: 14,
+        authoritativeEosed: 10,
+        evidence: 'queried-relays',
+      })
+    ).toBe(true);
+  });
+
+  it('fallback: a minority of answers is not enough', () => {
+    expect(
+      followReadIsConclusive({
+        followCount: 0,
+        authoritativeRelays: 14,
+        authoritativeEosed: 4,
+        evidence: 'queried-relays',
+      })
+    ).toBe(false);
+  });
 });
 
-const relays = (eosed: number, timedOut = 0) => {
-  const out: Record<string, { eosed: boolean }> = {};
-  for (let i = 0; i < eosed; i++) out[`wss://eose${i}`] = { eosed: true };
-  for (let i = 0; i < timedOut; i++)
-    out[`wss://timeout${i}`] = { eosed: false };
-  return out;
-};
-
-describe('evaluateFollowProbe', () => {
-  it('found: newest kind:3 wins and its p-tag count is the follow count', () => {
-    const probe = evaluateFollowProbe(
-      [kind3(100, 5), kind3(300, 2), kind3(200, 9)],
-      relays(3)
-    );
-    expect(probe.status).toBe('found');
-    expect(probe.followCount).toBe(2);
+describe('evaluateFollowReads', () => {
+  const empty = (
+    authoritativeRelays = 2,
+    authoritativeEosed = 2,
+    evidence: FollowRead['evidence'] = 'author-relays'
+  ): FollowRead => ({
+    followCount: 0,
+    authoritativeRelays,
+    authoritativeEosed,
+    evidence,
   });
 
-  it('found: an empty contact list means 0 follows (sus)', () => {
-    const probe = evaluateFollowProbe([kind3(100, 0)], relays(0));
-    expect(probe).toMatchObject({ status: 'found', followCount: 0 });
-    expect(probeMarksSus(probe)).toBe(true);
-  });
-
-  it('found: a non-empty contact list is never sus', () => {
-    const probe = evaluateFollowProbe([kind3(100, 42)], relays(0));
+  it('found: a real follow list is never sus', () => {
+    const probe = evaluateFollowReads([
+      {
+        followCount: 103,
+        authoritativeRelays: 2,
+        authoritativeEosed: 2,
+        evidence: 'author-relays',
+      },
+    ]);
+    expect(probe).toMatchObject({ status: 'found', followCount: 103 });
     expect(probeMarksSus(probe)).toBe(false);
   });
 
-  it('emptyConfirmed: no kind:3 but >= 3 clean EOSE answers → 0 follows (sus)', () => {
-    const probe = evaluateFollowProbe([], relays(MIN_CONFIRMING_RELAYS));
+  it('found: any non-empty read wins over earlier empty reads (regression: sha follows 103)', () => {
+    const probe = evaluateFollowReads([
+      empty(),
+      {
+        followCount: 103,
+        authoritativeRelays: 2,
+        authoritativeEosed: 2,
+        evidence: 'author-relays',
+      },
+    ]);
+    expect(probe).toMatchObject({ status: 'found', followCount: 103 });
+    expect(probeMarksSus(probe)).toBe(false);
+  });
+
+  it('emptyConfirmed: two conclusive empty reads → 0 follows (sus)', () => {
+    const probe = evaluateFollowReads(
+      Array.from({ length: MIN_CONFIRMING_READS }, () => empty())
+    );
     expect(probe).toMatchObject({
       status: 'emptyConfirmed',
       followCount: 0,
-      eosedRelays: MIN_CONFIRMING_RELAYS,
+      reads: MIN_CONFIRMING_READS,
     });
     expect(probeMarksSus(probe)).toBe(true);
   });
 
-  it('inconclusive: fewer than 3 clean answers (timeouts) → never sus', () => {
-    const probe = evaluateFollowProbe([], relays(2, 6));
+  it('inconclusive: a single empty read is not enough → never sus', () => {
+    const probe = evaluateFollowReads([empty()]);
     expect(probe).toMatchObject({ status: 'inconclusive', followCount: null });
     expect(probeMarksSus(probe)).toBe(false);
   });
 
-  it('inconclusive: all relays timed out → never sus', () => {
-    const probe = evaluateFollowProbe([], relays(0, 8));
+  it('inconclusive: no reads at all → never sus', () => {
+    const probe = evaluateFollowReads([]);
+    expect(probe.status).toBe('inconclusive');
+    expect(probeMarksSus(probe)).toBe(false);
+  });
+
+  it('inconclusive: a timed-out author relay blocks "0 follows"', () => {
+    const probe = evaluateFollowReads([empty(3, 2), empty(3, 2)]);
+    expect(probe.status).toBe('inconclusive');
+    expect(probeMarksSus(probe)).toBe(false);
+  });
+
+  it('sus: bot without relay list, majority of queried relays answered empty', () => {
+    const probe = evaluateFollowReads([
+      empty(14, 10, 'queried-relays'),
+      empty(14, 9, 'queried-relays'),
+    ]);
+    expect(probe.status).toBe('emptyConfirmed');
+    expect(probeMarksSus(probe)).toBe(true);
+  });
+
+  it('inconclusive: too few authoritative relays (author unknown to us)', () => {
+    const probe = evaluateFollowReads([empty(1, 1), empty(1, 1)]);
     expect(probe.status).toBe('inconclusive');
     expect(probeMarksSus(probe)).toBe(false);
   });
@@ -106,21 +195,21 @@ describe('probeMarksSus', () => {
   it('marks emptyConfirmed and found(0)', () => {
     expect(
       probeMarksSus(
-        probe({ status: 'emptyConfirmed', followCount: 0, eosedRelays: 3 })
+        probe({ status: 'emptyConfirmed', followCount: 0, reads: 2 })
       )
     ).toBe(true);
     expect(
-      probeMarksSus(probe({ status: 'found', followCount: 0, eosedRelays: 1 }))
+      probeMarksSus(probe({ status: 'found', followCount: 0, reads: 1 }))
     ).toBe(true);
   });
 
   it('never marks found(n>0) or inconclusive', () => {
     expect(
-      probeMarksSus(probe({ status: 'found', followCount: 1, eosedRelays: 1 }))
+      probeMarksSus(probe({ status: 'found', followCount: 1, reads: 1 }))
     ).toBe(false);
     expect(
       probeMarksSus(
-        probe({ status: 'inconclusive', followCount: null, eosedRelays: 0 })
+        probe({ status: 'inconclusive', followCount: null, reads: 0 })
       )
     ).toBe(false);
   });

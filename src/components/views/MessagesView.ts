@@ -609,7 +609,7 @@ export class MessagesView extends View {
         this.activeTab === 'known'
           ? _('No messages from people you follow')
           : this.activeTab === 'sus-spam'
-            ? _('No sus spam — senders with no follows land here')
+            ? _('No spam DMs here')
             : _('No messages from unknown users');
 
       list.innerHTML = `

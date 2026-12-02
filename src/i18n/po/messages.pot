@@ -572,7 +572,7 @@ msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr ""
 
 #: src/lists/follows.ts:2289
-#: src/lists/mutes.ts:2108
+#: src/lists/mutes.ts:2116
 msgid "🔒 Private"
 msgstr ""
 
@@ -2170,7 +2170,7 @@ msgstr ""
 msgid "Content is required"
 msgstr ""
 
-#: src/lists/mutes.ts:2143
+#: src/lists/mutes.ts:2151
 msgid "Content unavailable"
 msgstr ""
 
@@ -3690,7 +3690,7 @@ msgstr ""
 msgid "Failed to load messages"
 msgstr ""
 
-#: src/lists/mutes.ts:1906
+#: src/lists/mutes.ts:1914
 msgid "Failed to load mute list"
 msgstr ""
 
@@ -3752,7 +3752,7 @@ msgstr ""
 
 #: src/components/ui/NoteMenu.ts:708
 #: src/components/views/ConversationView.ts:1168
-#: src/lists/mutes.ts:2367
+#: src/lists/mutes.ts:2375
 msgid "Failed to mute user"
 msgstr ""
 
@@ -3774,8 +3774,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5535
 #: src/lists/follows.ts:1852
-#: src/lists/mutes.ts:1584
-#: src/lists/mutes.ts:1994
+#: src/lists/mutes.ts:1592
+#: src/lists/mutes.ts:2002
 #: src/lists/tribes.ts:3269
 msgid "Failed to publish to relays"
 msgstr ""
@@ -3797,7 +3797,7 @@ msgid "Failed to rename folder"
 msgstr ""
 
 #: src/lists/follows.ts:1966
-#: src/lists/mutes.ts:2084
+#: src/lists/mutes.ts:2092
 msgid "Failed to restore: %s"
 msgstr ""
 
@@ -3806,7 +3806,7 @@ msgid "Failed to revoke badge"
 msgstr ""
 
 #: src/lists/follows.ts:1872
-#: src/lists/mutes.ts:2010
+#: src/lists/mutes.ts:2018
 msgid "Failed to save"
 msgstr ""
 
@@ -3827,7 +3827,7 @@ msgid "Failed to save status"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5550
-#: src/lists/mutes.ts:1599
+#: src/lists/mutes.ts:1607
 #: src/lists/tribes.ts:3287
 msgid "Failed to save to file"
 msgstr ""
@@ -3876,8 +3876,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5517
 #: src/lists/follows.ts:1837
-#: src/lists/mutes.ts:1574
-#: src/lists/mutes.ts:1983
+#: src/lists/mutes.ts:1582
+#: src/lists/mutes.ts:1991
 #: src/lists/tribes.ts:3255
 msgid "Failed to sync from relays"
 msgstr ""
@@ -3895,14 +3895,14 @@ msgstr ""
 msgid "Failed to unfollow user"
 msgstr ""
 
-#: src/lists/mutes.ts:1715
-#: src/lists/mutes.ts:2230
+#: src/lists/mutes.ts:1723
+#: src/lists/mutes.ts:2238
 msgid "Failed to unmute thread"
 msgstr ""
 
-#: src/lists/mutes.ts:1700
-#: src/lists/mutes.ts:2211
-#: src/lists/mutes.ts:2416
+#: src/lists/mutes.ts:1708
+#: src/lists/mutes.ts:2219
+#: src/lists/mutes.ts:2424
 msgid "Failed to unmute user"
 msgstr ""
 
@@ -3949,8 +3949,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5436
 #: src/lists/follows.ts:1766
-#: src/lists/mutes.ts:1527
-#: src/lists/mutes.ts:1936
+#: src/lists/mutes.ts:1535
+#: src/lists/mutes.ts:1944
 #: src/lists/tribes.ts:3144
 msgid "Fetching from relays..."
 msgstr ""
@@ -3990,8 +3990,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5670
 #: src/lists/follows.ts:1962
-#: src/lists/mutes.ts:1670
-#: src/lists/mutes.ts:2080
+#: src/lists/mutes.ts:1678
+#: src/lists/mutes.ts:2088
 #: src/lists/tribes.ts:3406
 msgid "File is identical to current list"
 msgstr ""
@@ -5260,7 +5260,7 @@ msgid "Loading music…"
 msgstr ""
 
 #: src/lists/mutes.ts:1331
-#: src/lists/mutes.ts:1839
+#: src/lists/mutes.ts:1847
 msgid "Loading mute list..."
 msgstr ""
 
@@ -5399,10 +5399,10 @@ msgstr ""
 msgid "Local logs"
 msgstr ""
 
-#: src/lists/mutes.ts:1560
-#: src/lists/mutes.ts:1657
-#: src/lists/mutes.ts:1968
-#: src/lists/mutes.ts:2067
+#: src/lists/mutes.ts:1568
+#: src/lists/mutes.ts:1665
+#: src/lists/mutes.ts:1976
+#: src/lists/mutes.ts:2075
 msgid "Local mutes pushed to relays"
 msgstr ""
 
@@ -5847,11 +5847,11 @@ msgstr ""
 msgid "Mute List"
 msgstr ""
 
-#: src/lists/mutes.ts:1582
+#: src/lists/mutes.ts:1590
 msgid "Mute list published successfully"
 msgstr ""
 
-#: src/lists/mutes.ts:1991
+#: src/lists/mutes.ts:1999
 msgid "Mute List published successfully"
 msgstr ""
 
@@ -5879,13 +5879,13 @@ msgstr ""
 msgid "Muted"
 msgstr ""
 
-#: src/lists/mutes.ts:1484
-#: src/lists/mutes.ts:1875
+#: src/lists/mutes.ts:1492
+#: src/lists/mutes.ts:1883
 msgid "Muted Threads"
 msgstr ""
 
-#: src/lists/mutes.ts:1444
-#: src/lists/mutes.ts:1863
+#: src/lists/mutes.ts:1452
+#: src/lists/mutes.ts:1871
 msgid "Muted Users"
 msgstr ""
 
@@ -6270,11 +6270,11 @@ msgstr ""
 msgid "No messages yet"
 msgstr ""
 
-#: src/lists/mutes.ts:1397
+#: src/lists/mutes.ts:1405
 msgid "No Muted Content"
 msgstr ""
 
-#: src/lists/mutes.ts:1851
+#: src/lists/mutes.ts:1859
 msgid "No muted users or threads"
 msgstr ""
 
@@ -6386,12 +6386,12 @@ msgstr ""
 msgid "No slots published yet. Save the config to generate them."
 msgstr ""
 
-#: src/components/views/NotificationsView.ts:416
-msgid "No sus spam"
+#: src/components/views/MessagesView.ts:612
+msgid "No spam DMs here"
 msgstr ""
 
-#: src/components/views/MessagesView.ts:612
-msgid "No sus spam — senders with no follows land here"
+#: src/components/views/NotificationsView.ts:416
+msgid "No sus spam"
 msgstr ""
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1072
@@ -7549,7 +7549,7 @@ msgstr ""
 msgid "Profile module not available"
 msgstr ""
 
-#: src/lists/mutes.ts:2387
+#: src/lists/mutes.ts:2395
 msgid "Profile of a user you have muted"
 msgstr ""
 
@@ -7700,8 +7700,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5524
 #: src/lists/follows.ts:1846
-#: src/lists/mutes.ts:1580
-#: src/lists/mutes.ts:1989
+#: src/lists/mutes.ts:1588
+#: src/lists/mutes.ts:1997
 #: src/lists/tribes.ts:3264
 msgid "Publishing to relays..."
 msgstr ""
@@ -7894,8 +7894,8 @@ msgstr ""
 
 #: src/lists/bookmarks.ts:5575
 #: src/lists/follows.ts:1904
-#: src/lists/mutes.ts:1623
-#: src/lists/mutes.ts:2034
+#: src/lists/mutes.ts:1631
+#: src/lists/mutes.ts:2042
 #: src/lists/tribes.ts:3319
 msgid "Reading from file..."
 msgstr ""
@@ -8549,7 +8549,7 @@ msgstr ""
 #: src/helpers/downloadMedia.ts:39
 #: src/lists/bookmarks.ts:5547
 #: src/lists/follows.ts:1869
-#: src/lists/mutes.ts:2007
+#: src/lists/mutes.ts:2015
 msgid "Saved successfully"
 msgstr ""
 
@@ -8557,7 +8557,7 @@ msgstr ""
 msgid "Saved to file"
 msgstr ""
 
-#: src/lists/mutes.ts:1597
+#: src/lists/mutes.ts:1605
 msgid "Saved to local file"
 msgstr ""
 
@@ -8565,7 +8565,7 @@ msgstr ""
 msgid "Saved. Reload app for changes to take effect."
 msgstr ""
 
-#: src/lists/mutes.ts:1590
+#: src/lists/mutes.ts:1598
 #: src/lists/tribes.ts:3278
 msgid "Saving to file..."
 msgstr ""
@@ -8574,7 +8574,7 @@ msgstr ""
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/lists/bookmarks.ts:5541
 #: src/lists/follows.ts:1861
-#: src/lists/mutes.ts:2000
+#: src/lists/mutes.ts:2008
 msgid "Saving..."
 msgstr ""
 
@@ -10065,12 +10065,12 @@ msgid "Thread Replies"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:731
-#: src/lists/mutes.ts:1707
-#: src/lists/mutes.ts:2221
+#: src/lists/mutes.ts:1715
+#: src/lists/mutes.ts:2229
 msgid "Thread unmuted"
 msgstr ""
 
-#: src/lists/mutes.ts:1487
+#: src/lists/mutes.ts:1495
 msgid "Threads you muted to stop notifications from replies."
 msgstr ""
 
@@ -10409,9 +10409,9 @@ msgstr ""
 msgid "Unlock on fanfares.io"
 msgstr ""
 
-#: src/lists/mutes.ts:1432
-#: src/lists/mutes.ts:1472
-#: src/lists/mutes.ts:2391
+#: src/lists/mutes.ts:1440
+#: src/lists/mutes.ts:1480
+#: src/lists/mutes.ts:2399
 msgid "Unmute"
 msgstr ""
 
@@ -10628,9 +10628,9 @@ msgstr ""
 msgid "User options"
 msgstr ""
 
-#: src/lists/mutes.ts:1683
-#: src/lists/mutes.ts:2191
-#: src/lists/mutes.ts:2412
+#: src/lists/mutes.ts:1691
+#: src/lists/mutes.ts:2199
+#: src/lists/mutes.ts:2420
 msgid "User unmuted"
 msgstr ""
 
@@ -11033,7 +11033,7 @@ msgstr ""
 msgid "You have unsaved profile changes. Discard them?"
 msgstr ""
 
-#: src/lists/mutes.ts:1398
+#: src/lists/mutes.ts:1406
 msgid "You haven't muted anyone or any threads yet."
 msgstr ""
 
@@ -11086,7 +11086,7 @@ msgstr ""
 msgid "You're All Set!"
 msgstr ""
 
-#: src/lists/mutes.ts:2388
+#: src/lists/mutes.ts:2396
 msgid "You've muted %s."
 msgstr ""
 

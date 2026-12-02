@@ -182,6 +182,16 @@ export class UserService {
   }
 
   /**
+   * Public accessor for the target's NIP-65 write relays (kind:10002), used
+   * by the sus-spam classifier. NO aggregator fallback: an empty list means
+   * "no relay list found", which the classifier must treat as unknown —
+   * never as "follows nobody".
+   */
+  public async getAuthorWriteRelays(pubkey: string): Promise<string[]> {
+    return this.getTheirWriteRelays(pubkey);
+  }
+
+  /**
    * Subscribe to user metadata updates
    * Uses NostrTransport for subscriptions
    */

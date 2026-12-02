@@ -2,13 +2,20 @@
  * SusSpamService — auto-classification of spam-bot commenters (0 follows).
  *
  * Single criterion: the author follows NOBODY. Bots are fresh npubs that
- * never built a contact list. The probe reads kind:3 per relay over the
- * user's relays + metadata indexers and returns one of:
+ * never built a contact list. The probe mirrors the profile page's proven
+ * kind:3 path (UserService.getOtherUserFollowing): resolve the author's
+ * NIP-65 write relays (kind:10002) first, then ask THOSE relays for kind:3.
+ * Returns one of:
  *   - found(n)       → newest kind:3 has n p-tags (n === 0 → sus)
- *   - emptyConfirmed → no kind:3 anywhere, but >= MIN_CONFIRMING_RELAYS
- *                      relays answered with a clean EOSE (definitive
- *                      "follows nobody" → sus)
- *   - inconclusive   → too few clean answers (timeouts/errors) → NEVER sus
+ *   - emptyConfirmed → no kind:3 on any relay authoritative for the author
+ *                      (their own write relays, or — without a relay list —
+ *                      the relays that actually delivered their events) and
+ *                      every one of those answered with a clean EOSE
+ *   - inconclusive   → any authoritative relay failed/timed out → NEVER sus
+ *
+ * "No kind:3" alone proves nothing: relays routinely answer EOSE without an
+ * author they do not index (2026-12-02 false positive — sha follows 103, but
+ * only one relay carried the contact list while 12 others answered empty).
  *
  * The classification NEVER expires: an entry stays in the Sus tab until the
  * user says "Not spam" (whitelist) or empties the tab ("Delete & mute all").
@@ -30,7 +37,6 @@
  * @purpose Spam-bot author registry, cross-device-synced
  */
 
-import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { Nip78EncryptedListService } from './Nip78EncryptedListService';
 import { StorageKeys } from './PerAccountLocalStorage';
 import { TypedEventBus } from '../core/TypedEventBus';
@@ -53,25 +59,16 @@ export const MUTE_RECYCLE_COUNT = 100;
 /** Spam mute origins (muteAppliedAt) expire after this many days. */
 export const MUTE_ORIGIN_TTL_DAYS = 7;
 
-/** Minimum clean EOSE answers before "no kind:3 anywhere" counts as 0 follows. */
-export const MIN_CONFIRMING_RELAYS = 3;
-
 /** Per-probe relay budget (waitForAll: slow relays burn the full budget). */
-const PROBE_TIMEOUT_MS = 4000;
+const PROBE_TIMEOUT_MS = 5000;
+/** Pause between the two independent follow reads. */
+const PROBE_RETRY_MS = 600;
+/** Cap on an author's own relays per read (socket budget). */
+const MAX_AUTHOR_RELAYS = 8;
 /** How long a definitive probe verdict is reused (in-memory only). */
 const PROBE_CACHE_MS = 30 * 60 * 1000;
 /** Concurrent probes per batch — keeps relay load calm. */
 const PROBE_CONCURRENCY = 3;
-
-/** Always-on public relays in the probe set (safety net beyond user relays). */
-const PUBLIC_PROBE_RELAYS = [
-  'wss://relay.primal.net',
-  'wss://relay.snort.social',
-  'wss://purplepag.es',
-  'wss://nos.lol',
-  'wss://relay.damus.io',
-  'wss://nostr.mom',
-];
 
 const PUBLISH_DEBOUNCE_MS = 1500;
 
@@ -95,13 +92,13 @@ export interface SusEntry {
   criteria?: number;
 }
 
-/** Result of the kind:3 follow probe for one author. */
+/** Result of the follow read for one author (profile-page path). */
 export interface FollowProbe {
   status: 'found' | 'emptyConfirmed' | 'inconclusive';
-  /** Newest kind:3 p-tag count (0 for emptyConfirmed, null when inconclusive). */
+  /** Follow count (0 for emptyConfirmed, null when inconclusive). */
   followCount: number | null;
-  /** Relays that answered with a clean EOSE (definitive answer). */
-  eosedRelays: number;
+  /** Independent reads that produced this verdict. */
+  reads: number;
 }
 
 export interface SusSpamRegistry {
@@ -111,36 +108,90 @@ export interface SusSpamRegistry {
 
 export const EMPTY_REGISTRY: SusSpamRegistry = { sus: {}, whitelist: [] };
 
-/** Current classification-rule version (per-relay kind:3 probe). */
-export const SUS_CRITERIA_VERSION = 3;
+/**
+ * Current classification-rule version (author-relay evidence read).
+ * Bumped 2026-12-02 (v5): v4 read the follow list through a helper that
+ * returned `[]` both for "no contact list" and for "the relays never
+ * answered", so every network hiccup turned into a spam verdict.
+ */
+export const SUS_CRITERIA_VERSION = 5;
 
 /**
- * Pure: evaluate the kind:3 probe.
- * - Any kind:3 → newest one wins; its p-tag count is the follow count.
- * - No kind:3 at all → only "0 follows" when at least
- *   MIN_CONFIRMING_RELAYS relays answered with a clean EOSE. Fewer clean
- *   answers means the relays were unreachable (timeouts/errors), NOT that
- *   the author follows nobody → inconclusive.
+ * How many independent empty follow reads confirm "0 follows". Each read must
+ * additionally be *conclusive* (see FollowRead) — an unanswered read never
+ * classifies anybody.
  */
-export function evaluateFollowProbe(
-  kind3Events: NostrEvent[],
-  perRelay: Record<string, { eosed: boolean }>
+export const MIN_CONFIRMING_READS = 2;
+
+/** Minimum relays with a clean answer before "no kind:3" counts. */
+export const MIN_AUTHORITATIVE_RELAYS = 2;
+
+/** Which relay set had to answer before a "0" is trusted. */
+export type FollowEvidenceSource = 'author-relays' | 'queried-relays';
+
+/** One read of an author's follow list, with the evidence behind it. */
+export interface FollowRead {
+  /** Follow count (0 when no contact list was returned). */
+  followCount: number;
+  /** Relays that were asked and whose answers count as evidence. */
+  authoritativeRelays: number;
+  /** How many of those answered with a clean EOSE (= they really looked). */
+  authoritativeEosed: number;
+  /**
+   * author-relays: the author's own relay list / observed relays (strict —
+   * ONE of them may be the only place their contact list lives, so every
+   * single one must answer).
+   * queried-relays: fallback for authors without a relay list (bots); a
+   * solid majority of our read/write + aggregator relays answering is
+   * enough, since the contact list of a real author is replicated there.
+   */
+  evidence: FollowEvidenceSource;
+}
+
+/**
+ * Pure: is a single read conclusive? A timeout means "we did not get to
+ * look", not "the author follows nobody".
+ */
+export function followReadIsConclusive(
+  read: FollowRead,
+  minAuthoritative: number = MIN_AUTHORITATIVE_RELAYS
+): boolean {
+  if (read.followCount > 0) return false;
+  if (read.authoritativeRelays < minAuthoritative) return false;
+  if (read.authoritativeEosed < minAuthoritative) return false;
+  if (read.evidence === 'author-relays') {
+    return read.authoritativeEosed === read.authoritativeRelays;
+  }
+  // Fallback: majority of the queried relays must have finished answering.
+  return read.authoritativeEosed * 2 >= read.authoritativeRelays;
+}
+
+/**
+ * Pure: evaluate consecutive follow reads.
+ * - Any read with follows → never sus (the profile would show them too).
+ * - At least `minReads` reads, all conclusive-empty → 0 follows → sus.
+ * - Anything else (no answer, too few relays, timeout) → inconclusive.
+ */
+export function evaluateFollowReads(
+  reads: readonly FollowRead[],
+  minReads: number = MIN_CONFIRMING_READS,
+  minAuthoritative: number = MIN_AUTHORITATIVE_RELAYS
 ): FollowProbe {
-  if (kind3Events.length > 0) {
-    const newest = [...kind3Events].sort(
-      (a, b) => (b.created_at ?? 0) - (a.created_at ?? 0)
-    )[0]!;
+  const withFollows = reads.filter(read => read.followCount > 0);
+  if (withFollows.length > 0) {
     return {
       status: 'found',
-      followCount: newest.tags.filter(t => t[0] === 'p').length,
-      eosedRelays: Object.values(perRelay).filter(r => r.eosed).length,
+      followCount: Math.max(...withFollows.map(read => read.followCount)),
+      reads: reads.length,
     };
   }
-  const eosedRelays = Object.values(perRelay).filter(r => r.eosed).length;
-  if (eosedRelays >= MIN_CONFIRMING_RELAYS) {
-    return { status: 'emptyConfirmed', followCount: 0, eosedRelays };
+  const conclusive = reads.filter(read =>
+    followReadIsConclusive(read, minAuthoritative)
+  );
+  if (reads.length >= minReads && conclusive.length === reads.length) {
+    return { status: 'emptyConfirmed', followCount: 0, reads: reads.length };
   }
-  return { status: 'inconclusive', followCount: null, eosedRelays };
+  return { status: 'inconclusive', followCount: null, reads: reads.length };
 }
 
 /** Pure: does this probe mark the author as a spam bot? */
@@ -531,13 +582,12 @@ export class SusSpamService extends Nip78EncryptedListService {
     this.schedulePublish();
   }
 
-  // ── Classification (async, per-relay kind:3 probe) ───────────
+  // ── Classification (async, profile-path follow read) ─────────
 
   /**
-   * Classify one author: per-relay kind:3 probe → sus when the newest
-   * contact list has 0 p-tags OR no contact list exists at all while
-   * >= MIN_CONFIRMING_RELAYS relays answered cleanly. Definitive results
-   * are memoized for PROBE_CACHE_MS; in-flight probes are shared.
+   * Classify one author: read their follow count the same way the profile
+   * page does. Sus when the count is 0 on every independent read. Definitive
+   * results are memoized for PROBE_CACHE_MS; in-flight probes are shared.
    */
   public async classify(pubkey: string): Promise<boolean> {
     if (!pubkey) return false;
@@ -590,7 +640,7 @@ export class SusSpamService extends Nip78EncryptedListService {
 
     const probe = await this.probeFollows(pubkey);
     const sus = probeMarksSus(probe);
-    // Inconclusive (too few clean relay answers) is NOT memoized — the next
+    // Inconclusive (too few independent reads) is NOT memoized — the next
     // load retries instead of hiding a real bot for PROBE_CACHE_MS.
     if (probe.status !== 'inconclusive') {
       this.probeCache.set(pubkey, { sus, at: Date.now() });
@@ -601,7 +651,7 @@ export class SusSpamService extends Nip78EncryptedListService {
       sus,
       probe: probe.status,
       followCount: probe.followCount,
-      eosedRelays: probe.eosedRelays,
+      reads: probe.reads,
     });
     return sus;
   }
@@ -618,52 +668,161 @@ export class SusSpamService extends Nip78EncryptedListService {
   }
 
   /**
-   * Relay set for the probe: user write + read relays, metadata indexers
-   * (purplepag.es etc. specialise in kind:3), plus a public safety net.
+   * Read the author's follow list with the evidence that makes a "0"
+   * trustworthy.
+   *
+   * Relay set, in order of authority:
+   *   1. relays we OBSERVED this author on (NDK outbox tracker — the note we
+   *      are reacting to actually arrived over them),
+   *   2. the author's own NIP-65 write relays (kind:10002),
+   *   3. bonus only: our own read/write relays + aggregators.
+   *
+   * A kind:3 from ANY relay is a definitive count. "No contact list" only
+   * counts when every relay that can speak for this author answered with a
+   * clean EOSE — a timeout there means we never got to look, which is NOT
+   * "follows nobody". That was the 2026-12-02 false-positive bug.
+   *
+   * Who is held accountable for a "0":
+   *   - 2+ authoritative relays (observed + NIP-65 write) → THEY decide. A
+   *     timeout on any of them blocks the verdict (sha's contact list lived
+   *     on exactly one such relay).
+   *   - fewer than that (bots have no relay list at all) → the whole queried
+   *     set (our read/write relays + aggregators) decides, and a majority
+   *     of it must have answered. A bot that sent us a note is indexed by
+   *     those relays, so their clean EOSE is real evidence; a real author's
+   *     contact list is found there (verified: "Islamic Economy" → 8
+   *     follows on our relays, both bots → 10/14 EOSE with no kind:3).
    */
-  private getProbeRelays(): string[] {
-    const relays = new Set<string>(PUBLIC_PROBE_RELAYS);
-    try {
-      const config = RelayConfig.getInstance();
-      for (const relay of config.getRelaysByType('write')) {
-        relays.add(relay.url);
-      }
-      for (const relay of config.getRelaysByType('read')) {
-        relays.add(relay.url);
-      }
-      for (const url of config.getMetadataRelays()) {
-        relays.add(url);
-      }
-    } catch {
-      // RelayConfig unavailable (non-DOM context) — public safety net only.
-    }
-    return Array.from(relays);
-  }
+  private async readFollowEvidence(pubkey: string): Promise<FollowRead> {
+    const authoritative = await this.getAuthoritativeRelays(pubkey);
+    const bonus = this.getBonusProbeRelays(authoritative);
+    const relays = [...authoritative, ...bonus];
 
-  /** Per-relay kind:3 probe with waitForAll (completeness over speed). */
-  private async probeFollows(pubkey: string): Promise<FollowProbe> {
+    if (relays.length === 0) {
+      return {
+        followCount: 0,
+        authoritativeRelays: 0,
+        authoritativeEosed: 0,
+        evidence: 'author-relays',
+      };
+    }
+
     const { events, perRelay } = await this.transport.fetchDirectPaged(
-      this.getProbeRelays(),
-      [{ authors: [pubkey], kinds: [3] }],
+      relays,
+      [{ authors: [pubkey], kinds: [3], limit: 5 }],
       {},
       PROBE_TIMEOUT_MS,
       'SusProbe',
       true
     );
-    const kind3 = events.filter(e => e.kind === 3 && e.pubkey === pubkey);
-    return evaluateFollowProbe(kind3, perRelay);
+
+    const kind3 = events
+      .filter(event => event.pubkey === pubkey && event.kind === 3)
+      .sort((a, b) => (b.created_at ?? 0) - (a.created_at ?? 0));
+    const newest = kind3[0];
+    const followCount = newest
+      ? newest.tags.filter(tag => tag[0] === 'p').length
+      : 0;
+
+    const hasAuthorRelays = authoritative.length >= MIN_AUTHORITATIVE_RELAYS;
+    const evidence = hasAuthorRelays ? authoritative : relays;
+    const evidenceEosed = evidence.filter(
+      url => perRelay[url]?.eosed === true
+    ).length;
+
+    return {
+      followCount,
+      authoritativeRelays: evidence.length,
+      authoritativeEosed: evidenceEosed,
+      evidence: hasAuthorRelays ? 'author-relays' : 'queried-relays',
+    };
+  }
+
+  /**
+   * Relays that are authoritative for this author: where we observed their
+   * events, plus their declared NIP-65 write relays. Empty when the author
+   * has neither — the read then falls back to the full queried relay set
+   * (see readFollowEvidence).
+   */
+  private async getAuthoritativeRelays(pubkey: string): Promise<string[]> {
+    const relays = new Set<string>();
+
+    for (const url of this.transport.getOutboxWriteRelays(pubkey)) {
+      if (url.startsWith('wss://') || url.startsWith('ws://')) relays.add(url);
+    }
+
+    try {
+      // Same resolver the profile/repost paths use (NIP-65 kind:10002).
+      const { UserService } = await import('./UserService');
+      for (const url of await UserService.getInstance().getAuthorWriteRelays(
+        pubkey
+      )) {
+        if (url.startsWith('wss://') || url.startsWith('ws://')) {
+          relays.add(url);
+        }
+      }
+    } catch {
+      // Relay-list lookup failed — the observed relays (if any) still count.
+    }
+
+    return Array.from(relays).slice(0, MAX_AUTHOR_RELAYS);
+  }
+
+  /**
+   * Extra relays that may hold a copy of the contact list. They can only ever
+   * CONFIRM follows (found > 0); they never count towards "no contact list"
+   * evidence, because a relay that merely answers EOSE without indexing the
+   * author proves nothing.
+   */
+  private getBonusProbeRelays(authoritative: readonly string[]): string[] {
+    const skip = new Set(authoritative);
+    const relays = new Set<string>();
+    try {
+      const config = RelayConfig.getInstance();
+      for (const relay of config.getRelaysByType('read')) {
+        relays.add(relay.url);
+      }
+      for (const relay of config.getRelaysByType('write')) {
+        relays.add(relay.url);
+      }
+      for (const url of config.getAggregatorRelays()) {
+        relays.add(url);
+      }
+    } catch {
+      // RelayConfig unavailable (non-DOM context) — author relays only.
+    }
+    return Array.from(relays).filter(url => !skip.has(url));
+  }
+
+  /**
+   * Two independent reads; both must be conclusive-empty before an author
+   * counts as "follows nobody".
+   */
+  private async probeFollows(pubkey: string): Promise<FollowProbe> {
+    const reads: FollowRead[] = [];
+    for (let attempt = 0; attempt < MIN_CONFIRMING_READS; attempt++) {
+      if (attempt > 0) {
+        await new Promise(resolve => setTimeout(resolve, PROBE_RETRY_MS));
+      }
+      const read = await this.readFollowEvidence(pubkey);
+      reads.push(read);
+      if (read.followCount > 0) break;
+    }
+    return evaluateFollowReads(reads);
   }
 
   // ── Migration (one-time, per-relay criteria) ─────────────────
 
   /**
-   * One-time migration to SUS_CRITERIA_VERSION: legacy registries were
-   * built under older rules that flagged legitimate users. Re-verifies
-   * every un-stamped entry with the new probe: positive evidence (0
-   * follows / confirmed empty) or an inconclusive probe keeps the entry
-   * and stamps it; only a FOUND contact list with follows drops it.
-   * Manual entries survive untouched; the cleaned registry is published
-   * so relay sync can't resurrect dropped entries from the remote copy.
+   * One-time migration to SUS_CRITERIA_VERSION: older rules flagged
+   * legitimate users (the "no kind:3 on relays that EOSE" false positive).
+   * Re-verifies every un-stamped entry through the profile-path read and
+   * keeps it ONLY on positive confirmation (0 follows). A failed read keeps
+   * the entry but leaves it stale, so the next load retries; a read with
+   * follows drops it. Dropped entries that carried a spam mute origin are
+   * unmuted again (a false positive must not stay muted).
+   * Manual entries survive untouched; the cleaned registry is published so
+   * relay sync can't resurrect dropped entries from the remote copy.
    * Fire-and-forget from the registry load paths.
    */
   public async migrateIfNeeded(): Promise<void> {
@@ -690,9 +849,13 @@ export class SusSpamService extends Nip78EncryptedListService {
             const pubkey = stale[cursor++]!;
             try {
               probes.set(pubkey, await this.probeFollows(pubkey));
-            } catch {
-              // Probe failure = inconclusive → keep (no positive evidence
-              // of a real follow list, so do not destroy user intent).
+            } catch (error) {
+              // Probe failure → keep the entry, do NOT stamp it: it stays
+              // stale and the next registry load re-verifies it.
+              diagLog('system', 'SusSpamService: migration probe failed', {
+                pubkey,
+                error: String(error),
+              });
             }
           }
         }
@@ -701,18 +864,20 @@ export class SusSpamService extends Nip78EncryptedListService {
 
       this.ensureCache();
       const dropped: string[] = [];
+      const unmuteTargets: string[] = [];
       for (const pubkey of stale) {
         const entry = this.cache.sus[pubkey];
         if (!entry || entry.manual) continue;
         const probe = probes.get(pubkey);
-        const keep =
-          !probe || probe.status === 'inconclusive' || probeMarksSus(probe);
-        if (keep) {
+        if (!probe) continue; // no verdict → stays stale, retried later
+        if (probeMarksSus(probe)) {
           entry.criteria = SUS_CRITERIA_VERSION;
-        } else {
-          delete this.cache.sus[pubkey];
-          dropped.push(pubkey);
+          continue;
         }
+        delete this.cache.sus[pubkey];
+        this.probeCache.delete(pubkey);
+        dropped.push(pubkey);
+        if (entry.muteAppliedAt !== undefined) unmuteTargets.push(pubkey);
       }
       this.persistLocal();
       if (dropped.length > 0) {
@@ -724,9 +889,55 @@ export class SusSpamService extends Nip78EncryptedListService {
           dropped: dropped.length,
           kept: Object.keys(this.cache.sus).length,
         });
+        if (unmuteTargets.length > 0) {
+          void this.unmuteDroppedFalsePositives(unmuteTargets);
+        }
       }
     } finally {
       this.migrating = false;
+    }
+  }
+
+  /**
+   * Undo the spam mutes of entries the migration dropped as false
+   * positives. Only touches mutes that actually exist; publishes detached.
+   */
+  private async unmuteDroppedFalsePositives(
+    pubkeys: readonly string[]
+  ): Promise<void> {
+    try {
+      const { MuteOrchestrator, getAllMutedUsers } = await import(
+        '../lists/mutes'
+      );
+      const muted = new Set(getAllMutedUsers());
+      const targets = pubkeys.filter(pk => muted.has(pk));
+      if (targets.length === 0) return;
+      const orchestrator = MuteOrchestrator.getInstance();
+      const unmuted: string[] = [];
+      for (const pubkey of targets) {
+        try {
+          await orchestrator.unmuteUserCompletely(pubkey);
+          unmuted.push(pubkey);
+        } catch (error) {
+          diagLog('lists', 'Sus-spam false-positive unmute FAILED', {
+            pubkey,
+            error: String(error),
+          });
+        }
+      }
+      if (unmuted.length === 0) return;
+      void orchestrator.publishToRelays().catch((error: unknown) =>
+        diagLog('lists', 'Sus-spam false-positive unmute publish FAILED', {
+          error: String(error),
+        })
+      );
+      diagLog('lists', 'Sus-spam false positives unmuted', {
+        unmuted: unmuted.length,
+      });
+    } catch (error) {
+      diagLog('lists', 'Sus-spam false-positive unmute skipped', {
+        error: String(error),
+      });
     }
   }
 

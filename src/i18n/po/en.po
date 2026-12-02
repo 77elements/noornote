@@ -1331,7 +1331,7 @@ msgstr "Failed to load messages"
 
 #: src/components/ui/NoteMenu.ts:708
 #: src/components/views/ConversationView.ts:1168
-#: src/lists/mutes.ts:2367
+#: src/lists/mutes.ts:2375
 msgid "Failed to mute user"
 msgstr "Failed to mute user"
 
@@ -1706,7 +1706,7 @@ msgstr "Save Draft"
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/lists/bookmarks.ts:5541
 #: src/lists/follows.ts:1861
-#: src/lists/mutes.ts:2000
+#: src/lists/mutes.ts:2008
 msgid "Saving..."
 msgstr "Saving..."
 
@@ -2264,8 +2264,8 @@ msgid "Thread muted"
 msgstr "Thread muted"
 
 #: src/components/ui/NoteMenu.ts:731
-#: src/lists/mutes.ts:1707
-#: src/lists/mutes.ts:2221
+#: src/lists/mutes.ts:1715
+#: src/lists/mutes.ts:2229
 msgid "Thread unmuted"
 msgstr "Thread unmuted"
 
@@ -8629,7 +8629,7 @@ msgstr[0] "<strong>%s</strong> follows %s user"
 msgstr[1] ""
 
 #: src/lists/follows.ts:2289
-#: src/lists/mutes.ts:2108
+#: src/lists/mutes.ts:2116
 msgid "🔒 Private"
 msgstr "🔒 Private"
 
@@ -8676,7 +8676,7 @@ msgstr "Bookmarks published successfully"
 msgid "Closed"
 msgstr "Closed"
 
-#: src/lists/mutes.ts:2143
+#: src/lists/mutes.ts:2151
 msgid "Content unavailable"
 msgstr "Content unavailable"
 
@@ -8745,7 +8745,7 @@ msgstr "Failed to load bookmarks"
 msgid "Failed to load follows"
 msgstr "Failed to load follows"
 
-#: src/lists/mutes.ts:1906
+#: src/lists/mutes.ts:1914
 msgid "Failed to load mute list"
 msgstr "Failed to load mute list"
 
@@ -8763,8 +8763,8 @@ msgstr "Failed to move member"
 
 #: src/lists/bookmarks.ts:5535
 #: src/lists/follows.ts:1852
-#: src/lists/mutes.ts:1584
-#: src/lists/mutes.ts:1994
+#: src/lists/mutes.ts:1592
+#: src/lists/mutes.ts:2002
 #: src/lists/tribes.ts:3269
 msgid "Failed to publish to relays"
 msgstr "Failed to publish to relays"
@@ -8782,25 +8782,25 @@ msgid "Failed to rename folder"
 msgstr "Failed to rename folder"
 
 #: src/lists/follows.ts:1966
-#: src/lists/mutes.ts:2084
+#: src/lists/mutes.ts:2092
 msgid "Failed to restore: %s"
 msgstr "Failed to restore: %s"
 
 #: src/lists/follows.ts:1872
-#: src/lists/mutes.ts:2010
+#: src/lists/mutes.ts:2018
 msgid "Failed to save"
 msgstr "Failed to save"
 
 #: src/lists/bookmarks.ts:5550
-#: src/lists/mutes.ts:1599
+#: src/lists/mutes.ts:1607
 #: src/lists/tribes.ts:3287
 msgid "Failed to save to file"
 msgstr "Failed to save to file"
 
 #: src/lists/bookmarks.ts:5517
 #: src/lists/follows.ts:1837
-#: src/lists/mutes.ts:1574
-#: src/lists/mutes.ts:1983
+#: src/lists/mutes.ts:1582
+#: src/lists/mutes.ts:1991
 #: src/lists/tribes.ts:3255
 msgid "Failed to sync from relays"
 msgstr "Failed to sync from relays"
@@ -8814,21 +8814,21 @@ msgstr "Failed to unfollow"
 msgid "Failed to unfollow user"
 msgstr "Failed to unfollow user"
 
-#: src/lists/mutes.ts:1715
-#: src/lists/mutes.ts:2230
+#: src/lists/mutes.ts:1723
+#: src/lists/mutes.ts:2238
 msgid "Failed to unmute thread"
 msgstr "Failed to unmute thread"
 
-#: src/lists/mutes.ts:1700
-#: src/lists/mutes.ts:2211
-#: src/lists/mutes.ts:2416
+#: src/lists/mutes.ts:1708
+#: src/lists/mutes.ts:2219
+#: src/lists/mutes.ts:2424
 msgid "Failed to unmute user"
 msgstr "Failed to unmute user"
 
 #: src/lists/bookmarks.ts:5436
 #: src/lists/follows.ts:1766
-#: src/lists/mutes.ts:1527
-#: src/lists/mutes.ts:1936
+#: src/lists/mutes.ts:1535
+#: src/lists/mutes.ts:1944
 #: src/lists/tribes.ts:3144
 msgid "Fetching from relays..."
 msgstr "Fetching from relays..."
@@ -8843,8 +8843,8 @@ msgstr "File is empty. Use \"Sync from Relays\" to restore your tribes."
 
 #: src/lists/bookmarks.ts:5670
 #: src/lists/follows.ts:1962
-#: src/lists/mutes.ts:1670
-#: src/lists/mutes.ts:2080
+#: src/lists/mutes.ts:1678
+#: src/lists/mutes.ts:2088
 #: src/lists/tribes.ts:3406
 msgid "File is identical to current list"
 msgstr "File is identical to current list"
@@ -8931,7 +8931,7 @@ msgid "Loading follows..."
 msgstr "Loading follows..."
 
 #: src/lists/mutes.ts:1331
-#: src/lists/mutes.ts:1839
+#: src/lists/mutes.ts:1847
 msgid "Loading mute list..."
 msgstr "Loading mute list..."
 
@@ -8949,10 +8949,10 @@ msgstr "Local bookmarks pushed to relays"
 msgid "Local follows pushed to relays"
 msgstr "Local follows pushed to relays"
 
-#: src/lists/mutes.ts:1560
-#: src/lists/mutes.ts:1657
-#: src/lists/mutes.ts:1968
-#: src/lists/mutes.ts:2067
+#: src/lists/mutes.ts:1568
+#: src/lists/mutes.ts:1665
+#: src/lists/mutes.ts:1976
+#: src/lists/mutes.ts:2075
 msgid "Local mutes pushed to relays"
 msgstr "Local mutes pushed to relays"
 
@@ -9026,21 +9026,21 @@ msgstr "Move bookmark"
 msgid "Moved to %s"
 msgstr "Moved to %s"
 
-#: src/lists/mutes.ts:1582
+#: src/lists/mutes.ts:1590
 msgid "Mute list published successfully"
 msgstr "Mute list published successfully"
 
-#: src/lists/mutes.ts:1991
+#: src/lists/mutes.ts:1999
 msgid "Mute List published successfully"
 msgstr "Mute List published successfully"
 
-#: src/lists/mutes.ts:1484
-#: src/lists/mutes.ts:1875
+#: src/lists/mutes.ts:1492
+#: src/lists/mutes.ts:1883
 msgid "Muted Threads"
 msgstr "Muted Threads"
 
-#: src/lists/mutes.ts:1444
-#: src/lists/mutes.ts:1863
+#: src/lists/mutes.ts:1452
+#: src/lists/mutes.ts:1871
 msgid "Muted Users"
 msgstr "Muted Users"
 
@@ -9072,11 +9072,11 @@ msgstr "No follows yet"
 msgid "No members added"
 msgstr "No members added"
 
-#: src/lists/mutes.ts:1397
+#: src/lists/mutes.ts:1405
 msgid "No Muted Content"
 msgstr "No Muted Content"
 
-#: src/lists/mutes.ts:1851
+#: src/lists/mutes.ts:1859
 msgid "No muted users or threads"
 msgstr "No muted users or threads"
 
@@ -9137,7 +9137,7 @@ msgstr "Please login to view tribes"
 msgid "Poll: %s"
 msgstr "Poll: %s"
 
-#: src/lists/mutes.ts:2387
+#: src/lists/mutes.ts:2395
 msgid "Profile of a user you have muted"
 msgstr "Profile of a user you have muted"
 
@@ -9147,16 +9147,16 @@ msgstr "Published to relays"
 
 #: src/lists/bookmarks.ts:5524
 #: src/lists/follows.ts:1846
-#: src/lists/mutes.ts:1580
-#: src/lists/mutes.ts:1989
+#: src/lists/mutes.ts:1588
+#: src/lists/mutes.ts:1997
 #: src/lists/tribes.ts:3264
 msgid "Publishing to relays..."
 msgstr "Publishing to relays..."
 
 #: src/lists/bookmarks.ts:5575
 #: src/lists/follows.ts:1904
-#: src/lists/mutes.ts:1623
-#: src/lists/mutes.ts:2034
+#: src/lists/mutes.ts:1631
+#: src/lists/mutes.ts:2042
 #: src/lists/tribes.ts:3319
 msgid "Reading from file..."
 msgstr "Reading from file..."
@@ -9206,7 +9206,7 @@ msgstr "Save to File"
 #: src/helpers/downloadMedia.ts:39
 #: src/lists/bookmarks.ts:5547
 #: src/lists/follows.ts:1869
-#: src/lists/mutes.ts:2007
+#: src/lists/mutes.ts:2015
 msgid "Saved successfully"
 msgstr "Saved successfully"
 
@@ -9214,11 +9214,11 @@ msgstr "Saved successfully"
 msgid "Saved to file"
 msgstr "Saved to file"
 
-#: src/lists/mutes.ts:1597
+#: src/lists/mutes.ts:1605
 msgid "Saved to local file"
 msgstr "Saved to local file"
 
-#: src/lists/mutes.ts:1590
+#: src/lists/mutes.ts:1598
 #: src/lists/tribes.ts:3278
 msgid "Saving to file..."
 msgstr "Saving to file..."
@@ -9279,7 +9279,7 @@ msgstr "This URL is already bookmarked"
 msgid "This user doesn't follow anyone yet"
 msgstr "This user doesn't follow anyone yet"
 
-#: src/lists/mutes.ts:1487
+#: src/lists/mutes.ts:1495
 msgid "Threads you muted to stop notifications from replies."
 msgstr "Threads you muted to stop notifications from replies."
 
@@ -9330,23 +9330,23 @@ msgstr "Unfollowed successfully (local)"
 msgid "Unfollowing..."
 msgstr "Unfollowing..."
 
-#: src/lists/mutes.ts:1432
-#: src/lists/mutes.ts:1472
-#: src/lists/mutes.ts:2391
+#: src/lists/mutes.ts:1440
+#: src/lists/mutes.ts:1480
+#: src/lists/mutes.ts:2399
 msgid "Unmute"
 msgstr "Unmute"
 
-#: src/lists/mutes.ts:1683
-#: src/lists/mutes.ts:2191
-#: src/lists/mutes.ts:2412
+#: src/lists/mutes.ts:1691
+#: src/lists/mutes.ts:2199
+#: src/lists/mutes.ts:2420
 msgid "User unmuted"
 msgstr "User unmuted"
 
-#: src/lists/mutes.ts:1398
+#: src/lists/mutes.ts:1406
 msgid "You haven't muted anyone or any threads yet."
 msgstr "You haven't muted anyone or any threads yet."
 
-#: src/lists/mutes.ts:2388
+#: src/lists/mutes.ts:2396
 msgid "You've muted %s."
 msgstr "You've muted %s."
 
@@ -12041,10 +12041,6 @@ msgstr ""
 "Mute every sender in this tab and delete their conversations? The mute list "
 "is published to your relays."
 
-#: src/components/views/MessagesView.ts:612
-msgid "No sus spam — senders with no follows land here"
-msgstr "No sus spam — senders with no follows land here"
-
 #: src/components/views/MessagesView.ts:682
 msgid "Spam"
 msgstr "Spam"
@@ -12103,6 +12099,10 @@ msgstr "What's new in v%s"
 #: src/components/search/SearchResultsView.ts:201
 msgid "Subscribe to #%s"
 msgstr "Subscribe to #%s"
+
+#: src/components/views/MessagesView.ts:612
+msgid "No spam DMs here"
+msgstr "No spam DMs here"
 
 #: src/addons/note-taking/NoteEditorModal.ts:368
 #: src/addons/note-taking/NoteEditorModal.ts:85
