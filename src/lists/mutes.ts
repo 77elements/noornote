@@ -1377,6 +1377,14 @@ export class MuteListView extends View {
         })
       );
 
+      // 7-day sweep: unmute spam mutes whose origin expired. Dynamic import
+      // keeps the service out of this module's eager dependency graph.
+      void import('../services/SusSpamService')
+        .then(m => m.SusSpamService.getInstance().recycleExpiredMuteOrigins())
+        .catch(() => {
+          // Sweep is best-effort — the list must render regardless.
+        });
+
       this.renderMuteList();
     } catch {
       this.renderError('Failed to load mute list. Please try again.');

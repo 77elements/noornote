@@ -1,18 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import type { FollowVerdict } from './FollowVerificationService';
+import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import {
+  MUTE_ORIGIN_TTL_DAYS,
+  MUTE_RECYCLE_COUNT,
+  MUTE_RECYCLE_THRESHOLD,
+  MIN_CONFIRMING_RELAYS,
   SUS_CAP,
   SUS_CRITERIA_VERSION,
-  SUS_TTL_DAYS,
-  MUTE_RECYCLE_THRESHOLD,
-  MUTE_RECYCLE_COUNT,
-  applyStrictMigration,
   capSus,
+  evaluateFollowProbe,
+  expiredMuteOrigins,
   mergeSusRegistries,
   pickRecyclableSusMutes,
-  pruneExpiredSus,
   privateSusMuteTargets,
-  verdictMarksSus,
+  probeMarksSus,
+  withoutMuteOrigins,
+  type FollowProbe,
   type SusSpamRegistry,
 } from './SusSpamService';
 
@@ -20,38 +23,106 @@ const NOW = 1_700_000_000_000;
 const DAY = 24 * 60 * 60 * 1000;
 
 const registry = (
-  sus: Record<string, { mutedAt: number; manual?: boolean; criteria?: number }>,
+  sus: Record<
+    string,
+    {
+      mutedAt: number;
+      muteAppliedAt?: number;
+      manual?: boolean;
+      criteria?: number;
+    }
+  >,
   whitelist: string[] = []
 ): SusSpamRegistry => ({ sus, whitelist });
 
-describe('pruneExpiredSus', () => {
-  it('keeps entries newer than the 14-day TTL', () => {
-    const { registry: out, pruned } = pruneExpiredSus(
-      registry({ a: { mutedAt: NOW - (SUS_TTL_DAYS - 1) * DAY } }),
-      NOW
+const kind3 = (createdAt: number, follows: number): NostrEvent => ({
+  id: `id-${createdAt}-${follows}`,
+  pubkey: 'b'.repeat(64),
+  created_at: createdAt,
+  kind: 3,
+  tags: Array.from({ length: follows }, (_, i) => [
+    'p',
+    `${i}`.padStart(64, '0'),
+  ]),
+  content: '',
+  sig: '',
+});
+
+const relays = (eosed: number, timedOut = 0) => {
+  const out: Record<string, { eosed: boolean }> = {};
+  for (let i = 0; i < eosed; i++) out[`wss://eose${i}`] = { eosed: true };
+  for (let i = 0; i < timedOut; i++)
+    out[`wss://timeout${i}`] = { eosed: false };
+  return out;
+};
+
+describe('evaluateFollowProbe', () => {
+  it('found: newest kind:3 wins and its p-tag count is the follow count', () => {
+    const probe = evaluateFollowProbe(
+      [kind3(100, 5), kind3(300, 2), kind3(200, 9)],
+      relays(3)
     );
-    expect(pruned).toEqual([]);
-    expect(out.sus['a']).toBeDefined();
+    expect(probe.status).toBe('found');
+    expect(probe.followCount).toBe(2);
   });
 
-  it('drops entries at and beyond the TTL boundary', () => {
-    const { registry: out, pruned } = pruneExpiredSus(
-      registry({
-        a: { mutedAt: NOW - SUS_TTL_DAYS * DAY },
-        b: { mutedAt: NOW - (SUS_TTL_DAYS + 5) * DAY },
-      }),
-      NOW
-    );
-    expect(pruned.sort()).toEqual(['a', 'b']);
-    expect(out.sus).toEqual({});
+  it('found: an empty contact list means 0 follows (sus)', () => {
+    const probe = evaluateFollowProbe([kind3(100, 0)], relays(0));
+    expect(probe).toMatchObject({ status: 'found', followCount: 0 });
+    expect(probeMarksSus(probe)).toBe(true);
   });
 
-  it('never touches the whitelist', () => {
-    const { registry: out } = pruneExpiredSus(
-      registry({ a: { mutedAt: NOW - 30 * DAY } }, ['a', 'b']),
-      NOW
-    );
-    expect(out.whitelist).toEqual(['a', 'b']);
+  it('found: a non-empty contact list is never sus', () => {
+    const probe = evaluateFollowProbe([kind3(100, 42)], relays(0));
+    expect(probeMarksSus(probe)).toBe(false);
+  });
+
+  it('emptyConfirmed: no kind:3 but >= 3 clean EOSE answers → 0 follows (sus)', () => {
+    const probe = evaluateFollowProbe([], relays(MIN_CONFIRMING_RELAYS));
+    expect(probe).toMatchObject({
+      status: 'emptyConfirmed',
+      followCount: 0,
+      eosedRelays: MIN_CONFIRMING_RELAYS,
+    });
+    expect(probeMarksSus(probe)).toBe(true);
+  });
+
+  it('inconclusive: fewer than 3 clean answers (timeouts) → never sus', () => {
+    const probe = evaluateFollowProbe([], relays(2, 6));
+    expect(probe).toMatchObject({ status: 'inconclusive', followCount: null });
+    expect(probeMarksSus(probe)).toBe(false);
+  });
+
+  it('inconclusive: all relays timed out → never sus', () => {
+    const probe = evaluateFollowProbe([], relays(0, 8));
+    expect(probe.status).toBe('inconclusive');
+    expect(probeMarksSus(probe)).toBe(false);
+  });
+});
+
+describe('probeMarksSus', () => {
+  const probe = (p: FollowProbe): FollowProbe => p;
+
+  it('marks emptyConfirmed and found(0)', () => {
+    expect(
+      probeMarksSus(
+        probe({ status: 'emptyConfirmed', followCount: 0, eosedRelays: 3 })
+      )
+    ).toBe(true);
+    expect(
+      probeMarksSus(probe({ status: 'found', followCount: 0, eosedRelays: 1 }))
+    ).toBe(true);
+  });
+
+  it('never marks found(n>0) or inconclusive', () => {
+    expect(
+      probeMarksSus(probe({ status: 'found', followCount: 1, eosedRelays: 1 }))
+    ).toBe(false);
+    expect(
+      probeMarksSus(
+        probe({ status: 'inconclusive', followCount: null, eosedRelays: 0 })
+      )
+    ).toBe(false);
   });
 });
 
@@ -120,6 +191,18 @@ describe('mergeSusRegistries', () => {
     expect(changed).toBe(true);
   });
 
+  it('carries the newest mute origin across devices', () => {
+    const local = registry({ a: { mutedAt: 100, muteAppliedAt: 500 } });
+    const { registry: out } = mergeSusRegistries(
+      local,
+      registry({
+        a: { mutedAt: 300, muteAppliedAt: 200 },
+      }) as unknown as Record<string, unknown>
+    );
+    expect(out.sus['a']?.mutedAt).toBe(300);
+    expect(out.sus['a']?.muteAppliedAt).toBe(500);
+  });
+
   it('unions the whitelist without duplicates', () => {
     const { registry: out, changed } = mergeSusRegistries(
       registry({}, ['a', 'b']),
@@ -152,88 +235,39 @@ describe('mergeSusRegistries', () => {
   });
 });
 
-describe('verdictMarksSus', () => {
-  const verdict = (v: FollowVerdict): FollowVerdict => v;
-
-  it('never marks an author who follows back', () => {
-    expect(
-      verdictMarksSus(
-        verdict({
-          status: 'follows',
-          followedAt: 1,
-          theirFollowCount: 5,
-        } as FollowVerdict)
-      )
-    ).toBe(false);
-  });
-
-  it('marks 0-follow non-follow-backs (spam bots)', () => {
-    expect(
-      verdictMarksSus(
-        verdict({
-          status: 'does-not-follow',
-          theirFollowCount: 0,
-        } as FollowVerdict)
-      )
-    ).toBe(true);
-  });
-
-  it('does NOT mark non-follow-backs with a follow list', () => {
-    expect(
-      verdictMarksSus(
-        verdict({
-          status: 'does-not-follow',
-          theirFollowCount: 42,
-        } as FollowVerdict)
-      )
-    ).toBe(false);
-  });
-
-  it('never marks unknown/no-event (kind:3 not on the queried relays ≠ follows nobody)', () => {
-    expect(
-      verdictMarksSus(
-        verdict({ status: 'unknown', reason: 'no-event' } as FollowVerdict)
-      )
-    ).toBe(false);
-  });
-
-  it('never marks fetch failures or stale snapshots (false-positive guard)', () => {
-    for (const reason of [
-      'no-write-relays',
-      'timeout',
-      'error',
-      'stale',
-    ] as const) {
-      expect(
-        verdictMarksSus(verdict({ status: 'unknown', reason } as FollowVerdict))
-      ).toBe(false);
-    }
-  });
-});
-
 describe('pickRecyclableSusMutes', () => {
-  it('returns the OLDEST muted registry entries first', () => {
+  it('returns the OLDEST mute origins first', () => {
     const input = registry({
-      old1: { mutedAt: 100 },
-      old2: { mutedAt: 200 },
-      new1: { mutedAt: 300 },
-      new2: { mutedAt: 400 },
+      old1: { mutedAt: 1, muteAppliedAt: 100 },
+      old2: { mutedAt: 2, muteAppliedAt: 200 },
+      new1: { mutedAt: 3, muteAppliedAt: 300 },
+      new2: { mutedAt: 4, muteAppliedAt: 400 },
     });
     const muted = new Set(Object.keys(input.sus));
     expect(pickRecyclableSusMutes(input, muted, 2)).toEqual(['old1', 'old2']);
   });
 
   it('never picks real user mutes that are not in the registry', () => {
-    const input = registry({ sus1: { mutedAt: 100 } });
+    const input = registry({ sus1: { mutedAt: 1, muteAppliedAt: 100 } });
     expect(pickRecyclableSusMutes(input, new Set(['realmute']), 100)).toEqual(
       []
     );
   });
 
-  it('skips registry entries that are not (any more) muted', () => {
+  it('never picks entries without a mute origin (manual / classified only)', () => {
     const input = registry({
-      mutedOld: { mutedAt: 100 },
-      flaggedOnly: { mutedAt: 50 }, // flagged but never muted — must not burn a slot
+      manual: { mutedAt: 1, manual: true },
+      classified: { mutedAt: 2 },
+      spamMuted: { mutedAt: 3, muteAppliedAt: 300 },
+    });
+    const muted = new Set(Object.keys(input.sus));
+    expect(pickRecyclableSusMutes(input, muted, 100)).toEqual(['spamMuted']);
+  });
+
+  it('skips mute origins whose pubkey is no longer muted', () => {
+    const input = registry({
+      mutedOld: { mutedAt: 1, muteAppliedAt: 100 },
+      unmuted: { mutedAt: 2, muteAppliedAt: 50 },
     });
     expect(pickRecyclableSusMutes(input, new Set(['mutedOld']), 2)).toEqual([
       'mutedOld',
@@ -243,7 +277,10 @@ describe('pickRecyclableSusMutes', () => {
   it('caps at the requested count', () => {
     const input = registry(
       Object.fromEntries(
-        Array.from({ length: 150 }, (_, i) => [`pk${i}`, { mutedAt: i }])
+        Array.from({ length: 150 }, (_, i) => [
+          `pk${i}`,
+          { mutedAt: i, muteAppliedAt: i },
+        ])
       )
     );
     const muted = new Set(Object.keys(input.sus));
@@ -256,77 +293,60 @@ describe('pickRecyclableSusMutes', () => {
   });
 });
 
-describe('applyStrictMigration', () => {
-  const verdict = (v: FollowVerdict): FollowVerdict => v;
-
-  it('keeps only entries with positive evidence (found kind:3 + 0 follows)', () => {
+describe('expiredMuteOrigins', () => {
+  it('returns origins at and beyond the 7-day boundary', () => {
     const input = registry({
-      bot: { mutedAt: 100 },
-      legit: { mutedAt: 200 },
-      legit2: { mutedAt: 300 },
+      fresh: {
+        mutedAt: 1,
+        muteAppliedAt: NOW - (MUTE_ORIGIN_TTL_DAYS - 1) * DAY,
+      },
+      atBoundary: {
+        mutedAt: 2,
+        muteAppliedAt: NOW - MUTE_ORIGIN_TTL_DAYS * DAY,
+      },
+      older: {
+        mutedAt: 3,
+        muteAppliedAt: NOW - (MUTE_ORIGIN_TTL_DAYS + 5) * DAY,
+      },
     });
-    const { registry: out, dropped } = applyStrictMigration(input, {
-      bot: verdict({
-        status: 'does-not-follow',
-        theirFollowCount: 0,
-      } as FollowVerdict),
-      legit: verdict({
-        status: 'follows',
-        theirFollowCount: 5,
-      } as FollowVerdict),
-      legit2: verdict({
-        status: 'does-not-follow',
-        theirFollowCount: 42,
-      } as FollowVerdict),
-    });
-    expect(Object.keys(out.sus)).toEqual(['bot']);
-    expect(dropped.sort()).toEqual(['legit', 'legit2']);
+    expect(expiredMuteOrigins(input, NOW).sort()).toEqual([
+      'atBoundary',
+      'older',
+    ]);
   });
 
-  it('drops entries with no verdict and unknown verdicts (no positive evidence)', () => {
-    const input = registry({ a: { mutedAt: 1 }, b: { mutedAt: 2 } });
-    const { registry: out, dropped } = applyStrictMigration(input, {
-      b: verdict({ status: 'unknown', reason: 'no-event' } as FollowVerdict),
-    });
-    expect(out.sus).toEqual({});
-    expect(dropped.sort()).toEqual(['a', 'b']);
-  });
-
-  it('never drops manual entries (explicit user intent)', () => {
+  it('never expires entries without a mute origin (classification only)', () => {
     const input = registry({
       manual: { mutedAt: 1, manual: true },
-      auto: { mutedAt: 2 },
+      classified: { mutedAt: 2 },
     });
-    const { registry: out, dropped } = applyStrictMigration(input, {});
-    expect(Object.keys(out.sus)).toEqual(['manual']);
-    expect(dropped).toEqual(['auto']);
+    expect(expiredMuteOrigins(input, NOW)).toEqual([]);
   });
 
-  it('never touches the whitelist', () => {
-    const input = registry({ a: { mutedAt: 1 } }, ['a', 'b']);
-    const { registry: out } = applyStrictMigration(input, {});
-    expect(out.whitelist).toEqual(['a', 'b']);
+  it('the TTL is 7 days', () => {
+    expect(MUTE_ORIGIN_TTL_DAYS).toBe(7);
   });
+});
 
-  it('stamps surviving entries with the criteria version', () => {
-    const input = registry({ a: { mutedAt: 1 } });
-    const { registry: out } = applyStrictMigration(input, {
-      a: verdict({
-        status: 'does-not-follow',
-        theirFollowCount: 0,
-      } as FollowVerdict),
-    });
-    expect(out.sus['a']?.criteria).toBe(SUS_CRITERIA_VERSION);
-  });
-
-  it('keeps already-validated entries without re-verifying (no verdict needed)', () => {
+describe('withoutMuteOrigins', () => {
+  it('drops only the mute origin, keeping the classification', () => {
     const input = registry({
-      fresh: { mutedAt: 1, criteria: SUS_CRITERIA_VERSION },
-      legacy: { mutedAt: 2 },
+      a: { mutedAt: 1, muteAppliedAt: 100, criteria: SUS_CRITERIA_VERSION },
+      b: { mutedAt: 2, muteAppliedAt: 200 },
     });
-    const { registry: out, dropped } = applyStrictMigration(input, {});
-    expect(out.sus['fresh']).toBeDefined();
-    expect(dropped).toEqual(['legacy']);
+    const out = withoutMuteOrigins(input, ['a']);
+    expect(out.sus['a']).toEqual({
+      mutedAt: 1,
+      criteria: SUS_CRITERIA_VERSION,
+    });
+    expect(out.sus['a']?.muteAppliedAt).toBeUndefined();
+    expect(out.sus['b']?.muteAppliedAt).toBe(200);
+  });
+
+  it('never touches the whitelist and returns the input for an empty list', () => {
+    const input = registry({ a: { mutedAt: 1 } }, ['a']);
+    expect(withoutMuteOrigins(input, [])).toBe(input);
+    expect(withoutMuteOrigins(input, ['a']).whitelist).toEqual(['a']);
   });
 });
 
