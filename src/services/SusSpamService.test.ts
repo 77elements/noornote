@@ -6,15 +6,18 @@ import {
   MIN_CONFIRMING_READS,
   SUS_CAP,
   SUS_CRITERIA_VERSION,
+  SUS_ENTRY_TTL_DAYS,
   capSus,
   evaluateFollowReads,
   expiredMuteOrigins,
+  expiredSusEntries,
   followReadIsConclusive,
   mergeSusRegistries,
   pickRecyclableSusMutes,
   privateSusMuteTargets,
   probeMarksSus,
   withoutMuteOrigins,
+  withoutSusEntries,
   type FollowProbe,
   type FollowRead,
   type SusSpamRegistry,
@@ -436,6 +439,63 @@ describe('withoutMuteOrigins', () => {
     const input = registry({ a: { mutedAt: 1 } }, ['a']);
     expect(withoutMuteOrigins(input, [])).toBe(input);
     expect(withoutMuteOrigins(input, ['a']).whitelist).toEqual(['a']);
+  });
+});
+
+describe('expiredSusEntries', () => {
+  it('returns classifications at and beyond the 7-day boundary', () => {
+    const input = registry({
+      fresh: { mutedAt: NOW - (SUS_ENTRY_TTL_DAYS - 1) * DAY },
+      atBoundary: { mutedAt: NOW - SUS_ENTRY_TTL_DAYS * DAY },
+      older: { mutedAt: NOW - (SUS_ENTRY_TTL_DAYS + 5) * DAY },
+    });
+    expect(expiredSusEntries(input, new Set(), NOW).sort()).toEqual([
+      'atBoundary',
+      'older',
+    ]);
+  });
+
+  it('never prunes an author that is still muted (mute stamp must survive)', () => {
+    const input = registry({
+      mutedOld: { mutedAt: NOW - 30 * DAY, muteAppliedAt: NOW - 30 * DAY },
+      unmutedOld: { mutedAt: NOW - 30 * DAY },
+    });
+    expect(expiredSusEntries(input, new Set(['mutedOld']), NOW)).toEqual([
+      'unmutedOld',
+    ]);
+  });
+
+  it('prunes manual entries too — only the whitelist is forever', () => {
+    const input = registry(
+      { manualOld: { mutedAt: NOW - 30 * DAY, manual: true } },
+      ['manualOld']
+    );
+    expect(expiredSusEntries(input, new Set(), NOW)).toEqual(['manualOld']);
+    expect(input.whitelist).toEqual(['manualOld']);
+  });
+
+  it('the TTL is 7 days', () => {
+    expect(SUS_ENTRY_TTL_DAYS).toBe(7);
+  });
+});
+
+describe('withoutSusEntries', () => {
+  it('drops whole classifications, keeps the rest and the whitelist', () => {
+    const input = registry(
+      {
+        a: { mutedAt: 1, criteria: SUS_CRITERIA_VERSION },
+        b: { mutedAt: 2, manual: true },
+      },
+      ['c']
+    );
+    const out = withoutSusEntries(input, ['a']);
+    expect(Object.keys(out.sus)).toEqual(['b']);
+    expect(out.whitelist).toEqual(['c']);
+  });
+
+  it('returns the input for an empty list', () => {
+    const input = registry({ a: { mutedAt: 1 } });
+    expect(withoutSusEntries(input, [])).toBe(input);
   });
 });
 

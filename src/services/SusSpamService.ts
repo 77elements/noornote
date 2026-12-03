@@ -17,8 +17,10 @@
  * author they do not index (2026-12-02 false positive — sha follows 103, but
  * only one relay carried the contact list while 12 others answered empty).
  *
- * The classification NEVER expires: an entry stays in the Sus tab until the
- * user says "Not spam" (whitelist) or empties the tab ("Delete & mute all").
+ * Classifications are pruned after SUS_ENTRY_TTL_DAYS (7) — spam npubs are
+ * single-use, so old entries are worthless. Pruning never touches an author
+ * who is still muted (the mute-origin sweep unmutes those first) and never
+ * touches the whitelist. Manual "Mark as spam" entries expire like any other.
  *
  * Registry: Record<pubkey, SusEntry> (mutedAt = when classified,
  * muteAppliedAt = when the user muted it via "Delete & mute all", manual
@@ -30,8 +32,9 @@
  * Mute origin / recycling: only entries carrying muteAppliedAt are ever
  * recycled (unmuted) — manual mutes never enter the registry. Origins
  * expire after MUTE_ORIGIN_TTL_DAYS (7) or when the mute list reaches
- * MUTE_RECYCLE_THRESHOLD (1000). The classification itself survives
- * recycling; only the mute-origin stamp is dropped.
+ * MUTE_RECYCLE_THRESHOLD (1000). Classifications themselves expire after
+ * SUS_ENTRY_TTL_DAYS (7) and are capped at SUS_CAP (oldest first); the
+ * whitelist is never pruned.
  *
  * @service SusSpamService
  * @purpose Spam-bot author registry, cross-device-synced
@@ -59,6 +62,13 @@ export const MUTE_RECYCLE_COUNT = 100;
 /** Spam mute origins (muteAppliedAt) expire after this many days. */
 export const MUTE_ORIGIN_TTL_DAYS = 7;
 
+/**
+ * Sus classifications (mutedAt) expire after this many days. Spam npubs are
+ * single-use throwaways — keeping them forever only bloats the NIP-78 event.
+ * An entry is only pruned once its author is no longer muted.
+ */
+export const SUS_ENTRY_TTL_DAYS = 7;
+
 /** Per-probe relay budget (waitForAll: slow relays burn the full budget). */
 const PROBE_TIMEOUT_MS = 5000;
 /** Pause between the two independent follow reads. */
@@ -81,7 +91,7 @@ export interface SusEntry {
    * mutes never carry it. Cleared when recycled; the classification stays.
    */
   muteAppliedAt?: number;
-  /** Set by manual "Mark as spam" — explicit user intent, never dropped by the migration sweep. */
+  /** Set by manual "Mark as spam" — explicit user intent, so the criteria-migration sweep never drops it. The 7-day TTL prune applies to every entry. */
   manual?: boolean;
   /**
    * SUS_CRITERIA_VERSION this entry was validated under. Absent = legacy
@@ -286,6 +296,40 @@ export function withoutMuteOrigins(
 }
 
 /**
+ * Pure: classifications older than SUS_ENTRY_TTL_DAYS. Authors that are
+ * STILL muted are excluded — the mute-origin sweep unmutes them first, so a
+ * prune never orphans a mute stamp. Manual entries expire like any other;
+ * the whitelist is not part of `sus` and is never returned.
+ */
+export function expiredSusEntries(
+  registry: SusSpamRegistry,
+  mutedPubkeys: ReadonlySet<string>,
+  now: number = Date.now()
+): string[] {
+  const cutoff = now - SUS_ENTRY_TTL_DAYS * 24 * 60 * 60 * 1000;
+  return Object.keys(registry.sus).filter(pubkey => {
+    const entry = registry.sus[pubkey];
+    if (!entry) return false;
+    if (entry.mutedAt > cutoff) return false;
+    return !mutedPubkeys.has(pubkey);
+  });
+}
+
+/** Pure: drop whole sus classifications (TTL prune / cap). */
+export function withoutSusEntries(
+  registry: SusSpamRegistry,
+  pubkeys: readonly string[]
+): SusSpamRegistry {
+  if (pubkeys.length === 0) return registry;
+  const drop = new Set(pubkeys);
+  const sus: Record<string, SusEntry> = {};
+  for (const [pubkey, entry] of Object.entries(registry.sus)) {
+    if (!drop.has(pubkey)) sus[pubkey] = entry;
+  }
+  return { sus, whitelist: [...registry.whitelist] };
+}
+
+/**
  * Pure: sanitize + merge a remote registry into the local one.
  * LWW per sus entry (newer mutedAt wins); whitelist = union. Unknown
  * shapes are skipped (never throw on relay data).
@@ -443,7 +487,7 @@ export class SusSpamService extends Nip78EncryptedListService {
     }
   }
 
-  /** Is this author currently flagged as sus? The classification never expires. */
+  /** Is this author currently flagged as sus? Classifications expire after SUS_ENTRY_TTL_DAYS. */
   public isSus(pubkey: string): boolean {
     this.ensureCache();
     return this.cache.sus[pubkey] !== undefined;
@@ -465,7 +509,7 @@ export class SusSpamService extends Nip78EncryptedListService {
     return this.getCachedProbe(pubkey) === null;
   }
 
-  /** All current sus pubkeys (never expires). */
+  /** All current sus pubkeys (pruned after SUS_ENTRY_TTL_DAYS, capped at SUS_CAP). */
   public getSusPubkeys(): string[] {
     this.ensureCache();
     return Object.keys(this.cache.sus);
@@ -563,6 +607,49 @@ export class SusSpamService extends Nip78EncryptedListService {
     this.cache = next;
     this.persistLocal();
     this.schedulePublish();
+  }
+
+  /**
+   * Drop whole sus classifications (7-day TTL or cap). The whitelist is
+   * never touched; a dropped author is simply re-probed if they write again.
+   */
+  private dropSusEntries(
+    pubkeys: readonly string[],
+    reason: 'ttl' | 'cap'
+  ): void {
+    if (pubkeys.length === 0) return;
+    this.ensureCache();
+    const next = withoutSusEntries(this.cache, pubkeys);
+    if (Object.keys(next.sus).length === Object.keys(this.cache.sus).length) {
+      return;
+    }
+    this.cache = next;
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    this.schedulePublish();
+    diagLog('system', 'SusSpamService: sus entries dropped', {
+      reason,
+      dropped: pubkeys.length,
+      count: Object.keys(this.cache.sus).length,
+    });
+  }
+
+  /**
+   * Enforce SUS_CAP (oldest classifications first). Also applied after a
+   * relay merge, where `capSus` in `markSus` never runs.
+   */
+  private enforceSusCap(): void {
+    this.ensureCache();
+    const capped = capSus(this.cache);
+    if (capped.dropped.length === 0) return;
+    this.cache = capped.registry;
+    this.persistLocal();
+    this.eventBus.emit('sus-spam:changed');
+    this.schedulePublish();
+    diagLog('system', 'SusSpamService: sus cap applied', {
+      dropped: capped.dropped.length,
+      count: Object.keys(this.cache.sus).length,
+    });
   }
 
   /** "Not spam": author moves to the whitelist, comments reappear. */
@@ -941,26 +1028,30 @@ export class SusSpamService extends Nip78EncryptedListService {
     }
   }
 
-  // ── Mute-origin recycling (7 days / 1000 mutes) ──────────────
+  // ── Registry maintenance (7 days / 1000 entries) ─────────────
 
   /**
-   * 7-day sweep, fired when the mute list loads: unmute every spam mute
-   * whose mute origin is older than MUTE_ORIGIN_TTL_DAYS and drop the
-   * stamp. Only muteAppliedAt entries are touched — manual mutes never
-   * carry the stamp. The classification entry survives; the mute list is
-   * published detached.
+   * Sweep fired when the mute list / notifications / DMs load:
+   *   1. unmute every spam mute whose origin is older than
+   *      MUTE_ORIGIN_TTL_DAYS and drop the stamp (manual mutes never carry
+   *      it) — the mute list is published detached;
+   *   2. prune sus classifications older than SUS_ENTRY_TTL_DAYS that are no
+   *      longer muted (manual entries included; the whitelist is untouched);
+   *   3. enforce SUS_CAP, oldest classifications first.
+   * Step 1 runs first so step 2 never orphans a mute-origin stamp.
+   * @returns number of recycled (unmuted) spam mutes.
    */
   public async recycleExpiredMuteOrigins(): Promise<number> {
     if (this.recycling) return 0;
     this.recycling = true;
     try {
       this.ensureCache();
-      const expired = expiredMuteOrigins(this.cache);
-      if (expired.length === 0) return 0;
-
       const { MuteOrchestrator, getAllMutedUsers } = await import(
         '../lists/mutes'
       );
+
+      // 1. Recycle expired spam-mute origins.
+      const expired = expiredMuteOrigins(this.cache);
       const muted = new Set(getAllMutedUsers());
       const targets = expired.filter(pk => muted.has(pk));
 
@@ -969,40 +1060,54 @@ export class SusSpamService extends Nip78EncryptedListService {
       const stale = expired.filter(pk => !muted.has(pk));
       if (stale.length > 0) this.clearMuteOrigins(stale);
 
-      if (targets.length === 0) return 0;
-
-      const orchestrator = MuteOrchestrator.getInstance();
-      const recycled: string[] = [];
-      for (const pubkey of targets) {
-        try {
-          await orchestrator.unmuteUserCompletely(pubkey);
-          recycled.push(pubkey);
-        } catch (error) {
-          diagLog('lists', 'Sus-spam mute-origin recycle FAILED', {
-            pubkey,
-            error: String(error),
+      let recycledCount = 0;
+      if (targets.length > 0) {
+        const orchestrator = MuteOrchestrator.getInstance();
+        const recycled: string[] = [];
+        for (const pubkey of targets) {
+          try {
+            await orchestrator.unmuteUserCompletely(pubkey);
+            recycled.push(pubkey);
+          } catch (error) {
+            diagLog('lists', 'Sus-spam mute-origin recycle FAILED', {
+              pubkey,
+              error: String(error),
+            });
+          }
+        }
+        if (recycled.length > 0) {
+          this.clearMuteOrigins(recycled);
+          recycledCount = recycled.length;
+          void orchestrator
+            .publishToRelays()
+            .then(() =>
+              diagLog('lists', 'Sus-spam recycled mute list published', {
+                recycled: recycled.length,
+              })
+            )
+            .catch((error: unknown) =>
+              diagLog('lists', 'Sus-spam recycled mute list publish FAILED', {
+                error: String(error),
+              })
+            );
+          diagLog('lists', 'Sus-spam mute origins recycled (7 days)', {
+            recycled: recycled.length,
           });
         }
       }
-      if (recycled.length === 0) return 0;
 
-      this.clearMuteOrigins(recycled);
-      void orchestrator
-        .publishToRelays()
-        .then(() =>
-          diagLog('lists', 'Sus-spam recycled mute list published', {
-            recycled: recycled.length,
-          })
-        )
-        .catch((error: unknown) =>
-          diagLog('lists', 'Sus-spam recycled mute list publish FAILED', {
-            error: String(error),
-          })
-        );
-      diagLog('lists', 'Sus-spam mute origins recycled (7 days)', {
-        recycled: recycled.length,
-      });
-      return recycled.length;
+      // 2. Prune expired classifications (never while still muted — re-read
+      //    the mute list AFTER the unmutes above).
+      const stillMuted = new Set(getAllMutedUsers());
+      const expiredEntries = expiredSusEntries(this.cache, stillMuted);
+      if (expiredEntries.length > 0) {
+        this.dropSusEntries(expiredEntries, 'ttl');
+      }
+
+      // 3. Enforce the cap (oldest classifications first).
+      this.enforceSusCap();
+
+      return recycledCount;
     } finally {
       this.recycling = false;
     }
@@ -1088,7 +1193,11 @@ export class SusSpamService extends Nip78EncryptedListService {
     if (!remote) return;
 
     const { registry, changed } = mergeSusRegistries(this.cache, remote);
-    if (!changed) return;
+    if (!changed) {
+      // A peer may still push the local set above SUS_CAP.
+      this.enforceSusCap();
+      return;
+    }
 
     this.cache = registry;
     this.persistLocal();
@@ -1096,6 +1205,7 @@ export class SusSpamService extends Nip78EncryptedListService {
     diagLog('system', 'SusSpamService synced from relays', {
       count: Object.keys(this.cache.sus).length,
     });
+    this.enforceSusCap();
     void this.migrateIfNeeded();
   }
 
