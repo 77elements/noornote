@@ -134,7 +134,12 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // and belongs to that object's dependency chain. Total boot intervals
   // track the relay pool size — the budget is an upper bound; the real
   // leak detectors are the per-pattern caps.
-  maxIntervals: 100,
+  // 2026-12-03: raised 100 → 130. Live guard run measured 117 active
+  // intervals with ~58 connected relays (2 × pool + prune): the watchdog
+  // cap assumed ≤ 50 connected relays, but real-world accounts sit above
+  // that. Watchdogs are cleared on relay disconnect (not a leak); the
+  // per-pattern cap tracks the same scaling.
+  maxIntervals: 130,
   knownIntervalOrigins: [
     {
       pattern: 'main.ts',
@@ -155,8 +160,9 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
         'NDKRelayConnectivity) + the single pool prune (12 s, ' +
         'singleton-guarded). Created inside the boot connect chain → ' +
         'attributed to the app caller frame; cleared on relay disconnect. ' +
-        'Cap ≈ 2 × pool (≤ 50 connected) + prune.',
-      max: 100,
+        'Cap ≈ 2 × pool (≤ 60 connected) + prune — scaled with the ' +
+        'global budget on 2026-12-03 (live run: 117 active, ~58 relays).',
+      max: 130,
     },
     {
       pattern: 'BtcPriceSidebarWidget',

@@ -24,7 +24,7 @@ interface WhatsNewCategory {
 /** The big feature of the CURRENT release — promotional tone. */
 // i18n-ok (release marketing text, English only)
 const HIGHLIGHT =
-  'Feed pagination has been rebuilt from the ground up: NoorNote now fills your timeline with a more resilient, cursor-based fetch pipeline and never stalls below a short first screen.';
+  "A brand-new fully customizable interface with smart activity management. It loads only what you choose to use. Features you don't need stay completely off: no RAM, no relay traffic, no background activity.";
 
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
@@ -32,26 +32,43 @@ const RELEASE: {
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '1.9.15',
-  date: 'November 2026',
+  version: '2.0.0',
+  date: 'December 2026',
   categories: [
     {
-      title: 'Feed engine', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      title: 'The new NoorNote', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Reworked initial feed query shape: cursor-based pagination with oversampled request limits and post-filter page slicing, replacing the previous time-windowed first page.',
-        'Background feed refresh window extended to 10s for slow relay responses.',
+        "Completely redesigned app: a brand-new, fully customizable interface where every feature is an object you can show, hide or rearrange into workspaces. NoorNote loads only what you choose to use. Features you don't need stay completely off: no RAM, no relay traffic, no background activity. New composer, unified controls, hide/unhide animations and a fresh theme lineup with Sorbet Sunrise as the new default.",
       ],
     },
     {
-      title: 'Pagination reliability', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      title: 'New features', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Scroll pagination now re-validates the load trigger after every page, eliminating stalls on pages shorter than the viewport; bounded terminal latch for exhausted cursors.',
+        'Reply to reactions: comment threads directly on reaction emojis (NIP-22).',
+        'Suspected Spam tab: spam bots are auto-detected, can be muted with one tap ("Not spam" whitelists) and cleared in bulk.',
+        'Faces: profile recognition returns as a built-in object (formerly an addon).',
+        'New themes: Sorbet Sunrise (default), Ember Noir, Petrol Bloom, Sea Salt, Orchid Cream, Perfume Drift, applied before first paint with no color flash on start.',
+        'Relay list consent: NoorNote asks before adopting a relay list published by another client.',
+        "Profile badges (NIP-58) are now rendered with their issuer's name.",
+        'A few more accounts added for the welcome timeline.',
       ],
     },
     {
-      title: 'Interface', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      title: 'Improvements', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Visually-hidden page headings; inactive tab color aligned to the interactive palette token.',
+        'Bookmarks resolve faster via relay hints; mention chips self-heal with fresh profile data.',
+        'Smarter follows view: progressive loading, cached mutual checks, reworked sorting and private petnames setting.',
+
+        'Mini live stream player resumes where you left off after an app reload.',
+        'Wallet widget shows the live wallet connection state.',
+      ],
+    },
+    {
+      title: 'Bug fixes', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      items: [
+        'Fixed: NIP-46 signer publishing storms; relay list pollution; desktop white screen on reload.',
+        'Fixed: playlist playback reliability; oversized videos breaking the timeline layout; modal sizing and centering.',
+        'Fixed: hashtag search subscribe button, self-repost hiding (timeline only), toasts in light themes.',
       ],
     },
   ],
