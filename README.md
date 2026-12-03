@@ -118,14 +118,22 @@ xattr -cr /Applications/Noornote.app
 
 <table>
   <tr>
-    <td><img src="https://image.nostr.build/33ba14d4478a2014e725fb1508abc912d21e15656cda3bbd630642f870329b8b.png" alt="Welcome Page"></td>
-    <td><img src="https://image.nostr.build/fb151877c4f97a912a7d50da560715a95215fd2f01fe03f9541cd7fde4e411fe.png" alt="Timeline"></td>
-    <td><img src="https://image.nostr.build/76f06ea53995e7ee920648f7cff6cbc8003be9481f5594bbe806ef41b062f74a.png" alt="Notifications"></td>
-    <td><img src="https://image.nostr.build/9f957b8ac0ff651cd26a626ad41f3019589587b5216686486beca7398a84aff9.png" alt="Profile"></td>
+    <td><img src="https://mslmdvlpmnt.com/img/noornote/01-start-view-desktop.webp" alt="Start View"></td>
+    <td><img src="https://mslmdvlpmnt.com/img/noornote/02-start-view-desktop.webp" alt="Start View"></td>
   </tr>
   <tr>
-    <td><img src="https://image.nostr.build/25344de4008899f03cfe3f19ed16891f44a1a122ddbaaa0d8506e518bc91232e.png" alt="Thread"></td>
-    <td><img src="https://image.nostr.build/dcaa8f478eef78d69613c52db0ae4a2cb9a89c870f372ebf0c87eed9841e61a8.png" alt="Themes"></td>
+    <td><img src="https://mslmdvlpmnt.com/img/noornote/03-tl-view-desktop.webp" alt="Timeline"></td>
+    <td><img src="https://mslmdvlpmnt.com/img/noornote/05-av-view-desktop.webp" alt="Articles"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="https://mslmdvlpmnt.com/img/noornote/06-mv-view-desktop.webp" alt="Media"></td>
+  </tr>
+  <tr>
+    <td><img src="https://mslmdvlpmnt.com/img/noornote/07-lsv-view-mobile.webp" alt="Live Streams (mobile)"></td>
+    <td><img src="https://mslmdvlpmnt.com/img/noornote/08-mpv-view-mobile.webp" alt="Marketplace (mobile)"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="https://mslmdvlpmnt.com/img/noornote/themes.webp" alt="13 color themes"></td>
   </tr>
 </table>
 
