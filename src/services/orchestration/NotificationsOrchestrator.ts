@@ -1730,8 +1730,9 @@ export class NotificationsOrchestrator extends Orchestrator {
    * "Delete all": mute every sus author shown in the bucket (NIP-51 via
    * MuteOrchestrator — the NoteMenu mute path, relay publish stays with
    * AutoSync), stamp their mute origin in the registry, then empty the
-   * bucket. The CLASSIFICATION entries stay in the registry (never
-   * expire); only the mute-origin stamps make them recyclable later.
+   * bucket. The CLASSIFICATION entries stay until the 7-day TTL prune
+   * (SUS_ENTRY_TTL_DAYS); only the mute-origin stamps make them recyclable
+   * earlier.
    * Returns the number of muted authors.
    */
   public async clearSusSpamByMuting(): Promise<number> {

@@ -2075,7 +2075,7 @@ export class DMService {
    * every sus sender shown in the tab (existing mute list + incoming >=
    * 1000 recycles the OLDEST spam mute origins first), purge their
    * conversations, stamp the mute origin, publish the mute list detached.
-   * The classifications stay in the registry (never expire).
+   * The classifications are pruned after 7 days (SUS_ENTRY_TTL_DAYS).
    * @returns number of muted senders
    */
   public async deleteAndMuteSusSpam(): Promise<number> {
