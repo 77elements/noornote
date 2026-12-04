@@ -1106,12 +1106,14 @@ aside.focus-sidebar {
 .focus-drawer-tab {
   display: none;
 
-  // Unread diode (v1 hamburger parity): pinned bottom-right, rides the
-  // tab. The .diode atom supplies the green look; empty content = pure
-  // dot, the manager owns visibility only.
+  // Unread diode (v1 hamburger parity): pinned to the tab's free bottom
+  // corner — bottom-LEFT by default (the tab parks at the RIGHT screen
+  // rim, so its free side faces left); mirrored for sidebar-left. The
+  // .diode atom supplies the green look; empty content = pure dot, the
+  // manager owns visibility only.
   .focus-drawer-tab__diode {
     position: absolute;
-    right: -5px;
+    left: -5px;
     bottom: -5px;
   }
 
@@ -1153,6 +1155,12 @@ aside.focus-sidebar {
       left: $focus-sidebar-box-w;
       transform: translateY(-50%) translateX(calc(-1 * $focus-sidebar-box-w));
       border-radius: 0 $radius-xl $radius-xl 0;
+
+      // The diode's free corner mirrors with the tab (default: bottom-left).
+      .focus-drawer-tab__diode {
+        left: auto;
+        right: -5px;
+      }
     }
 
     .focus-stage.is-sidebar-left.is-stack-open:has(

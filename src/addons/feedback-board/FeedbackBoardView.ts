@@ -15,6 +15,7 @@ import { ModalService } from '../../services/ModalService';
 import { ToastService } from '../../services/ToastService';
 import { ErrorService } from '../../services/ErrorService';
 import { canonicalShareUrl } from '../../helpers/canonicalShareUrl';
+import { positionFixedMenuToFreeSpace } from '../../helpers/dropdownPositioning';
 import { escapeHtml } from '../../helpers/escapeHtml';
 import { formatTimeAgo } from '../../helpers/formatTimeAgo';
 import { npubToUsername } from '../../helpers/npubToUsername';
@@ -310,18 +311,9 @@ export class FeedbackBoardAddonView extends View {
       document.addEventListener('click', this.cardMenuOutsideHandler!);
     }, 0);
 
-    const triggerRect = trigger.getBoundingClientRect();
-    const menuRect = menu.getBoundingClientRect();
-    let top = triggerRect.bottom + 4;
-    let left = triggerRect.right - menuRect.width;
-    if (top + menuRect.height > window.innerHeight) {
-      top = triggerRect.top - menuRect.height - 4;
-    }
-    if (left < 0) left = triggerRect.left;
-    menu.style.position = 'fixed';
-    menu.style.top = `${top}px`;
-    menu.style.left = `${left}px`;
-    menu.style.zIndex = '1000';
+    // Collision-aware (shared dropdown logic): clip-rect clamps on both
+    // axes, flip-up only when the space above is actually larger.
+    positionFixedMenuToFreeSpace(trigger, menu);
   }
 
   private menuItemHandler: ((action: string) => void) | null = null;

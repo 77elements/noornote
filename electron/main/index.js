@@ -117,14 +117,26 @@ app.on('window-all-closed', () => {
   }
 });
 
-// macOS: dock click → restore window
+// macOS: dock click → restore window. `activate` can fire BEFORE app ready
+// (cold start via dock click or nostr: link) — creating a BrowserWindow then
+// throws "Cannot create BrowserWindow before app is ready" (reported: ss4).
+// Defer to whenReady in that case; the module-level whenReady handler above
+// registered first, so its createWindow runs before this one and the
+// mainWindow check below prevents a second window.
 app.on('activate', () => {
-  if (mainWindow) {
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
+  const restoreOrCreate = () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    } else {
+      createWindow();
+    }
+  };
+  if (app.isReady()) {
+    restoreOrCreate();
   } else {
-    createWindow();
+    void app.whenReady().then(restoreOrCreate);
   }
 });
 

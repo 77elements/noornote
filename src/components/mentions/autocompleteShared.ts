@@ -7,6 +7,8 @@
  * actions and data models differ.
  */
 
+import { positionFixedMenuAtRect } from '../../helpers/dropdownPositioning';
+
 export interface CursorCoordinates {
   left: number;
   top: number;
@@ -83,16 +85,31 @@ export function measureCursorCoordinates(
   return { left, top, height };
 }
 
-/** Place a fixed-position dropdown right below the measured caret. */
+/**
+ * Place a fixed-position dropdown at the measured caret — collision-aware
+ * (shared dropdown logic): left-anchored at the caret, flips above it
+ * when the space below clips (the DM composer sits at the viewport
+ * bottom — a bare below-caret placement painted the menu off-screen).
+ */
 export function positionDropdownAtCaret(
   dropdown: HTMLElement,
   textarea: HTMLTextAreaElement,
   cursorCoords: CursorCoordinates
 ): void {
   const textareaRect = textarea.getBoundingClientRect();
+  const caretX = textareaRect.left + cursorCoords.left;
+  const caretTop = textareaRect.top + cursorCoords.top;
 
-  dropdown.style.position = 'fixed';
-  dropdown.style.left = `${textareaRect.left + cursorCoords.left}px`;
-  dropdown.style.top = `${textareaRect.top + cursorCoords.top + cursorCoords.height + 5}px`;
+  positionFixedMenuAtRect(
+    {
+      top: caretTop,
+      bottom: caretTop + cursorCoords.height,
+      left: caretX,
+      right: caretX,
+    },
+    dropdown,
+    5,
+    true
+  );
   dropdown.style.zIndex = '10000';
 }

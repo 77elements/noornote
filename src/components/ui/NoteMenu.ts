@@ -11,7 +11,7 @@ import {
   encodeNevent,
 } from '../../services/NostrToolsAdapter';
 import { ModuleLoader } from '../../core/ModuleLoader';
-import { getMenuClipRect } from '../../helpers/dropdownPositioning';
+import { positionFixedMenuToFreeSpace } from '../../helpers/dropdownPositioning';
 import { canonicalShareUrl } from '../../helpers/canonicalShareUrl';
 import { _ } from '../../i18n';
 import type { TimelineModuleApi } from '../../modules/timeline/contracts';
@@ -397,47 +397,13 @@ export class NoteMenu {
 
   /**
    * Position menu near trigger — collision-aware like every other
-   * dropdown (helpers/dropdownPositioning): prefer dropping down, flip
-   * up ONLY when the space below clips AND the space above is actually
-   * larger, otherwise clamp inside the clip rect (a tall menu near the
-   * viewport top must never paint above the top edge). The boundary is
-   * the same clip rect the nn-dropdowns use.
+   * dropdown (helpers/dropdownPositioning owns the shared logic):
+   * prefer dropping down, flip up ONLY when the space below clips AND
+   * the space above is actually larger, otherwise clamp inside the clip
+   * rect. The boundary is the same clip rect the nn-dropdowns use.
    */
   private positionMenu(): void {
-    const triggerRect = this.triggerElement.getBoundingClientRect();
-    const menuRect = this.menuElement.getBoundingClientRect();
-    const clip = getMenuClipRect(this.menuElement);
-    const MARGIN = 8;
-
-    // Default: position below and to the right of trigger
-    let top = triggerRect.bottom + 4;
-    let left = triggerRect.right - menuRect.width;
-
-    if (top + menuRect.height > clip.bottom) {
-      const aboveTop = triggerRect.top - menuRect.height - 4;
-      const aboveFree = triggerRect.top - clip.top;
-      const belowFree = clip.bottom - triggerRect.bottom;
-      if (aboveFree > belowFree) {
-        // Roomier above: flip up, but never past the top edge.
-        top = Math.max(aboveTop, clip.top + MARGIN);
-      } else {
-        // Stay below, clamped to the bottom edge.
-        top = Math.min(top, clip.bottom - menuRect.height - MARGIN);
-      }
-    }
-
-    // If menu would overflow viewport left, align to left of trigger
-    if (left < clip.left) {
-      left = Math.max(triggerRect.left, clip.left);
-    }
-    if (left + menuRect.width > clip.right) {
-      left = clip.right - menuRect.width;
-    }
-
-    this.menuElement.style.position = 'fixed';
-    this.menuElement.style.top = `${top}px`;
-    this.menuElement.style.left = `${left}px`;
-    this.menuElement.style.zIndex = '1000';
+    positionFixedMenuToFreeSpace(this.triggerElement, this.menuElement);
   }
 
   /**

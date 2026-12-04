@@ -448,6 +448,9 @@
   &__seller {
     display: grid;
     grid-auto-flow: column;
+    // Content-width tracks, packed left — the default (stretch) pulls the
+    // badge pill across the whole card width (reported: ss7).
+    justify-content: start;
     align-items: center;
     gap: calc($gap / 2);
     margin-bottom: calc($gap / 4);

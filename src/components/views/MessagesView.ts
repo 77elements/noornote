@@ -8,6 +8,7 @@
  */
 
 import { errMessage } from '../../helpers/errorMessage';
+import { positionFixedMenuToFreeSpace } from '../../helpers/dropdownPositioning';
 import { reloadApp } from '../../helpers/reloadApp';
 import { escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { _, tn } from '../../i18n';
@@ -1189,20 +1190,15 @@ export class MessagesView extends View {
   }
 
   /**
-   * Position menu below trigger
+   * Position menu at the trigger — collision-aware via the shared
+   * dropdown logic (a bare right-edge anchor painted the menu off-screen
+   * left on phone / sidebar-left).
    */
   private positionMenu(): void {
     const trigger = this.menuTrigger;
     if (!trigger || !this.menuElement) return;
 
-    const triggerRect = trigger.getBoundingClientRect();
-    const menuRect = this.menuElement.getBoundingClientRect();
-
-    // Position below trigger, aligned to right
-    this.menuElement.style.position = 'fixed';
-    this.menuElement.style.top = `${triggerRect.bottom + 4}px`;
-    this.menuElement.style.left = `${triggerRect.right - menuRect.width}px`;
-    this.menuElement.style.zIndex = '1000';
+    positionFixedMenuToFreeSpace(trigger, this.menuElement);
   }
 
   /**
