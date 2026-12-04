@@ -821,6 +821,15 @@ export class FocusStage {
     this.listOpenSubId = TypedEventBus.getInstance().on('list:open', data =>
       this.onListOpen(data)
     );
+    // Boot widget placement: the placeWidgets() inside mountSettingsSidebar
+    // runs BEFORE widgetOrder is loaded (no-op), so the initial mount
+    // depended entirely on the user:login listener's remountWidgets —
+    // lose that race (signer restore resolving before this listener was
+    // wired) and no sidebar widget ever appeared until an unrelated
+    // toggle re-triggered placement. The remount here is idempotent
+    // (reconcile mount/rebind/drop) and doubles as the designed
+    // ensure-load trigger for entitled widget addons at boot.
+    this.remountWidgets();
     this.setupBadgeManagers();
   }
 
@@ -4401,14 +4410,19 @@ export class FocusStage {
         // view behind, not the drawer itself (same-domain step-backs too:
         // the row is a nav control, the drawer never rides along).
         if (this.sidebarOpen) this.toggleStackDrawer();
-        // Same-domain trio click: a stacked detail (SNV …) steps back to
-        // the list — "show me this object" beats "stay buried in the
-        // detail". OWN button handler by design: the object-root click
-        // listener fires on every bubbled click inside the focused view
-        // (composer textarea included) and must stay a same-domain no-op.
+        // Same-domain trio click: ALWAYS the list route ("show me this
+        // object"), never a history step back — a back from a stacked
+        // detail (reply SNV → original note …) lands in the PREVIOUS
+        // detail instead of the list (reported: ss6). Router.navigate
+        // fires the real history-changed sync; the surface's
+        // restoreState collapses the detail onto the list. A dirty
+        // reply composer keeps its save-draft veto (confirmBack), the
+        // dialog's own close then lands on the list as before.
         if (this.activeId === def.id) {
-          if (this.surfaces.get(def.id)?.view?.isDetailOpen?.()) {
-            this.objectBack(def);
+          const view = this.surfaces.get(def.id)?.view;
+          if (view?.isDetailOpen?.()) {
+            if (view.confirmBack?.() === false) return;
+            if (def.route) Router.getInstance().navigate(def.route);
           }
           return;
         }

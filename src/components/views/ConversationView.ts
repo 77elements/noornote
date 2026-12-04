@@ -27,6 +27,7 @@ import type { TimelineModuleApi } from '../../modules/timeline/contracts';
 import type { NotificationsModuleApi } from '../../modules/notifications/contracts';
 import { ToastService } from '../../services/ToastService';
 import { AuthGuard } from '../../services/AuthGuard';
+import { positionFixedMenuToFreeSpace } from '../../helpers/dropdownPositioning';
 import { AuthService } from '../../services/AuthService';
 import { ContentProcessor } from '../../services/ContentProcessor';
 import { QuotedNoteRenderer } from '../ui/note-rendering/QuotedNoteRenderer';
@@ -538,18 +539,19 @@ export class ConversationView extends View {
       this.menuElement.innerHTML = this.buildMenuHtml();
     }
 
-    // Position menu
+    this.menuElement.style.display = 'block';
+    this.menuOpen = true;
+
+    // Position collision-aware (visible first — the flips measure the
+    // menu's own box): the hardcoded right-edge anchor painted the menu
+    // off-screen left when the trigger sat near the left rim (phone,
+    // sidebar-left). Shared logic: helpers/dropdownPositioning.
     const trigger = this.container.querySelector(
       '.conversation-view__menu-trigger'
     );
     if (trigger) {
-      const rect = trigger.getBoundingClientRect();
-      this.menuElement.style.top = `${rect.bottom + 4}px`;
-      this.menuElement.style.left = `${rect.right - 200}px`; // Align to right edge
+      positionFixedMenuToFreeSpace(trigger as HTMLElement, this.menuElement);
     }
-
-    this.menuElement.style.display = 'block';
-    this.menuOpen = true;
 
     // Add outside click listener
     setTimeout(() => {

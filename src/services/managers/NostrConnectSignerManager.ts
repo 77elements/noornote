@@ -18,14 +18,7 @@ import {
   type Nip46AuthResult,
   type NostrConnectSession,
 } from './Nip46BaseManager';
-
-/** NIP-46 relays for the nostrconnect flow (parallel multi-relay). Reliable general relays that
- *  store the kind:24133 RPC events; one can fail and the handshake continues via the others. */
-const NIP46_RELAYS = [
-  'wss://nos.lol',
-  'wss://nostr.mom',
-  'wss://relay.primal.net',
-];
+import { NIP46_RELAY_POOL, pickReachableRelays } from './nip46RelayPool';
 
 export class NostrConnectSignerManager extends Nip46BaseManager {
   /**
@@ -37,13 +30,15 @@ export class NostrConnectSignerManager extends Nip46BaseManager {
     const { NostrTransport } = await import('../transport/NostrTransport');
     const ndk = NostrTransport.getInstance().getNDK();
 
-    nip46Log.info(
-      'Starting nostrconnect flow, relays:',
-      NIP46_RELAYS.join(', ')
-    );
+    // Probe the pool right now — dead relays must not land in the URI
+    // (the remote signer subscribes on exactly the listed relays; two of
+    // the old hardcoded three sat on one Hetzner box and died together).
+    const relays = await pickReachableRelays(NIP46_RELAY_POOL);
 
-    // Create signer with all relays (RPC pool connects to all)
-    const signer = new NDKNip46Signer(ndk, undefined, undefined, NIP46_RELAYS, {
+    nip46Log.info('Starting nostrconnect flow, relays:', relays.join(', '));
+
+    // Create signer with the reachable relays (RPC pool connects to all)
+    const signer = new NDKNip46Signer(ndk, undefined, undefined, relays, {
       name: 'NoorNote',
       url: 'https://noornote.app',
     });
@@ -52,8 +47,8 @@ export class NostrConnectSignerManager extends Nip46BaseManager {
     // NDK only puts the first relay in the URI — add the rest
     // so the remote signer (Amber) subscribes on all relays too
     let uri = signer.nostrConnectUri!;
-    for (let i = 1; i < NIP46_RELAYS.length; i++) {
-      uri += `&relay=${encodeURIComponent(NIP46_RELAYS[i]!)}`;
+    for (let i = 1; i < relays.length; i++) {
+      uri += `&relay=${encodeURIComponent(relays[i]!)}`;
     }
 
     let cancelled = false;

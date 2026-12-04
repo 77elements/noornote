@@ -54,6 +54,81 @@ export function getMenuClipRect(startNode: Element | null): DropdownClipRect {
 }
 
 /**
+ * Position a body-portaled (position: fixed) menu at its trigger with
+ * full collision handling — the NoteMenu pattern, shared by every menu
+ * that anchors to a trigger with explicit coordinates: prefer below /
+ * right-aligned; flip up only when the space above is actually larger;
+ * clamp inside the clip rect on both axes (a menu near the left screen
+ * edge re-anchors to the trigger's LEFT edge instead of painting
+ * off-screen). Must run AFTER the menu became visible (display: block)
+ * — the flips are measured from the menu's own box.
+ */
+/** The anchor box a fixed menu positions itself against. */
+export interface FixedMenuAnchorRect {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+export function positionFixedMenuToFreeSpace(
+  trigger: HTMLElement,
+  menu: HTMLElement,
+  gap = 4
+): void {
+  positionFixedMenuAtRect(trigger.getBoundingClientRect(), menu, gap);
+}
+
+/**
+ * Rect-anchored variant (e.g. the mention autocomplete's caret box):
+ * same collision rules, arbitrary anchor. The default horizontal anchor
+ * is the rect's RIGHT edge (menus right-align to their trigger); pass a
+ * zero-width rect (left = right = x) to grow the menu left from a point,
+ * or use leftAlign for caret-style menus that extend to the right.
+ */
+export function positionFixedMenuAtRect(
+  anchor: FixedMenuAnchorRect,
+  menu: HTMLElement,
+  gap = 4,
+  leftAlign = false
+): void {
+  const menuRect = menu.getBoundingClientRect();
+  const clip = getMenuClipRect(menu);
+  const MARGIN = 8;
+
+  // Default: below the anchor, right-aligned to its right edge.
+  let top = anchor.bottom + gap;
+  let left = leftAlign ? anchor.left : anchor.right - menuRect.width;
+
+  if (top + menuRect.height > clip.bottom) {
+    const aboveTop = anchor.top - menuRect.height - gap;
+    const aboveFree = anchor.top - clip.top;
+    const belowFree = clip.bottom - anchor.bottom;
+    if (aboveFree > belowFree) {
+      // Roomier above: flip up, but never past the top edge.
+      top = Math.max(aboveTop, clip.top + MARGIN);
+    } else {
+      // Stay below, clamped to the bottom edge.
+      top = Math.min(top, clip.bottom - menuRect.height - MARGIN);
+    }
+  }
+
+  // Right-aligned overflows the left edge: re-anchor to the anchor's
+  // left edge (opens toward the free right side).
+  if (left < clip.left) {
+    left = Math.max(anchor.left, clip.left);
+  }
+  if (left + menuRect.width > clip.right) {
+    left = clip.right - menuRect.width;
+  }
+
+  menu.style.position = 'fixed';
+  menu.style.top = `${top}px`;
+  menu.style.left = `${left}px`;
+  menu.style.zIndex = '1000';
+}
+
+/**
  * Flip an inline dropdown menu toward the free space: right-anchored /
  * drop-down by default (see _nn-dropdown.scss); flip when that would
  * overflow. Clears both flip classes first, so repeated opens re-measure.

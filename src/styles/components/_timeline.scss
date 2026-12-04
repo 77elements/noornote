@@ -61,6 +61,30 @@
       }
     }
 
+    // PV phone: the profile timeline KEEPS its view selector (only the TV
+    // hides it into the tabs row), so selector + "Look for new notes" get
+    // ONE row: auto-width selector left, controls right. Full-width
+    // dropdown + wrapped controls row wasted a second header line (ss5).
+    // TV phone is untouched: its selector cell is display:none and its
+    // controls stay centered.
+    @include tablet-down {
+      body.pv & {
+        display: grid;
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        grid-gap: calc($gap / 2);
+        align-items: center;
+
+        .timeline-view-selector .nn-dropdown {
+          width: auto;
+          max-width: 100%;
+        }
+
+        .timeline-controls {
+          justify-content: end;
+        }
+      }
+    }
+
     @include tablet-up {
       // Two columns: selector left, controls right.
       display: grid;
