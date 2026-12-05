@@ -72,7 +72,11 @@ import {
   type FocusSettingsDrawer,
   type FocusSettingsView,
 } from './focusDomains';
-import { loadHiddenObjectIds, hideObject } from './hiddenObjectsStore';
+import {
+  loadHiddenObjectIds,
+  hideObject,
+  saveHiddenObjectIds,
+} from './hiddenObjectsStore';
 import { attachTouchArming } from './touchArming';
 import {
   flyCirclesToEdb,
@@ -83,8 +87,12 @@ import { NnDropdown } from '../components/ui/NnDropdown';
 import {
   FOCUS_OBJECT_SETS,
   applyObjectSet,
+  deleteCustomObjectSet,
   hiddenIdsForSet,
-  matchingObjectSet,
+  loadCustomObjectSets,
+  matchingObjectSetId,
+  renameCustomObjectSet,
+  saveCustomObjectSet,
 } from './focusObjectSets';
 import { canHideObject, hideBlockReason } from './focusDependencyGraph';
 import { FV_HEADER_ROW_CLASS } from './fvHeader';
@@ -1030,6 +1038,7 @@ export class FocusStage {
     // code path as the classic settings toggle.
     applyDomainShutdown(previous, hidden);
     this.syncObjectSetDropdown();
+    this.rebuildSetsExtra();
     // The ED-b tab advertises the parked chips — its label follows the
     // membership change (store-backed, also refreshes a visible tooltip).
     this.drawer?.syncTabLabel();
@@ -1129,7 +1138,7 @@ export class FocusStage {
    */
   private syncObjectSetDropdown(): void {
     if (!this.setDropdown) return;
-    this.setDropdown.setValue(matchingObjectSet(this.hiddenIds)?.id ?? '');
+    this.setDropdown.setValue(matchingObjectSetId(this.hiddenIds) ?? '');
   }
 
   /**
@@ -1422,6 +1431,15 @@ export class FocusStage {
     );
   }
 
+  /** Target hidden ids for a set id — predefined (computed from its
+   * visible list) or custom (stored hidden list). Null = unknown id. */
+  private targetHiddenIdsForSet(setId: string): string[] | null {
+    const custom = loadCustomObjectSets().find(s => s.id === setId);
+    if (custom) return custom.hidden;
+    const set = FOCUS_OBJECT_SETS.find(s => s.id === setId);
+    return set ? hiddenIdsForSet(set) : null;
+  }
+
   /**
    * Workspace switch (sidebar dropdown): apply an object set. In the SV
    * (no active FV) the transition rides the existing flights — objects
@@ -1430,22 +1448,21 @@ export class FocusStage {
    * instant: the user is not looking at the start view, nothing to watch.
    */
   private applyObjectSetForView(setId: string): void {
-    if (this.activeId) {
-      applyObjectSet(setId); // FV: instant — no SV grid visible
-      return;
-    }
-    const current = loadHiddenObjectIds();
-    const set = FOCUS_OBJECT_SETS.find(s => s.id === setId);
-    if (!set) {
+    const next = this.targetHiddenIdsForSet(setId);
+    if (!next) {
       applyObjectSet(setId); // unknown id — the plain path syncs the store
       return;
     }
-    const next = hiddenIdsForSet(set);
+    if (this.activeId) {
+      saveHiddenObjectIds(next); // FV: instant — no SV grid visible
+      return;
+    }
+    const current = loadHiddenObjectIds();
     const toHide = next.filter(id => !current.includes(id));
     const toUnhide = current.filter(id => !next.includes(id));
     const drawer = this.drawer;
     if (!toHide.length && !toUnhide.length) {
-      applyObjectSet(setId); // no-op set — keep the dropdown in sync
+      saveHiddenObjectIds(next); // no-op set — keep the dropdown in sync
       return;
     }
     // ONE end-of-switch toast: fired when every launched flight has
@@ -1543,7 +1560,7 @@ export class FocusStage {
         );
       }
     }
-    applyObjectSet(setId);
+    saveHiddenObjectIds(next);
     // Nothing animated (drawer closed with unhide-only, nothing clonable)
     // — the summary toast is due right away.
     if (enginesPending === 0) onFlightDone();
@@ -3694,10 +3711,17 @@ export class FocusStage {
    * Permanent residents of the single aside's sections — the same nodes
    * serve the SV panel and the FV column (the aside moves, they don't).
    */
-  /** The persistent Workspace slot (no wrapper element) — a plain
-   * document-flow resident of the aside's ui-settings section
-   * (re-creating per panel build would orphan the dropdown injection). */
+  /** The persistent Workspace slot — a wrapper (workspace row + the
+   * dynamic custom-set row) that is a plain document-flow resident of
+   * the aside's ui-settings section (re-creating per panel build would
+   * orphan the dropdown injection). */
   private setsSlot: HTMLElement | null = null;
+  /** The workspace form__row (inside the setsSlot wrapper) — the rebuild
+   * home of the dropdown (custom-set changes swap the NnDropdown). */
+  private setsWorkspaceRow: HTMLElement | null = null;
+  /** The dynamic custom-workspace row under the workspace row — its
+   * content is re-derived on every hidden-set change (rebuildSetsExtra). */
+  private setsExtraRow: HTMLElement | null = null;
   /** The guests in the aside's two settings sections — one home for
    * both surfaces. Two lifecycles: the stage's own inspector button
    * (boot, permanent) and the shell's elements — replaced wholesale via
@@ -3717,25 +3741,53 @@ export class FocusStage {
   private shellUiGuests: HTMLElement[] = [];
 
   private buildSetsSlot(): HTMLElement {
+    // Wrapper for the workspace row + the custom-set row below it (the
+    // row's content is derived from the live hidden state on every
+    // change — see rebuildSetsExtra).
+    const wrap = document.createElement('div');
+    wrap.dataset.settingsSetsSlot = '';
+
     // Label + element, plain document flow — no section headings: the
     // dropdown's leading label names the control.
     const setsSlot = document.createElement('div');
     setsSlot.className = 'form__row form__row--oneline';
-    setsSlot.dataset.settingsSetsSlot = '';
     setsSlot.innerHTML = `<label>${_('Workspace')}</label>`;
+    this.setsWorkspaceRow = setsSlot;
 
     // Object-set selector: named bundles of visible objects, applied in
     // one step (everything not in the set is hidden — the same save →
     // event → shutdown-diff path as the per-object hide button). The
     // leading label names the control; the trigger shows the active set
-    // (or "Custom" for states no set matches).
-    const setOptions = FOCUS_OBJECT_SETS.map(set => ({
-      value: set.id,
-      label: set.label,
-    }));
-    this.setDropdown = new NnDropdown({
-      options: setOptions,
-      selectedValue: matchingObjectSet(loadHiddenObjectIds())?.id ?? '',
+    // (or "Custom" for states no set matches). Custom sets (user-saved)
+    // join the predefined options.
+    this.setDropdown = this.buildSetDropdown();
+    setsSlot.appendChild(this.setDropdown.getElement());
+    wrap.appendChild(setsSlot);
+
+    this.setsExtraRow = document.createElement('div');
+    wrap.appendChild(this.setsExtraRow);
+    this.rebuildSetsExtra();
+
+    return wrap;
+  }
+
+  /** One NnDropdown over the predefined + custom sets. Rebuilt (not
+   * mutated) when custom sets change — NnDropdown options are fixed at
+   * construction. */
+  private buildSetDropdown(): NnDropdown {
+    const options = [
+      ...FOCUS_OBJECT_SETS.map(set => ({
+        value: set.id,
+        label: set.label,
+      })),
+      ...loadCustomObjectSets().map(set => ({
+        value: set.id,
+        label: set.name,
+      })),
+    ];
+    return new NnDropdown({
+      options,
+      selectedValue: matchingObjectSetId(loadHiddenObjectIds()) ?? '',
       placeholder: _('Custom'),
       onChange: value => {
         if (!value) {
@@ -3745,9 +3797,119 @@ export class FocusStage {
         this.applyObjectSetForView(value);
       },
     });
-    setsSlot.appendChild(this.setDropdown.getElement());
+  }
 
-    return setsSlot;
+  /** Swap the dropdown for a rebuilt one (custom sets changed). */
+  private rebuildSetDropdown(): void {
+    if (!this.setDropdown) return;
+    this.setDropdown.destroy();
+    this.setDropdown = this.buildSetDropdown();
+    this.setsWorkspaceRow?.appendChild(this.setDropdown.getElement());
+  }
+
+  /**
+   * The custom-workspace row(s) under the Workspace dropdown, re-derived
+   * from the live hidden state on every change:
+   * - predefined set active → nothing (the curated sets are immutable)
+   * - custom set active → its name (click = in-place rename) + Delete
+   * - Custom state (nothing matches) → name input + Save, which persists
+   *   the CURRENT state as a new set (max 3 — over the cap a toast
+   *   explains instead of a silent save).
+   */
+  private rebuildSetsExtra(): void {
+    const row = this.setsExtraRow;
+    if (!row) return;
+    row.replaceChildren();
+    const activeId = matchingObjectSetId(this.hiddenIds);
+
+    if (!activeId) {
+      // Custom state — the save row.
+      const saveRow = document.createElement('div');
+      saveRow.className = 'l-row--split workspace-set-row';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'input';
+      input.maxLength = 10;
+      input.placeholder = _('Name');
+      input.setAttribute('aria-label', _('Workspace name'));
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn-v2 btn-v2--outline';
+      saveBtn.textContent = _('Save');
+      const save = (): void => {
+        const name = input.value.trim();
+        if (!name) return;
+        const set = saveCustomObjectSet(name);
+        if (!set) {
+          ToastService.show(_('All workspace slots are in use'), 'warning');
+          return;
+        }
+        this.rebuildSetDropdown();
+        this.syncObjectSetDropdown();
+        this.rebuildSetsExtra();
+      };
+      saveBtn.addEventListener('click', save);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') save();
+      });
+      saveRow.appendChild(input);
+      saveRow.appendChild(saveBtn);
+      row.appendChild(saveRow);
+      return;
+    }
+
+    const custom = loadCustomObjectSets().find(s => s.id === activeId);
+    if (!custom) return; // predefined set — immutable, no row
+
+    // Custom set active — plain-text name (in-place edit) + Delete.
+    const manageRow = document.createElement('div');
+    manageRow.className = 'l-row--split workspace-set-row';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'workspace-set-name';
+    nameEl.textContent = custom.name;
+    nameEl.addEventListener('click', () => {
+      const editor = document.createElement('input');
+      editor.type = 'text';
+      editor.className = 'input';
+      editor.maxLength = 10;
+      editor.value = custom.name;
+      editor.setAttribute('aria-label', _('Workspace name'));
+      nameEl.replaceWith(editor);
+      editor.focus();
+      let settled = false;
+      const commit = (): void => {
+        if (settled) return;
+        settled = true;
+        const next = editor.value.trim();
+        if (next && next !== custom.name) {
+          renameCustomObjectSet(custom.id, next);
+          this.rebuildSetDropdown();
+          this.syncObjectSetDropdown();
+        }
+        this.rebuildSetsExtra();
+      };
+      editor.addEventListener('keydown', e => {
+        if (e.key === 'Enter') commit();
+        else if (e.key === 'Escape') {
+          settled = true;
+          this.rebuildSetsExtra();
+        }
+      });
+      editor.addEventListener('blur', commit);
+    });
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-v2 btn-v2--outline';
+    delBtn.textContent = _('Delete');
+    delBtn.addEventListener('click', () => {
+      deleteCustomObjectSet(custom.id);
+      this.rebuildSetDropdown();
+      this.syncObjectSetDropdown();
+      this.rebuildSetsExtra();
+    });
+    manageRow.appendChild(nameEl);
+    manageRow.appendChild(delBtn);
+    row.appendChild(manageRow);
   }
 
   /** The shell hands over its mounted elements (the switchers, the v1

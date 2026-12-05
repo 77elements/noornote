@@ -40,25 +40,25 @@ export class MediaServerSection extends SettingsSection {
   private static readonly POPULAR_SERVERS = [
     {
       url: 'https://nostr.build',
-      name: 'nostr.build (Most popular, NIP-96, free: 20 MiB)',
+      name: 'nostr.build (free: 20 MiB)',
       protocol: 'nip96' as const,
       maxFileSize: 20 * 1024 * 1024,
     },
     {
       url: 'https://blossom.nostr.build',
-      name: 'blossom.nostr.build (Blossom, free: 20 MiB)',
+      name: 'blossom.nostr.build (free: 20 MiB)',
       protocol: 'blossom' as const,
       maxFileSize: 20 * 1024 * 1024,
     },
     {
       url: 'https://blossom.band',
-      name: 'blossom.band (Blossom, free: 20 MiB)',
+      name: 'blossom.band (free: 20 MiB)',
       protocol: 'blossom' as const,
       maxFileSize: 20 * 1024 * 1024,
     },
     {
       url: 'https://blossom.primal.net',
-      name: 'blossom.primal.net (Blossom, free: 20 MiB)',
+      name: 'blossom.primal.net (free: 20 MiB)',
       protocol: 'blossom' as const,
       maxFileSize: 20 * 1024 * 1024,
     },
@@ -417,16 +417,10 @@ export class MediaServerSection extends SettingsSection {
     // Display names mapped at use-site with literal `_()` calls (extractor
     // needs literals; the static POPULAR_SERVERS names stay English fallbacks).
     const serverNames: Record<string, string> = {
-      'https://nostr.build': _(
-        'nostr.build (Most popular, NIP-96, free: 20 MiB)'
-      ),
-      'https://blossom.nostr.build': _(
-        'blossom.nostr.build (Blossom, free: 20 MiB)'
-      ),
-      'https://blossom.band': _('blossom.band (Blossom, free: 20 MiB)'),
-      'https://blossom.primal.net': _(
-        'blossom.primal.net (Blossom, free: 20 MiB)'
-      ),
+      'https://nostr.build': _('nostr.build (free: 20 MiB)'),
+      'https://blossom.nostr.build': _('blossom.nostr.build (free: 20 MiB)'),
+      'https://blossom.band': _('blossom.band (free: 20 MiB)'),
+      'https://blossom.primal.net': _('blossom.primal.net (free: 20 MiB)'),
     };
     const options = [
       ...popularServers.map(s => ({

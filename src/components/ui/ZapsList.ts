@@ -6,6 +6,7 @@
 
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { LazyModuleApi } from '../../core/LazyModuleApi';
+import { _ } from '../../i18n';
 import type { ZapPendingState } from '../../services/ZapService';
 import { UserProfileService } from '../../services/UserProfileService';
 import { AuthService } from '../../services/AuthService';
@@ -203,8 +204,13 @@ export class ZapsList {
     const userHoverCard = UserHoverCard.getInstance();
 
     // Replyable zaps whose comment count we'll fetch to show a thread badge.
-    // `anchor` is the pill's dropdown container — thread badges insert after it.
-    const replyables: { zap: ZapData; anchor: HTMLElement }[] = [];
+    // `anchor` is the pill's dropdown container; `unit` is the wrap unit
+    // (pill + thread badge together) the badge joins when the count is in.
+    const replyables: {
+      zap: ZapData;
+      anchor: HTMLElement;
+      unit: HTMLElement;
+    }[] = [];
     // Receipt pills for the tiny reaction-hint overlay (reactions on the zap)
     this.receiptBadges = new Map<string, HTMLElement>();
 
@@ -219,10 +225,6 @@ export class ZapsList {
       if (!zap.isAnonymous || zap.isOwn) {
         badge.dataset.zapperPubkey = zap.zapperPubkey;
       }
-
-      const displayText = zap.message
-        ? escapeHtml(zap.message)
-        : `Zapped by ${escapeHtml(zap.username)}`;
 
       // Own anonymous zap: render OUR avatar + a small lock badge so the sender
       // can see at a glance "this was my secret zap" while other viewers see
@@ -239,11 +241,18 @@ export class ZapsList {
         avatarHtml = `<img src="${escapeHtmlAttr(zap.avatarUrl)}" alt="${escapeHtml(zap.username)}" class="zaps-list__avatar" />`;
       }
 
+      // No text span for identified senders — the avatar identifies them.
+      // Silent (anonymous) zaps have only the lock avatar → "Anon".
+      const textHtml =
+        zap.isAnonymous && !zap.isOwn
+          ? `<span class="zaps-list__text">${_('Anon')}</span>`
+          : '';
+
       badge.innerHTML = `
         ${avatarHtml}
         <span class="zaps-list__icon">⚡</span>
         <span class="zaps-list__amount">${formatNumberWithCommas(zap.amountSats)}</span>
-        <span class="zaps-list__text">${displayText}</span>
+        ${textHtml}
       `;
 
       // Hover card is identity-bound: skip for anonymous (no identity to show);
@@ -300,8 +309,13 @@ export class ZapsList {
           trigger.innerHTML = '';
           trigger.appendChild(badge);
         }
-        scrollContainer.appendChild(menuEl);
-        replyables.push({ zap, anchor: menuEl });
+        // Pill + (later) thread badge ride ONE inline wrap unit — the
+        // T{n} badge never strands on a row of its own.
+        const unit = document.createElement('div');
+        unit.className = 'zaps-list__unit';
+        unit.appendChild(menuEl);
+        scrollContainer.appendChild(unit);
+        replyables.push({ zap, anchor: menuEl, unit });
         continue;
       }
 
@@ -393,7 +407,11 @@ export class ZapsList {
    * zap's thread (the zap as root note + its kind:1111 comments below).
    */
   private async injectThreadBadges(
-    replyables: { zap: ZapData; anchor: HTMLElement }[],
+    replyables: {
+      zap: ZapData;
+      anchor: HTMLElement;
+      unit: HTMLElement;
+    }[],
     userHoverCard: UserHoverCard
   ): Promise<void> {
     if (replyables.length === 0) return;
@@ -404,7 +422,7 @@ export class ZapsList {
     const counts = await this.reactionsApi.get()?.getZapReplyCounts(zapIds);
     if (!counts || counts.size === 0) return;
 
-    for (const { zap, anchor } of replyables) {
+    for (const { zap, unit } of replyables) {
       const zapId = zap.event?.id;
       const count = zapId ? (counts.get(zapId) ?? 0) : 0;
       if (count <= 0 || !zapId) continue;
@@ -424,7 +442,8 @@ export class ZapsList {
         getViewNavigationController().openView('single-note', zapId);
       });
 
-      anchor.insertAdjacentElement('afterend', threadBadge);
+      // Into the wrap unit, beside the pill — never on a row of its own.
+      unit.appendChild(threadBadge);
     }
   }
 

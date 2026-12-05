@@ -77,6 +77,11 @@
 .article-body {
   color: var(--color-5);
   margin-bottom: $gap;
+  // Long tokens (URLs, hashes, base64) in ANY markdown context — p gets
+  // overflow-wrap from the global reset, lists/tables/blockquotes don't
+  // inherit it; without this they blow the column into a horizontal
+  // scrollbar (overflow-x computes to auto on the focus column).
+  overflow-wrap: break-word;
 
   img:not(.profile-pic) {
     border-radius: $radius-pill;
@@ -142,9 +147,13 @@
     font-style: italic;
   }
 
-  // Tables (GFM)
+  // Tables (GFM): wide tables (many columns / long tokens) must scroll
+  // INSIDE their own box, not widen the article column.
   table {
+    display: block;
     width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
     margin: $gap 0;
   }

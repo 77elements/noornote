@@ -69,6 +69,14 @@ export interface DevLoadExpectations {
   onDemandAddonIds: string[];
   /** Widget-gated addons — loaded without their widget visible = warning. */
   widgetGatedAddonIds: string[];
+  /**
+   * Visibility-entitled addons (like the widget-gated ones, but their SV
+   * affordance is the OBJECT CIRCLE, not a widget): the machinery rides
+   * boot by VISIBILITY (Inventory Principle — base-visible addon domains
+   * in shell/domainShutdown.ts). A HIDDEN one loading anyway is already a
+   * hiddenAddonIds violation.
+   */
+  visibleInventoryAddonIds?: string[];
 
   /** Relay subscriptions that are part of the always-on diodes. */
   allowedRelaySubscriptionIds: string[];
@@ -100,6 +108,18 @@ const BOOT_WIDGET_ADDON_IDS: readonly string[] = [
   'nostr-majlis',
   'btc-price',
   'wallet-balance',
+];
+
+/**
+ * Visibility-entitled ADDON runtimes (Inventory Principle, user decision
+ * 2026-12 "sichtbar in SV = läuft"): the follower-change detection is a
+ * 3h-cadence scheduler — load-on-focus would never see a check complete
+ * (first check after 3 min, silent seed), so its machinery rides boot by
+ * VISIBILITY exactly like the diode trio (base-visible addon domains,
+ * shell/domainShutdown.ts). Hidden = silent (hiddenAddonIds covers it).
+ */
+const VISIBLE_INVENTORY_ADDON_IDS: readonly string[] = [
+  'follower-notification',
 ];
 
 /**
@@ -209,6 +229,15 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
       reason:
         'Visible diode trio — notifications poller (unread dots, ' +
         'boot-entitled by visibility)',
+      max: 1,
+    },
+    {
+      pattern: 'FollowerNotificationService',
+      reason:
+        'Visible-inventory addon — follower-change scheduler (3 min seed ' +
+        '+ 3 h cadence; boot-entitled by VISIBILITY, user decision ' +
+        '2026-12 "sichtbar in SV = läuft" — the detection can never ' +
+        'complete within a single object visit)',
       max: 1,
     },
     {
@@ -329,9 +358,12 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // registry id is on-demand here.
   maxAddons: 4,
   onDemandAddonIds: Object.values(HIDDEN_ADDON_DOMAINS).filter(
-    id => !BOOT_WIDGET_ADDON_IDS.includes(id)
+    id =>
+      !BOOT_WIDGET_ADDON_IDS.includes(id) &&
+      !VISIBLE_INVENTORY_ADDON_IDS.includes(id)
   ),
   widgetGatedAddonIds: [...BOOT_WIDGET_ADDON_IDS],
+  visibleInventoryAddonIds: [...VISIBLE_INVENTORY_ADDON_IDS],
 
   // Focus-scoped: no live subscriptions at boot EXCEPT the majlis dhikr
   // trio (visible majlis widget — SV content) and the diode trio's subs
@@ -429,6 +461,7 @@ function violationsForAddons(
 ): string[] {
   const out: string[] = [];
   const loaded = snapshot.addons.loaded;
+  const visibleInventory = e.visibleInventoryAddonIds ?? [];
   for (const id of e.onDemandAddonIds) {
     if (loaded.includes(id)) {
       out.push(
@@ -436,15 +469,16 @@ function violationsForAddons(
       );
     }
   }
-  // Widget-gated addons are legitimately on top of the clean-boot budget
-  // (each one is +1 while its widget is on stage).
-  const widgetGatedLoaded = loaded.filter(id =>
-    e.widgetGatedAddonIds.includes(id)
+  // Widget-gated / visibility-entitled addons are legitimately on top of
+  // the clean-boot budget (each one is +1 while its widget/circle is on
+  // the SV).
+  const extraLoaded = loaded.filter(
+    id => e.widgetGatedAddonIds.includes(id) || visibleInventory.includes(id)
   ).length;
-  if (loaded.length > e.maxAddons + widgetGatedLoaded) {
+  if (loaded.length > e.maxAddons + extraLoaded) {
     out.push(
       `addon load budget exceeded: ${loaded.length} loaded, expected ≤ ` +
-        `${e.maxAddons + widgetGatedLoaded} ` +
+        `${e.maxAddons + extraLoaded} ` +
         `(new additions need a boot-load reason or on-demand loading)`
     );
   }

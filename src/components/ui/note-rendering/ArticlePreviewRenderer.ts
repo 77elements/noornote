@@ -21,6 +21,7 @@ import { getAddressableIdentifier } from '../../../helpers/getAddressableIdentif
 import { getLiveStreamHost } from '../../../helpers/getLiveStreamHost';
 import { getLiveStreamStatus } from '../../../helpers/getLiveStreamStatus';
 import { encodeNaddr } from '../../../services/NostrToolsAdapter';
+import { diagLog } from '../../../services/DiagnosticLogger';
 import { PodcastEpisodeProcessor } from '../note-processing/PodcastEpisodeProcessor';
 import { ZapManager } from '../../../components/ui/interaction-managers/ZapManager';
 import { LiveChatService } from '../../../services/LiveChatService';
@@ -229,7 +230,7 @@ export class ArticlePreviewRenderer {
     // Addon: Live Streams Player — inline HLS playback.
     // Only for currently-live streams with a streaming URL.
     if (status === 'live' && streaming && isLiveStreamsEnabled()) {
-      void this.upgradeToInlinePlayer(card, streaming, image);
+      void this.upgradeToInlinePlayer(card, event, naddrRef, image);
     }
 
     // Zap button — only for live streams. Zaps the kind 30311 event
@@ -382,10 +383,17 @@ export class ArticlePreviewRenderer {
    * Upgrade a live-stream card to an inline HLS player.
    * Replaces the cover image with a <video> element using hls.js.
    * Gated by the Live Streams Player addon.
+   *
+   * Playback failure retries ONCE with a freshly fetched 30311: providers
+   * (zap.stream) sign short-lived streaming URLs and republish the event
+   * constantly — a stale generation's URL 403s (the overview dedupes on
+   * the newest generation, but this card's event may predate that). A
+   * second failure restores cover + Watch button (the external fallback).
    */
   private async upgradeToInlinePlayer(
     card: HTMLElement,
-    streamUrl: string,
+    event: NostrEvent,
+    naddrRef: string,
     poster: string
   ): Promise<void> {
     try {
@@ -411,9 +419,65 @@ export class ArticlePreviewRenderer {
       const { mountPlayer } = await import(
         '../../../addons/live-streams/player'
       );
-      await mountPlayer(playerEl, { streamUrl, poster });
+
+      let streamUrl = event.tags.find(t => t[0] === 'streaming')?.[1] || '';
+      const imageBackup = imageEl;
+      let retried = false;
+
+      const mount = async (url: string): Promise<void> => {
+        await mountPlayer(playerEl, {
+          streamUrl: url,
+          poster,
+          onError: detail => {
+            diagLog('system', 'livestream_playback_failed', {
+              detail,
+              url,
+              retried,
+            });
+            if (retried) {
+              // Give up: put the cover + Watch button back — the external
+              // link is the visible fallback.
+              playerEl.replaceWith(imageBackup);
+              if (watchBtn) watchBtn.style.display = '';
+              return;
+            }
+            retried = true;
+            void (async () => {
+              const fresh = await this.refetchStreamUrl(naddrRef);
+              if (fresh && fresh !== url) {
+                streamUrl = fresh;
+                await mount(fresh);
+              } else {
+                // Nothing fresher out there — same failure path.
+                playerEl.replaceWith(imageBackup);
+                if (watchBtn) watchBtn.style.display = '';
+              }
+            })();
+          },
+        });
+      };
+      await mount(streamUrl);
     } catch (err) {
-      console.debug('[LiveStreams] Failed to mount inline player:', err);
+      diagLog('system', 'livestream_player_mount_failed', {
+        detail: String(err),
+      });
+    }
+  }
+
+  /**
+   * Re-fetch the newest kind 30311 generation for a stream (bypassing the
+   * orchestrator's in-flight dedupe — this is the explicit fresh pull)
+   * and return its streaming URL, or null.
+   */
+  private async refetchStreamUrl(naddrRef: string): Promise<string | null> {
+    try {
+      const api =
+        await ModuleLoader.getInstance().ensure<ArticlesModuleApi>('articles');
+      const event = await api?.fetchAddressableEvent(naddrRef);
+      const url = event?.tags.find(t => t[0] === 'streaming')?.[1] || '';
+      return url || null;
+    } catch {
+      return null;
     }
   }
 

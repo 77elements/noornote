@@ -499,8 +499,15 @@ describe('applyFocusMachinery — focus-scoped machinery driver (2026-11-30)', (
     expect(isFocusMachineryActive('notifications')).toBe(true);
   });
 
-  it('all three trio domains hidden → the boot apply starts NOTHING (hidden = silent)', async () => {
-    hiddenStore.ids = ['notifications', 'messages', 'bookmarks'];
+  it('all three trio domains + the visible-addon scheduler hidden → the boot apply starts NOTHING (hidden = silent)', async () => {
+    hiddenStore.ids = [
+      'notifications',
+      'messages',
+      'bookmarks',
+      // The visibility-entitled follower scheduler joins the silence —
+      // hidden = silent covers it the same way.
+      'follower-notification',
+    ];
     reconcileDomainShutdown(hiddenStore.ids);
     loader.stops.dms.mockClear();
     loader.stops.notifications.mockClear();
@@ -655,6 +662,11 @@ const REGISTRY_IDS = FOCUS_DOMAINS.map(d => d.id);
 /** The visible diode trio — always part of the desired machinery state. */
 const TRIO = new Set(['notifications', 'messages', 'bookmarks']);
 
+/** Visibility-entitled ADDON domains (BASE_VISIBLE_ADDON_DOMAINS): their
+ * machinery rides boot by visibility, exactly like the trio — part of
+ * every desired state while not hidden. */
+const VISIBLE_ADDONS = new Set(['follower-notification']);
+
 /** Independent transitive closure over the graph (NOT the driver's own
  * focusClosure — same source, separate implementation, on purpose). */
 function graphClosure(root: string): Set<string> {
@@ -712,10 +724,14 @@ describe('Graph ⟷ machinery linkage (FOCUS_DOMAIN_REQUIRES drives the driver)'
   });
 
   it.each(REGISTRY_IDS)(
-    'sweep %s: machinery = graph closure ∪ trio on enter, trio on leave',
+    'sweep %s: machinery = graph closure ∪ trio ∪ visible-addons on enter, base on leave',
     async id => {
-      const expectedOnEnter = new Set([...graphClosure(id), ...TRIO]);
-      const expectedOnLeave = TRIO;
+      const expectedOnEnter = new Set([
+        ...graphClosure(id),
+        ...TRIO,
+        ...VISIBLE_ADDONS,
+      ]);
+      const expectedOnLeave = new Set([...TRIO, ...VISIBLE_ADDONS]);
 
       await applyFocusMachinery(id);
       for (const check of REGISTRY_IDS) {
@@ -736,4 +752,31 @@ describe('Graph ⟷ machinery linkage (FOCUS_DOMAIN_REQUIRES drives the driver)'
       }
     }
   );
+
+  it('visible-addon scheduler: follower-notification runs while visible — also with NO focus', async () => {
+    // Fresh baseline: whatever an earlier test applied, re-derive from
+    // scratch so the addon delta is observable (the reapply itself IS
+    // the fresh-baseline apply — its load is the assertion).
+    addonLoader.ensureLoaded.mockClear();
+    await reapplyFocusMachinery();
+
+    expect(isFocusMachineryActive('follower-notification')).toBe(true);
+    expect(addonLoader.ensureLoaded).toHaveBeenCalledWith(
+      'follower-notification'
+    );
+  });
+
+  it('hidden follower-notification: scheduler unloaded on the re-sync (RAM principle)', async () => {
+    hiddenStore.ids = [];
+    await reapplyFocusMachinery();
+    expect(isFocusMachineryActive('follower-notification')).toBe(true);
+
+    hiddenStore.ids = ['follower-notification'];
+    await applyFocusMachinery(null);
+
+    expect(isFocusMachineryActive('follower-notification')).toBe(false);
+    expect(addonLoader.deactivateOnDemand).toHaveBeenCalledWith(
+      'follower-notification'
+    );
+  });
 });

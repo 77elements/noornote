@@ -109,7 +109,10 @@ export class RelayConsentModal {
     }, 0);
   }
 
-  /** One clickable column: header + plain relay-url list. */
+  /** One clickable column: header + plain relay-url list. Each row shows
+   * the host (wss:// prefix stripped) plus its permission flags, e.g.
+   * "relay.primal.net (r/w)" — the properties are part of the diff the
+   * user decides on, so both columns must show them. */
   private renderColumn(
     header: string,
     relays: RelayInfo[],
@@ -117,8 +120,15 @@ export class RelayConsentModal {
   ): string {
     const items = relays
       .map(r => {
-        const url = r.url.endsWith('/') ? r.url : `${r.url}/`;
-        return `<li style="padding: 0.2rem 0.35rem; overflow-wrap: break-word;">${url}</li>`;
+        const host = r.url.replace(/^wss?:\/\//, '').replace(/\/+$/, '');
+        const flags = [
+          r.types.includes('read') ? 'r' : '',
+          r.types.includes('write') ? 'w' : '',
+          r.types.includes('inbox') ? 'i' : '',
+        ]
+          .filter(Boolean)
+          .join('/');
+        return `<li style="padding: 0.2rem 0.35rem; overflow-wrap: break-word;">${host} (${flags})</li>`;
       })
       .join('');
     return `

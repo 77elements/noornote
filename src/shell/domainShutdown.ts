@@ -548,6 +548,18 @@ const BASE_DIODE_DOMAINS: readonly string[] = Object.freeze([
   'bookmarks',
 ]);
 
+/** Addon domains with the SAME visibility entitlement as the diode trio
+ * (machinery runs while the object is VISIBLE, independent of the focus):
+ * the follower-change detection is a 3h-cadence scheduler — its result
+ * can NEVER arrive within a single object visit (first check after 3
+ * minutes, seed is silent), so load-on-focus would make the feature
+ * dead code under the focus machinery (user decision 2026-12:
+ * "sichtbar in SV = läuft"). Unlike the trio these are ADDON domains —
+ * the addon delta below does the load/unload work. */
+const BASE_VISIBLE_ADDON_DOMAINS: readonly string[] = Object.freeze([
+  'follower-notification',
+]);
+
 /** Is the domain's machinery currently applied? (badge-manager seam —
  * the diode mirrors this state: active ⟺ diode may show). */
 export function isFocusMachineryActive(domainId: string): boolean {
@@ -613,17 +625,22 @@ export async function applyFocusMachinery(
     id: nextFocused,
   });
 
-  // Desired state: the focus closure UNION the diode-base trio. The
-  // trio (notifications, messages, bookmarks) drives the unread diodes
-  // on the SV and in every FV sidebar — its machinery runs while the
-  // object is VISIBLE (not hidden), regardless of focus (user contract
-  // 2026-11-30: diode ⟺ object loaded; hidden = silent). Everything
-  // else exists only inside the focus closure.
+  // Desired state: the focus closure UNION the diode-base trio UNION the
+  // visibility-entitled addon domains. The trio (notifications, messages,
+  // bookmarks) drives the unread diodes on the SV and in every FV
+  // sidebar — its machinery runs while the object is VISIBLE (not
+  // hidden), regardless of focus (user contract 2026-11-30: diode ⟺
+  // object loaded; hidden = silent). Same visibility entitlement for the
+  // BASE_VISIBLE_ADDON_DOMAINS schedulers. Everything else exists only
+  // inside the focus closure.
   const hidden = new Set(loadHiddenObjectIds());
   const desiredDomains = new Set<string>(
     nextFocused ? focusClosure(nextFocused) : []
   );
   for (const id of BASE_DIODE_DOMAINS) {
+    if (!hidden.has(id)) desiredDomains.add(id);
+  }
+  for (const id of BASE_VISIBLE_ADDON_DOMAINS) {
     if (!hidden.has(id)) desiredDomains.add(id);
   }
 
