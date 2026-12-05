@@ -870,6 +870,34 @@ aside.focus-sidebar {
   }
 }
 
+// Custom-workspace rows under the Workspace dropdown (rebuildSetsExtra):
+// the split molecule with a stretching first track — the input takes the
+// remaining width, the button only its content (1rem gap, 32px input).
+.workspace-set-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $gap;
+  margin-top: calc($gap / 2);
+
+  .input {
+    height: calc($gap * 2);
+    padding-block: 0;
+  }
+}
+
+// The saved set's name renders as plain text — a click swaps it for an
+// input (in-place rename); the hover underline is the edit affordance.
+.workspace-set-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 // The timeline header — THE structural exception (only the social
 // object's list state rides it, on every breakpoint — see
 // FocusDomainDef.timelineHeader). ONE sticky block, TWO rows: row 1 is

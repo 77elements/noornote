@@ -337,8 +337,9 @@
   line-height: 1.5;
 }
 
-.media-server-selector,
 .media-server-custom {
+  display: grid;
+  gap: calc($gap / 2);
   margin-bottom: $gap;
 }
 

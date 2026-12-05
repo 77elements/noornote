@@ -115,6 +115,10 @@ export const StorageKeys = {
   // Hidden = circle gone AND code fully unloaded (RAM principle). Restore
   // via the ED-b "Hidden Features" panel. See shell/hiddenObjects.ts.
   FOCUS_UI_HIDDEN_OBJECTS: 'noornote_focus_ui_hidden_objects_map',
+  // Focus UI (per-account): user-saved custom workspaces — up to 3 named
+  // { id, name, hidden } sets the Workspace dropdown applies in one step.
+  // See shell/focusObjectSets.ts.
+  FOCUS_UI_CUSTOM_SETS: 'noornote_focus_ui_custom_object_sets',
   // One-time v1 → v2 addon migration: marker set after the v1 addon
   // flags were mapped into FOCUS_UI_HIDDEN_OBJECTS (see
   // shell/domainShutdown.ts migrateV1AddonsToHiddenStore).

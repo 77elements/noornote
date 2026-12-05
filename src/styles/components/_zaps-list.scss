@@ -8,25 +8,16 @@
 
 .zaps-list {
   width: 100%;
-  margin: calc($gap * 0.75) 0;
+  // No bottom margin: the pills' own row-gap margin (0.5rem) collapses
+  // out and IS the spacing to the ISL below.
+  margin: calc($gap * 0.75) 0 0;
 
+  // Inline-flow wrap (likes-list parity): pills are inline-level and
+  // break into the next row when the width runs out. No own bottom
+  // spacing: the pills' margins ARE the 0.5rem row gap (collapse out).
   &__scroll {
-    display: grid;
-    grid-auto-flow: column;
-    justify-content: start;
-    gap: calc($gap / 4);
-    overflow-x: auto;
-    padding-bottom: calc($gap / 4);
-
-    @include custom-scrollbar;
-
-    // Hide scrollbar on mobile (swipe instead)
-    @include mobile-down {
-      scrollbar-width: none;
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
+    display: block;
+    margin-inline-end: calc($gap / -2);
   }
 
   &__badge {
@@ -34,11 +25,35 @@
     display: inline-grid;
     grid-auto-flow: column;
     align-items: center;
+    vertical-align: middle;
+    // NO margins: the wrap containers carry the spacing (units for the
+    // menu pills — a margin here would double-apply on the thread badge
+    // inside the unit).
     gap: calc($gap / 4);
     padding: calc($gap / 4) calc($gap / 2);
     background-color: var(--color-2);
     border-radius: $radius-full;
     white-space: nowrap;
+  }
+
+  // Plain pills directly in the flow (pending rows — receipt pills ride
+  // in units): they carry their own wrap spacing.
+  &__scroll > &__badge {
+    margin: 0 0.5rem 0.5rem 0;
+  }
+
+  // Menu pill + its thread badge as ONE wrap unit: the T{n} badge must
+  // never strand alone on the next row (grid: one cell each, side by
+  // side, wrapping as a whole). stretch — not center — keeps the thread
+  // badge EXACTLY as tall as its zap pill (same top/bottom line); the
+  // badge's own inline-grid centers its glyph inside the stretched box.
+  &__unit {
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 0.5rem 0.5rem 0;
+    gap: calc($gap / 4);
   }
 
   // Tiny reaction overlay ("💜2👍") bottom-right of a pill whose zap receipt
@@ -120,15 +135,29 @@
     color: var(--color-6);
   }
 
-  &__text {
-    max-width: 200px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  // Zap-pill trigger chrome (container-scoped): the pill (badge
+  // background) IS the whole affordance — no trigger surface, NO v2
+  // ring, no marble. The :not() pair mirrors the v2 rule's shape in
+  // _nn-dropdown.scss; with the .zaps-list prefix this outranks it
+  // (0-5-0 vs 0-4-0) regardless of import order. Dropdowns OUTSIDE the
+  // zaps list keep the full v2 look.
+  .nn-dropdown:not(.reaction-menu):not(.isl-repost-menu) .nn-dropdown__trigger {
+    // Grid, not inline-block: the inline line box added descender space
+    // below the pill — the ring used to end below the pill's background.
+    // As a grid the pill IS the trigger's whole box.
+    display: grid;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: $radius-pill;
+    line-height: normal;
+    cursor: pointer;
   }
 }
 
 // Zap-pill pulldown (CustomDropdown variant, mirrors the LikesList emoji
-// menu): the pill itself is the trigger — strip the default trigger chrome.
+// menu) — positioning + stacking only; the chrome stripping lives in the
+// container-scoped rule above.
 .zap-menu {
   display: inline-block;
 
@@ -136,31 +165,4 @@
     position: relative;
     z-index: $z-sticky;
   }
-
-  // Equal specificity with the v2 ring rule in _nn-dropdown.scss is handled
-  // by the top-level rule below (same :not() shape as the icon-variant rule
-  // there — the two exclusions count as classes).
-
-  .nn-dropdown__trigger {
-    display: inline-block;
-    padding: 0;
-    background: none;
-    border: none;
-    cursor: pointer;
-  }
-}
-
-// The pill's surface must reach the v2 trigger ring: the ring rule in
-// _nn-dropdown.scss (.nn-dropdown:not(.reaction-menu):not(.isl-repost-menu)
-// .nn-dropdown__trigger, 0-4-0) otherwise keeps its 12px padding and opaque
-// trigger background between ring and pill — a double background. This rule
-// mirrors the :not() shape (the exclusions count as classes — same pattern
-// as the icon-variant rule there) and main.scss imports zaps-list after
-// nn-dropdown, so this later tie wins: zero padding + transparent trigger
-// background, the badge's own surface runs up to the accent ring.
-.zap-menu:not(.reaction-menu):not(.isl-repost-menu) .nn-dropdown__trigger {
-  padding: 0;
-  background: none;
-  border-radius: $radius-pill;
-  line-height: normal;
 }

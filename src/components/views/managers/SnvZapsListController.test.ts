@@ -271,9 +271,8 @@ describe('SnvZapsListController', () => {
     await vi.waitFor(() => {
       expect(shell.querySelectorAll('.zaps-list__badge').length).toBe(1);
     });
-    expect(shell.querySelector('.zaps-list__text')!.textContent).toBe(
-      'Zapped by Alp'
-    );
+    expect(shell.querySelector('.zaps-list__avatar')).not.toBeNull();
+    expect(shell.querySelector('.zaps-list__text')).toBeNull();
     controller.detach(NOTE);
   });
 
@@ -304,11 +303,10 @@ describe('SnvZapsListController', () => {
 
     const badge = shell.querySelector('.zaps-list__badge')!;
     expect(badge).not.toBeNull();
-    // EXACT same display as receipt rows: "⚡ 50 Great post!"
+    // EXACT same display as receipt rows: avatar + "⚡ 50" (no text span)
     expect(badge.querySelector('.zaps-list__amount')!.textContent).toBe('50');
-    expect(badge.querySelector('.zaps-list__text')!.textContent).toBe(
-      'Great post!'
-    );
+    expect(badge.querySelector('.zaps-list__avatar')).not.toBeNull();
+    expect(badge.querySelector('.zaps-list__text')).toBeNull();
     // no invented pending styling
     expect(badge.classList.contains('pulsate')).toBe(false);
     expect(badge.classList.contains('zaps-list__badge--pending')).toBe(false);
@@ -316,7 +314,7 @@ describe('SnvZapsListController', () => {
     controller.detach(NOTE);
   });
 
-  it('zap:succeeded without comment renders "Zapped by <own username>"', async () => {
+  it('zap:succeeded without comment renders the own avatar + amount (no text)', async () => {
     vi.useFakeTimers();
     const shell = snvShell();
     const controller = newController();
@@ -336,9 +334,8 @@ describe('SnvZapsListController', () => {
     });
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(shell.querySelector('.zaps-list__text')!.textContent).toBe(
-      'Zapped by Alp'
-    );
+    expect(shell.querySelector('.zaps-list__amount')!.textContent).toBe('50');
+    expect(shell.querySelector('.zaps-list__text')).toBeNull();
     vi.useRealTimers();
     controller.detach(NOTE);
   });
@@ -373,8 +370,13 @@ describe('SnvZapsListController', () => {
     });
     controller.refresh(NOTE);
     await vi.waitFor(() => {
-      const text = shell.querySelector('.zaps-list__text')!.textContent;
-      expect(text).toBe('Zapped by Alp'); // receipt row (no comment in receipt)
+      // The receipt row replaced the optimistic one (single badge, still
+      // amount 50, still no text span).
+      expect(shell.querySelectorAll('.zaps-list__badge').length).toBe(1);
+      expect(shell.querySelector('.zaps-list__amount')!.textContent).toBe(
+        '5,000,000'
+      );
+      expect(shell.querySelector('.zaps-list__text')).toBeNull();
     });
     expect(shell.querySelectorAll('.zaps-list__badge').length).toBe(1);
     vi.useRealTimers();

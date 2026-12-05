@@ -314,10 +314,10 @@ msgstr "Bitte melde dich an, um die Timeline zu sehen"
 msgid "Relays"
 msgstr "Relays"
 
-#: src/shell/focusStage.ts:3658
-#: src/shell/focusStage.ts:3666
-#: src/shell/focusStage.ts:600
-#: src/shell/focusStage.ts:611
+#: src/shell/focusStage.ts:3684
+#: src/shell/focusStage.ts:3692
+#: src/shell/focusStage.ts:608
+#: src/shell/focusStage.ts:619
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -340,7 +340,7 @@ msgstr "Tribes"
 #: src/addons/calendar/BookingManager.ts:318
 #: src/addons/calendar/CalendarCollectionsModal.ts:163
 #: src/addons/calendar/CalendarEventEditor.ts:161
-#: src/addons/feedback-board/FeedbackBoardView.ts:586
+#: src/addons/feedback-board/FeedbackBoardView.ts:578
 #: src/addons/follow-packs/FollowPackManager.ts:536
 #: src/addons/marketplace/MyListingsView.ts:240
 #: src/addons/nostr-majlis/DhikrModal.ts:60
@@ -363,12 +363,12 @@ msgstr "Tribes"
 #: src/components/settings/ListSettingsSection.ts:326
 #: src/components/settings/ListSettingsSection.ts:367
 #: src/components/settings/RelaySettingsSection.ts:607
-#: src/components/ui/NoteMenu.ts:875
-#: src/components/views/ConversationView.ts:800
-#: src/components/views/MessagesView.ts:1233
-#: src/components/views/MessagesView.ts:797
-#: src/components/views/MessagesView.ts:842
-#: src/components/views/MessagesView.ts:903
+#: src/components/ui/NoteMenu.ts:841
+#: src/components/views/ConversationView.ts:802
+#: src/components/views/MessagesView.ts:1229
+#: src/components/views/MessagesView.ts:798
+#: src/components/views/MessagesView.ts:843
+#: src/components/views/MessagesView.ts:904
 #: src/components/views/NewMessageView.ts:78
 #: src/components/views/ProfileBookingView.ts:326
 #: src/components/views/ProfileBookingView.ts:497
@@ -454,6 +454,7 @@ msgstr "Ordner umbenennen"
 #: src/components/settings/NotificationPrioritySection.ts:163
 #: src/lists/bookmarks.ts:3935
 #: src/lists/bookmarks.ts:4111
+#: src/shell/focusStage.ts:3838
 msgid "Save"
 msgstr "Speichern"
 
@@ -539,8 +540,8 @@ msgstr "Maximal 1.000.000 Sats pro Zap"
 msgid "Message sent"
 msgstr "Nachricht gesendet"
 
-#: src/components/views/MessagesView.ts:1035
-#: src/components/views/MessagesView.ts:1054
+#: src/components/views/MessagesView.ts:1036
+#: src/components/views/MessagesView.ts:1055
 #: src/components/views/NewMessageView.ts:67
 msgid "New Message"
 msgstr "Neue Nachricht"
@@ -602,8 +603,8 @@ msgstr "Nach Name suchen oder npub einfügen…"
 msgid "Secure Your Key"
 msgstr "Sichere deinen Key"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:334
-#: src/components/views/ConversationView.ts:280
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:335
+#: src/components/views/ConversationView.ts:281
 #: src/components/views/NewMessageView.ts:80
 msgid "Send"
 msgstr "Senden"
@@ -859,22 +860,23 @@ msgstr "Buchung bestätigen"
 #: src/addons/calendar/CalendarEventEditor.ts:527
 #: src/addons/calendar/CalendarEventModal.ts:121
 #: src/addons/calendar/CalendarEventModal.ts:548
-#: src/addons/feedback-board/FeedbackBoardView.ts:255
-#: src/addons/feedback-board/FeedbackBoardView.ts:770
-#: src/addons/feedback-board/FeedbackBoardView.ts:853
-#: src/addons/feedback-board/FeedbackBoardView.ts:895
+#: src/addons/feedback-board/FeedbackBoardView.ts:256
+#: src/addons/feedback-board/FeedbackBoardView.ts:762
+#: src/addons/feedback-board/FeedbackBoardView.ts:845
+#: src/addons/feedback-board/FeedbackBoardView.ts:887
 #: src/addons/marketplace/MyListingsView.ts:238
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:567
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:643
 #: src/addons/note-taking/NoteEditorModal.ts:370
 #: src/components/views/ArticleView.ts:162
-#: src/components/views/MessagesView.ts:796
-#: src/components/views/MessagesView.ts:841
-#: src/components/views/MessagesView.ts:902
+#: src/components/views/MessagesView.ts:797
+#: src/components/views/MessagesView.ts:842
+#: src/components/views/MessagesView.ts:903
 #: src/lists/bookmarks.ts:3631
 #: src/lists/tribes.ts:2737
 #: src/lists/tribes.ts:3714
 #: src/services/ModalService.ts:245
+#: src/shell/focusStage.ts:3903
 msgid "Delete"
 msgstr "Löschen"
 
@@ -894,7 +896,7 @@ msgstr[1] "An %s von %s Relays zugestellt"
 msgid "Done"
 msgstr "Fertig"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:582
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:646
 #: src/components/views/ArticleEditorView.ts:270
 #: src/components/views/ArticleView.ts:112
 msgid "Failed to load article"
@@ -985,12 +987,12 @@ msgstr "⏱ Verschwindet in %s"
 msgid "⏱ Disappears in ~%s"
 msgstr "⏱ Verschwindet in ~%s"
 
-#: src/components/views/MessagesView.ts:1217
+#: src/components/views/MessagesView.ts:1213
 msgid "All messages marked as read"
 msgstr "Alle Nachrichten als gelesen markiert"
 
 #: src/components/post/composerShared.ts:1347
-#: src/components/views/ConversationView.ts:801
+#: src/components/views/ConversationView.ts:803
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -998,55 +1000,55 @@ msgstr "Anwenden"
 msgid "Click or drag & drop to upload video or image"
 msgstr "Klicken oder ziehen & ablegen, um ein Video oder Bild hochzuladen"
 
-#: src/components/views/MessagesView.ts:817
+#: src/components/views/MessagesView.ts:818
 msgid "Conversation deleted & sender muted"
 msgstr "Unterhaltung gelöscht & Absender stummschaltet"
 
-#: src/components/views/ConversationView.ts:706
+#: src/components/views/ConversationView.ts:708
 msgid "Could not accept"
 msgstr "Konnte nicht angenommen werden"
 
-#: src/components/views/ConversationView.ts:744
+#: src/components/views/ConversationView.ts:746
 msgid "Could not reject"
 msgstr "Konnte nicht abgelehnt werden"
 
-#: src/components/views/ConversationView.ts:681
+#: src/components/views/ConversationView.ts:683
 msgid "Could not update setting"
 msgstr "Einstellung konnte nicht aktualisiert werden"
 
-#: src/components/views/ConversationView.ts:608
+#: src/components/views/ConversationView.ts:610
 msgid "Custom (%s)"
 msgstr "Benutzerdefiniert (%s)"
 
-#: src/components/views/ConversationView.ts:909
+#: src/components/views/ConversationView.ts:911
 msgid "Custom duration"
 msgstr "Benutzerdefinierte Dauer"
 
 #: src/components/post/composerShared.ts:702
-#: src/components/views/ConversationView.ts:609
+#: src/components/views/ConversationView.ts:611
 msgid "Custom…"
 msgstr "Benutzerdefiniert…"
 
-#: src/components/views/ConversationView.ts:793
+#: src/components/views/ConversationView.ts:795
 msgid "Days"
 msgstr "Tage"
 
-#: src/components/views/MessagesView.ts:786
+#: src/components/views/MessagesView.ts:787
 msgid "Delete & mute"
 msgstr "Löschen & stummschalten"
 
-#: src/components/views/MessagesView.ts:685
+#: src/components/views/MessagesView.ts:686
 msgid "Delete &amp; mute sender"
 msgstr "Absender löschen &amp; stummschalten"
 
-#: src/components/views/ConversationView.ts:1095
-#: src/components/views/ConversationView.ts:614
-#: src/components/views/MessagesView.ts:685
-#: src/components/views/MessagesView.ts:786
+#: src/components/views/ConversationView.ts:1097
+#: src/components/views/ConversationView.ts:616
+#: src/components/views/MessagesView.ts:686
+#: src/components/views/MessagesView.ts:787
 msgid "Delete conversation"
 msgstr "Unterhaltung löschen"
 
-#: src/components/views/MessagesView.ts:788
+#: src/components/views/MessagesView.ts:789
 msgid ""
 "Delete this conversation and mute %s? They won't appear in your messages "
 "again."
@@ -1054,7 +1056,7 @@ msgstr ""
 "Diese Unterhaltung löschen und %s stummschalten? Die Person erscheint nicht "
 "mehr in deinen Nachrichten."
 
-#: src/components/views/ConversationView.ts:1096
+#: src/components/views/ConversationView.ts:1098
 msgid "Delete this conversation? It is removed only from this device."
 msgstr "Diese Unterhaltung löschen? Sie wird nur von diesem Gerät entfernt."
 
@@ -1065,7 +1067,7 @@ msgstr "Beschreibe deine Medien…"
 #: src/addons/badges/BadgesView.ts:53
 #: src/addons/calendar/BookingManager.ts:357
 #: src/addons/calendar/CalendarEventEditor.ts:149
-#: src/addons/feedback-board/FeedbackBoardView.ts:581
+#: src/addons/feedback-board/FeedbackBoardView.ts:573
 #: src/addons/follow-packs/FollowPackManager.ts:584
 #: src/addons/nostr-majlis/DhikrModal.ts:71
 #: src/components/views/VideoEditorView.ts:186
@@ -1080,50 +1082,50 @@ msgstr "Beschreibung"
 msgid "Details"
 msgstr "Details"
 
-#: src/components/views/ConversationView.ts:617
+#: src/components/views/ConversationView.ts:619
 msgid "Disappearing messages"
 msgstr "Vergängliche Nachrichten"
 
-#: src/components/views/ConversationView.ts:672
+#: src/components/views/ConversationView.ts:674
 msgid "Disappearing messages enabled"
 msgstr "Vergängliche Nachrichten aktiviert"
 
-#: src/components/views/ConversationView.ts:671
+#: src/components/views/ConversationView.ts:673
 msgid "Disappearing messages off"
 msgstr "Vergängliche Nachrichten aus"
 
-#: src/components/views/ConversationView.ts:962
+#: src/components/views/ConversationView.ts:964
 msgid "Disappears in ~%s"
 msgstr "Verschwindet in ~%s"
 
-#: src/components/views/ConversationView.ts:964
+#: src/components/views/ConversationView.ts:966
 msgid "Do you accept the time limitation?"
 msgstr "Akzeptierst du die Zeitbegrenzung?"
 
-#: src/components/views/ConversationView.ts:787
+#: src/components/views/ConversationView.ts:789
 msgid "Duration"
 msgstr "Dauer"
 
-#: src/components/views/ConversationView.ts:888
+#: src/components/views/ConversationView.ts:890
 msgid "Duration must be at least 1 minute."
 msgstr "Die Dauer muss mindestens 1 Minute betragen."
 
-#: src/components/views/ConversationView.ts:892
+#: src/components/views/ConversationView.ts:894
 msgid "Duration must be at most 1 year."
 msgstr "Die Dauer darf höchstens 1 Jahr betragen."
 
-#: src/components/views/ConversationView.ts:1463
-#: src/components/views/MessagesView.ts:1141
+#: src/components/views/ConversationView.ts:1465
+#: src/components/views/MessagesView.ts:1142
 msgid "Failed to load messages"
 msgstr "Nachrichten konnten nicht geladen werden"
 
-#: src/components/ui/NoteMenu.ts:708
-#: src/components/views/ConversationView.ts:1168
+#: src/components/ui/NoteMenu.ts:674
+#: src/components/views/ConversationView.ts:1170
 #: src/lists/mutes.ts:2375
 msgid "Failed to mute user"
 msgstr "Nutzer konnte nicht stummgeschaltet werden"
 
-#: src/components/views/ConversationView.ts:792
+#: src/components/views/ConversationView.ts:794
 msgid "Hours"
 msgstr "Stunden"
 
@@ -1138,32 +1140,32 @@ msgstr "https://… oder hochladen"
 msgid "Landscape"
 msgstr "Querformat"
 
-#: src/components/views/MessagesView.ts:253
-#: src/components/views/MessagesView.ts:359
-#: src/components/views/MessagesView.ts:369
+#: src/components/views/MessagesView.ts:254
+#: src/components/views/MessagesView.ts:360
+#: src/components/views/MessagesView.ts:370
 msgid "Load older messages"
 msgstr "Ältere Nachrichten laden"
 
-#: src/components/views/ConversationView.ts:261
-#: src/components/views/MessagesView.ts:226
-#: src/components/views/MessagesView.ts:237
-#: src/components/views/MessagesView.ts:247
+#: src/components/views/ConversationView.ts:262
+#: src/components/views/MessagesView.ts:227
+#: src/components/views/MessagesView.ts:238
+#: src/components/views/MessagesView.ts:248
 msgid "Loading messages..."
 msgstr "Lade Nachrichten…"
 
-#: src/components/views/MessagesView.ts:102
+#: src/components/views/MessagesView.ts:103
 msgid "Loading more conversations..."
 msgstr "Lade weitere Unterhaltungen…"
 
-#: src/components/views/MessagesView.ts:342
+#: src/components/views/MessagesView.ts:343
 msgid "Loading older messages…"
 msgstr "Lade ältere Nachrichten…"
 
-#: src/components/views/MessagesView.ts:1082
+#: src/components/views/MessagesView.ts:1083
 msgid "Mark all read"
 msgstr "Alle als gelesen markieren"
 
-#: src/components/views/MessagesView.ts:1086
+#: src/components/views/MessagesView.ts:1087
 msgid "Mark all unread"
 msgstr "Alle als ungelesen markieren"
 
@@ -1173,57 +1175,57 @@ msgstr "Alle als ungelesen markieren"
 msgid "Media module not available"
 msgstr "Medien-Modul nicht verfügbar"
 
-#: src/components/views/MessagesView.ts:1044
-#: src/components/views/MessagesView.ts:1055
+#: src/components/views/MessagesView.ts:1045
+#: src/components/views/MessagesView.ts:1056
 msgid "Message options"
 msgstr "Nachrichten-Optionen"
 
 #: src/components/search/GlobalSearchView.ts:398
-#: src/components/views/MessagesView.ts:1123
-#: src/components/views/MessagesView.ts:201
+#: src/components/views/MessagesView.ts:1124
+#: src/components/views/MessagesView.ts:202
 #: src/shell/focusDomains.ts:430
 msgid "Messages"
 msgstr "Nachrichten"
 
-#: src/components/views/ConversationView.ts:785
+#: src/components/views/ConversationView.ts:787
 msgid "Messages will disappear after this time. Minimum: 1 minute, maximum: 1 year."
 msgstr ""
 "Nachrichten verschwinden nach dieser Zeit. Minimum: 1 Minute, Maximum: 1 "
 "Jahr."
 
 #: src/components/ui/NoteMenu.ts:230
-#: src/components/views/ConversationView.ts:1117
+#: src/components/views/ConversationView.ts:1119
 msgid "Mute user"
 msgstr "Nutzer stummschalten"
 
 #: src/components/ui/NoteMenu.ts:220
-#: src/components/views/ConversationView.ts:1115
+#: src/components/views/ConversationView.ts:1117
 msgid "Mute user privately"
 msgstr "Nutzer privat stummschalten"
 
 #: src/components/ui/NoteMenu.ts:224
-#: src/components/views/ConversationView.ts:1117
+#: src/components/views/ConversationView.ts:1119
 msgid "Mute user publicly"
 msgstr "Nutzer öffentlich stummschalten"
 
-#: src/components/views/ConversationView.ts:968
+#: src/components/views/ConversationView.ts:970
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
 msgstr "Nein"
 
-#: src/components/views/MessagesView.ts:610
+#: src/components/views/MessagesView.ts:611
 msgid "No messages from people you follow"
 msgstr "Keine Nachrichten von Personen, denen du folgst"
 
-#: src/components/views/MessagesView.ts:613
+#: src/components/views/MessagesView.ts:614
 msgid "No messages from unknown users"
 msgstr "Keine Nachrichten von unbekannten Nutzern"
 
-#: src/components/views/ConversationView.ts:1246
+#: src/components/views/ConversationView.ts:1248
 msgid "No messages yet"
 msgstr "Noch keine Nachrichten"
 
-#: src/components/views/MessagesView.ts:356
+#: src/components/views/MessagesView.ts:357
 msgid "No older messages"
 msgstr "Keine älteren Nachrichten"
 
@@ -1249,8 +1251,8 @@ msgstr "Veröffentlichen"
 msgid "Publishing..."
 msgstr "Veröffentliche…"
 
-#: src/components/views/MessagesView.ts:1090
-#: src/components/views/MessagesView.ts:1228
+#: src/components/views/MessagesView.ts:1091
+#: src/components/views/MessagesView.ts:1224
 msgid "Re-sync messages"
 msgstr "Nachrichten neu synchronisieren"
 
@@ -1264,16 +1266,16 @@ msgstr "Medien entfernen"
 #: src/components/relay-browser/RelayBrowser.ts:308
 #: src/components/system/OfflineOverlay.ts:50
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:103
-#: src/components/views/ConversationView.ts:1464
-#: src/components/views/MessagesView.ts:1142
+#: src/components/views/ConversationView.ts:1466
+#: src/components/views/MessagesView.ts:1143
 msgid "Retry"
 msgstr "Erneut versuchen"
 
-#: src/components/views/ConversationView.ts:1247
+#: src/components/views/ConversationView.ts:1249
 msgid "Send a message to start the conversation"
 msgstr "Sende eine Nachricht, um die Unterhaltung zu starten"
 
-#: src/components/views/MessagesView.ts:619
+#: src/components/views/MessagesView.ts:620
 msgid "Start a conversation by clicking \"New Message\""
 msgstr "Starte eine Unterhaltung über „Neue Nachricht“"
 
@@ -1291,12 +1293,12 @@ msgstr "Tags"
 msgid "Thumbnail"
 msgstr "Vorschaubild"
 
-#: src/components/views/ConversationView.ts:790
+#: src/components/views/ConversationView.ts:792
 msgid "Time unit"
 msgstr "Zeiteinheit"
 
 #: src/addons/calendar/CalendarEventEditor.ts:98
-#: src/addons/feedback-board/FeedbackBoardView.ts:573
+#: src/addons/feedback-board/FeedbackBoardView.ts:565
 #: src/addons/note-taking/NoteEditorModal.ts:55
 #: src/components/views/ArticleEditorView.ts:1401
 #: src/components/views/ArticleEditorView.ts:410
@@ -1304,7 +1306,7 @@ msgstr "Zeiteinheit"
 msgid "Title"
 msgstr "Titel"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:416
+#: src/addons/feedback-board/FeedbackBoardView.ts:408
 #: src/addons/marketplace/ListingEditorView.ts:310
 #: src/components/settings/SettingsSection.ts:43
 #: src/components/views/ArticleEditorView.ts:437
@@ -1312,7 +1314,7 @@ msgstr "Titel"
 msgid "Toggle section"
 msgstr "Bereich umschalten"
 
-#: src/components/views/ConversationView.ts:277
+#: src/components/views/ConversationView.ts:278
 msgid "Type a message..."
 msgstr "Nachricht schreiben…"
 
@@ -1328,7 +1330,7 @@ msgstr "Vorschaubild hochladen"
 msgid "Uploading media..."
 msgstr "Medien werden hochgeladen…"
 
-#: src/components/views/ConversationView.ts:256
+#: src/components/views/ConversationView.ts:257
 msgid "User options"
 msgstr "Nutzer-Optionen"
 
@@ -1348,12 +1350,12 @@ msgstr "Medien-Upload fehlgeschlagen"
 msgid "Uploaded image preview"
 msgstr "Vorschau des hochgeladenen Bildes"
 
-#: src/components/views/ConversationView.ts:794
+#: src/components/views/ConversationView.ts:796
 msgid "Weeks"
 msgstr "Wochen"
 
 #: src/components/onboarding/AccountSetupWizard.ts:1675
-#: src/components/views/ConversationView.ts:967
+#: src/components/views/ConversationView.ts:969
 #: src/components/views/NewNoteView.ts:1106
 msgid "Yes"
 msgstr "Ja"
@@ -1371,9 +1373,9 @@ msgstr "Artikeltitel…"
 msgid "auto-generated, change only if you know what you're doing"
 msgstr "automatisch generiert, nur ändern, wenn du weißt, was du tust"
 
-#: src/shell/focusStage.ts:1881
-#: src/shell/focusStage.ts:2052
-#: src/shell/focusStage.ts:3453
+#: src/shell/focusStage.ts:1907
+#: src/shell/focusStage.ts:2078
+#: src/shell/focusStage.ts:3479
 msgid "Back"
 msgstr "Zurück"
 
@@ -1758,11 +1760,11 @@ msgid "Websites"
 msgstr "Websites"
 
 #: src/components/ui/InteractionStatusLine.ts:625
-#: src/components/ui/NoteMenu.ts:826
+#: src/components/ui/NoteMenu.ts:792
 msgid "Added to bookmarks"
 msgstr "Zu Lesezeichen hinzugefügt"
 
-#: src/components/ui/NoteMenu.ts:826
+#: src/components/ui/NoteMenu.ts:792
 msgid "Added to private bookmarks"
 msgstr "Zu privaten Lesezeichen hinzugefügt"
 
@@ -1774,7 +1776,7 @@ msgstr "Zu privaten Lesezeichen hinzugefügt"
 msgid "Analytics"
 msgstr "Statistik"
 
-#: src/components/ui/NoteMenu.ts:766
+#: src/components/ui/NoteMenu.ts:732
 msgid "Article notifications disabled"
 msgstr "Artikel-Benachrichtigungen deaktiviert"
 
@@ -1787,29 +1789,29 @@ msgstr "Lesezeichen"
 #: src/addons/calendar/CalendarCollectionDetailModal.ts:68
 #: src/addons/calendar/CalendarCollectionsModal.ts:48
 #: src/addons/calendar/CalendarEventModal.ts:133
-#: src/addons/feedback-board/FeedbackBoardView.ts:702
+#: src/addons/feedback-board/FeedbackBoardView.ts:694
 #: src/components/analytics/AnalyticsModal.ts:130
 #: src/components/modals/TranslationPreviewModal.ts:50
 #: src/components/post/PostEditorToolbar.ts:56
 #: src/components/qrcode/QRCodeModal.ts:35
 #: src/components/raw-event/RawEventModal.ts:72
 #: src/components/ui/ImageViewer.ts:228
-#: src/components/ui/NoteMenu.ts:581
+#: src/components/ui/NoteMenu.ts:547
 #: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:3083
-#: src/shell/focusStage.ts:3490
+#: src/shell/focusStage.ts:3109
+#: src/shell/focusStage.ts:3516
 msgid "Close"
 msgstr "Schließen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:248
+#: src/addons/feedback-board/FeedbackBoardView.ts:249
 #: src/components/ui/NoteMenu.ts:237
 msgid "Copy event ID"
 msgstr "Event-ID kopieren"
 
 #: src/addons/calendar/BookingManager.ts:344
-#: src/components/ui/NoteMenu.ts:574
+#: src/components/ui/NoteMenu.ts:540
 msgid "Copy link"
 msgstr "Link kopieren"
 
@@ -1821,7 +1823,7 @@ msgstr "Nutzer-ID kopieren"
 msgid "Delete note"
 msgstr "Notiz löschen"
 
-#: src/components/ui/NoteMenu.ts:924
+#: src/components/ui/NoteMenu.ts:890
 msgid "Failed to add author to tribe"
 msgstr "Hinzufügen des Autors zum Tribe fehlgeschlagen"
 
@@ -1831,12 +1833,12 @@ msgstr "Editor konnte nicht geöffnet werden"
 
 #: src/addons/marketplace/ListingView.ts:318
 #: src/components/ui/InteractionStatusLine.ts:632
-#: src/components/ui/NoteMenu.ts:836
+#: src/components/ui/NoteMenu.ts:802
 #: src/lists/bookmarks.ts:5028
 msgid "Failed to update bookmark"
 msgstr "Lesezeichen konnte nicht aktualisiert werden"
 
-#: src/components/ui/NoteMenu.ts:742
+#: src/components/ui/NoteMenu.ts:708
 msgid "Failed to update thread mute"
 msgstr "Thread-Stummschaltung konnte nicht aktualisiert werden"
 
@@ -1848,7 +1850,7 @@ msgstr "Ungültiges Event"
 msgid "Like"
 msgstr "Gefällt mir"
 
-#: src/components/ui/NoteMenu.ts:606
+#: src/components/ui/NoteMenu.ts:572
 msgid "Link"
 msgstr "Link"
 
@@ -1856,7 +1858,7 @@ msgstr "Link"
 msgid "Mute thread"
 msgstr "Thread stummschalten"
 
-#: src/components/ui/NoteMenu.ts:853
+#: src/components/ui/NoteMenu.ts:819
 msgid "No tribes found. Create a tribe first."
 msgstr "Keine Tribes gefunden. Erstelle zuerst einen Tribe."
 
@@ -1891,7 +1893,7 @@ msgstr "Öffentliches Lesezeichen"
 msgid "Quoted Repost"
 msgstr "Zitierter Repost"
 
-#: src/components/ui/NoteMenu.ts:621
+#: src/components/ui/NoteMenu.ts:587
 msgid "Raw event data not available"
 msgstr "Raw-Event-Daten nicht verfügbar"
 
@@ -1908,17 +1910,17 @@ msgid "Remove Public Bookmark"
 msgstr "Öffentliches Lesezeichen entfernen"
 
 #: src/components/ui/InteractionStatusLine.ts:622
-#: src/components/ui/NoteMenu.ts:819
+#: src/components/ui/NoteMenu.ts:785
 msgid "Removed from bookmarks"
 msgstr "Aus Lesezeichen entfernt"
 
-#: src/components/ui/NoteMenu.ts:818
+#: src/components/ui/NoteMenu.ts:784
 msgid "Removed from private bookmarks"
 msgstr "Aus privaten Lesezeichen entfernt"
 
 #: src/components/post/composerShared.ts:545
 #: src/components/ui/InteractionStatusLine.ts:364
-#: src/components/views/ConversationView.ts:1330
+#: src/components/views/ConversationView.ts:1332
 #: src/components/views/NewNoteView.ts:1267
 #: src/components/views/NewNoteView.ts:1283
 #: src/services/PostService.ts:540
@@ -1939,17 +1941,17 @@ msgstr "Melden"
 msgid "Repost"
 msgstr "Repost"
 
-#: src/components/ui/NoteMenu.ts:870
+#: src/components/ui/NoteMenu.ts:836
 msgid "Select a tribe to add this author to:"
 msgstr "Wähle einen Tribe, zu dem dieser Autor hinzugefügt werden soll:"
 
 #: src/components/ui/NoteMenu.ts:269
-#: src/components/ui/NoteMenu.ts:560
+#: src/components/ui/NoteMenu.ts:526
 msgid "Share article"
 msgstr "Artikel teilen"
 
 #: src/components/ui/NoteMenu.ts:269
-#: src/components/ui/NoteMenu.ts:560
+#: src/components/ui/NoteMenu.ts:526
 msgid "Share Note"
 msgstr "Notiz teilen"
 
@@ -1962,11 +1964,11 @@ msgstr "Artikel-Benachrichtigungen stoppen"
 msgid "This user has no Lightning wallet configured"
 msgstr "Dieser Nutzer hat kein Lightning-Wallet konfiguriert"
 
-#: src/components/ui/NoteMenu.ts:734
+#: src/components/ui/NoteMenu.ts:700
 msgid "Thread muted"
 msgstr "Thread stummgeschaltet"
 
-#: src/components/ui/NoteMenu.ts:731
+#: src/components/ui/NoteMenu.ts:697
 #: src/lists/mutes.ts:1715
 #: src/lists/mutes.ts:2229
 msgid "Thread unmuted"
@@ -1976,11 +1978,11 @@ msgstr "Thread-Stummschaltung aufgehoben"
 msgid "Unmute thread"
 msgstr "Thread-Stummschaltung aufheben"
 
-#: src/components/ui/NoteMenu.ts:689
+#: src/components/ui/NoteMenu.ts:655
 msgid "User muted privately"
 msgstr "Nutzer privat stummgeschaltet"
 
-#: src/components/ui/NoteMenu.ts:689
+#: src/components/ui/NoteMenu.ts:655
 msgid "User muted publicly"
 msgstr "Nutzer öffentlich stummgeschaltet"
 
@@ -1993,7 +1995,7 @@ msgstr "Raw-Event anzeigen"
 msgid "You cannot zap your own notes"
 msgstr "Du kannst deine eigenen Notizen nicht zappen"
 
-#: src/components/ui/NoteMenu.ts:762
+#: src/components/ui/NoteMenu.ts:728
 msgid "You will be notified about new articles"
 msgstr "Du wirst über neue Artikel benachrichtigt"
 
@@ -2130,7 +2132,7 @@ msgstr "Verschlüsselt"
 msgid "Encrypted community"
 msgstr "Verschlüsselte Community"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:193
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:194
 msgid "ENDED"
 msgstr "BEENDET"
 
@@ -2192,7 +2194,7 @@ msgstr "Ungültiger Repost (keine Event-Referenz)"
 msgid "Listing"
 msgstr "Listing"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:191
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:192
 msgid "LIVE"
 msgstr "LIVE"
 
@@ -2229,7 +2231,7 @@ msgstr "Marktplatz"
 msgid "Missing secret"
 msgstr "Secret fehlt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:677
+#: src/addons/feedback-board/FeedbackBoardView.ts:669
 #: src/components/ui/MoveDropdown.ts:113
 msgid "Move to"
 msgstr "Verschieben nach"
@@ -2271,7 +2273,7 @@ msgstr "Seite öffnen →"
 msgid "Open Wallet Balance"
 msgstr "Wallet-Guthaben öffnen"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:194
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:195
 msgid "PLANNED"
 msgstr "GEPLANT"
 
@@ -2306,7 +2308,7 @@ msgstr "Zitierte Notiz (maximale Tiefe erreicht)"
 msgid "Removed from your calendar"
 msgstr "Aus deinem Kalender entfernt"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:328
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:329
 msgid "Send a message…"
 msgstr "Nachricht senden…"
 
@@ -2378,7 +2380,7 @@ msgstr "Vom Kalender abgemeldet"
 msgid "Untitled"
 msgstr "Ohne Titel"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:538
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:602
 msgid "Untitled App"
 msgstr "Unbetitelte App"
 
@@ -2386,7 +2388,7 @@ msgstr "Unbetitelte App"
 #: src/addons/live-streams/LiveStreamsAddonView.ts:247
 #: src/addons/live-streams/LiveStreamsMiniPlayerWidget.ts:79
 #: src/addons/live-streams/LiveStreamsSidebarWidget.ts:156
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:172
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:173
 msgid "Untitled Stream"
 msgstr "Unbetitelter Stream"
 
@@ -2402,19 +2404,19 @@ msgstr "Wird zum Medienserver hochgeladen…"
 msgid "video"
 msgstr "dein Video"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:202
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:203
 msgid "View details"
 msgstr "Details ansehen"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:201
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:202
 msgid "View on zap.stream"
 msgstr "Auf zap.stream ansehen"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:197
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:198
 msgid "Watch live"
 msgstr "Live ansehen"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:200
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:201
 msgid "Watch recording"
 msgstr "Aufzeichnung ansehen"
 
@@ -2422,7 +2424,7 @@ msgstr "Aufzeichnung ansehen"
 msgid "Zap Receipt"
 msgstr "Zap-Beleg"
 
-#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:442
+#: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:506
 msgid "Zap Stream"
 msgstr "Stream zappen"
 
@@ -4312,7 +4314,7 @@ msgstr "Artikel erfolgreich veröffentlicht!"
 msgid "Authentication failed. Please log in again."
 msgstr "Authentifizierung fehlgeschlagen. Bitte melde dich erneut an."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:701
+#: src/addons/feedback-board/FeedbackBoardView.ts:693
 #: src/services/PostService.ts:540
 msgid "Comment"
 msgstr "Kommentar"
@@ -4595,7 +4597,7 @@ msgstr "Konto hinzufügen"
 msgid "App updated."
 msgstr "App aktualisiert."
 
-#: src/shell/focusShell.ts:377
+#: src/shell/focusShell.ts:392
 msgid "Data Saver"
 msgstr "Datensparmodus"
 
@@ -4635,10 +4637,10 @@ msgstr "Rezepte"
 msgid "Reload"
 msgstr "Neu laden"
 
-#: src/shell/focusStage.ts:1886
-#: src/shell/focusStage.ts:2053
-#: src/shell/focusStage.ts:622
-#: src/shell/focusStage.ts:629
+#: src/shell/focusStage.ts:1912
+#: src/shell/focusStage.ts:2079
+#: src/shell/focusStage.ts:630
+#: src/shell/focusStage.ts:637
 msgid "Scroll to top"
 msgstr "Nach oben scrollen"
 
@@ -4735,9 +4737,9 @@ msgstr "%s Tage"
 #: src/addons/group-chats/GroupChatsSettings.ts:105
 #: src/addons/group-chats/GroupChatsSettings.ts:118
 #: src/addons/profile-recognition/ProfileRecognitionSettings.ts:106
-#: src/components/settings/MediaServerSection.ts:760
-#: src/components/settings/MediaServerSection.ts:782
-#: src/components/settings/MediaServerSection.ts:804
+#: src/components/settings/MediaServerSection.ts:754
+#: src/components/settings/MediaServerSection.ts:776
+#: src/components/settings/MediaServerSection.ts:798
 msgid "%s disabled"
 msgstr "%s deaktiviert"
 
@@ -4749,9 +4751,9 @@ msgstr[1] "%s Emojis"
 
 #: src/addons/AddonToggleView.ts:87
 #: src/addons/group-chats/GroupChatsSettings.ts:104
-#: src/components/settings/MediaServerSection.ts:759
-#: src/components/settings/MediaServerSection.ts:781
-#: src/components/settings/MediaServerSection.ts:803
+#: src/components/settings/MediaServerSection.ts:753
+#: src/components/settings/MediaServerSection.ts:775
+#: src/components/settings/MediaServerSection.ts:797
 msgid "%s enabled"
 msgstr "%s aktiviert"
 
@@ -4956,9 +4958,9 @@ msgstr "einer Armada-Community"
 msgid "Appointment title"
 msgstr "Termin-Titel"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:373
-#: src/addons/feedback-board/FeedbackBoardView.ts:414
-#: src/addons/feedback-board/FeedbackBoardView.ts:510
+#: src/addons/feedback-board/FeedbackBoardView.ts:365
+#: src/addons/feedback-board/FeedbackBoardView.ts:406
+#: src/addons/feedback-board/FeedbackBoardView.ts:502
 #: src/addons/note-taking/NoteEditorModal.ts:127
 #: src/addons/note-taking/NoteEditorModal.ts:82
 #: src/addons/note-taking/NoteTakingView.ts:49
@@ -5030,10 +5032,6 @@ msgid "Blink the avatars of profiles you already interacted with."
 msgstr ""
 "Lasse die Profilbilder von Profilen blinken, mit denen du bereits "
 "interagiert hast."
-
-#: src/components/settings/MediaServerSection.ts:426
-msgid "blossom.band (Blossom, free: 20 MiB)"
-msgstr "blossom.band (Blossom, gratis: 20 MiB)"
 
 #: src/addons/calendar/CalendarEventModal.ts:233
 msgid "booked"
@@ -5400,8 +5398,8 @@ msgstr "Lösche viele deiner Notizen auf einmal via NIP-09-Anfragen."
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:192
 #: src/addons/bulk-delete/BulkDeleteView.ts:872
-#: src/components/views/MessagesView.ts:233
-#: src/components/views/MessagesView.ts:931
+#: src/components/views/MessagesView.ts:234
+#: src/components/views/MessagesView.ts:932
 msgid "Delete selected (%s)"
 msgstr "Auswahl löschen (%s)"
 
@@ -5455,8 +5453,8 @@ msgstr "Beschreibung (Markdown)"
 msgid "Description (optional)"
 msgstr "Beschreibung (optional)"
 
-#: src/components/settings/MediaServerSection.ts:803
-#: src/components/settings/MediaServerSection.ts:804
+#: src/components/settings/MediaServerSection.ts:797
+#: src/components/settings/MediaServerSection.ts:798
 msgid "Device info stripping"
 msgstr "Entfernung von Geräte-Infos"
 
@@ -5476,7 +5474,7 @@ msgstr "Diagramme"
 msgid "discovered"
 msgstr "entdeckt"
 
-#: src/components/settings/MediaServerSection.ts:853
+#: src/components/settings/MediaServerSection.ts:847
 msgid "Display sensitive media"
 msgstr "Sensible Medien anzeigen"
 
@@ -5947,8 +5945,8 @@ msgid "inactive"
 msgstr "inaktiv"
 
 #: src/components/post/PostEditorToolbar.ts:114
-#: src/components/views/ConversationView.ts:285
 #: src/components/views/ConversationView.ts:286
+#: src/components/views/ConversationView.ts:287
 msgid "Insert emoji"
 msgstr "Emoji einfügen"
 
@@ -5958,7 +5956,7 @@ msgstr "Emoji einfügen"
 msgid "Keep"
 msgstr "Behalten"
 
-#: src/components/views/MessagesView.ts:211
+#: src/components/views/MessagesView.ts:212
 msgid "Known"
 msgstr "Bekannt"
 
@@ -6070,8 +6068,8 @@ msgstr "Lokale Nutzungs-Analytics, die dieses Gerät nie verlassen."
 msgid "Location"
 msgstr "Ort"
 
-#: src/components/settings/MediaServerSection.ts:759
-#: src/components/settings/MediaServerSection.ts:760
+#: src/components/settings/MediaServerSection.ts:753
+#: src/components/settings/MediaServerSection.ts:754
 msgid "Location & identity stripping"
 msgstr "Entfernung von Ort & Identität"
 
@@ -6118,6 +6116,7 @@ msgid "My Listings"
 msgstr "Meine Listings"
 
 #: src/addons/badges/BadgesView.ts:49
+#: src/shell/focusStage.ts:3833
 msgid "Name"
 msgstr "Name"
 
@@ -6277,10 +6276,6 @@ msgstr "Kein gültiges Backup gefunden"
 msgid "No zaps yet"
 msgstr "Noch keine Zaps"
 
-#: src/components/settings/MediaServerSection.ts:420
-msgid "nostr.build (Most popular, NIP-96, free: 20 MiB)"
-msgstr "nostr.build (Am beliebtesten, NIP-96, gratis: 20 MiB)"
-
 #: src/addons/note-taking/NoteTakingReminderService.ts:102
 msgid "Note reminder"
 msgstr "Notiz-Erinnerung"
@@ -6363,8 +6358,8 @@ msgstr "BTC-Kurs öffnen"
 msgid "Open Nostr Majlis"
 msgstr "Nostr Majlis öffnen"
 
+#: src/components/settings/MediaServerSection.ts:487
 #: src/components/settings/MediaServerSection.ts:493
-#: src/components/settings/MediaServerSection.ts:499
 msgid "Original"
 msgstr "Original"
 
@@ -7092,7 +7087,7 @@ msgstr "der Nostrord-Gruppe „%s“"
 msgid "The vacation end must be after the start"
 msgstr "Das Urlaubs-Ende muss nach dem Start liegen"
 
-#: src/shell/focusShell.ts:315
+#: src/shell/focusShell.ts:330
 msgid "Theme"
 msgstr "Theme"
 
@@ -7135,8 +7130,8 @@ msgstr ""
 msgid "time left"
 msgstr "Restzeit"
 
-#: src/components/settings/MediaServerSection.ts:781
-#: src/components/settings/MediaServerSection.ts:782
+#: src/components/settings/MediaServerSection.ts:775
+#: src/components/settings/MediaServerSection.ts:776
 msgid "Timestamps & maker blob stripping"
 msgstr "Entfernung von Zeitstempeln & Maker-Blob"
 
@@ -7171,12 +7166,12 @@ msgstr ""
 "Lesestatus geräteübergreifend (verschlüsselt, nur für dich sichtbar). "
 "Ausgeschaltet zeigt die Sidebar die einfache Bookmark-Gesamtzahl."
 
-#: src/components/settings/MediaServerSection.ts:487
+#: src/components/settings/MediaServerSection.ts:481
 msgid "Ultra (near-zero quality loss)"
 msgstr "Ultra (nahezu kein Qualitätsverlust)"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:800
-#: src/components/views/MessagesView.ts:942
+#: src/components/views/MessagesView.ts:943
 msgid "Unselect all visible"
 msgstr "Alle sichtbaren abwählen"
 
@@ -7366,7 +7361,7 @@ msgstr ""
 msgid "1 year"
 msgstr "1 Jahr"
 
-#: src/components/settings/MediaServerSection.ts:492
+#: src/components/settings/MediaServerSection.ts:486
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
@@ -7380,7 +7375,7 @@ msgstr "3 Tage"
 msgid "3 months"
 msgstr "3 Monate"
 
-#: src/components/settings/MediaServerSection.ts:491
+#: src/components/settings/MediaServerSection.ts:485
 msgid "720p (HD)"
 msgstr "720p (HD)"
 
@@ -7397,7 +7392,7 @@ msgid "Add a Profile Picture"
 msgstr "Profilbild hinzufügen"
 
 #: src/components/ui/NoteMenu.ts:254
-#: src/components/ui/NoteMenu.ts:867
+#: src/components/ui/NoteMenu.ts:833
 msgid "Add author to Tribe"
 msgstr "Autor zum Tribe hinzufügen"
 
@@ -7434,7 +7429,7 @@ msgstr "Alle"
 msgid "All data remains on your device."
 msgstr "Alle Daten bleiben auf deinem Gerät."
 
-#: src/components/views/MessagesView.ts:1223
+#: src/components/views/MessagesView.ts:1219
 msgid "All messages marked as unread"
 msgstr "Alle Nachrichten als ungelesen markiert"
 
@@ -7474,11 +7469,11 @@ msgstr "Artikel geplant für %s"
 msgid "Asr madhab"
 msgstr "Asr-Madhhab"
 
-#: src/components/settings/MediaServerSection.ts:603
+#: src/components/settings/MediaServerSection.ts:597
 msgid "Audio compression disabled"
 msgstr "Audiokomprimierung deaktiviert"
 
-#: src/components/settings/MediaServerSection.ts:602
+#: src/components/settings/MediaServerSection.ts:596
 msgid "Audio compression enabled"
 msgstr "Audiokomprimierung aktiviert"
 
@@ -7546,14 +7541,6 @@ msgstr ""
 "Anfrage legt deine IP-Adresse unvermeidlich gegenüber dem empfangenden "
 "Dienst offen:"
 
-#: src/components/settings/MediaServerSection.ts:423
-msgid "blossom.nostr.build (Blossom, free: 20 MiB)"
-msgstr "blossom.nostr.build (Blossom, gratis: 20 MiB)"
-
-#: src/components/settings/MediaServerSection.ts:427
-msgid "blossom.primal.net (Blossom, free: 20 MiB)"
-msgstr "blossom.primal.net (Blossom, gratis: 20 MiB)"
-
 #: src/addons/calendar/BookingManager.ts:373
 msgid "Bookable window"
 msgstr "Buchbares Zeitfenster"
@@ -7596,8 +7583,8 @@ msgstr "Passwort bestätigen"
 msgid "Connecting..."
 msgstr "Verbindung wird hergestellt …"
 
-#: src/components/views/ConversationView.ts:1106
-#: src/components/views/MessagesView.ts:818
+#: src/components/views/ConversationView.ts:1108
+#: src/components/views/MessagesView.ts:819
 msgid "Conversation deleted"
 msgstr "Unterhaltung gelöscht"
 
@@ -7605,7 +7592,7 @@ msgstr "Unterhaltung gelöscht"
 msgid "Could not accept invitation"
 msgstr "Einladung konnte nicht angenommen werden"
 
-#: src/components/views/MessagesView.ts:372
+#: src/components/views/MessagesView.ts:373
 msgid "Could not load older messages"
 msgstr "Ältere Nachrichten konnten nicht geladen werden"
 
@@ -7619,7 +7606,7 @@ msgstr "Erstelle dein erstes Produkt-Listing"
 msgid "Custom Emojis"
 msgstr "Eigene Emojis"
 
-#: src/components/settings/MediaServerSection.ts:436
+#: src/components/settings/MediaServerSection.ts:430
 msgid "Custom..."
 msgstr "Benutzerdefiniert …"
 
@@ -7664,7 +7651,7 @@ msgstr "„%s“%s löschen? Eine Löschanfrage wird an Relays veröffentlicht."
 msgid "Delete dhikr"
 msgstr "Dhikr löschen"
 
-#: src/components/views/MessagesView.ts:792
+#: src/components/views/MessagesView.ts:793
 msgid "Delete this conversation with %s? It's removed only from this device."
 msgstr "Diese Unterhaltung mit %s löschen? Sie wird nur von diesem Gerät entfernt."
 
@@ -7774,7 +7761,7 @@ msgstr "Alle eigenen Reposts werden ausgeblendet"
 msgid "Hiding self-reposts younger than %s"
 msgstr "Eigene Reposts jünger als %s werden ausgeblendet"
 
-#: src/components/settings/MediaServerSection.ts:486
+#: src/components/settings/MediaServerSection.ts:480
 msgid "High"
 msgstr "Hoch"
 
@@ -7817,11 +7804,11 @@ msgstr ""
 "Falls du follows.nostr.com genutzt hast: Besuche die Seite erneut, um "
 "wiederherzustellen"
 
-#: src/components/settings/MediaServerSection.ts:661
+#: src/components/settings/MediaServerSection.ts:655
 msgid "Image compression disabled"
 msgstr "Bildkomprimierung deaktiviert"
 
-#: src/components/settings/MediaServerSection.ts:660
+#: src/components/settings/MediaServerSection.ts:654
 msgid "Image compression enabled"
 msgstr "Bildkomprimierung aktiviert"
 
@@ -7949,7 +7936,7 @@ msgstr "Melde dich an, um Listings zu merken"
 msgid "Looking for existing dhikrs…"
 msgstr "Bestehende Dhikrs werden gesucht …"
 
-#: src/components/settings/MediaServerSection.ts:484
+#: src/components/settings/MediaServerSection.ts:478
 msgid "Low (smallest size)"
 msgstr "Niedrig (kleinste Größe)"
 
@@ -7978,12 +7965,12 @@ msgstr "vielleicht"
 msgid "Media Server"
 msgstr "Media-Server"
 
-#: src/components/settings/MediaServerSection.ts:464
-#: src/components/settings/MediaServerSection.ts:834
+#: src/components/settings/MediaServerSection.ts:458
+#: src/components/settings/MediaServerSection.ts:828
 msgid "Media server saved"
 msgstr "Media-Server gespeichert"
 
-#: src/components/settings/MediaServerSection.ts:485
+#: src/components/settings/MediaServerSection.ts:479
 msgid "Medium (recommended)"
 msgstr "Mittel (empfohlen)"
 
@@ -7995,7 +7982,7 @@ msgstr "hat dich in %s erwähnt"
 msgid "Minimum notice"
 msgstr "Mindestvorlauf"
 
-#: src/components/views/ConversationView.ts:791
+#: src/components/views/ConversationView.ts:793
 msgid "Minutes"
 msgstr "Minuten"
 
@@ -8197,7 +8184,7 @@ msgstr "Zitierte Reposts (%s)"
 msgid "quoted this listing:"
 msgstr "hat dieses Listing zitiert:"
 
-#: src/components/views/MessagesView.ts:1232
+#: src/components/views/MessagesView.ts:1228
 msgid "Re-sync"
 msgstr "Neu synchronisieren"
 
@@ -8258,8 +8245,8 @@ msgstr "Geplanter Beitrag abgebrochen"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:197
 #: src/addons/bulk-delete/BulkDeleteView.ts:801
-#: src/components/views/MessagesView.ts:231
-#: src/components/views/MessagesView.ts:943
+#: src/components/views/MessagesView.ts:232
+#: src/components/views/MessagesView.ts:944
 msgid "Select all visible"
 msgstr "Alle sichtbaren auswählen"
 
@@ -8284,11 +8271,11 @@ msgstr ""
 "und kann nicht rückgängig gemacht werden. Relays honorieren sie - oder auch "
 "nicht."
 
-#: src/components/settings/MediaServerSection.ts:868
+#: src/components/settings/MediaServerSection.ts:862
 msgid "Sensitive media will be blurred"
 msgstr "Sensible Medien werden unscharf dargestellt"
 
-#: src/components/settings/MediaServerSection.ts:867
+#: src/components/settings/MediaServerSection.ts:861
 msgid "Sensitive media will be shown"
 msgstr "Sensible Medien werden angezeigt"
 
@@ -8521,7 +8508,7 @@ msgstr "Entarchivieren"
 #: src/addons/follow-packs/FollowPackManager.ts:464
 #: src/components/ui/note-rendering/RepostRenderer.ts:110
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:139
-#: src/components/views/MessagesView.ts:215
+#: src/components/views/MessagesView.ts:216
 #: src/components/views/ZapstoreAppView.ts:408
 msgid "Unknown"
 msgstr "Unbekannt"
@@ -8534,7 +8521,7 @@ msgstr "Ungespeicherte Änderungen"
 msgid "Uploading…"
 msgstr "Wird hochgeladen …"
 
-#: src/components/settings/MediaServerSection.ts:827
+#: src/components/settings/MediaServerSection.ts:821
 msgid "URL must start with http:// or https://"
 msgstr "URL muss mit http:// oder https:// beginnen"
 
@@ -8546,11 +8533,11 @@ msgstr "Nutze eigene NIP-30-Emojis in Notes und Reaktionen."
 msgid "Video Compression"
 msgstr "Videokomprimierung"
 
-#: src/components/settings/MediaServerSection.ts:538
+#: src/components/settings/MediaServerSection.ts:532
 msgid "Video compression disabled"
 msgstr "Videokomprimierung deaktiviert"
 
-#: src/components/settings/MediaServerSection.ts:537
+#: src/components/settings/MediaServerSection.ts:531
 msgid "Video compression enabled"
 msgstr "Videokomprimierung aktiviert"
 
@@ -9815,7 +9802,7 @@ msgid "+ New Event"
 msgstr "+ Neues Event"
 
 #: src/shell/focusDomains.ts:970
-#: src/shell/focusStage.ts:4161
+#: src/shell/focusStage.ts:4332
 msgid "About"
 msgstr "Über"
 
@@ -9891,7 +9878,7 @@ msgid "Could not connect to relay"
 msgstr "Verbindung zum Relay fehlgeschlagen"
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3730
+#: src/shell/focusStage.ts:3791
 msgid "Custom"
 msgstr "Eigene"
 
@@ -9919,7 +9906,7 @@ msgstr "Entwurf löschen"
 msgid "Delete Note"
 msgstr "Note löschen"
 
-#: src/components/views/MessagesView.ts:1127
+#: src/components/views/MessagesView.ts:1128
 msgid "Direct messages are not available with Bunker URL login"
 msgstr "Private Mitteilungen sind mit Bunker-URL-Login nicht verfügbar"
 
@@ -10331,7 +10318,7 @@ msgstr "Du meldest eine bestimmte Note von"
 msgid "You are reporting user"
 msgstr "Du meldest den Nutzer"
 
-#: src/components/views/MessagesView.ts:1128
+#: src/components/views/MessagesView.ts:1129
 msgid ""
 "Your remote signer does not support NIP-44 encryption required for private "
 "messages. Use a browser extension or NoorSigner for full DM access."
@@ -10479,7 +10466,7 @@ msgstr "„%s\" vom Profil getrennt"
 msgid "An error occurred while deleting the note"
 msgstr "Fehler beim Löschen der Notiz"
 
-#: src/components/ui/NoteMenu.ts:921
+#: src/components/ui/NoteMenu.ts:887
 msgid "Author added to %s"
 msgstr "Autor zu %s hinzugefügt"
 
@@ -10633,31 +10620,31 @@ msgstr ""
 "Die Desktop-App hat kein Relay-Verbindungslimit des Browsers - für ein "
 "besseres Erlebnis im Following-Feed."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:634
+#: src/addons/feedback-board/FeedbackBoardView.ts:626
 msgid "A title is required."
 msgstr "Ein Titel ist erforderlich."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:697
+#: src/addons/feedback-board/FeedbackBoardView.ts:689
 msgid "Add comment"
 msgstr "Kommentar hinzufügen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:506
+#: src/addons/feedback-board/FeedbackBoardView.ts:498
 msgid "Archive ticket"
 msgstr "Ticket archivieren"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:507
+#: src/addons/feedback-board/FeedbackBoardView.ts:499
 msgid "Archived tickets stay visible to you only. Archive \"%s\"?"
 msgstr "Archivierte Tickets sind nur noch für dich sichtbar. „%s“ archivieren?"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:220
+#: src/addons/feedback-board/FeedbackBoardView.ts:221
 msgid "Bug"
 msgstr "Bug"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:937
+#: src/addons/feedback-board/FeedbackBoardView.ts:929
 msgid "Comment sent"
 msgstr "Kommentar gesendet"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:67
+#: src/addons/feedback-board/FeedbackBoardView.ts:68
 #: src/shell/focusDomains.ts:773
 msgid "Feedback Board"
 msgstr "Feedback-Board"
@@ -10666,7 +10653,7 @@ msgstr "Feedback-Board"
 msgid "In Progress"
 msgstr "In Arbeit"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:144
+#: src/addons/feedback-board/FeedbackBoardView.ts:145
 msgid "Loading board…"
 msgstr "Board wird geladen…"
 
@@ -10678,12 +10665,12 @@ msgstr "Neuer Kommentar zu „%s“: %s"
 msgid "New feedback board ticket: \"%s\""
 msgstr "Neues Feedback-Board-Ticket: „%s“"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:203
-#: src/addons/feedback-board/FeedbackBoardView.ts:612
+#: src/addons/feedback-board/FeedbackBoardView.ts:204
+#: src/addons/feedback-board/FeedbackBoardView.ts:604
 msgid "New Ticket"
 msgstr "Neues Ticket"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:421
+#: src/addons/feedback-board/FeedbackBoardView.ts:413
 msgid "No archived tickets yet."
 msgstr "Noch keine archivierten Tickets."
 
@@ -10691,7 +10678,7 @@ msgstr "Noch keine archivierten Tickets."
 msgid "Only readable in NoorNote."
 msgstr "Nur in NoorNote lesbar."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:587
+#: src/addons/feedback-board/FeedbackBoardView.ts:579
 msgid "Post Ticket"
 msgstr "Ticket veröffentlichen"
 
@@ -10703,77 +10690,77 @@ msgstr "Status-Update für „%s“: %s"
 msgid "Ticket \"%s\" was archived"
 msgstr "Ticket „%s“ wurde archiviert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:528
+#: src/addons/feedback-board/FeedbackBoardView.ts:520
 msgid "Ticket archived"
 msgstr "Ticket archiviert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:655
+#: src/addons/feedback-board/FeedbackBoardView.ts:647
 msgid "Ticket posted to the board"
 msgstr "Ticket wurde gepostet"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:825
+#: src/addons/feedback-board/FeedbackBoardView.ts:817
 msgid "Ticket updated"
 msgstr "Ticket aktualisiert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:577
+#: src/addons/feedback-board/FeedbackBoardView.ts:569
 msgid "Type"
 msgstr "Typ"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:219
+#: src/addons/feedback-board/FeedbackBoardView.ts:220
 msgid "Wish"
 msgstr "Wunsch"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:688
+#: src/addons/feedback-board/FeedbackBoardView.ts:680
 msgid "Withdraw Ticket"
 msgstr "Ticket zurückziehen"
 
 #: src/addons/feedback-board/FeedbackBoardService.ts:632
-#: src/addons/feedback-board/FeedbackBoardView.ts:369
-#: src/addons/feedback-board/FeedbackBoardView.ts:391
+#: src/addons/feedback-board/FeedbackBoardView.ts:361
+#: src/addons/feedback-board/FeedbackBoardView.ts:383
 msgid "Withdrawn"
 msgstr "Zurückgezogen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:372
+#: src/addons/feedback-board/FeedbackBoardView.ts:364
 msgid "%s comment"
 msgid_plural "%s comments"
 msgstr[0] "%s Kommentar"
 msgstr[1] "%s Kommentare"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:194
+#: src/addons/feedback-board/FeedbackBoardView.ts:195
 msgid "%s ticket"
 msgid_plural "%s tickets"
 msgstr[0] "%s Ticket"
 msgstr[1] "%s Tickets"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:766
+#: src/addons/feedback-board/FeedbackBoardView.ts:758
 msgid "Delete ticket"
 msgstr "Ticket löschen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:802
+#: src/addons/feedback-board/FeedbackBoardView.ts:794
 msgid "Ticket deleted"
 msgstr "Ticket gelöscht"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:221
+#: src/addons/feedback-board/FeedbackBoardView.ts:222
 msgid "Question"
 msgstr "Frage"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:222
+#: src/addons/feedback-board/FeedbackBoardView.ts:223
 msgid "Refinement"
 msgstr "Verfeinerung"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:908
+#: src/addons/feedback-board/FeedbackBoardView.ts:900
 msgid "Comment deleted"
 msgstr "Kommentar gelöscht"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:891
+#: src/addons/feedback-board/FeedbackBoardView.ts:883
 msgid "Delete comment"
 msgstr "Kommentar löschen"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:892
+#: src/addons/feedback-board/FeedbackBoardView.ts:884
 msgid "The comment will be removed from relays that honor NIP-09. Delete it?"
 msgstr "Der Kommentar wird von Relays entfernt, die NIP-09 umsetzen. Löschen?"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:767
+#: src/addons/feedback-board/FeedbackBoardView.ts:759
 msgid ""
 "The ticket and all its comments will be removed from relays that honor "
 "NIP-09. Copies may persist elsewhere. Delete \"%s\"?"
@@ -10789,32 +10776,32 @@ msgstr "Medien nicht verfügbar"
 msgid "Tap to load media"
 msgstr "Tippen, um Medien zu laden"
 
-#: src/components/views/MessagesView.ts:880
+#: src/components/views/MessagesView.ts:881
 msgid "%s of %s conversations deleted"
 msgstr "%s von %s Unterhaltungen gelöscht"
 
-#: src/components/views/MessagesView.ts:834
+#: src/components/views/MessagesView.ts:835
 msgid "Delete selected conversations"
 msgstr "Ausgewählte Unterhaltungen löschen"
 
-#: src/components/views/MessagesView.ts:702
+#: src/components/views/MessagesView.ts:703
 msgid "Select conversation for deletion"
 msgstr "Unterhaltung zum Löschen auswählen"
 
-#: src/components/views/MessagesView.ts:204
-#: src/components/views/MessagesView.ts:983
+#: src/components/views/MessagesView.ts:205
+#: src/components/views/MessagesView.ts:984
 msgid "Spam mode"
 msgstr "Spam-Modus"
 
-#: src/components/views/MessagesView.ts:983
+#: src/components/views/MessagesView.ts:984
 msgid "Spam mode active"
 msgstr "Spam-Modus aktiv"
 
-#: src/components/views/MessagesView.ts:286
+#: src/components/views/MessagesView.ts:287
 msgid "Spam mode disabled"
 msgstr "Spam-Modus deaktiviert"
 
-#: src/components/views/MessagesView.ts:293
+#: src/components/views/MessagesView.ts:294
 msgid ""
 "Silences alerts for new messages from unknown senders. Stays on for 24 h, "
 "then turns off automatically."
@@ -10907,7 +10894,7 @@ msgstr "Buchung storniert, Gastgeber und 1 Teilnehmer informiert"
 msgid "Booking page disabled, published slots removed"
 msgstr "Buchungsseite deaktiviert, veröffentlichte Slots entfernt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:361
+#: src/addons/feedback-board/FeedbackBoardView.ts:353
 msgid "Card options"
 msgstr "Kartenoptionen"
 
@@ -10935,11 +10922,11 @@ msgstr ""
 msgid "Connection not ready yet, try again in a moment."
 msgstr "Verbindung noch nicht bereit, gleich nochmal versuchen."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:244
+#: src/addons/feedback-board/FeedbackBoardView.ts:245
 msgid "Copy Permalink"
 msgstr "Permalink kopieren"
 
-#: src/components/views/ConversationView.ts:1415
+#: src/components/views/ConversationView.ts:1417
 msgid "Could not send message, please try again"
 msgstr "Nachricht konnte nicht gesendet werden, bitte versuche es erneut"
 
@@ -11062,7 +11049,7 @@ msgstr ""
 "Hier wurde noch nichts veröffentlicht, oder ist auf deinen Relays nicht "
 "verfügbar."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:274
+#: src/addons/feedback-board/FeedbackBoardView.ts:275
 msgid "Permalink"
 msgstr "Permalink"
 
@@ -11074,18 +11061,18 @@ msgstr "Pilot-Übersetzung (unvollständig, unübersetzter Text bleibt Englisch)
 msgid "Private, encrypted"
 msgstr "Privat, verschlüsselt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:518
-#: src/addons/feedback-board/FeedbackBoardView.ts:522
-#: src/addons/feedback-board/FeedbackBoardView.ts:644
-#: src/addons/feedback-board/FeedbackBoardView.ts:648
-#: src/addons/feedback-board/FeedbackBoardView.ts:789
-#: src/addons/feedback-board/FeedbackBoardView.ts:793
-#: src/addons/feedback-board/FeedbackBoardView.ts:819
-#: src/addons/feedback-board/FeedbackBoardView.ts:822
-#: src/addons/feedback-board/FeedbackBoardView.ts:901
-#: src/addons/feedback-board/FeedbackBoardView.ts:905
-#: src/addons/feedback-board/FeedbackBoardView.ts:929
-#: src/addons/feedback-board/FeedbackBoardView.ts:934
+#: src/addons/feedback-board/FeedbackBoardView.ts:510
+#: src/addons/feedback-board/FeedbackBoardView.ts:514
+#: src/addons/feedback-board/FeedbackBoardView.ts:636
+#: src/addons/feedback-board/FeedbackBoardView.ts:640
+#: src/addons/feedback-board/FeedbackBoardView.ts:781
+#: src/addons/feedback-board/FeedbackBoardView.ts:785
+#: src/addons/feedback-board/FeedbackBoardView.ts:811
+#: src/addons/feedback-board/FeedbackBoardView.ts:814
+#: src/addons/feedback-board/FeedbackBoardView.ts:893
+#: src/addons/feedback-board/FeedbackBoardView.ts:897
+#: src/addons/feedback-board/FeedbackBoardView.ts:921
+#: src/addons/feedback-board/FeedbackBoardView.ts:926
 msgid "Publishing failed, try again."
 msgstr "Veröffentlichen fehlgeschlagen, versuch es erneut."
 
@@ -11149,7 +11136,7 @@ msgstr ""
 "Al-Mukhtasar. Texte laden einmal täglich von öffentlichen statischen CDNs "
 "und werden auf deinem Gerät gespeichert."
 
-#: src/components/views/ConversationView.ts:1414
+#: src/components/views/ConversationView.ts:1416
 msgid "Signer did not respond, message not sent"
 msgstr "Signer hat nicht geantwortet, Nachricht nicht gesendet"
 
@@ -11157,7 +11144,7 @@ msgstr "Signer hat nicht geantwortet, Nachricht nicht gesendet"
 msgid "Soft muted, their interactions no longer notify you"
 msgstr "Soft-Mute aktiv, Interaktionen dieses Users benachrichtigen dich nicht mehr"
 
-#: src/components/views/MessagesView.ts:285
+#: src/components/views/MessagesView.ts:286
 msgid "Spam mode enabled, alerts off for 24 h"
 msgstr "Spam-Modus aktiviert, Alarme 24 h aus"
 
@@ -11165,7 +11152,7 @@ msgstr "Spam-Modus aktiviert, Alarme 24 h aus"
 msgid "Subscribed, events added to your calendar grid"
 msgstr "Abonniert, Events zu deinem Kalender hinzugefügt"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:160
+#: src/addons/feedback-board/FeedbackBoardView.ts:161
 msgid "The board could not be loaded, check your connection."
 msgstr "Das Board konnte nicht geladen werden, prüfe deine Verbindung."
 
@@ -11183,7 +11170,7 @@ msgstr ""
 "Die Rückmeldung konnte nicht veröffentlicht werden, kein Relay hat sie "
 "akzeptiert"
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:583
+#: src/addons/feedback-board/FeedbackBoardView.ts:575
 msgid ""
 "Tickets are public Nostr events, visible in every Nostr client "
 "(kanbanstr-compatible), not only in NoorNote. Do not include private data."
@@ -11192,7 +11179,7 @@ msgstr ""
 "(kanbanstr-kompatibel), nicht nur in NoorNote. Keine privaten Daten "
 "eintragen."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:205
+#: src/addons/feedback-board/FeedbackBoardView.ts:206
 msgid ""
 "Tickets are public, visible in every Nostr client (kanbanstr-compatible), "
 "not only in NoorNote."
@@ -11200,7 +11187,7 @@ msgstr ""
 "Tickets sind öffentlich, in jedem Nostr-Client sichtbar "
 "(kanbanstr-kompatibel), nicht nur in NoorNote."
 
-#: src/addons/feedback-board/FeedbackBoardView.ts:368
+#: src/addons/feedback-board/FeedbackBoardView.ts:360
 msgid "Zap the developer"
 msgstr "Zap an den Entwickler senden"
 
@@ -11306,7 +11293,7 @@ msgstr ""
 "Organisiere Notizen, Artikel und Links in Bookmark-Ordnern, privat oder "
 "öffentlich."
 
-#: src/components/views/MessagesView.ts:1229
+#: src/components/views/MessagesView.ts:1225
 msgid ""
 "Re-fetch your full message history from the relays. Existing messages are "
 "kept, this only pulls anything missing. May take a moment."
@@ -11447,7 +11434,7 @@ msgstr "Ablaufhinweise eingeblendet"
 msgid "Failed to load live streams"
 msgstr "Livestreams konnten nicht geladen werden"
 
-#: src/components/ui/NoteMenu.ts:660
+#: src/components/ui/NoteMenu.ts:626
 msgid "Failed to update pin"
 msgstr "Pin konnte nicht aktualisiert werden"
 
@@ -11482,11 +11469,11 @@ msgstr "Läuft nie ab"
 msgid "No live streams found."
 msgstr "Keine Livestreams gefunden."
 
-#: src/components/ui/NoteMenu.ts:653
+#: src/components/ui/NoteMenu.ts:619
 msgid "Note pinned to profile"
 msgstr "Note ans Profil angeheftet"
 
-#: src/components/ui/NoteMenu.ts:656
+#: src/components/ui/NoteMenu.ts:622
 msgid "Note unpinned from profile"
 msgstr "Note vom Profil entpinnt"
 
@@ -11582,7 +11569,7 @@ msgstr ""
 "Nicht verfügbar: Dieses Relay veröffentlicht kein NIP-11-Info-Dokument "
 "(oder CORS blockiert es im Browser)."
 
-#: src/shell/focusShell.ts:110
+#: src/shell/focusShell.ts:124
 msgid "Bottom panel"
 msgstr "Untere Fläche"
 
@@ -11603,7 +11590,7 @@ msgstr "Massenlöschung"
 msgid "Community"
 msgstr "Community"
 
-#: src/components/views/ConversationView.ts:270
+#: src/components/views/ConversationView.ts:271
 msgid "Cancel reply"
 msgstr "Antwort abbrechen"
 
@@ -11619,8 +11606,8 @@ msgstr ""
 msgid "Hides reposts of users' own notes from your timeline."
 msgstr "Blendet Reposts von eigenen Notes anderer Benutzer aus deiner Timeline aus."
 
-#: src/shell/focusStage.ts:1871
-#: src/shell/focusStage.ts:2051
+#: src/shell/focusStage.ts:1897
+#: src/shell/focusStage.ts:2077
 msgid "Reorder"
 msgstr "Neu anordnen"
 
@@ -11710,7 +11697,7 @@ msgstr "Lesezeichen in den Einstellungen aktivieren."
 msgid "Search notes, users and hashtags…"
 msgstr "Notizen, Nutzer und Hashtags suchen…"
 
-#: src/shell/focusStage.ts:1874
+#: src/shell/focusStage.ts:1900
 msgid "Hide"
 msgstr "Ausblenden"
 
@@ -11730,24 +11717,24 @@ msgstr "Wieder einblenden"
 msgid "Unhide all"
 msgstr "Alle einblenden"
 
-#: src/shell/focusStage.ts:3785
-#: src/shell/focusStage.ts:3794
+#: src/shell/focusStage.ts:3956
+#: src/shell/focusStage.ts:3965
 msgid "Load Resource Monitor"
 msgstr "Ressourcen-Monitor öffnen"
 
-#: src/shell/focusObjectSets.ts:60
+#: src/shell/focusObjectSets.ts:65
 msgid "Social min."
 msgstr "Social min."
 
-#: src/shell/focusStage.ts:3716
+#: src/shell/focusStage.ts:3754
 msgid "Workspace"
 msgstr "Arbeitsfläche"
 
-#: src/shell/focusObjectSets.ts:94
+#: src/shell/focusObjectSets.ts:99
 msgid "Everything"
 msgstr "Alles"
 
-#: src/shell/focusStage.ts:2085
+#: src/shell/focusStage.ts:2111
 msgid ""
 "Hide feature, it will be hidden and unloaded from the app memory. All "
 "background requests are stopped. You can unhide it in the Edge Drawer at "
@@ -11779,22 +11766,22 @@ msgstr ""
 msgid "See what's happening on NoorNote"
 msgstr "Sieh, was auf NoorNote passiert"
 
-#: src/shell/focusStage.ts:588
+#: src/shell/focusStage.ts:596
 msgid "Restore default order"
 msgstr "Standardreihenfolge wiederherstellen"
 
-#: src/shell/focusStage.ts:3160
+#: src/shell/focusStage.ts:3186
 msgid "Close navigation"
 msgstr "Navigation schließen"
 
-#: src/shell/focusStage.ts:3160
-#: src/shell/focusStage.ts:3841
+#: src/shell/focusStage.ts:3186
+#: src/shell/focusStage.ts:4012
 msgid "Open navigation"
 msgstr "Navigation öffnen"
 
-#: src/shell/focusStage.ts:3815
-#: src/shell/focusStage.ts:3940
-#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:3986
+#: src/shell/focusStage.ts:4111
+#: src/shell/focusStage.ts:4372
 msgid "Open UI settings"
 msgstr "UI-Einstellungen öffnen"
 
@@ -11810,27 +11797,27 @@ msgstr "Follower-Alarme"
 msgid "Hashtag Alerts"
 msgstr "Hashtag-Alarme"
 
-#: src/shell/focusStage.ts:3897
+#: src/shell/focusStage.ts:4068
 msgid "Left"
 msgstr "Links"
 
-#: src/shell/focusStage.ts:3896
+#: src/shell/focusStage.ts:4067
 msgid "Right"
 msgstr "Rechts"
 
-#: src/shell/focusStage.ts:3918
+#: src/shell/focusStage.ts:4089
 msgid "Sidebar side"
 msgstr "Position der Seitenleiste"
 
-#: src/shell/focusShell.ts:320
+#: src/shell/focusShell.ts:335
 msgid "Account"
 msgstr "Konto"
 
-#: src/shell/focusStage.ts:3880
+#: src/shell/focusStage.ts:4051
 msgid "Activate LoadMon"
 msgstr "LoadMon aktivieren"
 
-#: src/shell/focusStage.ts:4156
+#: src/shell/focusStage.ts:4327
 msgid "Download NoorNote"
 msgstr "NoorNote herunterladen"
 
@@ -11867,35 +11854,35 @@ msgstr "Beitrag-Kürzung aktivieren"
 msgid "Long posts are collapsed behind a \"Show More\" button."
 msgstr "Lange Beiträge werden hinter einem „Mehr anzeigen“-Button eingeklappt."
 
-#: src/shell/focusStage.ts:1407
-#: src/shell/focusStage.ts:1465
+#: src/shell/focusStage.ts:1425
+#: src/shell/focusStage.ts:1491
 msgid "%s unloaded from memory"
 msgstr "%s aus dem Speicher entladen"
 
-#: src/shell/focusStage.ts:1472
+#: src/shell/focusStage.ts:1498
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
 msgstr "%s in den Speicher geladen"
 
-#: src/shell/focusStage.ts:1464
+#: src/shell/focusStage.ts:1490
 msgid "%s objects unloaded from memory"
 msgstr "%s Objekte aus dem Speicher entladen"
 
-#: src/shell/focusStage.ts:1471
+#: src/shell/focusStage.ts:1497
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr "%s Objekte in den Speicher geladen"
 
-#: src/shell/focusStage.ts:1454
+#: src/shell/focusStage.ts:1480
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr "%s Objekte aus dem Speicher entladen, %s in den Speicher geladen"
 
-#: src/shell/focusObjectSets.ts:67
+#: src/shell/focusObjectSets.ts:72
 msgid "Social max."
 msgstr "Social max."
 
-#: src/shell/focusObjectSets.ts:74
+#: src/shell/focusObjectSets.ts:79
 msgid "Other Stuff"
 msgstr "Anderes Zeugs"
 
@@ -11903,19 +11890,19 @@ msgstr "Anderes Zeugs"
 msgid "Unhide DM object on start page to activate inbox relays"
 msgstr "DM-Objekt auf der Startseite wieder laden, um Inbox-Relays zu aktivieren"
 
-#: src/shell/focusShell.ts:240
+#: src/shell/focusShell.ts:255
 msgid "Open drawer"
 msgstr "Drawer öffnen"
 
-#: src/shell/focusShell.ts:240
+#: src/shell/focusShell.ts:255
 msgid "Open hidden features"
 msgstr "Versteckte Features öffnen"
 
-#: src/shell/focusShell.ts:234
+#: src/shell/focusShell.ts:249
 msgid "Close drawer"
 msgstr "Drawer schließen"
 
-#: src/shell/focusShell.ts:233
+#: src/shell/focusShell.ts:248
 msgid "Close hidden features"
 msgstr "Versteckte Features schließen"
 
@@ -11934,12 +11921,12 @@ msgstr ""
 "About-Text — und markiert sie in deinen Timelines. Wähle, wie lange eine "
 "Änderung markiert bleibt."
 
-#: src/shell/focusStage.ts:3940
-#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:4111
+#: src/shell/focusStage.ts:4372
 msgid "Close UI settings"
 msgstr "UI-Einstellungen schließen"
 
-#: src/shell/focusStage.ts:3814
+#: src/shell/focusStage.ts:3985
 msgid "UI settings"
 msgstr "UI-Einstellungen"
 
@@ -11971,7 +11958,7 @@ msgstr ""
 "Verbinde deine Lightning-Wallet, um hier dein Guthaben und deine "
 "Transaktionen zu sehen."
 
-#: src/shell/focusStage.ts:3098
+#: src/shell/focusStage.ts:3124
 msgid "Don't show again"
 msgstr "Nicht mehr anzeigen"
 
@@ -11983,7 +11970,7 @@ msgstr "Läuft ab in %s"
 msgid "Expires on %s"
 msgstr "Läuft ab am %s"
 
-#: src/shell/focusStage.ts:3082
+#: src/shell/focusStage.ts:3108
 msgid "Hint"
 msgstr "Hinweis"
 
@@ -11991,7 +11978,7 @@ msgstr "Hinweis"
 msgid "Open Zap Settings"
 msgstr "Zap-Einstellungen öffnen"
 
-#: src/shell/focusStage.ts:3092
+#: src/shell/focusStage.ts:3118
 msgid ""
 "To move a circle to another position or unload it from memory, hover over "
 "the circle. The hide and move buttons appear."
@@ -11999,7 +11986,7 @@ msgstr ""
 "Um eine Kachel zu verschieben oder aus dem Speicher zu entladen, fahre mit "
 "der Maus über sie. Die Buttons Ausblenden und Neu anordnen erscheinen."
 
-#: src/shell/focusStage.ts:3089
+#: src/shell/focusStage.ts:3115
 msgid ""
 "To move a circle to another position or unload it from memory, long-press "
 "the circle. The hide and move buttons will appear."
@@ -12007,7 +11994,7 @@ msgstr ""
 "Um eine Kachel zu verschieben oder aus dem Speicher zu entladen, tippe "
 "lange auf sie. Die Buttons Ausblenden und Neu anordnen erscheinen."
 
-#: src/shell/focusStage.ts:2099
+#: src/shell/focusStage.ts:2125
 msgid ""
 "%s can’t be hidden, because %s depends on it. If you want to hide it, hide "
 "%s first."
@@ -12028,17 +12015,17 @@ msgstr "Allgemein"
 msgid "Non-mutuals"
 msgstr "Ohne Gegenfolge"
 
-#: src/shell/focusStage.ts:2093
+#: src/shell/focusStage.ts:2119
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 "Die rechtlichen Hinweise müssen erreichbar bleiben, sie können nicht "
 "ausgeblendet werden."
 
-#: src/shell/focusStage.ts:2091
+#: src/shell/focusStage.ts:2117
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr "Das Profil gehört zu jeder Anmeldung, es kann nicht ausgeblendet werden."
 
-#: src/shell/focusStage.ts:2094
+#: src/shell/focusStage.ts:2120
 msgid "This object can’t be hidden."
 msgstr "Dieses Objekt kann nicht ausgeblendet werden."
 
@@ -12047,7 +12034,7 @@ msgid "No sus spam"
 msgstr "Kein Sus-Spam"
 
 #: src/components/notifications/NotificationItem.ts:141
-#: src/components/views/MessagesView.ts:677
+#: src/components/views/MessagesView.ts:678
 msgid "Not spam"
 msgstr "Kein Spam"
 
@@ -12055,14 +12042,14 @@ msgstr "Kein Spam"
 msgid "Sus authors muted"
 msgstr "Sus-Autoren stummgeschaltet"
 
-#: src/components/views/MessagesView.ts:219
+#: src/components/views/MessagesView.ts:220
 #: src/components/views/NotificationsView.ts:129
 #: src/components/views/NotificationsView.ts:484
 msgid "Sus Spam"
 msgstr "Sus Spam"
 
 #: src/components/notifications/NotificationItem.ts:152
-#: src/components/views/MessagesView.ts:682
+#: src/components/views/MessagesView.ts:683
 msgid "Mark as spam"
 msgstr "Als Spam markieren"
 
@@ -12117,7 +12104,7 @@ msgstr "Relay-Liste geändert"
 msgid "From relays"
 msgstr "Von den Relays"
 
-#: src/components/relays/RelayConsentModal.ts:153
+#: src/components/relays/RelayConsentModal.ts:163
 msgid "New relays applied"
 msgstr "Neue Relays übernommen"
 
@@ -12149,25 +12136,25 @@ msgstr ""
 "Spielt die animierten Versteck-/Hol-Flüge der Objekte ab. Abschalten, um "
 "sofort ohne Flüge zu verstecken und zu holen."
 
-#: src/components/views/MessagesView.ts:920
+#: src/components/views/MessagesView.ts:921
 msgid "%s sender muted"
 msgid_plural "%s senders muted"
 msgstr[0] "%s Sender stummgeschaltet"
 msgstr[1] "%s Sender stummgeschaltet"
 
-#: src/components/views/MessagesView.ts:243
+#: src/components/views/MessagesView.ts:244
 msgid "Delete &amp; mute all"
 msgstr "Löschen &amp; alle stummschalten"
 
-#: src/components/views/MessagesView.ts:766
+#: src/components/views/MessagesView.ts:767
 msgid "Marked as not spam"
 msgstr "Als kein Spam markiert"
 
-#: src/components/views/MessagesView.ts:753
+#: src/components/views/MessagesView.ts:754
 msgid "Marked as spam — moved to Sus Spam"
 msgstr "Als Spam markiert — nach Sus Spam verschoben"
 
-#: src/components/views/MessagesView.ts:899
+#: src/components/views/MessagesView.ts:900
 msgid ""
 "Mute every sender in this tab and delete their conversations? The mute list "
 "is published to your relays."
@@ -12175,21 +12162,21 @@ msgstr ""
 "Alle Sender in diesem Tab stummschalten und ihre Unterhaltungen löschen? "
 "Die Mute-Liste wird zu deinen Relays veröffentlicht."
 
-#: src/components/views/MessagesView.ts:682
+#: src/components/views/MessagesView.ts:683
 msgid "Spam"
 msgstr "Spam"
 
-#: src/components/views/MessagesView.ts:877
+#: src/components/views/MessagesView.ts:878
 msgid "Conversations deleted"
 msgstr "Unterhaltungen gelöscht"
 
-#: src/components/views/MessagesView.ts:835
+#: src/components/views/MessagesView.ts:836
 msgid "Delete %s conversation? It's removed only from this device."
 msgid_plural "Delete %s conversations? They're removed only from this device."
 msgstr[0] "%s Unterhaltung löschen? Sie wird nur von diesem Gerät entfernt."
 msgstr[1] "%s Unterhaltungen löschen? Sie werden nur von diesem Gerät entfernt."
 
-#: src/components/views/MessagesView.ts:898
+#: src/components/views/MessagesView.ts:899
 msgid "Delete & mute all suspected spam"
 msgstr "Gesamten verdächtigen Spam löschen und stummschalten"
 
@@ -12234,9 +12221,38 @@ msgstr "Was ist neu in v%s"
 msgid "Subscribe to #%s"
 msgstr "#%s abonnieren"
 
-#: src/components/views/MessagesView.ts:612
+#: src/components/views/MessagesView.ts:613
 msgid "No spam DMs here"
 msgstr "Keine Spam-DMs hier"
+
+#: src/components/settings/MediaServerSection.ts:422
+msgid "blossom.band (free: 20 MiB)"
+msgstr "blossom.band (gratis: 20 MiB)"
+
+#: src/components/settings/MediaServerSection.ts:421
+msgid "blossom.nostr.build (free: 20 MiB)"
+msgstr "blossom.nostr.build (gratis: 20 MiB)"
+
+#: src/components/settings/MediaServerSection.ts:423
+msgid "blossom.primal.net (free: 20 MiB)"
+msgstr "blossom.primal.net (gratis: 20 MiB)"
+
+#: src/components/settings/MediaServerSection.ts:420
+msgid "nostr.build (free: 20 MiB)"
+msgstr "nostr.build (gratis: 20 MiB)"
+
+#: src/shell/focusStage.ts:3844
+msgid "All workspace slots are in use"
+msgstr "Alle Workspace-Plätze sind belegt"
+
+#: src/shell/focusStage.ts:3834
+#: src/shell/focusStage.ts:3876
+msgid "Workspace name"
+msgstr "Workspace-Name"
+
+#: src/components/ui/ZapsList.ts:247
+msgid "Anon"
+msgstr "Anon"
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"

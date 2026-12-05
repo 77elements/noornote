@@ -20,6 +20,9 @@ import {
 import { TypedEventBus } from '../../core/TypedEventBus';
 import { AddonLoader } from '../AddonLoader';
 import { isLiveStreamsAutoLoaded } from './index';
+import { ModuleLoader } from '../../core/ModuleLoader';
+import type { ArticlesModuleApi } from '../../modules/articles/contracts';
+import { diagLog } from '../../services/DiagnosticLogger';
 
 export interface PinnedStream {
   naddr: string;
@@ -45,6 +48,9 @@ export class BackgroundPlayer {
   private hls: { destroy(): void } | null = null;
   private pinned: PinnedStream | null = null;
   private playing = false;
+  /** The pin this session already re-fetched for (one fresh-generation
+   * retry per pin — expired signed URLs are the common failure). */
+  private errorRetriedFor: string | null = null;
 
   constructor() {
     /* state is restored by restore() — called from the runtime's init,
@@ -83,6 +89,7 @@ export class BackgroundPlayer {
     void AddonLoader.getInstance().ensureLoaded('live-streams');
     const sameStream = this.pinned?.naddr === stream.naddr;
     this.stopPlayback();
+    if (!sameStream) this.errorRetriedFor = null;
 
     this.pinned = stream;
     this.playing = false;
@@ -201,6 +208,18 @@ export class BackgroundPlayer {
     const audio = document.createElement('audio');
     audio.preload = 'none';
 
+    // Native path (Safari / non-HLS URLs): surface element errors — the
+    // one fresh-generation retry decides whether playback can recover.
+    audio.onerror = () => {
+      diagLog('system', 'livestream_playback_error', {
+        source: 'audio',
+        code: audio.error?.code,
+        detail: audio.error?.message ?? '',
+        url: stream.streaming,
+      });
+      void this.onPlaybackError(stream);
+    };
+
     const isHls = stream.streaming.includes('.m3u8');
     const nativeHls = HLS_CONTENT_TYPES.some(t => audio.canPlayType(t));
 
@@ -219,10 +238,73 @@ export class BackgroundPlayer {
     }
 
     const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+    let recovered = false;
+    hls.on(Hls.Events.ERROR, (_evt, data) => {
+      if (!data.fatal) return;
+      // One-shot standard recovery (network resume / codec reset); a
+      // second fatal hands to the fresh-generation retry.
+      if (!recovered) {
+        recovered = true;
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+        else if (data.type === Hls.ErrorTypes.MEDIA_ERROR)
+          hls.recoverMediaError();
+        else {
+          diagLog('system', 'livestream_playback_error', {
+            source: 'hls',
+            detail: data.details,
+            url: stream.streaming,
+          });
+          void this.onPlaybackError(stream);
+        }
+        return;
+      }
+      diagLog('system', 'livestream_playback_error', {
+        source: 'hls',
+        detail: data.details,
+        url: stream.streaming,
+        recovered: true,
+      });
+      void this.onPlaybackError(stream);
+    });
     hls.loadSource(stream.streaming);
     hls.attachMedia(audio);
     this.audio = audio;
     this.hls = hls;
+  }
+
+  /**
+   * Playback died after the one-shot recovery: zap.stream's signed
+   * streaming URLs are short-lived and the 30311 republished constantly —
+   * re-fetch the newest generation ONCE and, if its URL differs, swap the
+   * pin over and resume. A second failure stays paused (the widget's play
+   * button is the manual retry).
+   */
+  private async onPlaybackError(stream: PinnedStream): Promise<void> {
+    if (this.errorRetriedFor === stream.naddr) return;
+    this.errorRetriedFor = stream.naddr;
+    const fresh = await this.refetchStreaming(stream.naddr);
+    if (!fresh || fresh === stream.streaming) return;
+    diagLog('system', 'livestream_pin_url_refreshed', { naddr: stream.naddr });
+    if (this.pinned?.naddr === stream.naddr) {
+      this.pinned = { ...this.pinned, streaming: fresh };
+      this.persist();
+    }
+    this.stopPlayback();
+    await this.attach({ ...stream, streaming: fresh });
+    await this.resume();
+  }
+
+  /** Fresh pull of the newest 30311 generation → its streaming URL. */
+  private async refetchStreaming(naddr: string): Promise<string | null> {
+    try {
+      const api =
+        await ModuleLoader.getInstance().ensure<ArticlesModuleApi>('articles');
+      const event = await api?.fetchAddressableEvent(`nostr:${naddr}`);
+      const url = event?.tags.find(t => t[0] === 'streaming')?.[1] || '';
+      return url || null;
+    } catch {
+      return null;
+    }
   }
 
   private emit(): void {

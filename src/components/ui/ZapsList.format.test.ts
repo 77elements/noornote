@@ -119,7 +119,7 @@ describe('ZapsList receipt rendering', () => {
     });
   });
 
-  it('comment zaps render "⚡ amount comment", others "Zapped by username"', async () => {
+  it('pills are avatar + ⚡ + amount (no text span — the avatar identifies the sender)', async () => {
     const list = new ZapsList([
       receipt('r1', 'lnbc50m1a', 'Great post!'),
       receipt('r2', 'lnbc21m1b'),
@@ -131,11 +131,43 @@ describe('ZapsList receipt rendering', () => {
       ).toBe(2);
     });
 
-    const texts = Array.from(
-      list.getElement().querySelectorAll('.zaps-list__text')
-    ).map(el => el.textContent ?? '');
-    expect(texts).toContain('Great post!');
-    expect(texts).toContain('Zapped by Alp');
+    // No text span for identified senders — comment or "Zapped by" is
+    // never rendered.
+    expect(list.getElement().querySelectorAll('.zaps-list__text').length).toBe(
+      0
+    );
+    expect(badgeTexts(list.getElement())).toEqual(['5,000,000', '2,100,000']);
+  });
+
+  it('silent (anonymous) zap pills keep a text span: "Anon"', async () => {
+    const anon = {
+      id: 'r1',
+      kind: 9735,
+      pubkey: 'd'.repeat(64),
+      tags: [
+        ['bolt11', 'lnbc50m1a'],
+        ['p', 'e'.repeat(64)],
+        [
+          'description',
+          JSON.stringify({
+            pubkey: 'eph'.padEnd(64, '0'),
+            content: '',
+            tags: [['anon', '']],
+          }),
+        ],
+      ],
+      content: '',
+    } as never;
+    const list = new ZapsList([anon]);
+    document.body.appendChild(list.getElement());
+    await vi.waitFor(() => {
+      expect(
+        list.getElement().querySelector('.zap-menu .nn-dropdown__item')
+      ).not.toBeNull();
+    });
+
+    const text = list.getElement().querySelector('.zaps-list__text')!;
+    expect(text.textContent).toBe('Anon');
   });
 
   describe('optimistic pending rows (exact same markup as receipt rows)', () => {
@@ -153,14 +185,12 @@ describe('ZapsList receipt rendering', () => {
       expect(badge.classList.contains('zaps-list__badge--menu')).toBe(false);
       expect(badge.classList.contains('pulsate')).toBe(false);
       expect(badgeTexts(list.getElement())).toEqual(['50']);
-      expect(badge.querySelector('.zaps-list__text')!.textContent).toBe(
-        'Zapped by Alp'
-      );
+      expect(badge.querySelector('.zaps-list__avatar')).not.toBeNull();
       // No receipt event → no pulldown menu
       expect(badge.classList.contains('zaps-list__badge--menu')).toBe(false);
     });
 
-    it('pending with comment renders "⚡ amount comment"', async () => {
+    it('pending with comment renders the same text-less pill (own avatar)', async () => {
       const list = new ZapsList([], [pending('lnbc50m1p', 50, 'Great post!')]);
       document.body.appendChild(list.getElement());
       await vi.waitFor(() => {
@@ -170,9 +200,8 @@ describe('ZapsList receipt rendering', () => {
       });
 
       const badge = list.getElement().querySelector('.zaps-list__badge')!;
-      expect(badge.querySelector('.zaps-list__text')!.textContent).toBe(
-        'Great post!'
-      );
+      expect(badge.querySelector('.zaps-list__avatar')).not.toBeNull();
+      expect(badge.querySelector('.zaps-list__text')).toBeNull();
       expect(badgeTexts(list.getElement())).toEqual(['50']);
     });
 

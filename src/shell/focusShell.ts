@@ -83,6 +83,20 @@ class EdgeDrawer {
    * empty then) — there the injected hasContent store check is the
    * truth. Dies with the root (no destroy; collected with the panel). */
   private contentObserver: MutationObserver | null = null;
+  /** Outside-click close: a pointerdown outside the drawer closes it —
+   * except on the gear triggers (their own click handler toggles;
+   * closing here would race a reopen) and on portaled dropdown menus /
+   * modals that visually belong to the open panel. Dies with the root
+   * (no destroy; the shell outlives the session). */
+  private readonly onDocumentPointerDown = (e: PointerEvent): void => {
+    if (!this.isOpen) return;
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    if (this.root.contains(target)) return;
+    if (target.closest('[data-focus-stack-settings]')) return;
+    if (target.closest('.nn-dropdown__menu, .modal')) return;
+    this.close();
+  };
 
   constructor(
     private readonly id: EdgeDrawerId,
@@ -142,6 +156,7 @@ class EdgeDrawer {
       childList: true,
       subtree: true,
     });
+    document.addEventListener('pointerdown', this.onDocumentPointerDown, true);
     parent.appendChild(this.root);
     // Sync the drag math with the stylesheet (constructor value is only a
     // fallback in case the custom property ever fails to resolve).
