@@ -1125,6 +1125,17 @@ export class FocusStage {
     } else {
       this.applyOrderToGrid();
     }
+
+    // Widget re-arm — the generic half of the hide/unhide symmetry (the
+    // hide loop above drops the hosts explicitly). On unhide the gate
+    // (widgetAllowed) passes again: re-derive ALL widget slots from truth
+    // — mount missing, drop stale, rebind replaced. A runtime not yet
+    // re-loaded rides widgetFor's ensure-load → reapply on resolve. This
+    // is the ONE re-arm path for every future source of hidden-set
+    // changes (workspace sets included) — no per-widget special cases.
+    // AFTER the layout branch: in the FOCUSED layout the aside is only
+    // now reparented — widgetsHome() must be live.
+    this.remountWidgets();
     // Badge diodes may have entered/left the grid.
     for (const mgr of this.badgeManagers) mgr.destroy();
     this.badgeManagers = [];
