@@ -1,5 +1,6 @@
-# NoorNote 2.0.3
+# NoorNote 2.0.4
 
 **Fixes**
-- Fresh accounts now publish their lists to relays automatically: follows, mutes, tribes and bookmarks reach your other devices and clients — no more "Following 0" on new profiles.
-- Local list changes (new follows, mutes, bookmarks) are no longer wiped by the next background sync.
+- New follows and unfollows now reach the relays immediately: no more "(local)" limbo, and background syncs can no longer wipe your latest contact changes.
+- "Not spam" is now permanent: whitelisted senders stay out of the Sus Spam tab on every device.
+- One-time self-healing: stale caches that hid your follows, followers or notes are cleared automatically on the next app start. No manual cache clearing needed.
