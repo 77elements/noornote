@@ -469,6 +469,17 @@ async function syncPetnamesSideTask(): Promise<void> {
     .catch(() => {});
 }
 
+/**
+ * A fresh account's follow list only exists locally (onboarding follow
+ * packs); v2 has no event-driven push, so its first kind:3 never reached the
+ * relays. One-shot per session: publish it when no write relay holds a
+ * kind:3 yet (AutoSyncService proves the absence first).
+ */
+async function firstPublishFollowListSideTask(): Promise<void> {
+  const { AutoSyncService } = await import('../services/AutoSyncService');
+  await AutoSyncService.getInstance().publishFollowListIfAbsent();
+}
+
 async function syncSoftMutesSideTask(): Promise<void> {
   const { SoftMuteService } = await import('../services/SoftMuteService');
   await SoftMuteService.getInstance()
@@ -526,7 +537,11 @@ async function visibleWidgetAddonIds(): Promise<Set<string>> {
 
 const FOCUS_SIDE_TASKS: Readonly<Record<string, readonly FocusSideTask[]>> =
   Object.freeze({
-    follows: [loadFollowListSideTask, syncPetnamesSideTask],
+    follows: [
+      loadFollowListSideTask,
+      syncPetnamesSideTask,
+      firstPublishFollowListSideTask,
+    ],
     social: [syncSusSpamSideTask],
     bookmarks: [syncBookmarkReadStateSideTask],
     notifications: [syncSoftMutesSideTask],

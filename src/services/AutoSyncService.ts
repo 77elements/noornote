@@ -8,16 +8,20 @@
  *   - On change: Publish to relays (debounced). Desktop: also save to file immediately.
  *   - On startup: Sync from relays 10 seconds after login
  *   - Periodic sync: Every 5 minutes from relays
+ *   - v2 first publish: A fresh account's follow list is published once no
+ *     write relay holds a kind:3 yet (focus side task, one-shot per session)
  *   - Offline-aware: Pauses relay sync when offline, resumes when back online
  *   - Web/Phone: No file operations (only relay sync)
  */
 
+import type { NDKFilter } from '@nostr-dev-kit/ndk';
 import { TypedEventBus } from '../core/TypedEventBus';
 import {
   getListLastModified,
   setListLastModified,
   type ListType as StorageListType,
 } from '../lists/storage';
+import { getTransport, getWriteRelays } from '../lists/relays';
 import { AuthService } from './AuthService';
 import { ConnectivityService } from './ConnectivityService';
 import { PlatformService } from './PlatformService';
@@ -28,6 +32,7 @@ import { diagLog } from './DiagnosticLogger';
 import {
   saveToFile as saveFollowsToFile,
   publishToRelays as publishFollowsToRelays,
+  getFollowItems,
   FollowStorageAdapter,
   type FollowItem,
 } from '../lists/follows';
@@ -58,6 +63,13 @@ import {
 } from '../lists/tribes';
 
 type ListType = 'follows' | 'bookmarks' | 'mutes' | 'tribes';
+
+/** One write relay's answer to the follow-list first-publish check. */
+interface FirstPublishRelayAnswer {
+  relay: string;
+  timedOut: boolean;
+  hasKind3: boolean;
+}
 
 export class AutoSyncService {
   private static instance: AutoSyncService;
@@ -96,6 +108,21 @@ export class AutoSyncService {
 
   // Focus UI (v2) pause — see pauseForFocusUi.
   private focusUiPaused = false;
+
+  // Bumped on every focus change. The transport aborts in-flight one-shot
+  // fetches then and settles them with whatever arrived, so an empty answer
+  // that spans a bump proves nothing (see publishFollowListIfAbsent).
+  private focusEpoch = 0;
+
+  // First publish of the follow list (publishFollowListIfAbsent): one REQ per
+  // write relay, repeated at most this often when a focus change interrupts
+  // the absence check.
+  private readonly FIRST_PUBLISH_RELAY_TIMEOUT_MS = 10_000;
+  private readonly FIRST_PUBLISH_MAX_ROUNDS = 3;
+  // At most this many single-relay checks at once, whatever the relay list
+  // size: the load guard's shared `fetchCore` cap (DevLoadExpectations) has
+  // to keep room for the open surface's own fetches.
+  private readonly FIRST_PUBLISH_CONCURRENCY = 4;
 
   private constructor() {
     this.eventBus = TypedEventBus.getInstance();
@@ -157,6 +184,10 @@ export class AutoSyncService {
    * Setup event listeners for list updates
    */
   private setupEventListeners(): void {
+    this.eventBus.on('focus:domain-focused', () => {
+      this.focusEpoch++;
+    });
+
     // Listen to list update events
     this.eventBus.on('follow:updated', () => {
       this.systemLogger.info('ListAutoSync', 'follow:updated triggered');
@@ -527,6 +558,104 @@ export class AutoSyncService {
     if (!isEasyMode()) return;
     if (!this.authService.getCurrentUser()) return;
     void this.syncFromRelays(listType);
+  }
+
+  /**
+   * First publish of the follow list (v2, Easy Mode) — one-shot per session
+   * (focus side task in shell/domainShutdown.ts).
+   *
+   * The Focus UI has no event-driven list push (pauseForFocusUi) and the
+   * on-open sync never pushes onto an EMPTY relay answer (empty-relay safety
+   * — a failed fetch looks exactly like an empty relay). Result for a fresh
+   * account: follows applied locally by the onboarding (follow packs) never
+   * reached the relays — no kind:3 anywhere, "Following 0" for everyone else,
+   * no mutual followers.
+   *
+   * The local list is published only when the absence of a kind:3 is PROVEN:
+   * every write relay is asked on its own (a few at a time), at least one
+   * must answer empty (a relay that does not answer — offline, auth-gated —
+   * proves nothing and must not block) and none may hold a kind:3 — an
+   * existing list is never replaced. A focus change aborts in-flight
+   * fetches and settles them with whatever arrived, so an empty answer
+   * spanning a focus change proves nothing either: the check simply
+   * repeats (bounded).
+   *
+   * The published list is then marked as the account's current state (the
+   * same mark the event-driven push leaves, see handleListChange). Without
+   * it the just-published kind:3 would count as "newer" than the local list
+   * at the next on-open sync, which then removes every follow added since.
+   */
+  public async publishFollowListIfAbsent(): Promise<void> {
+    if (!isEasyMode()) return;
+    const user = this.authService.getCurrentUser();
+    if (!user) return;
+    // Remote-signer session (NIP-46): never request a signature unprompted.
+    if (this.authService.isBunkerAuth()) return;
+    if (!this.connectivityService.isOnline()) return;
+    if (!getFollowItems().some(item => !item.isPrivate)) return;
+    const writeRelays = getWriteRelays();
+    if (writeRelays.length === 0) return;
+
+    const transport = getTransport();
+    const filter: NDKFilter = { authors: [user.pubkey], kinds: [3], limit: 1 };
+    const askRelay = async (
+      relay: string
+    ): Promise<FirstPublishRelayAnswer> => {
+      const { events, timedOut } = await transport.fetchWithMeta(
+        [relay],
+        [filter],
+        this.FIRST_PUBLISH_RELAY_TIMEOUT_MS,
+        true,
+        'follows-first-publish'
+      );
+      return { relay, timedOut, hasKind3: events.length > 0 };
+    };
+
+    for (let round = 0; round < this.FIRST_PUBLISH_MAX_ROUNDS; round++) {
+      const focusEpoch = this.focusEpoch;
+      const answers: FirstPublishRelayAnswer[] = [];
+      let interrupted = false;
+      for (
+        let from = 0;
+        from < writeRelays.length;
+        from += this.FIRST_PUBLISH_CONCURRENCY
+      ) {
+        const batch = writeRelays.slice(
+          from,
+          from + this.FIRST_PUBLISH_CONCURRENCY
+        );
+        answers.push(...(await Promise.all(batch.map(askRelay))));
+        // One relay holding a kind:3 settles the question for all.
+        if (answers.some(answer => answer.hasKind3)) break;
+        // The rest of this round would only be asked after the interruption
+        // — the round is discarded anyway, stop early.
+        if (this.focusEpoch !== focusEpoch) {
+          interrupted = true;
+          break;
+        }
+      }
+      const answering = answers.filter(answer => !answer.timedOut);
+      diagLog('lists', 'publishFollowListIfAbsent: absence check', {
+        round,
+        writeRelays: writeRelays.length,
+        asked: answers.length,
+        answered: answering.length,
+        withKind3: answers.filter(answer => answer.hasKind3).map(a => a.relay),
+      });
+
+      if (answers.some(answer => answer.hasKind3)) return;
+      if (interrupted) continue;
+      if (answering.length === 0) return;
+
+      diagLog('lists', 'publishFollowListIfAbsent: first publish');
+      await this.syncToRelays('follows');
+      setListLastModified('follows');
+      return;
+    }
+    diagLog(
+      'lists',
+      'publishFollowListIfAbsent: no uninterrupted absence check this session'
+    );
   }
 
   /**
