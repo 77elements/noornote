@@ -1,6 +1,6 @@
 {
   "name": "noornote",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "A slim yet feature rich Nostr client for Web, Desktop and Android. No Google services, open source",
   "type": "module",
   "main": "electron/main/index.js",
