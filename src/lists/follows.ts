@@ -16,7 +16,13 @@
  * GOAL: Claude can understand and fix follow bugs without navigating between files.
  */
 
-import { StorageKeys, now, deduplicateByPubkey, mergeByKey } from './storage';
+import {
+  StorageKeys,
+  now,
+  deduplicateByPubkey,
+  mergeByKey,
+  setListLastModified,
+} from './storage';
 import { _, tn } from '../i18n';
 import {
   readJsonFile,
@@ -1364,11 +1370,34 @@ export class ProfileFollowManager {
       onStateChange();
 
       ToastService.show(
-        type === 'public'
-          ? _('Followed publicly (local)')
-          : _('Followed privately (local)'),
+        type === 'public' ? _('Followed publicly') : _('Followed privately'),
         'success'
       );
+
+      // Reliable propagation: republish follow list IMMEDIATELY, bypassing
+      // debounce — the Focus UI pauses the event-driven push (focusUiPaused),
+      // so without this a new follow stays local until the list surface is
+      // opened (mirror of the unfollow path below). Contacts belong to the
+      // profile and ALWAYS reach the relays.
+      diagLog('lists', 'immediate publish after follow — start', {
+        pubkey: this.targetPubkey.slice(0, 8),
+      });
+      try {
+        await publishToRelays();
+        setListLastModified('follows');
+        diagLog('lists', 'immediate publish after follow — done', {
+          pubkey: this.targetPubkey.slice(0, 8),
+        });
+      } catch (pubErr) {
+        diagLog('lists', 'immediate publish after follow — FAILED', {
+          pubkey: this.targetPubkey.slice(0, 8),
+          error: String(pubErr),
+        });
+        logger.warn(
+          'follows.ts',
+          `Immediate publish after follow failed: ${String(pubErr)}`
+        );
+      }
     } catch (error) {
       console.error('Failed to follow:', error);
       ToastService.show(_('Failed to follow user'), 'error');
@@ -1414,7 +1443,7 @@ export class ProfileFollowManager {
       // No manual emit: unfollowUser → setFollowItems already emits follow:updated.
       onStateChange();
 
-      ToastService.show(_('Unfollowed successfully (local)'), 'success');
+      ToastService.show(_('Unfollowed successfully'), 'success');
 
       // Reliable propagation: republish follow list IMMEDIATELY, bypassing debounce.
       diagLog('lists', 'immediate publish after unfollow — start', {
@@ -3158,7 +3187,23 @@ export class ExternalFollowListManager {
 
       followBtn.replaceWith(this.createUnfollowButton(item));
 
-      ToastService.show(_('Followed (local)'), 'success');
+      ToastService.show(_('Followed'), 'success');
+
+      // Reliable propagation: republish immediately (Focus UI pauses the
+      // event-driven push) — same contract as the PV follow button.
+      try {
+        await publishToRelays();
+        setListLastModified('follows');
+      } catch (pubErr) {
+        diagLog('lists', 'external-follow immediate publish FAILED', {
+          pubkey: item.pubkey.slice(0, 8),
+          error: String(pubErr),
+        });
+        logger.warn(
+          'follows.ts',
+          `Immediate publish after external follow failed: ${String(pubErr)}`
+        );
+      }
     } catch (error) {
       console.error('Failed to follow:', error);
       ToastService.show(_('Failed to follow'), 'error');
@@ -3190,7 +3235,23 @@ export class ExternalFollowListManager {
 
       unfollowBtn.replaceWith(this.createFollowButton(item));
 
-      ToastService.show(_('Unfollowed (local)'), 'success');
+      ToastService.show(_('Unfollowed'), 'success');
+
+      // Reliable propagation: republish immediately (Focus UI pauses the
+      // event-driven push) — same contract as the PV unfollow button.
+      try {
+        await publishToRelays();
+        setListLastModified('follows');
+      } catch (pubErr) {
+        diagLog('lists', 'external-unfollow immediate publish FAILED', {
+          pubkey: item.pubkey.slice(0, 8),
+          error: String(pubErr),
+        });
+        logger.warn(
+          'follows.ts',
+          `Immediate publish after external unfollow failed: ${String(pubErr)}`
+        );
+      }
     } catch (error) {
       console.error('Failed to unfollow:', error);
       ToastService.show(_('Failed to unfollow'), 'error');

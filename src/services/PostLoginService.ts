@@ -117,10 +117,19 @@ export class PostLoginService {
       // Initialize AutoSyncService for Easy Mode list syncing
       const { AutoSyncService } = await import('./AutoSyncService');
       const autoSync = AutoSyncService.getInstance();
-      // Focus UI (v2): the v1 list auto-sync (startup fetch, 5-min
-      // poller, event-driven relay pushes) is silenced — a v2 user
-      // carries only the diode trio. Idempotent.
+      // Focus UI (v2): the v1 list auto-sync background FETCH machinery
+      // (startup fetch, 5-min poller, back-online catch-up) is silenced —
+      // a v2 user carries only the diode trio. The EVENT-DRIVEN PUSH stays
+      // active: user list changes must always reach the relays (they belong
+      // to the profile). Idempotent.
       autoSync.pauseForFocusUi();
+
+      // Central one-shot self-heals (silent, every platform): consumed at
+      // every login / session restore, so bug-tainted caches heal on the
+      // next app start without any user action. Failed steps retry on the
+      // next boot; the routine stays reusable for future heal steps.
+      const { SelfHealService } = await import('./SelfHealService');
+      await SelfHealService.getInstance().runPendingHeals();
 
       // Petname / soft-mute / sus-spam / bookmark-read-state relay syncs
       // moved into the focus closure (shell/domainShutdown.ts

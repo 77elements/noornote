@@ -97,7 +97,7 @@ msgstr ""
 msgid "%s · %s sats"
 msgstr ""
 
-#: src/shell/focusStage.ts:2125
+#: src/shell/focusStage.ts:2136
 msgid "%s can’t be hidden, because %s depends on it. If you want to hide it, hide %s first."
 msgstr ""
 
@@ -262,7 +262,7 @@ msgstr[1] ""
 msgid "%s left"
 msgstr ""
 
-#: src/shell/focusStage.ts:1498
+#: src/shell/focusStage.ts:1509
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
@@ -313,16 +313,16 @@ msgstr ""
 msgid "%s new posts tagged #%s"
 msgstr ""
 
-#: src/shell/focusStage.ts:1497
+#: src/shell/focusStage.ts:1508
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1490
+#: src/shell/focusStage.ts:1501
 msgid "%s objects unloaded from memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1480
+#: src/shell/focusStage.ts:1491
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr ""
 
@@ -414,8 +414,8 @@ msgid_plural "%s tickets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/shell/focusStage.ts:1425
-#: src/shell/focusStage.ts:1491
+#: src/shell/focusStage.ts:1436
+#: src/shell/focusStage.ts:1502
 msgid "%s unloaded from memory"
 msgstr ""
 
@@ -429,7 +429,7 @@ msgid_plural "%s users"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2714
+#: src/lists/follows.ts:2739
 msgid "%s user follows <strong>%s</strong>"
 msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] ""
@@ -492,7 +492,7 @@ msgstr ""
 msgid "<p class=\"auth-hint\">QR code unavailable</p>"
 msgstr ""
 
-#: src/lists/follows.ts:2697
+#: src/lists/follows.ts:2722
 msgid "<strong>%s</strong> follows %s user"
 msgid_plural "<strong>%s</strong> follows %s users"
 msgstr[0] ""
@@ -543,7 +543,7 @@ msgid "⏳ Waiting for password..."
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1523
-#: src/lists/follows.ts:2328
+#: src/lists/follows.ts:2353
 msgid "⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads your follow list can see it."
 msgstr ""
 
@@ -567,11 +567,11 @@ msgid "🔑 Use NoorSigner"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1588
-#: src/lists/follows.ts:2357
+#: src/lists/follows.ts:2382
 msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr ""
 
-#: src/lists/follows.ts:2289
+#: src/lists/follows.ts:2314
 #: src/lists/mutes.ts:2116
 msgid "🔒 Private"
 msgstr ""
@@ -651,7 +651,7 @@ msgid "A title is required."
 msgstr ""
 
 #: src/shell/focusDomains.ts:970
-#: src/shell/focusStage.ts:4332
+#: src/shell/focusStage.ts:4343
 msgid "About"
 msgstr ""
 
@@ -689,7 +689,7 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: src/shell/focusStage.ts:4051
+#: src/shell/focusStage.ts:4062
 msgid "Activate LoadMon"
 msgstr ""
 
@@ -758,8 +758,8 @@ msgstr ""
 msgid "Add Members to Tribe"
 msgstr ""
 
-#: src/lists/follows.ts:2288
-#: src/lists/follows.ts:2370
+#: src/lists/follows.ts:2313
+#: src/lists/follows.ts:2395
 msgid "Add private note"
 msgstr ""
 
@@ -951,7 +951,7 @@ msgstr ""
 msgid "All user data remains in your browser and can be cleared at any time via your browser settings."
 msgstr ""
 
-#: src/shell/focusStage.ts:3844
+#: src/shell/focusStage.ts:3855
 msgid "All workspace slots are in use"
 msgstr ""
 
@@ -1027,7 +1027,7 @@ msgstr ""
 msgid "And finally, thanks to every user who actively shapes NoorNote with feedback and support."
 msgstr ""
 
-#: src/components/ui/ZapsList.ts:247
+#: src/components/ui/ZapsList.ts:248
 msgid "Anon"
 msgstr ""
 
@@ -1275,9 +1275,9 @@ msgstr ""
 msgid "awarded you a badge"
 msgstr ""
 
-#: src/shell/focusStage.ts:1907
-#: src/shell/focusStage.ts:2078
-#: src/shell/focusStage.ts:3479
+#: src/shell/focusStage.ts:1918
+#: src/shell/focusStage.ts:2089
+#: src/shell/focusStage.ts:3490
 msgid "Back"
 msgstr ""
 
@@ -1966,8 +1966,8 @@ msgstr ""
 #: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:3109
-#: src/shell/focusStage.ts:3516
+#: src/shell/focusStage.ts:3120
+#: src/shell/focusStage.ts:3527
 msgid "Close"
 msgstr ""
 
@@ -1984,12 +1984,12 @@ msgstr ""
 msgid "Close hidden features"
 msgstr ""
 
-#: src/shell/focusStage.ts:3186
+#: src/shell/focusStage.ts:3197
 msgid "Close navigation"
 msgstr ""
 
-#: src/shell/focusStage.ts:4111
-#: src/shell/focusStage.ts:4372
+#: src/shell/focusStage.ts:4122
+#: src/shell/focusStage.ts:4383
 msgid "Close UI settings"
 msgstr ""
 
@@ -2454,7 +2454,7 @@ msgid "Currently live"
 msgstr ""
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3791
+#: src/shell/focusStage.ts:3802
 msgid "Custom"
 msgstr ""
 
@@ -2525,7 +2525,7 @@ msgstr ""
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 #: src/helpers/datePickerModal.ts:319
 #: src/helpers/datePickerModal.ts:84
-#: src/lists/follows.ts:2122
+#: src/lists/follows.ts:2147
 msgid "Date"
 msgstr ""
 
@@ -2630,7 +2630,7 @@ msgstr ""
 #: src/lists/tribes.ts:2737
 #: src/lists/tribes.ts:3714
 #: src/services/ModalService.ts:245
-#: src/shell/focusStage.ts:3903
+#: src/shell/focusStage.ts:3914
 msgid "Delete"
 msgstr ""
 
@@ -3012,7 +3012,7 @@ msgstr ""
 msgid "Do you accept the time limitation?"
 msgstr ""
 
-#: src/shell/focusStage.ts:3124
+#: src/shell/focusStage.ts:3135
 msgid "Don't show again"
 msgstr ""
 
@@ -3048,7 +3048,7 @@ msgstr ""
 msgid "Download Epub File"
 msgstr ""
 
-#: src/shell/focusStage.ts:4327
+#: src/shell/focusStage.ts:4338
 msgid "Download NoorNote"
 msgstr ""
 
@@ -3107,7 +3107,7 @@ msgid "e.g. Alhamdulillah"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1527
-#: src/lists/follows.ts:2332
+#: src/lists/follows.ts:2357
 msgid "e.g. Bob from work"
 msgstr ""
 
@@ -3214,8 +3214,8 @@ msgid "Edit note"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1567
-#: src/lists/follows.ts:2288
-#: src/lists/follows.ts:2370
+#: src/lists/follows.ts:2313
+#: src/lists/follows.ts:2395
 msgid "Edit private note"
 msgstr ""
 
@@ -3633,7 +3633,7 @@ msgstr ""
 msgid "Failed to fetch invoice"
 msgstr ""
 
-#: src/lists/follows.ts:3164
+#: src/lists/follows.ts:3205
 msgid "Failed to follow"
 msgstr ""
 
@@ -3641,7 +3641,7 @@ msgstr ""
 msgid "Failed to follow pack members"
 msgstr ""
 
-#: src/lists/follows.ts:1374
+#: src/lists/follows.ts:1399
 msgid "Failed to follow user"
 msgstr ""
 
@@ -3649,7 +3649,7 @@ msgstr ""
 msgid "Failed to generate QR code"
 msgstr ""
 
-#: src/lists/follows.ts:2864
+#: src/lists/follows.ts:2889
 msgid "Failed to load"
 msgstr ""
 
@@ -3675,7 +3675,7 @@ msgstr ""
 msgid "Failed to load follow pack"
 msgstr ""
 
-#: src/lists/follows.ts:2180
+#: src/lists/follows.ts:2205
 msgid "Failed to load follows"
 msgstr ""
 
@@ -3782,7 +3782,7 @@ msgid "Failed to publish pack"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5535
-#: src/lists/follows.ts:1852
+#: src/lists/follows.ts:1877
 #: src/lists/mutes.ts:1592
 #: src/lists/mutes.ts:2002
 #: src/lists/tribes.ts:3269
@@ -3805,7 +3805,7 @@ msgstr ""
 msgid "Failed to rename folder"
 msgstr ""
 
-#: src/lists/follows.ts:1966
+#: src/lists/follows.ts:1991
 #: src/lists/mutes.ts:2092
 msgid "Failed to restore: %s"
 msgstr ""
@@ -3814,7 +3814,7 @@ msgstr ""
 msgid "Failed to revoke badge"
 msgstr ""
 
-#: src/lists/follows.ts:1872
+#: src/lists/follows.ts:1897
 #: src/lists/mutes.ts:2018
 msgid "Failed to save"
 msgstr ""
@@ -3884,7 +3884,7 @@ msgid "Failed to stop key signer"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5517
-#: src/lists/follows.ts:1837
+#: src/lists/follows.ts:1862
 #: src/lists/mutes.ts:1582
 #: src/lists/mutes.ts:1991
 #: src/lists/tribes.ts:3255
@@ -3895,12 +3895,12 @@ msgstr ""
 msgid "Failed to toggle autostart"
 msgstr ""
 
-#: src/lists/follows.ts:3196
+#: src/lists/follows.ts:3253
 msgid "Failed to unfollow"
 msgstr ""
 
-#: src/lists/follows.ts:1440
-#: src/lists/follows.ts:2449
+#: src/lists/follows.ts:1465
+#: src/lists/follows.ts:2474
 msgid "Failed to unfollow user"
 msgstr ""
 
@@ -3957,7 +3957,7 @@ msgid "Fetching emoji packs…"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5436
-#: src/lists/follows.ts:1766
+#: src/lists/follows.ts:1791
 #: src/lists/mutes.ts:1535
 #: src/lists/mutes.ts:1944
 #: src/lists/tribes.ts:3144
@@ -3998,7 +3998,7 @@ msgid "File is empty. Use \"Sync from Relays\" to restore your tribes."
 msgstr ""
 
 #: src/lists/bookmarks.ts:5670
-#: src/lists/follows.ts:1962
+#: src/lists/follows.ts:1987
 #: src/lists/mutes.ts:1678
 #: src/lists/mutes.ts:2088
 #: src/lists/tribes.ts:3406
@@ -4019,8 +4019,8 @@ msgid_plural "Files: %s items, not stored locally"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2131
-#: src/lists/follows.ts:2820
+#: src/lists/follows.ts:2156
+#: src/lists/follows.ts:2845
 msgid "Filter by name..."
 msgstr ""
 
@@ -4057,8 +4057,8 @@ msgstr ""
 #: src/components/follow-packs/renderFollowPackMembers.ts:84
 #: src/components/onboarding/AccountSetupWizard.ts:2585
 #: src/components/onboarding/AccountSetupWizard.ts:2781
-#: src/lists/follows.ts:3109
-#: src/lists/follows.ts:3167
+#: src/lists/follows.ts:3134
+#: src/lists/follows.ts:3208
 msgid "Follow"
 msgstr ""
 
@@ -4123,16 +4123,16 @@ msgstr ""
 msgid "Follow users to see their recipes here."
 msgstr ""
 
-#: src/lists/follows.ts:3161
-msgid "Followed (local)"
+#: src/lists/follows.ts:3186
+msgid "Followed"
 msgstr ""
 
 #: src/lists/follows.ts:1369
-msgid "Followed privately (local)"
+msgid "Followed privately"
 msgstr ""
 
 #: src/lists/follows.ts:1368
-msgid "Followed publicly (local)"
+msgid "Followed publicly"
 msgstr ""
 
 #: src/addons/addonI18n.ts:30
@@ -4170,12 +4170,12 @@ msgid "Following All"
 msgstr ""
 
 #: src/lists/follows-extended.ts:322
-#: src/lists/follows.ts:2112
+#: src/lists/follows.ts:2137
 msgid "Following: %s"
 msgstr ""
 
 #: src/lists/follows.ts:1358
-#: src/lists/follows.ts:3150
+#: src/lists/follows.ts:3175
 msgid "Following..."
 msgstr ""
 
@@ -4184,7 +4184,7 @@ msgstr ""
 msgid "Follows"
 msgstr ""
 
-#: src/lists/follows.ts:1849
+#: src/lists/follows.ts:1874
 msgid "Follows published successfully"
 msgstr ""
 
@@ -4380,11 +4380,11 @@ msgstr ""
 msgid "Hidden Features"
 msgstr ""
 
-#: src/shell/focusStage.ts:1900
+#: src/shell/focusStage.ts:1911
 msgid "Hide"
 msgstr ""
 
-#: src/shell/focusStage.ts:2111
+#: src/shell/focusStage.ts:2122
 msgid "Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom."
 msgstr ""
 
@@ -4436,7 +4436,7 @@ msgstr ""
 msgid "Highlight"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:76
+#: src/components/views/WhatsNewView.ts:64
 msgid "Highlight of v%s"
 msgstr ""
 
@@ -4468,7 +4468,7 @@ msgstr ""
 msgid "Hijri (Islamic) calendar"
 msgstr ""
 
-#: src/shell/focusStage.ts:3108
+#: src/shell/focusStage.ts:3119
 msgid "Hint"
 msgstr ""
 
@@ -4958,7 +4958,7 @@ msgstr ""
 msgid "Launching daemon..."
 msgstr ""
 
-#: src/shell/focusStage.ts:4068
+#: src/shell/focusStage.ts:4079
 msgid "Left"
 msgstr ""
 
@@ -5118,8 +5118,8 @@ msgstr ""
 msgid "Load older messages"
 msgstr ""
 
-#: src/shell/focusStage.ts:3956
-#: src/shell/focusStage.ts:3965
+#: src/shell/focusStage.ts:3967
+#: src/shell/focusStage.ts:3976
 msgid "Load Resource Monitor"
 msgstr ""
 
@@ -5186,12 +5186,12 @@ msgstr ""
 msgid "Loading Follow Packs..."
 msgstr ""
 
-#: src/lists/follows.ts:2711
+#: src/lists/follows.ts:2736
 msgid "Loading followers..."
 msgstr ""
 
-#: src/lists/follows.ts:2087
-#: src/lists/follows.ts:2694
+#: src/lists/follows.ts:2112
+#: src/lists/follows.ts:2719
 msgid "Loading follows..."
 msgstr ""
 
@@ -5256,7 +5256,7 @@ msgid "Loading more transactions…"
 msgstr ""
 
 #: src/components/ui/InfiniteScroll.ts:35
-#: src/lists/follows.ts:2938
+#: src/lists/follows.ts:2963
 msgid "Loading more..."
 msgstr ""
 
@@ -5399,8 +5399,8 @@ msgstr ""
 msgid "Local Data Storage"
 msgstr ""
 
-#: src/lists/follows.ts:1814
-#: src/lists/follows.ts:1945
+#: src/lists/follows.ts:1839
+#: src/lists/follows.ts:1970
 msgid "Local follows pushed to relays"
 msgstr ""
 
@@ -5466,7 +5466,7 @@ msgstr ""
 msgid "Log in to see your bookmarks"
 msgstr ""
 
-#: src/lists/follows.ts:2078
+#: src/lists/follows.ts:2103
 msgid "Log in to see your follows"
 msgstr ""
 
@@ -5720,11 +5720,11 @@ msgstr ""
 msgid "Mentions"
 msgstr ""
 
-#: src/lists/follows.ts:1923
+#: src/lists/follows.ts:1948
 msgid "Merged %s from file and synced to relays"
 msgstr ""
 
-#: src/lists/follows.ts:1788
+#: src/lists/follows.ts:1813
 msgid "Merged %s new follows and synced to relays"
 msgstr ""
 
@@ -5937,7 +5937,7 @@ msgid "My Listings"
 msgstr ""
 
 #: src/addons/badges/BadgesView.ts:49
-#: src/shell/focusStage.ts:3833
+#: src/shell/focusStage.ts:3844
 msgid "Name"
 msgstr ""
 
@@ -6219,11 +6219,11 @@ msgstr ""
 msgid "No follow packs found. You can skip this step and find people later."
 msgstr ""
 
-#: src/lists/follows.ts:2712
+#: src/lists/follows.ts:2737
 msgid "No followers found"
 msgstr ""
 
-#: src/lists/follows.ts:2097
+#: src/lists/follows.ts:2122
 msgid "No follows yet"
 msgstr ""
 
@@ -6469,7 +6469,7 @@ msgstr ""
 msgid "No, don't cancel"
 msgstr ""
 
-#: src/lists/follows.ts:2138
+#: src/lists/follows.ts:2163
 msgid "Non-mutuals"
 msgstr ""
 
@@ -6890,8 +6890,8 @@ msgstr ""
 msgid "Open in Armada"
 msgstr ""
 
-#: src/shell/focusStage.ts:3186
-#: src/shell/focusStage.ts:4012
+#: src/shell/focusStage.ts:3197
+#: src/shell/focusStage.ts:4023
 msgid "Open navigation"
 msgstr ""
 
@@ -6915,9 +6915,9 @@ msgstr ""
 msgid "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 msgstr ""
 
-#: src/shell/focusStage.ts:3986
-#: src/shell/focusStage.ts:4111
-#: src/shell/focusStage.ts:4372
+#: src/shell/focusStage.ts:3997
+#: src/shell/focusStage.ts:4122
+#: src/shell/focusStage.ts:4383
 msgid "Open UI settings"
 msgstr ""
 
@@ -7515,7 +7515,7 @@ msgid "Private mutes (NIP-51) allow you to mute users without publicly revealing
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1587
-#: src/lists/follows.ts:2356
+#: src/lists/follows.ts:2381
 msgid "Private Note"
 msgstr ""
 
@@ -7709,7 +7709,7 @@ msgid "Publishing the deletions failed: %s"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5524
-#: src/lists/follows.ts:1846
+#: src/lists/follows.ts:1871
 #: src/lists/mutes.ts:1588
 #: src/lists/mutes.ts:1997
 #: src/lists/tribes.ts:3264
@@ -7903,7 +7903,7 @@ msgid "Read this book"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5575
-#: src/lists/follows.ts:1904
+#: src/lists/follows.ts:1929
 #: src/lists/mutes.ts:1631
 #: src/lists/mutes.ts:2042
 #: src/lists/tribes.ts:3319
@@ -8183,8 +8183,8 @@ msgstr ""
 msgid "Rename Folder"
 msgstr ""
 
-#: src/shell/focusStage.ts:1897
-#: src/shell/focusStage.ts:2077
+#: src/shell/focusStage.ts:1908
+#: src/shell/focusStage.ts:2088
 msgid "Reorder"
 msgstr ""
 
@@ -8434,7 +8434,7 @@ msgstr ""
 msgid "Restore notes"
 msgstr ""
 
-#: src/lists/follows.ts:1953
+#: src/lists/follows.ts:1978
 msgid "Restored %s item from file"
 msgid_plural "Restored %s items from file"
 msgstr[0] ""
@@ -8444,7 +8444,7 @@ msgstr[1] ""
 msgid "Restored %s notes"
 msgstr ""
 
-#: src/lists/follows.ts:1934
+#: src/lists/follows.ts:1959
 msgid "Restored from file (added %s, removed %s)"
 msgstr ""
 
@@ -8466,7 +8466,7 @@ msgstr ""
 msgid "Revoke"
 msgstr ""
 
-#: src/shell/focusStage.ts:4067
+#: src/shell/focusStage.ts:4078
 msgid "Right"
 msgstr ""
 
@@ -8496,7 +8496,7 @@ msgstr ""
 #: src/components/settings/NotificationPrioritySection.ts:163
 #: src/lists/bookmarks.ts:3935
 #: src/lists/bookmarks.ts:4111
-#: src/shell/focusStage.ts:3838
+#: src/shell/focusStage.ts:3849
 msgid "Save"
 msgstr ""
 
@@ -8559,7 +8559,7 @@ msgstr ""
 #: src/helpers/downloadMedia.ts:21
 #: src/helpers/downloadMedia.ts:39
 #: src/lists/bookmarks.ts:5547
-#: src/lists/follows.ts:1869
+#: src/lists/follows.ts:1894
 #: src/lists/mutes.ts:2015
 msgid "Saved successfully"
 msgstr ""
@@ -8584,7 +8584,7 @@ msgstr ""
 #: src/components/profile/ProfileEditor.ts:122
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/lists/bookmarks.ts:5541
-#: src/lists/follows.ts:1861
+#: src/lists/follows.ts:1886
 #: src/lists/mutes.ts:2008
 msgid "Saving..."
 msgstr ""
@@ -8658,8 +8658,8 @@ msgstr ""
 msgid "Scheduling..."
 msgstr ""
 
-#: src/shell/focusStage.ts:1912
-#: src/shell/focusStage.ts:2079
+#: src/shell/focusStage.ts:1923
+#: src/shell/focusStage.ts:2090
 #: src/shell/focusStage.ts:630
 #: src/shell/focusStage.ts:637
 msgid "Scroll to top"
@@ -8964,7 +8964,7 @@ msgid "Set Password"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1522
-#: src/lists/follows.ts:2327
+#: src/lists/follows.ts:2352
 msgid "Set Petname"
 msgstr ""
 
@@ -8997,8 +8997,8 @@ msgstr ""
 msgid "Setting up relays..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3684
-#: src/shell/focusStage.ts:3692
+#: src/shell/focusStage.ts:3695
+#: src/shell/focusStage.ts:3703
 #: src/shell/focusStage.ts:608
 #: src/shell/focusStage.ts:619
 msgid "Settings"
@@ -9175,7 +9175,7 @@ msgstr ""
 msgid "Shows the current prayer and the time left until the next one in the sidebar."
 msgstr ""
 
-#: src/shell/focusStage.ts:4089
+#: src/shell/focusStage.ts:4100
 msgid "Sidebar side"
 msgstr ""
 
@@ -9369,7 +9369,7 @@ msgstr ""
 msgid "Someone posted to %s"
 msgstr ""
 
-#: src/lists/follows.ts:2121
+#: src/lists/follows.ts:2146
 msgid "Sort by:"
 msgstr ""
 
@@ -9480,7 +9480,7 @@ msgid "Step 2:"
 msgstr ""
 
 #: src/lists/follows.ts:1338
-#: src/lists/follows.ts:1396
+#: src/lists/follows.ts:1421
 msgid "Still syncing follow list. Please wait."
 msgstr ""
 
@@ -9660,7 +9660,7 @@ msgstr ""
 msgid "Sync to Relays"
 msgstr ""
 
-#: src/lists/follows.ts:1826
+#: src/lists/follows.ts:1851
 msgid "Synced %s new follow from relays"
 msgid_plural "Synced %s new follows from relays"
 msgstr[0] ""
@@ -9675,7 +9675,7 @@ msgstr ""
 msgid "Synced from relays"
 msgstr ""
 
-#: src/lists/follows.ts:1803
+#: src/lists/follows.ts:1828
 #: src/lists/tribes.ts:3207
 msgid "Synced from relays (added %s, removed %s)"
 msgstr ""
@@ -9852,7 +9852,7 @@ msgstr ""
 msgid "The host received your booking as a private message. Add it to your calendar so you don't forget:"
 msgstr ""
 
-#: src/shell/focusStage.ts:2119
+#: src/shell/focusStage.ts:2130
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 
@@ -9860,7 +9860,7 @@ msgstr ""
 msgid "the Nostrord group \"%s\""
 msgstr ""
 
-#: src/shell/focusStage.ts:2117
+#: src/shell/focusStage.ts:2128
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr ""
 
@@ -9978,7 +9978,7 @@ msgstr ""
 msgid "This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. Use these buttons to control how the list stays synced across those three."
 msgstr ""
 
-#: src/shell/focusStage.ts:2120
+#: src/shell/focusStage.ts:2131
 msgid "This object can’t be hidden."
 msgstr ""
 
@@ -10000,7 +10000,7 @@ msgstr[1] ""
 msgid "This URL is already bookmarked"
 msgstr ""
 
-#: src/lists/follows.ts:2695
+#: src/lists/follows.ts:2720
 msgid "This user doesn't follow anyone yet"
 msgstr ""
 
@@ -10203,11 +10203,11 @@ msgstr ""
 msgid "To Do"
 msgstr ""
 
-#: src/shell/focusStage.ts:3118
+#: src/shell/focusStage.ts:3129
 msgid "To move a circle to another position or unload it from memory, hover over the circle. The hide and move buttons appear."
 msgstr ""
 
-#: src/shell/focusStage.ts:3115
+#: src/shell/focusStage.ts:3126
 msgid "To move a circle to another position or unload it from memory, long-press the circle. The hide and move buttons will appear."
 msgstr ""
 
@@ -10316,7 +10316,7 @@ msgstr ""
 msgid "Type a message..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3985
+#: src/shell/focusStage.ts:3996
 msgid "UI settings"
 msgstr ""
 
@@ -10347,27 +10347,24 @@ msgstr ""
 
 #: src/components/follow-packs/renderFollowPackMembers.ts:65
 #: src/components/follow-packs/renderFollowPackMembers.ts:97
-#: src/lists/follows.ts:1443
-#: src/lists/follows.ts:2299
-#: src/lists/follows.ts:3128
-#: src/lists/follows.ts:3199
+#: src/lists/follows.ts:1468
+#: src/lists/follows.ts:2324
+#: src/lists/follows.ts:3153
+#: src/lists/follows.ts:3256
 msgid "Unfollow"
 msgstr ""
 
-#: src/lists/follows.ts:3193
-msgid "Unfollowed (local)"
+#: src/lists/follows.ts:3234
+msgid "Unfollowed"
 msgstr ""
 
-#: src/lists/follows.ts:2426
+#: src/lists/follows.ts:1442
+#: src/lists/follows.ts:2451
 msgid "Unfollowed successfully"
 msgstr ""
 
-#: src/lists/follows.ts:1417
-msgid "Unfollowed successfully (local)"
-msgstr ""
-
-#: src/lists/follows.ts:1409
-#: src/lists/follows.ts:3183
+#: src/lists/follows.ts:1434
+#: src/lists/follows.ts:3224
 msgid "Unfollowing..."
 msgstr ""
 
@@ -10862,7 +10859,7 @@ msgstr ""
 msgid "What this badge represents…"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:73
+#: src/components/views/WhatsNewView.ts:61
 #: src/shell/focusDomains.ts:956
 msgid "What's New"
 msgstr ""
@@ -10943,12 +10940,12 @@ msgstr ""
 msgid "Word Filter"
 msgstr ""
 
-#: src/shell/focusStage.ts:3754
+#: src/shell/focusStage.ts:3765
 msgid "Workspace"
 msgstr ""
 
-#: src/shell/focusStage.ts:3834
-#: src/shell/focusStage.ts:3876
+#: src/shell/focusStage.ts:3845
+#: src/shell/focusStage.ts:3887
 msgid "Workspace name"
 msgstr ""
 
@@ -10957,7 +10954,7 @@ msgid "Write"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1592
-#: src/lists/follows.ts:2361
+#: src/lists/follows.ts:2386
 msgid "Write anything you want to remember about this user…"
 msgstr ""
 
@@ -11294,7 +11291,7 @@ msgstr ""
 #: src/addons/analytics/AnalyticsAddonView.ts:561
 #: src/components/settings/NotificationPrioritySection.ts:79
 #: src/components/views/NotificationsView.ts:127
-#: src/lists/follows.ts:2124
+#: src/lists/follows.ts:2149
 #: src/shell/focusSettings.ts:901
 msgid "Zaps"
 msgstr ""

@@ -316,6 +316,9 @@ beforeEach(() => {
   authState.currentUser = { pubkey: TEST_PK, npub: 'npub1testuser' };
   authState.isBunkerAuth = false;
   const service = AutoSyncService.getInstance();
+  // No public resume API exists (v2 keeps the pause permanently), so tests
+  // reset the singleton flag directly to stay order-independent.
+  (service as unknown as { focusUiPaused: boolean }).focusUiPaused = false;
   // Cancel the constructor's startup-sync timer so tests start from a clean slate.
   bus.emit('user:logout');
   void service;
@@ -531,13 +534,57 @@ describe('AutoSyncService push (change-driven)', () => {
     await vi.advanceTimersByTimeAsync(3000);
     expect(publishedKinds(3)).toBe(0);
   });
+
+  it('v2 regression: follow:updated publishes even with focusUiPaused — background fetch stays paused', async () => {
+    // 2026-12-06 first-publish bug: pauseForFocusUi() blocked the ENTIRE
+    // event-driven push, so user list changes never reached the relays
+    // ("Followed publicly (local)"). The push is a user-action consequence
+    // and must always run; only the background FETCH machinery stays paused.
+    const service = AutoSyncService.getInstance();
+    service.pauseForFocusUi();
+    seedFollowsSilently([follow(PK_OLD)]);
+
+    bus.emit('follow:updated');
+    await vi.advanceTimersByTimeAsync(2600);
+
+    expect(publishedKinds(3)).toBe(1);
+    expect(getListLastModified('follows')).toBe(NOW);
+
+    // The pause still silences the background FETCH machinery: an explicit
+    // sync schedule performs no relay fetch under v2.
+    relay.kind3Events = [kind3Event(NOW, [PK_NEW])];
+    service.scheduleSyncForList('follows');
+    await runScheduledSync();
+    expect(relay.fetchCount).toBe(0);
+  });
+
+  it('apply-emitted follow:updated during a running sync does not republish (loop safety)', async () => {
+    seedFollowsSilently([follow(PK_OLD)]);
+    setListLastModified('follows', NOW - 200);
+    // Relay is newer → the sync applies the relay version, whose
+    // setBrowserItems emits follow:updated while isSyncing is held.
+    relay.kind3Events = [kind3Event(NOW, [PK_NEW])];
+    // Also fire a change event from inside the in-flight fetch.
+    relay.beforeFetch = () => {
+      bus.emit('follow:updated');
+    };
+
+    AutoSyncService.getInstance().scheduleSyncForList('follows');
+    await runScheduledSync();
+    await vi.advanceTimersByTimeAsync(3000); // would fire any scheduled push
+
+    expect(publishedKinds(3)).toBe(0);
+    expect(getFollowItems().map(i => i.pubkey)).toEqual([PK_NEW]);
+  });
 });
 
 // ===========================================================================
 // First publish of the lists (v2): a fresh account's locally applied list
-// items (follow packs, automatic mutes, bookmarks, tribes) never reached the
-// relays — the Focus UI has no event-driven push and the on-open sync never
-// pushes onto an unproven empty relay answer.
+// items (follow packs, automatic mutes, bookmarks, tribes) historically never
+// reached the relays (pre-2026-12-06 the Focus UI paused the event-driven
+// push, and the on-open sync never pushes onto an unproven empty relay
+// answer). The one-shot first publish stays as belt-and-braces for changes
+// that predate the login listeners.
 // ===========================================================================
 
 const RELAY_A = 'wss://a';

@@ -16,6 +16,10 @@ import { AuthService } from './AuthService';
 export const StorageKeys = {
   // Existing keys
   NOTIFICATIONS_LAST_SEEN: 'noornote_notifications_seen_map',
+  // Self-heal consumption markers — Record<healStepId, completedAtSec>.
+  // One-shot per account: a heal step runs once, then never again
+  // (SelfHealService, consumed at every login / session restore).
+  SELF_HEAL_COMPLETED: 'noornote_self_heal_completed_map',
   NOTIFICATIONS_CACHE: 'noornote_notifications_cache_map',
   USER_EVENT_IDS: 'noornote_user_event_ids_map',
   USER_EVENT_ANCESTRY: 'noornote_user_event_ancestry_map',
