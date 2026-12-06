@@ -188,8 +188,6 @@ export interface ProfileSearchCompletePayload {
 export interface ListOpenPayload {
   listType: string;
   pubkey?: string;
-  packId?: string;
-  packMode?: 'timeline' | 'edit';
 }
 
 export interface ListSyncModeChangedPayload {

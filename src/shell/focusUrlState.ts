@@ -28,6 +28,11 @@ export interface FocusUrlState {
    * shows in a window above the composer field).
    */
   reply?: boolean;
+  /**
+   * Detail variant: the notes timeline replaces the detail view (the
+   * /notes suffix, e.g. /follow-pack/:naddr/notes — the pack-notes feed).
+   */
+  notes?: boolean;
 }
 
 /**
@@ -37,6 +42,7 @@ export interface FocusUrlState {
  */
 export interface FocusDetailVariant {
   reply?: boolean;
+  notes?: boolean;
 }
 
 /** Detail routes shared by more than one domain — resolve via activeId. */
@@ -231,6 +237,21 @@ export function parseFocusUrl(
     }
     if (head === 'marketplace' && tail === 'edit') {
       return { defId: 'marketplace', kind: 'secondary', param };
+    }
+    // '/follow-pack/:naddr/notes' — the pack-notes timeline (detail
+    // variant; mirrors the /reply suffix on the note detail).
+    if (head === 'follow-pack' && param === 'notes') {
+      return {
+        defId: 'follow-packs',
+        kind: 'detail',
+        param: tail,
+        notes: true,
+      };
+    }
+    // '/follow-pack/:naddr/edit' — the pack composer in edit mode
+    // (secondary with param; mirrors /marketplace/edit/:naddr).
+    if (head === 'follow-pack' && param === 'edit') {
+      return { defId: 'follow-packs', kind: 'secondary', param: tail };
     }
     // '/live-streams/stream/:naddr' is a stream detail (inline player).
     if (head === 'live-streams' && tail === 'stream') {

@@ -261,8 +261,16 @@ label {
     }
   }
 
-  input,
-  textarea,
+  // Bare inputs (no `.input` class) and bare textareas (no `.textarea`
+  // class) keep this block's look. `.input`/`.textarea` are EXCLUDED on
+  // purpose: they carry their own complete look centrally (the `.input`
+  // 32px control band with horizontal-only padding — soft rule in /scss;
+  // the `.textarea` colors/border), and this block's overrides would win
+  // on specificity and wash them out (color-1 bg + invisible border on
+  // every `.textarea` inside a form row). The `.input`/`.textarea` focus
+  // rings replace the plain border flip.
+  input:not(.input),
+  textarea:not(.textarea),
   .input-element {
     width: 100%;
     padding: calc($gap / 2) $gap;

@@ -76,6 +76,13 @@ export interface FocusListDetailSurfaceConfig {
    */
   replyNavViewType?: string;
   /**
+   * Notes-variant seam (the reply mechanism, another detail variant):
+   * e.g. the follow-packs object routes this view type to its pack-notes
+   * timeline — the timeline replaces the pack detail and the URL gets
+   * the /notes suffix (/follow-pack/:naddr/notes).
+   */
+  notesNavViewType?: string;
+  /**
    * Optional composer detail this surface answers to in the focus
    * navigation seam (e.g. the social composer at /timeline/new-note).
    * Opened via handleFocusNav for its view type. A param-aware composer
@@ -117,6 +124,8 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
   private detailIsSecondary = false;
   /** True while the detail shows in its reply variant (composer). */
   private detailIsReply = false;
+  /** True while the detail shows in its notes variant (timeline). */
+  private detailIsNotes = false;
   /** The param of the composer (edit mode), null = param-less open. */
   private secondaryParam: string | null = null;
   /**
@@ -218,6 +227,16 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
       return true;
     }
     if (
+      this.config.notesNavViewType &&
+      this.config.createDetail &&
+      this.config.detailRoute &&
+      viewType === this.config.notesNavViewType &&
+      param
+    ) {
+      void this.openDetail(param, { notes: true });
+      return true;
+    }
+    if (
       this.config.navViewType &&
       this.config.createDetail &&
       viewType === this.config.navViewType &&
@@ -284,6 +303,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.detailParam = param;
     this.detailIsSecondary = false;
     this.detailIsReply = !!variant?.reply;
+    this.detailIsNotes = !!variant?.notes;
     this.frame.swapToDetail(this.detail.getElement());
     // The detail starts at the top of the column.
     if (this.scrollSlot) this.scrollSlot.scrollTop = 0;
@@ -305,6 +325,24 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
   /** True while a detail (primary or secondary) replaces the list. */
   isDetailOpen(): boolean {
     return this.detail !== null;
+  }
+
+  /** True while the SECONDARY (composer) detail replaces the list. */
+  isSecondaryOpen(): boolean {
+    return this.detail !== null && this.detailIsSecondary;
+  }
+
+  /**
+   * True while a DERIVED detail state replaces the list (the composer
+   * secondary or a URL-variant detail like the notes timeline) — states
+   * whose history chain a deep link destroys. The stage's objectBack
+   * unwinds them deterministically into the object's list when the
+   * stack step below does not belong to this object.
+   */
+  isDerivedDetailOpen(): boolean {
+    return (
+      this.detail !== null && (this.detailIsSecondary || this.detailIsNotes)
+    );
   }
 
   /**
@@ -334,6 +372,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.detail = await secondary.createDetail(param);
     this.detailIsSecondary = true;
     this.detailIsReply = false;
+    this.detailIsNotes = false;
     this.secondaryParam = param ?? null;
     this.frame.swapToDetail(this.detail.getElement());
     // The composer starts at the top of the column.
@@ -353,6 +392,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.detailParam = null;
     this.detailIsSecondary = false;
     this.detailIsReply = false;
+    this.detailIsNotes = false;
     this.secondaryParam = null;
     this.frame.swapToList(this.list.getElement());
     // v1 mount order: restore → resume.
@@ -370,6 +410,7 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     this.detailParam = null;
     this.detailIsSecondary = false;
     this.detailIsReply = false;
+    this.detailIsNotes = false;
     this.secondaryParam = null;
     if (this.list) {
       this.frame.swapToList(this.list.getElement());
@@ -408,7 +449,11 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
       this.detail && this.detailParam && this.config.detailRoute
         ? this.config.detailRoute(
             this.detailParam,
-            this.detailIsReply ? { reply: true } : undefined
+            this.detailIsReply
+              ? { reply: true }
+              : this.detailIsNotes
+                ? { notes: true }
+                : undefined
           )
         : this.config.listRoute
     );
@@ -455,13 +500,14 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
       this.detail &&
       !this.detailIsSecondary &&
       this.detailParam === state.param &&
-      this.detailIsReply === !!state.reply
+      this.detailIsReply === !!state.reply &&
+      this.detailIsNotes === !!state.notes
     ) {
       return;
     }
     await this.openDetail(
       state.param,
-      state.reply ? { reply: true } : undefined
+      state.reply ? { reply: true } : state.notes ? { notes: true } : undefined
     );
   }
 
@@ -477,7 +523,8 @@ export class FocusListDetailSurface implements FocusDomainSurfaceView {
     return (
       this.detailIsSecondary ||
       this.detailParam !== state.param ||
-      this.detailIsReply !== !!state.reply
+      this.detailIsReply !== !!state.reply ||
+      this.detailIsNotes !== !!state.notes
     );
   }
 

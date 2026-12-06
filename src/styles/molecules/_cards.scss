@@ -145,6 +145,12 @@
     > .btn--mini {
       padding: 0 0.5rem;
     }
+    // Buttons keep their variant padding — the > * reset is for text
+    // slots, not interactive chrome (e.g. the follow-pack card's
+    // "Open Follow Pack" outline button).
+    > .btn-v2--outline {
+      padding: 0 10px;
+    }
     > *:last-child {
       margin-bottom: 0;
     }

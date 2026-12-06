@@ -12,11 +12,11 @@ import { ModuleLoader } from '../../core/ModuleLoader';
 import type { ArticlesModuleApi } from '../../modules/articles/contracts';
 import { UserProfileService } from '../../services/UserProfileService';
 import { SystemLogger } from '../../services/SystemLogger';
-import { TypedEventBus } from '../../core/TypedEventBus';
 import { InteractionStatusLine } from '../ui/InteractionStatusLine';
 import { RepliesRenderer } from '../replies/RepliesRenderer';
 import { NoteHeader } from '../ui/NoteHeader';
 import { hexToNpub } from '../../helpers/nip19';
+import { delegateToFocusUi } from '../../helpers/focusUiNavigation';
 import {
   parseFollowPackEvent,
   type FollowPack,
@@ -116,7 +116,7 @@ export class FollowPackDetailView extends View {
               }
               <span>${pack.userPubkeys.length} people</span>
             </div>
-            <div class="follow-packs__detail-actions">
+            <div class="follow-packs__detail-actions l-row--right">
               ${isLoggedIn ? `<button class="btn-v2 btn-v2--filled follow-packs__btn-follow-all">${_('Follow All')}</button>` : ''}
             </div>
           </div>
@@ -270,26 +270,21 @@ export class FollowPackDetailView extends View {
         if (npub) this.router.navigate(`/messages/${npub}`);
       });
 
-    // See Notes — open pack timeline in scc via TypedEventBus
+    // See Notes — the pack-notes timeline replaces the pack detail in the
+    // focused column (the notes variant; /follow-pack/:naddr/notes).
     this.container
       .querySelector('.follow-packs__btn-see-notes')
       ?.addEventListener('click', () => {
-        TypedEventBus.getInstance().emit('list:open', {
-          listType: 'follow-packs',
-          packId: pack.id,
-          packMode: 'timeline' as const,
-        });
+        delegateToFocusUi('follow-pack-notes', this.naddrRef);
       });
 
-    // Edit List — open pack edit view in scc via TypedEventBus
+    // Edit List — the pack composer in edit mode replaces the pack detail
+    // in the focused column (the marketplace edit-listing pattern;
+    // /follow-pack/:naddr/edit).
     this.container
       .querySelector('.follow-packs__btn-edit')
       ?.addEventListener('click', () => {
-        TypedEventBus.getInstance().emit('list:open', {
-          listType: 'follow-packs',
-          packId: pack.id,
-          packMode: 'edit' as const,
-        });
+        delegateToFocusUi('follow-pack-edit', this.naddrRef);
       });
   }
 

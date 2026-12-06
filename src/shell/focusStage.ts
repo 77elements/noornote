@@ -3423,7 +3423,24 @@ export class FocusStage {
       this.closeDetachedDetail();
       return;
     }
-    if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
+    const surface = this.surfaces.get(def.id)?.view;
+    if (surface?.confirmBack?.() === false) return;
+    // A DERIVED detail state (composer secondary, notes variant) whose
+    // history chain was destroyed unwinds deterministically into its
+    // object instead of following the stale stack: a direct URL entry
+    // reloads the app and the persisted stack carries only the
+    // pre-entry session (typically the SV) — history back ping-pongs
+    // the derived state ↔ SV and the object's list stays unreachable.
+    // When the step below IS the object's own chain (its detail or list
+    // — the in-app flow), history back stays v1-parity.
+    if (surface?.isDerivedDetailOpen?.()) {
+      const prev = Router.getInstance().previousPath();
+      const prevState = prev ? parseFocusUrl(prev, def.id) : null;
+      if (!prevState || prevState.defId !== def.id) {
+        surface.back?.();
+        return;
+      }
+    }
     NavigationDispatcher.goBack();
   }
 

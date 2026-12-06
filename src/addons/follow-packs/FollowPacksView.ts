@@ -73,7 +73,36 @@ export class FollowPacksView extends View {
     manager.renderCreateInto(el, onClose);
     return {
       getElement: () => el,
-      destroy: () => manager.detachCreateView(),
+      destroy: () => manager.detachDetailView(),
+    };
+  }
+
+  /**
+   * v2 pack detail variants from the surface seam (the marketplace
+   * edit-listing pattern): 'edit' renders the composer in edit mode
+   * (Cancel/publish → `onClose`, the edited pack handed over), 'notes'
+   * renders the pack timeline (closed via the object's back action).
+   * destroy() detaches the grid back into the list container before the
+   * frame swaps it in.
+   */
+  public createPackDetailView(
+    mode: 'edit' | 'notes',
+    naddr: string,
+    onClose: (pack?: FollowPack) => void
+  ): {
+    getElement(): HTMLElement;
+    destroy(): void;
+  } {
+    const manager = this.manager;
+    if (!manager) throw new Error('follow-packs list not mounted');
+    const el = document.createElement('div');
+    el.className =
+      'view-content view-content--addon view-content--addon-follow-packs';
+    if (mode === 'edit') void manager.renderEditInto(el, naddr, onClose);
+    else void manager.renderNotesInto(el, naddr);
+    return {
+      getElement: () => el,
+      destroy: () => manager.detachDetailView(),
     };
   }
 
