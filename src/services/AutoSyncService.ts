@@ -8,8 +8,9 @@
  *   - On change: Publish to relays (debounced). Desktop: also save to file immediately.
  *   - On startup: Sync from relays 10 seconds after login
  *   - Periodic sync: Every 5 minutes from relays
- *   - v2 first publish: A fresh account's follow list is published once no
- *     write relay holds a kind:3 yet (focus side task, one-shot per session)
+ *   - v2 first publish: A fresh account's lists (follows, mutes, tribes,
+ *     bookmarks) are published once no write relay holds the list yet
+ *     (focus side tasks, one-shot per session)
  *   - Offline-aware: Pauses relay sync when offline, resumes when back online
  *   - Web/Phone: No file operations (only relay sync)
  */
@@ -42,6 +43,8 @@ import {
   publishBookmarksToRelays,
   BookmarkStorageAdapter,
   applyRelayFetchResult as applyBookmarkRelayResult,
+  getBookmarkFolderService,
+  readBrowserBookmarks,
   type BookmarkItem,
 } from '../lists/bookmarks';
 import { isBookmarksEnabled } from '../addons/bookmarks/index';
@@ -51,12 +54,15 @@ import { isDataSaverEnabled } from './DataSaverService';
 import {
   saveToFile as saveMutesToFile,
   publishToRelays as publishMutesToRelays,
+  getMuteItems,
   MuteStorageAdapter,
 } from '../lists/mutes';
 
 import {
   saveToFile as saveTribesToFile,
   publishToRelays as publishTribesToRelays,
+  getMembers,
+  getFolders,
   TribeStorageAdapter,
   applyRelayFetchResult as applyTribeRelayResult,
   type TribeMember,
@@ -64,7 +70,7 @@ import {
 
 type ListType = 'follows' | 'bookmarks' | 'mutes' | 'tribes';
 
-/** One write relay's answer to the follow-list first-publish check. */
+/** One write relay's answer to a list's first-publish check. */
 interface FirstPublishRelayAnswer {
   relay: string;
   timedOut: boolean;
@@ -111,18 +117,32 @@ export class AutoSyncService {
 
   // Bumped on every focus change. The transport aborts in-flight one-shot
   // fetches then and settles them with whatever arrived, so an empty answer
-  // that spans a bump proves nothing (see publishFollowListIfAbsent).
+  // that spans a bump proves nothing (see publishListIfAbsent).
   private focusEpoch = 0;
 
-  // First publish of the follow list (publishFollowListIfAbsent): one REQ per
-  // write relay, repeated at most this often when a focus change interrupts
-  // the absence check.
+  // First publish of a list (publishListIfAbsent): one REQ per write relay,
+  // repeated at most this often when a focus change interrupts the absence
+  // check.
   private readonly FIRST_PUBLISH_RELAY_TIMEOUT_MS = 10_000;
   private readonly FIRST_PUBLISH_MAX_ROUNDS = 3;
   // At most this many single-relay checks at once, whatever the relay list
   // size: the load guard's shared `fetchCore` cap (DevLoadExpectations) has
   // to keep room for the open surface's own fetches.
   private readonly FIRST_PUBLISH_CONCURRENCY = 4;
+
+  /** The relay kinds that count as "the relays hold this list": the list's
+   * own kind, plus kind 5 for the folder-based lists — deletion events
+   * without a list event still mean the account HAS relay-side history, so
+   * they block the first publish just the same (conservative: never
+   * republish over an unknown deletion state). */
+  private readonly FIRST_PUBLISH_KINDS: Readonly<
+    Record<ListType, readonly number[]>
+  > = Object.freeze({
+    follows: [3],
+    mutes: [10000],
+    tribes: [30000, 5],
+    bookmarks: [30003, 5],
+  });
 
   private constructor() {
     this.eventBus = TypedEventBus.getInstance();
@@ -561,43 +581,47 @@ export class AutoSyncService {
   }
 
   /**
-   * First publish of the follow list (v2, Easy Mode) — one-shot per session
-   * (focus side task in shell/domainShutdown.ts).
+   * First publish of a list (v2, Easy Mode) — one-shot per session
+   * (focus side tasks in shell/domainShutdown.ts).
    *
    * The Focus UI has no event-driven list push (pauseForFocusUi) and the
    * on-open sync never pushes onto an EMPTY relay answer (empty-relay safety
    * — a failed fetch looks exactly like an empty relay). Result for a fresh
-   * account: follows applied locally by the onboarding (follow packs) never
-   * reached the relays — no kind:3 anywhere, "Following 0" for everyone else,
-   * no mutual followers.
+   * account: list items applied locally (onboarding follow packs, automatic
+   * mutes from DM spam / sus classification, bookmarks and tribes) never
+   * reached the relays — the list stays invisible to every other client.
    *
-   * The local list is published only when the absence of a kind:3 is PROVEN:
-   * every write relay is asked on its own (a few at a time), at least one
-   * must answer empty (a relay that does not answer — offline, auth-gated —
-   * proves nothing and must not block) and none may hold a kind:3 — an
-   * existing list is never replaced. A focus change aborts in-flight
-   * fetches and settles them with whatever arrived, so an empty answer
-   * spanning a focus change proves nothing either: the check simply
+   * The local list is published only when the absence of the list's event
+   * kind is PROVEN: every write relay is asked on its own (a few at a time),
+   * at least one must answer empty (a relay that does not answer — offline,
+   * auth-gated — proves nothing and must not block) and none may hold the
+   * list — an existing list is never replaced. A focus change aborts
+   * in-flight fetches and settles them with whatever arrived, so an empty
+   * answer spanning a focus change proves nothing either: the check simply
    * repeats (bounded).
    *
    * The published list is then marked as the account's current state (the
    * same mark the event-driven push leaves, see handleListChange). Without
-   * it the just-published kind:3 would count as "newer" than the local list
-   * at the next on-open sync, which then removes every follow added since.
+   * it the just-published event would count as "newer" than the local list
+   * at the next on-open sync, which then removes every item added since.
    */
-  public async publishFollowListIfAbsent(): Promise<void> {
+  public async publishListIfAbsent(listType: ListType): Promise<void> {
     if (!isEasyMode()) return;
     const user = this.authService.getCurrentUser();
     if (!user) return;
     // Remote-signer session (NIP-46): never request a signature unprompted.
     if (this.authService.isBunkerAuth()) return;
     if (!this.connectivityService.isOnline()) return;
-    if (!getFollowItems().some(item => !item.isPrivate)) return;
+    if (!this.hasPublishableLocalContent(listType)) return;
     const writeRelays = getWriteRelays();
     if (writeRelays.length === 0) return;
 
     const transport = getTransport();
-    const filter: NDKFilter = { authors: [user.pubkey], kinds: [3], limit: 1 };
+    const filter: NDKFilter = {
+      authors: [user.pubkey],
+      kinds: [...this.FIRST_PUBLISH_KINDS[listType]],
+      limit: 1,
+    };
     const askRelay = async (
       relay: string
     ): Promise<FirstPublishRelayAnswer> => {
@@ -606,7 +630,7 @@ export class AutoSyncService {
         [filter],
         this.FIRST_PUBLISH_RELAY_TIMEOUT_MS,
         true,
-        'follows-first-publish'
+        `${listType}-first-publish`
       );
       return { relay, timedOut, hasKind3: events.length > 0 };
     };
@@ -625,7 +649,7 @@ export class AutoSyncService {
           from + this.FIRST_PUBLISH_CONCURRENCY
         );
         answers.push(...(await Promise.all(batch.map(askRelay))));
-        // One relay holding a kind:3 settles the question for all.
+        // One relay holding the list settles the question for all.
         if (answers.some(answer => answer.hasKind3)) break;
         // The rest of this round would only be asked after the interruption
         // — the round is discarded anyway, stop early.
@@ -635,7 +659,7 @@ export class AutoSyncService {
         }
       }
       const answering = answers.filter(answer => !answer.timedOut);
-      diagLog('lists', 'publishFollowListIfAbsent: absence check', {
+      diagLog('lists', `publishListIfAbsent(${listType}): absence check`, {
         round,
         writeRelays: writeRelays.length,
         asked: answers.length,
@@ -647,15 +671,38 @@ export class AutoSyncService {
       if (interrupted) continue;
       if (answering.length === 0) return;
 
-      diagLog('lists', 'publishFollowListIfAbsent: first publish');
-      await this.syncToRelays('follows');
-      setListLastModified('follows');
+      diagLog('lists', `publishListIfAbsent(${listType}): first publish`);
+      await this.syncToRelays(listType);
+      setListLastModified(listType as StorageListType);
       return;
     }
     diagLog(
       'lists',
-      'publishFollowListIfAbsent: no uninterrupted absence check this session'
+      `publishListIfAbsent(${listType}): no uninterrupted absence check this session`
     );
+  }
+
+  /**
+   * Whether the local list holds anything worth a first publish. The exact
+   * meaning per list: follows need at least one PUBLIC follow (a kind:3
+   * carries only those), mutes any mute at all (private ones travel
+   * encrypted in the kind:10000 content), tribes and bookmarks any member /
+   * bookmark / folder — an empty root set is not worth an event.
+   */
+  private hasPublishableLocalContent(listType: ListType): boolean {
+    switch (listType) {
+      case 'follows':
+        return getFollowItems().some(item => !item.isPrivate);
+      case 'mutes':
+        return getMuteItems().length > 0;
+      case 'tribes':
+        return getMembers().length > 0 || getFolders().length > 0;
+      case 'bookmarks':
+        return (
+          readBrowserBookmarks().length > 0 ||
+          getBookmarkFolderService().getFolders().length > 0
+        );
+    }
   }
 
   /**
@@ -927,6 +974,12 @@ export class AutoSyncService {
           `${listType}: local is newer, pushing to relay`
         );
         await this.syncToRelays(listType);
+        // The push published created_at: now() — mark the local list with
+        // the same moment, otherwise the NEXT sync reads the just-pushed
+        // event as "newer" and wipes every item added locally since (the
+        // Focus UI has no event-driven push, so local-only changes are
+        // otherwise never timestamped).
+        setListLastModified(listType as StorageListType);
       }
     } catch (error) {
       this.systemLogger.error(

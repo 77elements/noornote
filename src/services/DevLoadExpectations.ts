@@ -287,11 +287,13 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
       pattern: 'fetchCore',
       reason:
         'NDK fetch timeouts — transient, self-clear after response. Also ' +
-        'carries the follow-list first publish (focus side task in ' +
-        'shell/domainShutdown.ts): one single-relay kind:3 REQ per write ' +
-        'relay, at most 4 at a time, once per session on the first ' +
-        'follows-closure focus — never at boot (the SV has no focus), so ' +
-        'the boot budget is unchanged',
+        'carries the list first publish for all four lists (focus side ' +
+        'tasks in shell/domainShutdown.ts): one single-relay REQ per write ' +
+        'relay (follows kind:3, mutes kind:10000, tribes kind:30000+5, ' +
+        'bookmarks kind:30003+5), at most 4 at a time, once per session — ' +
+        'follows/mutes/tribes on the first focus of their closure, ' +
+        'bookmarks like its sibling side task via the visible-object ' +
+        'trio (an empty local list never fetches)',
       max: 8,
     },
     {

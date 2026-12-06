@@ -33,7 +33,7 @@ const relay = vi.hoisted(() => ({
   tribeOrderEvents: [] as unknown[],
   tribeDeletionRecord: [] as unknown[],
   published: [] as Array<{ kind: number; tags: string[][]; content: string }>,
-  // First-publish absence check (publishFollowListIfAbsent): the write
+  // First-publish absence check (publishListIfAbsent): the write
   // relays asked and the answer each relay URL gives. A URL without an entry
   // never answers (timed out) — the same as a relay that is offline.
   writeRelays: ['wss://relay'],
@@ -534,9 +534,10 @@ describe('AutoSyncService push (change-driven)', () => {
 });
 
 // ===========================================================================
-// First publish of the follow list (v2): a fresh account's locally applied
-// follows never reached the relays — the Focus UI has no event-driven push
-// and the on-open sync never pushes onto an unproven empty relay answer.
+// First publish of the lists (v2): a fresh account's locally applied list
+// items (follow packs, automatic mutes, bookmarks, tribes) never reached the
+// relays — the Focus UI has no event-driven push and the on-open sync never
+// pushes onto an unproven empty relay answer.
 // ===========================================================================
 
 const RELAY_A = 'wss://a';
@@ -566,7 +567,7 @@ function seedManyWriteRelays(count: number): string[] {
   return urls;
 }
 
-describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () => {
+describe('AutoSyncService first publish of the lists (v2, Easy Mode)', () => {
   it('no write relay holds a kind:3 + local public follows → the local list is published once', async () => {
     seedFollowsSilently([
       follow(PK_OLD),
@@ -574,7 +575,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
     ]);
     seedWriteRelayAnswers();
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(publishedKinds(3)).toBe(1);
     const kind3 = relay.published.find(p => p.kind === 3)!;
@@ -588,7 +589,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
   it('after the first publish: a follow added later survives the next list sync and is pushed', async () => {
     seedFollowsSilently([follow(PK_OLD)]);
     seedWriteRelayAnswers();
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
     // The relays now hold exactly the list that was published.
     relay.kind3Events = [kind3Event(NOW, [PK_OLD])];
 
@@ -611,7 +612,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
     seedFollowsSilently([follow(PK_OLD)]);
     seedWriteRelayAnswers({ withKind3: true });
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(publishedKinds(3)).toBe(0);
     expect(getFollowItems().map(i => i.pubkey)).toEqual([PK_OLD]);
@@ -621,7 +622,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
     seedFollowsSilently([follow(PK_OLD)]);
     seedWriteRelayAnswers({ silent: [RELAY_A, RELAY_B] });
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(relay.fetchCount).toBe(2);
     expect(publishedKinds(3)).toBe(0);
@@ -631,7 +632,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
     seedFollowsSilently([follow(PK_OLD)]);
     seedWriteRelayAnswers({ silent: [RELAY_B] });
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(publishedKinds(3)).toBe(1);
   });
@@ -640,7 +641,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
     seedFollowsSilently([follow(PK_OLD)]);
     seedManyWriteRelays(10);
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(relay.peakInFlight).toBe(4);
     expect(relay.fetchCount).toBe(10);
@@ -655,7 +656,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
       timedOut: false,
     };
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(relay.fetchCount).toBe(4); // the first batch settles it
     expect(publishedKinds(3)).toBe(0);
@@ -673,7 +674,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
       }
     };
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(relay.fetchCount).toBe(4); // 2 relays × 2 rounds
     expect(publishedKinds(3)).toBe(1);
@@ -686,7 +687,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
       bus.emit('focus:domain-focused' as never, { id: 'search' } as never);
     };
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(relay.fetchCount).toBe(6); // 3 rounds
     expect(publishedKinds(3)).toBe(0);
@@ -704,7 +705,7 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
       arrange();
       seedWriteRelayAnswers();
 
-      await AutoSyncService.getInstance().publishFollowListIfAbsent();
+      await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
       expect(relay.fetchCount).toBe(0);
       expect(publishedKinds(3)).toBe(0);
@@ -720,9 +721,172 @@ describe('AutoSyncService first publish of the follow list (v2, Easy Mode)', () 
     seedFollowsSilently([follow(PK_OLD)]);
     seedWriteRelayAnswers();
 
-    await AutoSyncService.getInstance().publishFollowListIfAbsent();
+    await AutoSyncService.getInstance().publishListIfAbsent('follows');
 
     expect(relay.fetchCount).toBe(0);
     expect(publishedKinds(3)).toBe(0);
+  });
+
+  it('after a pull-driven push: a follow added later survives the next list sync', async () => {
+    seedFollowsSilently([follow(PK_OLD)]);
+    setListLastModified('follows', NOW - 100);
+    relay.kind3Events = [kind3Event(NOW - 200, [PK_NEW])];
+
+    // Relay is older → the on-open sync pushes local (the else branch).
+    AutoSyncService.getInstance().syncListOnOpen('follows');
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    expect(publishedKinds(3)).toBe(1);
+    // The relays now hold exactly what was pushed (created_at: now()).
+    relay.kind3Events = [kind3Event(NOW, [PK_OLD])];
+
+    // A local-only follow AFTER the push — the next pull must not wipe it.
+    seedFollowsSilently([follow(PK_OLD), follow(PK_NEW)]);
+    AutoSyncService.getInstance().syncListOnOpen('follows');
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+
+    expect(getFollowItems().map(i => i.pubkey)).toEqual([PK_OLD, PK_NEW]);
+    expect(publishedKinds(3)).toBe(2);
+  });
+});
+
+describe('AutoSyncService first publish of mutes/tribes/bookmarks (v2, Easy Mode)', () => {
+  const T_COORD = `30000:${TEST_PK}:A`;
+  const BM_COORD = `30003:${TEST_PK}:A`;
+
+  function deletionEvent(created_at: number, coord: string): NostrEvent {
+    return {
+      kind: 5,
+      id: `del-${created_at}`,
+      pubkey: TEST_PK,
+      created_at,
+      tags: [['a', coord]],
+      content: '',
+      sig: 'ff'.repeat(64),
+    } as unknown as NostrEvent;
+  }
+
+  it('mutes: no write relay holds a kind:10000 + a local mute → published once', async () => {
+    storage.set(StorageKeys.MUTES, [
+      { type: 'user', id: PK_OLD, isPrivate: false, addedAt: NOW },
+    ]);
+    seedWriteRelayAnswers();
+
+    await AutoSyncService.getInstance().publishListIfAbsent('mutes');
+
+    expect(publishedKinds(10000)).toBe(1);
+    expect(relay.published.find(p => p.kind === 10000)!.tags).toContainEqual([
+      'p',
+      PK_OLD,
+    ]);
+  });
+
+  it('mutes: a write relay holds a kind:10000 → nothing is published', async () => {
+    storage.set(StorageKeys.MUTES, [
+      { type: 'user', id: PK_OLD, isPrivate: false, addedAt: NOW },
+    ]);
+    seedWriteRelayAnswers();
+    relay.fetchAnswers[RELAY_A] = {
+      events: [muteEvent(NOW - 100, [PK_NEW])],
+      timedOut: false,
+    };
+
+    await AutoSyncService.getInstance().publishListIfAbsent('mutes');
+
+    expect(publishedKinds(10000)).toBe(0);
+  });
+
+  it('mutes: no local mutes → no relay is asked', async () => {
+    seedWriteRelayAnswers();
+
+    await AutoSyncService.getInstance().publishListIfAbsent('mutes');
+
+    expect(relay.fetchCount).toBe(0);
+    expect(publishedKinds(10000)).toBe(0);
+  });
+
+  it('mutes: only private mutes → published (they travel encrypted in the content)', async () => {
+    storage.set(StorageKeys.MUTES, [
+      { type: 'user', id: PK_OLD, isPrivate: true, addedAt: NOW },
+    ]);
+    seedWriteRelayAnswers();
+
+    await AutoSyncService.getInstance().publishListIfAbsent('mutes');
+
+    expect(publishedKinds(10000)).toBe(1);
+  });
+
+  it('tribes: no write relay holds the list + a local folder with a member → published once', async () => {
+    storage.set(StorageKeys.TRIBES, [
+      { id: PK_OLD, pubkey: PK_OLD, addedAt: NOW },
+    ]);
+    storage.set(StorageKeys.TRIBE_FOLDERS, [
+      { id: 'folder_A', name: 'A', createdAt: NOW * 1000 },
+    ]);
+    storage.set(StorageKeys.TRIBE_MEMBER_ASSIGNMENTS, [
+      { memberId: PK_OLD, folderId: 'folder_A', order: 0 },
+    ]);
+    seedWriteRelayAnswers();
+
+    await AutoSyncService.getInstance().publishListIfAbsent('tribes');
+
+    expect(publishedKinds(30000)).toBeGreaterThanOrEqual(1);
+  });
+
+  it('tribes: a write relay holds only kind:5 deletions → nothing is published (unknown deletion state blocks)', async () => {
+    storage.set(StorageKeys.TRIBES, [
+      { id: PK_OLD, pubkey: PK_OLD, addedAt: NOW },
+    ]);
+    storage.set(StorageKeys.TRIBE_FOLDERS, [
+      { id: 'folder_A', name: 'A', createdAt: NOW * 1000 },
+    ]);
+    seedWriteRelayAnswers();
+    relay.fetchAnswers[RELAY_A] = {
+      events: [deletionEvent(NOW - 100, T_COORD)],
+      timedOut: false,
+    };
+
+    await AutoSyncService.getInstance().publishListIfAbsent('tribes');
+
+    expect(publishedKinds(30000)).toBe(0);
+  });
+
+  it('tribes: nothing local → no relay is asked', async () => {
+    seedWriteRelayAnswers();
+
+    await AutoSyncService.getInstance().publishListIfAbsent('tribes');
+
+    expect(relay.fetchCount).toBe(0);
+    expect(publishedKinds(30000)).toBe(0);
+  });
+
+  it('bookmarks: no write relay holds the list + local folders → published once', async () => {
+    seedBookmarkFolders();
+    seedWriteRelayAnswers();
+
+    await AutoSyncService.getInstance().publishListIfAbsent('bookmarks');
+
+    expect(publishedKinds(30003)).toBeGreaterThanOrEqual(1);
+  });
+
+  it('bookmarks: a write relay holds only kind:5 deletions → nothing is published (unknown deletion state blocks)', async () => {
+    seedBookmarkFolders();
+    seedWriteRelayAnswers();
+    relay.fetchAnswers[RELAY_A] = {
+      events: [deletionEvent(NOW - 100, BM_COORD)],
+      timedOut: false,
+    };
+
+    await AutoSyncService.getInstance().publishListIfAbsent('bookmarks');
+
+    expect(publishedKinds(30003)).toBe(0);
+  });
+
+  it('bookmarks: nothing local → no relay is asked', async () => {
+    seedWriteRelayAnswers();
+
+    await AutoSyncService.getInstance().publishListIfAbsent('bookmarks');
+
+    expect(relay.fetchCount).toBe(0);
+    expect(publishedKinds(30003)).toBe(0);
   });
 });
