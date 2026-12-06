@@ -102,6 +102,14 @@ export interface FocusDomainSurfaceView {
    */
   confirmBack?(): boolean;
   /**
+   * True while a DERIVED detail state replaces the list (the composer
+   * secondary or a URL-variant detail like the notes timeline). The
+   * stage's objectBack consults it: a derived state whose history chain
+   * was destroyed (deep link / direct URL entry) unwinds deterministically
+   * into the object's list instead of following the stale stack.
+   */
+  isDerivedDetailOpen?(): boolean;
+  /**
    * Close-intent veto — same dialog as confirmBack, but the completion
    * is the CALLER's leave action (stage close / object switch), which
    * the view invokes once the decision is made. The view's default
@@ -548,7 +556,7 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     icon: 'icon-tribes-circles',
     addon: true,
     route: '/follow-packs',
-    viewTypes: ['follow-pack'],
+    viewTypes: ['follow-pack', 'follow-pack-notes', 'follow-pack-edit'],
     // The create affordance = the fv-header quill (composer pattern —
     // like Write Note / Write Article): the pack composer rides the
     // secondary detail seam at /follow-packs/new (own URL, quill hidden
@@ -577,7 +585,11 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
       const surface = new FocusListDetailSurface({
         navViewType: 'follow-pack',
         listRoute: '/follow-packs',
-        detailRoute: naddr => `/follow-pack/${naddr}`,
+        detailRoute: (naddr, variant) =>
+          `/follow-pack/${naddr}${variant?.notes ? '/notes' : ''}`,
+        // The pack-notes timeline ("See Notes") replaces the pack detail
+        // as the notes variant — the /notes suffix on the detail URL.
+        notesNavViewType: 'follow-pack-notes',
         createList: async () => {
           listView = new FollowPacksView({
             // Pack card click → routed detail (fv-header back + scroll-top,
@@ -596,7 +608,13 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
           });
           return listView;
         },
-        createDetail: async naddr => {
+        createDetail: async (naddr, variant) => {
+          if (variant?.notes) {
+            if (!listView) throw new Error('follow-packs list not mounted');
+            return listView.createPackDetailView('notes', naddr, () =>
+              surface.back()
+            );
+          }
           const { FollowPackDetailView } = await import(
             '../components/views/FollowPackDetailView'
           );
@@ -604,12 +622,31 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
         },
         // The pack composer (secondary detail — the article editor's
         // pattern): Cancel → back to the list, publish → the new pack's
-        // routed detail replaces the composer.
+        // routed detail replaces the composer. The SAME composer answers
+        // the edit flow (Edit List → /follow-pack/:naddr/edit, the
+        // marketplace edit-listing pattern): a successful update hands
+        // the edited pack over — the routed detail replaces the composer.
         secondary: {
-          navViewType: 'follow-pack-create',
+          navViewType: ['follow-pack-create', 'follow-pack-edit'],
           route: '/follow-packs/new',
-          createDetail: async () => {
+          paramRoute: naddr => `/follow-pack/${naddr}/edit`,
+          createDetail: async param => {
             if (!listView) throw new Error('follow-packs list not mounted');
+            if (param) {
+              return listView.createPackDetailView('edit', param, pack => {
+                if (pack) {
+                  void surface.openDetail(
+                    encodeNaddr({
+                      kind: 39089,
+                      pubkey: pack.authorPubkey,
+                      identifier: pack.id,
+                    })
+                  );
+                } else {
+                  surface.back();
+                }
+              });
+            }
             return listView.createDetailView(pack => {
               if (pack) {
                 void surface.openDetail(

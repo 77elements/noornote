@@ -63,6 +63,7 @@ import {
 import { WebUpdateCheck } from '../services/WebUpdateCheck';
 import { NotificationsBadgeManager } from '../components/badges/NotificationsBadgeManager';
 import { DMBadgeManager } from '../components/badges/DMBadgeManager';
+import { FeedbackBadgeManager } from '../components/badges/FeedbackBadgeManager';
 import { HamburgerBadgeManager } from '../components/badges/HamburgerBadgeManager';
 import { ListsCountManager } from '../components/badges/ListsCountManager';
 import {
@@ -191,6 +192,8 @@ const DIODES: Record<string, string> = {
     '<span class="diode diode--big" data-focus-diode="dm" style="display: none"></span>',
   bookmarks:
     '<span class="diode diode--big" data-focus-diode="bookmarks" data-list-unread="bookmarks"></span>',
+  'feedback-board':
+    '<span class="diode diode--big" data-focus-diode="feedback-board" style="display: none"></span>',
 };
 
 export class FocusStage {
@@ -868,6 +871,16 @@ export class FocusStage {
       );
     }
     if (dm) this.badgeManagers.push(new DMBadgeManager(dm, 'diode--spam'));
+    // Feedback Board diode on the SV object row — addon-lazy: the manager
+    // reads the persisted flag, it never imports the addon chunk.
+    const feedback = this.grid.querySelector(
+      '[data-focus-diode="feedback-board"]'
+    ) as HTMLElement | null;
+    if (feedback) {
+      this.badgeManagers.push(
+        new FeedbackBadgeManager(feedback, 'diode--prio-low')
+      );
+    }
     // The drawer tab's dot: same hamburger semantics, but known-DMs-only
     // (spam is the circle diode's "SP" case — see the tab markup).
     const tabDiode = this.root.querySelector(
@@ -3423,7 +3436,24 @@ export class FocusStage {
       this.closeDetachedDetail();
       return;
     }
-    if (this.surfaces.get(def.id)?.view?.confirmBack?.() === false) return;
+    const surface = this.surfaces.get(def.id)?.view;
+    if (surface?.confirmBack?.() === false) return;
+    // A DERIVED detail state (composer secondary, notes variant) whose
+    // history chain was destroyed unwinds deterministically into its
+    // object instead of following the stale stack: a direct URL entry
+    // reloads the app and the persisted stack carries only the
+    // pre-entry session (typically the SV) — history back ping-pongs
+    // the derived state ↔ SV and the object's list stays unreachable.
+    // When the step below IS the object's own chain (its detail or list
+    // — the in-app flow), history back stays v1-parity.
+    if (surface?.isDerivedDetailOpen?.()) {
+      const prev = Router.getInstance().previousPath();
+      const prevState = prev ? parseFocusUrl(prev, def.id) : null;
+      if (!prevState || prevState.defId !== def.id) {
+        surface.back?.();
+        return;
+      }
+    }
     NavigationDispatcher.goBack();
   }
 

@@ -33,6 +33,7 @@ import {
 } from '../../helpers/UserMentionHelper';
 import { ModuleLoader } from '../../core/ModuleLoader';
 import type { MediaModuleApi } from '../../modules/media/contracts';
+import type { ArticlesModuleApi } from '../../modules/articles/contracts';
 import { renderFollowPackMembers } from '../../components/follow-packs/renderFollowPackMembers';
 import { _ } from '../../i18n';
 import {
@@ -58,10 +59,11 @@ export class FollowPackManager {
    *  currentContainer to the detail's element). */
   private listContainer: HTMLElement | null = null;
   /**
-   * v2 create detail: called on Cancel and on successful publish (the
-   * published pack handed over) — the surface closes the detail (back /
-   * pack handover) instead of the legacy in-place re-render. Absent in
-   * v1: cancel/publish keep swapping the view in place.
+   * v2 composer detail (create AND edit): called on Cancel and on
+   * successful publish (the published/updated pack handed over) — the
+   * surface closes the detail (back / pack handover) instead of the
+   * legacy in-place re-render. Absent in v1: cancel/publish keep
+   * swapping the view in place.
    */
   private formCloseCb: ((pack?: FollowPack) => void) | null = null;
 
@@ -122,7 +124,7 @@ export class FollowPackManager {
    * view's) container. Cancel and successful publish invoke `onClose` —
    * the surface closes the detail (back) or hands the published pack
    * over (routed pack detail). The grid stays untouched until the
-   * detail detaches (detachCreateView re-renders it with the new pack).
+   * detail detaches (detachDetailView re-renders it with the new pack).
    */
   public renderCreateInto(
     container: HTMLElement,
@@ -136,16 +138,83 @@ export class FollowPackManager {
   }
 
   /**
-   * v2 create detail teardown: back to the grid in the LIST container —
+   * v2 composer detail teardown: back to the grid in the LIST container —
    * the fresh render carries a published pack (or the clean grid on
-   * cancel) before the frame swaps the list back into the column.
+   * cancel) before the frame swaps the list back into the column. Also
+   * the teardown of the notes detail (same detach semantics).
    */
-  public detachCreateView(): void {
+  public detachDetailView(): void {
     this.formCloseCb = null;
     this.currentContainer = this.listContainer ?? this.currentContainer;
     this.viewMode = 'grid';
     this.selectedPack = null;
     this.renderCurrentView();
+  }
+
+  /**
+   * Resolve a pack from its naddr route param (the v2 edit/notes detail
+   * seam hands the naddr over): the articles module's generic
+   * addressable-event fetch, parsed like FollowPackDetailView does it.
+   */
+  private async fetchPackByNaddr(naddr: string): Promise<FollowPack | null> {
+    const articlesApi =
+      ModuleLoader.getInstance().getApi<ArticlesModuleApi>('articles');
+    const event = await articlesApi?.fetchAddressableEvent(naddr);
+    return event ? parseFollowPackEvent(event) : null;
+  }
+
+  /**
+   * v2 edit detail ("Edit List"): the manager renders its edit form into
+   * the given detail element. Cancel invokes `onClose` (no pack), a
+   * successful update hands the edited pack over — the surface closes
+   * the composer (routed pack detail / back). Fetch failure renders the
+   * error into the detail element.
+   */
+  public async renderEditInto(
+    container: HTMLElement,
+    naddr: string,
+    onClose: (pack?: FollowPack) => void
+  ): Promise<void> {
+    this.currentContainer = container;
+    this.formCloseCb = onClose;
+
+    const pack = await this.fetchPackByNaddr(naddr);
+    if (!pack) {
+      container.innerHTML = `<div class="follow-packs__loading">${_(
+        'Pack not found'
+      )}</div>`;
+      return;
+    }
+
+    this.selectedPack = pack;
+    this.initEditState(pack);
+    this.viewMode = 'edit';
+    void this.renderCurrentView();
+  }
+
+  /**
+   * v2 notes detail ("See Notes"): the manager renders its pack timeline
+   * into the given detail element — the object's back action closes it
+   * (surface back). Fetch failure renders the error into the detail
+   * element.
+   */
+  public async renderNotesInto(
+    container: HTMLElement,
+    naddr: string
+  ): Promise<void> {
+    this.currentContainer = container;
+
+    const pack = await this.fetchPackByNaddr(naddr);
+    if (!pack) {
+      container.innerHTML = `<div class="follow-packs__loading">${_(
+        'Pack not found'
+      )}</div>`;
+      return;
+    }
+
+    this.selectedPack = pack;
+    this.viewMode = 'timeline';
+    void this.renderCurrentView();
   }
 
   /**
@@ -391,7 +460,7 @@ export class FollowPackManager {
           </button>
           <span>${pack.userPubkeys.length} people</span>
         </div>
-        <div class="follow-packs__detail-actions">
+        <div class="follow-packs__detail-actions l-row--right">
           <button class="btn-v2 btn-v2--filled follow-packs__btn-follow-all">${_('Follow All')}</button>
           <button class="btn-v2 btn-v2--outline follow-packs__btn-see-notes">${_('See Notes')}</button>
           ${isOwner ? `<button class="btn-v2 btn-v2--outline follow-packs__btn-edit">${_('Edit List')}</button>` : ''}
@@ -522,34 +591,19 @@ export class FollowPackManager {
     const publishLabel = isCreate
       ? _('Publish Follow Pack')
       : _('Update Follow Pack');
-    const cancelTarget = isCreate ? 'grid' : 'detail';
 
     const wrapper = document.createElement('div');
     wrapper.className = 'follow-packs';
 
-    // Header
+    // Header — the l-row--split molecule pairs the h1 with the duplicated
+    // publish action (same handler/state as the bottom one).
     const header = document.createElement('div');
-    header.className = 'follow-packs__edit-header';
+    header.className = 'follow-packs__edit-header l-row--split';
     header.innerHTML = `
-      <div class="l-row--split">
-        <h2 class="follow-packs__detail-title">${heading}</h2>
-        <button class="btn-v2 btn-v2--outline follow-packs__back-btn">${_('Cancel')}</button>
-      </div>
+      <h1 class="follow-packs__detail-title">${heading}</h1>
+      <button class="btn-v2 btn-v2--filled follow-packs__btn-publish">${publishLabel}</button>
     `;
     wrapper.appendChild(header);
-
-    header
-      .querySelector('.follow-packs__back-btn')
-      ?.addEventListener('click', () => {
-        // v2 create detail: the surface closes the detail (back to the
-        // list) — the legacy in-place swap stays for v1.
-        if (this.formCloseCb) {
-          this.formCloseCb();
-          return;
-        }
-        this.viewMode = cancelTarget as ViewMode;
-        this.renderCurrentView();
-      });
 
     // Form fields
     const form = document.createElement('div');
@@ -723,12 +777,15 @@ export class FollowPackManager {
       void this.renderEditMembers(memberList, membersLabel);
     });
 
-    // Publish button handler
-    actions
-      .querySelector('.follow-packs__btn-publish')
-      ?.addEventListener('click', async () => {
-        await this.publishPack(mode, pack, actions);
-      });
+    // Publish button handlers — BOTH instances (header duplicate + bottom
+    // actions row) share the same handler; publishPack syncs their state.
+    wrapper
+      .querySelectorAll<HTMLButtonElement>('.follow-packs__btn-publish')
+      .forEach(btn =>
+        btn.addEventListener('click', async () => {
+          await this.publishPack(mode, pack, wrapper);
+        })
+      );
 
     // Load existing members (if any)
     if (this.editMembers.length > 0) {
@@ -836,18 +893,22 @@ export class FollowPackManager {
     pack: FollowPack | null,
     actionsContainer: HTMLElement
   ): Promise<void> {
-    const publishBtn = actionsContainer.querySelector(
-      '.follow-packs__btn-publish'
-    ) as HTMLButtonElement;
-    if (!publishBtn) return;
+    const publishBtns = Array.from(
+      actionsContainer.querySelectorAll<HTMLButtonElement>(
+        '.follow-packs__btn-publish'
+      )
+    );
+    if (publishBtns.length === 0) return;
 
     if (!this.editTitle.trim()) {
       ToastService.show(_('Pack name is required'), 'error');
       return;
     }
 
-    publishBtn.disabled = true;
-    publishBtn.textContent = _('Publishing...');
+    publishBtns.forEach(btn => {
+      btn.disabled = true;
+      btn.textContent = _('Publishing...');
+    });
 
     try {
       const currentUser = this.authService.getCurrentUser();
@@ -895,11 +956,7 @@ export class FollowPackManager {
       const signedEvent = await this.authService.signEvent(unsignedEvent);
       if (!signedEvent) {
         ToastService.show(_('Failed to sign event'), 'error');
-        publishBtn.disabled = false;
-        publishBtn.textContent =
-          mode === 'create'
-            ? _('Publish Follow Pack')
-            : _('Update Follow Pack');
+        this.restorePublishButtons(publishBtns, mode);
         return;
       }
 
@@ -921,6 +978,14 @@ export class FollowPackManager {
           'FollowPacks',
           `Updated pack "${pack.title}" with ${pack.userPubkeys.length} members`
         );
+
+        // v2 edit detail: hand the edited pack to the surface (the routed
+        // pack detail replaces the composer) — the legacy in-place render
+        // stays for v1.
+        if (this.formCloseCb) {
+          this.formCloseCb(pack);
+          return;
+        }
 
         this.viewMode = 'detail';
       } else {
@@ -962,10 +1027,20 @@ export class FollowPackManager {
         'FollowPacks',
         `Pack publish failed: ${String(error)}`
       );
-      publishBtn.disabled = false;
-      publishBtn.textContent =
-        mode === 'create' ? _('Publish Follow Pack') : _('Update Follow Pack');
+      this.restorePublishButtons(publishBtns, mode);
     }
+  }
+
+  /** Re-enable + relabel BOTH publish instances (header + bottom row). */
+  private restorePublishButtons(
+    btns: HTMLButtonElement[],
+    mode: 'create' | 'edit'
+  ): void {
+    btns.forEach(btn => {
+      btn.disabled = false;
+      btn.textContent =
+        mode === 'create' ? _('Publish Follow Pack') : _('Update Follow Pack');
+    });
   }
 
   /**
@@ -1048,18 +1123,8 @@ export class FollowPackManager {
     // Header
     const header = document.createElement('div');
     header.className = 'l-row--split follow-packs__section-header';
-    header.innerHTML = `
-      <h2>${escapeHtml(pack.title)}</h2>
-      <button class="btn-v2 btn-v2--outline follow-packs__back-btn">&larr; Back</button>
-    `;
+    header.innerHTML = `<h1>${_('Timeline of "%s" members', escapeHtml(pack.title))}</h1>`;
     wrapper.appendChild(header);
-
-    header
-      .querySelector('.follow-packs__back-btn')
-      ?.addEventListener('click', () => {
-        this.viewMode = 'detail';
-        this.renderCurrentView();
-      });
 
     // Timeline container
     const timelineContainer = document.createElement('div');

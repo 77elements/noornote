@@ -120,6 +120,10 @@ const BOOT_WIDGET_ADDON_IDS: readonly string[] = [
  */
 const VISIBLE_INVENTORY_ADDON_IDS: readonly string[] = [
   'follower-notification',
+  // Feedback Board watcher: 60-min public-board poll; notifications must
+  // arrive with the board closed (same visibility rationale as the
+  // follower scheduler above).
+  'feedback-board',
 ];
 
 /**

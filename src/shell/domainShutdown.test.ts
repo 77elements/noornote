@@ -515,9 +515,10 @@ describe('applyFocusMachinery — focus-scoped machinery driver (2026-11-30)', (
       'notifications',
       'messages',
       'bookmarks',
-      // The visibility-entitled follower scheduler joins the silence —
-      // hidden = silent covers it the same way.
+      // The visibility-entitled schedulers join the silence —
+      // hidden = silent covers them the same way.
       'follower-notification',
+      'feedback-board',
     ];
     reconcileDomainShutdown(hiddenStore.ids);
     loader.stops.dms.mockClear();
@@ -711,7 +712,7 @@ const TRIO = new Set(['notifications', 'messages', 'bookmarks']);
 /** Visibility-entitled ADDON domains (BASE_VISIBLE_ADDON_DOMAINS): their
  * machinery rides boot by visibility, exactly like the trio — part of
  * every desired state while not hidden. */
-const VISIBLE_ADDONS = new Set(['follower-notification']);
+const VISIBLE_ADDONS = new Set(['follower-notification', 'feedback-board']);
 
 /** Independent transitive closure over the graph (NOT the driver's own
  * focusClosure — same source, separate implementation, on purpose). */

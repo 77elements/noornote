@@ -362,6 +362,20 @@ describe('parseFocusUrl', () => {
       kind: 'detail',
       param: 'naddr1abc',
     });
+    // '/follow-pack/:naddr/notes' — the pack-notes timeline (detail
+    // variant); '/follow-pack/:naddr/edit' — the composer in edit mode
+    // (secondary with param, the marketplace edit-listing mirror).
+    expect(parseFocusUrl('/follow-pack/naddr1abc/notes')).toEqual({
+      defId: 'follow-packs',
+      kind: 'detail',
+      param: 'naddr1abc',
+      notes: true,
+    });
+    expect(parseFocusUrl('/follow-pack/naddr1abc/edit')).toEqual({
+      defId: 'follow-packs',
+      kind: 'secondary',
+      param: 'naddr1abc',
+    });
     expect(parseFocusUrl('/addons/live-streams/stream/naddr1abc')).toEqual({
       defId: 'live-streams',
       kind: 'detail',

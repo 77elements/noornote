@@ -69,6 +69,7 @@ export type NotificationType =
   | 'dhikr_complete'
   | 'nostrord'
   | 'armada'
+  | 'feedback'
   | 'image-tag';
 
 export interface NotificationEvent {
@@ -86,7 +87,15 @@ export interface NotificationEvent {
     mentionCount?: number;
     groupRelay?: string;
     communityUrl?: string;
-  }; // hashtag + group-chats + armada notifications
+    /** Feedback Board — what happened ('ticket' | 'comment' | 'status' | 'archive'). */
+    fbKind?: string;
+    /** Feedback Board — ticket title. */
+    fbTitle?: string;
+    /** Feedback Board — comment text head (comments only). */
+    fbSnippet?: string;
+    /** Feedback Board — new status (status changes only). */
+    fbStatus?: string;
+  }; // hashtag + group-chats + armada + feedback-board notifications
 }
 
 export class NotificationsOrchestrator extends Orchestrator {
@@ -262,6 +271,11 @@ export class NotificationsOrchestrator extends Orchestrator {
     // Step 2.6: Restore follower change notifications from storage (follower-notification addon)
     this.restoreFollowerChangeNotifications(currentUser.pubkey);
 
+    // Step 2.7: Restore feedback-board notifications from storage — the
+    // synthetic watcher notifications are memory-only otherwise and would
+    // vanish on every reload.
+    this.restoreFeedbackNotifications();
+
     // Step 3: Subscribe to new notifications (real-time)
     await this.subscribeToLive();
 
@@ -324,8 +338,22 @@ export class NotificationsOrchestrator extends Orchestrator {
       }
     );
 
-    // Listen for Armada (Concord) encrypted-community activity notifications
-    // (group-chats addon — Armada runs alongside NIP-29 under the same addon's
+    // Listen for Feedback Board activity notifications (feedback-board addon
+    // watcher — public board events, no DM delivery chain)
+    this.eventBus.on(
+      'feedback-notification:new',
+      (data: {
+        event: NostrEvent;
+        kind: 'ticket' | 'comment' | 'status' | 'archive';
+        title: string;
+        snippet?: string;
+        status?: string;
+      }) => {
+        this.handleFeedbackNotification(data);
+      }
+    );
+
+    // Listen for Armada (Concord) encrypted-community activity notifications    // (group-chats addon — Armada runs alongside NIP-29 under the same addon's
     // "Group Chats" umbrella). Sprint 4 emits these once the gift-wrap
     // polling pipeline is live; the handler exists now so the pipeline just
     // needs to fire the event.
@@ -2059,6 +2087,89 @@ export class NotificationsOrchestrator extends Orchestrator {
 
     this.eventBus.emit('notifications:badge-update');
     this.eventBus.emit('notifications:new', { notification });
+  }
+
+  /**
+   * Handle a Feedback Board activity notification from the addon watcher.
+   * The synthetic event carries no real author (the ticket title travels in
+   * meta) — same anonymous pattern as nostrord/dhikr.
+   */
+  private handleFeedbackNotification(data: {
+    event: NostrEvent;
+    kind: 'ticket' | 'comment' | 'status' | 'archive';
+    title: string;
+    snippet?: string;
+    status?: string;
+  }): void {
+    const notification: NotificationEvent = {
+      event: data.event,
+      type: 'feedback',
+      timestamp: data.event.created_at,
+      meta: {
+        fbKind: data.kind,
+        fbTitle: data.title,
+        ...(data.snippet !== undefined ? { fbSnippet: data.snippet } : {}),
+        ...(data.status !== undefined ? { fbStatus: data.status } : {}),
+      },
+    };
+
+    if (!this.addNotification(notification)) return;
+
+    this.systemLogger.info(
+      'NotificationsOrchestrator',
+      'New feedback board activity'
+    );
+
+    this.eventBus.emit('notifications:badge-update');
+    this.eventBus.emit('notifications:new', { notification });
+  }
+
+  /**
+   * Restore persisted feedback-board notifications at startup (the addon
+   * watcher persists its synthetic notifications in PerAccountLocalStorage
+   * — read directly here, the addon chunk stays lazy). The stable event id
+   * makes addNotification's dedup absorb overlaps with a live emission.
+   */
+  private restoreFeedbackNotifications(): void {
+    const stored = this.perAccountStorage.get<
+      Array<{
+        id: string;
+        kind: 'ticket' | 'comment' | 'status' | 'archive';
+        title: string;
+        snippet?: string;
+        status?: string;
+        createdAt: number;
+      }>
+    >(StorageKeys.FEEDBACK_NOTIFS, []);
+
+    for (const item of stored) {
+      const event: NostrEvent = {
+        id: item.id,
+        pubkey: '',
+        kind: 1,
+        created_at: item.createdAt,
+        tags: [['t', 'feedback-board']],
+        content: item.title,
+        sig: '',
+      };
+      this.addNotification({
+        event,
+        type: 'feedback',
+        timestamp: item.createdAt,
+        meta: {
+          fbKind: item.kind,
+          fbTitle: item.title,
+          ...(item.snippet !== undefined ? { fbSnippet: item.snippet } : {}),
+          ...(item.status !== undefined ? { fbStatus: item.status } : {}),
+        },
+      });
+    }
+    if (stored.length) {
+      this.systemLogger.info(
+        'NotificationsOrchestrator',
+        `Restored ${stored.length} feedback-board notifications`
+      );
+    }
   }
 
   /**

@@ -29,6 +29,16 @@ const ROUTE_PARENTS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/note\/.+$/, '/'],
   [/^\/article\/.+$/, '/'],
   [/^\/profile\/.+$/, '/'],
+  // Composer/editor deep links unwind INTO their object's list state —
+  // the generic detail rules below would drop them on the SV, where the
+  // URL-coupled restore re-opens the composer (a closed loop).
+  [/^\/follow-pack\/.+\/edit$/, '/follow-packs'],
+  [/^\/follow-pack\/(.+)\/notes$/, '/follow-pack/$1'],
+  [/^\/follow-packs\/new$/, '/follow-packs'],
+  [/^\/articles\/edit\/.+$/, '/articles'],
+  [/^\/articles\/post$/, '/articles'],
+  [/^\/marketplace\/edit\/.+$/, '/marketplace'],
+  [/^\/marketplace\/post$/, '/marketplace'],
   [/^\/follow-pack\/.+$/, '/'],
   [/^\/zapstore\/.+$/, '/'],
   [/^\/reader\/.+$/, '/'],

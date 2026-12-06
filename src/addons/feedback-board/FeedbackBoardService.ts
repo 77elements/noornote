@@ -17,15 +17,14 @@
  *    replaceable 39101 model).
  *  - kind 5: NIP-09 deletions (ticket + comment thread / single comment).
  *
- * Every action DMs the other side (dev ↔ ticket author) via the dms module
- * API. The DM is a pointer; the board content is public.
+ * Relevant activity on the board is derived from the public events by the
+ * watcher (FeedbackBoardWatcher) — in-app notification + SV diode, no DM.
  */
 
 import { NostrEvent, type NDKFilter, type NDKKind } from '@nostr-dev-kit/ndk';
 import { AuthService } from '../../services/AuthService';
-import { ModuleLoader } from '../../core/ModuleLoader';
-import type { DMsModuleApi } from '../../modules/dms/contracts';
 import { NostrTransport } from '../../services/transport/NostrTransport';
+import { FeedbackBoardWatcher } from './FeedbackBoardWatcher';
 import { RelayConfig } from '../../services/RelayConfig';
 import { diagLog } from '../../services/DiagnosticLogger';
 import { SystemLogger } from '../../services/SystemLogger';
@@ -261,6 +260,9 @@ export class FeedbackBoardService {
 
     const state = { tickets: this.sortedTickets(tickets), comments };
     this.cachedState = state;
+    // Board seen: everything published so far counts as read — the watcher
+    // advances its cursor and the SV object's diode goes dark.
+    FeedbackBoardWatcher.getInstance().markBoardSeen();
     return state;
   }
 
@@ -418,10 +420,6 @@ export class FeedbackBoardService {
       if (event) {
         localTicket.eventId = event.id ?? '';
         diagLog('system', 'Feedback ticket created', { dTag, type });
-        await this.notifyOtherSide(
-          localTicket,
-          _('New feedback board ticket: "%s"').replace('%s', localTicket.title)
-        );
       } else {
         this.pendingTickets.delete(dTag);
         onRollback();
@@ -459,12 +457,6 @@ export class FeedbackBoardService {
           dTag: ticket.dTag,
           status,
         });
-        await this.notifyOtherSide(
-          ticket,
-          _('Status update for "%s": %s')
-            .replace('%s', ticket.title)
-            .replace('%s', this.statusLabel(status))
-        );
       } else {
         this.pendingStatus.delete(ticket.dTag);
         onRollback();
@@ -490,10 +482,6 @@ export class FeedbackBoardService {
       const ok = await this.republish(ticket, { archived: true });
       if (ok) {
         diagLog('system', 'Feedback ticket archived', { dTag: ticket.dTag });
-        await this.notifyOtherSide(
-          ticket,
-          _('Ticket "%s" was archived').replace('%s', ticket.title)
-        );
       } else {
         this.pendingArchived.delete(ticket.dTag);
         onRollback();
@@ -600,12 +588,6 @@ export class FeedbackBoardService {
       const event = await this.publishComment(ticket, text);
       if (event) {
         entry.eventId = this.lastPublishedCommentId;
-        await this.notifyOtherSide(
-          ticket,
-          _('New comment on "%s": %s')
-            .replace('%s', ticket.title)
-            .replace('%s', text.slice(0, 80))
-        );
       } else {
         // Drop the optimistic entry — the view's rollback reverts the UI.
         const list = this.pendingComments.get(ticket.dTag) ?? [];
@@ -653,54 +635,6 @@ export class FeedbackBoardService {
     return [...relay, ...pending.filter(c => !relayIds.has(c.eventId))].sort(
       (a, b) => a.createdAt - b.createdAt
     );
-  }
-
-  /**
-   * The other side of the actor: dev acts → author gets the DM,
-   * anyone else acts → dev gets the DM. Routed through the dms module API
-   * (addons never import decoupled services directly).
-   */
-  private async notifyOtherSide(
-    ticket: FeedbackTicket,
-    reason: string
-  ): Promise<void> {
-    const current = this.authService.getCurrentUser();
-    if (!current) return;
-
-    const recipient = isDevPubkey(current.pubkey)
-      ? ticket.authorPubkey
-      : FEEDBACK_DEV_PUBKEY;
-    // Acting on a ticket the dev authored would DM the dev about their own
-    // action — skip it.
-    if (recipient === current.pubkey) return;
-    await this.sendDM(
-      recipient,
-      `${reason}, ${_('Only readable in NoorNote.')}`
-    );
-  }
-
-  /**
-   * NIP-17 DM via the dms module API. Arrival already triggers the standard
-   * in-app notification (toast + sidebar badge) on the recipient — the DM is
-   * both the notification and the pointer to the board.
-   */
-  private async sendDM(
-    recipientPubkey: string,
-    content: string
-  ): Promise<void> {
-    try {
-      const dms = ModuleLoader.getInstance().getApi<DMsModuleApi>('dms');
-      const ok = (await dms?.sendMessage(recipientPubkey, content)) ?? false;
-      if (!ok) {
-        diagLog('system', 'Feedback board DM failed', {
-          to: recipientPubkey.slice(0, 8),
-        });
-      }
-    } catch (error) {
-      diagLog('system', 'Feedback board DM error', {
-        error: errMessage(error),
-      });
-    }
   }
 
   /**

@@ -188,8 +188,6 @@ export interface ProfileSearchCompletePayload {
 export interface ListOpenPayload {
   listType: string;
   pubkey?: string;
-  packId?: string;
-  packMode?: 'timeline' | 'edit';
 }
 
 export interface ListSyncModeChangedPayload {
@@ -243,6 +241,22 @@ export interface NostrordNotificationNewPayload {
   mention?: boolean;
   /** How many mention/reply events the window contained (for count phrasing). */
   mentionCount?: number;
+}
+
+// ── Feedback Board ─────────────────────────────────────────────
+
+export interface FeedbackNotificationNewPayload {
+  /** Synthetic carrier event (nostrord pattern — no real author, anonymous
+   * by design; the ticket title travels in meta). */
+  event: NostrEvent;
+  /** What happened on the board — drives the notification phrasing. */
+  kind: 'ticket' | 'comment' | 'status' | 'archive';
+  /** Ticket title (from the card's title tag). */
+  title: string;
+  /** Comment text head (comments only) for the notification body. */
+  snippet?: string;
+  /** New status (status changes only). */
+  status?: string;
 }
 
 // ── Armada (Concord encrypted-community activity) ────────────
@@ -532,6 +546,15 @@ export interface AppEvents {
   'nostrord-notification:new': NostrordNotificationNewPayload;
   'armada-notification:new': ArmadaNotificationNewPayload;
   'armada:addon-toggle': { enabled: boolean };
+
+  // ── Feedback Board ─────────────────────────
+  /** The board watcher classified fresh PUBLIC board activity as relevant
+   * for the logged-in user (dev: new tickets/comments; ticket author:
+   * replies/status on own tickets). Synthetic event, nostrord pattern. */
+  'feedback-notification:new': FeedbackNotificationNewPayload;
+  /** The board's unread state flipped (new relevant activity OR the board
+   * was opened) — drives the SV object's diode. */
+  'feedback-unread-changed': { unread: boolean };
 
   // ── Hashtag Subscriptions ──────────────────
   'hashtag-subscription:updated': HashtagSubscriptionUpdatedPayload;

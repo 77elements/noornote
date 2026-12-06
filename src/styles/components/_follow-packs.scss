@@ -113,14 +113,16 @@
   }
 
   &__detail-actions {
-    // Wrapping button row: inline pattern (grid cannot wrap) — buttons are
-    // inline-level, spacing via margins (gap replacement).
-    display: block;
-    margin-top: calc($gap / 2);
-
-    > * + * {
-      margin-inline-start: calc($gap / 2);
-    }
+    // Button row: grid with equal 0.5rem gaps, right-aligned via
+    // justify-content (the container also carries .l-row--right for the
+    // heading-only case). Grid over the inline pattern on purpose: the
+    // templates' whitespace text nodes would add ~4px on top of the
+    // margin gaps between inline-block buttons — unequal spacing.
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: end;
+    gap: calc($gap / 2);
   }
 
   // ===== Members (list style) =====
@@ -183,6 +185,28 @@
 
   &__edit-header {
     margin-bottom: $gap;
+  }
+
+  // `.l-row--split` compound: _layouts.scss imports AFTER this file, so
+  // the molecule's rules would win the cascade at equal specificity.
+  &__edit-header.l-row--split {
+    // Phone: l-row--right behavior — the shell's central phone rule
+    // (focus-shell) sr-only-hides content-slot h1s, so the split's
+    // two-group grid has nothing to pair; stack + right-align instead
+    // (the h1 stays screen-reader-only by design). justify-items over
+    // text-align: the btn-v2 is a block-level grid box, which text-align
+    // cannot move. Tablet+ restores the l-row--split two-group row.
+    display: grid;
+    justify-content: end;
+
+    @include tablet {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc($gap / 2);
+    }
   }
 
   &__edit-preview {

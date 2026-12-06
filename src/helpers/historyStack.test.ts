@@ -94,6 +94,25 @@ describe('resolveLogicalParent', () => {
     expect(resolveLogicalParent('/my-listings')).toBe('/marketplace');
   });
 
+  it('maps composer/editor deep links into their object list (not the SV)', () => {
+    expect(resolveLogicalParent('/follow-pack/naddr1abc/edit')).toBe(
+      '/follow-packs'
+    );
+    expect(resolveLogicalParent('/follow-packs/new')).toBe('/follow-packs');
+    // The notes variant unwinds into the pack detail (its variant parent).
+    expect(resolveLogicalParent('/follow-pack/naddr1abc/notes')).toBe(
+      '/follow-pack/naddr1abc'
+    );
+    expect(resolveLogicalParent('/articles/edit/naddr1abc')).toBe('/articles');
+    expect(resolveLogicalParent('/articles/post')).toBe('/articles');
+    expect(resolveLogicalParent('/marketplace/edit/naddr1abc')).toBe(
+      '/marketplace'
+    );
+    expect(resolveLogicalParent('/marketplace/post')).toBe('/marketplace');
+    // The plain pack detail keeps its SV parent (existing rule).
+    expect(resolveLogicalParent('/follow-pack/naddr1abc')).toBe('/');
+  });
+
   it('maps sub-routes to their section root', () => {
     expect(resolveLogicalParent('/messages/abc123')).toBe('/messages');
     expect(resolveLogicalParent('/addons/calendar')).toBe('/addons');

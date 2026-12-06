@@ -40,8 +40,7 @@ import { escapeHtml } from '../../helpers/escapeHtml';
 import { clearDmTabIfLeaving } from '../../helpers/DmTabPersistence';
 import { UserIdentity } from '../shared/UserIdentity';
 import { npubToHex } from '../../helpers/nip19';
-import { EmojiPicker, type CustomEmojiEntry } from '../emoji/EmojiPicker';
-import { isCustomEmojisEnabled } from '../../addons/custom-emojis/index';
+import { PostEditorToolbar } from '../post/PostEditorToolbar';
 
 export class ConversationView extends View {
   private container: HTMLElement;
@@ -88,8 +87,9 @@ export class ConversationView extends View {
   private accountSwitchSubId: string | null = null;
   /** Message currently being replied to (NIP-17 `e` tag with `reply` marker). */
   private replyToMessage: DMMessage | null = null;
-  /** Emoji picker instance (Note-Composer component) — one at a time. */
-  private emojiPicker: EmojiPicker | null = null;
+  /** Composer toolbar (PostEditorToolbar: upload + emoji + GIF — the same
+   * instance the Note Composer uses, bare mode). One at a time. */
+  private composerToolbar: PostEditorToolbar | null = null;
 
   constructor(
     partnerPubkey: string,
@@ -275,20 +275,12 @@ export class ConversationView extends View {
         </div>
         <textarea
           class="textarea conversation-view__textarea"
+          data-conversation-textarea
           placeholder="${_('Type a message...')}"
           rows="1"
         ></textarea>
         <button class="btn-v2 btn-v2--filled conversation-view__send-btn" disabled>${_('Send')}</button>
-        <div class="conversation-view__toolbar">
-          <button
-            class="btn-v2 btn-v2--circle btn-v2--light conversation-view__emoji-btn"
-            data-action="emoji"
-            title="${_('Insert emoji')}"
-            aria-label="${_('Insert emoji')}"
-          >
-            <svg width="20" height="20"><use href="#icon-emoji"/></svg>
-          </button>
-        </div>
+        <div class="conversation-view__toolbar" data-conversation-toolbar></div>
       </div>
     `;
 
@@ -308,7 +300,52 @@ export class ConversationView extends View {
       userContainer.appendChild(this.userIdentity.getElement());
     }
 
+    this.setupComposerToolbar();
     this.setupEventListeners();
+  }
+
+  /**
+   * The composer toolbar — the SAME component the Note Composer uses
+   * (PostEditorToolbar, bare mode): media upload, emoji and GIF picker
+   * side by side, identical button classes. Picked/uploaded content lands
+   * as text (URL / emoji) in the NIP-17 message body — the conversation
+   * renderer already turns media URLs into media elements.
+   */
+  private setupComposerToolbar(): void {
+    const toolbarHost = this.container.querySelector(
+      '[data-conversation-toolbar]'
+    ) as HTMLElement | null;
+    if (!toolbarHost) return;
+
+    this.composerToolbar = new PostEditorToolbar({
+      onMediaUploaded: url => this.insertIntoComposer(url),
+      onEmojiSelected: emoji => this.insertIntoComposer(emoji),
+      onGifSelected: gif => this.insertIntoComposer(gif.url),
+      textareaSelector: '[data-conversation-textarea]',
+      showPoll: false,
+      showSchedule: false,
+      // Bare: the buttons land flat in the toolbar row (no wrapper div).
+      bare: true,
+      // v2 on-demand custom emojis (Note-Composer parity).
+      onDemandCustomEmojis: true,
+    });
+    toolbarHost.innerHTML = this.composerToolbar.render();
+    this.composerToolbar.setupEventListeners(toolbarHost);
+  }
+
+  /** Insert text at the composer cursor + sync resize and send state. */
+  private insertIntoComposer(text: string): void {
+    const textarea = this.container.querySelector(
+      '[data-conversation-textarea]'
+    ) as HTMLTextAreaElement | null;
+    if (!textarea) return;
+    textarea.value = insertTextAtCursor(textarea, textarea.value, text);
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
+    const sendBtn = this.container.querySelector(
+      '.conversation-view__send-btn'
+    ) as HTMLButtonElement | null;
+    if (sendBtn) sendBtn.disabled = !textarea.value.trim();
   }
 
   /**
@@ -383,14 +420,6 @@ export class ConversationView extends View {
       .querySelector('[data-action="cancel-reply"]')
       ?.addEventListener('click', () => this.cancelReply());
 
-    // Emoji picker (same component as the Note Composer toolbar)
-    this.container
-      .querySelector('[data-action="emoji"]')
-      ?.addEventListener('click', e => {
-        e.stopPropagation();
-        void this.handleEmojiPicker();
-      });
-
     // Reply buttons on incoming messages (delegated — bubbles re-render often)
     this.messagesContainer?.addEventListener('click', e => {
       const target = e.target as HTMLElement;
@@ -456,63 +485,6 @@ export class ConversationView extends View {
       '[data-action="quote-bar"]'
     ) as HTMLElement | null;
     if (bar) bar.hidden = true;
-  }
-
-  /**
-   * Emoji picker — same component the Note Composer uses (PostEditorToolbar
-   * pattern: destroy any open instance, load NIP-30 custom emojis only when
-   * the addon is enabled, insert at cursor).
-   */
-  private async handleEmojiPicker(): Promise<void> {
-    const emojiBtn = this.container.querySelector(
-      '[data-action="emoji"]'
-    ) as HTMLElement | null;
-    const textarea = this.container.querySelector(
-      '.conversation-view__textarea'
-    ) as HTMLTextAreaElement | null;
-    if (!emojiBtn || !textarea) return;
-
-    // Always destroy old picker and create fresh one to ensure correct positioning
-    if (this.emojiPicker) {
-      this.emojiPicker.destroy();
-      this.emojiPicker = null;
-    }
-
-    // Custom emojis (NIP-30) — only loaded when the addon is enabled
-    let customEmojis: CustomEmojiEntry[] | undefined;
-    if (isCustomEmojisEnabled()) {
-      try {
-        const { EmojiService } = await import(
-          '../../addons/custom-emojis/EmojiService'
-        );
-        const service = EmojiService.getInstance();
-        // Fire-and-forget refresh in background — initial render uses cached pack
-        void service.refreshFromRelays();
-        customEmojis = service.getEmojis();
-      } catch (err) {
-        this.systemLogger.warn(
-          'ConversationView',
-          `Custom emoji load failed: ${String(err)}`
-        );
-      }
-    }
-
-    this.emojiPicker = new EmojiPicker({
-      triggerElement: emojiBtn,
-      ...(customEmojis ? { customEmojis } : {}),
-      onSelect: (emoji: string) => {
-        textarea.value = insertTextAtCursor(textarea, textarea.value, emoji);
-        // Re-run resize + send-button state (same logic as the input handler)
-        textarea.style.height = 'auto';
-        textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
-        const sendBtn = this.container.querySelector(
-          '.conversation-view__send-btn'
-        ) as HTMLButtonElement | null;
-        if (sendBtn) sendBtn.disabled = !textarea.value.trim();
-        this.emojiPicker?.hide();
-      },
-    });
-    this.emojiPicker.show();
   }
 
   /**
@@ -1511,10 +1483,8 @@ export class ConversationView extends View {
    */
   public destroy(): void {
     this.closeMenu();
-    if (this.emojiPicker) {
-      this.emojiPicker.destroy();
-      this.emojiPicker = null;
-    }
+    this.composerToolbar?.destroy();
+    this.composerToolbar = null;
     // Leaving the DM section resets the persisted Known/Unknown tab (next
     // fresh entry lands on Known); list ↔ conversation navigation keeps it.
     clearDmTabIfLeaving(this.router.getCurrentPath());
