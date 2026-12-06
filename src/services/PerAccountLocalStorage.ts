@@ -216,6 +216,14 @@ export const StorageKeys = {
   // "Cannot create property … on boolean true", silently breaking the enable/disable toggle.
   // Feedback Board addon (per-account enable flag, same _map rule as above)
   FEEDBACK_BOARD_ENABLED: 'noornote_feedback_board_enabled_map',
+  // Newest seen board activity (unix seconds) — doubles as the watcher's
+  // notification cursor and the board-open read marker (per-account).
+  FEEDBACK_LAST_SEEN_TS: 'noornote_feedback_last_seen_ts_map',
+  // Unread board activity exists (diode state, survives reload).
+  FEEDBACK_UNREAD: 'noornote_feedback_unread_map',
+  // Persisted synthetic feedback notifications (survive reload; cleared
+  // when the board is seen).
+  FEEDBACK_NOTIFS: 'noornote_feedback_notifs_map',
   FOLLOWER_NOTIFICATION_ENABLED: 'noornote_follower_notification_enabled_map',
   FOLLOWER_SNAPSHOT: 'noornote_follower_snapshot_map',
   FOLLOWER_PENDING_SNAPSHOT: 'noornote_follower_pending_snapshot_map',

@@ -57,6 +57,14 @@ export interface NotificationItemOptions {
     mentionCount?: number;
     groupRelay?: string;
     communityUrl?: string;
+    /** Feedback Board — what happened ('ticket' | 'comment' | 'status' | 'archive'). */
+    fbKind?: string;
+    /** Feedback Board — ticket title. */
+    fbTitle?: string;
+    /** Feedback Board — comment text head (comments only). */
+    fbSnippet?: string;
+    /** Feedback Board — new status (status changes only). */
+    fbStatus?: string;
   };
 }
 
@@ -185,7 +193,8 @@ export class NotificationItem {
         this.options.type === 'nostrord' ||
         this.options.type === 'armada'
       ) {
-        // Community dhikr + GroupChats + Armada notifications are anonymous by design — no author at all.
+        // Community dhikr + GroupChats + Armada + Feedback Board notifications
+        // are anonymous by design — no author at all.
         // The action text is self-contained ("Someone posted to …"), so drop the identity slot.
         identityContainer.remove();
       } else if (this.options.type === 'poll_vote') {
@@ -566,6 +575,11 @@ export class NotificationItem {
       case 'nostrord':
         return '💬';
 
+      case 'feedback':
+        // Feedback Board — ticket/comment activity, anonymous by design
+        // (the ticket title travels in meta, not an author identity).
+        return '🛠️';
+
       case 'armada':
         // Armada crest (single-color, inherits currentColor) — same icon the
         // 33301 invite card uses as a fallback. Visually distinguishes Armada
@@ -834,6 +848,26 @@ export class NotificationItem {
           return _('%s new messages in %s', count, where);
         return _('New activity in %s', where);
       }
+      case 'feedback': {
+        const title = this.options.meta?.fbTitle;
+        const where = title
+          ? _('the ticket "%s"', title)
+          : _('a feedback board ticket');
+        switch (this.options.meta?.fbKind) {
+          case 'comment':
+            return _('New comment on %s', where);
+          case 'status':
+            return _(
+              'Status update for %s: %s',
+              where,
+              this.options.meta?.fbStatus ?? ''
+            );
+          case 'archive':
+            return _('%s was archived', where);
+          default:
+            return _('New feedback board ticket: %s', where);
+        }
+      }
       case 'highlight':
         return _('highlighted your %s', target);
       case 'image-tag':
@@ -967,7 +1001,8 @@ export class NotificationItem {
       this.options.type === 'dhikr_commit' ||
       this.options.type === 'dhikr_complete' ||
       this.options.type === 'nostrord' ||
-      this.options.type === 'armada'
+      this.options.type === 'armada' ||
+      this.options.type === 'feedback'
     ) {
       return '';
     }
@@ -1563,6 +1598,13 @@ export class NotificationItem {
       if (communityUrl) {
         window.open(communityUrl, '_blank', 'noopener,noreferrer');
       }
+      return;
+    }
+
+    // Feedback Board: open the board (the board load clears the object's
+    // unread diode — the notification's read marker).
+    if (type === 'feedback') {
+      Router.getInstance().navigate('/addons/feedback-board');
       return;
     }
 

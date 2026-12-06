@@ -87,6 +87,8 @@ const INTERVAL_ALLOWLIST: Readonly<Record<string, string>> = {
     "Reminder scheduler (runtime-scoped, dies with the addon)",
   "src/addons/follower-notification/FollowerNotificationService.ts":
     "Follower polling (runtime-scoped)",
+  "src/addons/feedback-board/FeedbackBoardWatcher.ts":
+    "Board notification poll (60 min, visibility-entitled addon machinery)",
   "src/addons/group-chats/GroupChatsService.ts":
     "Group chat tick (runtime-scoped; hidden → cap 0 in the guard)",
   "src/addons/group-chats/armada/ArmadaService.ts":

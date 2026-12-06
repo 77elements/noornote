@@ -594,6 +594,11 @@ const BASE_DIODE_DOMAINS: readonly string[] = Object.freeze([
  * the addon delta below does the load/unload work. */
 const BASE_VISIBLE_ADDON_DOMAINS: readonly string[] = Object.freeze([
   'follower-notification',
+  // Feedback Board watcher: 60-min poll of the public board events — its
+  // notifications must arrive while the board is closed, so load-on-focus
+  // would make the watcher blind. Same visibility entitlement
+  // ("sichtbar in SV = läuft", user decision 2026-12).
+  'feedback-board',
 ]);
 
 /** Is the domain's machinery currently applied? (badge-manager seam —

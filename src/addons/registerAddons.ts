@@ -95,8 +95,9 @@ export function registerCoreAddons(): void {
   loader.register({
     id: 'feedback-board',
     isEnabled: isFeedbackBoardEnabled,
-    // Pure on-demand — the runtime has no background timers, it acts only
-    // while the board view is mounted (its own header says so).
+    // Visibility-entitled (BASE_VISIBLE_ADDON_DOMAINS): the watcher polls
+    // the public board while the object is VISIBLE — notifications must
+    // arrive with the board closed. The board view itself stays on-demand.
     load: () => import('./feedback-board/runtime').then(m => m.default),
   });
 
