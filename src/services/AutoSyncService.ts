@@ -185,13 +185,15 @@ export class AutoSyncService {
   }
 
   /**
-   * Focus UI (v2) pause: the v1 list auto-sync (startup fetch, 5-minute
-   * poller, event-driven relay pushes) is v1 machinery — a v2 user
-   * carries only the diode trio (notifications/DMs/bookmarks), not the
-   * background follows/mutes/tribes traffic. Idempotent; the switch
-   * bridge (PostLoginService.syncBackgroundFetchGate) resumes it on
-   * v2→v1. Explicit "Sync to Relays"/"Save to File" actions in the list
-   * objects still work (user-triggered, not background).
+   * Focus UI (v2) pause: the v1 list auto-sync BACKGROUND FETCH machinery
+   * (startup fetch, 5-minute poller, back-online catch-up) is v1 machinery —
+   * a v2 user carries only the diode trio (notifications/DMs/bookmarks), not
+   * the background follows/mutes/tribes traffic. The EVENT-DRIVEN PUSH is
+   * deliberately NOT paused: user-initiated list changes must always reach
+   * the relays (they belong to the profile, 2026-12-06 first-publish lesson).
+   * Idempotent; the switch bridge (PostLoginService.syncBackgroundFetchGate)
+   * resumes it on v2→v1. Explicit "Sync to Relays"/"Save to File" actions in
+   * the list objects still work (user-triggered, not background).
    */
   public pauseForFocusUi(): void {
     this.focusUiPaused = true;
@@ -368,7 +370,13 @@ export class AutoSyncService {
    * Only acts if Easy Mode is enabled
    */
   private async handleListChange(listType: ListType): Promise<void> {
-    if (this.focusUiPaused) return;
+    // Focus UI (v2): the event-driven PUSH stays ACTIVE. A list change is a
+    // consequence of a user action, and the user's lists belong to their
+    // profile — they must ALWAYS reach the relays (follows, mutes, tribes,
+    // bookmarks alike). Only the background FETCH machinery (startup sync,
+    // periodic poller, back-online catch-up) stays paused via focusUiPaused.
+    // apply-emitted events (relay → local apply) are loop-safe: the running
+    // sync holds isSyncing for the list, so the re-entry is blocked below.
     if (!isEasyMode()) return;
     if (!this.authService.getCurrentUser()) return;
     // Skip sync for disabled addons (data stays in localStorage, just no sync)
@@ -564,9 +572,8 @@ export class AutoSyncService {
   }
 
   /**
-   * On-demand pull for the v2 list surfaces: the Focus UI pauses the
-   * startup/periodic/event-push machinery (pauseForFocusUi), so opening
-   * a list surface IS its sync trigger — an explicit user action running
+   * On-demand pull for the v2 list surfaces: opening a list surface IS its
+   * sync trigger — an explicit user action running
    * the SAME Easy-Mode path as the periodic sync (timestamp semantics:
    * relay newer → apply, local newer/equal → push; isSyncing dedup,
    * offline skip, empty-relay safety and the applyOverwrite sanity-check

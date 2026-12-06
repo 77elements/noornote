@@ -333,6 +333,12 @@ export function withoutSusEntries(
  * Pure: sanitize + merge a remote registry into the local one.
  * LWW per sus entry (newer mutedAt wins); whitelist = union. Unknown
  * shapes are skipped (never throw on relay data).
+ *
+ * Whitelist WINS (2026-12-06): a "Not spam" decision must never be undone
+ * by a stale peer's sus entry. A remote sus classification for a pubkey the
+ * local registry has whitelisted is dropped, and a local sus entry for a
+ * whitelisted pubkey (stale pre-fix coexistence) is pruned — after the
+ * merge, whitelisted pubkeys are NEVER sus.
  */
 export function mergeSusRegistries(
   local: SusSpamRegistry,
@@ -344,6 +350,17 @@ export function mergeSusRegistries(
   };
   let changed = false;
 
+  // Whitelist union FIRST — the sus handling below consults it.
+  const remoteWhitelist = remote['whitelist'];
+  if (Array.isArray(remoteWhitelist)) {
+    for (const pk of remoteWhitelist) {
+      if (typeof pk === 'string' && !registry.whitelist.includes(pk)) {
+        registry.whitelist.push(pk);
+        changed = true;
+      }
+    }
+  }
+
   const remoteSus = remote['sus'];
   if (remoteSus && typeof remoteSus === 'object' && remoteSus !== null) {
     for (const [pubkey, entry] of Object.entries(
@@ -354,6 +371,8 @@ export function mergeSusRegistries(
         entry !== null &&
         typeof (entry as SusEntry).mutedAt === 'number'
       ) {
+        // "Not spam" beats a stale peer's classification.
+        if (registry.whitelist.includes(pubkey)) continue;
         const remoteEntry = entry as SusEntry;
         const localEntry = registry.sus[pubkey];
         if (!localEntry || remoteEntry.mutedAt > localEntry.mutedAt) {
@@ -377,13 +396,11 @@ export function mergeSusRegistries(
     }
   }
 
-  const remoteWhitelist = remote['whitelist'];
-  if (Array.isArray(remoteWhitelist)) {
-    for (const pk of remoteWhitelist) {
-      if (typeof pk === 'string' && !registry.whitelist.includes(pk)) {
-        registry.whitelist.push(pk);
-        changed = true;
-      }
+  // Normalize stale coexistence: a whitelisted pubkey is never sus.
+  for (const pk of registry.whitelist) {
+    if (registry.sus[pk] !== undefined) {
+      delete registry.sus[pk];
+      changed = true;
     }
   }
 
@@ -487,9 +504,16 @@ export class SusSpamService extends Nip78EncryptedListService {
     }
   }
 
-  /** Is this author currently flagged as sus? Classifications expire after SUS_ENTRY_TTL_DAYS. */
+  /**
+   * Is this author currently flagged as sus? Classifications expire after
+   * SUS_ENTRY_TTL_DAYS. Whitelisted authors ("Not spam") are NEVER sus —
+   * the guard also shields against stale coexisting entries from an older
+   * sync (display paths DMService/ThreadOrchestrator/notifications consult
+   * only this method).
+   */
   public isSus(pubkey: string): boolean {
     this.ensureCache();
+    if (this.cache.whitelist.includes(pubkey)) return false;
     return this.cache.sus[pubkey] !== undefined;
   }
 
@@ -536,6 +560,10 @@ export class SusSpamService extends Nip78EncryptedListService {
     if (!pubkey) return;
     this.ensureCache();
     if (this.cache.sus[pubkey]) return;
+    // Defensive: "Not spam" wins — a whitelisted author is never re-flagged
+    // (the classification path already guards this; belt-and-braces for
+    // future callers).
+    if (this.cache.whitelist.includes(pubkey)) return;
 
     this.cache.sus[pubkey] = {
       mutedAt: Date.now(),

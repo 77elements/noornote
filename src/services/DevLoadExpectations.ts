@@ -159,6 +159,16 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // cap assumed ≤ 50 connected relays, but real-world accounts sit above
   // that. Watchdogs are cleared on relay disconnect (not a leak); the
   // per-pattern cap tracks the same scaling.
+  // 2026-12-06: login adds ONE one-shot relay fetch (SusSpamService
+  // registry pull, PostLoginService) — user decision: the diode trio is
+  // active from boot in every view while its focus objects are visible in
+  // the SV (Inventory Principle), so replies/DMs are classified at any
+  // moment; the whitelist ("Not spam") must be on board by then. The pull
+  // is VISIBILITY-GATED: notifications AND messages both hidden → silent
+  // (RAM principle). No persistent machinery: no interval, no
+  // subscription, no addon; the fetch-timeout timer is transient
+  // (fetchCore, self-clears after EOSE) and gone well before the ~18 s
+  // measurement snapshot.
   maxIntervals: 130,
   knownIntervalOrigins: [
     {

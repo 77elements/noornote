@@ -117,10 +117,45 @@ export class PostLoginService {
       // Initialize AutoSyncService for Easy Mode list syncing
       const { AutoSyncService } = await import('./AutoSyncService');
       const autoSync = AutoSyncService.getInstance();
-      // Focus UI (v2): the v1 list auto-sync (startup fetch, 5-min
-      // poller, event-driven relay pushes) is silenced — a v2 user
-      // carries only the diode trio. Idempotent.
+      // Focus UI (v2): the v1 list auto-sync background FETCH machinery
+      // (startup fetch, 5-min poller, back-online catch-up) is silenced —
+      // a v2 user carries only the diode trio. The EVENT-DRIVEN PUSH stays
+      // active: user list changes must always reach the relays (they belong
+      // to the profile). Idempotent.
       autoSync.pauseForFocusUi();
+
+      // Central one-shot self-heals (silent, every platform): consumed at
+      // every login / session restore, so bug-tainted caches heal on the
+      // next app start without any user action. Failed steps retry on the
+      // next boot; the routine stays reusable for future heal steps.
+      const { SelfHealService } = await import('./SelfHealService');
+      await SelfHealService.getInstance().runPendingHeals();
+
+      // Sus-spam registry pull at LOGIN too (user decision 2026-12-06):
+      // the whitelist ("Not spam") must be known BEFORE any surface
+      // classifies an author. The diode trio (notifications/messages/
+      // bookmarks) is active from boot in EVERY view while its focus
+      // objects are visible in the SV (Inventory Principle) — replies and
+      // DMs are classified at any moment, long before the social-focus
+      // side task (domainShutdown.ts) would have pulled the registry; that
+      // window let a fresh session re-flag a whitelisted author.
+      // Visibility-gated (user decision 2026-12-06): BOTH notifications
+      // AND messages hidden in the SV → nothing classifies → the pull
+      // stays silent (RAM principle). The sanctioned seam
+      // (isFocusDomainHidden) keeps the shell import out; a later unhide
+      // is covered by the social-focus side task / next login.
+      // Fire-and-forget (does not block the login); the social-focus side
+      // task stays as the refresh on later visits.
+      const { isFocusDomainHidden } = await import('../helpers/focusUiSetting');
+      if (
+        !isFocusDomainHidden('notifications') ||
+        !isFocusDomainHidden('messages')
+      ) {
+        void this.startService('sus-spam registry sync', async () => {
+          const { SusSpamService } = await import('./SusSpamService');
+          await SusSpamService.getInstance().syncFromRelays();
+        });
+      }
 
       // Petname / soft-mute / sus-spam / bookmark-read-state relay syncs
       // moved into the focus closure (shell/domainShutdown.ts
