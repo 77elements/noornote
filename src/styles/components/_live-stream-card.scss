@@ -143,11 +143,7 @@
 
   .live-stream-card__chat-input {
     min-width: 0;
-    // Natural 32px row: the shared .input's 12px padding would stretch
-    // the whole grid (the Send pill's line box is the 32px rhythm —
-    // the stretch must not pull it taller).
-    height: 32px;
-    padding: 0 calc($gap * 0.75);
+    // 32px by the shared .input control band — no local override.
   }
 }
 

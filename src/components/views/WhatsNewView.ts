@@ -24,7 +24,7 @@ interface WhatsNewCategory {
 /** The big feature of the CURRENT release — promotional tone. */
 // i18n-ok (release marketing text, English only)
 const HIGHLIGHT =
-  'This update makes everything land where it should: widgets appear reliably at first start, menus open toward free space on any screen — and QR signer login now sidesteps dead relays on its own.';
+  'Your start view, your rules: save your own workspace sets and jump between them with one click, plus a round of fixes across zaps, articles, live streams and follower alerts.';
 
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
@@ -32,27 +32,27 @@ const RELEASE: {
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '2.0.1',
+  version: '2.0.2',
   date: 'December 2026',
   categories: [
     {
+      title: 'New', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      items: [
+        'Custom Workspaces: save up to 3 of your own workspace sets in the start view and switch them from the dropdown, rename and delete included.',
+      ],
+    },
+    {
       title: 'Fixes', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Sidebar widgets show up reliably again after a fresh install.',
-        'Dropdowns and 3-dot menus now open toward free space — no more off-screen menus on mobile.',
-        'The sidebar Notifications link always opens your notifications list.',
-        'The Marketplace badge in quoted listing cards takes only its content width.',
+        'Sidebar widgets come back reliably after switching workspaces.',
+        'Zap pills now wrap neatly into the next row, stay aligned, and silent zaps read "Anon".',
+        'Articles no longer break on very long words; wide tables scroll inside their block.',
+        'Live streams recover on their own when the stream URL expires (plus pinned background streams).',
+        'Follower alerts keep running while the object is visible in the start view.',
+        'Object settings drawer closes on outside click.',
+        'Relay consent dialog shows clean relay names with read/write access markers.',
+        'Media server settings show clean server names.',
       ],
-    },
-    {
-      title: 'Login', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
-      items: [
-        'QR signer login (nostrconnect) now probes relays live and skips dead ones — no more stalled handshake when public relays are down.',
-      ],
-    },
-    {
-      title: 'Desktop', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
-      items: ['Fixed a rare startup crash on macOS.'],
     },
   ],
 };

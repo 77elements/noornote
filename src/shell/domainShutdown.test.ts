@@ -186,10 +186,20 @@ const sideTaskSpies = vi.hoisted(() => ({
   softMutesSync: vi.fn(async () => {}),
   susSpamSync: vi.fn(async () => {}),
   petnamesSync: vi.fn(async () => {}),
+  // All four list-first-publish side tasks funnel through one method —
+  // the spy records the listType argument.
+  firstPublish: vi.fn(async (_listType: string) => {}),
 }));
 vi.mock('../services/BookmarkReadStateService', () => ({
   BookmarkReadStateService: {
     getInstance: () => ({ start: sideTaskSpies.bookmarkReadStateStart }),
+  },
+}));
+vi.mock('../services/AutoSyncService', () => ({
+  AutoSyncService: {
+    getInstance: () => ({
+      publishListIfAbsent: sideTaskSpies.firstPublish,
+    }),
   },
 }));
 vi.mock('../services/SoftMuteService', () => ({
@@ -210,9 +220,9 @@ vi.mock('../services/PetnameService', () => ({
 vi.mock('../services/dm/DMToastNotifier', () => ({
   DMToastNotifier: { getInstance: vi.fn(), reset: vi.fn() },
 }));
-// follows' loadFollowListSideTask: no user → early return (spied paths
-// not needed — the side tasks for follows/social are covered via their
-// dedicated spies above where reachable).
+// follows' loadFollowListSideTask: no user → early return. Its sibling
+// (firstPublishFollowListSideTask) is spied through the AutoSyncService
+// mock above.
 vi.mock('../services/AuthService', () => ({
   AuthService: { getInstance: () => ({ getCurrentUser: () => null }) },
 }));
@@ -470,6 +480,7 @@ describe('applyFocusMachinery — focus-scoped machinery driver (2026-11-30)', (
     sideTaskSpies.softMutesSync.mockClear();
     sideTaskSpies.susSpamSync.mockClear();
     sideTaskSpies.petnamesSync.mockClear();
+    sideTaskSpies.firstPublish.mockClear();
   });
 
   it('boot baseline (SV): exactly the visible diode trio is active — nothing else', async () => {
@@ -643,6 +654,41 @@ describe('applyFocusMachinery — focus-scoped machinery driver (2026-11-30)', (
     // The still-visible trio parts keep running untouched.
     expect(isFocusMachineryActive('notifications')).toBe(true);
     expect(loader.stops.notifications).not.toHaveBeenCalled();
+  });
+
+  it('list first publishes: each list once per session, on the first focus whose closure has it', async () => {
+    // Boot baseline (SV): no focus — only the visible-object trio ran
+    // (cleared above). follows/mutes/tribes never start without a focus.
+    expect(sideTaskSpies.firstPublish).not.toHaveBeenCalled();
+
+    // Timeline closure = social/notifications/follows/muted.
+    const timeline = await applyFocusMachinery('social');
+    await timeline.sideTasks;
+    expect(sideTaskSpies.firstPublish).toHaveBeenCalledWith('follows');
+    expect(sideTaskSpies.firstPublish).toHaveBeenCalledWith('mutes');
+    expect(sideTaskSpies.firstPublish).not.toHaveBeenCalledWith('tribes');
+
+    // Another follows-closure focus in the SAME session: the one-shot
+    // ledger holds (no second signature request).
+    const tribes = await applyFocusMachinery('tribes');
+    await tribes.sideTasks;
+    expect(sideTaskSpies.firstPublish).toHaveBeenCalledWith('tribes');
+    expect(sideTaskSpies.firstPublish).toHaveBeenCalledTimes(3);
+
+    // Next session: armed again.
+    bus.emit('user:login' as never, undefined);
+    const nextSession = await reapplyFocusMachinery();
+    await nextSession.sideTasks;
+    expect(sideTaskSpies.firstPublish).toHaveBeenCalledTimes(6);
+  });
+
+  it('a focus without lists in its closure never asks for a first publish', async () => {
+    const before = sideTaskSpies.firstPublish.mock.calls.length;
+    const enter = await applyFocusMachinery('majlis');
+    await enter.sideTasks;
+
+    expect(sideTaskSpies.firstPublish.mock.calls.length).toBe(before);
+    expect(sideTaskSpies.petnamesSync).not.toHaveBeenCalled();
   });
 });
 

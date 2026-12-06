@@ -469,6 +469,31 @@ async function syncPetnamesSideTask(): Promise<void> {
     .catch(() => {});
 }
 
+/**
+ * A fresh account's lists only exist locally (onboarding follow packs,
+ * automatic mutes from DM spam / sus classification, bookmarks, tribes);
+ * v2 has no event-driven push, so their first relay event is never
+ * published. One-shot per session: publish a list when no write relay
+ * holds it yet (AutoSyncService proves the absence first).
+ *
+ * The four tasks share ONE memoized import: they run in the same tick and
+ * concurrent dynamic imports of the same specifier race in the mock
+ * registry — the losing import never resolves.
+ */
+type ListFirstPublishApi = typeof import('../services/AutoSyncService');
+let firstPublishApi: Promise<ListFirstPublishApi> | null = null;
+function firstPublishApiOnce(): Promise<ListFirstPublishApi> {
+  firstPublishApi ??= import('../services/AutoSyncService');
+  return firstPublishApi;
+}
+
+const firstPublishListSideTask =
+  (listType: 'follows' | 'mutes' | 'tribes' | 'bookmarks') =>
+  async (): Promise<void> => {
+    const { AutoSyncService } = await firstPublishApiOnce();
+    await AutoSyncService.getInstance().publishListIfAbsent(listType);
+  };
+
 async function syncSoftMutesSideTask(): Promise<void> {
   const { SoftMuteService } = await import('../services/SoftMuteService');
   await SoftMuteService.getInstance()
@@ -526,9 +551,20 @@ async function visibleWidgetAddonIds(): Promise<Set<string>> {
 
 const FOCUS_SIDE_TASKS: Readonly<Record<string, readonly FocusSideTask[]>> =
   Object.freeze({
-    follows: [loadFollowListSideTask, syncPetnamesSideTask],
+    follows: [
+      loadFollowListSideTask,
+      syncPetnamesSideTask,
+      firstPublishListSideTask('follows'),
+    ],
+    // Muted sits in social's closure — the first Timeline focus also runs
+    // the mute-list first publish (automatic sus/DM mutes leave the device).
+    muted: [firstPublishListSideTask('mutes')],
+    tribes: [firstPublishListSideTask('tribes')],
+    bookmarks: [
+      syncBookmarkReadStateSideTask,
+      firstPublishListSideTask('bookmarks'),
+    ],
     social: [syncSusSpamSideTask],
-    bookmarks: [syncBookmarkReadStateSideTask],
     notifications: [syncSoftMutesSideTask],
     messages: [initDmToastNotifierSideTask],
   });

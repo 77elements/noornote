@@ -12,7 +12,13 @@
 // ========================================
 .input {
   width: 100%;
-  padding: calc($gap * 0.75);
+  // 32px control band (btn-v2 family rhythm): NO vertical padding —
+  // the height comes from the line box alone. The content line
+  // compensates the 1px border (2px total) so the box bottoms out at
+  // exactly 2rem including the border; the line-height also centers
+  // the text vertically. Left/right padding only.
+  padding: 0 calc($gap * 0.75);
+  line-height: calc(2rem - 2px);
   background: var(--color-2);
   border: 1px solid var(--color-3);
   border-radius: $radius-pill;
