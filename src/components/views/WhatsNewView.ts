@@ -24,7 +24,7 @@ interface WhatsNewCategory {
 /** The big feature of the CURRENT release — promotional tone. */
 // i18n-ok (release marketing text, English only)
 const HIGHLIGHT =
-  'Your start view, your rules: save your own workspace sets and jump between them with one click, plus a round of fixes across zaps, articles, live streams and follower alerts.';
+  'New accounts are now fully on relay from day one: your follows, mutes, tribes and bookmarks publish automatically, so other clients and devices finally see who you follow — and nothing you add locally gets lost anymore.';
 
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
@@ -32,26 +32,14 @@ const RELEASE: {
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '2.0.2',
+  version: '2.0.3',
   date: 'December 2026',
   categories: [
     {
-      title: 'New', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
-      items: [
-        'Custom Workspaces: save up to 3 of your own workspace sets in the start view and switch them from the dropdown, rename and delete included.',
-      ],
-    },
-    {
       title: 'Fixes', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Sidebar widgets come back reliably after switching workspaces.',
-        'Zap pills now wrap neatly into the next row, stay aligned, and silent zaps read "Anon".',
-        'Articles no longer break on very long words; wide tables scroll inside their block.',
-        'Live streams recover on their own when the stream URL expires (plus pinned background streams).',
-        'Follower alerts keep running while the object is visible in the start view.',
-        'Object settings drawer closes on outside click.',
-        'Relay consent dialog shows clean relay names with read/write access markers.',
-        'Media server settings show clean server names.',
+        'Fresh accounts now publish their lists to relays automatically: follows, mutes, tribes and bookmarks reach your other devices and clients — no more "Following 0" on new profiles.',
+        'Local list changes (new follows, mutes, bookmarks) are no longer wiped by the next background sync.',
       ],
     },
   ],
