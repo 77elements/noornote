@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
+/** @vitest-environment jsdom */
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
+  SusSpamService,
   MUTE_ORIGIN_TTL_DAYS,
   MUTE_RECYCLE_COUNT,
   MUTE_RECYCLE_THRESHOLD,
@@ -310,10 +312,10 @@ describe('mergeSusRegistries', () => {
       whitelist: 'also-not-an-array',
       extra: 42,
     } as unknown as Record<string, unknown>;
-    const local = registry({ a: { mutedAt: 100 } }, ['a']);
+    const local = registry({ a: { mutedAt: 100 } }, ['other']);
     const { registry: out, changed } = mergeSusRegistries(local, garbage);
     expect(out.sus['a']).toBeDefined();
-    expect(out.whitelist).toEqual(['a']);
+    expect(out.whitelist).toEqual(['other']);
     expect(changed).toBe(false);
   });
 
@@ -324,6 +326,53 @@ describe('mergeSusRegistries', () => {
     expect(out.sus['bad']).toBeUndefined();
     expect(out.sus['worse']).toBeUndefined();
     expect(out.sus['good']?.mutedAt).toBe(7);
+  });
+
+  it('whitelist wins: drops a remote sus entry for a locally whitelisted pubkey', () => {
+    // 2026-12-06: device A classified the author, the user said "Not spam"
+    // on device B — the stale classification must never resurrect here.
+    const { registry: out, changed } = mergeSusRegistries(
+      registry({ other: { mutedAt: 100 } }, ['a']),
+      registry({ a: { mutedAt: 900 } }) as unknown as Record<string, unknown>
+    );
+    expect(out.sus['a']).toBeUndefined();
+    expect(out.sus['other']).toBeDefined();
+    expect(out.whitelist).toEqual(['a']);
+    expect(changed).toBe(false);
+  });
+
+  it('whitelist wins: drops a remote sus entry the remote also whitelists', () => {
+    const { registry: out } = mergeSusRegistries(registry({}), {
+      sus: { a: { mutedAt: 900 } },
+      whitelist: ['a'],
+    } as unknown as Record<string, unknown>);
+    expect(out.sus['a']).toBeUndefined();
+    expect(out.whitelist).toEqual(['a']);
+  });
+
+  it('whitelist wins: prunes stale local coexistence (sus + whitelisted)', () => {
+    // Pre-fix registries can carry the pubkey in BOTH halves; the merge
+    // normalizes so the display guard never fights the merge.
+    const { registry: out, changed } = mergeSusRegistries(
+      registry({ a: { mutedAt: 100 } }, ['a']),
+      registry({}) as unknown as Record<string, unknown>
+    );
+    expect(out.sus['a']).toBeUndefined();
+    expect(out.whitelist).toEqual(['a']);
+    expect(changed).toBe(true);
+  });
+
+  it('whitelist wins: newer remote classification does not override "Not spam"', () => {
+    const { registry: out, changed } = mergeSusRegistries(
+      registry({}, ['a']),
+      registry({ a: { mutedAt: Date.now() + 999_999 } }) as unknown as Record<
+        string,
+        unknown
+      >
+    );
+    expect(out.sus['a']).toBeUndefined();
+    expect(out.whitelist).toEqual(['a']);
+    expect(changed).toBe(false);
   });
 });
 
@@ -529,5 +578,75 @@ describe('privateSusMuteTargets', () => {
   it('never targets sus entries with no mute information', () => {
     const input = registry({ a: { mutedAt: 1 } });
     expect(privateSusMuteTargets(input, new Map())).toEqual([]);
+  });
+});
+
+// ===========================================================================
+// Instance reads: isSus must honor the whitelist ("Not spam" is permanent).
+// The service's constructor chain is mocked down to the storage seam; the
+// registry under test is injected through PerAccountLocalStorage.get.
+// ===========================================================================
+
+const stubs = vi.hoisted(() => {
+  const PK = 'aa'.repeat(32);
+  const state = {
+    pk: PK as string | null,
+    stored: { sus: {}, whitelist: [] } as Record<string, unknown>,
+  };
+  return { PK, state };
+});
+
+vi.mock('./AuthService', () => ({
+  AuthService: {
+    getInstance: () => ({
+      getCurrentUser: () =>
+        stubs.state.pk ? { pubkey: stubs.state.pk } : null,
+    }),
+  },
+}));
+
+vi.mock('./PerAccountLocalStorage', () => ({
+  PerAccountLocalStorage: {
+    getInstance: () => ({
+      get: (_key: string, defaultValue: unknown) =>
+        stubs.state.stored ?? defaultValue,
+      set: (_key: string, value: unknown) => {
+        stubs.state.stored = value;
+      },
+    }),
+  },
+  StorageKeys: { SUS_SPAM_REGISTRY: 'noornote_sus_spam_registry' },
+}));
+
+vi.mock('./transport/NostrTransport', () => ({
+  NostrTransport: { getInstance: () => ({}) },
+}));
+
+describe('SusSpamService instance reads (whitelist precedence)', () => {
+  afterEach(() => {
+    SusSpamService.getInstance().destroy();
+    stubs.state.pk = stubs.PK;
+    stubs.state.stored = { sus: {}, whitelist: [] };
+  });
+
+  it('isSus returns false for a whitelisted pubkey even with a stale sus entry', () => {
+    // Stale pre-fix coexistence in persisted storage must not resurrect
+    // the author in the Sus tab — the whitelist guard decides.
+    stubs.state.stored = {
+      sus: { [stubs.PK]: { mutedAt: 1 } },
+      whitelist: [stubs.PK],
+    };
+    expect(SusSpamService.getInstance().isSus(stubs.PK)).toBe(false);
+    expect(SusSpamService.getInstance().isWhitelisted(stubs.PK)).toBe(true);
+  });
+
+  it('isSus returns true for a sus entry without a whitelist entry', () => {
+    stubs.state.stored = { sus: { [stubs.PK]: { mutedAt: 1 } }, whitelist: [] };
+    expect(SusSpamService.getInstance().isSus(stubs.PK)).toBe(true);
+  });
+
+  it('isSus returns false for an unknown pubkey', () => {
+    stubs.state.stored = { sus: {}, whitelist: [] };
+    expect(SusSpamService.getInstance().isSus('ff'.repeat(32))).toBe(false);
   });
 });

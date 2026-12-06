@@ -131,6 +131,32 @@ export class PostLoginService {
       const { SelfHealService } = await import('./SelfHealService');
       await SelfHealService.getInstance().runPendingHeals();
 
+      // Sus-spam registry pull at LOGIN too (user decision 2026-12-06):
+      // the whitelist ("Not spam") must be known BEFORE any surface
+      // classifies an author. The diode trio (notifications/messages/
+      // bookmarks) is active from boot in EVERY view while its focus
+      // objects are visible in the SV (Inventory Principle) — replies and
+      // DMs are classified at any moment, long before the social-focus
+      // side task (domainShutdown.ts) would have pulled the registry; that
+      // window let a fresh session re-flag a whitelisted author.
+      // Visibility-gated (user decision 2026-12-06): BOTH notifications
+      // AND messages hidden in the SV → nothing classifies → the pull
+      // stays silent (RAM principle). The sanctioned seam
+      // (isFocusDomainHidden) keeps the shell import out; a later unhide
+      // is covered by the social-focus side task / next login.
+      // Fire-and-forget (does not block the login); the social-focus side
+      // task stays as the refresh on later visits.
+      const { isFocusDomainHidden } = await import('../helpers/focusUiSetting');
+      if (
+        !isFocusDomainHidden('notifications') ||
+        !isFocusDomainHidden('messages')
+      ) {
+        void this.startService('sus-spam registry sync', async () => {
+          const { SusSpamService } = await import('./SusSpamService');
+          await SusSpamService.getInstance().syncFromRelays();
+        });
+      }
+
       // Petname / soft-mute / sus-spam / bookmark-read-state relay syncs
       // moved into the focus closure (shell/domainShutdown.ts
       // FOCUS_SIDE_TASKS) — the SV fires no relay fetches at all.
