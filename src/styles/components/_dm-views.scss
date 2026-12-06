@@ -469,18 +469,16 @@
 .conversation-view__toolbar {
   grid-area: toolbar;
 
-  .conversation-view__emoji-btn {
-    color: var(--color-3);
-    padding: calc($gap / 4);
+  // The bare PostEditorToolbar (upload + emoji + GIF) lands flat here —
+  // the same inline-flow spacing pattern as .post-note-toolbar, without
+  // the wrapper class (bare mode renders no root).
+  > * {
+    vertical-align: middle;
+    margin-inline-end: calc($gap / 2);
+  }
 
-    &:hover {
-      color: var(--color-4);
-    }
-
-    svg {
-      width: 20px;
-      height: 20px;
-    }
+  > :last-child {
+    margin-inline-end: 0;
   }
 }
 
