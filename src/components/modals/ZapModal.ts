@@ -11,6 +11,8 @@ import type { ZapsModuleApi } from '../../modules/zaps/contracts';
 import { ToastService } from '../../services/ToastService';
 import { SystemLogger } from '../../services/SystemLogger';
 import { Switch } from '../ui/Switch';
+import { isCustomEmojisUiActive } from '../../helpers/focusUiSetting';
+import type { CustomEmojiEntry, EmojiPicker } from '../emoji/EmojiPicker';
 
 const PRESET_AMOUNTS = [
   { display: '21', value: 21 },
@@ -51,6 +53,7 @@ export class ZapModal {
   private isSending: boolean = false;
   private isAnonymous: boolean = false;
   private silentSwitch: Switch | null = null;
+  private emojiPicker: EmojiPicker | null = null;
 
   constructor(options: ZapModalOptions) {
     this.modalService = ModalService.getInstance();
@@ -76,6 +79,7 @@ export class ZapModal {
       height: 'auto',
       closeOnOverlay: true,
       closeOnEsc: true,
+      onClose: () => this.destroyEmojiPicker(),
     });
 
     // Setup event handlers after modal is shown
@@ -129,14 +133,24 @@ export class ZapModal {
         </div>
 
         <div class="zap-modal__field">
-          <input
-            type="text"
-            id="zap-comment"
-            class="input zap-modal__input"
-            placeholder="${_('Comment (optional)')}"
-            maxlength="280"
-            value="${defaults.comment}"
-          />
+          <div class="zap-modal__comment-row">
+            <input
+              type="text"
+              id="zap-comment"
+              class="input zap-modal__input"
+              placeholder="${_('Comment (optional)')}"
+              maxlength="280"
+              value="${defaults.comment}"
+            />
+            <button
+              type="button"
+              id="zap-emoji-btn"
+              class="btn-v2 btn-v2--circle btn-v2--light zap-modal__emoji-btn"
+              title="${_('Insert emoji')}"
+            >
+              <svg width="20" height="20" aria-hidden="true"><use href="#icon-emoji"/></svg>
+            </button>
+          </div>
         </div>
 
         <div class="l-row--split zap-modal__bottom">
@@ -167,6 +181,9 @@ export class ZapModal {
     const commentInput = document.getElementById(
       'zap-comment'
     ) as HTMLInputElement;
+    const emojiBtn = document.getElementById(
+      'zap-emoji-btn'
+    ) as HTMLButtonElement | null;
     const cancelBtn = document.getElementById('zap-cancel-btn');
     const sendBtn = document.getElementById(
       'zap-send-btn'
@@ -176,6 +193,11 @@ export class ZapModal {
       this.systemLogger.error('ZapModal', 'Failed to find modal elements');
       return;
     }
+
+    // Emoji picker button (comment field, right of the existing text)
+    emojiBtn?.addEventListener('click', () => {
+      void this.openEmojiPicker(emojiBtn, commentInput);
+    });
 
     // Wire up the Silent Zap switch (must run after innerHTML is mounted).
     if (this.silentSwitch) {
@@ -253,6 +275,71 @@ export class ZapModal {
         void this.handleSendZap(amountInput, commentInput, sendBtn);
       }
     });
+  }
+
+  /**
+   * Open the shared EmojiPicker anchored to the emoji button. Selected
+   * emojis are appended to the comment field (right of existing text),
+   * the modal stays open.
+   */
+  private async openEmojiPicker(
+    triggerEl: HTMLElement,
+    commentInput: HTMLInputElement
+  ): Promise<void> {
+    if (this.emojiPicker) return;
+
+    // Load the user's NIP-30 custom emoji pack only when the addon
+    // affordance is active (same gate as LikeManager/ZapsList).
+    let customEmojis: CustomEmojiEntry[] | undefined;
+    if (isCustomEmojisUiActive()) {
+      try {
+        const { EmojiService } = await import(
+          '../../addons/custom-emojis/EmojiService'
+        );
+        const service = EmojiService.getInstance();
+        void service.refreshFromRelays();
+        customEmojis = service.getEmojis();
+      } catch (err) {
+        console.debug('[ZapModal] Custom emoji load failed:', err);
+      }
+    }
+
+    const { EmojiPicker } = await import('../emoji/EmojiPicker');
+    const picker = new EmojiPicker({
+      triggerElement: triggerEl,
+      ...(customEmojis ? { customEmojis } : {}),
+      onSelect: emoji => {
+        picker.destroy();
+        this.emojiPicker = null;
+        this.insertIntoComment(commentInput, emoji);
+      },
+      onCustomSelect: entry => {
+        picker.destroy();
+        this.emojiPicker = null;
+        this.insertIntoComment(commentInput, `:${entry.shortcode}:`);
+      },
+    });
+    this.emojiPicker = picker;
+    picker.show();
+  }
+
+  /**
+   * Append an emoji (or `:shortcode:` for NIP-30 custom emojis) to the
+   * comment value and place the cursor at the end.
+   */
+  private insertIntoComment(
+    commentInput: HTMLInputElement,
+    text: string
+  ): void {
+    commentInput.value += text;
+    commentInput.focus();
+    const end = commentInput.value.length;
+    commentInput.setSelectionRange(end, end);
+  }
+
+  private destroyEmojiPicker(): void {
+    this.emojiPicker?.destroy();
+    this.emojiPicker = null;
   }
 
   /**

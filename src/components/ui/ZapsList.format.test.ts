@@ -119,7 +119,7 @@ describe('ZapsList receipt rendering', () => {
     });
   });
 
-  it('pills are avatar + ⚡ + amount (no text span — the avatar identifies the sender)', async () => {
+  it('comment zaps show the comment, comment-less pills have no text span', async () => {
     const list = new ZapsList([
       receipt('r1', 'lnbc50m1a', 'Great post!'),
       receipt('r2', 'lnbc21m1b'),
@@ -131,11 +131,12 @@ describe('ZapsList receipt rendering', () => {
       ).toBe(2);
     });
 
-    // No text span for identified senders — comment or "Zapped by" is
-    // never rendered.
-    expect(list.getElement().querySelectorAll('.zaps-list__text').length).toBe(
-      0
-    );
+    // The comment zap carries its comment as the pill text; the
+    // comment-less zap shows nothing (no "Zapped by" filler).
+    const texts = Array.from(
+      list.getElement().querySelectorAll('.zaps-list__text')
+    ).map(el => el.textContent);
+    expect(texts).toEqual(['Great post!']);
     expect(badgeTexts(list.getElement())).toEqual(['5,000,000', '2,100,000']);
   });
 
@@ -190,7 +191,7 @@ describe('ZapsList receipt rendering', () => {
       expect(badge.classList.contains('zaps-list__badge--menu')).toBe(false);
     });
 
-    it('pending with comment renders the same text-less pill (own avatar)', async () => {
+    it('pending with comment renders the comment text (own avatar)', async () => {
       const list = new ZapsList([], [pending('lnbc50m1p', 50, 'Great post!')]);
       document.body.appendChild(list.getElement());
       await vi.waitFor(() => {
@@ -201,7 +202,8 @@ describe('ZapsList receipt rendering', () => {
 
       const badge = list.getElement().querySelector('.zaps-list__badge')!;
       expect(badge.querySelector('.zaps-list__avatar')).not.toBeNull();
-      expect(badge.querySelector('.zaps-list__text')).toBeNull();
+      const text = badge.querySelector('.zaps-list__text')!;
+      expect(text.textContent).toBe('Great post!');
       expect(badgeTexts(list.getElement())).toEqual(['50']);
     });
 

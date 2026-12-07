@@ -67,6 +67,15 @@
     gap: calc($gap / 2);
   }
 
+  // Comment input + emoji picker button share one row; the button keeps
+  // its own btn-v2--light chrome (no extra styling here).
+  &__comment-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: calc($gap / 2);
+  }
+
   &__label {
     font-weight: 600;
   }

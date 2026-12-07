@@ -241,12 +241,15 @@ export class ZapsList {
         avatarHtml = `<img src="${escapeHtmlAttr(zap.avatarUrl)}" alt="${escapeHtml(zap.username)}" class="zaps-list__avatar" />`;
       }
 
-      // No text span for identified senders — the avatar identifies them.
+      // Zap comments show in the pill; comment-less zaps show no text (the
+      // avatar identifies the sender — the old "Zapped by <name>" is gone).
       // Silent (anonymous) zaps have only the lock avatar → "Anon".
       const textHtml =
         zap.isAnonymous && !zap.isOwn
           ? `<span class="zaps-list__text">${_('Anon')}</span>`
-          : '';
+          : zap.message
+            ? `<span class="zaps-list__text">${escapeHtml(zap.message)}</span>`
+            : '';
 
       badge.innerHTML = `
         ${avatarHtml}

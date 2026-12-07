@@ -303,10 +303,12 @@ describe('SnvZapsListController', () => {
 
     const badge = shell.querySelector('.zaps-list__badge')!;
     expect(badge).not.toBeNull();
-    // EXACT same display as receipt rows: avatar + "⚡ 50" (no text span)
+    // Same display logic as receipt rows: avatar + "⚡ 50" + the comment
     expect(badge.querySelector('.zaps-list__amount')!.textContent).toBe('50');
     expect(badge.querySelector('.zaps-list__avatar')).not.toBeNull();
-    expect(badge.querySelector('.zaps-list__text')).toBeNull();
+    expect(badge.querySelector('.zaps-list__text')!.textContent).toBe(
+      'Great post!'
+    );
     // no invented pending styling
     expect(badge.classList.contains('pulsate')).toBe(false);
     expect(badge.classList.contains('zaps-list__badge--pending')).toBe(false);
