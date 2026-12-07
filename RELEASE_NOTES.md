@@ -1,6 +1,11 @@
-# NoorNote 2.0.4
+# NoorNote 2.0.5
+
+**New**
+- The DM composer now has media upload, an emoji picker and a GIF picker.
+- Zap comments got an emoji picker too: click the smiley in the zap dialog and your emoji lands right in the comment.
 
 **Fixes**
-- New follows and unfollows now reach the relays immediately: no more "(local)" limbo, and background syncs can no longer wipe your latest contact changes.
-- "Not spam" is now permanent: whitelisted senders stay out of the Sus Spam tab on every device.
-- One-time self-healing: stale caches that hid your follows, followers or notes are cleared automatically on the next app start. No manual cache clearing needed.
+- Zap comments are visible again in the zap pills. Comment-less zaps stay clean (just avatar and amount).
+- Fixed a horizontal scrollbar that could appear in DM conversations.
+- Feedback Board notifications now arrive as regular app notifications instead of DMs.
+- Follow Packs received the v2 design refresh.
