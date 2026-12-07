@@ -78,6 +78,14 @@
   opacity: 0.6;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  // Shrink with ellipsis in constrained contexts (quotes, DM embeds, …).
+  // In wide headers the natural width fits, so this never clips there —
+  // but without it the nowrap text pokes out of narrow quote cards and
+  // can push a horizontal scrollbar onto the enclosing scroller.
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 // NIP-22 comment marker
