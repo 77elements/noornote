@@ -156,6 +156,11 @@ export const StorageKeys = {
   RELAY_LIST_TIMESTAMP: 'noornote_relay_list_timestamp_map',
   INBOX_RELAY_LIST_TIMESTAMP: 'noornote_inbox_relay_list_timestamp_map',
 
+  // Relay-Redundancy-Guard (per-account): user declined the redundancy
+  // modal — { declinedAt, baseline: { write, inbox }, version }. Re-prompt
+  // ONLY when the current state is strictly worse than the baseline.
+  RELAY_REDUNDANCY_DECLINED: 'noornote_relay_redundancy_declined_map',
+
   // DM recipient inbox relays cache (NIP-17 kind:10050 per recipient)
   // Map<recipientPubkey, { relays: string[]; fetchedAt: number }>
   // 0xchat model: fetch once, trust until publish fails → invalidate entry.

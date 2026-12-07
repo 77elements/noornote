@@ -21,6 +21,7 @@ import {
   type RelayType,
 } from '../../services/RelayConfig';
 import { PlatformService } from '../../services/PlatformService';
+import type { RelayHealthMetrics } from '../../services/RelayHealthMonitor';
 import { ModuleLoader } from '../../core/ModuleLoader';
 import type { SettingsModuleApi } from '../../modules/settings/contracts';
 import { AuthService } from '../../services/AuthService';
@@ -139,8 +140,10 @@ export class RelaySettingsSection extends SettingsSection {
       const metrics = this.settingsApi?.getRelayHealthMetrics(url);
       const indicator = item.querySelector('.relay-health-indicator');
 
-      if (indicator && metrics) {
-        indicator.className = `relay-health-indicator ${metrics.isConnected ? 'connected' : 'disconnected'}`;
+      if (indicator) {
+        indicator.className = `relay-health-indicator ${this.healthDotClass(
+          metrics?.status ?? 'unknown'
+        )}`;
       }
     });
 
@@ -221,6 +224,30 @@ export class RelaySettingsSection extends SettingsSection {
 
     // Load health summary async
     await this.updateHealthSummary();
+
+    // Resolve 'unknown'/'unreachable' dots with the centralized reachability
+    // probe (TTL-cached, results feed the shared status model → the
+    // relay:health:updated listener repaints the dots). On-demand only:
+    // user opened Settings — probing the user's own relays is their traffic.
+    void this.probeUnresolvedRelays();
+  }
+
+  /**
+   * Probe configured relays whose status is 'unknown' (no evidence yet) or
+   * 'unreachable' (last evidence negative) so the Settings dot reflects
+   * reachability NOW instead of the last traffic accident. Relays with
+   * 'connected'/'reachable' status are never re-probed here.
+   */
+  private async probeUnresolvedRelays(): Promise<void> {
+    const urls = this.tempRelays
+      .map(relay => relay.url)
+      .filter(url => {
+        const status =
+          this.settingsApi?.getRelayHealthMetrics(url)?.status ?? 'unknown';
+        return status === 'unknown' || status === 'unreachable';
+      });
+    if (urls.length === 0) return;
+    await this.settingsApi?.probeRelayHealth(urls);
   }
 
   /**
@@ -344,17 +371,35 @@ export class RelaySettingsSection extends SettingsSection {
   }
 
   /**
+   * Status → indicator class (Settings dot):
+   * connected=green (traffic/socket), reachable=amber (probe OK),
+   * disconnected=red (last evidence negative), unknown=gray (no evidence).
+   */
+  private healthDotClass(status: RelayHealthMetrics['status']): string {
+    switch (status) {
+      case 'connected':
+        return 'connected';
+      case 'reachable':
+        return 'reachable';
+      case 'unreachable':
+        return 'disconnected';
+      default:
+        return 'unknown';
+    }
+  }
+
+  /**
    * Render single relay item
    */
   private renderRelayItem(relay: RelayInfo): string {
     const metrics = this.settingsApi?.getRelayHealthMetrics(relay.url);
-    const isConnected = metrics?.isConnected ?? false;
+    const statusClass = this.healthDotClass(metrics?.status ?? 'unknown');
     const latency = metrics?.latency;
 
     return `
       <div class="relay-item" data-url="${relay.url}">
         <div class="relay-info">
-          <span class="relay-health-indicator ${isConnected ? 'connected' : 'disconnected'}"></span>
+          <span class="relay-health-indicator ${statusClass}"></span>
           <div class="relay-url">
             ${relay.url}
             ${latency !== null ? `<span class="relay-latency">${latency}ms</span>` : ''}
@@ -741,6 +786,13 @@ export class RelaySettingsSection extends SettingsSection {
       }
 
       ToastService.show(_('Relay settings saved'), 'success');
+
+      // Relay-Redundancy Guard: manual relay-set change → clear a
+      // previous decline and re-evaluate (fresh assessment wanted).
+      const { noteRelaySetChanged } = await import(
+        '../../services/relayRedundancy'
+      );
+      noteRelaySetChanged();
     } catch (error) {
       ToastService.show(_('Failed to save relay settings'), 'error');
       console.error('[RelaySettings] Save error:', error);

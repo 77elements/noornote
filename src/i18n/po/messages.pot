@@ -97,7 +97,7 @@ msgstr ""
 msgid "%s · %s sats"
 msgstr ""
 
-#: src/shell/focusStage.ts:2147
+#: src/shell/focusStage.ts:2149
 msgid "%s can’t be hidden, because %s depends on it. If you want to hide it, hide %s first."
 msgstr ""
 
@@ -262,7 +262,7 @@ msgstr[1] ""
 msgid "%s left"
 msgstr ""
 
-#: src/shell/focusStage.ts:1520
+#: src/shell/focusStage.ts:1522
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
@@ -293,7 +293,7 @@ msgstr ""
 msgid "%s new"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:825
+#: src/components/notifications/NotificationItem.ts:833
 msgid "%s new mentions/replies in %s"
 msgstr ""
 
@@ -305,24 +305,24 @@ msgstr ""
 msgid "%s new messages from unknown senders"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:840
+#: src/components/notifications/NotificationItem.ts:848
 msgid "%s new messages in %s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:809
+#: src/components/notifications/NotificationItem.ts:817
 msgid "%s new posts tagged #%s"
 msgstr ""
 
-#: src/shell/focusStage.ts:1519
+#: src/shell/focusStage.ts:1521
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1512
+#: src/shell/focusStage.ts:1514
 msgid "%s objects unloaded from memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1502
+#: src/shell/focusStage.ts:1504
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr ""
 
@@ -414,8 +414,8 @@ msgid_plural "%s tickets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/shell/focusStage.ts:1447
-#: src/shell/focusStage.ts:1513
+#: src/shell/focusStage.ts:1449
+#: src/shell/focusStage.ts:1515
 msgid "%s unloaded from memory"
 msgstr ""
 
@@ -435,7 +435,7 @@ msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/notifications/NotificationItem.ts:858
+#: src/components/notifications/NotificationItem.ts:866
 msgid "%s was archived"
 msgstr ""
 
@@ -622,11 +622,11 @@ msgstr ""
 msgid "A description for this follow list..."
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:874
+#: src/components/notifications/NotificationItem.ts:882
 msgid "A dhikr reached its goal"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:847
+#: src/components/notifications/NotificationItem.ts:855
 msgid "a feedback board ticket"
 msgstr ""
 
@@ -642,7 +642,7 @@ msgstr ""
 msgid "A Lightning wallet lets you send and receive Zaps. You can set one up anytime later in Settings, but we recommend starting with a working wallet so you can zap right away."
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:821
+#: src/components/notifications/NotificationItem.ts:829
 msgid "a Nostrord group"
 msgstr ""
 
@@ -659,7 +659,7 @@ msgid "A title is required."
 msgstr ""
 
 #: src/shell/focusDomains.ts:1007
-#: src/shell/focusStage.ts:4371
+#: src/shell/focusStage.ts:4373
 msgid "About"
 msgstr ""
 
@@ -668,11 +668,11 @@ msgid "About NoorNote"
 msgstr ""
 
 #: src/addons/calendar/CalendarGridView.ts:302
-#: src/components/notifications/NotificationItem.ts:122
+#: src/components/notifications/NotificationItem.ts:130
 msgid "Accept"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:257
+#: src/components/notifications/NotificationItem.ts:265
 msgid "Accepted"
 msgstr ""
 
@@ -697,7 +697,7 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: src/shell/focusStage.ts:4090
+#: src/shell/focusStage.ts:4092
 msgid "Activate LoadMon"
 msgstr ""
 
@@ -715,6 +715,10 @@ msgstr ""
 #: src/addons/group-chats/GroupChatsSettings.ts:277
 #: src/addons/group-chats/GroupChatsSettings.ts:369
 msgid "Add"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:150
+msgid "Add & publish"
 msgstr ""
 
 #: src/components/post/PostEditorToolbar.ts:118
@@ -959,7 +963,7 @@ msgstr ""
 msgid "All user data remains in your browser and can be cleared at any time via your browser settings."
 msgstr ""
 
-#: src/shell/focusStage.ts:3883
+#: src/shell/focusStage.ts:3885
 msgid "All workspace slots are in use"
 msgstr ""
 
@@ -1003,7 +1007,7 @@ msgstr ""
 msgid "Amount must be at least 1 sat"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:837
+#: src/components/notifications/NotificationItem.ts:845
 msgid "an Armada community"
 msgstr ""
 
@@ -1035,7 +1039,7 @@ msgstr ""
 msgid "And finally, thanks to every user who actively shapes NoorNote with feedback and support."
 msgstr ""
 
-#: src/components/ui/ZapsList.ts:248
+#: src/components/ui/ZapsList.ts:249
 msgid "Anon"
 msgstr ""
 
@@ -1074,7 +1078,7 @@ msgid "App updated."
 msgstr ""
 
 #: src/components/post/composerShared.ts:1347
-#: src/components/views/ConversationView.ts:803
+#: src/components/views/ConversationView.ts:775
 msgid "Apply"
 msgstr ""
 
@@ -1279,13 +1283,13 @@ msgstr ""
 msgid "Awarded to %s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:868
+#: src/components/notifications/NotificationItem.ts:876
 msgid "awarded you a badge"
 msgstr ""
 
-#: src/shell/focusStage.ts:1929
-#: src/shell/focusStage.ts:2100
-#: src/shell/focusStage.ts:3518
+#: src/shell/focusStage.ts:1931
+#: src/shell/focusStage.ts:2102
+#: src/shell/focusStage.ts:3520
 msgid "Back"
 msgstr ""
 
@@ -1743,7 +1747,7 @@ msgstr ""
 #: src/components/modals/KeySignerPasswordModal.ts:71
 #: src/components/modals/NewFolderModal.ts:59
 #: src/components/modals/UnlockNoorSignerModal.ts:67
-#: src/components/modals/ZapModal.ts:147
+#: src/components/modals/ZapModal.ts:161
 #: src/components/onboarding/AccountSetupWizard.ts:1512
 #: src/components/post/composerShared.ts:591
 #: src/components/profile/ProfileEditor.ts:119
@@ -1753,7 +1757,7 @@ msgstr ""
 #: src/components/settings/ListSettingsSection.ts:367
 #: src/components/settings/RelaySettingsSection.ts:607
 #: src/components/ui/NoteMenu.ts:841
-#: src/components/views/ConversationView.ts:802
+#: src/components/views/ConversationView.ts:774
 #: src/components/views/MessagesView.ts:1229
 #: src/components/views/MessagesView.ts:798
 #: src/components/views/MessagesView.ts:843
@@ -1860,6 +1864,7 @@ msgstr ""
 msgid "Check now"
 msgstr ""
 
+#: src/components/relays/RelayRedundancyModal.ts:247
 #: src/lists/follows-extended.ts:255
 msgid "checking…"
 msgstr ""
@@ -1973,8 +1978,8 @@ msgstr ""
 #: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:3131
-#: src/shell/focusStage.ts:3555
+#: src/shell/focusStage.ts:3133
+#: src/shell/focusStage.ts:3557
 msgid "Close"
 msgstr ""
 
@@ -1991,12 +1996,12 @@ msgstr ""
 msgid "Close hidden features"
 msgstr ""
 
-#: src/shell/focusStage.ts:3208
+#: src/shell/focusStage.ts:3210
 msgid "Close navigation"
 msgstr ""
 
-#: src/shell/focusStage.ts:4150
-#: src/shell/focusStage.ts:4411
+#: src/shell/focusStage.ts:4152
+#: src/shell/focusStage.ts:4413
 msgid "Close UI settings"
 msgstr ""
 
@@ -2013,7 +2018,7 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
-#: src/components/modals/ZapModal.ts:136
+#: src/components/modals/ZapModal.ts:141
 msgid "Comment (optional)"
 msgstr ""
 
@@ -2193,7 +2198,7 @@ msgstr ""
 msgid "Control how sensitive content (NSFW) is displayed. When disabled, NSFW images and videos will be blurred."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1108
+#: src/components/views/ConversationView.ts:1080
 #: src/components/views/MessagesView.ts:819
 msgid "Conversation deleted"
 msgstr ""
@@ -2258,7 +2263,7 @@ msgstr ""
 msgid "Copy user ID"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:708
+#: src/components/views/ConversationView.ts:680
 msgid "Could not accept"
 msgstr ""
 
@@ -2332,7 +2337,7 @@ msgstr ""
 msgid "Could not reach the Diyanet service. Check your connection and reopen this page."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:746
+#: src/components/views/ConversationView.ts:718
 msgid "Could not reject"
 msgstr ""
 
@@ -2352,7 +2357,7 @@ msgstr ""
 msgid "Could not save the event calendar"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1417
+#: src/components/views/ConversationView.ts:1389
 msgid "Could not send message, please try again"
 msgstr ""
 
@@ -2360,7 +2365,7 @@ msgstr ""
 msgid "Could not update moderation"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:683
+#: src/components/views/ConversationView.ts:655
 msgid "Could not update setting"
 msgstr ""
 
@@ -2461,11 +2466,11 @@ msgid "Currently live"
 msgstr ""
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3830
+#: src/shell/focusStage.ts:3832
 msgid "Custom"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:610
+#: src/components/views/ConversationView.ts:582
 msgid "Custom (%s)"
 msgstr ""
 
@@ -2473,7 +2478,7 @@ msgstr ""
 msgid "Custom client tag"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:911
+#: src/components/views/ConversationView.ts:883
 msgid "Custom duration"
 msgstr ""
 
@@ -2492,7 +2497,7 @@ msgid "Custom..."
 msgstr ""
 
 #: src/components/post/composerShared.ts:702
-#: src/components/views/ConversationView.ts:611
+#: src/components/views/ConversationView.ts:583
 msgid "Custom…"
 msgstr ""
 
@@ -2548,7 +2553,7 @@ msgstr ""
 msgid "Dates are calculated (Umm al-Qura calendar); local moon-sighting may shift Ramadan and the Eids by a day."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:795
+#: src/components/views/ConversationView.ts:767
 msgid "Days"
 msgstr ""
 
@@ -2556,8 +2561,12 @@ msgstr ""
 msgid "Days before"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:123
+#: src/components/notifications/NotificationItem.ts:131
 msgid "Decline"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:184
+msgid "Decline (at your own risk)"
 msgstr ""
 
 #: src/addons/calendar/CalendarEventModal.ts:249
@@ -2565,7 +2574,7 @@ msgstr ""
 msgid "declined"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:267
+#: src/components/notifications/NotificationItem.ts:275
 msgid "Declined"
 msgstr ""
 
@@ -2637,7 +2646,7 @@ msgstr ""
 #: src/lists/tribes.ts:2737
 #: src/lists/tribes.ts:3714
 #: src/services/ModalService.ts:245
-#: src/shell/focusStage.ts:3942
+#: src/shell/focusStage.ts:3944
 msgid "Delete"
 msgstr ""
 
@@ -2692,8 +2701,8 @@ msgstr ""
 msgid "Delete comment"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1097
-#: src/components/views/ConversationView.ts:616
+#: src/components/views/ConversationView.ts:1069
+#: src/components/views/ConversationView.ts:588
 #: src/components/views/MessagesView.ts:686
 #: src/components/views/MessagesView.ts:787
 msgid "Delete conversation"
@@ -2776,7 +2785,7 @@ msgstr ""
 msgid "Delete this conversation with %s? It's removed only from this device."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1098
+#: src/components/views/ConversationView.ts:1070
 msgid "Delete this conversation? It is removed only from this device."
 msgstr ""
 
@@ -2937,19 +2946,19 @@ msgstr ""
 msgid "Disable self-reposts younger than:"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:619
+#: src/components/views/ConversationView.ts:591
 msgid "Disappearing messages"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:674
+#: src/components/views/ConversationView.ts:646
 msgid "Disappearing messages enabled"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:673
+#: src/components/views/ConversationView.ts:645
 msgid "Disappearing messages off"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:964
+#: src/components/views/ConversationView.ts:936
 msgid "Disappears in ~%s"
 msgstr ""
 
@@ -3015,15 +3024,14 @@ msgstr ""
 msgid "DM me on Nostr"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:966
+#: src/components/views/ConversationView.ts:938
 msgid "Do you accept the time limitation?"
 msgstr ""
 
-#: src/shell/focusStage.ts:3146
+#: src/shell/focusStage.ts:3148
 msgid "Don't show again"
 msgstr ""
 
-#: src/addons/feedback-board/feedbackBoardNotify.ts:153
 #: src/addons/feedback-board/FeedbackBoardService.ts:612
 #: src/components/onboarding/AccountSetupWizard.ts:3042
 #: src/components/views/ProfileBookingView.ts:614
@@ -3056,7 +3064,7 @@ msgstr ""
 msgid "Download Epub File"
 msgstr ""
 
-#: src/shell/focusStage.ts:4366
+#: src/shell/focusStage.ts:4368
 msgid "Download NoorNote"
 msgstr ""
 
@@ -3086,15 +3094,15 @@ msgstr ""
 msgid "Drag to reorder"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:789
+#: src/components/views/ConversationView.ts:761
 msgid "Duration"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:890
+#: src/components/views/ConversationView.ts:862
 msgid "Duration must be at least 1 minute."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:894
+#: src/components/views/ConversationView.ts:866
 msgid "Duration must be at most 1 year."
 msgstr ""
 
@@ -3702,7 +3710,7 @@ msgstr ""
 msgid "Failed to load live streams"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1465
+#: src/components/views/ConversationView.ts:1437
 #: src/components/views/MessagesView.ts:1142
 msgid "Failed to load messages"
 msgstr ""
@@ -3768,7 +3776,7 @@ msgid "Failed to move member"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:674
-#: src/components/views/ConversationView.ts:1170
+#: src/components/views/ConversationView.ts:1142
 #: src/lists/mutes.ts:2375
 msgid "Failed to mute user"
 msgstr ""
@@ -3797,7 +3805,7 @@ msgstr ""
 msgid "Failed to publish to relays"
 msgstr ""
 
-#: src/components/onboarding/AccountSetupWizard.ts:3169
+#: src/components/onboarding/AccountSetupWizard.ts:3177
 msgid "Failed to publish: %s"
 msgstr ""
 
@@ -3835,7 +3843,7 @@ msgstr ""
 msgid "Failed to save image"
 msgstr ""
 
-#: src/components/settings/RelaySettingsSection.ts:745
+#: src/components/settings/RelaySettingsSection.ts:752
 msgid "Failed to save relay settings"
 msgstr ""
 
@@ -4388,11 +4396,11 @@ msgstr ""
 msgid "Hidden Features"
 msgstr ""
 
-#: src/shell/focusStage.ts:1922
+#: src/shell/focusStage.ts:1924
 msgid "Hide"
 msgstr ""
 
-#: src/shell/focusStage.ts:2133
+#: src/shell/focusStage.ts:2135
 msgid "Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom."
 msgstr ""
 
@@ -4444,7 +4452,7 @@ msgstr ""
 msgid "Highlight"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:65
+#: src/components/views/WhatsNewView.ts:73
 msgid "Highlight of v%s"
 msgstr ""
 
@@ -4456,7 +4464,7 @@ msgstr ""
 msgid "Highlight: %s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:864
+#: src/components/notifications/NotificationItem.ts:872
 msgid "highlighted your %s"
 msgstr ""
 
@@ -4476,7 +4484,7 @@ msgstr ""
 msgid "Hijri (Islamic) calendar"
 msgstr ""
 
-#: src/shell/focusStage.ts:3130
+#: src/shell/focusStage.ts:3132
 msgid "Hint"
 msgstr ""
 
@@ -4500,7 +4508,7 @@ msgstr ""
 msgid "Hollow badge - background notifications"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:794
+#: src/components/views/ConversationView.ts:766
 msgid "Hours"
 msgstr ""
 
@@ -4683,7 +4691,6 @@ msgstr ""
 msgid "Imprint"
 msgstr ""
 
-#: src/addons/feedback-board/feedbackBoardNotify.ts:151
 #: src/addons/feedback-board/FeedbackBoardService.ts:610
 msgid "In Progress"
 msgstr ""
@@ -4712,9 +4719,8 @@ msgstr ""
 msgid "Increase font size"
 msgstr ""
 
+#: src/components/modals/ZapModal.ts:149
 #: src/components/post/PostEditorToolbar.ts:114
-#: src/components/views/ConversationView.ts:286
-#: src/components/views/ConversationView.ts:287
 msgid "Insert emoji"
 msgstr ""
 
@@ -4738,7 +4744,7 @@ msgstr ""
 msgid "instant, no middleman"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:876
+#: src/components/notifications/NotificationItem.ts:884
 msgid "interacted with your %s"
 msgstr ""
 
@@ -4807,7 +4813,7 @@ msgstr ""
 msgid "is available"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:816
+#: src/components/notifications/NotificationItem.ts:824
 msgid "is now following you"
 msgstr ""
 
@@ -4967,7 +4973,7 @@ msgstr ""
 msgid "Launching daemon..."
 msgstr ""
 
-#: src/shell/focusStage.ts:4107
+#: src/shell/focusStage.ts:4109
 msgid "Left"
 msgstr ""
 
@@ -5127,8 +5133,8 @@ msgstr ""
 msgid "Load older messages"
 msgstr ""
 
-#: src/shell/focusStage.ts:3995
-#: src/shell/focusStage.ts:4004
+#: src/shell/focusStage.ts:3997
+#: src/shell/focusStage.ts:4006
 msgid "Load Resource Monitor"
 msgstr ""
 
@@ -5373,7 +5379,7 @@ msgstr ""
 #: src/addons/marketplace/ListingView.ts:124
 #: src/addons/marketplace/MarketplaceTimeline.ts:362
 #: src/addons/marketplace/MarketplaceTimelineInjector.ts:211
-#: src/components/notifications/NotificationItem.ts:115
+#: src/components/notifications/NotificationItem.ts:123
 #: src/components/ui/AccountSwitcher.ts:101
 #: src/components/ui/AccountSwitcher.ts:195
 #: src/components/ui/note-features/PollRenderer.ts:73
@@ -5597,7 +5603,7 @@ msgstr ""
 msgid "Mark as Seen"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:152
+#: src/components/notifications/NotificationItem.ts:160
 #: src/components/views/MessagesView.ts:683
 msgid "Mark as spam"
 msgstr ""
@@ -5646,7 +5652,7 @@ msgstr ""
 msgid "Max resolution"
 msgstr ""
 
-#: src/components/modals/ZapModal.ts:282
+#: src/components/modals/ZapModal.ts:369
 msgid "Maximum 1,000,000 Sats per zap"
 msgstr ""
 
@@ -5716,11 +5722,11 @@ msgstr ""
 msgid "Members must be in a tribe"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:826
+#: src/components/notifications/NotificationItem.ts:834
 msgid "mentioned or replied to you in %s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:776
+#: src/components/notifications/NotificationItem.ts:784
 msgid "mentioned you in %s"
 msgstr ""
 
@@ -5766,7 +5772,7 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:787
+#: src/components/views/ConversationView.ts:759
 msgid "Messages will disappear after this time. Minimum: 1 minute, maximum: 1 year."
 msgstr ""
 
@@ -5774,7 +5780,7 @@ msgstr ""
 msgid "Minimum notice"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:793
+#: src/components/views/ConversationView.ts:765
 msgid "Minutes"
 msgstr ""
 
@@ -5798,6 +5804,10 @@ msgstr ""
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 msgid "Moderation"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:149
+msgid "Modify & publish"
 msgstr ""
 
 #: src/components/views/EpubReaderView.ts:54
@@ -5878,17 +5888,17 @@ msgid "Mute thread"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:230
-#: src/components/views/ConversationView.ts:1119
+#: src/components/views/ConversationView.ts:1091
 msgid "Mute user"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:220
-#: src/components/views/ConversationView.ts:1117
+#: src/components/views/ConversationView.ts:1089
 msgid "Mute user privately"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:224
-#: src/components/views/ConversationView.ts:1119
+#: src/components/views/ConversationView.ts:1091
 msgid "Mute user publicly"
 msgstr ""
 
@@ -5946,7 +5956,7 @@ msgid "My Listings"
 msgstr ""
 
 #: src/addons/badges/BadgesView.ts:49
-#: src/shell/focusStage.ts:3872
+#: src/shell/focusStage.ts:3874
 msgid "Name"
 msgstr ""
 
@@ -5978,7 +5988,7 @@ msgstr ""
 msgid "Never transmitted over the internet"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:841
+#: src/components/notifications/NotificationItem.ts:849
 msgid "New activity in %s"
 msgstr ""
 
@@ -5990,7 +6000,7 @@ msgstr ""
 msgid "New calendar event"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:850
+#: src/components/notifications/NotificationItem.ts:858
 msgid "New comment on %s"
 msgstr ""
 
@@ -5998,7 +6008,7 @@ msgstr ""
 msgid "New event calendar"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:860
+#: src/components/notifications/NotificationItem.ts:868
 msgid "New feedback board ticket: %s"
 msgstr ""
 
@@ -6046,7 +6056,7 @@ msgstr ""
 msgid "New note"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:808
+#: src/components/notifications/NotificationItem.ts:816
 msgid "New post tagged #%s"
 msgstr ""
 
@@ -6111,7 +6121,7 @@ msgstr ""
 msgid "NIP-99 classified listings, browse, publish and manage your own."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:970
+#: src/components/views/ConversationView.ts:942
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
 msgstr ""
@@ -6285,7 +6295,7 @@ msgstr ""
 msgid "No messages from unknown users"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1248
+#: src/components/views/ConversationView.ts:1220
 msgid "No messages yet"
 msgstr ""
 
@@ -6409,6 +6419,10 @@ msgstr ""
 msgid "No spam DMs here"
 msgstr ""
 
+#: src/components/relays/RelayRedundancyModal.ts:223
+msgid "No suggestion available — please add relays manually in Settings."
+msgstr ""
+
 #: src/components/views/NotificationsView.ts:416
 msgid "No sus spam"
 msgstr ""
@@ -6484,6 +6498,10 @@ msgstr ""
 
 #: src/services/PostService.ts:857
 msgid "None of the selected relays support NIP-40 (expiration), the note may be stored permanently."
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:277
+msgid "None of the suggested relays is reachable right now — please add relays manually in Settings."
 msgstr ""
 
 #: src/components/views/AboutView.ts:159
@@ -6649,7 +6667,7 @@ msgstr ""
 msgid "Not reached: %s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:141
+#: src/components/notifications/NotificationItem.ts:149
 #: src/components/views/MessagesView.ts:678
 msgid "Not spam"
 msgstr ""
@@ -6842,6 +6860,14 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
+#: src/components/relays/RelayRedundancyModal.ts:137
+msgid "Only %s DM inbox relay(s) configured"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:127
+msgid "Only %s write relay(s) active"
+msgstr ""
+
 #: src/components/post/composerShared.ts:1357
 #: src/components/post/composerShared.ts:1381
 msgid "Only 50 tags permitted"
@@ -6895,8 +6921,8 @@ msgstr ""
 msgid "Open in Armada"
 msgstr ""
 
-#: src/shell/focusStage.ts:3208
-#: src/shell/focusStage.ts:4051
+#: src/shell/focusStage.ts:3210
+#: src/shell/focusStage.ts:4053
 msgid "Open navigation"
 msgstr ""
 
@@ -6920,9 +6946,9 @@ msgstr ""
 msgid "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 msgstr ""
 
-#: src/shell/focusStage.ts:4025
-#: src/shell/focusStage.ts:4150
-#: src/shell/focusStage.ts:4411
+#: src/shell/focusStage.ts:4027
+#: src/shell/focusStage.ts:4152
+#: src/shell/focusStage.ts:4413
 msgid "Open UI settings"
 msgstr ""
 
@@ -7199,7 +7225,7 @@ msgstr ""
 msgid "Please check your network connection and try again."
 msgstr ""
 
-#: src/components/modals/ZapModal.ts:66
+#: src/components/modals/ZapModal.ts:69
 #: src/services/ZapService.ts:216
 msgid "Please connect Lightning Wallet"
 msgstr ""
@@ -7224,7 +7250,7 @@ msgstr ""
 msgid "Please enter a title"
 msgstr ""
 
-#: src/components/modals/ZapModal.ts:276
+#: src/components/modals/ZapModal.ts:363
 msgid "Please enter a valid amount (min. 1 Sat)"
 msgstr ""
 
@@ -7245,6 +7271,7 @@ msgid "Please enter your private key (nsec)"
 msgstr ""
 
 #: src/lists/tribes.ts:3139
+#: src/services/relayRedundancy/index.ts:117
 msgid "Please log in first"
 msgstr ""
 
@@ -7395,7 +7422,7 @@ msgstr ""
 msgid "Post truncation enabled"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:803
+#: src/components/notifications/NotificationItem.ts:811
 msgid "posted a new article"
 msgstr ""
 
@@ -7675,6 +7702,10 @@ msgstr ""
 msgid "Published by"
 msgstr ""
 
+#: src/components/relays/RelayRedundancyModal.ts:133
+msgid "Published DM inbox list has only %s relay(s)"
+msgstr ""
+
 #: src/lists/tribes.ts:3266
 msgid "Published to relays"
 msgstr ""
@@ -7714,6 +7745,10 @@ msgstr ""
 msgid "Publishing the deletions failed: %s"
 msgstr ""
 
+#: src/components/relays/RelayRedundancyModal.ts:312
+msgid "Publishing the relay lists failed"
+msgstr ""
+
 #: src/lists/bookmarks.ts:5524
 #: src/lists/follows.ts:1875
 #: src/lists/mutes.ts:1588
@@ -7725,6 +7760,7 @@ msgstr ""
 #: src/addons/follow-packs/FollowPackManager.ts:910
 #: src/addons/marketplace/ListingEditorView.ts:724
 #: src/components/onboarding/AccountSetupWizard.ts:3063
+#: src/components/relays/RelayRedundancyModal.ts:189
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/components/views/VideoEditorView.ts:635
 msgid "Publishing..."
@@ -7867,7 +7903,11 @@ msgstr ""
 msgid "Re-sync messages"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:790
+#: src/components/relays/RelayRedundancyModal.ts:267
+msgid "reachable ✓"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:798
 msgid "reacted to your %s"
 msgstr ""
 
@@ -8008,12 +8048,20 @@ msgstr ""
 msgid "Relay list changed"
 msgstr ""
 
+#: src/components/relays/RelayRedundancyModal.ts:174
+msgid "Relay publishing didn't succeed — the change was rolled back."
+msgstr ""
+
 #: src/components/settings/RelaySettingsSection.ts:743
 msgid "Relay settings saved"
 msgstr ""
 
 #: src/components/settings/CacheSettingsSection.ts:125
 msgid "Relay Status"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:324
+msgid "Relay suggestion declined"
 msgstr ""
 
 #: src/addons/note-taking/NoteTakingView.ts:211
@@ -8032,6 +8080,10 @@ msgstr ""
 msgid "Relays"
 msgstr ""
 
+#: src/services/relayRedundancy/index.ts:274
+msgid "Relays added and published"
+msgstr ""
+
 #: src/components/modals/SyncConfirmationModal.ts:208
 msgid "Relays: %s item, not stored locally"
 msgid_plural "Relays: %s items, not stored locally"
@@ -8044,6 +8096,10 @@ msgstr ""
 
 #: src/components/views/ZapstoreAppView.ts:333
 msgid "Release Date"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:164
+msgid "Reliable functionality needs at least 2 write relays and a published DM inbox of at least 2 relays. Otherwise your content can become invisible and DMs may not reach you."
 msgstr ""
 
 #: src/shell/WebUpdateBannerWidget.ts:24
@@ -8189,8 +8245,8 @@ msgstr ""
 msgid "Rename Folder"
 msgstr ""
 
-#: src/shell/focusStage.ts:1919
-#: src/shell/focusStage.ts:2099
+#: src/shell/focusStage.ts:1921
+#: src/shell/focusStage.ts:2101
 msgid "Reorder"
 msgstr ""
 
@@ -8198,19 +8254,19 @@ msgstr ""
 msgid "Repeat"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:780
+#: src/components/notifications/NotificationItem.ts:788
 msgid "replied to %s that mentioned you"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:778
+#: src/components/notifications/NotificationItem.ts:786
 msgid "replied to your %s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:786
+#: src/components/notifications/NotificationItem.ts:794
 msgid "replied to your reaction"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:782
+#: src/components/notifications/NotificationItem.ts:790
 msgid "replied to your zap"
 msgstr ""
 
@@ -8243,7 +8299,7 @@ msgstr ""
 
 #: src/components/post/composerShared.ts:545
 #: src/components/ui/InteractionStatusLine.ts:364
-#: src/components/views/ConversationView.ts:1332
+#: src/components/views/ConversationView.ts:1304
 #: src/components/views/NewNoteView.ts:1267
 #: src/components/views/NewNoteView.ts:1283
 #: src/services/PostService.ts:540
@@ -8296,7 +8352,7 @@ msgstr ""
 msgid "Repost published successfully"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:788
+#: src/components/notifications/NotificationItem.ts:796
 msgid "reposted your %s"
 msgstr ""
 
@@ -8459,7 +8515,7 @@ msgstr ""
 #: src/components/relay-browser/RelayBrowser.ts:308
 #: src/components/system/OfflineOverlay.ts:50
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:103
-#: src/components/views/ConversationView.ts:1466
+#: src/components/views/ConversationView.ts:1438
 #: src/components/views/MessagesView.ts:1143
 msgid "Retry"
 msgstr ""
@@ -8472,7 +8528,7 @@ msgstr ""
 msgid "Revoke"
 msgstr ""
 
-#: src/shell/focusStage.ts:4106
+#: src/shell/focusStage.ts:4108
 msgid "Right"
 msgstr ""
 
@@ -8502,7 +8558,7 @@ msgstr ""
 #: src/components/settings/NotificationPrioritySection.ts:163
 #: src/lists/bookmarks.ts:3935
 #: src/lists/bookmarks.ts:4111
-#: src/shell/focusStage.ts:3877
+#: src/shell/focusStage.ts:3879
 msgid "Save"
 msgstr ""
 
@@ -8664,8 +8720,8 @@ msgstr ""
 msgid "Scheduling..."
 msgstr ""
 
-#: src/shell/focusStage.ts:1934
-#: src/shell/focusStage.ts:2101
+#: src/shell/focusStage.ts:1936
+#: src/shell/focusStage.ts:2103
 #: src/shell/focusStage.ts:633
 #: src/shell/focusStage.ts:640
 msgid "Scroll to top"
@@ -8875,7 +8931,7 @@ msgid "Seller"
 msgstr ""
 
 #: src/components/ui/note-rendering/ArticlePreviewRenderer.ts:335
-#: src/components/views/ConversationView.ts:281
+#: src/components/views/ConversationView.ts:282
 #: src/components/views/NewMessageView.ts:80
 msgid "Send"
 msgstr ""
@@ -8884,7 +8940,7 @@ msgstr ""
 msgid "Send a deletion request for %s? This broadcasts a NIP-09 request to relays and cannot be undone. Relays may or may not honor it."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1249
+#: src/components/views/ConversationView.ts:1221
 msgid "Send a message to start the conversation"
 msgstr ""
 
@@ -8905,7 +8961,7 @@ msgstr ""
 msgid "Sending request to %s (%s/%s)"
 msgstr ""
 
-#: src/components/modals/ZapModal.ts:150
+#: src/components/modals/ZapModal.ts:164
 #: src/components/views/NewMessageView.ts:81
 msgid "Sending..."
 msgstr ""
@@ -9003,8 +9059,8 @@ msgstr ""
 msgid "Setting up relays..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3723
-#: src/shell/focusStage.ts:3731
+#: src/shell/focusStage.ts:3725
+#: src/shell/focusStage.ts:3733
 #: src/shell/focusStage.ts:611
 #: src/shell/focusStage.ts:622
 msgid "Settings"
@@ -9181,7 +9237,7 @@ msgstr ""
 msgid "Shows the current prayer and the time left until the next one in the sidebar."
 msgstr ""
 
-#: src/shell/focusStage.ts:4128
+#: src/shell/focusStage.ts:4130
 msgid "Sidebar side"
 msgstr ""
 
@@ -9221,7 +9277,7 @@ msgstr ""
 msgid "Sign Out"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1416
+#: src/components/views/ConversationView.ts:1388
 msgid "Signer did not respond, message not sent"
 msgstr ""
 
@@ -9242,11 +9298,11 @@ msgstr ""
 msgid "Silences alerts for new messages from unknown senders. Stays on for 24 h, then turns off automatically."
 msgstr ""
 
-#: src/components/modals/ZapModal.ts:105
+#: src/components/modals/ZapModal.ts:109
 msgid "Silent Zap"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:794
+#: src/components/notifications/NotificationItem.ts:802
 msgid "silently zapped your %s"
 msgstr ""
 
@@ -9358,20 +9414,20 @@ msgstr ""
 msgid "Some Uploads Failed"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:872
+#: src/components/notifications/NotificationItem.ts:880
 msgid "Somebody committed to a dhikr"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:870
+#: src/components/notifications/NotificationItem.ts:878
 msgid "Somebody started a new dhikr"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:194
 #: src/components/notifications/NotificationItem.ts:202
+#: src/components/notifications/NotificationItem.ts:210
 msgid "Someone"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:830
+#: src/components/notifications/NotificationItem.ts:838
 msgid "Someone posted to %s"
 msgstr ""
 
@@ -9442,7 +9498,7 @@ msgstr ""
 msgid "Started %s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:814
+#: src/components/notifications/NotificationItem.ts:822
 msgid "started following you back!"
 msgstr ""
 
@@ -9461,7 +9517,7 @@ msgstr ""
 msgid "Status update"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:852
+#: src/components/notifications/NotificationItem.ts:860
 msgid "Status update for %s: %s"
 msgstr ""
 
@@ -9502,12 +9558,12 @@ msgstr ""
 msgid "Stop Key Signer & Logout"
 msgstr ""
 
-#: src/App.ts:1404
+#: src/App.ts:1421
 #: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:812
+#: src/components/notifications/NotificationItem.ts:820
 msgid "stopped following you back"
 msgstr ""
 
@@ -9562,7 +9618,7 @@ msgstr ""
 msgid "Subscribe to shared follow lists and follow curated groups in one go."
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:366
+#: src/components/notifications/NotificationItem.ts:374
 msgid "Subscribed to #%s"
 msgstr ""
 
@@ -9578,6 +9634,14 @@ msgstr[1] ""
 
 #: src/components/onboarding/AccountSetupWizard.ts:2398
 msgid "Suggest more usernames"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:154
+msgid "Suggested changes to your existing relays (checked for availability):"
+msgstr ""
+
+#: src/components/relays/RelayRedundancyModal.ts:157
+msgid "Suggested free relays (checked for availability):"
 msgstr ""
 
 #: src/addons/marketplace/ListingEditorView.ts:316
@@ -9727,7 +9791,7 @@ msgstr ""
 msgid "Tagged users:"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:866
+#: src/components/notifications/NotificationItem.ts:874
 msgid "tagged you in an image"
 msgstr ""
 
@@ -9798,7 +9862,7 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:836
+#: src/components/notifications/NotificationItem.ts:844
 msgid "the Armada community \"%s\""
 msgstr ""
 
@@ -9858,15 +9922,15 @@ msgstr ""
 msgid "The host received your booking as a private message. Add it to your calendar so you don't forget:"
 msgstr ""
 
-#: src/shell/focusStage.ts:2141
+#: src/shell/focusStage.ts:2143
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:820
+#: src/components/notifications/NotificationItem.ts:828
 msgid "the Nostrord group \"%s\""
 msgstr ""
 
-#: src/shell/focusStage.ts:2139
+#: src/shell/focusStage.ts:2141
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr ""
 
@@ -9874,7 +9938,7 @@ msgstr ""
 msgid "The response could not be published, no relay accepted it"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:846
+#: src/components/notifications/NotificationItem.ts:854
 msgid "the ticket \"%s\""
 msgstr ""
 
@@ -9938,6 +10002,10 @@ msgstr ""
 msgid "They sell your data"
 msgstr ""
 
+#: src/components/relays/RelayRedundancyModal.ts:160
+msgid "Thin relay setup detected"
+msgstr ""
+
 #: src/components/views/AboutView.ts:225
 msgid "Third country notice:"
 msgstr ""
@@ -9988,7 +10056,7 @@ msgstr ""
 msgid "This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. Use these buttons to control how the list stays synced across those three."
 msgstr ""
 
-#: src/shell/focusStage.ts:2142
+#: src/shell/focusStage.ts:2144
 msgid "This object can’t be hidden."
 msgstr ""
 
@@ -10139,7 +10207,7 @@ msgstr ""
 msgid "Time to fill your timeline with interesting content. Browse the packs below and follow the people that interest you."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:792
+#: src/components/views/ConversationView.ts:764
 msgid "Time unit"
 msgstr ""
 
@@ -10209,16 +10277,15 @@ msgstr ""
 msgid "To"
 msgstr ""
 
-#: src/addons/feedback-board/feedbackBoardNotify.ts:149
 #: src/addons/feedback-board/FeedbackBoardService.ts:608
 msgid "To Do"
 msgstr ""
 
-#: src/shell/focusStage.ts:3140
+#: src/shell/focusStage.ts:3142
 msgid "To move a circle to another position or unload it from memory, hover over the circle. The hide and move buttons appear."
 msgstr ""
 
-#: src/shell/focusStage.ts:3137
+#: src/shell/focusStage.ts:3139
 msgid "To move a circle to another position or unload it from memory, long-press the circle. The hide and move buttons will appear."
 msgstr ""
 
@@ -10323,11 +10390,11 @@ msgstr ""
 msgid "Type @ to search your follows"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:278
+#: src/components/views/ConversationView.ts:279
 msgid "Type a message..."
 msgstr ""
 
-#: src/shell/focusStage.ts:4024
+#: src/shell/focusStage.ts:4026
 msgid "UI settings"
 msgstr ""
 
@@ -10455,12 +10522,12 @@ msgstr ""
 msgid "Unsubscribe"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:359
+#: src/components/notifications/NotificationItem.ts:367
 #: src/components/search/SearchResultsView.ts:200
 msgid "Unsubscribe from #%s"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:356
+#: src/components/notifications/NotificationItem.ts:364
 msgid "Unsubscribed from #%s"
 msgstr ""
 
@@ -10754,7 +10821,7 @@ msgstr ""
 msgid "Visit <a href=\"https://follows.nostr.com/\" target=\"_blank\">follows.nostr.com</a> in your browser"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:801
+#: src/components/notifications/NotificationItem.ts:809
 msgid "voted on your poll"
 msgstr ""
 
@@ -10853,7 +10920,7 @@ msgstr ""
 msgid "Weekly availability"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:796
+#: src/components/views/ConversationView.ts:768
 msgid "Weeks"
 msgstr ""
 
@@ -10869,7 +10936,7 @@ msgstr ""
 msgid "What this badge represents…"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:62
+#: src/components/views/WhatsNewView.ts:70
 #: src/shell/focusDomains.ts:993
 msgid "What's New"
 msgstr ""
@@ -10938,7 +11005,6 @@ msgstr ""
 msgid "Withdraw Ticket"
 msgstr ""
 
-#: src/addons/feedback-board/feedbackBoardNotify.ts:155
 #: src/addons/feedback-board/FeedbackBoardService.ts:614
 #: src/addons/feedback-board/FeedbackBoardView.ts:361
 #: src/addons/feedback-board/FeedbackBoardView.ts:383
@@ -10951,12 +11017,12 @@ msgstr ""
 msgid "Word Filter"
 msgstr ""
 
-#: src/shell/focusStage.ts:3793
+#: src/shell/focusStage.ts:3795
 msgid "Workspace"
 msgstr ""
 
-#: src/shell/focusStage.ts:3873
-#: src/shell/focusStage.ts:3915
+#: src/shell/focusStage.ts:3875
+#: src/shell/focusStage.ts:3917
 msgid "Workspace name"
 msgstr ""
 
@@ -11003,7 +11069,7 @@ msgid "Write your thoughts about this highlight (optional)…"
 msgstr ""
 
 #: src/components/onboarding/AccountSetupWizard.ts:1675
-#: src/components/views/ConversationView.ts:969
+#: src/components/views/ConversationView.ts:941
 #: src/components/views/NewNoteView.ts:1106
 msgid "Yes"
 msgstr ""
@@ -11085,8 +11151,8 @@ msgstr ""
 msgid "You own your identity. No company can ban you or delete your account."
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:829
-#: src/components/notifications/NotificationItem.ts:838
+#: src/components/notifications/NotificationItem.ts:837
+#: src/components/notifications/NotificationItem.ts:846
 msgid "You posted to %s"
 msgstr ""
 
@@ -11245,8 +11311,8 @@ msgstr ""
 msgid "YouTube video player"
 msgstr ""
 
-#: src/components/modals/ZapModal.ts:149
-#: src/components/modals/ZapModal.ts:73
+#: src/components/modals/ZapModal.ts:163
+#: src/components/modals/ZapModal.ts:76
 #: src/components/ui/InteractionStatusLine.ts:369
 msgid "Zap"
 msgstr ""
@@ -11284,7 +11350,7 @@ msgstr ""
 msgid "Zap timeout - please try again"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:795
+#: src/components/notifications/NotificationItem.ts:803
 msgid "zapped your %s"
 msgstr ""
 
@@ -11366,282 +11432,282 @@ msgctxt "note-taking"
 msgid "Notes"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:715
+#: src/components/notifications/NotificationItem.ts:723
 msgctxt "notif-acc"
 msgid "3D object"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:685
-msgctxt "notif-acc"
-msgid "app on Zapstore"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:669
-msgctxt "notif-acc"
-msgid "article"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:707
-msgctxt "notif-acc"
-msgid "badge"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:677
-msgctxt "notif-acc"
-msgid "bookmark list"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:673
-msgctxt "notif-acc"
-msgid "collection"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:667
-msgctxt "notif-acc"
-msgid "comment"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:711
-msgctxt "notif-acc"
-msgid "community"
 msgstr ""
 
 #: src/components/notifications/NotificationItem.ts:693
 msgctxt "notif-acc"
-msgid "emoji pack"
+msgid "app on Zapstore"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:751
+#: src/components/notifications/NotificationItem.ts:677
 msgctxt "notif-acc"
-msgid "event"
+msgid "article"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:723
+#: src/components/notifications/NotificationItem.ts:715
 msgctxt "notif-acc"
-msgid "file"
+msgid "badge"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:689
+#: src/components/notifications/NotificationItem.ts:685
 msgctxt "notif-acc"
-msgid "follow pack"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:743
-msgctxt "notif-acc"
-msgid "git issue"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:735
-msgctxt "notif-acc"
-msgid "git patch"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:705
-msgctxt "notif-acc"
-msgid "git repository"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:747
-msgctxt "notif-acc"
-msgid "git status update"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:731
-msgctxt "notif-acc"
-msgid "group chat message"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:699
-msgctxt "notif-acc"
-msgid "listing"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:697
-msgctxt "notif-acc"
-msgid "live stream"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:749
-msgctxt "notif-acc"
-msgid "note"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:725
-msgctxt "notif-acc"
-msgid "picture"
+msgid "bookmark list"
 msgstr ""
 
 #: src/components/notifications/NotificationItem.ts:681
 msgctxt "notif-acc"
-msgid "podcast episode"
+msgid "collection"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:665
+#: src/components/notifications/NotificationItem.ts:675
 msgctxt "notif-acc"
-msgid "poll"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:739
-msgctxt "notif-acc"
-msgid "pull request"
+msgid "comment"
 msgstr ""
 
 #: src/components/notifications/NotificationItem.ts:719
 msgctxt "notif-acc"
-msgid "reaction"
-msgstr ""
-
-#: src/components/notifications/NotificationItem.ts:727
-msgctxt "notif-acc"
-msgid "video"
+msgid "community"
 msgstr ""
 
 #: src/components/notifications/NotificationItem.ts:701
 msgctxt "notif-acc"
+msgid "emoji pack"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:759
+msgctxt "notif-acc"
+msgid "event"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:731
+msgctxt "notif-acc"
+msgid "file"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:697
+msgctxt "notif-acc"
+msgid "follow pack"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:751
+msgctxt "notif-acc"
+msgid "git issue"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:743
+msgctxt "notif-acc"
+msgid "git patch"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:713
+msgctxt "notif-acc"
+msgid "git repository"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:755
+msgctxt "notif-acc"
+msgid "git status update"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:739
+msgctxt "notif-acc"
+msgid "group chat message"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:707
+msgctxt "notif-acc"
+msgid "listing"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:705
+msgctxt "notif-acc"
+msgid "live stream"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:757
+msgctxt "notif-acc"
+msgid "note"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:733
+msgctxt "notif-acc"
+msgid "picture"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:689
+msgctxt "notif-acc"
+msgid "podcast episode"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:673
+msgctxt "notif-acc"
+msgid "poll"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:747
+msgctxt "notif-acc"
+msgid "pull request"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:727
+msgctxt "notif-acc"
+msgid "reaction"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:735
+msgctxt "notif-acc"
+msgid "video"
+msgstr ""
+
+#: src/components/notifications/NotificationItem.ts:709
+msgctxt "notif-acc"
 msgid "website"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:721
+#: src/components/notifications/NotificationItem.ts:729
 msgctxt "notif-acc"
 msgid "zap"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:714
+#: src/components/notifications/NotificationItem.ts:722
 msgctxt "notif-dat"
 msgid "3D object"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:684
+#: src/components/notifications/NotificationItem.ts:692
 msgctxt "notif-dat"
 msgid "app on Zapstore"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:669
+#: src/components/notifications/NotificationItem.ts:677
 msgctxt "notif-dat"
 msgid "article"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:707
+#: src/components/notifications/NotificationItem.ts:715
 msgctxt "notif-dat"
 msgid "badge"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:676
+#: src/components/notifications/NotificationItem.ts:684
 msgctxt "notif-dat"
 msgid "bookmark list"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:672
+#: src/components/notifications/NotificationItem.ts:680
 msgctxt "notif-dat"
 msgid "collection"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:667
+#: src/components/notifications/NotificationItem.ts:675
 msgctxt "notif-dat"
 msgid "comment"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:710
+#: src/components/notifications/NotificationItem.ts:718
 msgctxt "notif-dat"
 msgid "community"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:692
+#: src/components/notifications/NotificationItem.ts:700
 msgctxt "notif-dat"
 msgid "emoji pack"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:751
+#: src/components/notifications/NotificationItem.ts:759
 msgctxt "notif-dat"
 msgid "event"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:723
+#: src/components/notifications/NotificationItem.ts:731
 msgctxt "notif-dat"
 msgid "file"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:688
+#: src/components/notifications/NotificationItem.ts:696
 msgctxt "notif-dat"
 msgid "follow pack"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:742
+#: src/components/notifications/NotificationItem.ts:750
 msgctxt "notif-dat"
 msgid "git issue"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:734
+#: src/components/notifications/NotificationItem.ts:742
 msgctxt "notif-dat"
 msgid "git patch"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:704
+#: src/components/notifications/NotificationItem.ts:712
 msgctxt "notif-dat"
 msgid "git repository"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:746
+#: src/components/notifications/NotificationItem.ts:754
 msgctxt "notif-dat"
 msgid "git status update"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:730
+#: src/components/notifications/NotificationItem.ts:738
 msgctxt "notif-dat"
 msgid "group chat message"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:699
+#: src/components/notifications/NotificationItem.ts:707
 msgctxt "notif-dat"
 msgid "listing"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:696
+#: src/components/notifications/NotificationItem.ts:704
 msgctxt "notif-dat"
 msgid "live stream"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:749
+#: src/components/notifications/NotificationItem.ts:757
 msgctxt "notif-dat"
 msgid "note"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:725
+#: src/components/notifications/NotificationItem.ts:733
 msgctxt "notif-dat"
 msgid "picture"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:680
+#: src/components/notifications/NotificationItem.ts:688
 msgctxt "notif-dat"
 msgid "podcast episode"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:665
+#: src/components/notifications/NotificationItem.ts:673
 msgctxt "notif-dat"
 msgid "poll"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:738
+#: src/components/notifications/NotificationItem.ts:746
 msgctxt "notif-dat"
 msgid "pull request"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:718
+#: src/components/notifications/NotificationItem.ts:726
 msgctxt "notif-dat"
 msgid "reaction"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:727
+#: src/components/notifications/NotificationItem.ts:735
 msgctxt "notif-dat"
 msgid "video"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:701
+#: src/components/notifications/NotificationItem.ts:709
 msgctxt "notif-dat"
 msgid "website"
 msgstr ""
 
-#: src/components/notifications/NotificationItem.ts:721
+#: src/components/notifications/NotificationItem.ts:729
 msgctxt "notif-dat"
 msgid "zap"
 msgstr ""

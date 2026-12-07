@@ -20,6 +20,11 @@ import { OfflineOverlay } from './components/system/OfflineOverlay';
 import { CollapsibleManager } from './components/ui/note-features/CollapsibleManager';
 import { TextSelectionToolbar } from './components/ui/TextSelectionToolbar';
 import { RelayConsentModal } from './components/relays/RelayConsentModal';
+import { RelayRedundancyModal } from './components/relays/RelayRedundancyModal';
+import {
+  initRelayRedundancy,
+  isRelayRedundancyEnabled,
+} from './services/relayRedundancy';
 import { RelayConfig } from './services/RelayConfig';
 import { FontSizeService } from './services/FontSizeService';
 import { ThemeService } from './services/ThemeService';
@@ -138,6 +143,18 @@ export class App {
     // app's lifetime; reset() drops the listener for clean re-init.
     RelayConsentModal.reset();
     RelayConsentModal.getInstance();
+
+    // Relay-Redundancy Guard (Rißleinen, docs/todos/relay-redundancy-guard.md):
+    // fires ONLY on write<2 / published-inbox<2 (read side is aggregator-
+    // covered). Entire feature behind one kill-switch flag inside the
+    // facade; no timers — event-driven only. The modal lives here like
+    // RelayConsentModal (component layer) and is inert while the flag
+    // is off (its trigger event is never emitted).
+    initRelayRedundancy();
+    if (isRelayRedundancyEnabled()) {
+      RelayRedundancyModal.reset();
+      RelayRedundancyModal.getInstance();
+    }
 
     // Offline publish queue (M6.1): must exist before any publish can fail —
     // listens for `publish:failed-all` and persists signed events for retry.

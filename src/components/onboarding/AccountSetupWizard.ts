@@ -28,6 +28,9 @@ import {
 } from '../../services/PerAccountLocalStorage';
 import { ImageUploader } from '../profile/ImageUploader';
 import { ToastService } from '../../services/ToastService';
+import { RELAY_POOL } from '../../services/relayRedundancy/relayPool';
+import { probeRelayReachability } from '../../services/RelayHealthMonitor';
+import { shuffle } from '../../helpers/shuffle';
 import { UserProfileService } from '../../services/UserProfileService';
 import type { SettingsModuleApi } from '../../modules/settings/contracts';
 import type { RelayInfo, RelayType } from '../../services/RelayConfig';
@@ -1254,20 +1257,32 @@ function generateRandomAvatars(count: number): string[] {
 // reliability metrics. nos.lol, relay.primal.net and nostr.oxtr.dev are large,
 // high-uptime general relays (verified to serve reads + accept writes for new
 // accounts).
-// Onboarding starter write-set (user-changeable in Settings → Relays).
-// Only live, general-purpose relays — never aggregator-layer URLs that
-// the app connects programmatically (oxtr.dev was dropped: dead relay).
-const DEFAULT_CONTENT_RELAYS: string[] = [
-  'wss://nos.lol',
-  'wss://relay.primal.net',
-];
+// Onboarding relay defaults come from THE central relay pool
+// (src/services/relayRedundancy/relayPool.ts — one pool for wizard +
+// redundancy guard, user decision 2026-12-07). No hard-coded relay URLs
+// here anymore. Seeding strategy:
+// 1. Synchronous fallback = first 2 pool entries (content, read+write)
+//    + the approved nip40 inbox pair — live-probed at review time, so a
+//    fresh account always has a sane set even if the live check below
+//    never completes (user faster than the probe / offline).
+// 2. A short live check (probeRelayReachability) upgrades the selection to
+//    a RANDOM pair among the REACHABLE relays (user decision 2026-12-07 —
+//    fresh accounts start on different relays, no herding onto the same
+//    two; the guard modal also shuffles). Relays stay in the pool despite
+//    temporary downtime; the check runs fresh on every wizard start.
 
-// NIP-17 DM inbox relays, hard-coded for every new account. Both relays
-// support NIP-40 (expiration) so disappearing-DMs work out of the box. Users
-// can change these later under Settings → Relays.
-const INBOX_RELAYS: string[] = [
-  'wss://relay.0xchat.com',
-  'wss://auth.nostr1.com',
+/** Static fallback: first 2 pool entries as content relays. */
+const FALLBACK_CONTENT_RELAYS: string[] = RELAY_POOL.slice(0, 2).map(
+  entry => entry.url
+);
+
+/** Static fallback inbox: the APPROVED default pair (2026-12-07, replaces
+ *  the dead relay.0xchat.com + auth-gated auth.nostr1.com). Both are
+ *  RELAY_POOL members (nip40-capable) — the pool stays the source of
+ *  truth for what MAY be seeded; this pins exactly what WAS approved. */
+const FALLBACK_INBOX_RELAYS: string[] = [
+  'wss://relay.primal.net',
+  'wss://offchain.pub',
 ];
 
 function generateRandomUsername(): string {
@@ -1366,14 +1381,71 @@ export class AccountSetupWizard {
 
     // Relays are no longer a wizard step — most beginners can't judge which
     // relay does what. Seed sensible defaults (changeable later in Settings):
-    // mainstream content relays as read/write + the hard-coded NIP-17 DM
-    // inbox relays (INBOX_RELAYS).
-    this.selectedRelays = DEFAULT_CONTENT_RELAYS.map(url => ({
+    // static pool fallback as read/write content relays + nip40-capable pool
+    // relays as the NIP-17 DM inbox. A live pool check (below) then upgrades
+    // the selection to relays that are reachable RIGHT NOW.
+    this.selectedRelays = FALLBACK_CONTENT_RELAYS.map(url => ({
       url,
       read: true,
       write: true,
     }));
-    this.inboxRelays = INBOX_RELAYS.map(url => ({ url, selected: true }));
+    this.inboxRelays = FALLBACK_INBOX_RELAYS.map(url => ({
+      url,
+      selected: true,
+    }));
+    void this.upgradeRelayDefaultsViaLiveCheck();
+  }
+
+  /**
+   * Live-check the relay pool (before the defaults get used at finish):
+   * replaces the static fallback with a RANDOM pair among the REACHABLE
+   * pool relays (user decision 2026-12-07, no herding) — content 2 of the
+   * reachable entries, inbox 2 of the reachable nip40-capable entries. Only fires while the selection is
+   * still exactly the static fallback (restoreProgress may have brought
+   * back a user-relevant saved state we must not clobber). Fire-and-
+   * forget: the fallback set is live-probed at pool review time, so a
+   * probe that never completes (offline) still leaves a sane set.
+   */
+  private async upgradeRelayDefaultsViaLiveCheck(): Promise<void> {
+    const results = await probeRelayReachability(
+      RELAY_POOL.map(entry => entry.url)
+    );
+    // Offline / all unreachable → reachableUrls empty → nothing applied,
+    // the static fallback (live-probed at pool review time) stays.
+    const isStillFallback =
+      this.selectedRelays.length === FALLBACK_CONTENT_RELAYS.length &&
+      this.selectedRelays.every(
+        (relay, index) => relay.url === FALLBACK_CONTENT_RELAYS[index]
+      ) &&
+      this.inboxRelays.length === FALLBACK_INBOX_RELAYS.length &&
+      this.inboxRelays.every(
+        (relay, index) => relay.url === FALLBACK_INBOX_RELAYS[index]
+      );
+    if (!isStillFallback) return;
+
+    const reachableUrls = RELAY_POOL.map(entry => entry.url).filter(url =>
+      results.get(url)
+    );
+    // Random among the REACHABLE relays (user decision 2026-12-07): every
+    // fresh account starts on a different pair — no herding onto the same
+    // two relays, the pool stays diversified. Priority order deliberately
+    // does NOT apply here (only the guard modal keeps priority).
+    const content = shuffle(reachableUrls).slice(0, 2);
+    const inbox = shuffle(
+      RELAY_POOL.filter(
+        entry => entry.supportsNip40 && reachableUrls.includes(entry.url)
+      ).map(entry => entry.url)
+    ).slice(0, 2);
+    if (content.length === 2) {
+      this.selectedRelays = content.map(url => ({
+        url,
+        read: true,
+        write: true,
+      }));
+    }
+    if (inbox.length === 2) {
+      this.inboxRelays = inbox.map(url => ({ url, selected: true }));
+    }
   }
 
   /**
@@ -2552,14 +2624,22 @@ IMPORTANT:
 
         // Static info box: tells the user which DM inbox relays they start
         // with, and that these are changeable later. Replaces the previous
-        // dynamic faith-based relay preview.
+        // dynamic faith-based relay preview. Hosts come from the current
+        // selection (pool fallback or live-upgraded) — never hard-coded.
+        const inboxHosts = this.inboxRelays.map(relay =>
+          relay.url.replace(/^wss?:\/\//, '').replace(/\/+$/, '')
+        );
         const inboxInfo = document.createElement('div');
         inboxInfo.className = 'wizard-info-box wizard-inbox-info';
         inboxInfo.innerHTML = `
           <strong>${_('Your DM inbox relays')}</strong>
           <p>
-            <span class="wizard-inbox-info__relay">relay.0xchat.com</span>
-            <span class="wizard-inbox-info__relay">auth.nostr1.com</span>
+            ${inboxHosts
+              .map(
+                host =>
+                  `<span class="wizard-inbox-info__relay">${escapeHtml(host)}</span>`
+              )
+              .join('')}
           </p>
           <p class="wizard-inbox-info__note">${_('Changeable anytime under Settings &rarr; Relays.')}</p>
         `;
@@ -3162,6 +3242,14 @@ IMPORTANT:
       this.clearProgress();
 
       ToastService.show(_('Profile published!'), 'success');
+
+      // Relay-Redundancy Guard net: wizard publishes may have gone to
+      // still-connecting relays — re-evaluate now (suppressed while the
+      // wizard was open; this is its post-finish settle point).
+      const { noteRelaySetChanged } = await import(
+        '../../services/relayRedundancy'
+      );
+      noteRelaySetChanged();
 
       this.destroy();
       this.router.navigate('/');

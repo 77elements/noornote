@@ -60,6 +60,13 @@ export class RelayConfig {
    * on the FIRST focus-enter, not at login — silent SV.) */
   private relaySyncArmed = false;
   private pendingConsent: RelayConsentPayload | null = null;
+  /** What the NETWORK last said is published for us (kind 10002 write
+   * count / kind 10050 inbox count) — the Relay-Redundancy Guard's
+   * reachability signal. Undefined = never seen a list for that kind. */
+  private lastRemotePublishedCounts: {
+    write?: number;
+    inbox?: number;
+  } = {};
 
   private constructor() {
     this.eventBus = TypedEventBus.getInstance();
@@ -643,6 +650,20 @@ export class RelayConfig {
         orchestrator.fetchDMRelayList(pubkey, bootstrapRelays),
       ]);
 
+      // Record what the NETWORK says is published (the Relay-Redundancy
+      // Guard's reachability signal — others resolve us via these lists,
+      // regardless of what this device has configured).
+      if (relayResult || inboxResult) {
+        if (relayResult) {
+          this.lastRemotePublishedCounts.write = relayResult.relays.filter(
+            relay => relay.types.includes('write')
+          ).length;
+        }
+        if (inboxResult) {
+          this.lastRemotePublishedCounts.inbox = inboxResult.relays.length;
+        }
+      }
+
       const parts: string[] = [];
       let newRelayTimestamp: number | undefined;
       let newInboxTimestamp: number | undefined;
@@ -758,10 +779,20 @@ export class RelayConfig {
       }
     } catch (error) {
       console.debug('[RelayConfig] Background sync failed:', error);
+    } finally {
+      // One sync pass done (merged, consent-stashed, no-data or failed) —
+      // the Relay-Redundancy Guard re-evaluates here; its freshest picture
+      // of config + remote state.
+      this.eventBus.emit('relays:sync-settled');
     }
   }
 
   // ========== Relay-List-Consent (no silent overwrite) ==========
+
+  /** Last remote-published counts seen by syncFromRelays (guard signal). */
+  public getPublishedRelayCounts(): { write?: number; inbox?: number } {
+    return this.lastRemotePublishedCounts;
+  }
 
   /** Stashed newest remote lists awaiting the user's decision. */
   public getPendingRelayConsent(): RelayConsentPayload | null {

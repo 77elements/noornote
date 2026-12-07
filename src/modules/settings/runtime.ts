@@ -46,6 +46,9 @@ export class SettingsRuntime implements ModuleRuntime<SettingsModuleApi> {
         rlo?.publishRelayList(relays, event) ?? Promise.resolve(),
       relayInfosToTags: relays => RloCls?.relayInfosToTags(relays) ?? [],
       getRelayHealthMetrics: url => hm?.getMetrics(url) ?? null,
+      probeRelayHealth: urls =>
+        hm?.probeRelayReachability(urls) ??
+        Promise.resolve(new Map(urls.map(url => [url, false]))),
       getHealthSummary: () =>
         hm?.getHealthSummary() ??
         Promise.resolve({ healthy: 0, total: 0, warnings: [] }),
