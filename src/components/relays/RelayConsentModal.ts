@@ -67,9 +67,22 @@ export class RelayConsentModal {
     const localRelays = showInbox
       ? localAll.filter(r => r.types.includes('inbox'))
       : localAll.filter(r => r.types.some(t => t !== 'inbox'));
+    // NIP-65 (kind 10002) has NO inbox concept — inbox roles live in the
+    // separate kind-10050 list, and the adopt path applies BOTH lists
+    // together (applyRemoteRelayLists). So the remote column must show
+    // the inbox flags merged in (display copy only) — otherwise the two
+    // columns look contradictory while the underlying data is not (the
+    // stale-red-dot lesson: display must reflect what will be applied).
+    const adoptInboxUrls = new Set(
+      (consent.inboxList?.relays ?? []).map(r => r.url)
+    );
     const remoteRelays = showInbox
       ? (consent.inboxList?.relays ?? [])
-      : (consent.relayList?.relays ?? []);
+      : (consent.relayList?.relays ?? []).map(r =>
+          adoptInboxUrls.has(r.url) && !r.types.includes('inbox')
+            ? { ...r, types: [...r.types, 'inbox' as const] }
+            : r
+        );
 
     this.modalService.show({
       title: _('Relay list changed'),
