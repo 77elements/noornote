@@ -24,7 +24,7 @@ interface WhatsNewCategory {
 /** The big feature of the CURRENT release - promotional tone. */
 // i18n-ok (release marketing text, English only)
 const HIGHLIGHT =
-  'Richer conversations: the DM composer now handles media uploads, emojis and GIFs, and zap comments get their own emoji picker too.';
+  'Relay guard: NoorNote now checks your relay set for thin spots (a real safety net for beginners), then watches your configured relays live every 30 minutes. If one goes dark, it suggests a replacement you can apply with a single click - before your notes and DMs silently fail.';
 
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
@@ -32,23 +32,22 @@ const RELEASE: {
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '2.0.5',
+  version: '2.0.6',
   date: 'December 2026',
   categories: [
     {
       title: 'New', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'The DM composer now has media upload, an emoji picker and a GIF picker.',
-        'Zap comments got an emoji picker too: click the smiley in the zap dialog and your emoji lands right in the comment.',
+        'Relay guard: first it checks your relay set for thin spots - fewer than 2 write or DM inbox relays means publishing and DM delivery have no redundancy (especially helpful for beginners). It suggests curated relays you can add with one click.',
+        'Relay live check (beta): your configured relays are probed every 30 minutes in the background. If relays become unreachable, the guard proposes fixes; a relay dead for 7 days in a row gets a replacement suggestion. (Toggle in Relay Settings, on by default.)',
       ],
     },
     {
       title: 'Fixes', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Zap comments are visible again in the zap pills. Comment-less zaps stay clean (just avatar and amount).',
-        'Fixed a horizontal scrollbar that could appear in DM conversations.',
-        'Feedback Board notifications now arrive as regular app notifications instead of DMs.',
-        'Follow Packs received the v2 design refresh.',
+        'The onboarding wizard applies the same principle: it finishes with verified, reachable relay sets.',
+        'Steadier wizard navigation: one URL per step, labeled Back/Next buttons and corrected follow pack handling.',
+        'The relay consent dialog shows your DM inbox relays correctly.',
       ],
     },
   ],
