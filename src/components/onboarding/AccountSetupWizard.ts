@@ -1287,6 +1287,26 @@ function generateRandomUsername(): string {
   return `${adj}${noun}`;
 }
 
+/**
+ * `/setup/:step` URL param → 0-based wizard step index (docs/todos/
+ * wizard-step-urls.md). Pure + exported for tests.
+ *
+ * - `undefined` (bare `/setup`) or malformed → null (caller decides)
+ * - `step1` → 0, `step2` → 1 …
+ * - Out-of-range steps clamp to the LAST step (defensive: progress saved
+ *   on a platform with more steps, opened on one with fewer)
+ */
+export function parseWizardStepParam(
+  urlStep: string | undefined,
+  totalSteps: number
+): number | null {
+  const match = /^step(\d+)$/.exec(urlStep ?? '');
+  if (!match) return null;
+  const index = parseInt(match[1]!, 10) - 1;
+  if (index < 0) return null;
+  return Math.min(index, totalSteps - 1);
+}
+
 export class AccountSetupWizard {
   private router: Router;
   private _profileApi?: ProfileModuleApi | null;
@@ -1325,6 +1345,12 @@ export class AccountSetupWizard {
   private container: HTMLElement | null = null;
   /** The original #app content (MainLayout), hidden during wizard */
   private originalAppContent: HTMLElement[] = [];
+  /** The one wizard instance currently mounted (back/forward remounts
+   *  profile-setup — show() tears the old instance down first). */
+  private static activeInstance: AccountSetupWizard | null = null;
+  /** window 'router:view-changed' listener — destroys the wizard when the
+   *  routed view leaves setup-view (docs/todos/wizard-step-urls.md). */
+  private routeLeaveListener: ((event: Event) => void) | null = null;
 
   constructor() {
     this.router = Router.getInstance();
@@ -1449,11 +1475,21 @@ export class AccountSetupWizard {
   }
 
   /**
-   * Show the wizard fullscreen, hiding the main app layout
+   * Show the wizard fullscreen, hiding the main app layout.
+   *
+   * @param urlStep the `/setup/:step` URL param — one URL per step
+   * (docs/todos/wizard-step-urls.md). Absent (bare `/setup`) = step 1.
+   * Deep links clamp to the saved progress: a later step has no state yet,
+   * so a fresh account always lands on step 1.
    */
-  public show(): void {
+  public show(urlStep?: string): void {
     const app = document.getElementById('app');
     if (!app) return;
+
+    // Remount guard: browser back/forward re-dispatches profile-setup while
+    // the previous instance is still in the DOM — tear it down first.
+    AccountSetupWizard.activeInstance?.destroy();
+    AccountSetupWizard.activeInstance = this;
 
     // Hide all existing app children (MainLayout etc.)
     this.originalAppContent = Array.from(app.children) as HTMLElement[];
@@ -1464,7 +1500,31 @@ export class AccountSetupWizard {
     this.container.className = 'wizard-fullscreen';
     app.appendChild(this.container);
 
+    // Route-leave guard: when the routed view leaves setup-view (browser
+    // back past step 1, or any other navigation), the fullscreen overlay
+    // must not linger — destroy like Cancel would.
+    this.routeLeaveListener = (event: Event): void => {
+      const view = (event as CustomEvent<{ view: string }>).detail?.view;
+      if (view && view !== 'setup-view') this.destroy();
+    };
+    window.addEventListener('router:view-changed', this.routeLeaveListener);
+
     this.restoreProgress();
+
+    const urlIndex = parseWizardStepParam(urlStep, this.steps.length);
+    if (urlIndex !== null) {
+      // Deep link: clamp to the saved progress (walk-back is fine, skip
+      // ahead is not — the later steps have no state yet).
+      this.currentStepIndex = Math.min(urlIndex, this.currentStepIndex);
+    } else {
+      // Bare `/setup` means step 1.
+      this.currentStepIndex = 0;
+    }
+
+    // Canonicalize the URL to the step actually shown (replace, no new
+    // history entry — same pattern as the note-URL canonicalization).
+    this.syncStepUrl(true);
+
     this.renderCurrentStep();
   }
 
@@ -1472,6 +1532,17 @@ export class AccountSetupWizard {
    * Remove wizard and restore main app layout
    */
   private destroy(): void {
+    if (AccountSetupWizard.activeInstance === this) {
+      AccountSetupWizard.activeInstance = null;
+    }
+    if (this.routeLeaveListener) {
+      window.removeEventListener(
+        'router:view-changed',
+        this.routeLeaveListener
+      );
+      this.routeLeaveListener = null;
+    }
+
     this.avatarUploader?.cleanup();
     this.avatarUploader = null;
 
@@ -1655,6 +1726,8 @@ export class AccountSetupWizard {
     if (this.currentStepIndex < this.steps.length - 1) {
       this.currentStepIndex++;
       this.saveProgress();
+      // Forward: real history entry (browser Back walks the steps).
+      this.syncStepUrl();
       this.renderCurrentStep();
     }
   }
@@ -1665,7 +1738,28 @@ export class AccountSetupWizard {
     if (this.currentStepIndex > 0) {
       this.currentStepIndex--;
       this.saveProgress();
+      // Backward: replace in place — otherwise Next/Prev ping-pong piles
+      // up duplicate step entries; the forward entries are already real.
+      this.syncStepUrl(true);
       this.renderCurrentStep();
+    }
+  }
+
+  /**
+   * Mirror the current step into the URL (docs/todos/wizard-step-urls.md).
+   * Step changes push a REAL history entry (`Router.pushUrl` — no view
+   * remount; browser back/forward walk the steps). The initial align after
+   * a mount canonicalizes in place instead (`replace` — no new entry).
+   */
+  private syncStepUrl(replace: boolean = false): void {
+    const path =
+      this.currentStepIndex === 0
+        ? '/setup'
+        : `/setup/step${this.currentStepIndex + 1}`;
+    if (replace) {
+      this.router.replaceUrl(path);
+    } else {
+      this.router.pushUrl(path);
     }
   }
 
@@ -1794,7 +1888,7 @@ export class AccountSetupWizard {
         }
 
         this.destroy();
-        this.router.navigate('/');
+        this.router.navigate('/welcome');
       });
 
     modalService.show({
@@ -1819,6 +1913,7 @@ export class AccountSetupWizard {
     this.followPackView = 'grid';
     this.selectedPackIndex = -1;
     this.followedSet = null;
+    this.syncStepUrl();
     this.renderCurrentStep();
   }
 

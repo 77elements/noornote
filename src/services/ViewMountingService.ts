@@ -52,7 +52,7 @@ export class ViewMountingService {
    * hidden mounting would run exactly the background fetching the Focus
    * UI exists to avoid).
    */
-  public async mountView(viewType: string, _param?: string): Promise<void> {
+  public async mountView(viewType: string, param?: string): Promise<void> {
     if (!FOCUS_UI_ALLOWED_VIEWS.has(viewType)) return;
 
     this.systemLogger.clearPageLogs();
@@ -63,11 +63,14 @@ export class ViewMountingService {
       this.onboardingComponent?.destroyTimeline();
     }
 
-    await this.mountLayoutView(viewType);
+    await this.mountLayoutView(viewType, param);
   }
 
   /** Auth/onboarding views. Returns true if the viewType was handled. */
-  private async mountLayoutView(viewType: string): Promise<boolean> {
+  private async mountLayoutView(
+    viewType: string,
+    param?: string
+  ): Promise<boolean> {
     switch (viewType) {
       case 'welcome':
         (await this.getOnboardingComponent()).showWelcomeScreen();
@@ -82,7 +85,7 @@ export class ViewMountingService {
         void import('../components/onboarding/AccountSetupWizard').then(
           ({ AccountSetupWizard }) => {
             const wizard = new AccountSetupWizard();
-            wizard.show();
+            wizard.show(param);
           }
         );
         return true;

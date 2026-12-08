@@ -342,7 +342,16 @@ export class App {
         )
       : false;
 
-    if (needsSetup) return '/setup';
+    if (needsSetup) {
+      // Mid-wizard session restore: bare /setup means step 1 — resume at
+      // the saved step's URL instead (docs/todos/wizard-step-urls.md).
+      const progress = storage.get<{ stepIndex: number } | null>(
+        StorageKeys.WIZARD_PROGRESS,
+        null
+      );
+      const savedIndex = progress?.stepIndex ?? 0;
+      return savedIndex > 0 ? `/setup/step${savedIndex + 1}` : '/setup';
+    }
     if (intendedURL && intendedURL !== '/login' && intendedURL !== '/welcome')
       return intendedURL;
     return '/';
@@ -484,6 +493,17 @@ export class App {
     );
     this.registerRoute('/login', 'login', 'not-logged-in', 'login-view');
     this.registerRoute('/setup', 'setup', 'profile-setup', 'setup-view');
+    // One URL per wizard step (/setup = step 1, /setup/step2 = step 2, …):
+    // the step param rides into the wizard via mountView (Back/forward walk
+    // the steps — docs/todos/wizard-step-urls.md).
+    this.registerRoute(
+      '/setup/:step',
+      'setup',
+      'profile-setup',
+      'setup-view',
+      false,
+      params => params.step
+    );
     this.registerRoute('/about', 'about', 'about', 'abv');
     this.registerRoute('/whats-new', 'whats-new', 'whats-new', 'wnv');
     this.registerRoute('/articles', 'articles', 'articles', 'atv');
