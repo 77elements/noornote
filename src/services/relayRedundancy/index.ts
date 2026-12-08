@@ -27,6 +27,7 @@
 
 import { TypedEventBus } from '../../core/TypedEventBus';
 import type {
+  RelayReachabilityPayload,
   RelayRedundancyPayload,
   RelayRedundancySuggestion,
 } from '../../core/events';
@@ -44,6 +45,15 @@ import {
 } from './evaluate';
 import * as decline from './decline';
 import { RELAY_POOL } from './relayPool';
+import {
+  computeLiveAddSuggestions,
+  computeReplaceSuggestion,
+  dayStringOf,
+  evaluateLiveReachability,
+  pruneUnreachableState,
+  type UnreachableStateMap,
+} from './reachability';
+import { probeRelayReachability } from '../RelayHealthMonitor';
 
 /** Live reachability probe — centralized in the health service (shared
  *  status model + TTL cache); re-exported for the modal (component layer
@@ -54,6 +64,10 @@ export { checkRelayReachable } from '../RelayHealthMonitor';
 export const RELAY_REDUNDANCY_ENABLED = true;
 
 const MAX_SUGGESTIONS = 3;
+
+/** Guard live check cadence (user decision 2026-12-09, toggle in
+ *  Relay Settings, default ON; runs only logged-in, stopped on logout). */
+const LIVE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
 class RelayRedundancyFacade {
   private subIds: string[] = [];
@@ -69,6 +83,15 @@ class RelayRedundancyFacade {
   /** Signature of the last emitted payload — unchanged state re-emits nothing. */
   private lastSignature: string | null = null;
 
+  // ── Live check (30 min reachability probe, user-toggleable) ──
+  private liveIntervalId: ReturnType<typeof setInterval> | null = null;
+  private liveCheckRunning = false;
+  /** Dedup for 'relays:reachability-issue' emits (30-min cadence). */
+  private liveSignature: string | null = null;
+  /** A formal redundancy-issue payload is unresolved — the live ADD
+   *  prompt stays silent while the formal modal already covers it. */
+  private formalIssueActive = false;
+
   init(): void {
     if (!RELAY_REDUNDANCY_ENABLED) return;
     if (this.subIds.length > 0) return; // already initialized
@@ -81,8 +104,12 @@ class RelayRedundancyFacade {
       this.eventBus.on('relays:sync-settled', () => this.evaluate()),
       this.eventBus.on('relays:updated', () => this.evaluate()),
       this.eventBus.on('relay:error', () => this.evaluate()),
-      this.eventBus.on('relay:health:updated', () => this.evaluate())
+      this.eventBus.on('relay:health:updated', () => this.evaluate()),
+      this.eventBus.on('user:login', () => this.maybeStartLiveCheck()),
+      this.eventBus.on('user:logout', () => this.stopLiveCheck())
     );
+    // Facade init can lag the login event (module timing) — sync once.
+    this.maybeStartLiveCheck();
   }
 
   destroy(): void {
@@ -91,6 +118,7 @@ class RelayRedundancyFacade {
     this.failedUrls.clear();
     this.lastFailure = false;
     this.lastSignature = null;
+    this.stopLiveCheck();
   }
 
   /**
@@ -107,6 +135,15 @@ class RelayRedundancyFacade {
     this.failedUrls.clear();
     this.lastFailure = false;
     this.lastSignature = null;
+    this.formalIssueActive = false;
+    // The user touched the set: live-check state follows the NEW set —
+    // stale counters/declines for no-longer-configured relays are gone,
+    // the live decline baseline is reset, the cadence re-syncs (toggle
+    // default may still have changed since).
+    this.pruneLiveState();
+    decline.clearLiveDecline();
+    this.liveSignature = null;
+    this.maybeStartLiveCheck();
     this.evaluate();
   }
 
@@ -127,6 +164,7 @@ class RelayRedundancyFacade {
   ): Promise<void> {
     if (!RELAY_REDUNDANCY_ENABLED) return;
     if (suggestions.length === 0) return;
+    this.formalIssueActive = false;
 
     const cfg = RelayConfig.getInstance();
     const auth = AuthService.getInstance();
@@ -445,6 +483,7 @@ class RelayRedundancyFacade {
       publishedInbox: payload.publishedInboxCount,
       suggestions: suggestions.map(suggestion => suggestion.url),
     });
+    this.formalIssueActive = true;
     this.eventBus.emit('relays:redundancy-issue', payload);
   }
 
@@ -456,6 +495,303 @@ class RelayRedundancyFacade {
    *  can re-emit a fresh prompt instead of being deduped away. */
   resetEmitDedup(): void {
     this.lastSignature = null;
+  }
+
+  /** Formal issue resolved (decline path) — live ADD prompts may speak. */
+  markFormalResolved(): void {
+    this.formalIssueActive = false;
+  }
+
+  // ── Live check: 30-min reachability probe (docs plan, live-check §) ──
+
+  /** User toggle (Relay Settings), default ON (user decision 2026-12-09). */
+  isLiveCheckEnabled(): boolean {
+    return PerAccountLocalStorage.getInstance().get<boolean>(
+      StorageKeys.RELAY_LIVE_CHECK_ENABLED,
+      true
+    );
+  }
+
+  setLiveCheckEnabled(enabled: boolean): void {
+    PerAccountLocalStorage.getInstance().set(
+      StorageKeys.RELAY_LIVE_CHECK_ENABLED,
+      enabled
+    );
+    diagLog('relays', 'Relay guard live check toggled', { enabled });
+    if (enabled) {
+      this.maybeStartLiveCheck();
+    } else {
+      this.stopLiveCheck();
+    }
+  }
+
+  /**
+   * Start the 30-min interval iff the guard is on, a user is logged in
+   * and the toggle is ON; otherwise stop. Idempotent (delta-safe).
+   */
+  private maybeStartLiveCheck(): void {
+    if (!RELAY_REDUNDANCY_ENABLED) return;
+    const shouldRun =
+      !!AuthService.getInstance().getCurrentUser() && this.isLiveCheckEnabled();
+    if (shouldRun) {
+      if (this.liveIntervalId === null) {
+        this.liveIntervalId = setInterval(() => {
+          void this.runLiveCheck();
+        }, LIVE_CHECK_INTERVAL_MS);
+        void this.runLiveCheck();
+      }
+    } else {
+      this.stopLiveCheck();
+    }
+  }
+
+  private stopLiveCheck(): void {
+    if (this.liveIntervalId !== null) {
+      clearInterval(this.liveIntervalId);
+      this.liveIntervalId = null;
+    }
+  }
+
+  /** Drop live state for relays no longer configured (manual set change,
+   *  apply rollback). Cheap, only on real mutations. */
+  private pruneLiveState(): void {
+    const storage = PerAccountLocalStorage.getInstance();
+    const cfg = RelayConfig.getInstance();
+    const configuredUrls = cfg.getAllRelays().map(relay => relay.url);
+    const state = storage.get<UnreachableStateMap>(
+      StorageKeys.RELAY_UNREACHABLE_DAYS,
+      {}
+    );
+    const pruned = pruneUnreachableState(state, configuredUrls);
+    if (Object.keys(pruned).length !== Object.keys(state).length) {
+      storage.set(StorageKeys.RELAY_UNREACHABLE_DAYS, pruned);
+    }
+    const declined = storage.get<Record<string, number>>(
+      StorageKeys.RELAY_REDUNDANCY_LIVE_DECLINED,
+      {}
+    );
+    const declinedPruned: Record<string, number> = {};
+    for (const url of Object.keys(declined)) {
+      if (configuredUrls.includes(url)) declinedPruned[url] = declined[url]!;
+    }
+    if (Object.keys(declinedPruned).length !== Object.keys(declined).length) {
+      storage.set(StorageKeys.RELAY_REDUNDANCY_LIVE_DECLINED, declinedPruned);
+    }
+  }
+
+  private async runLiveCheck(): Promise<void> {
+    if (!RELAY_REDUNDANCY_ENABLED || this.liveCheckRunning) return;
+    const auth = AuthService.getInstance();
+    if (!auth.getCurrentUser()) return;
+    const cfg = RelayConfig.getInstance();
+    if (cfg.loadLocalRelaySettings().enabled) return; // local relay mode
+
+    // Same suspensions as the formal guard: no prompts during onboarding
+    // or while the relay-consent dialog owns the relay surface.
+    if (
+      PerAccountLocalStorage.getInstance().getForPubkey<boolean>(
+        StorageKeys.NEEDS_PROFILE_SETUP,
+        auth.getCurrentUser()!.pubkey,
+        false
+      ) ||
+      cfg.getPendingRelayConsent()
+    ) {
+      return;
+    }
+
+    this.liveCheckRunning = true;
+    try {
+      await this.liveCheckBody();
+    } finally {
+      this.liveCheckRunning = false;
+    }
+  }
+
+  private async liveCheckBody(): Promise<void> {
+    const storage = PerAccountLocalStorage.getInstance();
+    const cfg = RelayConfig.getInstance();
+
+    // EVERY active configured relay is probed and tracked (the user's
+    // whole settings list — a 7-day-dead relay is reported regardless of
+    // its roles). Probe the pool in the SAME call — the offline guard
+    // (below) needs it, and the replacement/ADD candidates must be
+    // reachable RIGHT NOW.
+    const configured = cfg
+      .getAllRelays()
+      .filter(relay => relay.isActive)
+      .map(relay => ({ url: relay.url, types: [...relay.types] }));
+    if (configured.length === 0) return;
+    const poolUrls = RELAY_POOL.map(entry => entry.url);
+    const results = await probeRelayReachability(
+      [...new Set([...configured.map(relay => relay.url), ...poolUrls])],
+      4000
+    );
+    const reachable = new Set(
+      [...results.entries()].filter(([, ok]) => ok).map(([url]) => url)
+    );
+
+    // Fully offline device: NOTHING is verifiable — advancing the dead-day
+    // counters or prompting "add a relay" would be wrong. Silent skip.
+    if (!poolUrls.some(url => reachable.has(url))) return;
+
+    // Fold the check into the per-relay dead-day counters (see
+    // reachability.ts for the counting rules).
+    const state = storage.get<UnreachableStateMap>(
+      StorageKeys.RELAY_UNREACHABLE_DAYS,
+      {}
+    );
+    const today = dayStringOf(Date.now());
+    const evaluation = evaluateLiveReachability({
+      reachable,
+      configured,
+      state,
+      today,
+    });
+    storage.set(StorageKeys.RELAY_UNREACHABLE_DAYS, evaluation.newState);
+
+    const configuredUrls = configured.map(relay => relay.url);
+    const reachablePool = RELAY_POOL.filter(entry =>
+      reachable.has(entry.url)
+    ).map(entry =>
+      entry.name === undefined
+        ? { url: entry.url }
+        : { url: entry.url, name: entry.name }
+    );
+
+    // 1. REPLACE prompt: a relay crossed 7 consecutive verified days.
+    //    Fixing the set beats widening it, and the replacement covers the
+    //    dead relay's roles (so the ADD deficit usually resolves with it).
+    const liveDeclinedUrls = Object.keys(
+      storage.get<Record<string, number>>(
+        StorageKeys.RELAY_REDUNDANCY_LIVE_DECLINED,
+        {}
+      )
+    );
+    const replaceCandidate = evaluation.replaceReady.find(
+      dead => !liveDeclinedUrls.includes(dead.url)
+    );
+    if (replaceCandidate) {
+      const suggestion = computeReplaceSuggestion({
+        deadRoles: replaceCandidate.roles,
+        candidates: reachablePool,
+        configuredUrls,
+        excludeUrls: this.failedUrls,
+      });
+      if (suggestion) {
+        this.emitLivePayload(
+          {
+            kind: 'replace',
+            url: replaceCandidate.url,
+            days: replaceCandidate.days,
+            roles: replaceCandidate.roles,
+            suggestion,
+          },
+          `replace:${replaceCandidate.url}`
+        );
+        return;
+      }
+      diagLog(
+        'relays',
+        'Relay replace prompt skipped: no reachable candidate',
+        {
+          url: replaceCandidate.url,
+          days: replaceCandidate.days,
+        }
+      );
+      return;
+    }
+
+    // 2. ADD prompt: reachable write/inbox count fell to 1 or 0.
+    const writeDeficit =
+      RELAY_REDUNDANCY_MIN - evaluation.reachableWriteCount > 0;
+    const inboxDeficit =
+      RELAY_REDUNDANCY_MIN - evaluation.reachableInboxCount > 0;
+    if (!writeDeficit && !inboxDeficit) return;
+
+    // The formal guard's unresolved modal already covers a thin set —
+    // never two relay modals at once (consent-gate precedent).
+    if (this.formalIssueActive) return;
+
+    // Decline baseline: silent until the reachable set got STRICTLY
+    // smaller than at decline time (same last-resort rule, live flavor).
+    const current = {
+      write: writeDeficit ? evaluation.reachableWriteCount : null,
+      inbox: inboxDeficit ? evaluation.reachableInboxCount : null,
+    };
+    if (!decline.shouldRepromptLive(current)) return;
+
+    const suggestions = computeLiveAddSuggestions({
+      reachableWriteCount: evaluation.reachableWriteCount,
+      reachableInboxCount: evaluation.reachableInboxCount,
+      candidates: reachablePool,
+      configuredUrls,
+      excludeUrls: this.failedUrls,
+    });
+    this.emitLivePayload(
+      {
+        kind: 'add',
+        reachableWriteCount: evaluation.reachableWriteCount,
+        reachableInboxCount: evaluation.reachableInboxCount,
+        suggestions,
+      },
+      `add:${current.write}:${current.inbox}:${suggestions
+        .map(suggestion => suggestion.url)
+        .join(',')}`
+    );
+  }
+
+  private emitLivePayload(
+    payload: RelayReachabilityPayload,
+    signature: string
+  ): void {
+    if (signature === this.liveSignature) return;
+    this.liveSignature = signature;
+    diagLog('relays', 'Relay guard live check issue', payload);
+    this.eventBus.emit('relays:reachability-issue', payload);
+  }
+
+  /** Live modal "Nein" — baseline/decline persistence per payload kind. */
+  declineLiveIssue(payload: RelayReachabilityPayload): void {
+    const storage = PerAccountLocalStorage.getInstance();
+    if (payload.kind === 'add') {
+      decline.setLiveDecline({
+        write: payload.reachableWriteCount,
+        inbox: payload.reachableInboxCount,
+      });
+    } else {
+      const declined = storage.get<Record<string, number>>(
+        StorageKeys.RELAY_REDUNDANCY_LIVE_DECLINED,
+        {}
+      );
+      declined[payload.url] = Math.floor(Date.now() / 1000);
+      storage.set(StorageKeys.RELAY_REDUNDANCY_LIVE_DECLINED, declined);
+    }
+    this.liveSignature = null;
+  }
+
+  /**
+   * Replace a 7-days-dead relay with the suggested pool relay (modal
+   * "Ok" on the replace prompt): remove + add, then the SHARED apply
+   * path publishes the full NIP-65/10050 lists (the removal rides the
+   * same publish). Addition failure rolls the addition back via
+   * applySuggestions; the removal is restored here.
+   */
+  async replaceRelay(
+    removeUrl: string,
+    suggestion: RelayRedundancySuggestion
+  ): Promise<void> {
+    const cfg = RelayConfig.getInstance();
+    const previous = cfg.getAllRelays().find(relay => relay.url === removeUrl);
+    cfg.removeRelay(removeUrl);
+    try {
+      await this.applySuggestions([suggestion]);
+    } catch (error) {
+      if (previous) cfg.addRelay(previous);
+      throw error;
+    }
+    // Dead relay gone: its counter/decline entries are meaningless now.
+    this.pruneLiveState();
+    this.liveSignature = null;
   }
 }
 
@@ -488,6 +824,30 @@ export function isRelayRedundancyEnabled(): boolean {
   return RELAY_REDUNDANCY_ENABLED;
 }
 
+/** Live-check toggle (Relay Settings). Persisted per-account, default ON. */
+export function isRelayLiveCheckEnabled(): boolean {
+  return facade.isLiveCheckEnabled();
+}
+
+export function setRelayLiveCheckEnabled(enabled: boolean): void {
+  if (!RELAY_REDUNDANCY_ENABLED) return;
+  facade.setLiveCheckEnabled(enabled);
+}
+
+/** Live modal "Nein" (add/replace decline persistence). */
+export function declineLiveIssue(payload: RelayReachabilityPayload): void {
+  if (!RELAY_REDUNDANCY_ENABLED) return;
+  facade.declineLiveIssue(payload);
+}
+
+/** Live modal "Ok" on the replace prompt (remove dead + add pool relay). */
+export function replaceRelay(
+  removeUrl: string,
+  suggestion: RelayRedundancySuggestion
+): Promise<void> {
+  return facade.replaceRelay(removeUrl, suggestion);
+}
+
 /**
  * Persist "declined" for the state described by the payload (modal
  * "Decline"). Single source of the baseline formula — the modal never
@@ -495,6 +855,7 @@ export function isRelayRedundancyEnabled(): boolean {
  */
 export function declineCurrentIssue(payload: RelayRedundancyPayload): void {
   if (!RELAY_REDUNDANCY_ENABLED) return;
+  facade.markFormalResolved();
   const baseline = {
     write: payload.writeIssue
       ? Math.min(payload.configWriteCount, payload.publishedWriteCount)

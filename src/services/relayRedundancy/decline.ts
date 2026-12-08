@@ -54,7 +54,45 @@ export function clearDecline(): void {
 export function shouldRepromptAfterDecline(
   current: RelayRedundancyDeclineBaseline
 ): boolean {
-  const decline = getDecline();
+  return shouldRepromptAgainst(getDecline(), current);
+}
+
+/**
+ * Live-check decline (separate baseline, same "strictly worse" rule):
+ * the reachable write/inbox counts at decline time. The live prompt
+ * stays silent until the reachable set became strictly smaller — the
+ * formal guard's decline must not suppress the live prompt (or vice
+ * versa), they observe different deficits.
+ */
+const LIVE_KEY = StorageKeys.RELAY_REDUNDANCY_LIVE_DECLINED;
+
+export function getLiveDecline(): RelayRedundancyDecline | null {
+  return storage.get<RelayRedundancyDecline | null>(LIVE_KEY, null);
+}
+
+export function setLiveDecline(baseline: RelayRedundancyDeclineBaseline): void {
+  const decline: RelayRedundancyDecline = {
+    declinedAt: Math.floor(Date.now() / 1000),
+    baseline,
+    version: 1,
+  };
+  storage.set(LIVE_KEY, decline);
+}
+
+export function clearLiveDecline(): void {
+  storage.remove(LIVE_KEY);
+}
+
+export function shouldRepromptLive(
+  current: RelayRedundancyDeclineBaseline
+): boolean {
+  return shouldRepromptAgainst(getLiveDecline(), current);
+}
+
+function shouldRepromptAgainst(
+  decline: RelayRedundancyDecline | null,
+  current: RelayRedundancyDeclineBaseline
+): boolean {
   if (!decline) return true; // nothing declined → free to prompt
 
   const { write, inbox } = decline.baseline;

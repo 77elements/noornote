@@ -33,6 +33,11 @@ import type { NostrEvent } from '@nostr-dev-kit/ndk';
 import { _ } from '../../i18n';
 import { isFocusDomainHidden } from '../../helpers/focusUiSetting';
 import { Tooltip } from '../ui/Tooltip';
+import { Switch } from '../ui/Switch';
+import {
+  isRelayLiveCheckEnabled,
+  setRelayLiveCheckEnabled,
+} from '../../services/relayRedundancy';
 
 interface LocalRelaySettings {
   enabled: boolean;
@@ -59,6 +64,8 @@ export class RelaySettingsSection extends SettingsSection {
   private localRelaySettings: LocalRelaySettings;
   private tempRelays: RelayInfo[];
   private readonly localRelayStorageKey = 'noornote_local_relay';
+  /** Relay guard live check toggle (below the relay list). */
+  private readonly liveCheckSwitch: Switch;
 
   constructor() {
     super('relay-settings');
@@ -71,6 +78,14 @@ export class RelaySettingsSection extends SettingsSection {
     // Load settings
     this.localRelaySettings = this.loadLocalRelaySettings();
     this.tempRelays = this.loadRelaysFromConfig();
+    this.liveCheckSwitch = new Switch({
+      label: _('Relay live check (every 30 minutes)'),
+      checked: isRelayLiveCheckEnabled(),
+      id: 'relay-live-check-switch',
+      onChange: checked => {
+        setRelayLiveCheckEnabled(checked);
+      },
+    });
 
     // Setup listeners
     this.setupHealthUpdateListener();
@@ -97,6 +112,8 @@ export class RelaySettingsSection extends SettingsSection {
     this.eventBusSubscriptions.push(
       this.eventBus.on('relays:loaded', () => {
         this.tempRelays = this.loadRelaysFromConfig();
+        // The toggle is per-account — sync the switch to the NEW account.
+        this.liveCheckSwitch.setChecked(isRelayLiveCheckEnabled());
         // Re-render if section is currently mounted
         const contentContainer = document.getElementById(
           'relay-settings-content'
@@ -307,6 +324,13 @@ export class RelaySettingsSection extends SettingsSection {
           <div class="relay-list">
             ${this.tempRelays.map(relay => this.renderRelayItem(relay)).join('')}
           </div>
+
+          <div class="relay-live-check">
+            ${this.liveCheckSwitch.render()}
+            <p class="form__note">
+              ${_('NoorNote checks every 30 minutes that your relays are reachable. If only one of your write or DM inbox relays stays reachable, it suggests an additional relay; if one relay stays unreachable for 7 days in a row, it suggests replacing it.')}
+            </p>
+          </div>
         </section>
     `;
   }
@@ -489,6 +513,9 @@ export class RelaySettingsSection extends SettingsSection {
     addBtn?.addEventListener('click', () =>
       this.handleAddRelay(contentContainer)
     );
+
+    // Relay guard live-check toggle (Switch renders + binds by id)
+    this.liveCheckSwitch.setupEventListeners(contentContainer);
 
     // Add relay on Enter key
     const input = contentContainer.querySelector(

@@ -22,7 +22,10 @@
  * relays (same rationale as the documented nip46RelayPool probe).
  */
 
-import type { RelayRedundancyPayload } from '../../core/events';
+import type {
+  RelayReachabilityPayload,
+  RelayRedundancyPayload,
+} from '../../core/events';
 import { _ } from '../../i18n';
 import { escapeHtml } from '../../helpers/escapeHtml';
 import { TypedEventBus } from '../../core/TypedEventBus';
@@ -32,6 +35,8 @@ import {
   applySuggestions,
   checkRelayReachable,
   declineCurrentIssue,
+  declineLiveIssue,
+  replaceRelay,
 } from '../../services/relayRedundancy';
 
 /** Compact relay-role flags, relay-consent "(r/w)" style. Technical
@@ -48,16 +53,23 @@ export class RelayRedundancyModal {
   private eventBus: TypedEventBus;
   private modalService: ModalService;
   private subId: string | null = null;
+  private liveSubId: string | null = null;
   private visible = false;
+  private liveVisible = false;
   /** urls the live-check confirmed reachable (offered for apply). */
   private reachable = new Set<string>();
   private currentPayload: RelayRedundancyPayload | null = null;
+  /** Payload of the currently open live-check dialog (add/replace). */
+  private currentLive: RelayReachabilityPayload | null = null;
 
   private constructor() {
     this.eventBus = TypedEventBus.getInstance();
     this.modalService = ModalService.getInstance();
     this.subId = this.eventBus.on('relays:redundancy-issue', payload => {
       void this.show(payload);
+    });
+    this.liveSubId = this.eventBus.on('relays:reachability-issue', payload => {
+      void this.showLive(payload);
     });
   }
 
@@ -78,8 +90,14 @@ export class RelayRedundancyModal {
       this.eventBus.off(this.subId);
       this.subId = null;
     }
+    if (this.liveSubId) {
+      this.eventBus.off(this.liveSubId);
+      this.liveSubId = null;
+    }
     this.visible = false;
+    this.liveVisible = false;
     this.currentPayload = null;
+    this.currentLive = null;
     this.reachable.clear();
   }
 
@@ -311,6 +329,186 @@ export class RelayRedundancyModal {
   private close(): void {
     this.visible = false;
     this.currentPayload = null;
+    this.reachable.clear();
+    this.modalService.hide();
+  }
+
+  // ── Live-check dialogs (add / replace — Ok / Nein) ──
+
+  private async showLive(payload: RelayReachabilityPayload): Promise<void> {
+    if (this.visible || this.liveVisible) this.modalService.hide();
+    this.visible = false;
+    this.currentPayload = null;
+    this.liveVisible = true;
+    this.currentLive = payload;
+    this.reachable.clear();
+
+    const candidates =
+      payload.kind === 'add' ? payload.suggestions : [payload.suggestion];
+    const intro =
+      payload.kind === 'add'
+        ? _(
+            'One of your relays is currently unreachable. I suggest adding the following relay to your configuration:'
+          )
+        : _(
+            '%s has been unreachable for %s days. I suggest removing it permanently and using the following relay instead:',
+            payload.url.replace(/^wss?:\/\//, ''),
+            String(payload.days)
+          );
+
+    this.modalService.show({
+      title:
+        payload.kind === 'add'
+          ? _('Relay not reachable')
+          : _('Replace unreachable relay'),
+      content: `
+        <div class="relay-redundancy">
+          <p class="relay-redundancy__intro">${escapeHtml(intro)}</p>
+          <div class="relay-redundancy__list" data-reachability-list></div>
+          <div class="relay-redundancy__actions">
+            <button class="btn-v2 btn-v2--outline" data-action="reachability-decline">${escapeHtml(
+              _('No')
+            )}</button>
+            <button class="btn-v2 btn-v2--filled" data-action="reachability-apply">
+              <span class="btn__text">${escapeHtml(_('Ok'))}</span>
+              <span class="btn__loading pulsate"><svg aria-hidden="true"><use href="#icon-spinner"/></svg>${escapeHtml(
+                _('Publishing...')
+              )}</span>
+            </button>
+          </div>
+        </div>
+      `,
+      width: '560px',
+      closeOnOverlay: false,
+      closeOnEsc: false,
+    });
+
+    document
+      .querySelector('[data-action="reachability-decline"]')
+      ?.addEventListener('click', () => {
+        if (this.currentLive) declineLiveIssue(this.currentLive);
+        ToastService.show(_('Relay suggestion declined'), 'info');
+        this.closeLive();
+      });
+    document
+      .querySelector('[data-action="reachability-apply"]')
+      ?.addEventListener('click', () => {
+        void this.applyLive();
+      });
+
+    await this.renderLiveCandidates(candidates);
+  }
+
+  /** Render the candidate rows as they resolve; unreachable vanish. */
+  private async renderLiveCandidates(
+    candidates: Array<{ url: string; name?: string }>
+  ): Promise<void> {
+    const list = document.querySelector('[data-reachability-list]');
+    if (!list || candidates.length === 0) {
+      if (list) {
+        list.innerHTML = `<p class="relay-redundancy__empty">${escapeHtml(
+          _(
+            'None of the suggested relays is reachable right now — please add relays manually in Settings.'
+          )
+        )}</p>`;
+      }
+      this.updateLiveApplyButton();
+      return;
+    }
+
+    list.innerHTML = candidates
+      .map(
+        (candidate, index) => `
+        <div class="relay-redundancy__item">
+          <span class="relay-redundancy__url">${escapeHtml(
+            candidate.url.replace(/^wss?:\/\//, '')
+          )}</span>
+          <span class="relay-redundancy__status" data-reachability-status="${index}">${escapeHtml(
+            _('checking…')
+          )}</span>
+        </div>
+      `
+      )
+      .join('');
+
+    const results = await Promise.all(
+      candidates.map(candidate => checkRelayReachable(candidate.url))
+    );
+    if (!this.liveVisible) return; // dialog superseded/closed
+
+    candidates.forEach((candidate, index) => {
+      if (results[index]) this.reachable.add(candidate.url);
+      const status = document.querySelector(
+        `[data-reachability-status="${index}"]`
+      );
+      if (!status) return;
+      if (results[index]) {
+        status.textContent = _('reachable ✓');
+      } else {
+        const row = status.closest('.relay-redundancy__item');
+        if (row) row.remove();
+      }
+    });
+
+    if (this.reachable.size === 0) {
+      list.innerHTML = `<p class="relay-redundancy__empty">${escapeHtml(
+        _(
+          'None of the suggested relays is reachable right now — please add relays manually in Settings.'
+        )
+      )}</p>`;
+    }
+    this.updateLiveApplyButton();
+  }
+
+  private updateLiveApplyButton(): void {
+    const applyBtn = document.querySelector(
+      '[data-action="reachability-apply"]'
+    ) as HTMLButtonElement | null;
+    if (applyBtn) applyBtn.disabled = this.reachable.size === 0;
+  }
+
+  private async applyLive(): Promise<void> {
+    const payload = this.currentLive;
+    if (!payload) return;
+    if (payload.kind === 'add') {
+      const chosen = payload.suggestions.filter(suggestion =>
+        this.reachable.has(suggestion.url)
+      );
+      if (chosen.length === 0) return;
+      await this.runLiveApply(() => applySuggestions(chosen));
+    } else {
+      if (!this.reachable.has(payload.suggestion.url)) return;
+      await this.runLiveApply(() =>
+        replaceRelay(payload.url, payload.suggestion)
+      );
+    }
+  }
+
+  /** Shared Ok path: processing state, apply, close (or error toast). */
+  private async runLiveApply(apply: () => Promise<void>): Promise<void> {
+    const applyBtn = document.querySelector(
+      '[data-action="reachability-apply"]'
+    ) as HTMLButtonElement | null;
+    if (applyBtn) {
+      applyBtn.classList.add('btn-v2--processing');
+      applyBtn.disabled = true;
+    }
+    try {
+      await apply();
+      this.closeLive();
+    } catch (error) {
+      ToastService.show(_('Publishing the relay lists failed'), 'error');
+      console.error('[RelayRedundancy] live apply failed:', error);
+      if (applyBtn) {
+        applyBtn.classList.remove('btn-v2--processing');
+        applyBtn.disabled = false;
+      }
+    }
+  }
+
+  private closeLive(): void {
+    this.liveVisible = false;
+    this.currentLive = null;
     this.reachable.clear();
     this.modalService.hide();
   }

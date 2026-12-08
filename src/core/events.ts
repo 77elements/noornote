@@ -421,6 +421,30 @@ export interface RelayRedundancyPayload {
   retryAfterFailure?: boolean;
 }
 
+export interface RelayReachabilityAddPayload {
+  kind: 'add';
+  /** Reachable write/inbox counts at check time (live-decline baseline). */
+  reachableWriteCount: number;
+  reachableInboxCount: number;
+  /** Reachable pool relays covering the deficit (0 reachable → 2). */
+  suggestions: RelayRedundancySuggestion[];
+}
+
+export interface RelayReachabilityReplacePayload {
+  kind: 'replace';
+  /** Relay unreachable for ≥ 7 consecutive verified days. */
+  url: string;
+  days: number;
+  /** The dead relay's guarded roles the replacement must cover. */
+  roles: string[];
+  /** Reachable pool relay covering those roles. */
+  suggestion: RelayRedundancySuggestion;
+}
+
+export type RelayReachabilityPayload =
+  | RelayReachabilityAddPayload
+  | RelayReachabilityReplacePayload;
+
 export interface AppEvents {
   // ── Auth ───────────────────────────────────
   'user:login': UserLoginPayload;
@@ -527,6 +551,9 @@ export interface AppEvents {
   'relays:sync-settled': void;
   /** Guard found a <2-relay dependency for write or DM-inbox reachability. */
   'relays:redundancy-issue': RelayRedundancyPayload;
+  /** Guard live check found reachable set < 2 ('add') or a relay dead
+   *  for 7 consecutive verified days ('replace'). */
+  'relays:reachability-issue': RelayReachabilityPayload;
 
   // ── Connectivity ───────────────────────────
   'connectivity:status': ConnectivityStatusPayload;

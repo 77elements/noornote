@@ -511,14 +511,14 @@ msgstr "Zaps"
 #: src/components/modals/NewFolderModal.ts:59
 #: src/components/modals/UnlockNoorSignerModal.ts:67
 #: src/components/modals/ZapModal.ts:161
-#: src/components/onboarding/AccountSetupWizard.ts:1759
+#: src/components/onboarding/AccountSetupWizard.ts:1756
 #: src/components/post/composerShared.ts:591
 #: src/components/profile/ProfileEditor.ts:119
 #: src/components/report/ReportModal.ts:134
 #: src/components/settings/CacheSettingsSection.ts:374
 #: src/components/settings/ListSettingsSection.ts:326
 #: src/components/settings/ListSettingsSection.ts:367
-#: src/components/settings/RelaySettingsSection.ts:652
+#: src/components/settings/RelaySettingsSection.ts:679
 #: src/components/ui/NoteMenu.ts:841
 #: src/components/views/ConversationView.ts:774
 #: src/components/views/MessagesView.ts:1229
@@ -1077,7 +1077,7 @@ msgstr[0] "Delivered to %s of %s relay"
 msgstr[1] ""
 
 #: src/addons/feedback-board/FeedbackBoardService.ts:612
-#: src/components/onboarding/AccountSetupWizard.ts:3400
+#: src/components/onboarding/AccountSetupWizard.ts:3397
 #: src/components/views/ProfileBookingView.ts:614
 msgid "Done"
 msgstr "Done"
@@ -1421,6 +1421,7 @@ msgstr "Mute user privately"
 msgid "Mute user publicly"
 msgstr "Mute user publicly"
 
+#: src/components/relays/RelayRedundancyModal.ts:373
 #: src/components/views/ConversationView.ts:942
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
@@ -1462,8 +1463,9 @@ msgstr "Publish"
 
 #: src/addons/follow-packs/FollowPackManager.ts:910
 #: src/addons/marketplace/ListingEditorView.ts:724
-#: src/components/onboarding/AccountSetupWizard.ts:3421
-#: src/components/relays/RelayRedundancyModal.ts:167
+#: src/components/onboarding/AccountSetupWizard.ts:3418
+#: src/components/relays/RelayRedundancyModal.ts:188
+#: src/components/relays/RelayRedundancyModal.ts:378
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/components/views/VideoEditorView.ts:635
 msgid "Publishing..."
@@ -1551,7 +1553,7 @@ msgstr "User options"
 msgid "Weeks"
 msgstr "Weeks"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1954
+#: src/components/onboarding/AccountSetupWizard.ts:1951
 #: src/components/views/ConversationView.ts:941
 #: src/components/views/NewNoteView.ts:1106
 msgid "Yes"
@@ -2510,7 +2512,7 @@ msgstr "Loading reposted note..."
 #: src/addons/badges/BadgesView.ts:71
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1110
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:830
-#: src/components/settings/RelaySettingsSection.ts:450
+#: src/components/settings/RelaySettingsSection.ts:474
 #: src/components/ui/note-rendering/ReactionFeedRenderer.ts:40
 msgid "Loading…"
 msgstr "Loading…"
@@ -2851,11 +2853,11 @@ msgstr "Write your reply..."
 msgid "Write your thoughts about this highlight (optional)…"
 msgstr "Write your thoughts about this highlight (optional)…"
 
-#: src/components/settings/RelaySettingsSection.ts:339
+#: src/components/settings/RelaySettingsSection.ts:363
 msgid "%s/%s relays healthy (%s%)"
 msgstr "%s/%s relays healthy (%s%)"
 
-#: src/components/settings/RelaySettingsSection.ts:300
+#: src/components/settings/RelaySettingsSection.ts:317
 msgid "Add Relay"
 msgstr "Add Relay"
 
@@ -2899,7 +2901,7 @@ msgstr "All tribe members"
 msgid "Amount must be at least 1 sat"
 msgstr "Amount must be at least 1 sat"
 
-#: src/components/settings/RelaySettingsSection.ts:646
+#: src/components/settings/RelaySettingsSection.ts:673
 msgid "Are you sure you want to remove this relay?"
 msgstr "Are you sure you want to remove this relay?"
 
@@ -2984,8 +2986,8 @@ msgid "Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps
 msgstr "Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps."
 
 #: src/components/auth/AuthComponent.ts:676
-#: src/components/onboarding/AccountSetupWizard.ts:2604
-#: src/components/onboarding/AccountSetupWizard.ts:3337
+#: src/components/onboarding/AccountSetupWizard.ts:2601
+#: src/components/onboarding/AccountSetupWizard.ts:3334
 #: src/components/settings/NWCSettingsSection.ts:314
 msgid "Connecting..."
 msgstr "Connecting..."
@@ -3038,7 +3040,7 @@ msgstr "Dhikr Round"
 msgid "Disconnect"
 msgstr "Disconnect"
 
-#: src/components/settings/RelaySettingsSection.ts:431
+#: src/components/settings/RelaySettingsSection.ts:455
 msgid "DM Inbox"
 msgstr "DM Inbox"
 
@@ -3103,7 +3105,7 @@ msgstr "Failed to clear cache"
 msgid "Failed to clear cache tables"
 msgstr "Failed to clear cache tables"
 
-#: src/components/settings/RelaySettingsSection.ts:797
+#: src/components/settings/RelaySettingsSection.ts:824
 msgid "Failed to save relay settings"
 msgstr "Failed to save relay settings"
 
@@ -3230,11 +3232,11 @@ msgstr "List sync: %s enabled"
 msgid "Listing frequency: %s"
 msgstr "Listing frequency: %s"
 
-#: src/components/settings/RelaySettingsSection.ts:287
+#: src/components/settings/RelaySettingsSection.ts:304
 msgid "Loading relay health status..."
 msgstr "Loading relay health status..."
 
-#: src/components/settings/RelaySettingsSection.ts:749
+#: src/components/settings/RelaySettingsSection.ts:776
 msgid "Local Relay"
 msgstr "Local Relay"
 
@@ -3338,7 +3340,7 @@ msgstr "New Mutuals"
 msgid "NIP-05 Cache Size"
 msgstr "NIP-05 Cache Size"
 
-#: src/components/settings/RelaySettingsSection.ts:323
+#: src/components/settings/RelaySettingsSection.ts:347
 #: src/services/LiveChatService.ts:67
 #: src/services/ReactionService.ts:186
 #: src/services/ReportService.ts:152
@@ -3420,7 +3422,7 @@ msgstr "petnames"
 msgid "Please enter NWC connection string"
 msgstr "Please enter NWC connection string"
 
-#: src/components/settings/RelaySettingsSection.ts:686
+#: src/components/settings/RelaySettingsSection.ts:713
 msgid "Please log in to save relay settings"
 msgstr "Please log in to save relay settings"
 
@@ -3521,7 +3523,7 @@ msgstr "Rare (every 60 min)"
 msgid "Reactions"
 msgstr "Reactions"
 
-#: src/components/settings/RelaySettingsSection.ts:416
+#: src/components/settings/RelaySettingsSection.ts:440
 msgid "Read"
 msgstr "Read"
 
@@ -3530,7 +3532,7 @@ msgstr "Read"
 msgid "Recovery options:"
 msgstr "Recovery options:"
 
-#: src/components/settings/RelaySettingsSection.ts:788
+#: src/components/settings/RelaySettingsSection.ts:815
 msgid "Relay settings saved"
 msgstr "Relay settings saved"
 
@@ -3538,7 +3540,7 @@ msgstr "Relay settings saved"
 msgid "Relay Status"
 msgstr "Relay Status"
 
-#: src/components/settings/RelaySettingsSection.ts:573
+#: src/components/settings/RelaySettingsSection.ts:600
 msgid "Relay URL must start with wss:// or ws://"
 msgstr "Relay URL must start with wss:// or ws://"
 
@@ -3553,16 +3555,16 @@ msgstr "Relay URL must start with wss:// or ws://"
 #: src/addons/marketplace/ListingEditorView.ts:279
 #: src/addons/marketplace/ListingEditorView.ts:640
 #: src/components/profile/ProfileSearchComponent.ts:308
-#: src/components/settings/RelaySettingsSection.ts:653
+#: src/components/settings/RelaySettingsSection.ts:680
 #: src/components/user-search/UserSearchInput.ts:397
 msgid "Remove"
 msgstr "Remove"
 
-#: src/components/settings/RelaySettingsSection.ts:435
+#: src/components/settings/RelaySettingsSection.ts:459
 msgid "Remove relay"
 msgstr "Remove relay"
 
-#: src/components/settings/RelaySettingsSection.ts:643
+#: src/components/settings/RelaySettingsSection.ts:670
 msgid "Remove Relay"
 msgstr "Remove Relay"
 
@@ -3702,7 +3704,7 @@ msgstr "This automatically saves your contacts"
 msgid "This determines who appears in your timeline."
 msgstr "This determines who appears in your timeline."
 
-#: src/components/settings/RelaySettingsSection.ts:585
+#: src/components/settings/RelaySettingsSection.ts:612
 msgid "This relay is already in your list"
 msgstr "This relay is already in your list"
 
@@ -3772,11 +3774,11 @@ msgstr ""
 "Visit <a href=\"https://follows.nostr.com/\" "
 "target=\"_blank\">follows.nostr.com</a> in your browser"
 
-#: src/components/settings/RelaySettingsSection.ts:423
+#: src/components/settings/RelaySettingsSection.ts:447
 msgid "Write"
 msgstr "Write"
 
-#: src/components/settings/RelaySettingsSection.ts:700
+#: src/components/settings/RelaySettingsSection.ts:727
 msgid "You need at least one read-relay and one write-relay configured."
 msgstr "You need at least one read-relay and one write-relay configured."
 
@@ -3913,8 +3915,8 @@ msgid "Loading more notes..."
 msgstr "Loading more notes..."
 
 #: src/addons/calendar/CalendarGridView.ts:233
-#: src/components/onboarding/AccountSetupWizard.ts:1794
-#: src/components/onboarding/AccountSetupWizard.ts:2507
+#: src/components/onboarding/AccountSetupWizard.ts:1791
+#: src/components/onboarding/AccountSetupWizard.ts:2504
 #: src/components/onboarding/OnboardingComponent.ts:209
 #: src/helpers/CarouselHelper.ts:340
 msgid "Next"
@@ -3961,8 +3963,8 @@ msgid "Posts live on decentralized relays"
 msgstr "Posts live on decentralized relays"
 
 #: src/addons/calendar/CalendarGridView.ts:227
-#: src/components/onboarding/AccountSetupWizard.ts:1787
-#: src/components/onboarding/AccountSetupWizard.ts:2506
+#: src/components/onboarding/AccountSetupWizard.ts:1784
+#: src/components/onboarding/AccountSetupWizard.ts:2503
 #: src/components/onboarding/OnboardingComponent.ts:207
 #: src/helpers/CarouselHelper.ts:337
 msgid "Previous"
@@ -4083,7 +4085,7 @@ msgstr "Your voice.<br><em>Unstoppable.</em>"
 msgid "Zero tracking, zero data collection"
 msgstr "Zero tracking, zero data collection"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3413
+#: src/components/onboarding/AccountSetupWizard.ts:3410
 msgid "%s inbox relay"
 msgid_plural "%s inbox relays"
 msgstr[0] "%s inbox relay"
@@ -4091,23 +4093,23 @@ msgstr[1] ""
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:1020
 #: src/addons/bulk-delete/BulkDeleteView.ts:1025
-#: src/components/onboarding/AccountSetupWizard.ts:3413
+#: src/components/onboarding/AccountSetupWizard.ts:3410
 msgid "%s relay"
 msgid_plural "%s relays"
 msgstr[0] "%s relay"
 msgstr[1] ""
 
-#: src/components/onboarding/AccountSetupWizard.ts:3018
+#: src/components/onboarding/AccountSetupWizard.ts:3015
 msgid "%s user"
 msgid_plural "%s users"
 msgstr[0] "%s user"
 msgstr[1] ""
 
-#: src/components/onboarding/AccountSetupWizard.ts:2940
+#: src/components/onboarding/AccountSetupWizard.ts:2937
 msgid "<em>This is just a start, you'll discover more accounts over time.</em>"
 msgstr "<em>This is just a start, you'll discover more accounts over time.</em>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1937
+#: src/components/onboarding/AccountSetupWizard.ts:1934
 msgid ""
 "A Lightning wallet lets you send and receive Zaps. You can set one up "
 "anytime later in Settings, but we recommend starting with a working wallet "
@@ -4117,67 +4119,67 @@ msgstr ""
 "anytime later in Settings, but we recommend starting with a working wallet "
 "so you can zap right away."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2837
+#: src/components/onboarding/AccountSetupWizard.ts:2834
 msgid "A short bio helps others get to know you. You can always change this later."
 msgstr "A short bio helps others get to know you. You can always change this later."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2740
+#: src/components/onboarding/AccountSetupWizard.ts:2737
 msgid "Add a Profile Picture"
 msgstr "Add a Profile Picture"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2461
+#: src/components/onboarding/AccountSetupWizard.ts:2458
 msgid "Add Sidecar to Chrome"
 msgstr "Add Sidecar to Chrome"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1951
+#: src/components/onboarding/AccountSetupWizard.ts:1948
 msgid "Are you sure? All your inputs and your keypair will be discarded."
 msgstr "Are you sure? All your inputs and your keypair will be discarded."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2734
-#: src/components/onboarding/AccountSetupWizard.ts:2808
+#: src/components/onboarding/AccountSetupWizard.ts:2731
+#: src/components/onboarding/AccountSetupWizard.ts:2805
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3034
+#: src/components/onboarding/AccountSetupWizard.ts:3031
 msgid "Back to packs"
 msgstr "Back to packs"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2191
+#: src/components/onboarding/AccountSetupWizard.ts:2188
 msgid "Backup"
 msgstr "Backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2296
-#: src/components/onboarding/AccountSetupWizard.ts:2310
+#: src/components/onboarding/AccountSetupWizard.ts:2293
+#: src/components/onboarding/AccountSetupWizard.ts:2307
 msgid "Backup saved"
 msgstr "Backup saved"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2322
+#: src/components/onboarding/AccountSetupWizard.ts:2319
 msgid "Backup saved to Downloads folder"
 msgstr "Backup saved to Downloads folder"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2830
+#: src/components/onboarding/AccountSetupWizard.ts:2827
 #: src/components/profile/ProfileEditor.ts:195
 #: src/helpers/profile-field-helpers.ts:48
 msgid "Bio"
 msgstr "Bio"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2013
+#: src/components/onboarding/AccountSetupWizard.ts:2010
 msgid "Cancel Setup"
 msgstr "Cancel Setup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2648
+#: src/components/onboarding/AccountSetupWizard.ts:2645
 msgid "Choose a Username"
 msgstr "Choose a Username"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2462
+#: src/components/onboarding/AccountSetupWizard.ts:2459
 msgid "Click <strong>\"Add to Chrome\"</strong> to install Sidecar"
 msgstr "Click <strong>\"Add to Chrome\"</strong> to install Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2490
+#: src/components/onboarding/AccountSetupWizard.ts:2487
 msgid "Click <strong>\"Import nsec\"</strong>"
 msgstr "Click <strong>\"Import nsec\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2478
+#: src/components/onboarding/AccountSetupWizard.ts:2475
 msgid ""
 "Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), "
 "then <strong>\"Create keystore\"</strong>"
@@ -4185,31 +4187,31 @@ msgstr ""
 "Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), "
 "then <strong>\"Create keystore\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3267
+#: src/components/onboarding/AccountSetupWizard.ts:3264
 msgid "Come back here and click the \"Open Rizful\" button below"
 msgstr "Come back here and click the \"Open Rizful\" button below"
 
 #: src/components/auth/AuthComponent.ts:182
 #: src/components/auth/AuthComponent.ts:674
-#: src/components/onboarding/AccountSetupWizard.ts:3304
-#: src/components/onboarding/AccountSetupWizard.ts:3383
+#: src/components/onboarding/AccountSetupWizard.ts:3301
+#: src/components/onboarding/AccountSetupWizard.ts:3380
 msgid "Connect"
 msgstr "Connect"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3371
+#: src/components/onboarding/AccountSetupWizard.ts:3368
 msgid "Connected! Your Lightning address: <strong>%s</strong>"
 msgstr "Connected! Your Lightning address: <strong>%s</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2089
-#: src/components/onboarding/AccountSetupWizard.ts:2097
+#: src/components/onboarding/AccountSetupWizard.ts:2086
+#: src/components/onboarding/AccountSetupWizard.ts:2094
 msgid "Copy"
 msgstr "Copy"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3293
+#: src/components/onboarding/AccountSetupWizard.ts:3290
 msgid "Could not open browser"
 msgstr "Could not open browser"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3264
+#: src/components/onboarding/AccountSetupWizard.ts:3261
 msgid ""
 "Create an account at <a href=\"https://rizful.com/create-account\" "
 "target=\"_blank\" rel=\"noopener\">rizful.com/create-account</a>"
@@ -4222,11 +4224,11 @@ msgstr ""
 msgid "Display Name"
 msgstr "Display Name"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2502
+#: src/components/onboarding/AccountSetupWizard.ts:2499
 msgid "Done. Your identity is in Sidecar, now log in to NoorNote"
 msgstr "Done. Your identity is in Sidecar, now log in to NoorNote"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2199
+#: src/components/onboarding/AccountSetupWizard.ts:2196
 msgid ""
 "Download a backup of your keypair. If you lose this, you lose access "
 "forever. You will paste this nsec into Sidecar in the next step."
@@ -4234,7 +4236,7 @@ msgstr ""
 "Download a backup of your keypair. If you lose this, you lose access "
 "forever. You will paste this nsec into Sidecar in the next step."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2212
+#: src/components/onboarding/AccountSetupWizard.ts:2209
 msgid "Download Backup"
 msgstr "Download Backup"
 
@@ -4243,74 +4245,74 @@ msgstr "Download Backup"
 msgid "Email format (user@domain.com) or LNURL"
 msgstr "Email format (user@domain.com) or LNURL"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2352
+#: src/components/onboarding/AccountSetupWizard.ts:2349
 msgid "Encrypted with AES-256"
 msgstr "Encrypted with AES-256"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2563
+#: src/components/onboarding/AccountSetupWizard.ts:2560
 msgid "Everything is set up! Click below to log in with your new account."
 msgstr "Everything is set up! Click below to log in with your new account."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2133
-#: src/components/onboarding/AccountSetupWizard.ts:2146
+#: src/components/onboarding/AccountSetupWizard.ts:2130
+#: src/components/onboarding/AccountSetupWizard.ts:2143
 msgid "Failed to copy"
 msgstr "Failed to copy"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3546
+#: src/components/onboarding/AccountSetupWizard.ts:3543
 msgid "Failed to publish: %s"
 msgstr "Failed to publish: %s"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2326
+#: src/components/onboarding/AccountSetupWizard.ts:2323
 msgid "Failed to save backup"
 msgstr "Failed to save backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3377
+#: src/components/onboarding/AccountSetupWizard.ts:3374
 msgid "Failed: %s"
 msgstr "Failed: %s"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2928
+#: src/components/onboarding/AccountSetupWizard.ts:2925
 msgid "Find People to Follow"
 msgstr "Find People to Follow"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:240
 #: src/components/follow-packs/renderFollowPackMembers.ts:100
 #: src/components/follow-packs/renderFollowPackMembers.ts:79
-#: src/components/onboarding/AccountSetupWizard.ts:2895
+#: src/components/onboarding/AccountSetupWizard.ts:2892
 #: src/lists/follows.ts:3160
 #: src/lists/follows.ts:3234
 msgid "Follow"
 msgstr "Follow"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3077
-#: src/components/onboarding/AccountSetupWizard.ts:3132
+#: src/components/onboarding/AccountSetupWizard.ts:3074
+#: src/components/onboarding/AccountSetupWizard.ts:3129
 msgid "Follow All (%s)"
 msgstr "Follow All (%s)"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2954
-#: src/components/onboarding/AccountSetupWizard.ts:3414
+#: src/components/onboarding/AccountSetupWizard.ts:2951
+#: src/components/onboarding/AccountSetupWizard.ts:3411
 msgid "Following %s account"
 msgid_plural "Following %s accounts"
 msgstr[0] "Following %s account"
 msgstr[1] ""
 
-#: src/components/onboarding/AccountSetupWizard.ts:3076
-#: src/components/onboarding/AccountSetupWizard.ts:3131
+#: src/components/onboarding/AccountSetupWizard.ts:3073
+#: src/components/onboarding/AccountSetupWizard.ts:3128
 msgid "Following All"
 msgstr "Following All"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1941
+#: src/components/onboarding/AccountSetupWizard.ts:1938
 msgid "Go back"
 msgstr "Go back"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3261
+#: src/components/onboarding/AccountSetupWizard.ts:3258
 msgid "How it works:"
 msgstr "How it works:"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2220
+#: src/components/onboarding/AccountSetupWizard.ts:2217
 msgid "I have downloaded and saved my backup"
 msgstr "I have downloaded and saved my backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2207
+#: src/components/onboarding/AccountSetupWizard.ts:2204
 msgid ""
 "If you lose your private key, you lose access to your account forever. No "
 "one can help you recover it, not even us."
@@ -4318,27 +4320,27 @@ msgstr ""
 "If you lose your private key, you lose access to your account forever. No "
 "one can help you recover it, not even us."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2497
+#: src/components/onboarding/AccountSetupWizard.ts:2494
 msgid "Import account"
 msgstr "Import account"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2489
+#: src/components/onboarding/AccountSetupWizard.ts:2486
 msgid "Import nsec"
 msgstr "Import nsec"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2361
+#: src/components/onboarding/AccountSetupWizard.ts:2358
 msgid "Import to NoorSigner"
 msgstr "Import to NoorSigner"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2453
+#: src/components/onboarding/AccountSetupWizard.ts:2450
 msgid "Install Sidecar"
 msgstr "Install Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2466
+#: src/components/onboarding/AccountSetupWizard.ts:2463
 msgid "Installed, your Nostr signer is ready"
 msgstr "Installed, your Nostr signer is ready"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2057
+#: src/components/onboarding/AccountSetupWizard.ts:2054
 msgid "Keypair"
 msgstr "Keypair"
 
@@ -4347,47 +4349,47 @@ msgstr "Keypair"
 msgid "Lightning Address"
 msgstr "Lightning Address"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3251
+#: src/components/onboarding/AccountSetupWizard.ts:3248
 msgid "Lightning address configured: <strong>%s</strong>"
 msgstr "Lightning address configured: <strong>%s</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3240
+#: src/components/onboarding/AccountSetupWizard.ts:3237
 msgid "Lightning Wallet"
 msgstr "Lightning Wallet"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2966
+#: src/components/onboarding/AccountSetupWizard.ts:2963
 msgid "Loading follow packs..."
 msgstr "Loading follow packs..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2413
-#: src/components/onboarding/AccountSetupWizard.ts:2618
+#: src/components/onboarding/AccountSetupWizard.ts:2410
+#: src/components/onboarding/AccountSetupWizard.ts:2615
 msgid "Logged in!"
 msgstr "Logged in!"
 
 #: src/components/auth/AuthComponent.ts:64
-#: src/components/onboarding/AccountSetupWizard.ts:2556
-#: src/components/onboarding/AccountSetupWizard.ts:2562
+#: src/components/onboarding/AccountSetupWizard.ts:2553
+#: src/components/onboarding/AccountSetupWizard.ts:2559
 msgid "Login"
 msgstr "Login"
 
+#: src/components/onboarding/AccountSetupWizard.ts:2416
 #: src/components/onboarding/AccountSetupWizard.ts:2419
-#: src/components/onboarding/AccountSetupWizard.ts:2422
-#: src/components/onboarding/AccountSetupWizard.ts:2624
-#: src/components/onboarding/AccountSetupWizard.ts:2629
+#: src/components/onboarding/AccountSetupWizard.ts:2621
+#: src/components/onboarding/AccountSetupWizard.ts:2626
 msgid "Login failed"
 msgstr "Login failed"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2571
-#: src/components/onboarding/AccountSetupWizard.ts:2626
-#: src/components/onboarding/AccountSetupWizard.ts:2631
+#: src/components/onboarding/AccountSetupWizard.ts:2568
+#: src/components/onboarding/AccountSetupWizard.ts:2623
+#: src/components/onboarding/AccountSetupWizard.ts:2628
 msgid "Login with Extension"
 msgstr "Login with Extension"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2354
+#: src/components/onboarding/AccountSetupWizard.ts:2351
 msgid "Never transmitted over the internet"
 msgstr "Never transmitted over the internet"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2176
+#: src/components/onboarding/AccountSetupWizard.ts:2173
 msgid "New keypair generated"
 msgstr "New keypair generated"
 
@@ -4396,15 +4398,15 @@ msgstr "New keypair generated"
 msgid "NIP-05 Identifier"
 msgstr "NIP-05 Identifier"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2985
+#: src/components/onboarding/AccountSetupWizard.ts:2982
 msgid "No follow packs found. You can skip this step and find people later."
 msgstr "No follow packs found. You can skip this step and find people later."
 
-#: src/components/onboarding/AccountSetupWizard.ts:1953
+#: src/components/onboarding/AccountSetupWizard.ts:1950
 msgid "No, don't cancel"
 msgstr "No, don't cancel"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2343
+#: src/components/onboarding/AccountSetupWizard.ts:2340
 msgid ""
 "NoorSigner is a local key manager that runs on your machine. Your private "
 "key never leaves your computer."
@@ -4415,19 +4417,19 @@ msgstr ""
 #: src/addons/calendar/CalendarImportExport.ts:356
 #: src/addons/follow-packs/FollowPackManager.ts:916
 #: src/components/auth/AuthComponent.ts:62
-#: src/components/onboarding/AccountSetupWizard.ts:3331
+#: src/components/onboarding/AccountSetupWizard.ts:3328
 msgid "Not logged in"
 msgstr "Not logged in"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2144
+#: src/components/onboarding/AccountSetupWizard.ts:2141
 msgid "npub copied to clipboard"
 msgstr "npub copied to clipboard"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2131
+#: src/components/onboarding/AccountSetupWizard.ts:2128
 msgid "nsec copied to clipboard"
 msgstr "nsec copied to clipboard"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3263
+#: src/components/onboarding/AccountSetupWizard.ts:3260
 msgid ""
 "Open <a href=\"https://rizful.com\" target=\"_blank\" "
 "rel=\"noopener\">rizful.com</a>"
@@ -4435,91 +4437,91 @@ msgstr ""
 "Open <a href=\"https://rizful.com\" target=\"_blank\" "
 "rel=\"noopener\">rizful.com</a>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3269
+#: src/components/onboarding/AccountSetupWizard.ts:3266
 msgid "Open Rizful"
 msgstr "Open Rizful"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2470
+#: src/components/onboarding/AccountSetupWizard.ts:2467
 msgid "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 msgstr "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2455
+#: src/components/onboarding/AccountSetupWizard.ts:2452
 msgid "Opens the Chrome Web Store in a new tab"
 msgstr "Opens the Chrome Web Store in a new tab"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2768
+#: src/components/onboarding/AccountSetupWizard.ts:2765
 msgid "or choose one"
 msgstr "or choose one"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2493
+#: src/components/onboarding/AccountSetupWizard.ts:2490
 msgid "Paste nsec"
 msgstr "Paste nsec"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3303
+#: src/components/onboarding/AccountSetupWizard.ts:3300
 msgid "Paste one-time code"
 msgstr "Paste one-time code"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2494
+#: src/components/onboarding/AccountSetupWizard.ts:2491
 msgid "Paste your <strong>nsec</strong>, copied in step 1 or from your backup file"
 msgstr "Paste your <strong>nsec</strong>, copied in step 1 or from your backup file"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3301
+#: src/components/onboarding/AccountSetupWizard.ts:3298
 msgid "Paste your one-time code from Rizful below."
 msgstr "Paste your one-time code from Rizful below."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2469
+#: src/components/onboarding/AccountSetupWizard.ts:2466
 msgid "Pin Sidecar"
 msgstr "Pin Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3325
+#: src/components/onboarding/AccountSetupWizard.ts:3322
 msgid "Please enter a code"
 msgstr "Please enter a code"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2086
+#: src/components/onboarding/AccountSetupWizard.ts:2083
 msgid "Private Key (nsec) - KEEP THIS SECRET!"
 msgstr "Private Key (nsec) - KEEP THIS SECRET!"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3533
+#: src/components/onboarding/AccountSetupWizard.ts:3530
 msgid "Profile published!"
 msgstr "Profile published!"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2094
+#: src/components/onboarding/AccountSetupWizard.ts:2091
 msgid "Public Key (npub) - Your username"
 msgstr "Public Key (npub) - Your username"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3488
+#: src/components/onboarding/AccountSetupWizard.ts:3485
 msgid "Publishing profile..."
 msgstr "Publishing profile..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2103
+#: src/components/onboarding/AccountSetupWizard.ts:2100
 msgid "Regenerate Keys"
 msgstr "Regenerate Keys"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1767
+#: src/components/onboarding/AccountSetupWizard.ts:1764
 msgid "Restart"
 msgstr "Restart"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3420
+#: src/components/onboarding/AccountSetupWizard.ts:3417
 msgid "Save & Go to Timeline"
 msgstr "Save & Go to Timeline"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2214
+#: src/components/onboarding/AccountSetupWizard.ts:2211
 msgid "Save this file in a secure location"
 msgstr "Save this file in a secure location"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2198
+#: src/components/onboarding/AccountSetupWizard.ts:2195
 msgid "Save Your Backup"
 msgstr "Save Your Backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2342
+#: src/components/onboarding/AccountSetupWizard.ts:2339
 msgid "Secure Your Key with NoorSigner"
 msgstr "Secure Your Key with NoorSigner"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2477
+#: src/components/onboarding/AccountSetupWizard.ts:2474
 msgid "Set a PIN"
 msgstr "Set a PIN"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3241
+#: src/components/onboarding/AccountSetupWizard.ts:3238
 msgid ""
 "Set up a Lightning wallet to send and receive Bitcoin tips (Zaps) on Nostr. "
 "This is optional, you can set it up later in Settings."
@@ -4527,31 +4529,31 @@ msgstr ""
 "Set up a Lightning wallet to send and receive Bitcoin tips (Zaps) on Nostr. "
 "This is optional, you can set it up later in Settings."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2444
+#: src/components/onboarding/AccountSetupWizard.ts:2441
 msgid "Set up Sidecar"
 msgstr "Set up Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1936
+#: src/components/onboarding/AccountSetupWizard.ts:1933
 msgid "Set Up Wallet Later?"
 msgstr "Set Up Wallet Later?"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3497
+#: src/components/onboarding/AccountSetupWizard.ts:3494
 msgid "Setting up DM inbox..."
 msgstr "Setting up DM inbox..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:3484
+#: src/components/onboarding/AccountSetupWizard.ts:3481
 msgid "Setting up relays..."
 msgstr "Setting up relays..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2784
+#: src/components/onboarding/AccountSetupWizard.ts:2781
 msgid "Show different avatars"
 msgstr "Show different avatars"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2465
+#: src/components/onboarding/AccountSetupWizard.ts:2462
 msgid "Sidecar installed"
 msgstr "Sidecar installed"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2445
+#: src/components/onboarding/AccountSetupWizard.ts:2442
 msgid ""
 "Sidecar is a browser extension that keeps your key encrypted on this device "
 "and signs events for you, so no website ever sees your nsec."
@@ -4559,47 +4561,47 @@ msgstr ""
 "Sidecar is a browser extension that keeps your key encrypted on this device "
 "and signs events for you, so no website ever sees your nsec."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2498
+#: src/components/onboarding/AccountSetupWizard.ts:2495
 msgid "Sidecar loads your profile, click <strong>\"Import account\"</strong>"
 msgstr "Sidecar loads your profile, click <strong>\"Import account\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2474
+#: src/components/onboarding/AccountSetupWizard.ts:2471
 msgid "Sidecar now stays in your toolbar"
 msgstr "Sidecar now stays in your toolbar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2473
+#: src/components/onboarding/AccountSetupWizard.ts:2470
 msgid "Sidecar pinned"
 msgstr "Sidecar pinned"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2501
+#: src/components/onboarding/AccountSetupWizard.ts:2498
 msgid "Sidecar ready"
 msgstr "Sidecar ready"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2573
+#: src/components/onboarding/AccountSetupWizard.ts:2570
 msgid "Sidecar will ask you to confirm"
 msgstr "Sidecar will ask you to confirm"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1775
+#: src/components/onboarding/AccountSetupWizard.ts:1772
 msgid "Skip"
 msgstr "Skip"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1940
+#: src/components/onboarding/AccountSetupWizard.ts:1937
 msgid "Skip for now"
 msgstr "Skip for now"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3301
+#: src/components/onboarding/AccountSetupWizard.ts:3298
 msgid "Step 2:"
 msgstr "Step 2:"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2353
+#: src/components/onboarding/AccountSetupWizard.ts:2350
 msgid "Stored locally at <code>~/.noorsigner/accounts/</code>"
 msgstr "Stored locally at <code>~/.noorsigner/accounts/</code>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2690
+#: src/components/onboarding/AccountSetupWizard.ts:2687
 msgid "Suggest more usernames"
 msgstr "Suggest more usernames"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2836
+#: src/components/onboarding/AccountSetupWizard.ts:2833
 msgid "Tell Us About Yourself"
 msgstr "Tell Us About Yourself"
 
@@ -4608,11 +4610,11 @@ msgstr "Tell Us About Yourself"
 msgid "Tell us about yourself..."
 msgstr "Tell us about yourself..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2206
+#: src/components/onboarding/AccountSetupWizard.ts:2203
 msgid "There is no password recovery."
 msgstr "There is no password recovery."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2933
+#: src/components/onboarding/AccountSetupWizard.ts:2930
 msgid ""
 "Time to fill your timeline with interesting content. Browse the packs below "
 "and follow the people that interest you."
@@ -4620,7 +4622,7 @@ msgstr ""
 "Time to fill your timeline with interesting content. Browse the packs below "
 "and follow the people that interest you."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2741
+#: src/components/onboarding/AccountSetupWizard.ts:2738
 msgid "Upload your own or choose one below."
 msgstr "Upload your own or choose one below."
 
@@ -4629,7 +4631,7 @@ msgstr "Upload your own or choose one below."
 msgid "username"
 msgstr "username"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2642
+#: src/components/onboarding/AccountSetupWizard.ts:2639
 #: src/components/profile/ProfileEditor.ts:182
 #: src/helpers/profile-field-helpers.ts:32
 msgid "Username"
@@ -4644,15 +4646,15 @@ msgstr ""
 "Verification identifier(s), comma-separated (user@domain.com, "
 "user@other.com)"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3265
+#: src/components/onboarding/AccountSetupWizard.ts:3262
 msgid "Wait for the confirmation email and click \"Verify your account\" in it"
 msgstr "Wait for the confirmation email and click \"Verify your account\" in it"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3234
+#: src/components/onboarding/AccountSetupWizard.ts:3231
 msgid "Wallet"
 msgstr "Wallet"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3266
+#: src/components/onboarding/AccountSetupWizard.ts:3263
 msgid ""
 "You'll land on the Rizful verification page. Confirm by clicking \"Verify "
 "Account\" there"
@@ -4660,15 +4662,15 @@ msgstr ""
 "You'll land on the Rizful verification page. Confirm by clicking \"Verify "
 "Account\" there"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2363
+#: src/components/onboarding/AccountSetupWizard.ts:2360
 msgid "You'll set a password in the next dialog"
 msgstr "You'll set a password in the next dialog"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2355
+#: src/components/onboarding/AccountSetupWizard.ts:2352
 msgid "You'll set a password to unlock it"
 msgstr "You'll set a password to unlock it"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3407
+#: src/components/onboarding/AccountSetupWizard.ts:3404
 msgid "You're All Set!"
 msgstr "You're All Set!"
 
@@ -4677,11 +4679,11 @@ msgstr "You're All Set!"
 msgid "Your full name"
 msgstr "Your full name"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2077
+#: src/components/onboarding/AccountSetupWizard.ts:2074
 msgid "Your Nostr Identity"
 msgstr "Your Nostr Identity"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2078
+#: src/components/onboarding/AccountSetupWizard.ts:2075
 msgid ""
 "Your Nostr identity is a cryptographic key pair. The private key (nsec) is "
 "your password. The public key (npub) is your username."
@@ -4689,11 +4691,11 @@ msgstr ""
 "Your Nostr identity is a cryptographic key pair. The private key (nsec) is "
 "your password. The public key (npub) is your username."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2350
+#: src/components/onboarding/AccountSetupWizard.ts:2347
 msgid "Your nsec will be securely stored by NoorSigner:"
 msgstr "Your nsec will be securely stored by NoorSigner:"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2649
+#: src/components/onboarding/AccountSetupWizard.ts:2646
 msgid ""
 "Your username is how others will find and mention you. Pick one of these or "
 "type your own."
@@ -9081,7 +9083,7 @@ msgid "Please enter members and select a tribe"
 msgstr "Please enter members and select a tribe"
 
 #: src/lists/tribes.ts:3139
-#: src/services/relayRedundancy/index.ts:134
+#: src/services/relayRedundancy/index.ts:173
 msgid "Please log in first"
 msgstr "Please log in first"
 
@@ -9347,7 +9349,8 @@ msgstr "%s m ago"
 msgid "%s s ago"
 msgstr "%s s ago"
 
-#: src/components/relays/RelayRedundancyModal.ts:229
+#: src/components/relays/RelayRedundancyModal.ts:250
+#: src/components/relays/RelayRedundancyModal.ts:430
 #: src/lists/follows-extended.ts:255
 msgid "checking…"
 msgstr "checking…"
@@ -10433,7 +10436,7 @@ msgstr "Loading music…"
 msgid "Music track"
 msgstr "Music track"
 
-#: src/components/settings/RelaySettingsSection.ts:274
+#: src/components/settings/RelaySettingsSection.ts:291
 msgid ""
 "The desktop app has no browser relay connection limit, for a better "
 "following feed experience."
@@ -11036,7 +11039,7 @@ msgstr "Booking cancelled, host and %s participants informed"
 msgid "Booking page updated, %s slots published, %s removed"
 msgstr "Booking page updated, %s slots published, %s removed"
 
-#: src/components/settings/RelaySettingsSection.ts:273
+#: src/components/settings/RelaySettingsSection.ts:290
 msgid ""
 "Browsers share a limit of about %s simultaneous connections across all "
 "tabs, each connected relay uses one per tab. NoorNote connects your %s most "
@@ -11166,7 +11169,7 @@ msgstr ""
 "Want to drop them a private message? Encrypted, peer-to-peer, but you'll "
 "need a key first."
 
-#: src/components/settings/RelaySettingsSection.ts:304
+#: src/components/settings/RelaySettingsSection.ts:321
 msgid ""
 "Your relays are your sovereignty surface. <strong>Read</strong> = where "
 "NoorNote looks for content, <strong>Write</strong> = where your own events "
@@ -11322,7 +11325,7 @@ msgstr "Stop"
 msgid "Stream not found on your relays."
 msgstr "Stream not found on your relays."
 
-#: src/components/settings/RelaySettingsSection.ts:443
+#: src/components/settings/RelaySettingsSection.ts:467
 msgid "Supported NIPs"
 msgstr "Supported NIPs"
 
@@ -11343,7 +11346,7 @@ msgstr ""
 "None of the selected relays support NIP-40 (expiration), the note may be "
 "stored permanently."
 
-#: src/components/settings/RelaySettingsSection.ts:547
+#: src/components/settings/RelaySettingsSection.ts:574
 msgid ""
 "Not available: this relay publishes no NIP-11 info document (or CORS blocks "
 "it from the browser)."
@@ -11706,7 +11709,7 @@ msgstr "Social max."
 msgid "Other Stuff"
 msgstr "Other Stuff"
 
-#: src/components/settings/RelaySettingsSection.ts:482
+#: src/components/settings/RelaySettingsSection.ts:506
 msgid "Unhide DM object on start page to activate inbox relays"
 msgstr "Unhide DM object on start page to activate inbox relays"
 
@@ -12111,19 +12114,21 @@ msgstr "Status update for %s: %s"
 msgid "the ticket \"%s\""
 msgstr "the ticket \"%s\""
 
-#: src/components/relays/RelayRedundancyModal.ts:128
+#: src/components/relays/RelayRedundancyModal.ts:149
 msgid "Add & publish"
 msgstr "Add & publish"
 
-#: src/components/relays/RelayRedundancyModal.ts:162
+#: src/components/relays/RelayRedundancyModal.ts:183
 msgid "Decline (at your own risk)"
 msgstr "Decline (at your own risk)"
 
-#: src/components/relays/RelayRedundancyModal.ts:201
+#: src/components/relays/RelayRedundancyModal.ts:222
 msgid "No suggestion available — please add relays manually in Settings."
 msgstr "No suggestion available — please add relays manually in Settings."
 
-#: src/components/relays/RelayRedundancyModal.ts:259
+#: src/components/relays/RelayRedundancyModal.ts:280
+#: src/components/relays/RelayRedundancyModal.ts:413
+#: src/components/relays/RelayRedundancyModal.ts:458
 msgid ""
 "None of the suggested relays is reachable right now — please add relays "
 "manually in Settings."
@@ -12131,31 +12136,34 @@ msgstr ""
 "None of the suggested relays is reachable right now — please add relays "
 "manually in Settings."
 
-#: src/components/relays/RelayRedundancyModal.ts:105
+#: src/components/relays/RelayRedundancyModal.ts:126
 msgid "Only %s write relay(s) active"
 msgstr "Only %s write relay(s) active"
 
-#: src/components/relays/RelayRedundancyModal.ts:111
+#: src/components/relays/RelayRedundancyModal.ts:132
 msgid "Published DM inbox list has only %s relay(s)"
 msgstr "Published DM inbox list has only %s relay(s)"
 
-#: src/components/relays/RelayRedundancyModal.ts:294
+#: src/components/relays/RelayRedundancyModal.ts:315
+#: src/components/relays/RelayRedundancyModal.ts:505
 msgid "Publishing the relay lists failed"
 msgstr "Publishing the relay lists failed"
 
-#: src/components/relays/RelayRedundancyModal.ts:249
+#: src/components/relays/RelayRedundancyModal.ts:270
+#: src/components/relays/RelayRedundancyModal.ts:449
 msgid "reachable ✓"
 msgstr "reachable ✓"
 
-#: src/components/relays/RelayRedundancyModal.ts:306
+#: src/components/relays/RelayRedundancyModal.ts:327
+#: src/components/relays/RelayRedundancyModal.ts:393
 msgid "Relay suggestion declined"
 msgstr "Relay suggestion declined"
 
-#: src/services/relayRedundancy/index.ts:292
+#: src/services/relayRedundancy/index.ts:331
 msgid "Relays added and published"
 msgstr "Relays added and published"
 
-#: src/components/relays/RelayRedundancyModal.ts:142
+#: src/components/relays/RelayRedundancyModal.ts:163
 msgid ""
 "Reliable functionality needs at least 2 write relays and a published DM "
 "inbox of at least 2 relays. Otherwise your content can become invisible and "
@@ -12165,35 +12173,35 @@ msgstr ""
 "inbox of at least 2 relays. Otherwise your content can become invisible and "
 "DMs may not reach you."
 
-#: src/components/relays/RelayRedundancyModal.ts:135
+#: src/components/relays/RelayRedundancyModal.ts:156
 msgid "Suggested free relays (checked for availability):"
 msgstr "Suggested free relays (checked for availability):"
 
-#: src/components/relays/RelayRedundancyModal.ts:138
+#: src/components/relays/RelayRedundancyModal.ts:159
 msgid "Thin relay setup detected"
 msgstr "Thin relay setup detected"
 
-#: src/components/relays/RelayRedundancyModal.ts:127
+#: src/components/relays/RelayRedundancyModal.ts:148
 msgid "Modify & publish"
 msgstr "Modify & publish"
 
-#: src/components/relays/RelayRedundancyModal.ts:132
+#: src/components/relays/RelayRedundancyModal.ts:153
 msgid "Suggested changes to your existing relays (checked for availability):"
 msgstr "Suggested changes to your existing relays (checked for availability):"
 
-#: src/components/relays/RelayRedundancyModal.ts:152
+#: src/components/relays/RelayRedundancyModal.ts:173
 msgid "Relay publishing didn't succeed — the change was rolled back."
 msgstr "Relay publishing didn't succeed — the change was rolled back."
 
-#: src/components/relays/RelayRedundancyModal.ts:115
+#: src/components/relays/RelayRedundancyModal.ts:136
 msgid "Only %s DM inbox relay(s) configured"
 msgstr "Only %s DM inbox relay(s) configured"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2485
+#: src/components/onboarding/AccountSetupWizard.ts:2482
 msgid "Auto-lock options"
 msgstr "Auto-lock options"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2482
+#: src/components/onboarding/AccountSetupWizard.ts:2479
 msgid ""
 "Choose a time when auto-lock applies. This means, you have to enter your "
 "pin again after that period."
@@ -12201,11 +12209,11 @@ msgstr ""
 "Choose a time when auto-lock applies. This means, you have to enter your "
 "pin again after that period."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2481
+#: src/components/onboarding/AccountSetupWizard.ts:2478
 msgid "Choose the auto-lock period"
 msgstr "Choose the auto-lock period"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2486
+#: src/components/onboarding/AccountSetupWizard.ts:2483
 msgid ""
 "If only you have access to your computer, you can also choose "
 "<strong>\"When browser closes\"</strong>"
@@ -12213,29 +12221,73 @@ msgstr ""
 "If only you have access to your computer, you can also choose "
 "<strong>\"When browser closes\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2874
+#: src/components/onboarding/AccountSetupWizard.ts:2871
 msgid "Changeable anytime under the start page &rarr; Settings."
 msgstr "Changeable anytime under the start page &rarr; Settings."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2857
+#: src/components/onboarding/AccountSetupWizard.ts:2854
 msgid "Content Relays (Read/Write):"
 msgstr "Content Relays (Read/Write):"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2867
+#: src/components/onboarding/AccountSetupWizard.ts:2864
 msgid "DM Inbox relays:"
 msgstr "DM Inbox relays:"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3468
+#: src/components/onboarding/AccountSetupWizard.ts:3465
 msgid "Checking relays..."
 msgstr "Checking relays..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:3472
+#: src/components/onboarding/AccountSetupWizard.ts:3469
 msgid ""
 "Could not verify all relays. You can change them anytime under the start "
 "page → Settings."
 msgstr ""
 "Could not verify all relays. You can change them anytime under the start "
 "page → Settings."
+
+#: src/components/relays/RelayRedundancyModal.ts:356
+msgid ""
+"%s has been unreachable for %s days. I suggest removing it permanently and "
+"using the following relay instead:"
+msgstr ""
+"%s has been unreachable for %s days. I suggest removing it permanently and "
+"using the following relay instead:"
+
+#: src/components/settings/RelaySettingsSection.ts:331
+msgid ""
+"NoorNote checks every 30 minutes that your relays are reachable. If only "
+"one of your write or DM inbox relays stays reachable, it suggests an "
+"additional relay; if one relay stays unreachable for 7 days in a row, it "
+"suggests replacing it."
+msgstr ""
+"NoorNote checks every 30 minutes that your relays are reachable. If only "
+"one of your write or DM inbox relays stays reachable, it suggests an "
+"additional relay; if one relay stays unreachable for 7 days in a row, it "
+"suggests replacing it."
+
+#: src/components/relays/RelayRedundancyModal.ts:376
+msgid "Ok"
+msgstr "Ok"
+
+#: src/components/relays/RelayRedundancyModal.ts:353
+msgid ""
+"One of your relays is currently unreachable. I suggest adding the following "
+"relay to your configuration:"
+msgstr ""
+"One of your relays is currently unreachable. I suggest adding the following "
+"relay to your configuration:"
+
+#: src/components/settings/RelaySettingsSection.ts:82
+msgid "Relay live check (every 30 minutes)"
+msgstr "Relay live check (every 30 minutes)"
+
+#: src/components/relays/RelayRedundancyModal.ts:365
+msgid "Relay not reachable"
+msgstr "Relay not reachable"
+
+#: src/components/relays/RelayRedundancyModal.ts:366
+msgid "Replace unreachable relay"
+msgstr "Replace unreachable relay"
 
 #: src/addons/note-taking/NoteEditorModal.ts:368
 #: src/addons/note-taking/NoteEditorModal.ts:85
