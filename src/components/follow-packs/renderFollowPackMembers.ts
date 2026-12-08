@@ -2,9 +2,10 @@
  * Shared Follow Pack member-list renderer.
  *
  * Renders a pack's members as a `ui-list` with per-user Follow/Unfollow
- * buttons. Used by both FollowPackDetailView (always-on basic view) and
- * the Follow Packs addon's FollowPackManager — single source of truth for
- * member-row markup and follow-toggle behavior.
+ * buttons. Used by FollowPackDetailView (always-on basic view), the Follow
+ * Packs addon's FollowPackManager and the onboarding wizard — single source
+ * of truth for member-row markup, follow-toggle behavior and the
+ * last-activity sort.
  *
  * Follow/Unfollow writes only to local storage (list state). Syncing to
  * relays is driven by the user's normal list-save flow and is independent
@@ -20,15 +21,28 @@ import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { sortMemberRowsByActivity } from './memberActivitySort';
 import { _ } from '../../i18n';
 
+export interface RenderFollowPackMembersOptions {
+  /** Row click navigates to the member profile (pack view default).
+   * The wizard passes false — routing mid-onboarding would mount the
+   * target view underneath the fullscreen wizard container. */
+  linkRows?: boolean;
+  /** Fired after a row's follow state flipped — the follows list is
+   * already updated when this runs (e.g. the wizard keeps its count
+   * badge + Follow-All button in sync off this hook). */
+  onToggle?: (pubkey: string, isFollowing: boolean) => void;
+}
+
 export async function renderFollowPackMembers(
   pack: FollowPack,
-  container: HTMLElement
+  container: HTMLElement,
+  options?: RenderFollowPackMembersOptions
 ): Promise<void> {
   const profileService = UserProfileService.getInstance();
-  const [profiles, { getFollowItems, setFollowItems }] = await Promise.all([
-    profileService.getUserProfiles(pack.userPubkeys),
-    import('../../lists/follows'),
-  ]);
+  const [profiles, { getFollowItems, setFollowItems, addMissingFollowItems }] =
+    await Promise.all([
+      profileService.getUserProfiles(pack.userPubkeys),
+      import('../../lists/follows'),
+    ]);
 
   const followedPubkeys = new Set(getFollowItems().map(f => f.pubkey));
 
@@ -65,11 +79,13 @@ export async function renderFollowPackMembers(
               data-pubkey="${pubkey}">${isFollowing ? _('Unfollow') : _('Follow')}</button>
     `;
 
-    item
-      .querySelector('.follow-packs__member-content')
-      ?.addEventListener('click', () => {
-        if (npub) Router.getInstance().navigate(`/profile/${npub}`);
-      });
+    if (options?.linkRows !== false) {
+      item
+        .querySelector('.follow-packs__member-content')
+        ?.addEventListener('click', () => {
+          if (npub) Router.getInstance().navigate(`/profile/${npub}`);
+        });
+    }
 
     const actionBtn = item.querySelector(
       '.follow-packs__member-action-btn'
@@ -84,19 +100,13 @@ export async function renderFollowPackMembers(
         actionBtn.textContent = _('Follow');
         actionBtn.className =
           'follow-packs__member-action-btn btn-v2 btn-v2--filled';
+        options?.onToggle?.(pubkey, false);
       } else {
-        setFollowItems([
-          ...currentFollows,
-          {
-            id: pubkey,
-            pubkey,
-            relay: '',
-            addedAt: Math.floor(Date.now() / 1000),
-          },
-        ]);
+        setFollowItems(addMissingFollowItems(currentFollows, [pubkey]));
         actionBtn.textContent = _('Unfollow');
         actionBtn.className =
           'follow-packs__member-action-btn btn-v2 btn-v2--outline';
+        options?.onToggle?.(pubkey, true);
       }
     });
 

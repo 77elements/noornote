@@ -91,11 +91,7 @@ import {
   parseFollowPackEvent,
   filterFollowPacks,
 } from '../../helpers/parseFollowPack';
-import {
-  escapeHtml,
-  escapeHtmlAttr,
-  escapeCssUrl,
-} from '../../helpers/escapeHtml';
+import { escapeHtml, escapeCssUrl } from '../../helpers/escapeHtml';
 
 // Word lists for random username generation
 const ADJECTIVES = [
@@ -1313,8 +1309,12 @@ export class AccountSetupWizard {
   private followPacks: FollowPack[] = [];
   private followPacksLoaded: boolean = false;
   private followPackView: 'grid' | 'detail' = 'grid';
+  /** Follow-state cache, rebuilt from the per-account follows list — the
+   * single source of truth. The member rows write through the shared
+   * renderer (renderFollowPackMembers), the wizard only reads/derives.
+   * null = not loaded yet. */
+  private followedSet: Set<string> | null = null;
   private selectedPackIndex: number = -1;
-  private followedPubkeys: Set<string> = new Set();
 
   /** Generated keypair (before login) */
   private currentKeypair: GeneratedKeypair | null = null;
@@ -1678,7 +1678,6 @@ export class AccountSetupWizard {
       avatarChoices: this.avatarChoices,
       selectedRelays: this.selectedRelays,
       inboxRelays: this.inboxRelays,
-      followedPubkeys: [...this.followedPubkeys],
     });
   }
 
@@ -1689,7 +1688,6 @@ export class AccountSetupWizard {
       avatarChoices: string[];
       selectedRelays?: WizardRelay[];
       inboxRelays?: WizardInboxRelay[];
-      followedPubkeys?: string[];
     } | null>(StorageKeys.WIZARD_PROGRESS, null);
 
     if (saved) {
@@ -1703,9 +1701,6 @@ export class AccountSetupWizard {
       }
       if (saved.inboxRelays?.length) {
         this.inboxRelays = saved.inboxRelays;
-      }
-      if (saved.followedPubkeys?.length) {
-        this.followedPubkeys = new Set(saved.followedPubkeys);
       }
     } else {
       this.currentStepIndex = 0;
@@ -1764,6 +1759,9 @@ export class AccountSetupWizard {
         // Clear wizard localStorage
         this.clearProgress();
         this.storage.remove(StorageKeys.NEEDS_PROFILE_SETUP);
+        // Follows are written live through the shared member-list renderer
+        // — discard them with the account.
+        this.storage.remove(StorageKeys.FOLLOWS);
 
         if (pubkey) {
           // Remove keypair from NoorSigner filesystem (desktop only)
@@ -1820,7 +1818,7 @@ export class AccountSetupWizard {
     this.followPacksLoaded = false;
     this.followPackView = 'grid';
     this.selectedPackIndex = -1;
-    this.followedPubkeys = new Set();
+    this.followedSet = null;
     this.renderCurrentStep();
   }
 
@@ -2265,18 +2263,26 @@ IMPORTANT:
                 <p class="nn-carousel-caption">${_('Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), then <strong>"Create keystore"</strong>')}</p>
               </div>
               <div class="nn-carousel-slide" data-slide="5">
+                <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-05a.png" alt="${_('Choose the auto-lock period')}" class="nn-carousel-image" />
+                <p class="nn-carousel-caption">${_('Choose a time when auto-lock applies. This means, you have to enter your pin again after that period.')}</p>
+              </div>
+              <div class="nn-carousel-slide" data-slide="6">
+                <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-05b.png" alt="${_('Auto-lock options')}" class="nn-carousel-image" />
+                <p class="nn-carousel-caption">${_('If only you have access to your computer, you can also choose <strong>"When browser closes"</strong>')}</p>
+              </div>
+              <div class="nn-carousel-slide" data-slide="7">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-06.png" alt="${_('Import nsec')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Click <strong>"Import nsec"</strong>')}</p>
               </div>
-              <div class="nn-carousel-slide" data-slide="6">
+              <div class="nn-carousel-slide" data-slide="8">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-07.png" alt="${_('Paste nsec')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Paste your <strong>nsec</strong>, copied in step 1 or from your backup file')}</p>
               </div>
-              <div class="nn-carousel-slide" data-slide="7">
+              <div class="nn-carousel-slide" data-slide="9">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-08.png" alt="${_('Import account')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Sidecar loads your profile, click <strong>"Import account"</strong>')}</p>
               </div>
-              <div class="nn-carousel-slide" data-slide="8">
+              <div class="nn-carousel-slide" data-slide="10">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-09.png" alt="${_('Sidecar ready')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Done. Your identity is in Sidecar, now log in to NoorNote')}</p>
               </div>
@@ -2640,7 +2646,7 @@ IMPORTANT:
               )
               .join('')}
           </p>
-          <p class="wizard-inbox-info__note">${_('Changeable anytime under Settings &rarr; Relays.')}</p>
+          <p class="wizard-inbox-info__note">${_('Changeable anytime under the start page &rarr; Settings.')}</p>
         `;
         el.appendChild(inboxInfo);
 
@@ -2666,6 +2672,18 @@ IMPORTANT:
       render: () => {
         const el = document.createElement('div');
         el.className = 'wizard-follow-packs';
+
+        // Follow-state cache: rebuilt from the per-account follows list
+        // (single source of truth — the member rows write through the
+        // shared renderer). null = not loaded yet; one async re-render
+        // once it lands (still on this step).
+        if (this.followedSet === null) {
+          void this.refreshFollowedSet().then(() => {
+            if (this.steps[this.currentStepIndex]?.id === 'follow-packs') {
+              this.renderCurrentStep();
+            }
+          });
+        }
 
         if (this.followPackView === 'detail' && this.selectedPackIndex >= 0) {
           this.renderPackDetail(el);
@@ -2705,13 +2723,13 @@ IMPORTANT:
     topNav.classList.add('wizard-nav--top');
     el.appendChild(topNav);
 
-    if (this.followedPubkeys.size > 0) {
+    if (this.followedSet !== null && this.followedSet.size > 0) {
       const badge = document.createElement('p');
       badge.className = 'wizard-follow-count';
       badge.textContent = tn(
         'Following %s account',
         'Following %s accounts',
-        this.followedPubkeys.size
+        this.followedSet.size
       );
       el.appendChild(badge);
     }
@@ -2720,7 +2738,7 @@ IMPORTANT:
     grid.className = 'follow-packs__grid nn-card-grid';
 
     if (!this.followPacksLoaded) {
-      grid.innerHTML = `<p class="wizard-intro">${_('Loading follow packs...')}</p>`;
+      grid.innerHTML = `<p class="wizard-intro pulsate">${_('Loading follow packs...')}</p>`;
       el.appendChild(grid);
       void this.fetchFollowPacks().then(() => {
         this.renderPackCards(grid);
@@ -2729,13 +2747,6 @@ IMPORTANT:
       this.renderPackCards(grid);
       el.appendChild(grid);
     }
-
-    const credit = document.createElement('p');
-    credit.className = 'small';
-    credit.innerHTML = _(
-      'Follow Packs by <a href="https://github.com/callebtc/following.space" target="_blank" rel="noopener">calle\'s following.space</a>'
-    );
-    el.appendChild(credit);
   }
 
   private renderPackCards(grid: HTMLElement): void {
@@ -2753,8 +2764,6 @@ IMPORTANT:
         this.followPackView = 'detail';
         this.selectedPackIndex = index;
         this.renderCurrentStep();
-        // Load profiles for this pack
-        void this.loadPackProfiles(index);
       });
 
       const coverWrap = document.createElement('div');
@@ -2816,64 +2825,79 @@ IMPORTANT:
     `;
     el.appendChild(header);
 
-    // Follow All button
-    const allFollowed = pack.userPubkeys.every(pk =>
-      this.followedPubkeys.has(pk)
-    );
+    // Follow All button — state derives from the follows list (cache);
+    // the listener stays attached so member-row unfollows (in-place
+    // updates via the shared renderer) can re-enable it.
+    const allFollowed = pack.userPubkeys.every(pk => this.followedSet?.has(pk));
     const followAllBtn = document.createElement('button');
     followAllBtn.className = `btn-v2 ${allFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
     followAllBtn.textContent = allFollowed
       ? _('Following All')
       : _('Follow All (%s)', pack.userPubkeys.length);
-    if (!allFollowed) {
-      followAllBtn.addEventListener('click', () => {
-        pack.userPubkeys.forEach(pk => this.followedPubkeys.add(pk));
+    followAllBtn.setAttribute('data-wizard-action', 'follow-all');
+    followAllBtn.addEventListener('click', () => {
+      if (pack.userPubkeys.every(pk => this.followedSet?.has(pk))) return;
+      void (async () => {
+        const { getFollowItems, setFollowItems, addMissingFollowItems } =
+          await import('../../lists/follows');
+        setFollowItems(
+          addMissingFollowItems(getFollowItems(), pack.userPubkeys)
+        );
+        pack.userPubkeys.forEach(pubkey => this.followedSet?.add(pubkey));
         this.renderCurrentStep();
-        void this.loadPackProfiles(this.selectedPackIndex);
-      });
-    }
-    el.appendChild(followAllBtn);
-
-    // User list
-    const userList = document.createElement('div');
-    userList.className = 'ui-list follow-packs__members';
-
-    pack.userPubkeys.forEach(pubkey => {
-      const profile = pack.userProfiles?.get(pubkey);
-      const isFollowed = this.followedPubkeys.has(pubkey);
-      const username = profile?.name || `${pubkey.slice(0, 12)}...`;
-
-      const row = document.createElement('div');
-      row.className = 'ui-list__item follow-packs__member-item';
-
-      row.innerHTML = `
-        <div class="follow-packs__member-avatar profile-pic-container">
-          <img class="profile-pic profile-pic--medium" src="${escapeHtmlAttr(profile?.picture || '')}" alt="${escapeHtml(username)}" />
-        </div>
-        <div class="follow-packs__member-info">
-          <div class="follow-packs__member-name">${escapeHtml(username)}</div>
-        </div>
-      `;
-
-      const followBtn = document.createElement('button');
-      followBtn.className = `btn-v2 ${isFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
-      followBtn.textContent = isFollowed ? _('Following') : _('Follow');
-      followBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        if (isFollowed) {
-          this.followedPubkeys.delete(pubkey);
-        } else {
-          this.followedPubkeys.add(pubkey);
-        }
-        this.renderCurrentStep();
-        void this.loadPackProfiles(this.selectedPackIndex);
-      });
-      row.appendChild(followBtn);
-
-      userList.appendChild(row);
+      })();
     });
+    // Right-aligned like the pack view's detail actions (.l-row--right).
+    const followAllRow = document.createElement('div');
+    followAllRow.className = 'l-row--right';
+    followAllRow.appendChild(followAllBtn);
+    el.appendChild(followAllRow);
 
+    // Member list — the SAME renderer the follow-pack view uses (single
+    // source of truth for row markup, follow toggles + last-activity
+    // sort). Rows update in place; the wizard mirrors its count badge /
+    // Follow-All button off the onToggle hook. linkRows off: routing
+    // mid-wizard would mount the profile view underneath the fullscreen
+    // wizard container.
+    const userList = document.createElement('div');
+    userList.className = 'follow-packs__members';
     el.appendChild(userList);
+    void import('../../components/follow-packs/renderFollowPackMembers').then(
+      ({ renderFollowPackMembers }) =>
+        renderFollowPackMembers(pack, userList, {
+          linkRows: false,
+          onToggle: (pubkey, isFollowing) => {
+            // The follows list is already updated by the renderer —
+            // mirror the cache and refresh the Follow-All button.
+            if (isFollowing) this.followedSet?.add(pubkey);
+            else this.followedSet?.delete(pubkey);
+            this.syncFollowAllButton(pack);
+          },
+        })
+    );
+  }
+
+  /** Mirror the Follow-All button after in-place member-row toggles (the
+   * shared renderer updates rows without a wizard re-render). */
+  private syncFollowAllButton(pack: FollowPack): void {
+    const btn = this.container?.querySelector<HTMLButtonElement>(
+      '[data-wizard-action="follow-all"]'
+    );
+    if (!btn) return;
+    const allFollowed = pack.userPubkeys.every(pk => this.followedSet?.has(pk));
+    btn.className = `btn-v2 ${allFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
+    btn.textContent = allFollowed
+      ? _('Following All')
+      : _('Follow All (%s)', pack.userPubkeys.length);
+  }
+
+  /** Rebuild the follow-state cache from the per-account follows list —
+   * the single source of truth (rows write via the shared renderer,
+   * Follow All writes directly; the wizard never persists follow state
+   * of its own). */
+  private async refreshFollowedSet(): Promise<void> {
+    const { getFollowItems } = await import('../../lists/follows');
+    this.followedSet = new Set(getFollowItems().map(item => item.pubkey));
   }
 
   /**
@@ -2908,40 +2932,6 @@ IMPORTANT:
     } catch {
       this.followPacksLoaded = true;
       this.followPacks = [];
-    }
-  }
-
-  private async loadPackProfiles(packIndex: number): Promise<void> {
-    const pack = this.followPacks[packIndex];
-    if (!pack || pack.userProfiles) return;
-
-    try {
-      const { UserProfileService } = await import(
-        '../../services/UserProfileService'
-      );
-      const profileService = UserProfileService.getInstance();
-      const profiles = await profileService.getUserProfiles(pack.userPubkeys);
-
-      pack.userProfiles = new Map();
-      profiles.forEach((profile, pubkey) => {
-        const entry: { name?: string; picture?: string; about?: string } = {};
-        const displayName =
-          profile.name || profile.display_name || profile.username;
-        if (displayName) entry.name = displayName;
-        if (profile.picture) entry.picture = profile.picture;
-        if (profile.about) entry.about = profile.about;
-        pack.userProfiles!.set(pubkey, entry);
-      });
-
-      // Re-render if still viewing this pack
-      if (
-        this.followPackView === 'detail' &&
-        this.selectedPackIndex === packIndex
-      ) {
-        this.renderCurrentStep();
-      }
-    } catch {
-      // Profiles failed to load — that's okay, show pubkeys
     }
   }
 
@@ -3132,7 +3122,7 @@ IMPORTANT:
             <p class="wizard-done-username">@${escapeHtml(this.profileData.name || '')}</p>
             ${this.profileData.about ? `<p class="wizard-done-bio">${escapeHtml(this.profileData.about)}</p>` : ''}
             <p class="wizard-done-bio">${tn('%s relay', '%s relays', this.selectedRelays.length)}, ${tn('%s inbox relay', '%s inbox relays', this.inboxRelays.filter(r => r.selected).length)}</p>
-            ${this.followedPubkeys.size > 0 ? `<p class="wizard-done-bio">${tn('Following %s account', 'Following %s accounts', this.followedPubkeys.size)}</p>` : ''}
+            ${this.followedSet !== null && this.followedSet.size > 0 ? `<p class="wizard-done-bio">${tn('Following %s account', 'Following %s accounts', this.followedSet.size)}</p>` : ''}
             ${this.profileData.lud16 ? `<p class="wizard-done-bio">⚡ ${escapeHtml(this.profileData.lud16)}</p>` : ''}
           </div>
           <div class="wizard-nav l-row--split" style="border-top: none;">
@@ -3198,19 +3188,10 @@ IMPORTANT:
       this.updateFinishStatus(finishSpinner, _('Setting up DM inbox...'));
       await this.publishInboxRelayList();
 
-      // 4. Apply follows
-      if (this.followedPubkeys.size > 0) {
-        this.updateFinishStatus(
-          finishSpinner,
-          `${tn(
-            'Following %s account',
-            'Following %s accounts',
-            this.followedPubkeys.size
-          )}…`
-        );
-        const { followUser } = await import('../../lists/follows');
-        this.followedPubkeys.forEach(pubkey => followUser(pubkey, false));
-      }
+      // 4. Follows — already applied live through the shared member-list
+      // renderer (the per-account follows list is the single source of
+      // truth; the wizard never staged follow state of its own). Relay
+      // sync runs through the user's normal list-save flow.
 
       // Update ProfileService cache so profile is immediately available
       const currentPubkey = this.authService.getCurrentUser()?.pubkey;

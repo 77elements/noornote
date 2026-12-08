@@ -18,6 +18,11 @@
  * settle-points via events — 'relays:sync-settled' (RelayConfig sync
  * passes), 'relays:updated' (config mutations incl. settings save &
  * wizard finish), 'relay:error' / 'relay:health:updated' (health drops).
+ *
+ * Wizard suspension: while NEEDS_PROFILE_SETUP is set for the current
+ * account (onboarding wizard still pending), evaluate() returns early —
+ * no modal during onboarding. The wizard's finish hook is the first
+ * settle point after the flag clears.
  */
 
 import { TypedEventBus } from '../../core/TypedEventBus';
@@ -29,6 +34,7 @@ import { diagLog } from '../DiagnosticLogger';
 import { _ } from '../../i18n';
 import { shuffle } from '../../helpers/shuffle';
 import { AuthService } from '../AuthService';
+import { PerAccountLocalStorage, StorageKeys } from '../PerAccountLocalStorage';
 import { RelayConfig, type RelayInfo } from '../RelayConfig';
 import { ToastService } from '../ToastService';
 import {
@@ -322,7 +328,28 @@ class RelayRedundancyFacade {
     if (!RELAY_REDUNDANCY_ENABLED) return;
 
     const cfg = RelayConfig.getInstance();
-    const loggedIn = !!AuthService.getInstance().getCurrentUser();
+    const auth = AuthService.getInstance();
+    const loggedIn = !!auth.getCurrentUser();
+
+    // Wizard suspension: while the onboarding wizard is still pending for
+    // this account (NEEDS_PROFILE_SETUP — the SAME flag that routes the
+    // login into '/setup'), the guard stays silent. The user may not even
+    // have reached a relay step yet; login-sync settle points and health
+    // drops during the wizard must not open the modal. The wizard's finish
+    // hook (noteRelaySetChanged, after the flag is cleared) is the first
+    // post-wizard settle point; a cancelled wizard discards the account
+    // entirely (no user → guard inert anyway).
+    if (
+      loggedIn &&
+      PerAccountLocalStorage.getInstance().getForPubkey<boolean>(
+        StorageKeys.NEEDS_PROFILE_SETUP,
+        auth.getCurrentUser()!.pubkey,
+        false
+      )
+    ) {
+      return;
+    }
+
     const localRelayMode = cfg.loadLocalRelaySettings().enabled;
     const configWriteCount = cfg.getWriteRelays().length;
     const configInboxCount = cfg.getRelaysByType('inbox').length;
