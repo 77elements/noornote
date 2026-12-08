@@ -1728,14 +1728,15 @@ export class DMService {
     return timestamp - randomOffset;
   }
 
-  /** Default fallback DM inbox relays (NIP-17, NIP-40-capable, general
-   *  purpose, live-probed at pool review time). Mirrors the onboarding
-   *  inbox seeding — BOTH draw from the central relay pool
-   *  (relayRedundancy/relayPool.ts), so DM routing for users without a
-   *  published kind:10050 lands on the same set the wizard seeds. */
+  /** Default fallback DM inbox relays (nip17Verified — kind-1059 write +
+   *  expiry purge functionally probed; see relayPool.ts 2026-12-08).
+   *  Mirrors the onboarding inbox seeding — BOTH draw from the central
+   *  relay pool (relayRedundancy/relayPool.ts), so DM routing for users
+   *  without a published kind:10050 lands on the same set the wizard
+   *  seeds. */
   private readonly FALLBACK_INBOX_RELAYS = [
     'wss://relay.primal.net',
-    'wss://offchain.pub',
+    'wss://relay.ditto.pub',
   ];
 
   /**

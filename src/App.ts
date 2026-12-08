@@ -504,6 +504,17 @@ export class App {
       false,
       params => params.step
     );
+    // Pack deep link inside the follow-packs step: /setup/stepN/<naddr>
+    // opens that step in the pack detail view. The wizard's own URL space —
+    // the real /follow-pack/:naddr route belongs to the main app.
+    this.registerRoute(
+      '/setup/:step/:pack',
+      'setup',
+      'profile-setup',
+      'setup-view',
+      false,
+      params => `${params.step}/${params.pack}`
+    );
     this.registerRoute('/about', 'about', 'about', 'abv');
     this.registerRoute('/whats-new', 'whats-new', 'whats-new', 'wnv');
     this.registerRoute('/articles', 'articles', 'articles', 'atv');

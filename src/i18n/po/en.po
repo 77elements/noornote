@@ -488,7 +488,7 @@ msgstr "Tribes"
 #: src/addons/analytics/AnalyticsAddonView.ts:561
 #: src/components/settings/NotificationPrioritySection.ts:79
 #: src/components/views/NotificationsView.ts:127
-#: src/lists/follows.ts:2153
+#: src/lists/follows.ts:2175
 #: src/shell/focusSettings.ts:901
 msgid "Zaps"
 msgstr "Zaps"
@@ -511,7 +511,7 @@ msgstr "Zaps"
 #: src/components/modals/NewFolderModal.ts:59
 #: src/components/modals/UnlockNoorSignerModal.ts:67
 #: src/components/modals/ZapModal.ts:161
-#: src/components/onboarding/AccountSetupWizard.ts:1584
+#: src/components/onboarding/AccountSetupWizard.ts:1759
 #: src/components/post/composerShared.ts:591
 #: src/components/profile/ProfileEditor.ts:119
 #: src/components/report/ReportModal.ts:134
@@ -1077,7 +1077,7 @@ msgstr[0] "Delivered to %s of %s relay"
 msgstr[1] ""
 
 #: src/addons/feedback-board/FeedbackBoardService.ts:612
-#: src/components/onboarding/AccountSetupWizard.ts:3118
+#: src/components/onboarding/AccountSetupWizard.ts:3400
 #: src/components/views/ProfileBookingView.ts:614
 msgid "Done"
 msgstr "Done"
@@ -1462,7 +1462,7 @@ msgstr "Publish"
 
 #: src/addons/follow-packs/FollowPackManager.ts:910
 #: src/addons/marketplace/ListingEditorView.ts:724
-#: src/components/onboarding/AccountSetupWizard.ts:3139
+#: src/components/onboarding/AccountSetupWizard.ts:3421
 #: src/components/relays/RelayRedundancyModal.ts:167
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/components/views/VideoEditorView.ts:635
@@ -1551,7 +1551,7 @@ msgstr "User options"
 msgid "Weeks"
 msgstr "Weeks"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1742
+#: src/components/onboarding/AccountSetupWizard.ts:1954
 #: src/components/views/ConversationView.ts:941
 #: src/components/views/NewNoteView.ts:1106
 msgid "Yes"
@@ -1707,7 +1707,7 @@ msgstr "Save Draft"
 #: src/components/profile/ProfileEditor.ts:122
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/lists/bookmarks.ts:5541
-#: src/lists/follows.ts:1890
+#: src/lists/follows.ts:1912
 #: src/lists/mutes.ts:2008
 msgid "Saving..."
 msgstr "Saving..."
@@ -1783,7 +1783,7 @@ msgid "You have unsaved changes. Discard them?"
 msgstr "You have unsaved changes. Discard them?"
 
 #: src/components/views/ProfileView.ts:1523
-#: src/lists/follows.ts:2357
+#: src/lists/follows.ts:2379
 msgid ""
 "⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads "
 "your follow list can see it."
@@ -1792,7 +1792,7 @@ msgstr ""
 "your follow list can see it."
 
 #: src/components/views/ProfileView.ts:1588
-#: src/lists/follows.ts:2386
+#: src/lists/follows.ts:2408
 msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr "🔒 Encrypted note about this user. Only you can decrypt and read it."
 
@@ -1848,13 +1848,13 @@ msgid "Copy npub"
 msgstr "Copy npub"
 
 #: src/components/views/ProfileView.ts:1527
-#: src/lists/follows.ts:2361
+#: src/lists/follows.ts:2383
 msgid "e.g. Bob from work"
 msgstr "e.g. Bob from work"
 
 #: src/components/views/ProfileView.ts:1567
-#: src/lists/follows.ts:2317
-#: src/lists/follows.ts:2399
+#: src/lists/follows.ts:2339
+#: src/lists/follows.ts:2421
 msgid "Edit private note"
 msgstr "Edit private note"
 
@@ -1946,7 +1946,7 @@ msgid "Only suppresses notifications from this user's interactions with your not
 msgstr "Only suppresses notifications from this user's interactions with your notes"
 
 #: src/components/views/ProfileView.ts:1587
-#: src/lists/follows.ts:2385
+#: src/lists/follows.ts:2407
 msgid "Private Note"
 msgstr "Private Note"
 
@@ -1968,7 +1968,7 @@ msgid "Send message"
 msgstr "Send message"
 
 #: src/components/views/ProfileView.ts:1522
-#: src/lists/follows.ts:2356
+#: src/lists/follows.ts:2378
 msgid "Set Petname"
 msgstr "Set Petname"
 
@@ -2042,7 +2042,7 @@ msgid "Websites"
 msgstr "Websites"
 
 #: src/components/views/ProfileView.ts:1592
-#: src/lists/follows.ts:2390
+#: src/lists/follows.ts:2412
 msgid "Write anything you want to remember about this user…"
 msgstr "Write anything you want to remember about this user…"
 
@@ -2984,8 +2984,8 @@ msgid "Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps
 msgstr "Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps."
 
 #: src/components/auth/AuthComponent.ts:676
-#: src/components/onboarding/AccountSetupWizard.ts:2389
-#: src/components/onboarding/AccountSetupWizard.ts:3055
+#: src/components/onboarding/AccountSetupWizard.ts:2604
+#: src/components/onboarding/AccountSetupWizard.ts:3337
 #: src/components/settings/NWCSettingsSection.ts:314
 msgid "Connecting..."
 msgstr "Connecting..."
@@ -3913,8 +3913,8 @@ msgid "Loading more notes..."
 msgstr "Loading more notes..."
 
 #: src/addons/calendar/CalendarGridView.ts:233
-#: src/components/onboarding/AccountSetupWizard.ts:1619
-#: src/components/onboarding/AccountSetupWizard.ts:2292
+#: src/components/onboarding/AccountSetupWizard.ts:1794
+#: src/components/onboarding/AccountSetupWizard.ts:2507
 #: src/components/onboarding/OnboardingComponent.ts:209
 #: src/helpers/CarouselHelper.ts:340
 msgid "Next"
@@ -3961,8 +3961,8 @@ msgid "Posts live on decentralized relays"
 msgstr "Posts live on decentralized relays"
 
 #: src/addons/calendar/CalendarGridView.ts:227
-#: src/components/onboarding/AccountSetupWizard.ts:1612
-#: src/components/onboarding/AccountSetupWizard.ts:2291
+#: src/components/onboarding/AccountSetupWizard.ts:1787
+#: src/components/onboarding/AccountSetupWizard.ts:2506
 #: src/components/onboarding/OnboardingComponent.ts:207
 #: src/helpers/CarouselHelper.ts:337
 msgid "Previous"
@@ -4083,7 +4083,7 @@ msgstr "Your voice.<br><em>Unstoppable.</em>"
 msgid "Zero tracking, zero data collection"
 msgstr "Zero tracking, zero data collection"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3131
+#: src/components/onboarding/AccountSetupWizard.ts:3413
 msgid "%s inbox relay"
 msgid_plural "%s inbox relays"
 msgstr[0] "%s inbox relay"
@@ -4091,23 +4091,23 @@ msgstr[1] ""
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:1020
 #: src/addons/bulk-delete/BulkDeleteView.ts:1025
-#: src/components/onboarding/AccountSetupWizard.ts:3131
+#: src/components/onboarding/AccountSetupWizard.ts:3413
 msgid "%s relay"
 msgid_plural "%s relays"
 msgstr[0] "%s relay"
 msgstr[1] ""
 
-#: src/components/onboarding/AccountSetupWizard.ts:2786
+#: src/components/onboarding/AccountSetupWizard.ts:3018
 msgid "%s user"
 msgid_plural "%s users"
 msgstr[0] "%s user"
 msgstr[1] ""
 
-#: src/components/onboarding/AccountSetupWizard.ts:2715
+#: src/components/onboarding/AccountSetupWizard.ts:2940
 msgid "<em>This is just a start, you'll discover more accounts over time.</em>"
 msgstr "<em>This is just a start, you'll discover more accounts over time.</em>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1725
+#: src/components/onboarding/AccountSetupWizard.ts:1937
 msgid ""
 "A Lightning wallet lets you send and receive Zaps. You can set one up "
 "anytime later in Settings, but we recommend starting with a working wallet "
@@ -4117,67 +4117,67 @@ msgstr ""
 "anytime later in Settings, but we recommend starting with a working wallet "
 "so you can zap right away."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2622
+#: src/components/onboarding/AccountSetupWizard.ts:2837
 msgid "A short bio helps others get to know you. You can always change this later."
 msgstr "A short bio helps others get to know you. You can always change this later."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2525
+#: src/components/onboarding/AccountSetupWizard.ts:2740
 msgid "Add a Profile Picture"
 msgstr "Add a Profile Picture"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2246
+#: src/components/onboarding/AccountSetupWizard.ts:2461
 msgid "Add Sidecar to Chrome"
 msgstr "Add Sidecar to Chrome"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1739
+#: src/components/onboarding/AccountSetupWizard.ts:1951
 msgid "Are you sure? All your inputs and your keypair will be discarded."
 msgstr "Are you sure? All your inputs and your keypair will be discarded."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2519
-#: src/components/onboarding/AccountSetupWizard.ts:2593
+#: src/components/onboarding/AccountSetupWizard.ts:2734
+#: src/components/onboarding/AccountSetupWizard.ts:2808
 msgid "Avatar"
 msgstr "Avatar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2802
+#: src/components/onboarding/AccountSetupWizard.ts:3034
 msgid "Back to packs"
 msgstr "Back to packs"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1976
+#: src/components/onboarding/AccountSetupWizard.ts:2191
 msgid "Backup"
 msgstr "Backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2081
-#: src/components/onboarding/AccountSetupWizard.ts:2095
+#: src/components/onboarding/AccountSetupWizard.ts:2296
+#: src/components/onboarding/AccountSetupWizard.ts:2310
 msgid "Backup saved"
 msgstr "Backup saved"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2107
+#: src/components/onboarding/AccountSetupWizard.ts:2322
 msgid "Backup saved to Downloads folder"
 msgstr "Backup saved to Downloads folder"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2615
+#: src/components/onboarding/AccountSetupWizard.ts:2830
 #: src/components/profile/ProfileEditor.ts:195
 #: src/helpers/profile-field-helpers.ts:48
 msgid "Bio"
 msgstr "Bio"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1801
+#: src/components/onboarding/AccountSetupWizard.ts:2013
 msgid "Cancel Setup"
 msgstr "Cancel Setup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2433
+#: src/components/onboarding/AccountSetupWizard.ts:2648
 msgid "Choose a Username"
 msgstr "Choose a Username"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2247
+#: src/components/onboarding/AccountSetupWizard.ts:2462
 msgid "Click <strong>\"Add to Chrome\"</strong> to install Sidecar"
 msgstr "Click <strong>\"Add to Chrome\"</strong> to install Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2275
+#: src/components/onboarding/AccountSetupWizard.ts:2490
 msgid "Click <strong>\"Import nsec\"</strong>"
 msgstr "Click <strong>\"Import nsec\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2263
+#: src/components/onboarding/AccountSetupWizard.ts:2478
 msgid ""
 "Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), "
 "then <strong>\"Create keystore\"</strong>"
@@ -4185,31 +4185,31 @@ msgstr ""
 "Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), "
 "then <strong>\"Create keystore\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2985
+#: src/components/onboarding/AccountSetupWizard.ts:3267
 msgid "Come back here and click the \"Open Rizful\" button below"
 msgstr "Come back here and click the \"Open Rizful\" button below"
 
 #: src/components/auth/AuthComponent.ts:182
 #: src/components/auth/AuthComponent.ts:674
-#: src/components/onboarding/AccountSetupWizard.ts:3022
-#: src/components/onboarding/AccountSetupWizard.ts:3101
+#: src/components/onboarding/AccountSetupWizard.ts:3304
+#: src/components/onboarding/AccountSetupWizard.ts:3383
 msgid "Connect"
 msgstr "Connect"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3089
+#: src/components/onboarding/AccountSetupWizard.ts:3371
 msgid "Connected! Your Lightning address: <strong>%s</strong>"
 msgstr "Connected! Your Lightning address: <strong>%s</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1874
-#: src/components/onboarding/AccountSetupWizard.ts:1882
+#: src/components/onboarding/AccountSetupWizard.ts:2089
+#: src/components/onboarding/AccountSetupWizard.ts:2097
 msgid "Copy"
 msgstr "Copy"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3011
+#: src/components/onboarding/AccountSetupWizard.ts:3293
 msgid "Could not open browser"
 msgstr "Could not open browser"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2982
+#: src/components/onboarding/AccountSetupWizard.ts:3264
 msgid ""
 "Create an account at <a href=\"https://rizful.com/create-account\" "
 "target=\"_blank\" rel=\"noopener\">rizful.com/create-account</a>"
@@ -4222,11 +4222,11 @@ msgstr ""
 msgid "Display Name"
 msgstr "Display Name"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2287
+#: src/components/onboarding/AccountSetupWizard.ts:2502
 msgid "Done. Your identity is in Sidecar, now log in to NoorNote"
 msgstr "Done. Your identity is in Sidecar, now log in to NoorNote"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1984
+#: src/components/onboarding/AccountSetupWizard.ts:2199
 msgid ""
 "Download a backup of your keypair. If you lose this, you lose access "
 "forever. You will paste this nsec into Sidecar in the next step."
@@ -4234,7 +4234,7 @@ msgstr ""
 "Download a backup of your keypair. If you lose this, you lose access "
 "forever. You will paste this nsec into Sidecar in the next step."
 
-#: src/components/onboarding/AccountSetupWizard.ts:1997
+#: src/components/onboarding/AccountSetupWizard.ts:2212
 msgid "Download Backup"
 msgstr "Download Backup"
 
@@ -4243,74 +4243,74 @@ msgstr "Download Backup"
 msgid "Email format (user@domain.com) or LNURL"
 msgstr "Email format (user@domain.com) or LNURL"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2137
+#: src/components/onboarding/AccountSetupWizard.ts:2352
 msgid "Encrypted with AES-256"
 msgstr "Encrypted with AES-256"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2348
+#: src/components/onboarding/AccountSetupWizard.ts:2563
 msgid "Everything is set up! Click below to log in with your new account."
 msgstr "Everything is set up! Click below to log in with your new account."
 
-#: src/components/onboarding/AccountSetupWizard.ts:1918
-#: src/components/onboarding/AccountSetupWizard.ts:1931
+#: src/components/onboarding/AccountSetupWizard.ts:2133
+#: src/components/onboarding/AccountSetupWizard.ts:2146
 msgid "Failed to copy"
 msgstr "Failed to copy"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3244
+#: src/components/onboarding/AccountSetupWizard.ts:3546
 msgid "Failed to publish: %s"
 msgstr "Failed to publish: %s"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2111
+#: src/components/onboarding/AccountSetupWizard.ts:2326
 msgid "Failed to save backup"
 msgstr "Failed to save backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3095
+#: src/components/onboarding/AccountSetupWizard.ts:3377
 msgid "Failed: %s"
 msgstr "Failed: %s"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2703
+#: src/components/onboarding/AccountSetupWizard.ts:2928
 msgid "Find People to Follow"
 msgstr "Find People to Follow"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:240
-#: src/components/follow-packs/renderFollowPackMembers.ts:78
-#: src/components/follow-packs/renderFollowPackMembers.ts:99
-#: src/components/onboarding/AccountSetupWizard.ts:2670
-#: src/lists/follows.ts:3138
-#: src/lists/follows.ts:3212
+#: src/components/follow-packs/renderFollowPackMembers.ts:100
+#: src/components/follow-packs/renderFollowPackMembers.ts:79
+#: src/components/onboarding/AccountSetupWizard.ts:2895
+#: src/lists/follows.ts:3160
+#: src/lists/follows.ts:3234
 msgid "Follow"
 msgstr "Follow"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2836
-#: src/components/onboarding/AccountSetupWizard.ts:2898
+#: src/components/onboarding/AccountSetupWizard.ts:3077
+#: src/components/onboarding/AccountSetupWizard.ts:3132
 msgid "Follow All (%s)"
 msgstr "Follow All (%s)"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2729
-#: src/components/onboarding/AccountSetupWizard.ts:3132
+#: src/components/onboarding/AccountSetupWizard.ts:2954
+#: src/components/onboarding/AccountSetupWizard.ts:3414
 msgid "Following %s account"
 msgid_plural "Following %s accounts"
 msgstr[0] "Following %s account"
 msgstr[1] ""
 
-#: src/components/onboarding/AccountSetupWizard.ts:2835
-#: src/components/onboarding/AccountSetupWizard.ts:2897
+#: src/components/onboarding/AccountSetupWizard.ts:3076
+#: src/components/onboarding/AccountSetupWizard.ts:3131
 msgid "Following All"
 msgstr "Following All"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1729
+#: src/components/onboarding/AccountSetupWizard.ts:1941
 msgid "Go back"
 msgstr "Go back"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2979
+#: src/components/onboarding/AccountSetupWizard.ts:3261
 msgid "How it works:"
 msgstr "How it works:"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2005
+#: src/components/onboarding/AccountSetupWizard.ts:2220
 msgid "I have downloaded and saved my backup"
 msgstr "I have downloaded and saved my backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1992
+#: src/components/onboarding/AccountSetupWizard.ts:2207
 msgid ""
 "If you lose your private key, you lose access to your account forever. No "
 "one can help you recover it, not even us."
@@ -4318,27 +4318,27 @@ msgstr ""
 "If you lose your private key, you lose access to your account forever. No "
 "one can help you recover it, not even us."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2282
+#: src/components/onboarding/AccountSetupWizard.ts:2497
 msgid "Import account"
 msgstr "Import account"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2274
+#: src/components/onboarding/AccountSetupWizard.ts:2489
 msgid "Import nsec"
 msgstr "Import nsec"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2146
+#: src/components/onboarding/AccountSetupWizard.ts:2361
 msgid "Import to NoorSigner"
 msgstr "Import to NoorSigner"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2238
+#: src/components/onboarding/AccountSetupWizard.ts:2453
 msgid "Install Sidecar"
 msgstr "Install Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2251
+#: src/components/onboarding/AccountSetupWizard.ts:2466
 msgid "Installed, your Nostr signer is ready"
 msgstr "Installed, your Nostr signer is ready"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1842
+#: src/components/onboarding/AccountSetupWizard.ts:2057
 msgid "Keypair"
 msgstr "Keypair"
 
@@ -4347,47 +4347,47 @@ msgstr "Keypair"
 msgid "Lightning Address"
 msgstr "Lightning Address"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2969
+#: src/components/onboarding/AccountSetupWizard.ts:3251
 msgid "Lightning address configured: <strong>%s</strong>"
 msgstr "Lightning address configured: <strong>%s</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2958
+#: src/components/onboarding/AccountSetupWizard.ts:3240
 msgid "Lightning Wallet"
 msgstr "Lightning Wallet"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2741
+#: src/components/onboarding/AccountSetupWizard.ts:2966
 msgid "Loading follow packs..."
 msgstr "Loading follow packs..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2198
-#: src/components/onboarding/AccountSetupWizard.ts:2403
+#: src/components/onboarding/AccountSetupWizard.ts:2413
+#: src/components/onboarding/AccountSetupWizard.ts:2618
 msgid "Logged in!"
 msgstr "Logged in!"
 
 #: src/components/auth/AuthComponent.ts:64
-#: src/components/onboarding/AccountSetupWizard.ts:2341
-#: src/components/onboarding/AccountSetupWizard.ts:2347
+#: src/components/onboarding/AccountSetupWizard.ts:2556
+#: src/components/onboarding/AccountSetupWizard.ts:2562
 msgid "Login"
 msgstr "Login"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2204
-#: src/components/onboarding/AccountSetupWizard.ts:2207
-#: src/components/onboarding/AccountSetupWizard.ts:2409
-#: src/components/onboarding/AccountSetupWizard.ts:2414
+#: src/components/onboarding/AccountSetupWizard.ts:2419
+#: src/components/onboarding/AccountSetupWizard.ts:2422
+#: src/components/onboarding/AccountSetupWizard.ts:2624
+#: src/components/onboarding/AccountSetupWizard.ts:2629
 msgid "Login failed"
 msgstr "Login failed"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2356
-#: src/components/onboarding/AccountSetupWizard.ts:2411
-#: src/components/onboarding/AccountSetupWizard.ts:2416
+#: src/components/onboarding/AccountSetupWizard.ts:2571
+#: src/components/onboarding/AccountSetupWizard.ts:2626
+#: src/components/onboarding/AccountSetupWizard.ts:2631
 msgid "Login with Extension"
 msgstr "Login with Extension"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2139
+#: src/components/onboarding/AccountSetupWizard.ts:2354
 msgid "Never transmitted over the internet"
 msgstr "Never transmitted over the internet"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1961
+#: src/components/onboarding/AccountSetupWizard.ts:2176
 msgid "New keypair generated"
 msgstr "New keypair generated"
 
@@ -4396,15 +4396,15 @@ msgstr "New keypair generated"
 msgid "NIP-05 Identifier"
 msgstr "NIP-05 Identifier"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2756
+#: src/components/onboarding/AccountSetupWizard.ts:2985
 msgid "No follow packs found. You can skip this step and find people later."
 msgstr "No follow packs found. You can skip this step and find people later."
 
-#: src/components/onboarding/AccountSetupWizard.ts:1741
+#: src/components/onboarding/AccountSetupWizard.ts:1953
 msgid "No, don't cancel"
 msgstr "No, don't cancel"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2128
+#: src/components/onboarding/AccountSetupWizard.ts:2343
 msgid ""
 "NoorSigner is a local key manager that runs on your machine. Your private "
 "key never leaves your computer."
@@ -4415,19 +4415,19 @@ msgstr ""
 #: src/addons/calendar/CalendarImportExport.ts:356
 #: src/addons/follow-packs/FollowPackManager.ts:916
 #: src/components/auth/AuthComponent.ts:62
-#: src/components/onboarding/AccountSetupWizard.ts:3049
+#: src/components/onboarding/AccountSetupWizard.ts:3331
 msgid "Not logged in"
 msgstr "Not logged in"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1929
+#: src/components/onboarding/AccountSetupWizard.ts:2144
 msgid "npub copied to clipboard"
 msgstr "npub copied to clipboard"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1916
+#: src/components/onboarding/AccountSetupWizard.ts:2131
 msgid "nsec copied to clipboard"
 msgstr "nsec copied to clipboard"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2981
+#: src/components/onboarding/AccountSetupWizard.ts:3263
 msgid ""
 "Open <a href=\"https://rizful.com\" target=\"_blank\" "
 "rel=\"noopener\">rizful.com</a>"
@@ -4435,91 +4435,91 @@ msgstr ""
 "Open <a href=\"https://rizful.com\" target=\"_blank\" "
 "rel=\"noopener\">rizful.com</a>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2987
+#: src/components/onboarding/AccountSetupWizard.ts:3269
 msgid "Open Rizful"
 msgstr "Open Rizful"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2255
+#: src/components/onboarding/AccountSetupWizard.ts:2470
 msgid "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 msgstr "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2240
+#: src/components/onboarding/AccountSetupWizard.ts:2455
 msgid "Opens the Chrome Web Store in a new tab"
 msgstr "Opens the Chrome Web Store in a new tab"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2553
+#: src/components/onboarding/AccountSetupWizard.ts:2768
 msgid "or choose one"
 msgstr "or choose one"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2278
+#: src/components/onboarding/AccountSetupWizard.ts:2493
 msgid "Paste nsec"
 msgstr "Paste nsec"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3021
+#: src/components/onboarding/AccountSetupWizard.ts:3303
 msgid "Paste one-time code"
 msgstr "Paste one-time code"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2279
+#: src/components/onboarding/AccountSetupWizard.ts:2494
 msgid "Paste your <strong>nsec</strong>, copied in step 1 or from your backup file"
 msgstr "Paste your <strong>nsec</strong>, copied in step 1 or from your backup file"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3019
+#: src/components/onboarding/AccountSetupWizard.ts:3301
 msgid "Paste your one-time code from Rizful below."
 msgstr "Paste your one-time code from Rizful below."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2254
+#: src/components/onboarding/AccountSetupWizard.ts:2469
 msgid "Pin Sidecar"
 msgstr "Pin Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3043
+#: src/components/onboarding/AccountSetupWizard.ts:3325
 msgid "Please enter a code"
 msgstr "Please enter a code"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1871
+#: src/components/onboarding/AccountSetupWizard.ts:2086
 msgid "Private Key (nsec) - KEEP THIS SECRET!"
 msgstr "Private Key (nsec) - KEEP THIS SECRET!"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3231
+#: src/components/onboarding/AccountSetupWizard.ts:3533
 msgid "Profile published!"
 msgstr "Profile published!"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1879
+#: src/components/onboarding/AccountSetupWizard.ts:2094
 msgid "Public Key (npub) - Your username"
 msgstr "Public Key (npub) - Your username"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3182
+#: src/components/onboarding/AccountSetupWizard.ts:3488
 msgid "Publishing profile..."
 msgstr "Publishing profile..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:1888
+#: src/components/onboarding/AccountSetupWizard.ts:2103
 msgid "Regenerate Keys"
 msgstr "Regenerate Keys"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1592
+#: src/components/onboarding/AccountSetupWizard.ts:1767
 msgid "Restart"
 msgstr "Restart"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3138
+#: src/components/onboarding/AccountSetupWizard.ts:3420
 msgid "Save & Go to Timeline"
 msgstr "Save & Go to Timeline"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1999
+#: src/components/onboarding/AccountSetupWizard.ts:2214
 msgid "Save this file in a secure location"
 msgstr "Save this file in a secure location"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1983
+#: src/components/onboarding/AccountSetupWizard.ts:2198
 msgid "Save Your Backup"
 msgstr "Save Your Backup"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2127
+#: src/components/onboarding/AccountSetupWizard.ts:2342
 msgid "Secure Your Key with NoorSigner"
 msgstr "Secure Your Key with NoorSigner"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2262
+#: src/components/onboarding/AccountSetupWizard.ts:2477
 msgid "Set a PIN"
 msgstr "Set a PIN"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2959
+#: src/components/onboarding/AccountSetupWizard.ts:3241
 msgid ""
 "Set up a Lightning wallet to send and receive Bitcoin tips (Zaps) on Nostr. "
 "This is optional, you can set it up later in Settings."
@@ -4527,31 +4527,31 @@ msgstr ""
 "Set up a Lightning wallet to send and receive Bitcoin tips (Zaps) on Nostr. "
 "This is optional, you can set it up later in Settings."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2229
+#: src/components/onboarding/AccountSetupWizard.ts:2444
 msgid "Set up Sidecar"
 msgstr "Set up Sidecar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1724
+#: src/components/onboarding/AccountSetupWizard.ts:1936
 msgid "Set Up Wallet Later?"
 msgstr "Set Up Wallet Later?"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3195
+#: src/components/onboarding/AccountSetupWizard.ts:3497
 msgid "Setting up DM inbox..."
 msgstr "Setting up DM inbox..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:3191
+#: src/components/onboarding/AccountSetupWizard.ts:3484
 msgid "Setting up relays..."
 msgstr "Setting up relays..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2569
+#: src/components/onboarding/AccountSetupWizard.ts:2784
 msgid "Show different avatars"
 msgstr "Show different avatars"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2250
+#: src/components/onboarding/AccountSetupWizard.ts:2465
 msgid "Sidecar installed"
 msgstr "Sidecar installed"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2230
+#: src/components/onboarding/AccountSetupWizard.ts:2445
 msgid ""
 "Sidecar is a browser extension that keeps your key encrypted on this device "
 "and signs events for you, so no website ever sees your nsec."
@@ -4559,47 +4559,47 @@ msgstr ""
 "Sidecar is a browser extension that keeps your key encrypted on this device "
 "and signs events for you, so no website ever sees your nsec."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2283
+#: src/components/onboarding/AccountSetupWizard.ts:2498
 msgid "Sidecar loads your profile, click <strong>\"Import account\"</strong>"
 msgstr "Sidecar loads your profile, click <strong>\"Import account\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2259
+#: src/components/onboarding/AccountSetupWizard.ts:2474
 msgid "Sidecar now stays in your toolbar"
 msgstr "Sidecar now stays in your toolbar"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2258
+#: src/components/onboarding/AccountSetupWizard.ts:2473
 msgid "Sidecar pinned"
 msgstr "Sidecar pinned"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2286
+#: src/components/onboarding/AccountSetupWizard.ts:2501
 msgid "Sidecar ready"
 msgstr "Sidecar ready"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2358
+#: src/components/onboarding/AccountSetupWizard.ts:2573
 msgid "Sidecar will ask you to confirm"
 msgstr "Sidecar will ask you to confirm"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1600
+#: src/components/onboarding/AccountSetupWizard.ts:1775
 msgid "Skip"
 msgstr "Skip"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1728
+#: src/components/onboarding/AccountSetupWizard.ts:1940
 msgid "Skip for now"
 msgstr "Skip for now"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3019
+#: src/components/onboarding/AccountSetupWizard.ts:3301
 msgid "Step 2:"
 msgstr "Step 2:"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2138
+#: src/components/onboarding/AccountSetupWizard.ts:2353
 msgid "Stored locally at <code>~/.noorsigner/accounts/</code>"
 msgstr "Stored locally at <code>~/.noorsigner/accounts/</code>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2475
+#: src/components/onboarding/AccountSetupWizard.ts:2690
 msgid "Suggest more usernames"
 msgstr "Suggest more usernames"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2621
+#: src/components/onboarding/AccountSetupWizard.ts:2836
 msgid "Tell Us About Yourself"
 msgstr "Tell Us About Yourself"
 
@@ -4608,11 +4608,11 @@ msgstr "Tell Us About Yourself"
 msgid "Tell us about yourself..."
 msgstr "Tell us about yourself..."
 
-#: src/components/onboarding/AccountSetupWizard.ts:1991
+#: src/components/onboarding/AccountSetupWizard.ts:2206
 msgid "There is no password recovery."
 msgstr "There is no password recovery."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2708
+#: src/components/onboarding/AccountSetupWizard.ts:2933
 msgid ""
 "Time to fill your timeline with interesting content. Browse the packs below "
 "and follow the people that interest you."
@@ -4620,7 +4620,7 @@ msgstr ""
 "Time to fill your timeline with interesting content. Browse the packs below "
 "and follow the people that interest you."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2526
+#: src/components/onboarding/AccountSetupWizard.ts:2741
 msgid "Upload your own or choose one below."
 msgstr "Upload your own or choose one below."
 
@@ -4629,7 +4629,7 @@ msgstr "Upload your own or choose one below."
 msgid "username"
 msgstr "username"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2427
+#: src/components/onboarding/AccountSetupWizard.ts:2642
 #: src/components/profile/ProfileEditor.ts:182
 #: src/helpers/profile-field-helpers.ts:32
 msgid "Username"
@@ -4644,15 +4644,15 @@ msgstr ""
 "Verification identifier(s), comma-separated (user@domain.com, "
 "user@other.com)"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2983
+#: src/components/onboarding/AccountSetupWizard.ts:3265
 msgid "Wait for the confirmation email and click \"Verify your account\" in it"
 msgstr "Wait for the confirmation email and click \"Verify your account\" in it"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2952
+#: src/components/onboarding/AccountSetupWizard.ts:3234
 msgid "Wallet"
 msgstr "Wallet"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2984
+#: src/components/onboarding/AccountSetupWizard.ts:3266
 msgid ""
 "You'll land on the Rizful verification page. Confirm by clicking \"Verify "
 "Account\" there"
@@ -4660,32 +4660,28 @@ msgstr ""
 "You'll land on the Rizful verification page. Confirm by clicking \"Verify "
 "Account\" there"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2148
+#: src/components/onboarding/AccountSetupWizard.ts:2363
 msgid "You'll set a password in the next dialog"
 msgstr "You'll set a password in the next dialog"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2140
+#: src/components/onboarding/AccountSetupWizard.ts:2355
 msgid "You'll set a password to unlock it"
 msgstr "You'll set a password to unlock it"
 
-#: src/components/onboarding/AccountSetupWizard.ts:3125
+#: src/components/onboarding/AccountSetupWizard.ts:3407
 msgid "You're All Set!"
 msgstr "You're All Set!"
-
-#: src/components/onboarding/AccountSetupWizard.ts:2640
-msgid "Your DM inbox relays"
-msgstr "Your DM inbox relays"
 
 #: src/components/profile/ProfileEditor.ts:176
 #: src/helpers/profile-field-helpers.ts:41
 msgid "Your full name"
 msgstr "Your full name"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1862
+#: src/components/onboarding/AccountSetupWizard.ts:2077
 msgid "Your Nostr Identity"
 msgstr "Your Nostr Identity"
 
-#: src/components/onboarding/AccountSetupWizard.ts:1863
+#: src/components/onboarding/AccountSetupWizard.ts:2078
 msgid ""
 "Your Nostr identity is a cryptographic key pair. The private key (nsec) is "
 "your password. The public key (npub) is your username."
@@ -4693,11 +4689,11 @@ msgstr ""
 "Your Nostr identity is a cryptographic key pair. The private key (nsec) is "
 "your password. The public key (npub) is your username."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2135
+#: src/components/onboarding/AccountSetupWizard.ts:2350
 msgid "Your nsec will be securely stored by NoorSigner:"
 msgstr "Your nsec will be securely stored by NoorSigner:"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2434
+#: src/components/onboarding/AccountSetupWizard.ts:2649
 msgid ""
 "Your username is how others will find and mention you. Pick one of these or "
 "type your own."
@@ -4935,7 +4931,7 @@ msgstr "Request timed out. Please try again."
 msgid "Signing failed"
 msgstr "Signing failed"
 
-#: src/App.ts:1421
+#: src/App.ts:1452
 #: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr "Stop NoorSigner Daemon?"
@@ -5816,7 +5812,7 @@ msgstr "Dashboard"
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 #: src/helpers/datePickerModal.ts:319
 #: src/helpers/datePickerModal.ts:84
-#: src/lists/follows.ts:2151
+#: src/lists/follows.ts:2173
 msgid "Date"
 msgstr "Date"
 
@@ -8536,7 +8532,7 @@ msgid "Loading articles..."
 msgstr "Loading articles..."
 
 #: src/components/ui/InfiniteScroll.ts:35
-#: src/lists/follows.ts:2967
+#: src/lists/follows.ts:2989
 msgid "Loading more..."
 msgstr "Loading more..."
 
@@ -8587,7 +8583,7 @@ msgid_plural "%s items"
 msgstr[0] "%s item"
 msgstr[1] ""
 
-#: src/lists/follows.ts:2743
+#: src/lists/follows.ts:2765
 msgid "%s user follows <strong>%s</strong>"
 msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] "%s user follows <strong>%s</strong>"
@@ -8597,13 +8593,13 @@ msgstr[1] ""
 msgid "+ Create new folder..."
 msgstr "+ Create new folder..."
 
-#: src/lists/follows.ts:2726
+#: src/lists/follows.ts:2748
 msgid "<strong>%s</strong> follows %s user"
 msgid_plural "<strong>%s</strong> follows %s users"
 msgstr[0] "<strong>%s</strong> follows %s user"
 msgstr[1] ""
 
-#: src/lists/follows.ts:2318
+#: src/lists/follows.ts:2340
 #: src/lists/mutes.ts:2116
 msgid "🔒 Private"
 msgstr "🔒 Private"
@@ -8616,8 +8612,8 @@ msgstr "Add Members"
 msgid "Add Members to Tribe"
 msgstr "Add Members to Tribe"
 
-#: src/lists/follows.ts:2317
-#: src/lists/follows.ts:2399
+#: src/lists/follows.ts:2339
+#: src/lists/follows.ts:2421
 msgid "Add private note"
 msgstr "Add private note"
 
@@ -8700,15 +8696,15 @@ msgstr "Failed to delete folder"
 msgid "Failed to delete tribe"
 msgstr "Failed to delete tribe"
 
-#: src/lists/follows.ts:3209
+#: src/lists/follows.ts:3231
 msgid "Failed to follow"
 msgstr "Failed to follow"
 
-#: src/lists/follows.ts:1403
+#: src/lists/follows.ts:1425
 msgid "Failed to follow user"
 msgstr "Failed to follow user"
 
-#: src/lists/follows.ts:2893
+#: src/lists/follows.ts:2915
 msgid "Failed to load"
 msgstr "Failed to load"
 
@@ -8716,7 +8712,7 @@ msgstr "Failed to load"
 msgid "Failed to load bookmarks"
 msgstr "Failed to load bookmarks"
 
-#: src/lists/follows.ts:2209
+#: src/lists/follows.ts:2231
 msgid "Failed to load follows"
 msgstr "Failed to load follows"
 
@@ -8737,7 +8733,7 @@ msgid "Failed to move member"
 msgstr "Failed to move member"
 
 #: src/lists/bookmarks.ts:5535
-#: src/lists/follows.ts:1881
+#: src/lists/follows.ts:1903
 #: src/lists/mutes.ts:1592
 #: src/lists/mutes.ts:2002
 #: src/lists/tribes.ts:3269
@@ -8756,12 +8752,12 @@ msgstr "Failed to remove member"
 msgid "Failed to rename folder"
 msgstr "Failed to rename folder"
 
-#: src/lists/follows.ts:1995
+#: src/lists/follows.ts:2017
 #: src/lists/mutes.ts:2092
 msgid "Failed to restore: %s"
 msgstr "Failed to restore: %s"
 
-#: src/lists/follows.ts:1901
+#: src/lists/follows.ts:1923
 #: src/lists/mutes.ts:2018
 msgid "Failed to save"
 msgstr "Failed to save"
@@ -8773,19 +8769,19 @@ msgid "Failed to save to file"
 msgstr "Failed to save to file"
 
 #: src/lists/bookmarks.ts:5517
-#: src/lists/follows.ts:1866
+#: src/lists/follows.ts:1888
 #: src/lists/mutes.ts:1582
 #: src/lists/mutes.ts:1991
 #: src/lists/tribes.ts:3255
 msgid "Failed to sync from relays"
 msgstr "Failed to sync from relays"
 
-#: src/lists/follows.ts:3257
+#: src/lists/follows.ts:3279
 msgid "Failed to unfollow"
 msgstr "Failed to unfollow"
 
-#: src/lists/follows.ts:1469
-#: src/lists/follows.ts:2478
+#: src/lists/follows.ts:1491
+#: src/lists/follows.ts:2500
 msgid "Failed to unfollow user"
 msgstr "Failed to unfollow user"
 
@@ -8801,7 +8797,7 @@ msgid "Failed to unmute user"
 msgstr "Failed to unmute user"
 
 #: src/lists/bookmarks.ts:5436
-#: src/lists/follows.ts:1795
+#: src/lists/follows.ts:1817
 #: src/lists/mutes.ts:1535
 #: src/lists/mutes.ts:1944
 #: src/lists/tribes.ts:3144
@@ -8817,15 +8813,15 @@ msgid "File is empty. Use \"Sync from Relays\" to restore your tribes."
 msgstr "File is empty. Use \"Sync from Relays\" to restore your tribes."
 
 #: src/lists/bookmarks.ts:5670
-#: src/lists/follows.ts:1991
+#: src/lists/follows.ts:2013
 #: src/lists/mutes.ts:1678
 #: src/lists/mutes.ts:2088
 #: src/lists/tribes.ts:3406
 msgid "File is identical to current list"
 msgstr "File is identical to current list"
 
-#: src/lists/follows.ts:2160
-#: src/lists/follows.ts:2849
+#: src/lists/follows.ts:2182
+#: src/lists/follows.ts:2871
 msgid "Filter by name..."
 msgstr "Filter by name..."
 
@@ -8842,16 +8838,16 @@ msgid "Folder renamed"
 msgstr "Folder renamed"
 
 #: src/lists/follows-extended.ts:322
-#: src/lists/follows.ts:2141
+#: src/lists/follows.ts:2163
 msgid "Following: %s"
 msgstr "Following: %s"
 
-#: src/lists/follows.ts:1364
-#: src/lists/follows.ts:3179
+#: src/lists/follows.ts:1386
+#: src/lists/follows.ts:3201
 msgid "Following..."
 msgstr "Following..."
 
-#: src/lists/follows.ts:1878
+#: src/lists/follows.ts:1900
 msgid "Follows published successfully"
 msgstr "Follows published successfully"
 
@@ -8884,12 +8880,12 @@ msgstr "Live Stream"
 msgid "Loading bookmarks..."
 msgstr "Loading bookmarks..."
 
-#: src/lists/follows.ts:2740
+#: src/lists/follows.ts:2762
 msgid "Loading followers..."
 msgstr "Loading followers..."
 
-#: src/lists/follows.ts:2116
-#: src/lists/follows.ts:2723
+#: src/lists/follows.ts:2138
+#: src/lists/follows.ts:2745
 msgid "Loading follows..."
 msgstr "Loading follows..."
 
@@ -8907,8 +8903,8 @@ msgstr "Loading tribes..."
 msgid "Local bookmarks pushed to relays"
 msgstr "Local bookmarks pushed to relays"
 
-#: src/lists/follows.ts:1843
-#: src/lists/follows.ts:1974
+#: src/lists/follows.ts:1865
+#: src/lists/follows.ts:1996
 msgid "Local follows pushed to relays"
 msgstr "Local follows pushed to relays"
 
@@ -8928,7 +8924,7 @@ msgstr "Local tribes pushed to relays"
 msgid "Log in to see your bookmarks"
 msgstr "Log in to see your bookmarks"
 
-#: src/lists/follows.ts:2107
+#: src/lists/follows.ts:2129
 msgid "Log in to see your follows"
 msgstr "Log in to see your follows"
 
@@ -8960,11 +8956,11 @@ msgstr "Members (@username, comma-separated)"
 msgid "Members must be in a tribe"
 msgstr "Members must be in a tribe"
 
-#: src/lists/follows.ts:1952
+#: src/lists/follows.ts:1974
 msgid "Merged %s from file and synced to relays"
 msgstr "Merged %s from file and synced to relays"
 
-#: src/lists/follows.ts:1817
+#: src/lists/follows.ts:1839
 msgid "Merged %s new follows and synced to relays"
 msgstr "Merged %s new follows and synced to relays"
 
@@ -9023,11 +9019,11 @@ msgstr "New folder name"
 msgid "No bookmarks yet"
 msgstr "No bookmarks yet"
 
-#: src/lists/follows.ts:2741
+#: src/lists/follows.ts:2763
 msgid "No followers found"
 msgstr "No followers found"
 
-#: src/lists/follows.ts:2126
+#: src/lists/follows.ts:2148
 msgid "No follows yet"
 msgstr "No follows yet"
 
@@ -9110,7 +9106,7 @@ msgid "Published to relays"
 msgstr "Published to relays"
 
 #: src/lists/bookmarks.ts:5524
-#: src/lists/follows.ts:1875
+#: src/lists/follows.ts:1897
 #: src/lists/mutes.ts:1588
 #: src/lists/mutes.ts:1997
 #: src/lists/tribes.ts:3264
@@ -9118,7 +9114,7 @@ msgid "Publishing to relays..."
 msgstr "Publishing to relays..."
 
 #: src/lists/bookmarks.ts:5575
-#: src/lists/follows.ts:1933
+#: src/lists/follows.ts:1955
 #: src/lists/mutes.ts:1631
 #: src/lists/mutes.ts:2042
 #: src/lists/tribes.ts:3319
@@ -9138,13 +9134,13 @@ msgstr "Repo"
 msgid "Restore from File"
 msgstr "Restore from File"
 
-#: src/lists/follows.ts:1982
+#: src/lists/follows.ts:2004
 msgid "Restored %s item from file"
 msgid_plural "Restored %s items from file"
 msgstr[0] "Restored %s item from file"
 msgstr[1] ""
 
-#: src/lists/follows.ts:1963
+#: src/lists/follows.ts:1985
 msgid "Restored from file (added %s, removed %s)"
 msgstr "Restored from file (added %s, removed %s)"
 
@@ -9169,7 +9165,7 @@ msgstr "Save to File"
 #: src/helpers/downloadMedia.ts:21
 #: src/helpers/downloadMedia.ts:39
 #: src/lists/bookmarks.ts:5547
-#: src/lists/follows.ts:1898
+#: src/lists/follows.ts:1920
 #: src/lists/mutes.ts:2015
 msgid "Saved successfully"
 msgstr "Saved successfully"
@@ -9187,12 +9183,12 @@ msgstr "Saved to local file"
 msgid "Saving to file..."
 msgstr "Saving to file..."
 
-#: src/lists/follows.ts:2150
+#: src/lists/follows.ts:2172
 msgid "Sort by:"
 msgstr "Sort by:"
 
-#: src/lists/follows.ts:1344
-#: src/lists/follows.ts:1425
+#: src/lists/follows.ts:1366
+#: src/lists/follows.ts:1447
 msgid "Still syncing follow list. Please wait."
 msgstr "Still syncing follow list. Please wait."
 
@@ -9215,7 +9211,7 @@ msgstr "Sync from Relays"
 msgid "Sync to Relays"
 msgstr "Sync to Relays"
 
-#: src/lists/follows.ts:1855
+#: src/lists/follows.ts:1877
 msgid "Synced %s new follow from relays"
 msgid_plural "Synced %s new follows from relays"
 msgstr[0] "Synced %s new follow from relays"
@@ -9226,7 +9222,7 @@ msgstr[1] ""
 msgid "Synced from relays"
 msgstr "Synced from relays"
 
-#: src/lists/follows.ts:1832
+#: src/lists/follows.ts:1854
 #: src/lists/tribes.ts:3207
 msgid "Synced from relays (added %s, removed %s)"
 msgstr "Synced from relays (added %s, removed %s)"
@@ -9239,7 +9235,7 @@ msgstr "Target tribe not found"
 msgid "This URL is already bookmarked"
 msgstr "This URL is already bookmarked"
 
-#: src/lists/follows.ts:2724
+#: src/lists/follows.ts:2746
 msgid "This user doesn't follow anyone yet"
 msgstr "This user doesn't follow anyone yet"
 
@@ -9268,22 +9264,22 @@ msgstr "Tribe renamed"
 msgid "Type @ to search your follows"
 msgstr "Type @ to search your follows"
 
-#: src/components/follow-packs/renderFollowPackMembers.ts:113
-#: src/components/follow-packs/renderFollowPackMembers.ts:78
-#: src/lists/follows.ts:1472
-#: src/lists/follows.ts:2328
-#: src/lists/follows.ts:3157
-#: src/lists/follows.ts:3260
+#: src/components/follow-packs/renderFollowPackMembers.ts:106
+#: src/components/follow-packs/renderFollowPackMembers.ts:79
+#: src/lists/follows.ts:1494
+#: src/lists/follows.ts:2350
+#: src/lists/follows.ts:3179
+#: src/lists/follows.ts:3282
 msgid "Unfollow"
 msgstr "Unfollow"
 
-#: src/lists/follows.ts:1446
-#: src/lists/follows.ts:2455
+#: src/lists/follows.ts:1468
+#: src/lists/follows.ts:2477
 msgid "Unfollowed successfully"
 msgstr "Unfollowed successfully"
 
-#: src/lists/follows.ts:1438
-#: src/lists/follows.ts:3228
+#: src/lists/follows.ts:1460
+#: src/lists/follows.ts:3250
 msgid "Unfollowing..."
 msgstr "Unfollowing..."
 
@@ -11831,7 +11827,7 @@ msgstr "Deletion request sent to %s relays."
 msgid "General"
 msgstr "General"
 
-#: src/lists/follows.ts:2167
+#: src/lists/follows.ts:2189
 msgid "Non-mutuals"
 msgstr "Non-mutuals"
 
@@ -12071,19 +12067,19 @@ msgstr "Workspace name"
 msgid "Anon"
 msgstr "Anon"
 
-#: src/lists/follows.ts:1373
+#: src/lists/follows.ts:1395
 msgid "Followed privately"
 msgstr "Followed privately"
 
-#: src/lists/follows.ts:1373
+#: src/lists/follows.ts:1395
 msgid "Followed publicly"
 msgstr "Followed publicly"
 
-#: src/lists/follows.ts:3190
+#: src/lists/follows.ts:3212
 msgid "Followed"
 msgstr "Followed"
 
-#: src/lists/follows.ts:3238
+#: src/lists/follows.ts:3260
 msgid "Unfollowed"
 msgstr "Unfollowed"
 
@@ -12193,11 +12189,11 @@ msgstr "Relay publishing didn't succeed — the change was rolled back."
 msgid "Only %s DM inbox relay(s) configured"
 msgstr "Only %s DM inbox relay(s) configured"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2270
+#: src/components/onboarding/AccountSetupWizard.ts:2485
 msgid "Auto-lock options"
 msgstr "Auto-lock options"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2267
+#: src/components/onboarding/AccountSetupWizard.ts:2482
 msgid ""
 "Choose a time when auto-lock applies. This means, you have to enter your "
 "pin again after that period."
@@ -12205,11 +12201,11 @@ msgstr ""
 "Choose a time when auto-lock applies. This means, you have to enter your "
 "pin again after that period."
 
-#: src/components/onboarding/AccountSetupWizard.ts:2266
+#: src/components/onboarding/AccountSetupWizard.ts:2481
 msgid "Choose the auto-lock period"
 msgstr "Choose the auto-lock period"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2271
+#: src/components/onboarding/AccountSetupWizard.ts:2486
 msgid ""
 "If only you have access to your computer, you can also choose "
 "<strong>\"When browser closes\"</strong>"
@@ -12217,9 +12213,29 @@ msgstr ""
 "If only you have access to your computer, you can also choose "
 "<strong>\"When browser closes\"</strong>"
 
-#: src/components/onboarding/AccountSetupWizard.ts:2649
+#: src/components/onboarding/AccountSetupWizard.ts:2874
 msgid "Changeable anytime under the start page &rarr; Settings."
 msgstr "Changeable anytime under the start page &rarr; Settings."
+
+#: src/components/onboarding/AccountSetupWizard.ts:2857
+msgid "Content Relays (Read/Write):"
+msgstr "Content Relays (Read/Write):"
+
+#: src/components/onboarding/AccountSetupWizard.ts:2867
+msgid "DM Inbox relays:"
+msgstr "DM Inbox relays:"
+
+#: src/components/onboarding/AccountSetupWizard.ts:3468
+msgid "Checking relays..."
+msgstr "Checking relays..."
+
+#: src/components/onboarding/AccountSetupWizard.ts:3472
+msgid ""
+"Could not verify all relays. You can change them anytime under the start "
+"page → Settings."
+msgstr ""
+"Could not verify all relays. You can change them anytime under the start "
+"page → Settings."
 
 #: src/addons/note-taking/NoteEditorModal.ts:368
 #: src/addons/note-taking/NoteEditorModal.ts:85

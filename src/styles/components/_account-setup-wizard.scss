@@ -482,12 +482,6 @@
 // previous faith-driven live preview with a fixed hint about the two
 // hard-coded inbox relays and points users to Settings for changes.
 .wizard-inbox-info {
-  strong {
-    display: block;
-    margin-bottom: calc($gap / 2);
-    color: var(--color-5);
-  }
-
   p {
     margin: 0 0 calc($gap / 2);
     color: var(--color-3);

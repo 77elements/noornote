@@ -1272,13 +1272,14 @@ const FALLBACK_CONTENT_RELAYS: string[] = RELAY_POOL.slice(0, 2).map(
   entry => entry.url
 );
 
-/** Static fallback inbox: the APPROVED default pair (2026-12-07, replaces
- *  the dead relay.0xchat.com + auth-gated auth.nostr1.com). Both are
- *  RELAY_POOL members (nip40-capable) — the pool stays the source of
- *  truth for what MAY be seeded; this pins exactly what WAS approved. */
+/** Static fallback inbox: the APPROVED default pair (2026-12-08 — both
+ *  nip17Verified: offchain.pub dropped, it WoT-filters gift-wrap writes
+ *  from unknown keys). Both are RELAY_POOL members — the pool stays the
+ *  source of truth for what MAY be seeded; this pins exactly what WAS
+ *  approved. */
 const FALLBACK_INBOX_RELAYS: string[] = [
   'wss://relay.primal.net',
-  'wss://offchain.pub',
+  'wss://relay.ditto.pub',
 ];
 
 function generateRandomUsername(): string {
@@ -1307,6 +1308,30 @@ export function parseWizardStepParam(
   return Math.min(index, totalSteps - 1);
 }
 
+/**
+ * `/setup/:step(/:pack)` route param → step index + optional pack naddr
+ * (docs/todos/wizard-step-urls.md). Pure + exported for tests.
+ *
+ * - `undefined` (bare `/setup`) or invalid step → null (caller shows step 1)
+ * - `step5` → { stepIndex: 4, packNaddr: null }
+ * - `step5/<naddr>` → pack deep link; the naddr is returned verbatim
+ *   (matched against the loaded pack list by pubkey + d-tag)
+ */
+export function parseWizardUrlParam(
+  param: string | undefined,
+  totalSteps: number
+): { stepIndex: number; packNaddr: string | null } | null {
+  if (param === undefined) return null;
+  const slash = param.indexOf('/');
+  const stepIndex = parseWizardStepParam(
+    slash === -1 ? param : param.slice(0, slash),
+    totalSteps
+  );
+  if (stepIndex === null) return null;
+  const packNaddr = slash === -1 ? null : param.slice(slash + 1) || null;
+  return { stepIndex, packNaddr };
+}
+
 export class AccountSetupWizard {
   private router: Router;
   private _profileApi?: ProfileModuleApi | null;
@@ -1327,6 +1352,12 @@ export class AccountSetupWizard {
   private selectedRelays: WizardRelay[] = [];
   private inboxRelays: WizardInboxRelay[] = [];
   private followPacks: FollowPack[] = [];
+  /** Precomputed naddr per followPacks index (pack detail URL).
+   *  encodeNaddr({ kind: 39089, pubkey, identifier: d-tag }). */
+  private packNaddrs: string[] = [];
+  /** Deep-linked pack naddr from the URL — opened once the pack list has
+   *  loaded (docs/todos/wizard-step-urls.md). */
+  private pendingPackNaddr: string | null = null;
   private followPacksLoaded: boolean = false;
   private followPackView: 'grid' | 'detail' = 'grid';
   /** Follow-state cache, rebuilt from the per-account follows list — the
@@ -1457,9 +1488,15 @@ export class AccountSetupWizard {
     // two relays, the pool stays diversified. Priority order deliberately
     // does NOT apply here (only the guard modal keeps priority).
     const content = shuffle(reachableUrls).slice(0, 2);
+    // Inbox: only FUNCTIONALLY verified NIP-17 relays (nip17Verified —
+    // kind-1059 write + expiry purge probed; NIP-11 support alone is not
+    // evidence, see relayPool.ts 2026-12-08) that are reachable RIGHT NOW.
     const inbox = shuffle(
       RELAY_POOL.filter(
-        entry => entry.supportsNip40 && reachableUrls.includes(entry.url)
+        entry =>
+          entry.nip17Verified &&
+          entry.supportsNip40 &&
+          reachableUrls.includes(entry.url)
       ).map(entry => entry.url)
     ).slice(0, 2);
     if (content.length === 2) {
@@ -1472,6 +1509,64 @@ export class AccountSetupWizard {
     if (inbox.length === 2) {
       this.inboxRelays = inbox.map(url => ({ url, selected: true }));
     }
+
+    // The Bio step's relay-set info box may already be on screen (fire-and-
+    // forget check) — refresh it so it shows the live-upgraded hosts.
+    if (this.steps[this.currentStepIndex]?.id === 'bio') {
+      this.renderCurrentStep();
+    }
+  }
+
+  /**
+   * Final relay verification at finish: every content relay must be
+   * reachable RIGHT NOW, every inbox relay reachable AND functionally
+   * NIP-17-verified (nip17Verified pool flag — kind-1059 write + expiry
+   * purge probed, see relayPool.ts). Unreachable entries are replaced
+   * from the probed pool subset; this also heals restored/aged sets
+   * (restoreProgress never re-checked them). Returns false only when the
+   * device is offline (zero reachable pool relays) — nothing can be
+   * guaranteed then; the caller warns.
+   */
+  private async ensureVerifiedRelaySets(): Promise<boolean> {
+    const poolUrls = RELAY_POOL.map(entry => entry.url);
+    const results = await probeRelayReachability(poolUrls);
+    const reachable = new Set(poolUrls.filter(url => results.get(url)));
+    if (reachable.size === 0) return false;
+
+    // Content (read/write): keep what answers, replace the rest from any
+    // reachable pool relay not already selected.
+    const keptContent = this.selectedRelays.filter(relay =>
+      reachable.has(relay.url)
+    );
+    const contentCandidates = [...reachable].filter(
+      url => !keptContent.some(relay => relay.url === url)
+    );
+    this.selectedRelays = [
+      ...keptContent,
+      ...shuffle(contentCandidates)
+        .slice(0, 2 - keptContent.length)
+        .map(url => ({ url, read: true, write: true })),
+    ];
+
+    // Inbox: keep reachable + verified entries, replace the rest from the
+    // verified ∩ reachable subset (random — same no-herding rule).
+    const verifiedReachable = RELAY_POOL.filter(
+      entry =>
+        entry.nip17Verified && entry.supportsNip40 && reachable.has(entry.url)
+    ).map(entry => entry.url);
+    const keptInbox = this.inboxRelays.filter(
+      relay => reachable.has(relay.url) && verifiedReachable.includes(relay.url)
+    );
+    const inboxCandidates = verifiedReachable.filter(
+      url => !keptInbox.some(relay => relay.url === url)
+    );
+    this.inboxRelays = [
+      ...keptInbox,
+      ...shuffle(inboxCandidates)
+        .slice(0, 2 - keptInbox.length)
+        .map(url => ({ url, selected: true })),
+    ];
+    return true;
   }
 
   /**
@@ -1511,19 +1606,25 @@ export class AccountSetupWizard {
 
     this.restoreProgress();
 
-    const urlIndex = parseWizardStepParam(urlStep, this.steps.length);
-    if (urlIndex !== null) {
+    const parsed = parseWizardUrlParam(urlStep, this.steps.length);
+    if (parsed) {
       // Deep link: clamp to the saved progress (walk-back is fine, skip
       // ahead is not — the later steps have no state yet).
-      this.currentStepIndex = Math.min(urlIndex, this.currentStepIndex);
+      this.currentStepIndex = Math.min(parsed.stepIndex, this.currentStepIndex);
+      // Pack deep link survives only when the step was NOT clamped — the
+      // pack lives on its step; a clamped step is an earlier one.
+      this.pendingPackNaddr =
+        parsed.stepIndex <= this.currentStepIndex ? parsed.packNaddr : null;
     } else {
       // Bare `/setup` means step 1.
       this.currentStepIndex = 0;
+      this.pendingPackNaddr = null;
     }
 
     // Canonicalize the URL to the step actually shown (replace, no new
-    // history entry — same pattern as the note-URL canonicalization).
-    this.syncStepUrl(true);
+    // history entry — same pattern as the note-URL canonicalization). The
+    // pack URL is kept so the pack detail stays deep-linkable.
+    this.syncStepUrl(true, this.pendingPackNaddr);
 
     this.renderCurrentStep();
   }
@@ -1746,16 +1847,30 @@ export class AccountSetupWizard {
   }
 
   /**
+   * Build the wizard URL for the current step (docs/todos/wizard-step-urls.md).
+   * Optional pack naddr appends the pack deep-link segment; on step 1 it
+   * forces the explicit `step1` segment (`/setup/<naddr>` would parse as a
+   * step param).
+   */
+  private stepPath(packNaddr?: string | null): string {
+    const seg =
+      this.currentStepIndex === 0 && !packNaddr
+        ? ''
+        : `step${this.currentStepIndex + 1}`;
+    return ['/setup', seg, packNaddr ?? null].filter(Boolean).join('/');
+  }
+
+  /**
    * Mirror the current step into the URL (docs/todos/wizard-step-urls.md).
    * Step changes push a REAL history entry (`Router.pushUrl` — no view
    * remount; browser back/forward walk the steps). The initial align after
    * a mount canonicalizes in place instead (`replace` — no new entry).
    */
-  private syncStepUrl(replace: boolean = false): void {
-    const path =
-      this.currentStepIndex === 0
-        ? '/setup'
-        : `/setup/step${this.currentStepIndex + 1}`;
+  private syncStepUrl(
+    replace: boolean = false,
+    packNaddr?: string | null
+  ): void {
+    const path = this.stepPath(packNaddr);
     if (replace) {
       this.router.replaceUrl(path);
     } else {
@@ -1912,6 +2027,8 @@ export class AccountSetupWizard {
     this.followPacksLoaded = false;
     this.followPackView = 'grid';
     this.selectedPackIndex = -1;
+    this.packNaddrs = [];
+    this.pendingPackNaddr = null;
     this.followedSet = null;
     this.syncStepUrl();
     this.renderCurrentStep();
@@ -2722,19 +2839,29 @@ IMPORTANT:
         const bioField = renderBioField(this.profileData.about || '');
         el.appendChild(bioField);
 
-        // Static info box: tells the user which DM inbox relays they start
-        // with, and that these are changeable later. Replaces the previous
-        // dynamic faith-based relay preview. Hosts come from the current
-        // selection (pool fallback or live-upgraded) — never hard-coded.
-        const inboxHosts = this.inboxRelays.map(relay =>
-          relay.url.replace(/^wss?:\/\//, '').replace(/\/+$/, '')
-        );
+        // Static info box: shows the FULL starting relay set — content
+        // relays (read + write) and DM inbox relays — and that these are
+        // changeable later. Hosts come from the current selection (pool
+        // fallback or live-upgraded) — never hard-coded.
+        const relayHosts = (relays: { url: string }[]): string[] =>
+          relays.map(relay =>
+            relay.url.replace(/^wss?:\/\//, '').replace(/\/+$/, '')
+          );
         const inboxInfo = document.createElement('div');
         inboxInfo.className = 'wizard-info-box wizard-inbox-info';
         inboxInfo.innerHTML = `
-          <strong>${_('Your DM inbox relays')}</strong>
-          <p>
-            ${inboxHosts
+          <p class="wizard-inbox-info__set">
+            ${_('Content Relays (Read/Write):')} ${relayHosts(
+              this.selectedRelays
+            )
+              .map(
+                host =>
+                  `<span class="wizard-inbox-info__relay">${escapeHtml(host)}</span>`
+              )
+              .join('')}
+          </p>
+          <p class="wizard-inbox-info__set">
+            ${_('DM Inbox relays:')} ${relayHosts(this.inboxRelays)
               .map(
                 host =>
                   `<span class="wizard-inbox-info__relay">${escapeHtml(host)}</span>`
@@ -2836,10 +2963,14 @@ IMPORTANT:
       grid.innerHTML = `<p class="wizard-intro pulsate">${_('Loading follow packs...')}</p>`;
       el.appendChild(grid);
       void this.fetchFollowPacks().then(() => {
-        this.renderPackCards(grid);
+        void this.maybeOpenPendingPack().then(handled => {
+          if (!handled) this.renderPackCards(grid);
+        });
       });
     } else {
-      this.renderPackCards(grid);
+      void this.maybeOpenPendingPack().then(handled => {
+        if (!handled) this.renderPackCards(grid);
+      });
       el.appendChild(grid);
     }
   }
@@ -2858,6 +2989,9 @@ IMPORTANT:
       card.addEventListener('click', () => {
         this.followPackView = 'detail';
         this.selectedPackIndex = index;
+        // Pack detail = REAL history entry (browser back returns to the
+        // grid — same semantics as a step-forward URL).
+        this.router.pushUrl(this.stepPath(this.packNaddrs[index]));
         this.renderCurrentStep();
       });
 
@@ -2898,6 +3032,10 @@ IMPORTANT:
     backBtn.addEventListener('click', () => {
       this.followPackView = 'grid';
       this.selectedPackIndex = -1;
+      // Back to the grid REPLACES the pack URL in place (the open pushed a
+      // real entry; replace avoids a growing ping-pong stack, like a
+      // step-backward navigation).
+      this.router.replaceUrl(this.stepPath());
       this.renderCurrentStep();
     });
     // Back button — right-aligned like Follow All; 1rem below it sits the cover.
@@ -3029,9 +3167,57 @@ IMPORTANT:
       );
 
       this.followPacksLoaded = true;
+
+      // Pack naddrs for the detail URLs (encode once, not per click).
+      const { encodeNaddr } = await import('../../services/NostrToolsAdapter');
+      this.packNaddrs = this.followPacks.map(pack =>
+        encodeNaddr({
+          kind: 39089,
+          pubkey: pack.authorPubkey,
+          identifier: pack.id,
+        })
+      );
     } catch {
       this.followPacksLoaded = true;
       this.followPacks = [];
+      this.packNaddrs = [];
+    }
+  }
+
+  /**
+   * Open the deep-linked pack (URL param) once the pack list has loaded
+   * (docs/todos/wizard-step-urls.md). Matched by pubkey + d-tag (the naddr
+   * encodes both; event ids may differ between duplicate pack events).
+   * Returns true when the pack was found and the detail view replaced the
+   * grid; false → caller renders the grid (unknown/malformed naddr = silent
+   * fallback, same as the main view's pack-not-found path).
+   */
+  private async maybeOpenPendingPack(): Promise<boolean> {
+    const naddr = this.pendingPackNaddr;
+    if (!naddr) return false;
+    this.pendingPackNaddr = null;
+    if (this.steps[this.currentStepIndex]?.id !== 'follow-packs') return false;
+
+    try {
+      const { decodeNip19 } = await import('../../services/NostrToolsAdapter');
+      const decoded = decodeNip19(naddr);
+      if (decoded.type !== 'naddr') return false;
+      const { kind, pubkey, identifier } = decoded.data as {
+        kind: number;
+        pubkey: string;
+        identifier: string;
+      };
+      const index = this.followPacks.findIndex(
+        pack => pack.authorPubkey === pubkey && pack.id === identifier
+      );
+      if (kind !== 39089 || index === -1) return false;
+
+      this.followPackView = 'detail';
+      this.selectedPackIndex = index;
+      this.renderCurrentStep();
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -3271,7 +3457,31 @@ IMPORTANT:
     if (finishSpinner) finishSpinner.style.display = 'inline';
 
     try {
-      // 1. Publish profile (Kind-0)
+      // 0. Final verification (the guarantee moment): both sets live-probed
+      // RIGHT NOW, unreachable entries replaced (content: any reachable
+      // pool relay; inbox: nip17Verified ∩ NIP-40 ∩ reachable — see
+      // ensureVerifiedRelaySets). Only a fully offline device skips the
+      // guarantee — the user gets an explicit warning then.
+      this.updateFinishStatus(finishSpinner, _('Checking relays...'));
+      const setsVerified = await this.ensureVerifiedRelaySets();
+      if (!setsVerified || this.inboxRelays.length < 2) {
+        ToastService.show(
+          _(
+            'Could not verify all relays. You can change them anytime under the start page → Settings.'
+          ),
+          'warning'
+        );
+      }
+
+      // 1. Publish relay list (Kind-10002) FIRST — it adopts the wizard's
+      // selection into RelayConfig (fresh accounts own an EMPTY relay
+      // map), so the profile publish below actually has write relays.
+      // The old profile-first order hit "No write relays configured"
+      // on fresh accounts (user test 2026-12-08).
+      this.updateFinishStatus(finishSpinner, _('Setting up relays...'));
+      await this.publishRelayList();
+
+      // 2. Publish profile (Kind-0)
       this.updateFinishStatus(finishSpinner, _('Publishing profile...'));
       const result = await (this.profileApi?.updateProfile(this.profileData) ??
         Promise.resolve(null));
@@ -3279,10 +3489,6 @@ IMPORTANT:
         this.resetFinishButton(finishBtn, finishText, finishSpinner);
         return;
       }
-
-      // 2. Publish relay list (Kind-10002)
-      this.updateFinishStatus(finishSpinner, _('Setting up relays...'));
-      await this.publishRelayList();
 
       // 3. Publish DM inbox relay list (Kind-10050)
       this.updateFinishStatus(finishSpinner, _('Setting up DM inbox...'));

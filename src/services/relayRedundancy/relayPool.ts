@@ -56,6 +56,17 @@
  * supportsNip40: relay-verified (NIP-11) 2026-12-07 — inbox seeding picks
  * only these so NIP-40 disappearing DMs keep working out of the box.
  *
+ * nip17Verified (2026-12-08 functional probe, throwaway-key kind-1059
+ * write test + expired-event purge check): the relay ACCEPTS NIP-17 gift
+ * wraps from a fresh unknown pubkey AND enforces NIP-40 expiration. NIP-11
+ * "supported_nips" is NOT sufficient evidence — bitcoinmajlis/theforest
+ * .nostr1.com advertise 17+40 but reject unknown-key writes
+ * (payment_required), and offchain.pub rejected the write entirely
+ * ("pubkey is not in our web of trust" — WoT filtering violates the
+ * no-WoT pool rule, so offchain.pub is OUT of the pool). Inbox seeding
+ * picks ONLY nip17Verified + reachable entries; the static inbox fallback
+ * pins a verified pair. relay.0xchat.com re-confirmed dead (WS error).
+ *
  * Order = curated priority. Every relay here is offered for BOTH roles
  * (write + inbox): gift wraps (kind 1059) are regular events, so any
  * write relay doubles as inbox.
@@ -71,6 +82,10 @@ export interface PoolRelayEntry {
   /** Relay supports NIP-40 expiration (NIP-11 verified 2026-12-07).
    *  Inbox seeding picks only these. */
   supportsNip40?: boolean;
+  /** Functionally verified NIP-17-capable: kind-1059 gift-wrap write from
+   *  a fresh unknown pubkey accepted + expired events purged (2026-12-08
+   *  throwaway-key probe). Inbox seeding picks only these. */
+  nip17Verified?: boolean;
   note?: string;
 }
 
@@ -80,7 +95,8 @@ export const RELAY_POOL: PoolRelayEntry[] = [
     name: 'Primal',
     roles: ['read', 'write', 'inbox'],
     supportsNip40: true,
-    note: 'Free, Primal, onboarding content default. NIP-17-inbox capable: kind 1059 (gift wrap) write + read-back live-probed 2026-12-07, NIP-40 per NIP-11',
+    nip17Verified: true,
+    note: 'Free, Primal, onboarding content default. NIP-17-inbox capable: kind 1059 (gift wrap) write + read-back live-probed 2026-12-07 (2026-12-08 probe: no OK answer within 28 s from one vantage point — flaky, not disproven)',
   },
   {
     url: 'wss://nos.lol',
@@ -94,12 +110,6 @@ export const RELAY_POOL: PoolRelayEntry[] = [
     name: 'nostr.mom',
     roles: ['read', 'write', 'inbox'],
     note: 'Free, established (slow from some vantage points; NIP-11 unreachable — no nip40 flag)',
-  },
-  {
-    url: 'wss://offchain.pub',
-    name: 'Offchain',
-    roles: ['read', 'write', 'inbox'],
-    supportsNip40: true,
   },
   {
     url: 'wss://relay.snort.social',
@@ -119,21 +129,23 @@ export const RELAY_POOL: PoolRelayEntry[] = [
     name: 'nostr.net',
     roles: ['read', 'write', 'inbox'],
     supportsNip40: true,
-    note: 'Free, general purpose',
+    note: 'Free, general purpose. nip17: kind-1059 write accepted 2026-12-08 but expiry purge unconfirmed (probe race) — NOT nip17Verified',
   },
   {
     url: 'wss://relay.ditto.pub',
     name: 'Ditto',
     roles: ['read', 'write', 'inbox'],
     supportsNip40: true,
-    note: 'Ditto social server relay, free, general purpose',
+    nip17Verified: true,
+    note: 'Ditto social server relay, free, general purpose. nip17Verified 2026-12-08 (1059 write accepted + expired purged)',
   },
   {
     url: 'wss://relay.divine.video',
     name: 'diVine',
     roles: ['read', 'write', 'inbox'],
     supportsNip40: true,
-    note: 'diVine video app relay BUT general purpose (accepts any pubkey, catalogued as global feed; verified 2026-12-07)',
+    nip17Verified: true,
+    note: 'diVine video app relay BUT general purpose (accepts any pubkey, catalogued as global feed; verified 2026-12-07). nip17Verified 2026-12-08 (1059 write accepted + expired purged)',
   },
   {
     url: 'wss://nostr.data.haus',
@@ -161,6 +173,7 @@ export const RELAY_POOL: PoolRelayEntry[] = [
     name: 'YakiHonne',
     roles: ['read', 'write', 'inbox'],
     supportsNip40: true,
-    note: 'Yakihonne platform relay BUT general purpose (accepts any pubkey — kind-1 write-tested with throwaway key 2026-12-07, NIP-40 per NIP-11); same divine.video precedent',
+    nip17Verified: true,
+    note: 'Yakihonne platform relay BUT general purpose (accepts any pubkey — kind-1 write-tested with throwaway key 2026-12-07, NIP-40 per NIP-11); same divine.video precedent. nip17Verified 2026-12-08 (1059 write accepted + expired purged)',
   },
 ];

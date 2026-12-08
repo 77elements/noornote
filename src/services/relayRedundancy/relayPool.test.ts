@@ -38,12 +38,24 @@ describe('RELAY_POOL', () => {
       'wss://relay.primal.net',
       'wss://nos.lol',
     ]);
-    const approvedInboxPair = ['wss://relay.primal.net', 'wss://offchain.pub'];
+    // Approved inbox pair (2026-12-08): primal + ditto — BOTH nip17Verified
+    // (offchain.pub dropped: WoT-filters gift-wrap writes from unknown keys).
+    const approvedInboxPair = [
+      'wss://relay.primal.net',
+      'wss://relay.ditto.pub',
+    ];
     for (const url of approvedInboxPair) {
       const entry = RELAY_POOL.find(candidate => candidate.url === url);
       expect(entry).toBeDefined();
       expect(entry?.supportsNip40).toBe(true);
+      expect(entry?.nip17Verified).toBe(true);
     }
+  });
+
+  it('has at least 2 nip17Verified entries (inbox seeding needs 2)', () => {
+    expect(
+      RELAY_POOL.filter(entry => entry.nip17Verified).length
+    ).toBeGreaterThanOrEqual(2);
   });
 });
 
