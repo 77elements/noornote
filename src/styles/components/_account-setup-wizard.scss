@@ -558,6 +558,10 @@
 .wizard-keypair-actions {
   display: grid;
   grid-auto-flow: column;
+  // start statt normal: sonst streckt der Auto-Track sich auf die
+  // Container-Breite und die Buttons laufen auf 100% (User, 2026-12-07:
+  // Auto-Breite, kein Full-Width-Button).
+  justify-content: start;
   gap: $gap;
   margin: $gap * 1.5 0;
 }

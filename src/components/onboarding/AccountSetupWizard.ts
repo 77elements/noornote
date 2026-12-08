@@ -1608,15 +1608,15 @@ export class AccountSetupWizard {
 
     if (!isFirst) {
       const prevBtn = document.createElement('button');
-      prevBtn.className = 'btn-v2 btn-v2--circle btn-v2--outline';
-      prevBtn.textContent = '<';
+      prevBtn.className = 'btn-v2 btn-v2--outline';
+      prevBtn.textContent = _('Previous');
       prevBtn.addEventListener('click', () => this.goToPreviousStep());
       navRight.appendChild(prevBtn);
     }
 
     const nextBtn = document.createElement('button');
-    nextBtn.className = 'btn-v2 btn-v2--circle btn-v2--filled';
-    nextBtn.textContent = '>';
+    nextBtn.className = 'btn-v2 btn-v2--filled';
+    nextBtn.textContent = _('Next');
     // Set initial state based on validation (after a microtask to let render complete)
     if (isRequired && !step.confirmSkip) {
       nextBtn.disabled = true;
@@ -2281,10 +2281,9 @@ IMPORTANT:
                 <p class="nn-carousel-caption">${_('Done. Your identity is in Sidecar, now log in to NoorNote')}</p>
               </div>
             </div>
-            <div class="nn-pager">
-              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
-              <span class="nn-pager__dots"></span>
-              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
+            <div class="nn-pager nn-pager--center">
+              <button class="btn-v2 btn-v2--circle btn-v2--outline" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
+              <button class="btn-v2 btn-v2--circle btn-v2--outline" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
             </div>
           </div>
         `;
