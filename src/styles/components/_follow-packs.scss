@@ -158,7 +158,11 @@
     grid-auto-flow: column;
     grid-auto-columns: auto;
     align-items: baseline;
-    gap: calc($gap / 2);
+    // 1rem between name and "last active"; justify-content: start keeps the
+    // auto tracks content-sized (they would otherwise stretch and drift the
+    // activity column into the middle of the row).
+    gap: 1rem;
+    justify-content: start;
     min-width: 0;
   }
 

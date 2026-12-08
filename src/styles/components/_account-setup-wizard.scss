@@ -482,12 +482,6 @@
 // previous faith-driven live preview with a fixed hint about the two
 // hard-coded inbox relays and points users to Settings for changes.
 .wizard-inbox-info {
-  strong {
-    display: block;
-    margin-bottom: calc($gap / 2);
-    color: var(--color-5);
-  }
-
   p {
     margin: 0 0 calc($gap / 2);
     color: var(--color-3);
@@ -558,6 +552,10 @@
 .wizard-keypair-actions {
   display: grid;
   grid-auto-flow: column;
+  // start statt normal: sonst streckt der Auto-Track sich auf die
+  // Container-Breite und die Buttons laufen auf 100% (User, 2026-12-07:
+  // Auto-Breite, kein Full-Width-Button).
+  justify-content: start;
   gap: $gap;
   margin: $gap * 1.5 0;
 }

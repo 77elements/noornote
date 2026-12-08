@@ -18,6 +18,9 @@ export interface SettingsModuleApi {
 
   // RelayHealthMonitor
   getRelayHealthMetrics(url: string): RelayHealthMetrics | null;
+  /** On-demand reachability probe (WS-open, TTL-cached, feeds the shared
+   *  status model). Used to resolve 'unknown'/'unreachable' dots. */
+  probeRelayHealth(urls: string[]): Promise<Map<string, boolean>>;
   getHealthSummary(): Promise<{
     healthy: number;
     total: number;

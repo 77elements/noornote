@@ -69,6 +69,8 @@ const INTERVAL_ALLOWLIST: Readonly<Record<string, string>> = {
     "Reactions pulse for the focused object (focus-scoped)",
   "src/services/managers/KeySignerConnectionManager.ts":
     "NoorSigner keepalive/reconnect (desktop signer connection)",
+  "src/services/relayRedundancy/index.ts":
+    "Relay guard live check (30 min: reachability of configured + pool relays, user-toggleable, logged-in only, stopped on logout/destroy)",
   "src/services/AutoSyncService.ts":
     "v1-only list machinery — the live load guard FORBIDS it under the Focus UI",
   "src/services/ArticleNotificationService.ts":

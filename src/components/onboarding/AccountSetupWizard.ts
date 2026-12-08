@@ -28,6 +28,9 @@ import {
 } from '../../services/PerAccountLocalStorage';
 import { ImageUploader } from '../profile/ImageUploader';
 import { ToastService } from '../../services/ToastService';
+import { RELAY_POOL } from '../../services/relayRedundancy/relayPool';
+import { probeRelayReachability } from '../../services/RelayHealthMonitor';
+import { shuffle } from '../../helpers/shuffle';
 import { UserProfileService } from '../../services/UserProfileService';
 import type { SettingsModuleApi } from '../../modules/settings/contracts';
 import type { RelayInfo, RelayType } from '../../services/RelayConfig';
@@ -88,11 +91,7 @@ import {
   parseFollowPackEvent,
   filterFollowPacks,
 } from '../../helpers/parseFollowPack';
-import {
-  escapeHtml,
-  escapeHtmlAttr,
-  escapeCssUrl,
-} from '../../helpers/escapeHtml';
+import { escapeHtml, escapeCssUrl } from '../../helpers/escapeHtml';
 
 // Word lists for random username generation
 const ADJECTIVES = [
@@ -1254,26 +1253,83 @@ function generateRandomAvatars(count: number): string[] {
 // reliability metrics. nos.lol, relay.primal.net and nostr.oxtr.dev are large,
 // high-uptime general relays (verified to serve reads + accept writes for new
 // accounts).
-// Onboarding starter write-set (user-changeable in Settings → Relays).
-// Only live, general-purpose relays — never aggregator-layer URLs that
-// the app connects programmatically (oxtr.dev was dropped: dead relay).
-const DEFAULT_CONTENT_RELAYS: string[] = [
-  'wss://nos.lol',
-  'wss://relay.primal.net',
-];
+// Onboarding relay defaults come from THE central relay pool
+// (src/services/relayRedundancy/relayPool.ts — one pool for wizard +
+// redundancy guard, user decision 2026-12-07). No hard-coded relay URLs
+// here anymore. Seeding strategy:
+// 1. Synchronous fallback = first 2 pool entries (content, read+write)
+//    + the approved nip40 inbox pair — live-probed at review time, so a
+//    fresh account always has a sane set even if the live check below
+//    never completes (user faster than the probe / offline).
+// 2. A short live check (probeRelayReachability) upgrades the selection to
+//    a RANDOM pair among the REACHABLE relays (user decision 2026-12-07 —
+//    fresh accounts start on different relays, no herding onto the same
+//    two; the guard modal also shuffles). Relays stay in the pool despite
+//    temporary downtime; the check runs fresh on every wizard start.
 
-// NIP-17 DM inbox relays, hard-coded for every new account. Both relays
-// support NIP-40 (expiration) so disappearing-DMs work out of the box. Users
-// can change these later under Settings → Relays.
-const INBOX_RELAYS: string[] = [
-  'wss://relay.0xchat.com',
-  'wss://auth.nostr1.com',
+/** Static fallback: first 2 pool entries as content relays. */
+const FALLBACK_CONTENT_RELAYS: string[] = RELAY_POOL.slice(0, 2).map(
+  entry => entry.url
+);
+
+/** Static fallback inbox: the APPROVED default pair (2026-12-08 — both
+ *  nip17Verified: offchain.pub dropped, it WoT-filters gift-wrap writes
+ *  from unknown keys). Both are RELAY_POOL members — the pool stays the
+ *  source of truth for what MAY be seeded; this pins exactly what WAS
+ *  approved. */
+const FALLBACK_INBOX_RELAYS: string[] = [
+  'wss://relay.primal.net',
+  'wss://relay.ditto.pub',
 ];
 
 function generateRandomUsername(): string {
   const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
   const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
   return `${adj}${noun}`;
+}
+
+/**
+ * `/setup/:step` URL param → 0-based wizard step index (docs/todos/
+ * wizard-step-urls.md). Pure + exported for tests.
+ *
+ * - `undefined` (bare `/setup`) or malformed → null (caller decides)
+ * - `step1` → 0, `step2` → 1 …
+ * - Out-of-range steps clamp to the LAST step (defensive: progress saved
+ *   on a platform with more steps, opened on one with fewer)
+ */
+export function parseWizardStepParam(
+  urlStep: string | undefined,
+  totalSteps: number
+): number | null {
+  const match = /^step(\d+)$/.exec(urlStep ?? '');
+  if (!match) return null;
+  const index = parseInt(match[1]!, 10) - 1;
+  if (index < 0) return null;
+  return Math.min(index, totalSteps - 1);
+}
+
+/**
+ * `/setup/:step(/:pack)` route param → step index + optional pack naddr
+ * (docs/todos/wizard-step-urls.md). Pure + exported for tests.
+ *
+ * - `undefined` (bare `/setup`) or invalid step → null (caller shows step 1)
+ * - `step5` → { stepIndex: 4, packNaddr: null }
+ * - `step5/<naddr>` → pack deep link; the naddr is returned verbatim
+ *   (matched against the loaded pack list by pubkey + d-tag)
+ */
+export function parseWizardUrlParam(
+  param: string | undefined,
+  totalSteps: number
+): { stepIndex: number; packNaddr: string | null } | null {
+  if (param === undefined) return null;
+  const slash = param.indexOf('/');
+  const stepIndex = parseWizardStepParam(
+    slash === -1 ? param : param.slice(0, slash),
+    totalSteps
+  );
+  if (stepIndex === null) return null;
+  const packNaddr = slash === -1 ? null : param.slice(slash + 1) || null;
+  return { stepIndex, packNaddr };
 }
 
 export class AccountSetupWizard {
@@ -1296,10 +1352,20 @@ export class AccountSetupWizard {
   private selectedRelays: WizardRelay[] = [];
   private inboxRelays: WizardInboxRelay[] = [];
   private followPacks: FollowPack[] = [];
+  /** Precomputed naddr per followPacks index (pack detail URL).
+   *  encodeNaddr({ kind: 39089, pubkey, identifier: d-tag }). */
+  private packNaddrs: string[] = [];
+  /** Deep-linked pack naddr from the URL — opened once the pack list has
+   *  loaded (docs/todos/wizard-step-urls.md). */
+  private pendingPackNaddr: string | null = null;
   private followPacksLoaded: boolean = false;
   private followPackView: 'grid' | 'detail' = 'grid';
+  /** Follow-state cache, rebuilt from the per-account follows list — the
+   * single source of truth. The member rows write through the shared
+   * renderer (renderFollowPackMembers), the wizard only reads/derives.
+   * null = not loaded yet. */
+  private followedSet: Set<string> | null = null;
   private selectedPackIndex: number = -1;
-  private followedPubkeys: Set<string> = new Set();
 
   /** Generated keypair (before login) */
   private currentKeypair: GeneratedKeypair | null = null;
@@ -1310,6 +1376,12 @@ export class AccountSetupWizard {
   private container: HTMLElement | null = null;
   /** The original #app content (MainLayout), hidden during wizard */
   private originalAppContent: HTMLElement[] = [];
+  /** The one wizard instance currently mounted (back/forward remounts
+   *  profile-setup — show() tears the old instance down first). */
+  private static activeInstance: AccountSetupWizard | null = null;
+  /** window 'router:view-changed' listener — destroys the wizard when the
+   *  routed view leaves setup-view (docs/todos/wizard-step-urls.md). */
+  private routeLeaveListener: ((event: Event) => void) | null = null;
 
   constructor() {
     this.router = Router.getInstance();
@@ -1366,22 +1438,153 @@ export class AccountSetupWizard {
 
     // Relays are no longer a wizard step — most beginners can't judge which
     // relay does what. Seed sensible defaults (changeable later in Settings):
-    // mainstream content relays as read/write + the hard-coded NIP-17 DM
-    // inbox relays (INBOX_RELAYS).
-    this.selectedRelays = DEFAULT_CONTENT_RELAYS.map(url => ({
+    // static pool fallback as read/write content relays + nip40-capable pool
+    // relays as the NIP-17 DM inbox. A live pool check (below) then upgrades
+    // the selection to relays that are reachable RIGHT NOW.
+    this.selectedRelays = FALLBACK_CONTENT_RELAYS.map(url => ({
       url,
       read: true,
       write: true,
     }));
-    this.inboxRelays = INBOX_RELAYS.map(url => ({ url, selected: true }));
+    this.inboxRelays = FALLBACK_INBOX_RELAYS.map(url => ({
+      url,
+      selected: true,
+    }));
+    void this.upgradeRelayDefaultsViaLiveCheck();
   }
 
   /**
-   * Show the wizard fullscreen, hiding the main app layout
+   * Live-check the relay pool (before the defaults get used at finish):
+   * replaces the static fallback with a RANDOM pair among the REACHABLE
+   * pool relays (user decision 2026-12-07, no herding) — content 2 of the
+   * reachable entries, inbox 2 of the reachable nip40-capable entries. Only fires while the selection is
+   * still exactly the static fallback (restoreProgress may have brought
+   * back a user-relevant saved state we must not clobber). Fire-and-
+   * forget: the fallback set is live-probed at pool review time, so a
+   * probe that never completes (offline) still leaves a sane set.
    */
-  public show(): void {
+  private async upgradeRelayDefaultsViaLiveCheck(): Promise<void> {
+    const results = await probeRelayReachability(
+      RELAY_POOL.map(entry => entry.url)
+    );
+    // Offline / all unreachable → reachableUrls empty → nothing applied,
+    // the static fallback (live-probed at pool review time) stays.
+    const isStillFallback =
+      this.selectedRelays.length === FALLBACK_CONTENT_RELAYS.length &&
+      this.selectedRelays.every(
+        (relay, index) => relay.url === FALLBACK_CONTENT_RELAYS[index]
+      ) &&
+      this.inboxRelays.length === FALLBACK_INBOX_RELAYS.length &&
+      this.inboxRelays.every(
+        (relay, index) => relay.url === FALLBACK_INBOX_RELAYS[index]
+      );
+    if (!isStillFallback) return;
+
+    const reachableUrls = RELAY_POOL.map(entry => entry.url).filter(url =>
+      results.get(url)
+    );
+    // Random among the REACHABLE relays (user decision 2026-12-07): every
+    // fresh account starts on a different pair — no herding onto the same
+    // two relays, the pool stays diversified. Priority order deliberately
+    // does NOT apply here (only the guard modal keeps priority).
+    const content = shuffle(reachableUrls).slice(0, 2);
+    // Inbox: only FUNCTIONALLY verified NIP-17 relays (nip17Verified —
+    // kind-1059 write + expiry purge probed; NIP-11 support alone is not
+    // evidence, see relayPool.ts 2026-12-08) that are reachable RIGHT NOW.
+    const inbox = shuffle(
+      RELAY_POOL.filter(
+        entry =>
+          entry.nip17Verified &&
+          entry.supportsNip40 &&
+          reachableUrls.includes(entry.url)
+      ).map(entry => entry.url)
+    ).slice(0, 2);
+    if (content.length === 2) {
+      this.selectedRelays = content.map(url => ({
+        url,
+        read: true,
+        write: true,
+      }));
+    }
+    if (inbox.length === 2) {
+      this.inboxRelays = inbox.map(url => ({ url, selected: true }));
+    }
+
+    // The Bio step's relay-set info box may already be on screen (fire-and-
+    // forget check) — refresh it so it shows the live-upgraded hosts.
+    if (this.steps[this.currentStepIndex]?.id === 'bio') {
+      this.renderCurrentStep();
+    }
+  }
+
+  /**
+   * Final relay verification at finish: every content relay must be
+   * reachable RIGHT NOW, every inbox relay reachable AND functionally
+   * NIP-17-verified (nip17Verified pool flag — kind-1059 write + expiry
+   * purge probed, see relayPool.ts). Unreachable entries are replaced
+   * from the probed pool subset; this also heals restored/aged sets
+   * (restoreProgress never re-checked them). Returns false only when the
+   * device is offline (zero reachable pool relays) — nothing can be
+   * guaranteed then; the caller warns.
+   */
+  private async ensureVerifiedRelaySets(): Promise<boolean> {
+    const poolUrls = RELAY_POOL.map(entry => entry.url);
+    const results = await probeRelayReachability(poolUrls);
+    const reachable = new Set(poolUrls.filter(url => results.get(url)));
+    if (reachable.size === 0) return false;
+
+    // Content (read/write): keep what answers, replace the rest from any
+    // reachable pool relay not already selected.
+    const keptContent = this.selectedRelays.filter(relay =>
+      reachable.has(relay.url)
+    );
+    const contentCandidates = [...reachable].filter(
+      url => !keptContent.some(relay => relay.url === url)
+    );
+    this.selectedRelays = [
+      ...keptContent,
+      ...shuffle(contentCandidates)
+        .slice(0, 2 - keptContent.length)
+        .map(url => ({ url, read: true, write: true })),
+    ];
+
+    // Inbox: keep reachable + verified entries, replace the rest from the
+    // verified ∩ reachable subset (random — same no-herding rule).
+    const verifiedReachable = RELAY_POOL.filter(
+      entry =>
+        entry.nip17Verified && entry.supportsNip40 && reachable.has(entry.url)
+    ).map(entry => entry.url);
+    const keptInbox = this.inboxRelays.filter(
+      relay => reachable.has(relay.url) && verifiedReachable.includes(relay.url)
+    );
+    const inboxCandidates = verifiedReachable.filter(
+      url => !keptInbox.some(relay => relay.url === url)
+    );
+    this.inboxRelays = [
+      ...keptInbox,
+      ...shuffle(inboxCandidates)
+        .slice(0, 2 - keptInbox.length)
+        .map(url => ({ url, selected: true })),
+    ];
+    return true;
+  }
+
+  /**
+   * Show the wizard fullscreen, hiding the main app layout.
+   *
+   * @param urlStep the `/setup/:step` URL param — one URL per step
+   * (docs/todos/wizard-step-urls.md). Absent (bare `/setup`) = step 1.
+   * Deep links clamp to the saved progress: a later step has no state yet,
+   * so a fresh account always lands on step 1.
+   */
+  public show(urlStep?: string): void {
     const app = document.getElementById('app');
     if (!app) return;
+
+    // Remount guard: browser back/forward re-dispatches profile-setup while
+    // the previous instance is still in the DOM — tear it down first.
+    AccountSetupWizard.activeInstance?.destroy();
+    AccountSetupWizard.activeInstance = this;
 
     // Hide all existing app children (MainLayout etc.)
     this.originalAppContent = Array.from(app.children) as HTMLElement[];
@@ -1392,7 +1595,37 @@ export class AccountSetupWizard {
     this.container.className = 'wizard-fullscreen';
     app.appendChild(this.container);
 
+    // Route-leave guard: when the routed view leaves setup-view (browser
+    // back past step 1, or any other navigation), the fullscreen overlay
+    // must not linger — destroy like Cancel would.
+    this.routeLeaveListener = (event: Event): void => {
+      const view = (event as CustomEvent<{ view: string }>).detail?.view;
+      if (view && view !== 'setup-view') this.destroy();
+    };
+    window.addEventListener('router:view-changed', this.routeLeaveListener);
+
     this.restoreProgress();
+
+    const parsed = parseWizardUrlParam(urlStep, this.steps.length);
+    if (parsed) {
+      // Deep link: clamp to the saved progress (walk-back is fine, skip
+      // ahead is not — the later steps have no state yet).
+      this.currentStepIndex = Math.min(parsed.stepIndex, this.currentStepIndex);
+      // Pack deep link survives only when the step was NOT clamped — the
+      // pack lives on its step; a clamped step is an earlier one.
+      this.pendingPackNaddr =
+        parsed.stepIndex <= this.currentStepIndex ? parsed.packNaddr : null;
+    } else {
+      // Bare `/setup` means step 1.
+      this.currentStepIndex = 0;
+      this.pendingPackNaddr = null;
+    }
+
+    // Canonicalize the URL to the step actually shown (replace, no new
+    // history entry — same pattern as the note-URL canonicalization). The
+    // pack URL is kept so the pack detail stays deep-linkable.
+    this.syncStepUrl(true, this.pendingPackNaddr);
+
     this.renderCurrentStep();
   }
 
@@ -1400,6 +1633,17 @@ export class AccountSetupWizard {
    * Remove wizard and restore main app layout
    */
   private destroy(): void {
+    if (AccountSetupWizard.activeInstance === this) {
+      AccountSetupWizard.activeInstance = null;
+    }
+    if (this.routeLeaveListener) {
+      window.removeEventListener(
+        'router:view-changed',
+        this.routeLeaveListener
+      );
+      this.routeLeaveListener = null;
+    }
+
     this.avatarUploader?.cleanup();
     this.avatarUploader = null;
 
@@ -1536,15 +1780,15 @@ export class AccountSetupWizard {
 
     if (!isFirst) {
       const prevBtn = document.createElement('button');
-      prevBtn.className = 'btn-v2 btn-v2--circle btn-v2--outline';
-      prevBtn.textContent = '<';
+      prevBtn.className = 'btn-v2 btn-v2--outline';
+      prevBtn.textContent = _('Previous');
       prevBtn.addEventListener('click', () => this.goToPreviousStep());
       navRight.appendChild(prevBtn);
     }
 
     const nextBtn = document.createElement('button');
-    nextBtn.className = 'btn-v2 btn-v2--circle btn-v2--filled';
-    nextBtn.textContent = '>';
+    nextBtn.className = 'btn-v2 btn-v2--filled';
+    nextBtn.textContent = _('Next');
     // Set initial state based on validation (after a microtask to let render complete)
     if (isRequired && !step.confirmSkip) {
       nextBtn.disabled = true;
@@ -1583,6 +1827,8 @@ export class AccountSetupWizard {
     if (this.currentStepIndex < this.steps.length - 1) {
       this.currentStepIndex++;
       this.saveProgress();
+      // Forward: real history entry (browser Back walks the steps).
+      this.syncStepUrl();
       this.renderCurrentStep();
     }
   }
@@ -1593,7 +1839,42 @@ export class AccountSetupWizard {
     if (this.currentStepIndex > 0) {
       this.currentStepIndex--;
       this.saveProgress();
+      // Backward: replace in place — otherwise Next/Prev ping-pong piles
+      // up duplicate step entries; the forward entries are already real.
+      this.syncStepUrl(true);
       this.renderCurrentStep();
+    }
+  }
+
+  /**
+   * Build the wizard URL for the current step (docs/todos/wizard-step-urls.md).
+   * Optional pack naddr appends the pack deep-link segment; on step 1 it
+   * forces the explicit `step1` segment (`/setup/<naddr>` would parse as a
+   * step param).
+   */
+  private stepPath(packNaddr?: string | null): string {
+    const seg =
+      this.currentStepIndex === 0 && !packNaddr
+        ? ''
+        : `step${this.currentStepIndex + 1}`;
+    return ['/setup', seg, packNaddr ?? null].filter(Boolean).join('/');
+  }
+
+  /**
+   * Mirror the current step into the URL (docs/todos/wizard-step-urls.md).
+   * Step changes push a REAL history entry (`Router.pushUrl` — no view
+   * remount; browser back/forward walk the steps). The initial align after
+   * a mount canonicalizes in place instead (`replace` — no new entry).
+   */
+  private syncStepUrl(
+    replace: boolean = false,
+    packNaddr?: string | null
+  ): void {
+    const path = this.stepPath(packNaddr);
+    if (replace) {
+      this.router.replaceUrl(path);
+    } else {
+      this.router.pushUrl(path);
     }
   }
 
@@ -1606,7 +1887,6 @@ export class AccountSetupWizard {
       avatarChoices: this.avatarChoices,
       selectedRelays: this.selectedRelays,
       inboxRelays: this.inboxRelays,
-      followedPubkeys: [...this.followedPubkeys],
     });
   }
 
@@ -1617,7 +1897,6 @@ export class AccountSetupWizard {
       avatarChoices: string[];
       selectedRelays?: WizardRelay[];
       inboxRelays?: WizardInboxRelay[];
-      followedPubkeys?: string[];
     } | null>(StorageKeys.WIZARD_PROGRESS, null);
 
     if (saved) {
@@ -1631,9 +1910,6 @@ export class AccountSetupWizard {
       }
       if (saved.inboxRelays?.length) {
         this.inboxRelays = saved.inboxRelays;
-      }
-      if (saved.followedPubkeys?.length) {
-        this.followedPubkeys = new Set(saved.followedPubkeys);
       }
     } else {
       this.currentStepIndex = 0;
@@ -1692,6 +1968,9 @@ export class AccountSetupWizard {
         // Clear wizard localStorage
         this.clearProgress();
         this.storage.remove(StorageKeys.NEEDS_PROFILE_SETUP);
+        // Follows are written live through the shared member-list renderer
+        // — discard them with the account.
+        this.storage.remove(StorageKeys.FOLLOWS);
 
         if (pubkey) {
           // Remove keypair from NoorSigner filesystem (desktop only)
@@ -1724,7 +2003,7 @@ export class AccountSetupWizard {
         }
 
         this.destroy();
-        this.router.navigate('/');
+        this.router.navigate('/welcome');
       });
 
     modalService.show({
@@ -1748,7 +2027,10 @@ export class AccountSetupWizard {
     this.followPacksLoaded = false;
     this.followPackView = 'grid';
     this.selectedPackIndex = -1;
-    this.followedPubkeys = new Set();
+    this.packNaddrs = [];
+    this.pendingPackNaddr = null;
+    this.followedSet = null;
+    this.syncStepUrl();
     this.renderCurrentStep();
   }
 
@@ -2193,26 +2475,33 @@ IMPORTANT:
                 <p class="nn-carousel-caption">${_('Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), then <strong>"Create keystore"</strong>')}</p>
               </div>
               <div class="nn-carousel-slide" data-slide="5">
+                <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-05a.png" alt="${_('Choose the auto-lock period')}" class="nn-carousel-image" />
+                <p class="nn-carousel-caption">${_('Choose a time when auto-lock applies. This means, you have to enter your pin again after that period.')}</p>
+              </div>
+              <div class="nn-carousel-slide" data-slide="6">
+                <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-05b.png" alt="${_('Auto-lock options')}" class="nn-carousel-image" />
+                <p class="nn-carousel-caption">${_('If only you have access to your computer, you can also choose <strong>"When browser closes"</strong>')}</p>
+              </div>
+              <div class="nn-carousel-slide" data-slide="7">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-06.png" alt="${_('Import nsec')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Click <strong>"Import nsec"</strong>')}</p>
               </div>
-              <div class="nn-carousel-slide" data-slide="6">
+              <div class="nn-carousel-slide" data-slide="8">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-07.png" alt="${_('Paste nsec')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Paste your <strong>nsec</strong>, copied in step 1 or from your backup file')}</p>
               </div>
-              <div class="nn-carousel-slide" data-slide="7">
+              <div class="nn-carousel-slide" data-slide="9">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-08.png" alt="${_('Import account')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Sidecar loads your profile, click <strong>"Import account"</strong>')}</p>
               </div>
-              <div class="nn-carousel-slide" data-slide="8">
+              <div class="nn-carousel-slide" data-slide="10">
                 <img src="${import.meta.env.BASE_URL}images/sidecar/sidecar-09.png" alt="${_('Sidecar ready')}" class="nn-carousel-image" />
                 <p class="nn-carousel-caption">${_('Done. Your identity is in Sidecar, now log in to NoorNote')}</p>
               </div>
             </div>
-            <div class="nn-pager">
-              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
-              <span class="nn-pager__dots"></span>
-              <button class="btn-v2 btn-v2--circle btn-v2--light" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
+            <div class="nn-pager nn-pager--center">
+              <button class="btn-v2 btn-v2--circle btn-v2--outline" type="button" data-action="prev-slide" disabled aria-label="${_('Previous')}"><svg width="20" height="20"><use href="#icon-caret-left"/></svg></button>
+              <button class="btn-v2 btn-v2--circle btn-v2--outline" type="button" data-action="next-slide" aria-label="${_('Next')}"><svg width="20" height="20"><use href="#icon-caret-right"/></svg></button>
             </div>
           </div>
         `;
@@ -2550,18 +2839,36 @@ IMPORTANT:
         const bioField = renderBioField(this.profileData.about || '');
         el.appendChild(bioField);
 
-        // Static info box: tells the user which DM inbox relays they start
-        // with, and that these are changeable later. Replaces the previous
-        // dynamic faith-based relay preview.
+        // Static info box: shows the FULL starting relay set — content
+        // relays (read + write) and DM inbox relays — and that these are
+        // changeable later. Hosts come from the current selection (pool
+        // fallback or live-upgraded) — never hard-coded.
+        const relayHosts = (relays: { url: string }[]): string[] =>
+          relays.map(relay =>
+            relay.url.replace(/^wss?:\/\//, '').replace(/\/+$/, '')
+          );
         const inboxInfo = document.createElement('div');
         inboxInfo.className = 'wizard-info-box wizard-inbox-info';
         inboxInfo.innerHTML = `
-          <strong>${_('Your DM inbox relays')}</strong>
-          <p>
-            <span class="wizard-inbox-info__relay">relay.0xchat.com</span>
-            <span class="wizard-inbox-info__relay">auth.nostr1.com</span>
+          <p class="wizard-inbox-info__set">
+            ${_('Content Relays (Read/Write):')} ${relayHosts(
+              this.selectedRelays
+            )
+              .map(
+                host =>
+                  `<span class="wizard-inbox-info__relay">${escapeHtml(host)}</span>`
+              )
+              .join('')}
           </p>
-          <p class="wizard-inbox-info__note">${_('Changeable anytime under Settings &rarr; Relays.')}</p>
+          <p class="wizard-inbox-info__set">
+            ${_('DM Inbox relays:')} ${relayHosts(this.inboxRelays)
+              .map(
+                host =>
+                  `<span class="wizard-inbox-info__relay">${escapeHtml(host)}</span>`
+              )
+              .join('')}
+          </p>
+          <p class="wizard-inbox-info__note">${_('Changeable anytime under the start page &rarr; Settings.')}</p>
         `;
         el.appendChild(inboxInfo);
 
@@ -2587,6 +2894,18 @@ IMPORTANT:
       render: () => {
         const el = document.createElement('div');
         el.className = 'wizard-follow-packs';
+
+        // Follow-state cache: rebuilt from the per-account follows list
+        // (single source of truth — the member rows write through the
+        // shared renderer). null = not loaded yet; one async re-render
+        // once it lands (still on this step).
+        if (this.followedSet === null) {
+          void this.refreshFollowedSet().then(() => {
+            if (this.steps[this.currentStepIndex]?.id === 'follow-packs') {
+              this.renderCurrentStep();
+            }
+          });
+        }
 
         if (this.followPackView === 'detail' && this.selectedPackIndex >= 0) {
           this.renderPackDetail(el);
@@ -2626,13 +2945,13 @@ IMPORTANT:
     topNav.classList.add('wizard-nav--top');
     el.appendChild(topNav);
 
-    if (this.followedPubkeys.size > 0) {
+    if (this.followedSet !== null && this.followedSet.size > 0) {
       const badge = document.createElement('p');
       badge.className = 'wizard-follow-count';
       badge.textContent = tn(
         'Following %s account',
         'Following %s accounts',
-        this.followedPubkeys.size
+        this.followedSet.size
       );
       el.appendChild(badge);
     }
@@ -2641,22 +2960,19 @@ IMPORTANT:
     grid.className = 'follow-packs__grid nn-card-grid';
 
     if (!this.followPacksLoaded) {
-      grid.innerHTML = `<p class="wizard-intro">${_('Loading follow packs...')}</p>`;
+      grid.innerHTML = `<p class="wizard-intro pulsate">${_('Loading follow packs...')}</p>`;
       el.appendChild(grid);
       void this.fetchFollowPacks().then(() => {
-        this.renderPackCards(grid);
+        void this.maybeOpenPendingPack().then(handled => {
+          if (!handled) this.renderPackCards(grid);
+        });
       });
     } else {
-      this.renderPackCards(grid);
+      void this.maybeOpenPendingPack().then(handled => {
+        if (!handled) this.renderPackCards(grid);
+      });
       el.appendChild(grid);
     }
-
-    const credit = document.createElement('p');
-    credit.className = 'small';
-    credit.innerHTML = _(
-      'Follow Packs by <a href="https://github.com/callebtc/following.space" target="_blank" rel="noopener">calle\'s following.space</a>'
-    );
-    el.appendChild(credit);
   }
 
   private renderPackCards(grid: HTMLElement): void {
@@ -2673,9 +2989,10 @@ IMPORTANT:
       card.addEventListener('click', () => {
         this.followPackView = 'detail';
         this.selectedPackIndex = index;
+        // Pack detail = REAL history entry (browser back returns to the
+        // grid — same semantics as a step-forward URL).
+        this.router.pushUrl(this.stepPath(this.packNaddrs[index]));
         this.renderCurrentStep();
-        // Load profiles for this pack
-        void this.loadPackProfiles(index);
       });
 
       const coverWrap = document.createElement('div');
@@ -2715,9 +3032,18 @@ IMPORTANT:
     backBtn.addEventListener('click', () => {
       this.followPackView = 'grid';
       this.selectedPackIndex = -1;
+      // Back to the grid REPLACES the pack URL in place (the open pushed a
+      // real entry; replace avoids a growing ping-pong stack, like a
+      // step-backward navigation).
+      this.router.replaceUrl(this.stepPath());
       this.renderCurrentStep();
     });
-    el.appendChild(backBtn);
+    // Back button — right-aligned like Follow All; 1rem below it sits the cover.
+    const backRow = document.createElement('div');
+    backRow.className = 'l-row--right';
+    backRow.style.marginBottom = '1rem';
+    backRow.appendChild(backBtn);
+    el.appendChild(backRow);
 
     // Cover
     if (pack.coverImage) {
@@ -2737,64 +3063,79 @@ IMPORTANT:
     `;
     el.appendChild(header);
 
-    // Follow All button
-    const allFollowed = pack.userPubkeys.every(pk =>
-      this.followedPubkeys.has(pk)
-    );
+    // Follow All button — state derives from the follows list (cache);
+    // the listener stays attached so member-row unfollows (in-place
+    // updates via the shared renderer) can re-enable it.
+    const allFollowed = pack.userPubkeys.every(pk => this.followedSet?.has(pk));
     const followAllBtn = document.createElement('button');
     followAllBtn.className = `btn-v2 ${allFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
     followAllBtn.textContent = allFollowed
       ? _('Following All')
       : _('Follow All (%s)', pack.userPubkeys.length);
-    if (!allFollowed) {
-      followAllBtn.addEventListener('click', () => {
-        pack.userPubkeys.forEach(pk => this.followedPubkeys.add(pk));
+    followAllBtn.setAttribute('data-wizard-action', 'follow-all');
+    followAllBtn.addEventListener('click', () => {
+      if (pack.userPubkeys.every(pk => this.followedSet?.has(pk))) return;
+      void (async () => {
+        const { getFollowItems, setFollowItems, addMissingFollowItems } =
+          await import('../../lists/follows');
+        setFollowItems(
+          addMissingFollowItems(getFollowItems(), pack.userPubkeys)
+        );
+        pack.userPubkeys.forEach(pubkey => this.followedSet?.add(pubkey));
         this.renderCurrentStep();
-        void this.loadPackProfiles(this.selectedPackIndex);
-      });
-    }
-    el.appendChild(followAllBtn);
-
-    // User list
-    const userList = document.createElement('div');
-    userList.className = 'ui-list follow-packs__members';
-
-    pack.userPubkeys.forEach(pubkey => {
-      const profile = pack.userProfiles?.get(pubkey);
-      const isFollowed = this.followedPubkeys.has(pubkey);
-      const username = profile?.name || `${pubkey.slice(0, 12)}...`;
-
-      const row = document.createElement('div');
-      row.className = 'ui-list__item follow-packs__member-item';
-
-      row.innerHTML = `
-        <div class="follow-packs__member-avatar profile-pic-container">
-          <img class="profile-pic profile-pic--medium" src="${escapeHtmlAttr(profile?.picture || '')}" alt="${escapeHtml(username)}" />
-        </div>
-        <div class="follow-packs__member-info">
-          <div class="follow-packs__member-name">${escapeHtml(username)}</div>
-        </div>
-      `;
-
-      const followBtn = document.createElement('button');
-      followBtn.className = `btn-v2 ${isFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
-      followBtn.textContent = isFollowed ? _('Following') : _('Follow');
-      followBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        if (isFollowed) {
-          this.followedPubkeys.delete(pubkey);
-        } else {
-          this.followedPubkeys.add(pubkey);
-        }
-        this.renderCurrentStep();
-        void this.loadPackProfiles(this.selectedPackIndex);
-      });
-      row.appendChild(followBtn);
-
-      userList.appendChild(row);
+      })();
     });
+    // Right-aligned like the pack view's detail actions (.l-row--right).
+    const followAllRow = document.createElement('div');
+    followAllRow.className = 'l-row--right';
+    followAllRow.appendChild(followAllBtn);
+    el.appendChild(followAllRow);
 
+    // Member list — the SAME renderer the follow-pack view uses (single
+    // source of truth for row markup, follow toggles + last-activity
+    // sort). Rows update in place; the wizard mirrors its count badge /
+    // Follow-All button off the onToggle hook. linkRows off: routing
+    // mid-wizard would mount the profile view underneath the fullscreen
+    // wizard container.
+    const userList = document.createElement('div');
+    userList.className = 'follow-packs__members';
     el.appendChild(userList);
+    void import('../../components/follow-packs/renderFollowPackMembers').then(
+      ({ renderFollowPackMembers }) =>
+        renderFollowPackMembers(pack, userList, {
+          linkRows: false,
+          onToggle: (pubkey, isFollowing) => {
+            // The follows list is already updated by the renderer —
+            // mirror the cache and refresh the Follow-All button.
+            if (isFollowing) this.followedSet?.add(pubkey);
+            else this.followedSet?.delete(pubkey);
+            this.syncFollowAllButton(pack);
+          },
+        })
+    );
+  }
+
+  /** Mirror the Follow-All button after in-place member-row toggles (the
+   * shared renderer updates rows without a wizard re-render). */
+  private syncFollowAllButton(pack: FollowPack): void {
+    const btn = this.container?.querySelector<HTMLButtonElement>(
+      '[data-wizard-action="follow-all"]'
+    );
+    if (!btn) return;
+    const allFollowed = pack.userPubkeys.every(pk => this.followedSet?.has(pk));
+    btn.className = `btn-v2 ${allFollowed ? 'btn-v2--filled' : 'btn-v2--outline'}`;
+    btn.textContent = allFollowed
+      ? _('Following All')
+      : _('Follow All (%s)', pack.userPubkeys.length);
+  }
+
+  /** Rebuild the follow-state cache from the per-account follows list —
+   * the single source of truth (rows write via the shared renderer,
+   * Follow All writes directly; the wizard never persists follow state
+   * of its own). */
+  private async refreshFollowedSet(): Promise<void> {
+    const { getFollowItems } = await import('../../lists/follows');
+    this.followedSet = new Set(getFollowItems().map(item => item.pubkey));
   }
 
   /**
@@ -2826,43 +3167,57 @@ IMPORTANT:
       );
 
       this.followPacksLoaded = true;
+
+      // Pack naddrs for the detail URLs (encode once, not per click).
+      const { encodeNaddr } = await import('../../services/NostrToolsAdapter');
+      this.packNaddrs = this.followPacks.map(pack =>
+        encodeNaddr({
+          kind: 39089,
+          pubkey: pack.authorPubkey,
+          identifier: pack.id,
+        })
+      );
     } catch {
       this.followPacksLoaded = true;
       this.followPacks = [];
+      this.packNaddrs = [];
     }
   }
 
-  private async loadPackProfiles(packIndex: number): Promise<void> {
-    const pack = this.followPacks[packIndex];
-    if (!pack || pack.userProfiles) return;
+  /**
+   * Open the deep-linked pack (URL param) once the pack list has loaded
+   * (docs/todos/wizard-step-urls.md). Matched by pubkey + d-tag (the naddr
+   * encodes both; event ids may differ between duplicate pack events).
+   * Returns true when the pack was found and the detail view replaced the
+   * grid; false → caller renders the grid (unknown/malformed naddr = silent
+   * fallback, same as the main view's pack-not-found path).
+   */
+  private async maybeOpenPendingPack(): Promise<boolean> {
+    const naddr = this.pendingPackNaddr;
+    if (!naddr) return false;
+    this.pendingPackNaddr = null;
+    if (this.steps[this.currentStepIndex]?.id !== 'follow-packs') return false;
 
     try {
-      const { UserProfileService } = await import(
-        '../../services/UserProfileService'
+      const { decodeNip19 } = await import('../../services/NostrToolsAdapter');
+      const decoded = decodeNip19(naddr);
+      if (decoded.type !== 'naddr') return false;
+      const { kind, pubkey, identifier } = decoded.data as {
+        kind: number;
+        pubkey: string;
+        identifier: string;
+      };
+      const index = this.followPacks.findIndex(
+        pack => pack.authorPubkey === pubkey && pack.id === identifier
       );
-      const profileService = UserProfileService.getInstance();
-      const profiles = await profileService.getUserProfiles(pack.userPubkeys);
+      if (kind !== 39089 || index === -1) return false;
 
-      pack.userProfiles = new Map();
-      profiles.forEach((profile, pubkey) => {
-        const entry: { name?: string; picture?: string; about?: string } = {};
-        const displayName =
-          profile.name || profile.display_name || profile.username;
-        if (displayName) entry.name = displayName;
-        if (profile.picture) entry.picture = profile.picture;
-        if (profile.about) entry.about = profile.about;
-        pack.userProfiles!.set(pubkey, entry);
-      });
-
-      // Re-render if still viewing this pack
-      if (
-        this.followPackView === 'detail' &&
-        this.selectedPackIndex === packIndex
-      ) {
-        this.renderCurrentStep();
-      }
+      this.followPackView = 'detail';
+      this.selectedPackIndex = index;
+      this.renderCurrentStep();
+      return true;
     } catch {
-      // Profiles failed to load — that's okay, show pubkeys
+      return false;
     }
   }
 
@@ -3053,7 +3408,7 @@ IMPORTANT:
             <p class="wizard-done-username">@${escapeHtml(this.profileData.name || '')}</p>
             ${this.profileData.about ? `<p class="wizard-done-bio">${escapeHtml(this.profileData.about)}</p>` : ''}
             <p class="wizard-done-bio">${tn('%s relay', '%s relays', this.selectedRelays.length)}, ${tn('%s inbox relay', '%s inbox relays', this.inboxRelays.filter(r => r.selected).length)}</p>
-            ${this.followedPubkeys.size > 0 ? `<p class="wizard-done-bio">${tn('Following %s account', 'Following %s accounts', this.followedPubkeys.size)}</p>` : ''}
+            ${this.followedSet !== null && this.followedSet.size > 0 ? `<p class="wizard-done-bio">${tn('Following %s account', 'Following %s accounts', this.followedSet.size)}</p>` : ''}
             ${this.profileData.lud16 ? `<p class="wizard-done-bio">⚡ ${escapeHtml(this.profileData.lud16)}</p>` : ''}
           </div>
           <div class="wizard-nav l-row--split" style="border-top: none;">
@@ -3102,7 +3457,31 @@ IMPORTANT:
     if (finishSpinner) finishSpinner.style.display = 'inline';
 
     try {
-      // 1. Publish profile (Kind-0)
+      // 0. Final verification (the guarantee moment): both sets live-probed
+      // RIGHT NOW, unreachable entries replaced (content: any reachable
+      // pool relay; inbox: nip17Verified ∩ NIP-40 ∩ reachable — see
+      // ensureVerifiedRelaySets). Only a fully offline device skips the
+      // guarantee — the user gets an explicit warning then.
+      this.updateFinishStatus(finishSpinner, _('Checking relays...'));
+      const setsVerified = await this.ensureVerifiedRelaySets();
+      if (!setsVerified || this.inboxRelays.length < 2) {
+        ToastService.show(
+          _(
+            'Could not verify all relays. You can change them anytime under the start page → Settings.'
+          ),
+          'warning'
+        );
+      }
+
+      // 1. Publish relay list (Kind-10002) FIRST — it adopts the wizard's
+      // selection into RelayConfig (fresh accounts own an EMPTY relay
+      // map), so the profile publish below actually has write relays.
+      // The old profile-first order hit "No write relays configured"
+      // on fresh accounts (user test 2026-12-08).
+      this.updateFinishStatus(finishSpinner, _('Setting up relays...'));
+      await this.publishRelayList();
+
+      // 2. Publish profile (Kind-0)
       this.updateFinishStatus(finishSpinner, _('Publishing profile...'));
       const result = await (this.profileApi?.updateProfile(this.profileData) ??
         Promise.resolve(null));
@@ -3111,27 +3490,14 @@ IMPORTANT:
         return;
       }
 
-      // 2. Publish relay list (Kind-10002)
-      this.updateFinishStatus(finishSpinner, _('Setting up relays...'));
-      await this.publishRelayList();
-
       // 3. Publish DM inbox relay list (Kind-10050)
       this.updateFinishStatus(finishSpinner, _('Setting up DM inbox...'));
       await this.publishInboxRelayList();
 
-      // 4. Apply follows
-      if (this.followedPubkeys.size > 0) {
-        this.updateFinishStatus(
-          finishSpinner,
-          `${tn(
-            'Following %s account',
-            'Following %s accounts',
-            this.followedPubkeys.size
-          )}…`
-        );
-        const { followUser } = await import('../../lists/follows');
-        this.followedPubkeys.forEach(pubkey => followUser(pubkey, false));
-      }
+      // 4. Follows — already applied live through the shared member-list
+      // renderer (the per-account follows list is the single source of
+      // truth; the wizard never staged follow state of its own). Relay
+      // sync runs through the user's normal list-save flow.
 
       // Update ProfileService cache so profile is immediately available
       const currentPubkey = this.authService.getCurrentUser()?.pubkey;
@@ -3162,6 +3528,14 @@ IMPORTANT:
       this.clearProgress();
 
       ToastService.show(_('Profile published!'), 'success');
+
+      // Relay-Redundancy Guard net: wizard publishes may have gone to
+      // still-connecting relays — re-evaluate now (suppressed while the
+      // wizard was open; this is its post-finish settle point).
+      const { noteRelaySetChanged } = await import(
+        '../../services/relayRedundancy'
+      );
+      noteRelaySetChanged();
 
       this.destroy();
       this.router.navigate('/');

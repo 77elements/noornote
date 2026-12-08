@@ -20,6 +20,11 @@ import { OfflineOverlay } from './components/system/OfflineOverlay';
 import { CollapsibleManager } from './components/ui/note-features/CollapsibleManager';
 import { TextSelectionToolbar } from './components/ui/TextSelectionToolbar';
 import { RelayConsentModal } from './components/relays/RelayConsentModal';
+import { RelayRedundancyModal } from './components/relays/RelayRedundancyModal';
+import {
+  initRelayRedundancy,
+  isRelayRedundancyEnabled,
+} from './services/relayRedundancy';
 import { RelayConfig } from './services/RelayConfig';
 import { FontSizeService } from './services/FontSizeService';
 import { ThemeService } from './services/ThemeService';
@@ -138,6 +143,18 @@ export class App {
     // app's lifetime; reset() drops the listener for clean re-init.
     RelayConsentModal.reset();
     RelayConsentModal.getInstance();
+
+    // Relay-Redundancy Guard (Rißleinen, docs/todos/relay-redundancy-guard.md):
+    // fires ONLY on write<2 / published-inbox<2 (read side is aggregator-
+    // covered). Entire feature behind one kill-switch flag inside the
+    // facade; no timers — event-driven only. The modal lives here like
+    // RelayConsentModal (component layer) and is inert while the flag
+    // is off (its trigger event is never emitted).
+    initRelayRedundancy();
+    if (isRelayRedundancyEnabled()) {
+      RelayRedundancyModal.reset();
+      RelayRedundancyModal.getInstance();
+    }
 
     // Offline publish queue (M6.1): must exist before any publish can fail —
     // listens for `publish:failed-all` and persists signed events for retry.
@@ -325,7 +342,16 @@ export class App {
         )
       : false;
 
-    if (needsSetup) return '/setup';
+    if (needsSetup) {
+      // Mid-wizard session restore: bare /setup means step 1 — resume at
+      // the saved step's URL instead (docs/todos/wizard-step-urls.md).
+      const progress = storage.get<{ stepIndex: number } | null>(
+        StorageKeys.WIZARD_PROGRESS,
+        null
+      );
+      const savedIndex = progress?.stepIndex ?? 0;
+      return savedIndex > 0 ? `/setup/step${savedIndex + 1}` : '/setup';
+    }
     if (intendedURL && intendedURL !== '/login' && intendedURL !== '/welcome')
       return intendedURL;
     return '/';
@@ -467,6 +493,28 @@ export class App {
     );
     this.registerRoute('/login', 'login', 'not-logged-in', 'login-view');
     this.registerRoute('/setup', 'setup', 'profile-setup', 'setup-view');
+    // One URL per wizard step (/setup = step 1, /setup/step2 = step 2, …):
+    // the step param rides into the wizard via mountView (Back/forward walk
+    // the steps — docs/todos/wizard-step-urls.md).
+    this.registerRoute(
+      '/setup/:step',
+      'setup',
+      'profile-setup',
+      'setup-view',
+      false,
+      params => params.step
+    );
+    // Pack deep link inside the follow-packs step: /setup/stepN/<naddr>
+    // opens that step in the pack detail view. The wizard's own URL space —
+    // the real /follow-pack/:naddr route belongs to the main app.
+    this.registerRoute(
+      '/setup/:step/:pack',
+      'setup',
+      'profile-setup',
+      'setup-view',
+      false,
+      params => `${params.step}/${params.pack}`
+    );
     this.registerRoute('/about', 'about', 'about', 'abv');
     this.registerRoute('/whats-new', 'whats-new', 'whats-new', 'wnv');
     this.registerRoute('/articles', 'articles', 'articles', 'atv');

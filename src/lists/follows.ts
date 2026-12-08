@@ -249,6 +249,28 @@ export function setFollowItems(items: FollowItem[]): void {
 }
 
 /**
+ * Pure merge: every pubkey NOT yet followed is appended as a public
+ * follow item (the minimal shape the shared follow-pack member list
+ * writes). Existing entries are kept untouched — no duplicates, no
+ * mutation of the input. Used by the renderer's row toggle and the
+ * onboarding wizard's Follow All.
+ */
+export function addMissingFollowItems(
+  items: FollowItem[],
+  pubkeys: string[],
+  addedAt: number = now()
+): FollowItem[] {
+  const known = new Set(items.map(item => item.pubkey));
+  const next = [...items];
+  pubkeys.forEach(pubkey => {
+    if (!known.has(pubkey)) {
+      next.push({ id: pubkey, pubkey, relay: '', addedAt });
+    }
+  });
+  return next;
+}
+
+/**
  * Clear follow items from browser storage
  */
 export function clearFollowItems(): void {

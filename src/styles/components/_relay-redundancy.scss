@@ -1,0 +1,81 @@
+/**
+ * Relay-Redundancy Modal (docs/todos/relay-redundancy-guard.md §5).
+ * Feature-local; v2 button classes come from _buttons.scss. Guard is
+ * active in v1 and v2 UI alike — no ui--focus scoping needed.
+ */
+
+@use '../abstracts/variables' as *;
+
+.relay-redundancy {
+  &__intro {
+    margin: 0 0 $gap;
+    color: var(--color-5);
+  }
+
+  &__issues {
+    margin: 0 0 $gap;
+    padding-left: 1.25rem;
+
+    li {
+      color: $color-red;
+    }
+  }
+
+  &__failure {
+    margin: 0 0 $gap;
+    color: $color-red;
+    font-weight: 600;
+  }
+
+  &__suggest {
+    margin: 0 0 calc($gap / 2);
+    font-weight: 600;
+  }
+
+  &__list {
+    display: grid;
+    gap: calc($gap / 2);
+    margin-bottom: $gap;
+  }
+
+  &__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: calc($gap / 2);
+    padding: calc($gap / 2);
+    border: 1px solid var(--color-3);
+    border-radius: $radius-xl;
+  }
+
+  &__roles {
+    color: var(--color-4);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  &__url {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__status {
+    color: var(--color-4);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  &__empty {
+    margin: 0 0 $gap;
+    color: var(--color-5);
+    font-style: italic;
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc($gap / 2);
+  }
+}

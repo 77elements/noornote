@@ -173,7 +173,7 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // subscription, no addon; the fetch-timeout timer is transient
   // (fetchCore, self-clears after EOSE) and gone well before the ~18 s
   // measurement snapshot.
-  maxIntervals: 130,
+  maxIntervals: 131,
   knownIntervalOrigins: [
     {
       pattern: 'main.ts',
@@ -263,6 +263,17 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
         'other clients/devices surface the consent dialog instead of ' +
         'silently overwriting — user decision 2026-11-28. Single interval, ' +
         'cleared on logout.',
+      max: 1,
+    },
+    {
+      pattern: 'relayRedundancy/index.ts',
+      reason:
+        'Relay guard LIVE check (30 min): open-only reachability probe of ' +
+        'the configured + pool relays (user decision 2026-12-09, toggle in ' +
+        'Relay Settings default ON). Runs only logged-in (user:login arms ' +
+        'it — counted at boot-with-login, not silent like the consent ' +
+        'check); feeds the add/replace prompts + 7-day dead counters; ' +
+        'stopped on logout and facade destroy.',
       max: 1,
     },
   ],

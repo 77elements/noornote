@@ -24,7 +24,7 @@ interface WhatsNewCategory {
 /** The big feature of the CURRENT release - promotional tone. */
 // i18n-ok (release marketing text, English only)
 const HIGHLIGHT =
-  'Your contacts now sync the moment you change them: every follow publishes straight to the relays, "Not spam" decisions finally stick on all your devices, and stale caches heal themselves automatically.';
+  'Richer conversations: the DM composer now handles media uploads, emojis and GIFs, and zap comments get their own emoji picker too.';
 
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
@@ -32,15 +32,23 @@ const RELEASE: {
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '2.0.4',
+  version: '2.0.5',
   date: 'December 2026',
   categories: [
     {
+      title: 'New', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      items: [
+        'The DM composer now has media upload, an emoji picker and a GIF picker.',
+        'Zap comments got an emoji picker too: click the smiley in the zap dialog and your emoji lands right in the comment.',
+      ],
+    },
+    {
       title: 'Fixes', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'New follows and unfollows publish to the relays immediately - no more "(local)" limbo, and background syncs can no longer wipe your latest changes.',
-        '"Not spam" is now permanent: whitelisted senders stay out of the Sus Spam tab on every device.',
-        'One-time self-healing: stale caches that hid your follows, followers or notes are cleared automatically on the next app start.',
+        'Zap comments are visible again in the zap pills. Comment-less zaps stay clean (just avatar and amount).',
+        'Fixed a horizontal scrollbar that could appear in DM conversations.',
+        'Feedback Board notifications now arrive as regular app notifications instead of DMs.',
+        'Follow Packs received the v2 design refresh.',
       ],
     },
   ],

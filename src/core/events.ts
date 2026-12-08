@@ -379,6 +379,72 @@ export interface RelayConsentPayload {
   inboxList?: RelayListSnapshot;
 }
 
+/**
+ * One suggested relay of the Relay-Redundancy Guard (docs/todos/
+ * relay-redundancy-guard.md). roles = which deficient sets this relay
+ * would fill (write and/or DM inbox).
+ * kind 'promote' = an ALREADY-CONFIGURED relay gains the roles (the
+ * preferred suggestion — the user chose that relay, no new dependency);
+ * kind 'add' = a new relay from the curated top list.
+ */
+export interface RelayRedundancySuggestion {
+  url: string;
+  name?: string;
+  /** Roles the apply will set. write/inbox = the guarded gap; read is
+   *  ALWAYS included by default (user decision 2026-12-07: a suggested
+   *  relay must also be usable as a read source), unless the target
+   *  relay already has it (promote path omits it then). */
+  roles: Array<'read' | 'write' | 'inbox'>;
+  kind: 'add' | 'promote';
+  /** For promote: the relay's types before the change. */
+  currentTypes?: string[];
+}
+
+/**
+ * Payload of 'relays:redundancy-issue': the Relay-Redundancy Guard found
+ * a state where core functionality (publish persistence and/or DM
+ * reachability) depends on fewer than 2 relays. Read side is
+ * intentionally NOT guarded (aggregator coverage — see the plan, §2.3).
+ */
+export interface RelayRedundancyPayload {
+  writeIssue: boolean;
+  inboxIssue: boolean;
+  configWriteCount: number;
+  /** Configured inbox relays — drives the modal text when the last
+   *  seen 10050 is unknown (config-only inbox issue). */
+  configInboxCount: number;
+  publishedWriteCount: number;
+  publishedInboxCount: number;
+  suggestions: RelayRedundancySuggestion[];
+  /** True when this payload follows a failed apply — the modal shows
+   *  a failure note and the failed candidates are excluded below. */
+  retryAfterFailure?: boolean;
+}
+
+export interface RelayReachabilityAddPayload {
+  kind: 'add';
+  /** Reachable write/inbox counts at check time (live-decline baseline). */
+  reachableWriteCount: number;
+  reachableInboxCount: number;
+  /** Reachable pool relays covering the deficit (0 reachable → 2). */
+  suggestions: RelayRedundancySuggestion[];
+}
+
+export interface RelayReachabilityReplacePayload {
+  kind: 'replace';
+  /** Relay unreachable for ≥ 7 consecutive verified days. */
+  url: string;
+  days: number;
+  /** The dead relay's guarded roles the replacement must cover. */
+  roles: string[];
+  /** Reachable pool relay covering those roles. */
+  suggestion: RelayRedundancySuggestion;
+}
+
+export type RelayReachabilityPayload =
+  | RelayReachabilityAddPayload
+  | RelayReachabilityReplacePayload;
+
 export interface AppEvents {
   // ── Auth ───────────────────────────────────
   'user:login': UserLoginPayload;
@@ -478,6 +544,16 @@ export interface AppEvents {
 
   // ── Relay-List-Consent ──────────────────────
   'relays:consent-required': RelayConsentPayload;
+
+  // ── Relay-Redundancy-Guard (Rißleinen) ─────
+  /** One RelayConfig sync pass finished (login settle / 30-min / manual) —
+   *  the moment the Guard's picture of config + remote state is freshest. */
+  'relays:sync-settled': void;
+  /** Guard found a <2-relay dependency for write or DM-inbox reachability. */
+  'relays:redundancy-issue': RelayRedundancyPayload;
+  /** Guard live check found reachable set < 2 ('add') or a relay dead
+   *  for 7 consecutive verified days ('replace'). */
+  'relays:reachability-issue': RelayReachabilityPayload;
 
   // ── Connectivity ───────────────────────────
   'connectivity:status': ConnectivityStatusPayload;

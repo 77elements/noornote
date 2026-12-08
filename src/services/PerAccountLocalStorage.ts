@@ -156,6 +156,27 @@ export const StorageKeys = {
   RELAY_LIST_TIMESTAMP: 'noornote_relay_list_timestamp_map',
   INBOX_RELAY_LIST_TIMESTAMP: 'noornote_inbox_relay_list_timestamp_map',
 
+  // Relay-Redundancy-Guard (per-account): user declined the redundancy
+  // modal — { declinedAt, baseline: { write, inbox }, version }. Re-prompt
+  // ONLY when the current state is strictly worse than the baseline.
+  RELAY_REDUNDANCY_DECLINED: 'noornote_relay_redundancy_declined_map',
+
+  // Relay-Redundancy-Guard live check (per-account): Map<relayUrl,
+  // { days, lastDay }> — consecutive verified-unreachable days (first
+  // sighting = day 1); a reachable check resets the entry. See
+  // relayRedundancy/reachability.ts.
+  RELAY_UNREACHABLE_DAYS: 'noornote_relay_unreachable_days_map',
+
+  // Relay-Redundancy-Guard live check (per-account): user toggle,
+  // default ON. Checked every 30 min that the configured write/inbox
+  // relays are reachable.
+  RELAY_LIVE_CHECK_ENABLED: 'noornote_relay_live_check_enabled_map',
+
+  // Relay-Redundancy-Guard live check (per-account): user declined the
+  // replace prompt for a 7-day-dead relay — Map<relayUrl, declinedAt>.
+  // Cleared when the relay answers again or the set changes manually.
+  RELAY_REDUNDANCY_LIVE_DECLINED: 'noornote_relay_live_declined_map',
+
   // DM recipient inbox relays cache (NIP-17 kind:10050 per recipient)
   // Map<recipientPubkey, { relays: string[]; fetchedAt: number }>
   // 0xchat model: fetch once, trust until publish fails → invalidate entry.

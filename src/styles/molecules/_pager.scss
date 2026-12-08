@@ -10,6 +10,11 @@
  *     <div class="nn-pager__content">…anything…</div>
  *     <button class="btn-v2 btn-v2--circle btn-v2--light" data-pager-next ...><svg><use href="#icon-caret-right"/></svg></button>
  *   </div>
+ *
+ * Centered variant (--center): no middle column — the two actions sit as
+ * one centered row with a $gap between them (e.g. the sidecar carousel's
+ * bare prev/next circles in the onboarding wizard). Caller drops the
+ * dots/content column.
  */
 
 @use '../abstracts/variables' as *;
@@ -28,5 +33,14 @@
     align-items: center;
     gap: calc($gap / 2);
     min-width: 0;
+  }
+
+  // Centered variant: just the actions, one centered row.
+  &--center {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: center;
+    gap: $gap;
   }
 }

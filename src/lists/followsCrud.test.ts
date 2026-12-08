@@ -21,6 +21,7 @@ import {
   getFollowPetname,
   followUser,
   unfollowUser,
+  addMissingFollowItems,
   isPrivateFollowsEnabled,
   setPrivateFollowsEnabled,
   isMigratedToFileStorage,
@@ -107,6 +108,41 @@ describe('follows CRUD', () => {
   it('getFollowPetname returns null for private-only follows', () => {
     followUser(PK1, true, undefined, 'secret');
     expect(getFollowPetname(PK1)).toBeNull();
+  });
+
+  describe('addMissingFollowItems (shared follow-pack merge)', () => {
+    it('appends missing pubkeys as public follows with the minimal shape', () => {
+      const next = addMissingFollowItems([], [PK1, PK2], 42);
+      expect(next).toHaveLength(2);
+      expect(next[0]).toMatchObject({ id: PK1, pubkey: PK1, relay: '' });
+      expect(next[1]).toMatchObject({ id: PK2, pubkey: PK2, relay: '' });
+      expect(next[0]!.addedAt).toBe(42);
+    });
+
+    it('skips already-followed pubkeys — no duplicates', () => {
+      const existing = [{ id: PK1, pubkey: PK1, relay: '', addedAt: 1 }];
+      const next = addMissingFollowItems(existing, [PK1, PK2]);
+      expect(next).toHaveLength(2);
+      expect(next.filter(item => item.pubkey === PK1)).toHaveLength(1);
+      // The existing entry is kept untouched (no relay: '' overwrite).
+      expect(next[0]!.relay).toBe('');
+      expect(next[0]!.addedAt).toBe(1);
+    });
+
+    it('keeps rich entries (isPrivate/petname) untouched', () => {
+      const existing = [
+        { id: PK1, pubkey: PK1, isPrivate: true, petname: 'alice', addedAt: 1 },
+      ] as const;
+      const next = addMissingFollowItems([...existing], [PK1]);
+      expect(next).toHaveLength(1);
+      expect(next[0]).toMatchObject({ isPrivate: true, petname: 'alice' });
+    });
+
+    it('does not mutate the input array', () => {
+      const existing = [{ id: PK1, pubkey: PK1, relay: '', addedAt: 1 }];
+      addMissingFollowItems(existing, [PK2]);
+      expect(existing).toHaveLength(1);
+    });
   });
 
   it('getFollowPetname returns null when no petname is set', () => {

@@ -204,6 +204,9 @@
 }
 
 // Relay health indicator (diode)
+// 4 states from RelayHealthMetrics.status (relay-health-centralization.md):
+// connected=green (traffic/socket), reachable=amber (probe OK),
+// disconnected=red (last evidence negative), unknown=gray (no evidence).
 .relay-health-indicator {
   display: inline-block;
   width: 8px;
@@ -215,9 +218,20 @@
     box-shadow: 0 0 6px rgba($color-success, 0.6);
   }
 
+  &.reachable {
+    background: $color-warning;
+    box-shadow: 0 0 6px rgba($color-warning, 0.55);
+  }
+
   &.disconnected {
     background: $color-red;
     box-shadow: 0 0 4px rgba($color-red, 0.4);
+  }
+
+  &.unknown {
+    background: var(--color-4);
+    opacity: 0.55;
+    box-shadow: none;
   }
 }
 
