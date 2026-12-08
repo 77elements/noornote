@@ -2805,7 +2805,12 @@ IMPORTANT:
       this.selectedPackIndex = -1;
       this.renderCurrentStep();
     });
-    el.appendChild(backBtn);
+    // Back button — right-aligned like Follow All; 1rem below it sits the cover.
+    const backRow = document.createElement('div');
+    backRow.className = 'l-row--right';
+    backRow.style.marginBottom = '1rem';
+    backRow.appendChild(backBtn);
+    el.appendChild(backRow);
 
     // Cover
     if (pack.coverImage) {
