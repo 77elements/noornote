@@ -8,6 +8,7 @@
 
 import { errMessage } from '../../helpers/errorMessage';
 import { AmberSignerService } from '../AmberSignerService';
+import { diagLog } from '../DiagnosticLogger';
 import { encodeNpub, decodeNip19 } from '../NostrToolsAdapter';
 import type { SignableEvent } from '../AuthService';
 
@@ -23,6 +24,10 @@ const AMBER_SESSION_KEY = 'noornote_amber_session';
 export class AmberSignerManager {
   private amberService: AmberSignerService;
   private pubkey: string = '';
+  /** Short-TTL cache of the plugin's installed-check (PackageManager query). */
+  private availabilityCache: { installed: boolean; checkedAt: number } | null =
+    null;
+  private static readonly AVAILABILITY_TTL_MS = 30_000;
 
   constructor() {
     this.amberService = AmberSignerService.getInstance();
@@ -74,6 +79,8 @@ export class AmberSignerManager {
           npub,
         })
       );
+      // Fresh login = fresh install knowledge (signer may have reappeared).
+      this.availabilityCache = null;
 
       return { success: true, npub, pubkey };
     } catch (error) {
@@ -113,7 +120,42 @@ export class AmberSignerManager {
     }
   }
 
+  /**
+   * Guard for EVERY bridge call into the signer plugin. The native plugin
+   * launches the signer app via startActivityForResult with a package-pinned
+   * intent and does NOT catch ActivityNotFoundException — a missing signer
+   * app therefore CRASHED the whole app (GitHub issue "App crash", 2.0.5).
+   * Checking here turns that into a clean error + session invalidation.
+   */
+  private async ensureSignerInstalled(operation: string): Promise<void> {
+    const cached = this.availabilityCache;
+    const installed =
+      cached &&
+      Date.now() - cached.checkedAt < AmberSignerManager.AVAILABILITY_TTL_MS
+        ? cached.installed
+        : await this.refreshAvailability();
+    if (installed) return;
+
+    diagLog('system', 'Signer app missing at call time', {
+      operation,
+      packageName: this.amberService.getPackageName(),
+    });
+    // The persisted session points at a gone app: invalidate it so the next
+    // start lands on the login screen instead of retrying the dead signer.
+    this.cleanup();
+    throw new Error(
+      'Signer app is not installed. Please log in with another method.'
+    );
+  }
+
+  private async refreshAvailability(): Promise<boolean> {
+    const installed = await this.amberService.isAvailable();
+    this.availabilityCache = { installed, checkedAt: Date.now() };
+    return installed;
+  }
+
   async signEvent(event: SignableEvent): Promise<string> {
+    await this.ensureSignerInstalled('signEvent');
     const eventJson = JSON.stringify({
       kind: event.kind,
       content: event.content,
@@ -130,6 +172,7 @@ export class AmberSignerManager {
     plaintext: string,
     recipientPubkey: string
   ): Promise<string> {
+    await this.ensureSignerInstalled('nip04Encrypt');
     return this.amberService.nip04Encrypt(
       plaintext,
       recipientPubkey,
@@ -141,6 +184,7 @@ export class AmberSignerManager {
     ciphertext: string,
     senderPubkey: string
   ): Promise<string> {
+    await this.ensureSignerInstalled('nip04Decrypt');
     return this.amberService.nip04Decrypt(
       ciphertext,
       senderPubkey,
@@ -152,6 +196,7 @@ export class AmberSignerManager {
     plaintext: string,
     recipientPubkey: string
   ): Promise<string> {
+    await this.ensureSignerInstalled('nip44Encrypt');
     return this.amberService.nip44Encrypt(
       plaintext,
       recipientPubkey,
@@ -163,6 +208,7 @@ export class AmberSignerManager {
     ciphertext: string,
     senderPubkey: string
   ): Promise<string> {
+    await this.ensureSignerInstalled('nip44Decrypt');
     return this.amberService.nip44Decrypt(
       ciphertext,
       senderPubkey,
@@ -173,6 +219,7 @@ export class AmberSignerManager {
   cleanup(): void {
     localStorage.removeItem(AMBER_SESSION_KEY);
     this.pubkey = '';
+    this.availabilityCache = null;
   }
 
   getPubkey(): string {
