@@ -4020,7 +4020,7 @@ export class FocusStage {
     btn.type = 'button';
     btn.className = 'btn-v2 btn-v2--outline btn-v2--circle';
     btn.dataset.settingsSound = '';
-    btn.setAttribute('aria-label', _('Ocean drone'));
+    btn.setAttribute('aria-label', _('Listen to NoorNote'));
     btn.innerHTML = '<svg aria-hidden="true"><use href="#icon-speaker"/></svg>';
 
     const syncState = () => {
@@ -4042,7 +4042,9 @@ export class FocusStage {
     this.tooltipDisposers.push(
       Tooltip.attach(
         btn,
-        _('Hear NoorNote work: ocean while subscriptions are active'),
+        _(
+          'Ocean waves: relay subscriptions\nHDD crackle: localStorage access\nBeep: relay fetch'
+        ),
         { placement: 'bottom' }
       )
     );
@@ -4135,7 +4137,7 @@ export class FocusStage {
     // sound-events.md): the ocean drone rides live relay subscriptions.
     this.soundRow = document.createElement('div');
     this.soundRow.className = 'form__row form__row--oneline';
-    this.soundRow.innerHTML = `<label>${_('Ocean drone')}</label>`;
+    this.soundRow.innerHTML = `<label>${_('Listen to NoorNote')}</label>`;
     this.soundRow.appendChild(this.buildSoundButton());
     // Sidebar side: ONE synced preference — the stage-root class drives
     // the FV grid columns, the phone drawer edge and this panel's edge

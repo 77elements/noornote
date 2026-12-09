@@ -21,6 +21,9 @@
   color: var(--color-5);
   @extend %small;
   line-height: 1.4;
+  // Multiline content (e.g. the sound toggle's layer list): \n renders as
+  // a line break; single-line tooltips are unaffected.
+  white-space: pre-line;
   // Must not eat pointer events: the popup sits over the page but the target
   // owns the hover, so leaving the target always hides it.
   pointer-events: none;

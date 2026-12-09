@@ -663,7 +663,7 @@ msgid "A title is required."
 msgstr ""
 
 #: src/shell/focusDomains.ts:1007
-#: src/shell/focusStage.ts:4421
+#: src/shell/focusStage.ts:4422
 msgid "About"
 msgstr ""
 
@@ -701,7 +701,7 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: src/shell/focusStage.ts:4132
+#: src/shell/focusStage.ts:4133
 msgid "Activate LoadMon"
 msgstr ""
 
@@ -2021,8 +2021,8 @@ msgstr ""
 msgid "Close navigation"
 msgstr ""
 
-#: src/shell/focusStage.ts:4200
-#: src/shell/focusStage.ts:4461
+#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:4462
 msgid "Close UI settings"
 msgstr ""
 
@@ -3097,7 +3097,7 @@ msgstr ""
 msgid "Download Epub File"
 msgstr ""
 
-#: src/shell/focusStage.ts:4416
+#: src/shell/focusStage.ts:4417
 msgid "Download NoorNote"
 msgstr ""
 
@@ -4412,10 +4412,6 @@ msgstr ""
 msgid "Heading"
 msgstr ""
 
-#: src/shell/focusStage.ts:4046
-msgid "Hear NoorNote work: ocean while subscriptions are active"
-msgstr ""
-
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:139
 msgid "Here are some suggestions to get you started. Just hover your mouse over a profile pic (or tap on it) to follow a user. Find more under Addons → "
 msgstr ""
@@ -5009,7 +5005,7 @@ msgstr ""
 msgid "Launching daemon..."
 msgstr ""
 
-#: src/shell/focusStage.ts:4156
+#: src/shell/focusStage.ts:4157
 msgid "Left"
 msgstr ""
 
@@ -5110,6 +5106,11 @@ msgstr ""
 
 #: src/components/settings/ListSettingsSection.ts:212
 msgid "List sync: %s enabled"
+msgstr ""
+
+#: src/shell/focusStage.ts:4023
+#: src/shell/focusStage.ts:4140
+msgid "Listen to NoorNote"
 msgstr ""
 
 #: src/components/ui/ThreadContextIndicator.ts:230
@@ -6892,9 +6893,11 @@ msgstr ""
 msgid "Object animations are on again"
 msgstr ""
 
-#: src/shell/focusStage.ts:4023
-#: src/shell/focusStage.ts:4139
-msgid "Ocean drone"
+#: src/shell/focusStage.ts:4045
+msgid ""
+"Ocean waves: relay subscriptions\n"
+"HDD crackle: localStorage access\n"
+"Beep: relay fetch"
 msgstr ""
 
 #: src/components/ui/UploadProgressOverlay.ts:104
@@ -6979,7 +6982,7 @@ msgid "Open in Armada"
 msgstr ""
 
 #: src/shell/focusStage.ts:3211
-#: src/shell/focusStage.ts:4093
+#: src/shell/focusStage.ts:4094
 msgid "Open navigation"
 msgstr ""
 
@@ -7003,9 +7006,9 @@ msgstr ""
 msgid "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 msgstr ""
 
-#: src/shell/focusStage.ts:4067
-#: src/shell/focusStage.ts:4200
-#: src/shell/focusStage.ts:4461
+#: src/shell/focusStage.ts:4068
+#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:4462
 msgid "Open UI settings"
 msgstr ""
 
@@ -8602,7 +8605,7 @@ msgstr ""
 msgid "Revoke"
 msgstr ""
 
-#: src/shell/focusStage.ts:4155
+#: src/shell/focusStage.ts:4156
 msgid "Right"
 msgstr ""
 
@@ -9311,7 +9314,7 @@ msgstr ""
 msgid "Shows the current prayer and the time left until the next one in the sidebar."
 msgstr ""
 
-#: src/shell/focusStage.ts:4177
+#: src/shell/focusStage.ts:4178
 msgid "Sidebar side"
 msgstr ""
 
@@ -10468,7 +10471,7 @@ msgstr ""
 msgid "Type a message..."
 msgstr ""
 
-#: src/shell/focusStage.ts:4066
+#: src/shell/focusStage.ts:4067
 msgid "UI settings"
 msgstr ""
 

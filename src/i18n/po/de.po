@@ -9772,7 +9772,7 @@ msgid "+ New Event"
 msgstr "+ Neues Event"
 
 #: src/shell/focusDomains.ts:1007
-#: src/shell/focusStage.ts:4421
+#: src/shell/focusStage.ts:4422
 msgid "About"
 msgstr "Über"
 
@@ -11725,13 +11725,13 @@ msgid "Close navigation"
 msgstr "Navigation schließen"
 
 #: src/shell/focusStage.ts:3211
-#: src/shell/focusStage.ts:4093
+#: src/shell/focusStage.ts:4094
 msgid "Open navigation"
 msgstr "Navigation öffnen"
 
-#: src/shell/focusStage.ts:4067
-#: src/shell/focusStage.ts:4200
-#: src/shell/focusStage.ts:4461
+#: src/shell/focusStage.ts:4068
+#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:4462
 msgid "Open UI settings"
 msgstr "UI-Einstellungen öffnen"
 
@@ -11747,15 +11747,15 @@ msgstr "Follower-Alarme"
 msgid "Hashtag Alerts"
 msgstr "Hashtag-Alarme"
 
-#: src/shell/focusStage.ts:4156
+#: src/shell/focusStage.ts:4157
 msgid "Left"
 msgstr "Links"
 
-#: src/shell/focusStage.ts:4155
+#: src/shell/focusStage.ts:4156
 msgid "Right"
 msgstr "Rechts"
 
-#: src/shell/focusStage.ts:4177
+#: src/shell/focusStage.ts:4178
 msgid "Sidebar side"
 msgstr "Position der Seitenleiste"
 
@@ -11763,11 +11763,11 @@ msgstr "Position der Seitenleiste"
 msgid "Account"
 msgstr "Konto"
 
-#: src/shell/focusStage.ts:4132
+#: src/shell/focusStage.ts:4133
 msgid "Activate LoadMon"
 msgstr "LoadMon aktivieren"
 
-#: src/shell/focusStage.ts:4416
+#: src/shell/focusStage.ts:4417
 msgid "Download NoorNote"
 msgstr "NoorNote herunterladen"
 
@@ -11871,12 +11871,12 @@ msgstr ""
 "About-Text — und markiert sie in deinen Timelines. Wähle, wie lange eine "
 "Änderung markiert bleibt."
 
-#: src/shell/focusStage.ts:4200
-#: src/shell/focusStage.ts:4461
+#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:4462
 msgid "Close UI settings"
 msgstr "UI-Einstellungen schließen"
 
-#: src/shell/focusStage.ts:4066
+#: src/shell/focusStage.ts:4067
 msgid "UI settings"
 msgstr "UI-Einstellungen"
 
@@ -12427,14 +12427,20 @@ msgstr "Relay nicht erreichbar"
 msgid "Replace unreachable relay"
 msgstr "Nicht erreichbares Relay ersetzen"
 
-#: src/shell/focusStage.ts:4046
-msgid "Hear NoorNote work: ocean while subscriptions are active"
-msgstr "NoorNote bei der Arbeit zuhören: Meeresrauschen, solange Abonnements aktiv sind"
+#: src/shell/focusStage.ts:4045
+msgid ""
+"Ocean waves: relay subscriptions\n"
+"HDD crackle: localStorage access\n"
+"Beep: relay fetch"
+msgstr ""
+"Meeresrauschen: Relay-Subscriptions\n"
+"HD-Knistern: localStorage-Zugriff\n"
+"Fiepsen: Relay-Fetch"
 
 #: src/shell/focusStage.ts:4023
-#: src/shell/focusStage.ts:4139
-msgid "Ocean drone"
-msgstr "Meeresrauschen"
+#: src/shell/focusStage.ts:4140
+msgid "Listen to NoorNote"
+msgstr "Hör NoorNote zu"
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"
