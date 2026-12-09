@@ -28,7 +28,28 @@ const STORAGE_KEY = 'noornote_sound_events';
  * against the CURRENT route (/note/<id>/…), where Vite's SPA fallback
  * serves index.html with status 200 and decodeAudioData chokes on it.
  */
-const asset = (path: string): string => `${import.meta.env.BASE_URL}${path}`;
+/**
+ * App-root URL for file:// pages (packaged Electron). The Router
+ * history-rewrites the page URL (verified live: location.href ends up as
+ * a bare `file:///`), so BASE_URL-relative paths resolve against the
+ * rewritten URL and die. import.meta.url is fixed at bundle load and
+ * immune to rewriting — the app root is two levels up from assets/js/.
+ */
+const FILE_BASE: string | null = (() => {
+  if (typeof location === 'undefined' || location.protocol !== 'file:') {
+    return null;
+  }
+  // String surgery, NOT new URL('<literal>', import.meta.url): Vite
+  // rewrites that pattern at build time (verified: '../../' got mangled
+  // into an entry-chunk reference pointing into assets/js/).
+  const m = import.meta.url.match(/^(.*\/)assets\/js\//);
+  return m?.[1] ?? null;
+})();
+
+const asset = (path: string): string =>
+  FILE_BASE
+    ? new URL(path, FILE_BASE).href
+    : `${import.meta.env.BASE_URL}${path}`;
 
 /** Seconds between subscription-count polls while enabled. */
 const POLL_SECONDS = 8;
@@ -86,6 +107,38 @@ const ARRIVAL_MIN_GAP_MS = 2500;
 /** Arrivals are "someone reached you" — more present than the quiet
  * working layers, still well below the write crackle's punch. */
 const ARRIVAL_GAIN = 0.35;
+
+/**
+ * Raw bytes for a sound URL. On the packaged Electron app the page lives
+ * inside app.asar (file://) — fetch() CANNOT read paths inside the archive
+ * (verified live: fetch on a real file:// resource works, fetch on the
+ * asar path fails), while XHR rides Electron's asar-aware file protocol.
+ * Everywhere else (web, Capacitor https://localhost, dev server) fetch is
+ * correct. file:// responses have no HTTP status, so status 0 = success.
+ */
+async function loadSoundData(url: string): Promise<ArrayBuffer> {
+  const isFile =
+    typeof location !== 'undefined' && location.protocol === 'file:';
+  if (!isFile) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`sound file ${res.status}`);
+    return res.arrayBuffer();
+  }
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', url);
+    xhr.responseType = 'arraybuffer';
+    xhr.onload = () => {
+      if (xhr.status === 0 || (xhr.status >= 200 && xhr.status < 300)) {
+        resolve(xhr.response as ArrayBuffer);
+      } else {
+        reject(new Error(`sound file ${xhr.status}`));
+      }
+    };
+    xhr.onerror = () => reject(new Error('sound file load failed'));
+    xhr.send();
+  });
+}
 
 /**
  * One-shot when a zap payment settles: a real lightning strike crack
@@ -371,12 +424,7 @@ export class SoundEventsService {
         .then(() =>
           Promise.all(
             files.map(url =>
-              fetch(url)
-                .then(res => {
-                  if (!res.ok) throw new Error(`sound file ${res.status}`);
-                  return res.arrayBuffer();
-                })
-                .then(data => ctx.decodeAudioData(data))
+              loadSoundData(url).then(data => ctx.decodeAudioData(data))
             )
           )
         )
@@ -595,12 +643,7 @@ export class SoundEventsService {
       const ctx = this.audioCtx;
       if (!ctx) throw new Error('audio graph missing');
       this.droneLoading = this.contextReady(ctx)
-        .then(() =>
-          fetch(asset('sounds/subs-drone.ogg')).then(res => {
-            if (!res.ok) throw new Error(`drone file ${res.status}`);
-            return res.arrayBuffer();
-          })
-        )
+        .then(() => loadSoundData(asset('sounds/subs-drone.ogg')))
         .then(data => ctx.decodeAudioData(data))
         .then(
           decoded => {
