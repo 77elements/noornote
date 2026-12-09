@@ -12427,20 +12427,24 @@ msgstr "Relay nicht erreichbar"
 msgid "Replace unreachable relay"
 msgstr "Nicht erreichbares Relay ersetzen"
 
-#: src/shell/focusStage.ts:4045
-msgid ""
-"Ocean waves: relay subscriptions\n"
-"HDD crackle: localStorage access\n"
-"Beep: relay fetch"
-msgstr ""
-"Meeresrauschen: Relay-Subscriptions\n"
-"HD-Knistern: localStorage-Zugriff\n"
-"Fiepsen: Relay-Fetch"
-
 #: src/shell/focusStage.ts:4023
 #: src/shell/focusStage.ts:4140
 msgid "Listen to NoorNote"
 msgstr "Hör NoorNote zu"
+
+#: src/shell/focusStage.ts:4045
+msgid ""
+"Ocean waves: relay subscriptions\n"
+"HDD crackle: localStorage access\n"
+"Beep: relay fetch\n"
+"Click: relay publish\n"
+"Force field: notifications & messages"
+msgstr ""
+"Meeresrauschen: Relay-Subscriptions\n"
+"HD-Knistern: localStorage-Zugriff\n"
+"Fiepsen: Relay-Fetch\n"
+"Klick: Relay-Publish\n"
+"Kraftfeld: Notifications & DMs"
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"

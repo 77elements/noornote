@@ -4043,7 +4043,7 @@ export class FocusStage {
       Tooltip.attach(
         btn,
         _(
-          'Ocean waves: relay subscriptions\nHDD crackle: localStorage access\nBeep: relay fetch'
+          'Ocean waves: relay subscriptions\nHDD crackle: localStorage access\nBeep: relay fetch\nClick: relay publish\nForce field: notifications & messages'
         ),
         { placement: 'bottom' }
       )

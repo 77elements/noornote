@@ -12289,20 +12289,24 @@ msgstr "Relay not reachable"
 msgid "Replace unreachable relay"
 msgstr "Replace unreachable relay"
 
-#: src/shell/focusStage.ts:4045
-msgid ""
-"Ocean waves: relay subscriptions\n"
-"HDD crackle: localStorage access\n"
-"Beep: relay fetch"
-msgstr ""
-"Ocean waves: relay subscriptions\n"
-"HDD crackle: localStorage access\n"
-"Beep: relay fetch"
-
 #: src/shell/focusStage.ts:4023
 #: src/shell/focusStage.ts:4140
 msgid "Listen to NoorNote"
 msgstr "Listen to NoorNote"
+
+#: src/shell/focusStage.ts:4045
+msgid ""
+"Ocean waves: relay subscriptions\n"
+"HDD crackle: localStorage access\n"
+"Beep: relay fetch\n"
+"Click: relay publish\n"
+"Force field: notifications & messages"
+msgstr ""
+"Ocean waves: relay subscriptions\n"
+"HDD crackle: localStorage access\n"
+"Beep: relay fetch\n"
+"Click: relay publish\n"
+"Force field: notifications & messages"
 
 #: src/addons/note-taking/NoteEditorModal.ts:368
 #: src/addons/note-taking/NoteEditorModal.ts:85

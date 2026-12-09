@@ -520,6 +520,12 @@ export interface AppEvents {
   'zap:pending': ZapLifecyclePayload;
   'zap:succeeded': ZapLifecyclePayload;
   'zap:failed': ZapLifecyclePayload;
+  /** Payment settled and the success toast is up — sound-events layer 6
+   * (docs/todos/sound-events.md): the thunder plays in sync with the
+   * "%s sats zapped" toast, not with the internal payment state. Fired
+   * for every successful zap, with or without noteId (unlike
+   * zap:succeeded, which the lifecycle tracking skips). */
+  'zap:paid': { amount: number };
   'zapstats:loaded': void;
 
   // ── Reactions ──────────────────────────────

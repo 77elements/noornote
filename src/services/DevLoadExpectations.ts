@@ -182,9 +182,11 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
         'subscription poll (8 s) while the sidebar sound toggle is ON. ' +
         'Armed on toggle AND at boot when stored ON (arms only — first tick ' +
         'after 8 s, no transport access before login). When OFF no interval ' +
-        'exists. Layers: drone = live relay subs; write-crackle, fetch-blip ' +
-        'and publish-tick ride events (storage:written, relay:fetch, ' +
-        'relay:publish — no timer).',
+        'exists. Layers: drone = live relay subs; write-crackle, fetch-blip, ' +
+        'publish-tick and the notification/DM arrival blip ride events ' +
+        '(storage:written, relay:fetch, relay:publish, notifications:new, ' +
+        'dm:new-message — no timer). Zap thunder rides zap:paid (success ' +
+        'toast sync).',
       max: 1,
     },
     {

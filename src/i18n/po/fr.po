@@ -11925,20 +11925,24 @@ msgstr "Relais injoignable"
 msgid "Replace unreachable relay"
 msgstr "Remplacer le relais injoignable"
 
-#: src/shell/focusStage.ts:4045
-msgid ""
-"Ocean waves: relay subscriptions\n"
-"HDD crackle: localStorage access\n"
-"Beep: relay fetch"
-msgstr ""
-"Vagues de l'océan : abonnements relais\n"
-"Crépitement de disque dur : accès localStorage\n"
-"Bip : fetch relais"
-
 #: src/shell/focusStage.ts:4023
 #: src/shell/focusStage.ts:4140
 msgid "Listen to NoorNote"
 msgstr "Écoute NoorNote"
+
+#: src/shell/focusStage.ts:4045
+msgid ""
+"Ocean waves: relay subscriptions\n"
+"HDD crackle: localStorage access\n"
+"Beep: relay fetch\n"
+"Click: relay publish\n"
+"Force field: notifications & messages"
+msgstr ""
+"Vagues de l'océan : abonnements relais\n"
+"Crépitement de disque dur : accès localStorage\n"
+"Bip : fetch relais\n"
+"Clic : publication relais\n"
+"Champ de force : notifications & messages"
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"

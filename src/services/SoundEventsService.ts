@@ -6,10 +6,10 @@ import { TypedEventBus } from '../core/TypedEventBus';
 
 /**
  * SoundEventsService — "NoorNote hören" (docs/todos/sound-events.md).
- * Layer 1: the ocean drone — a quiet ambient loop that plays while live
- * relay subscriptions are open and the sidebar sound toggle is ON.
- * Layer 2 (punctual): a short HDD-crackle one-shot per per-account
- * localStorage write (PerAccountLocalStorage set/remove), rate-limited.
+ * Ambient: the ocean drone while live relay subscriptions are open.
+ * Punctual layers (one-shots, each rate-limited): storage-write crackle,
+ * relay-fetch blip, passive publish tick, arrival blip for notifications
+ * and unread live DMs (the diode moments).
  *
  * Global state (like the theme, deliberately not per-account): the sound
  * follows the machine, not the identity.
@@ -48,9 +48,9 @@ const WRITE_FILES = [
 /** Minimum gap between write one-shots — a login-sync write burst ticks
  * at most once per second instead of machine-gunning the slice. */
 const WRITE_MIN_GAP_MS = 1000;
-/** One-shot gain — the slice is RMS-normalized to ~-20 dB, this keeps it
- * audible above the drone without masking it. */
-const WRITE_GAIN = 0.5;
+/** One-shot gain — the slice is RMS-normalized to ~-20 dB; dialed down
+ * ~15% so the crackle stays a background companion to the drone. */
+const WRITE_GAIN = 0.4;
 
 /** One-shot per one-shot relay fetch (Kenney sci-fi door close,
  * RMS-normalized — single sound, deliberate). */
@@ -71,6 +71,38 @@ const PUBLISH_MIN_GAP_MS = 1000;
 /** Passive publish tick — quiet by design (active social-action sounds
  * may later layer on top, see docs/todos/sound-events.md). */
 const PUBLISH_GAIN = 0.3;
+
+/**
+ * One-shot when something arrives FOR the user: a new notification
+ * (mention/reaction/repost/…) or an unread live DM — the moments the
+ * sidebar diodes spring up or increment. One shared Kenney sci-fi
+ * force-field blip for both (the layer identifies the *kind* of moment,
+ * not which diode). RMS-normalized.
+ */
+const ARRIVAL_FILES = ['sounds/arrival.ogg'].map(asset);
+/** Minimum gap per arrival layer — a reply burst must not machine-gun
+ * the blip (same burst-safety idea as the rolling DM toast). */
+const ARRIVAL_MIN_GAP_MS = 2500;
+/** Arrivals are "someone reached you" — more present than the quiet
+ * working layers, still well below the write crackle's punch. */
+const ARRIVAL_GAIN = 0.35;
+
+/**
+ * One-shot when a zap payment settles: a real lightning strike crack
+ * (foad, Freesound CC0 — 4 s slice from the strike peak, 1 s natural
+ * fade-out). Deliberately LOUD and deliberately outside the Kenney
+ * family: a zap is the active, celebratory moment — and the natural
+ * lightning makes the Lightning joke land (Lightning strikes → thunder
+ * follows). The sound rides the success toast, not the payment state.
+ */
+const ZAP_FILES = ['sounds/zap.ogg'].map(asset);
+/** Minimum gap between zap thunders — mirrors ZapService's own zap
+ * debounce (3 s), so rapid double-zaps can't machine-gun the strike. */
+const ZAP_MIN_GAP_MS = 3000;
+/** The strike is normalized to ~-16 dB RMS at the crack — hotter than
+ * the punctual layers by design; this gain keeps it just above the
+ * write crackle. */
+const ZAP_GAIN = 0.5;
 
 /**
  * The pure decision core: should the drone play right now?
@@ -110,12 +142,21 @@ export class SoundEventsService {
   private lastWriteSound = 0;
   private lastFetchSound = 0;
   private lastPublishSound = 0;
+  private lastNotifyArrival = 0;
+  private lastDmArrival = 0;
+  private lastZapSound = 0;
   /** TypedEventBus subscription id for storage:written (while enabled). */
   private storageSubId: string | null = null;
   /** TypedEventBus subscription id for relay:fetch (while enabled). */
   private fetchSubId: string | null = null;
   /** TypedEventBus subscription id for relay:publish (while enabled). */
   private publishSubId: string | null = null;
+  /** TypedEventBus subscription id for notifications:new (while enabled). */
+  private notifySubId: string | null = null;
+  /** TypedEventBus subscription id for dm:new-message (while enabled). */
+  private dmSubId: string | null = null;
+  /** TypedEventBus subscription id for zap:paid (while enabled). */
+  private zapSubId: string | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
   private resumeListener: (() => void) | null = null;
@@ -205,6 +246,47 @@ export class SoundEventsService {
     if (!oneShotDue(this.lastPublishSound, now, PUBLISH_MIN_GAP_MS)) return;
     this.lastPublishSound = now;
     void this.playLayerOneShot('publish', PUBLISH_FILES, PUBLISH_GAIN);
+  }
+
+  /**
+   * Layer 5 entry: a new notification arrived live ('notifications:new' —
+   * already mute/gate-filtered by the orchestrator). The sidebar
+   * notifications diode springs up / increments at exactly this moment.
+   */
+  public notificationArrival(): void {
+    if (!this.enabled) return;
+    const now = Date.now();
+    if (!oneShotDue(this.lastNotifyArrival, now, ARRIVAL_MIN_GAP_MS)) return;
+    this.lastNotifyArrival = now;
+    void this.playLayerOneShot('arrival', ARRIVAL_FILES, ARRIVAL_GAIN);
+  }
+
+  /**
+   * Layer 5 entry: an unread live DM arrived ('dm:new-message').
+   * `wasUnread === false` is the store's read-anchor verdict for relay
+   * replay / post-eviction backlog — that history must stay silent
+   * (undefined = old emit site, assume unread per the payload contract).
+   */
+  public dmArrival(payload: { wasUnread?: boolean }): void {
+    if (payload.wasUnread === false) return;
+    if (!this.enabled) return;
+    const now = Date.now();
+    if (!oneShotDue(this.lastDmArrival, now, ARRIVAL_MIN_GAP_MS)) return;
+    this.lastDmArrival = now;
+    void this.playLayerOneShot('arrival', ARRIVAL_FILES, ARRIVAL_GAIN);
+  }
+
+  /**
+   * Layer 6 entry: a zap payment settled and the success toast is up
+   * ('zap:paid'). The one active-family thunder — fires exactly when the
+   * user sees "%s sats zapped".
+   */
+  public zapPaid(): void {
+    if (!this.enabled) return;
+    const now = Date.now();
+    if (!oneShotDue(this.lastZapSound, now, ZAP_MIN_GAP_MS)) return;
+    this.lastZapSound = now;
+    void this.playLayerOneShot('zap', ZAP_FILES, ZAP_GAIN);
   }
 
   /**
@@ -343,6 +425,17 @@ export class SoundEventsService {
     this.publishSubId = TypedEventBus.getInstance().on('relay:publish', () =>
       this.relayPublish()
     );
+    // Layer 5 sources: live arrivals for the user (both already
+    // backlog/mute-gated at their emit sites — the diodes' own drivers).
+    this.notifySubId = TypedEventBus.getInstance().on('notifications:new', () =>
+      this.notificationArrival()
+    );
+    this.dmSubId = TypedEventBus.getInstance().on('dm:new-message', payload =>
+      this.dmArrival(payload)
+    );
+    this.zapSubId = TypedEventBus.getInstance().on('zap:paid', () =>
+      this.zapPaid()
+    );
     // Arms only — the first drone evaluation rides the first poll tick
     // (boot path) or the setEnabled caller (user gesture). No transport
     // access here: the constructor arms this before login/boot completes.
@@ -361,6 +454,18 @@ export class SoundEventsService {
     if (this.publishSubId !== null) {
       TypedEventBus.getInstance().off(this.publishSubId);
       this.publishSubId = null;
+    }
+    if (this.notifySubId !== null) {
+      TypedEventBus.getInstance().off(this.notifySubId);
+      this.notifySubId = null;
+    }
+    if (this.dmSubId !== null) {
+      TypedEventBus.getInstance().off(this.dmSubId);
+      this.dmSubId = null;
+    }
+    if (this.zapSubId !== null) {
+      TypedEventBus.getInstance().off(this.zapSubId);
+      this.zapSubId = null;
     }
     if (this.pollTimer !== null) {
       clearInterval(this.pollTimer);
