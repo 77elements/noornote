@@ -66,6 +66,13 @@ $focus-sidebar-box-w: calc($focus-sidebar-w + 2 * $gap);
   }
 }
 
+// Daily Ayah (Nostr-Majlis tab): the surah card fills the stage center —
+// the brand watermark behind it reads as noise, not flourish. Keyed on the
+// ACTIVE tab pane, so it follows tab switches (and deep links) by itself.
+.focus-stage:has(.tab-content--active.nm-daily-ayah-pane) .focus-shell__brand {
+  display: none;
+}
+
 // The free central surface area under the ED overlays — the FS grid of
 // primary domain circles lives here (docs/todos/v2-focus-ui.md).
 // FV layout mode — the JS twin reads this via getComputedStyle
