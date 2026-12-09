@@ -1373,6 +1373,10 @@ export class NostrTransport {
       'NostrTransport',
       `Sending to ${relays.length} relays`
     );
+    // Sound-events layer 4 (docs/todos/sound-events.md): every publish
+    // funnels through here — fire-and-forget signal for the passive
+    // publish tick (the sound service rate-limits; no listeners = no-op).
+    this.eventBus.emit('relay:publish', { kind: event.kind ?? 0 });
 
     const ndkEvent = new NDKEvent(this.ndk, event);
 

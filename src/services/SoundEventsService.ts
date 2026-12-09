@@ -23,6 +23,13 @@ import { TypedEventBus } from '../core/TypedEventBus';
 
 const STORAGE_KEY = 'noornote_sound_events';
 
+/**
+ * Public-asset URLs must be absolute — a relative 'sounds/…' resolves
+ * against the CURRENT route (/note/<id>/…), where Vite's SPA fallback
+ * serves index.html with status 200 and decodeAudioData chokes on it.
+ */
+const asset = (path: string): string => `${import.meta.env.BASE_URL}${path}`;
+
 /** Seconds between subscription-count polls while enabled. */
 const POLL_SECONDS = 8;
 /** Ambient target gain (the file is loudness-anchored at ~-24 LUFS). */
@@ -37,7 +44,7 @@ const WRITE_FILES = [
   'sounds/storage-write-2.ogg',
   'sounds/storage-write-3.ogg',
   'sounds/storage-write-4.ogg',
-];
+].map(asset);
 /** Minimum gap between write one-shots — a login-sync write burst ticks
  * at most once per second instead of machine-gunning the slice. */
 const WRITE_MIN_GAP_MS = 1000;
@@ -47,12 +54,23 @@ const WRITE_GAIN = 0.5;
 
 /** One-shot per one-shot relay fetch (Kenney sci-fi door close,
  * RMS-normalized — single sound, deliberate). */
-const FETCH_FILES = ['sounds/relay-fetch.ogg'];
+const FETCH_FILES = ['sounds/relay-fetch.ogg'].map(asset);
 /** Minimum gap between fetch blips — a view open fans out into several
  * relay fetches; one blip per burst is enough. */
 const FETCH_MIN_GAP_MS = 900;
 /** Fetch blips stay quieter than the write crackle. */
 const FETCH_GAIN = 0.15;
+
+/** One-shot per relay publish (Kenney confirmation — RMS-normalized;
+ * deliberately quiet: the passive tick must not drown the fetch/write
+ * layers). */
+const PUBLISH_FILES = ['sounds/relay-publish.ogg'].map(asset);
+/** Minimum gap between publish ticks (a list sync fans out into several
+ * publishes). */
+const PUBLISH_MIN_GAP_MS = 1000;
+/** Passive publish tick — quiet by design (active social-action sounds
+ * may later layer on top, see docs/todos/sound-events.md). */
+const PUBLISH_GAIN = 0.3;
 
 /**
  * The pure decision core: should the drone play right now?
@@ -91,10 +109,13 @@ export class SoundEventsService {
   private oneShotGain: GainNode | null = null;
   private lastWriteSound = 0;
   private lastFetchSound = 0;
+  private lastPublishSound = 0;
   /** TypedEventBus subscription id for storage:written (while enabled). */
   private storageSubId: string | null = null;
   /** TypedEventBus subscription id for relay:fetch (while enabled). */
   private fetchSubId: string | null = null;
+  /** TypedEventBus subscription id for relay:publish (while enabled). */
+  private publishSubId: string | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
   private resumeListener: (() => void) | null = null;
@@ -174,6 +195,19 @@ export class SoundEventsService {
   }
 
   /**
+   * Layer 4 entry: fired by the 'relay:publish' event for every publish.
+   * Passive tick — active social-action sounds (zap/like/repost) come
+   * later and will suppress this via the kind payload.
+   */
+  public relayPublish(): void {
+    if (!this.enabled) return;
+    const now = Date.now();
+    if (!oneShotDue(this.lastPublishSound, now, PUBLISH_MIN_GAP_MS)) return;
+    this.lastPublishSound = now;
+    void this.playLayerOneShot('publish', PUBLISH_FILES, PUBLISH_GAIN);
+  }
+
+  /**
    * Shared one-shot play path for the punctual layers: pick a random file
    * of the layer's pool (rotation) and run it through its own source +
    * gain chain so overlapping shots stay independent.
@@ -212,6 +246,36 @@ export class SoundEventsService {
     }
   }
 
+  /**
+   * Chrome quirk: decodeAudioData on a freshly created suspended context
+   * rejects ("Unable to decode audio data") — the first sound event of a
+   * session would lose its buffer every time. Wait (bounded) for the
+   * context to run: resume proactively (allowed thanks to sticky
+   * activation once the user interacted anywhere) with the gesture
+   * listeners as backstop, and a timeout falling back to best-effort
+   * decoding.
+   */
+  private contextReady(ctx: AudioContext): Promise<void> {
+    if (ctx.state !== 'suspended') return Promise.resolve();
+    return new Promise(resolve => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        ctx.removeEventListener('statechange', onChange);
+        clearTimeout(timer);
+        resolve();
+      };
+      const onChange = () => {
+        if (ctx.state !== 'suspended') finish();
+      };
+      ctx.addEventListener('statechange', onChange);
+      const timer = setTimeout(finish, 8000);
+      void ctx.resume().catch(() => undefined);
+      this.armAudioUnlock();
+    });
+  }
+
   /** Lazy-load a layer's buffer pool (decoded once, cached per layer). */
   private getBufferSet(layer: string, files: string[]): Promise<AudioBuffer[]> {
     const cached = this.bufferSets.get(layer);
@@ -221,19 +285,33 @@ export class SoundEventsService {
       this.ensureAudioGraph();
       const ctx = this.audioCtx;
       if (!ctx) return Promise.reject(new Error('audio graph missing'));
-      loading = Promise.all(
-        files.map(url =>
-          fetch(url)
-            .then(res => {
-              if (!res.ok) throw new Error(`sound file ${res.status}`);
-              return res.arrayBuffer();
-            })
-            .then(data => ctx.decodeAudioData(data))
+      loading = this.contextReady(ctx)
+        .then(() =>
+          Promise.all(
+            files.map(url =>
+              fetch(url)
+                .then(res => {
+                  if (!res.ok) throw new Error(`sound file ${res.status}`);
+                  return res.arrayBuffer();
+                })
+                .then(data => ctx.decodeAudioData(data))
+            )
+          )
         )
-      ).then(buffers => {
-        this.bufferSets.set(layer, buffers);
-        return buffers;
-      });
+        .then(
+          buffers => {
+            this.bufferSets.set(layer, buffers);
+            return buffers;
+          },
+          error => {
+            // A failed load (e.g. a partial file served while it was still
+            // being written) must NOT stick: drop the rejected promise so
+            // the next event retries from scratch.
+            if (this.bufferSetLoading.get(layer) === loading)
+              this.bufferSetLoading.delete(layer);
+            throw error;
+          }
+        );
       this.bufferSetLoading.set(layer, loading);
     }
     return loading;
@@ -262,6 +340,9 @@ export class SoundEventsService {
     this.fetchSubId = TypedEventBus.getInstance().on('relay:fetch', () =>
       this.relayFetch()
     );
+    this.publishSubId = TypedEventBus.getInstance().on('relay:publish', () =>
+      this.relayPublish()
+    );
     // Arms only — the first drone evaluation rides the first poll tick
     // (boot path) or the setEnabled caller (user gesture). No transport
     // access here: the constructor arms this before login/boot completes.
@@ -276,6 +357,10 @@ export class SoundEventsService {
     if (this.fetchSubId !== null) {
       TypedEventBus.getInstance().off(this.fetchSubId);
       this.fetchSubId = null;
+    }
+    if (this.publishSubId !== null) {
+      TypedEventBus.getInstance().off(this.publishSubId);
+      this.publishSubId = null;
     }
     if (this.pollTimer !== null) {
       clearInterval(this.pollTimer);
@@ -402,17 +487,27 @@ export class SoundEventsService {
     if (this.droneBuffer) return this.droneBuffer;
     if (!this.droneLoading) {
       this.ensureAudioGraph();
-      if (!this.audioCtx) throw new Error('audio graph missing');
-      this.droneLoading = fetch('sounds/subs-drone.ogg')
-        .then(res => {
-          if (!res.ok) throw new Error(`drone file ${res.status}`);
-          return res.arrayBuffer();
-        })
-        .then(data => this.audioCtx!.decodeAudioData(data))
-        .then(decoded => {
-          this.droneBuffer = decoded;
-          return decoded;
-        });
+      const ctx = this.audioCtx;
+      if (!ctx) throw new Error('audio graph missing');
+      this.droneLoading = this.contextReady(ctx)
+        .then(() =>
+          fetch(asset('sounds/subs-drone.ogg')).then(res => {
+            if (!res.ok) throw new Error(`drone file ${res.status}`);
+            return res.arrayBuffer();
+          })
+        )
+        .then(data => ctx.decodeAudioData(data))
+        .then(
+          decoded => {
+            this.droneBuffer = decoded;
+            return decoded;
+          },
+          error => {
+            // Don't stick: the next poll tick retries the drone load.
+            this.droneLoading = null;
+            throw error;
+          }
+        );
     }
     return this.droneLoading;
   }

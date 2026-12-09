@@ -586,6 +586,13 @@ export interface AppEvents {
    * caller label ("FeedOrch", "ProfileView", …). The sound service
    * rate-limits the blip. */
   'relay:fetch': { caller: string };
+  /** A relay publish started (NostrTransport.publish — the choke point
+   * of publish/publishEverywhere/publishWithHints/publishToInbox) —
+   * sound-events layer 4, passive publish tick (docs/todos/
+   * sound-events.md). Payload: the event kind, so a later ACTIVE-sound
+   * layer can suppress the passive tick for social actions (likes,
+   * reposts, zaps). The sound service rate-limits the tick. */
+  'relay:publish': { kind: number };
   /** Back-Bar switch flipped — payload: { enabled: boolean }. */
   'settings:back-bar-changed': BackBarChangedPayload;
   /** Focus-UI switch flipped — payload: { enabled: boolean }. */
