@@ -110,6 +110,26 @@ export function pruneUnreachableState(
   return next;
 }
 
+/**
+ * Configured relays that did NOT answer the probe, carrying only their
+ * guarded roles (write/inbox). Read-only relays stay out: a dead read
+ * relay never drives the live ADD deficit (its replacement is the 7-day
+ * REPLACE path, not the ADD prompt). The ADD modal names these relays
+ * instead of the vague "one of your relays" (2026-12-09 user report).
+ */
+export function collectUnreachableGuarded(
+  configured: ConfiguredRelayRoles[],
+  reachable: Set<string>
+): Array<{ url: string; roles: string[] }> {
+  return configured
+    .filter(relay => !reachable.has(relay.url))
+    .map(relay => ({
+      url: relay.url,
+      roles: relay.types.filter(t => t === 'write' || t === 'inbox'),
+    }))
+    .filter(relay => relay.roles.length > 0);
+}
+
 export interface ConfiguredRelayRoles {
   url: string;
   types: string[];

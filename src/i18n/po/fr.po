@@ -1583,8 +1583,8 @@ msgstr ""
 msgid "Check now"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:247
-#: src/components/relays/RelayRedundancyModal.ts:427
+#: src/components/relays/RelayRedundancyModal.ts:262
+#: src/components/relays/RelayRedundancyModal.ts:491
 #: src/lists/follows-extended.ts:255
 msgid "checking…"
 msgstr ""
@@ -5441,7 +5441,7 @@ msgstr ""
 msgid "NIP-55 Android signer"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:370
+#: src/components/relays/RelayRedundancyModal.ts:434
 #: src/components/views/ConversationView.ts:942
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
@@ -6424,7 +6424,8 @@ msgid "Please enter your private key (nsec)"
 msgstr ""
 
 #: src/lists/tribes.ts:3139
-#: src/services/relayRedundancy/index.ts:172
+#: src/services/relayRedundancy/index.ts:173
+#: src/services/relayRedundancy/index.ts:370
 msgid "Please log in first"
 msgstr ""
 
@@ -6863,8 +6864,8 @@ msgstr ""
 #: src/addons/follow-packs/FollowPackManager.ts:910
 #: src/addons/marketplace/ListingEditorView.ts:724
 #: src/components/onboarding/AccountSetupWizard.ts:3418
-#: src/components/relays/RelayRedundancyModal.ts:185
-#: src/components/relays/RelayRedundancyModal.ts:375
+#: src/components/relays/RelayRedundancyModal.ts:193
+#: src/components/relays/RelayRedundancyModal.ts:439
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/components/views/VideoEditorView.ts:635
 msgid "Publishing..."
@@ -11554,23 +11555,23 @@ msgstr "⚡ Chargement..."
 msgid "Mark all bookmarks as read"
 msgstr "Tout marquer comme lu"
 
-#: src/components/relays/RelayConsentModal.ts:88
+#: src/components/relays/RelayConsentModal.ts:78
 msgid "Relay list changed"
 msgstr ""
 
-#: src/components/relays/RelayConsentModal.ts:99
+#: src/components/relays/RelayConsentModal.ts:89
 msgid "From relays"
 msgstr ""
 
-#: src/components/relays/RelayConsentModal.ts:176
+#: src/components/relays/RelayConsentModal.ts:166
 msgid "New relays applied"
 msgstr ""
 
-#: src/components/relays/RelayConsentModal.ts:94
+#: src/components/relays/RelayConsentModal.ts:84
 msgid "This device"
 msgstr ""
 
-#: src/components/relays/RelayConsentModal.ts:91
+#: src/components/relays/RelayConsentModal.ts:81
 msgid "Two different relay lists. Click the one you want to keep."
 msgstr ""
 
@@ -11752,27 +11753,27 @@ msgstr ""
 msgid "the ticket \"%s\""
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:146
+#: src/components/relays/RelayRedundancyModal.ts:150
 msgid "Add & publish"
 msgstr "Ajouter et publier"
 
-#: src/components/relays/RelayRedundancyModal.ts:180
+#: src/components/relays/RelayRedundancyModal.ts:188
 msgid "Decline (at your own risk)"
 msgstr "Refuser (à vos propres risques)"
 
-#: src/components/relays/RelayRedundancyModal.ts:145
+#: src/components/relays/RelayRedundancyModal.ts:149
 msgid "Modify & publish"
 msgstr "Modifier et publier"
 
-#: src/components/relays/RelayRedundancyModal.ts:219
+#: src/components/relays/RelayRedundancyModal.ts:234
 msgid "No suggestion available — please add relays manually in Settings."
 msgstr ""
 "Aucune suggestion disponible — veuillez ajouter des relais manuellement "
 "dans les paramètres."
 
-#: src/components/relays/RelayRedundancyModal.ts:277
-#: src/components/relays/RelayRedundancyModal.ts:410
-#: src/components/relays/RelayRedundancyModal.ts:455
+#: src/components/relays/RelayRedundancyModal.ts:292
+#: src/components/relays/RelayRedundancyModal.ts:474
+#: src/components/relays/RelayRedundancyModal.ts:519
 msgid ""
 "None of the suggested relays is reachable right now — please add relays "
 "manually in Settings."
@@ -11780,34 +11781,36 @@ msgstr ""
 "Aucun des relais suggérés n'est accessible actuellement — veuillez ajouter "
 "des relais manuellement dans les paramètres."
 
-#: src/components/relays/RelayRedundancyModal.ts:123
+#: src/components/relays/RelayRedundancyModal.ts:124
 msgid "Only %s write relay(s) active"
 msgstr "Seulement %s relais d'écriture actif(s)"
 
-#: src/components/relays/RelayRedundancyModal.ts:129
+#: src/components/relays/RelayRedundancyModal.ts:130
 msgid "Published DM inbox list has only %s relay(s)"
 msgstr "La liste DM publiée ne contient que %s relais"
 
-#: src/components/relays/RelayRedundancyModal.ts:312
-#: src/components/relays/RelayRedundancyModal.ts:500
+#: src/components/relays/RelayRedundancyModal.ts:325
+#: src/components/relays/RelayRedundancyModal.ts:352
+#: src/components/relays/RelayRedundancyModal.ts:564
+#: src/services/relayRedundancy/index.ts:377
 msgid "Publishing the relay lists failed"
 msgstr "Échec de la publication des listes de relais"
 
-#: src/components/relays/RelayRedundancyModal.ts:267
-#: src/components/relays/RelayRedundancyModal.ts:446
+#: src/components/relays/RelayRedundancyModal.ts:282
+#: src/components/relays/RelayRedundancyModal.ts:510
 msgid "reachable ✓"
 msgstr "accessible ✓"
 
-#: src/components/relays/RelayRedundancyModal.ts:324
-#: src/components/relays/RelayRedundancyModal.ts:390
+#: src/components/relays/RelayRedundancyModal.ts:364
+#: src/components/relays/RelayRedundancyModal.ts:454
 msgid "Relay suggestion declined"
 msgstr "Suggestion de relais refusée"
 
-#: src/services/relayRedundancy/index.ts:330
+#: src/services/relayRedundancy/index.ts:287
 msgid "Relays added and published"
 msgstr "Relais ajoutés et publiés"
 
-#: src/components/relays/RelayRedundancyModal.ts:160
+#: src/components/relays/RelayRedundancyModal.ts:168
 msgid ""
 "Reliable functionality needs at least 2 write relays and a published DM "
 "inbox of at least 2 relays. Otherwise your content can become invisible and "
@@ -11817,23 +11820,23 @@ msgstr ""
 "boîte de réception DM publiée d'au moins 2 relais. Sinon, votre contenu "
 "peut devenir invisible et les DM peuvent ne pas vous parvenir."
 
-#: src/components/relays/RelayRedundancyModal.ts:150
+#: src/components/relays/RelayRedundancyModal.ts:158
 msgid "Suggested changes to your existing relays (checked for availability):"
 msgstr "Changements suggérés pour vos relais existants (disponibilité vérifiée) :"
 
-#: src/components/relays/RelayRedundancyModal.ts:153
+#: src/components/relays/RelayRedundancyModal.ts:161
 msgid "Suggested free relays (checked for availability):"
 msgstr "Relais gratuits suggérés (disponibilité vérifiée) :"
 
-#: src/components/relays/RelayRedundancyModal.ts:156
+#: src/components/relays/RelayRedundancyModal.ts:164
 msgid "Thin relay setup detected"
 msgstr "Configuration de relais trop mince détectée"
 
-#: src/components/relays/RelayRedundancyModal.ts:170
+#: src/components/relays/RelayRedundancyModal.ts:178
 msgid "Relay publishing didn't succeed — the change was rolled back."
 msgstr "La publication du relais n'a pas réussi — la modification a été annulée."
 
-#: src/components/relays/RelayRedundancyModal.ts:133
+#: src/components/relays/RelayRedundancyModal.ts:134
 msgid "Only %s DM inbox relay(s) configured"
 msgstr "Seulement %s relais de boîte de réception DM configuré(s)"
 
@@ -11881,7 +11884,7 @@ msgstr ""
 "Certains relais n'ont pas pu être vérifiés. Tu peux les modifier à tout "
 "moment sous Page d'accueil → Paramètres."
 
-#: src/components/relays/RelayRedundancyModal.ts:353
+#: src/components/relays/RelayRedundancyModal.ts:393
 msgid ""
 "%s has been unreachable for %s days. I suggest removing it permanently and "
 "using the following relay instead:"
@@ -11901,11 +11904,11 @@ msgstr ""
 "joignable, il propose un relais supplémentaire ; si un relais reste "
 "injoignable 7 jours d'affilée, il propose un remplacement."
 
-#: src/components/relays/RelayRedundancyModal.ts:373
+#: src/components/relays/RelayRedundancyModal.ts:437
 msgid "Ok"
 msgstr "Ok"
 
-#: src/components/relays/RelayRedundancyModal.ts:350
+#: src/components/relays/RelayRedundancyModal.ts:390
 msgid ""
 "One of your relays is currently unreachable. I suggest adding the following "
 "relay to your configuration:"
@@ -11917,11 +11920,11 @@ msgstr ""
 msgid "Relay live check (every 30 minutes)"
 msgstr "Vérification en direct des relais (toutes les 30 minutes)"
 
-#: src/components/relays/RelayRedundancyModal.ts:362
+#: src/components/relays/RelayRedundancyModal.ts:425
 msgid "Relay not reachable"
 msgstr "Relais injoignable"
 
-#: src/components/relays/RelayRedundancyModal.ts:363
+#: src/components/relays/RelayRedundancyModal.ts:426
 msgid "Replace unreachable relay"
 msgstr "Remplacer le relais injoignable"
 
@@ -11943,6 +11946,24 @@ msgstr ""
 "Bip : fetch relais\n"
 "Clic : publication relais\n"
 "Champ de force : notifications & messages"
+
+#: src/components/relays/RelayRedundancyModal.ts:405
+msgid "Currently unreachable:"
+msgstr "Actuellement injoignables :"
+
+#: src/services/relayRedundancy/index.ts:391
+msgid "Relay lists republished"
+msgstr "Listes de relais republiées"
+
+#: src/components/relays/RelayRedundancyModal.ts:145
+msgid "Republish"
+msgstr "Republier"
+
+#: src/components/relays/RelayRedundancyModal.ts:152
+msgid ""
+"Your local relay list already meets the minimum. The published copy is "
+"thin, republish it so other clients see your full list."
+msgstr "Ta liste locale atteint déjà le minimum. La copie publiée est en retard, republie-la pour que les autres clients voient ta liste complète."
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"

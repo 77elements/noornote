@@ -826,6 +826,16 @@ export class RelayConfig {
     return this.pendingConsent;
   }
 
+  /**
+   * Record that our own publish went out (Republish path): the network
+   * now serves these counts — keeps the guard's published-count signal
+   * from re-prompting on stale numbers.
+   */
+  public markLocalListsPublished(write: number, inbox: number): void {
+    this.lastRemotePublishedCounts.write = write;
+    this.lastRemotePublishedCounts.inbox = inbox;
+  }
+
   public clearPendingRelayConsent(): void {
     this.pendingConsent = null;
   }

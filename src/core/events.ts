@@ -419,6 +419,12 @@ export interface RelayRedundancyPayload {
   /** True when this payload follows a failed apply — the modal shows
    *  a failure note and the failed candidates are excluded below. */
   retryAfterFailure?: boolean;
+  /** True when the local set already meets the minimum and ONLY the
+   *  published copy is thin (config ≥ MIN, published < MIN): the fix is
+   *  republishing the unchanged local lists, not adding relays. The
+   *  modal offers Republish instead of the "no suggestion" dead end
+   *  (2026-12-09 user report). */
+  republishOnly?: boolean;
 }
 
 export interface RelayReachabilityAddPayload {
@@ -428,6 +434,10 @@ export interface RelayReachabilityAddPayload {
   reachableInboxCount: number;
   /** Reachable pool relays covering the deficit (0 reachable → 2). */
   suggestions: RelayRedundancySuggestion[];
+  /** Configured relays that did NOT answer this probe, with their
+   *  guarded roles (write/inbox) — the modal names them instead of the
+   *  vague "one of your relays" (2026-12-09 user report). */
+  unreachable: Array<{ url: string; roles: string[] }>;
 }
 
 export interface RelayReachabilityReplacePayload {
