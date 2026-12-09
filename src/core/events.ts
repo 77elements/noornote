@@ -419,6 +419,12 @@ export interface RelayRedundancyPayload {
   /** True when this payload follows a failed apply — the modal shows
    *  a failure note and the failed candidates are excluded below. */
   retryAfterFailure?: boolean;
+  /** True when the local set already meets the minimum and ONLY the
+   *  published copy is thin (config ≥ MIN, published < MIN): the fix is
+   *  republishing the unchanged local lists, not adding relays. The
+   *  modal offers Republish instead of the "no suggestion" dead end
+   *  (2026-12-09 user report). */
+  republishOnly?: boolean;
 }
 
 export interface RelayReachabilityAddPayload {
@@ -428,6 +434,10 @@ export interface RelayReachabilityAddPayload {
   reachableInboxCount: number;
   /** Reachable pool relays covering the deficit (0 reachable → 2). */
   suggestions: RelayRedundancySuggestion[];
+  /** Configured relays that did NOT answer this probe, with their
+   *  guarded roles (write/inbox) — the modal names them instead of the
+   *  vague "one of your relays" (2026-12-09 user report). */
+  unreachable: Array<{ url: string; roles: string[] }>;
 }
 
 export interface RelayReachabilityReplacePayload {
@@ -520,6 +530,12 @@ export interface AppEvents {
   'zap:pending': ZapLifecyclePayload;
   'zap:succeeded': ZapLifecyclePayload;
   'zap:failed': ZapLifecyclePayload;
+  /** Payment settled and the success toast is up — sound-events layer 6
+   * (docs/todos/sound-events.md): the thunder plays in sync with the
+   * "%s sats zapped" toast, not with the internal payment state. Fired
+   * for every successful zap, with or without noteId (unlike
+   * zap:succeeded, which the lifecycle tracking skips). */
+  'zap:paid': { amount: number };
   'zapstats:loaded': void;
 
   // ── Reactions ──────────────────────────────
@@ -576,6 +592,23 @@ export interface AppEvents {
   'data-saver:changed': DataSaverChangedPayload;
   /** Classic-Menu switch flipped — payload: { classic: boolean }. */
   'settings:nav-mode-changed': { classic: boolean };
+  /** A per-account localStorage write landed (PerAccountLocalStorage
+   * set/remove) — sound-events layer 2 (docs/todos/sound-events.md).
+   * Fired AFTER the write; the sound service rate-limits the tick. */
+  'storage:written': { key: string };
+  /** A one-shot relay fetch started (NostrTransport.trackFetchStart —
+   * fetch/fetchWithMeta/fetchDirect/fetchDirectPaged) — sound-events
+   * layer 3 (docs/todos/sound-events.md). Payload: the transport's
+   * caller label ("FeedOrch", "ProfileView", …). The sound service
+   * rate-limits the blip. */
+  'relay:fetch': { caller: string };
+  /** A relay publish started (NostrTransport.publish — the choke point
+   * of publish/publishEverywhere/publishWithHints/publishToInbox) —
+   * sound-events layer 4, passive publish tick (docs/todos/
+   * sound-events.md). Payload: the event kind, so a later ACTIVE-sound
+   * layer can suppress the passive tick for social actions (likes,
+   * reposts, zaps). The sound service rate-limits the tick. */
+  'relay:publish': { kind: number };
   /** Back-Bar switch flipped — payload: { enabled: boolean }. */
   'settings:back-bar-changed': BackBarChangedPayload;
   /** Focus-UI switch flipped — payload: { enabled: boolean }. */

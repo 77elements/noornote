@@ -24,6 +24,7 @@
 import { _ } from '../i18n';
 import { Tooltip } from '../components/ui/Tooltip';
 import { AuthService } from '../services/AuthService';
+import { SoundEventsService } from '../services/SoundEventsService';
 import { NWCService } from '../services/NWCService';
 import type { ListOpenPayload } from '../core/events';
 import { GlobalSettingsPanel } from './focusSettings';
@@ -3771,6 +3772,8 @@ export class FocusStage {
    * pruning: at shell-boot time the shell root is not in the document
    * yet, so isConnected lies). */
   private loadmonBtn: HTMLElement | null = null;
+  /** The sound toggle row (ocean drone) — sits right under the loadmon row. */
+  private soundRow: HTMLElement | null = null;
   /** The inspectors' own row: the loadmon button behind its label —
    * the same form__row--oneline pattern as the ui-settings rows. The
    * shell's v1 switch joins as a guest row BEFORE it (see
@@ -4011,6 +4014,44 @@ export class FocusStage {
     return btn;
   }
 
+  /** Sound ON/OFF (docs/todos/sound-events.md) — outline = off, filled = on. */
+  private buildSoundButton(): HTMLElement {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-v2 btn-v2--outline btn-v2--circle';
+    btn.dataset.settingsSound = '';
+    btn.setAttribute('aria-label', _('Listen to NoorNote'));
+    btn.innerHTML = '<svg aria-hidden="true"><use href="#icon-speaker"/></svg>';
+
+    const syncState = () => {
+      const on = SoundEventsService.getInstance().isEnabled();
+      btn.classList.toggle('btn-v2--outline', !on);
+      btn.classList.toggle('btn-v2--filled', on);
+      btn.setAttribute('aria-pressed', String(on));
+    };
+    syncState();
+
+    btn.addEventListener('click', () => {
+      // The click gesture unlocks WebAudio — the service builds its graph
+      // lazily exactly here (RAM principle: nothing exists while OFF).
+      SoundEventsService.getInstance().setEnabled(
+        !SoundEventsService.getInstance().isEnabled()
+      );
+      syncState();
+    });
+    this.tooltipDisposers.push(
+      Tooltip.attach(
+        btn,
+        _(
+          'Ocean waves: relay subscriptions\nHDD crackle: localStorage access\nBeep: relay fetch\nClick: relay publish\nForce field: notifications & messages'
+        ),
+        { placement: 'bottom' }
+      )
+    );
+
+    return btn;
+  }
+
   /**
    * The right settings slide-in: the start-view home of the ONE sidebar
    * aside (grid state lives in it — object sets, order, v1 switch).
@@ -4091,6 +4132,13 @@ export class FocusStage {
     this.loadmonRow.className = 'form__row form__row--oneline';
     this.loadmonRow.innerHTML = `<label>${_('Activate LoadMon')}</label>`;
     this.loadmonRow.appendChild(this.loadmonBtn);
+    // The sound toggle — its own labeled row, right under the loadmon
+    // inspector. Enables the "NoorNote hören" layers (docs/todos/
+    // sound-events.md): the ocean drone rides live relay subscriptions.
+    this.soundRow = document.createElement('div');
+    this.soundRow.className = 'form__row form__row--oneline';
+    this.soundRow.innerHTML = `<label>${_('Listen to NoorNote')}</label>`;
+    this.soundRow.appendChild(this.buildSoundButton());
     // Sidebar side: ONE synced preference — the stage-root class drives
     // the FV grid columns, the phone drawer edge and this panel's edge
     // via CSS. The switch lives in the aside's ui-settings section (one
@@ -4136,6 +4184,7 @@ export class FocusStage {
     if (this.setsSlot) ui.appendChild(this.setsSlot);
     ui.appendChild(this.sideSwitchEl);
     this.stackSection(aside, 'inspectors').appendChild(this.loadmonRow);
+    this.stackSection(aside, 'inspectors').appendChild(this.soundRow);
     // Meta footer: the object-less v1 sidebar-bottom trio — download
     // action, release version, About link.
     this.metaEl = this.buildMetaEl();

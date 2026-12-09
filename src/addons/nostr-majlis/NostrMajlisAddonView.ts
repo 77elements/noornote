@@ -176,7 +176,7 @@ export class NostrMajlisAddonView extends View {
         <div class="tab-content tab-content--active" data-tab-content="salah" data-addon-content="salah"></div>
         <div class="tab-content" data-tab-content="holidays" data-addon-content="holidays"></div>
         <div class="tab-content" data-tab-content="dhikr" data-addon-content="dhikr"></div>
-        <div class="tab-content" data-tab-content="daily-ayah" data-addon-content="daily-ayah"></div>
+        <div class="tab-content nm-daily-ayah-pane" data-tab-content="daily-ayah" data-addon-content="daily-ayah"></div>
       </div>
     `;
     setupTabClickHandlers(this.container, tabId => {

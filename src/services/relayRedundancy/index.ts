@@ -46,6 +46,7 @@ import {
 import * as decline from './decline';
 import { RELAY_POOL } from './relayPool';
 import {
+  collectUnreachableGuarded,
   computeLiveAddSuggestions,
   computeReplaceSuggestion,
   dayStringOf,
@@ -217,59 +218,15 @@ class RelayRedundancyFacade {
     this.eventBus.emit('relays:updated');
     this.eventBus.emit('relays:loaded');
 
-    // Kind 10002: full NIP-65 list from the current config.
-    const { NostrTransport } = await import('../transport/NostrTransport');
-    const transport = NostrTransport.getInstance();
-
-    const relayInfos = cfg.getAllRelays();
-    const { RelayListOrchestrator } = await import(
-      '../orchestration/RelayListOrchestrator'
-    );
-    const unsigned10002 = {
-      kind: 10002,
-      created_at: Math.floor(Date.now() / 1000),
-      tags: RelayListOrchestrator.relayInfosToTags(relayInfos),
-      content: '',
-      pubkey: user.pubkey,
-    };
-    const signed10002 = await auth.signEvent(unsigned10002);
-
-    const normalize = (url: string) => url.replace(/\/+$/, '');
-
     // ACK-based feedback (optimistic rollback): publishEverywhere
     // resolves with the set of relays that ACCEPTED the event.
-    let acked10002 = new Set<string>();
-    let acked10050 = new Set<string>();
-    let publishFailed = false;
-    try {
-      acked10002 = await transport.publishEverywhere(signed10002);
-    } catch (error) {
-      // Full broadcast failure (e.g. timeout) — every changed relay
-      // counts as not confirmed.
-      publishFailed = true;
-      console.debug('[RelayRedundancy] 10002 publish failed:', error);
-    }
+    const { acked10002, acked10050, publishFailed, transport } =
+      await this.publishIdentityLists(cfg, auth, user);
 
-    // Kind 10050: configured inbox set (additions carry inbox).
-    const inboxUrls = Array.from(
-      new Set(cfg.getRelaysByType('inbox').map(relay => relay.url))
-    );
-    if (inboxUrls.length > 0 && !publishFailed) {
-      const unsigned10050 = {
-        kind: 10050,
-        created_at: Math.floor(Date.now() / 1000),
-        tags: inboxUrls.map(url => ['relay', url]),
-        content: '',
-        pubkey: user.pubkey,
-      };
-      const signed10050 = await auth.signEvent(unsigned10050);
-      try {
-        acked10050 = await transport.publishEverywhere(signed10050);
-      } catch (error) {
-        publishFailed = true;
-        console.debug('[RelayRedundancy] 10050 publish failed:', error);
-      }
-    }
+    // Same convention as src/helpers/normalizeRelayUrl (canonical form,
+    // no trailing slash) — but as a local const: relayRedundancy is
+    // infrastructure-free at module level and this is inside a function.
+    const normalize = (url: string) => url.replace(/\/+$/, '');
 
     // Which changed relays did NOT confirm their new role?
     const acked02 = new Set(Array.from(acked10002).map(normalize));
@@ -329,6 +286,109 @@ class RelayRedundancyFacade {
     });
     ToastService.show(_('Relays added and published'), 'success');
     this.evaluate();
+  }
+
+  /**
+   * Build + publish the current local identity lists (kind 10002
+   * read/write, kind 10050 inbox) via publishEverywhere. Shared by
+   * applySuggestions (apply relay changes, then publish) and
+   * republishLocalLists (publish only) — one central implementation.
+   * ACK sets = relays that ACCEPTED each event; publishFailed = full
+   * broadcast failure (e.g. timeout).
+   */
+  private async publishIdentityLists(
+    cfg: RelayConfig,
+    auth: AuthService,
+    user: { pubkey: string }
+  ): Promise<{
+    acked10002: Set<string>;
+    acked10050: Set<string>;
+    publishFailed: boolean;
+    transport: import('../transport/NostrTransport').NostrTransport;
+  }> {
+    const { NostrTransport } = await import('../transport/NostrTransport');
+    const transport = NostrTransport.getInstance();
+    const relayInfos = cfg.getAllRelays();
+    const { RelayListOrchestrator } = await import(
+      '../orchestration/RelayListOrchestrator'
+    );
+    const unsigned10002 = {
+      kind: 10002,
+      created_at: Math.floor(Date.now() / 1000),
+      tags: RelayListOrchestrator.relayInfosToTags(relayInfos),
+      content: '',
+      pubkey: user.pubkey,
+    };
+    const signed10002 = await auth.signEvent(unsigned10002);
+
+    let acked10002 = new Set<string>();
+    let acked10050 = new Set<string>();
+    let publishFailed = false;
+    try {
+      acked10002 = await transport.publishEverywhere(signed10002);
+    } catch (error) {
+      // Full broadcast failure (e.g. timeout) — every changed relay
+      // counts as not confirmed.
+      publishFailed = true;
+      console.debug('[RelayRedundancy] 10002 publish failed:', error);
+    }
+
+    // Kind 10050: configured inbox set.
+    const inboxUrls = Array.from(
+      new Set(cfg.getRelaysByType('inbox').map(relay => relay.url))
+    );
+    if (inboxUrls.length > 0 && !publishFailed) {
+      const unsigned10050 = {
+        kind: 10050,
+        created_at: Math.floor(Date.now() / 1000),
+        tags: inboxUrls.map(url => ['relay', url]),
+        content: '',
+        pubkey: user.pubkey,
+      };
+      const signed10050 = await auth.signEvent(unsigned10050);
+      try {
+        acked10050 = await transport.publishEverywhere(signed10050);
+      } catch (error) {
+        publishFailed = true;
+        console.debug('[RelayRedundancy] 10050 publish failed:', error);
+      }
+    }
+    return { acked10002, acked10050, publishFailed, transport };
+  }
+
+  /**
+   * Republish the current local lists (10002 + 10050) WITHOUT relay
+   * changes — the formal guard's fix for a thin PUBLISHED list whose
+   * local set already meets the minimum (e.g. a stale 10050 published
+   * from another device with a smaller list; 2026-12-09 user report).
+   */
+  async republishLocalLists(): Promise<void> {
+    if (!RELAY_REDUNDANCY_ENABLED) return;
+    const cfg = RelayConfig.getInstance();
+    const auth = AuthService.getInstance();
+    const user = auth.getCurrentUser();
+    if (!user) throw new Error(_('Please log in first'));
+    const { acked10002, publishFailed } = await this.publishIdentityLists(
+      cfg,
+      auth,
+      user
+    );
+    if (publishFailed || acked10002.size === 0) {
+      throw new Error(_('Publishing the relay lists failed'));
+    }
+    // The network now serves the freshly published lists — the guard's
+    // published counts must reflect that or the next evaluation
+    // re-prompts on the stale numbers.
+    cfg.markLocalListsPublished(
+      cfg.getWriteRelays().length,
+      cfg.getRelaysByType('inbox').length
+    );
+    decline.clearDecline();
+    this.resetEmitDedup();
+    diagLog('relays', 'Local relay lists republished', {
+      acked10002: Array.from(acked10002),
+    });
+    ToastService.show(_('Relay lists republished'), 'success');
   }
 
   private async republishEssentialsTo(
@@ -456,6 +516,17 @@ class RelayRedundancyFacade {
       publishedInboxCount: currentInbox ?? 0,
       suggestions,
       ...(this.lastFailure ? { retryAfterFailure: true } : {}),
+      // Republish case: the local set already meets the minimum on BOTH
+      // guarded roles, yet computeSuggestions found nothing to change —
+      // only the PUBLISHED copy is thin (e.g. published from another
+      // device with a smaller list). The fix is republishing the
+      // unchanged local lists, never the "no suggestion" dead end
+      // (2026-12-09 user report).
+      ...(suggestions.length === 0 &&
+      ((issues.writeIssue && configWriteCount >= RELAY_REDUNDANCY_MIN) ||
+        (issues.inboxIssue && configInboxCount >= RELAY_REDUNDANCY_MIN))
+        ? { republishOnly: true }
+        : {}),
     };
     this.lastFailure = false;
 
@@ -471,6 +542,7 @@ class RelayRedundancyFacade {
       payload.publishedInboxCount,
       payload.suggestions.map(suggestion => [suggestion.url, suggestion.kind]),
       payload.retryAfterFailure === true,
+      payload.republishOnly === true,
     ]);
     if (signature === this.lastSignature) return;
     this.lastSignature = signature;
@@ -733,6 +805,7 @@ class RelayRedundancyFacade {
         reachableWriteCount: evaluation.reachableWriteCount,
         reachableInboxCount: evaluation.reachableInboxCount,
         suggestions,
+        unreachable: collectUnreachableGuarded(configured, reachable),
       },
       `add:${current.write}:${current.inbox}:${suggestions
         .map(suggestion => suggestion.url)
@@ -817,6 +890,12 @@ export function applySuggestions(
   suggestions: RelayRedundancySuggestion[]
 ): Promise<void> {
   return facade.applySuggestions(suggestions);
+}
+
+/** Modal "Republish" — publish the unchanged local lists (thin published
+ *  copy whose local set already meets the minimum). */
+export function republishLocalLists(): Promise<void> {
+  return facade.republishLocalLists();
 }
 
 /** Wizard/Settings gates ask the facade, never the flag (§3.4). */

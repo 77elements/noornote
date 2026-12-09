@@ -49,6 +49,8 @@ const ENSURE_LOADED_ALLOWLIST: Readonly<Record<string, string>> = {
 
 /** Files allowed to call `setInterval(` with a one-line rationale. */
 const INTERVAL_ALLOWLIST: Readonly<Record<string, string>> = {
+  "src/services/SoundEventsService.ts":
+    "Sound-events drone poll (8 s) — only while the sidebar sound toggle is ON (docs/todos/sound-events.md)",
   "src/main.ts": "App boot timers (sync list, interface switch observer)",
   "src/services/DiagnosticLogger.ts":
     "Log flush/rotation (local IndexedDB ring) — the monitor layer itself",

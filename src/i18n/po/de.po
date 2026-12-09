@@ -1,4 +1,3 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: NoorNote\n"
@@ -53,20 +52,21 @@ msgid ""
 "stored on Nostr relays, not on your device or our servers. NoorNote simply "
 "connects to these relays to read and publish your content."
 msgstr ""
-"Alle Inhalte, die du erstellst (Notizen, Artikel, Profilinformationen etc.),"
-" werden auf Nostr-Relays gespeichert - nicht auf deinem Gerät oder unseren "
-"Servern. NoorNote verbindet sich lediglich mit diesen Relays, um deine "
-"Inhalte zu lesen und zu veröffentlichen."
+"Alle Inhalte, die du erstellst (Notizen, Artikel, Profilinformationen "
+"etc.), werden auf Nostr-Relays gespeichert - nicht auf deinem Gerät oder "
+"unseren Servern. NoorNote verbindet sich lediglich mit diesen Relays, um "
+"deine Inhalte zu lesen und zu veröffentlichen."
 
 #: src/components/views/AboutView.ts:194
 msgid ""
 "All user data remains in your browser and can be cleared at any time via "
 "your browser settings."
 msgstr ""
-"Alle Nutzerdaten verbleiben in deinem Browser und lassen sich jederzeit über"
-" deine Browsereinstellungen löschen."
+"Alle Nutzerdaten verbleiben in deinem Browser und lassen sich jederzeit "
+"über deine Browsereinstellungen löschen."
 
-#: src/components/views/AboutView.ts:175 src/components/views/AboutView.ts:190
+#: src/components/views/AboutView.ts:175
+#: src/components/views/AboutView.ts:190
 #: src/components/views/AboutView.ts:205
 msgid "Cache:"
 msgstr "Cache:"
@@ -87,7 +87,8 @@ msgstr "Verbindungen zu Nostr-Relays"
 msgid "Credits"
 msgstr "Danksagungen"
 
-#: src/components/views/AboutView.ts:169 src/components/views/AboutView.ts:184
+#: src/components/views/AboutView.ts:169
+#: src/components/views/AboutView.ts:184
 msgid "Data Storage"
 msgstr "Datenspeicherung"
 
@@ -107,7 +108,8 @@ msgstr "Engagieren Sie mich"
 msgid "Imprint"
 msgstr "Impressum"
 
-#: src/components/views/AboutView.ts:174 src/components/views/AboutView.ts:189
+#: src/components/views/AboutView.ts:174
+#: src/components/views/AboutView.ts:189
 #: src/components/views/AboutView.ts:204
 msgid "Key Storage:"
 msgstr "Schlüsselspeicher:"
@@ -150,13 +152,13 @@ msgstr "NoorNote v%s"
 
 #: src/components/views/AboutView.ts:104
 msgid ""
-"Nostr relays are operated by third parties. When connecting, your IP address"
-" may be logged by the relay operators. The choice of relays is yours and can"
-" be configured in the settings."
+"Nostr relays are operated by third parties. When connecting, your IP "
+"address may be logged by the relay operators. The choice of relays is yours "
+"and can be configured in the settings."
 msgstr ""
-"Nostr-Relays werden von Dritten betrieben. Beim Verbinden kann deine IP-"
-"Adresse von den Relay-Betreibern protokolliert werden. Die Wahl der Relays "
-"liegt bei dir und lässt sich in den Einstellungen konfigurieren."
+"Nostr-Relays werden von Dritten betrieben. Beim Verbinden kann deine "
+"IP-Adresse von den Relay-Betreibern protokolliert werden. Die Wahl der "
+"Relays liegt bei dir und lässt sich in den Einstellungen konfigurieren."
 
 #: src/components/views/AboutView.ts:237
 msgid "Other Third-Party Connections"
@@ -164,14 +166,15 @@ msgstr "Weitere Verbindungen zu Drittanbietern"
 
 #: src/components/views/AboutView.ts:191
 msgid ""
-"Our web host serves the static application bundle. We do not store, process,"
-" or have access to any user data on the server itself."
+"Our web host serves the static application bundle. We do not store, "
+"process, or have access to any user data on the server itself."
 msgstr ""
 "Unser Webhost liefert lediglich das statische Anwendungspaket aus. Wir "
 "speichern, verarbeiten oder haben Zugriff auf keinerlei Nutzerdaten auf dem "
 "Server selbst."
 
-#: src/components/views/AboutView.ts:216 src/components/views/AboutView.ts:90
+#: src/components/views/AboutView.ts:216
+#: src/components/views/AboutView.ts:90
 msgid "Privacy Policy"
 msgstr "Datenschutzerklärung"
 
@@ -219,7 +222,8 @@ msgstr "Version"
 msgid "We have no access to this data."
 msgstr "Wir haben keinen Zugriff auf diese Daten."
 
-#: src/components/views/AboutView.ts:178 src/components/views/AboutView.ts:194
+#: src/components/views/AboutView.ts:178
+#: src/components/views/AboutView.ts:194
 msgid "We have no access to your data."
 msgstr "Wir haben keinen Zugriff auf deine Daten."
 
@@ -235,9 +239,9 @@ msgid ""
 "image host."
 msgstr ""
 "Beim Laden von in Notizen eingebetteten Bildern kann NoorNote die Anfrage "
-"über einen von uns betriebenen Proxy unter %s leiten, um CORS-Beschränkungen"
-" des ursprünglichen Bild-Hosts zu umgehen. Der Proxy leitet deine Anfrage an"
-" den Drittanbieter-Bild-Host weiter."
+"über einen von uns betriebenen Proxy unter %s leiten, um "
+"CORS-Beschränkungen des ursprünglichen Bild-Hosts zu umgehen. Der Proxy "
+"leitet deine Anfrage an den Drittanbieter-Bild-Host weiter."
 
 #: src/components/views/AboutView.ts:206
 msgid "Settings are stored in the %s directory."
@@ -247,12 +251,15 @@ msgstr "Einstellungen werden im Verzeichnis %s gespeichert."
 #: src/components/settings/NotificationPrioritySection.ts:86
 #: src/components/views/ArticleTimelineView.ts:40
 #: src/components/views/ProfileView.ts:2520
-#: src/components/views/ProfileView.ts:762 src/shell/focusDomains.ts:337
+#: src/components/views/ProfileView.ts:762
+#: src/shell/focusDomains.ts:337
 msgid "Articles"
 msgstr "Artikel"
 
-#: src/addons/addonI18n.ts:18 src/addons/bookmarks/BookmarksAddonView.ts:122
-#: src/lists/bookmarks.ts:4635 src/lists/bookmarks.ts:4671
+#: src/addons/addonI18n.ts:18
+#: src/addons/bookmarks/BookmarksAddonView.ts:122
+#: src/lists/bookmarks.ts:4635
+#: src/lists/bookmarks.ts:4671
 #: src/shell/focusDomains.ts:474
 msgid "Bookmarks"
 msgstr "Lesezeichen"
@@ -266,7 +273,8 @@ msgstr "Cache"
 msgid "Edit tribes"
 msgstr "Tribes bearbeiten"
 
-#: src/shell/focusLogPanel.ts:31 src/shell/focusLogPanel.ts:57
+#: src/shell/focusLogPanel.ts:31
+#: src/shell/focusLogPanel.ts:57
 msgid "Export DiagLogs"
 msgstr "DiagLogs exportieren"
 
@@ -283,12 +291,14 @@ msgstr "Key-Signer"
 msgid "Last notes per follow"
 msgstr "Neueste Notizen pro Follow"
 
-#: src/shell/focusDomains.ts:357 src/shell/focusMediaSurface.ts:38
+#: src/shell/focusDomains.ts:357
+#: src/shell/focusMediaSurface.ts:38
 #: src/shell/focusSettings.ts:897
 msgid "Media"
 msgstr "Medien"
 
-#: src/shell/focusDomains.ts:463 src/shell/focusMutesSurface.ts:25
+#: src/shell/focusDomains.ts:463
+#: src/shell/focusMutesSurface.ts:25
 msgid "Muted"
 msgstr "Stummgeschaltet"
 
@@ -304,8 +314,10 @@ msgstr "Bitte melde dich an, um die Timeline zu sehen"
 msgid "Relays"
 msgstr "Relays"
 
-#: src/shell/focusStage.ts:3725 src/shell/focusStage.ts:3733
-#: src/shell/focusStage.ts:611 src/shell/focusStage.ts:622
+#: src/shell/focusStage.ts:3726
+#: src/shell/focusStage.ts:3734
+#: src/shell/focusStage.ts:612
+#: src/shell/focusStage.ts:623
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -317,8 +329,10 @@ msgstr "Einzelner Beitrag"
 msgid "Timeline"
 msgstr "Timeline"
 
-#: src/addons/addonI18n.ts:20 src/lists/tribes.ts:2373
-#: src/lists/tribes.ts:2390 src/shell/focusDomains.ts:485
+#: src/addons/addonI18n.ts:20
+#: src/lists/tribes.ts:2373
+#: src/lists/tribes.ts:2390
+#: src/shell/focusDomains.ts:485
 msgid "Tribes"
 msgstr "Tribes"
 
@@ -357,17 +371,24 @@ msgstr "Tribes"
 #: src/components/views/NewMessageView.ts:78
 #: src/components/views/ProfileBookingView.ts:326
 #: src/components/views/ProfileBookingView.ts:497
-#: src/components/views/ProfileView.ts:1424 src/helpers/datePickerModal.ts:188
-#: src/helpers/datePickerModal.ts:329 src/helpers/datePickerModal.ts:90
-#: src/lists/bookmarks.ts:3932 src/lists/bookmarks.ts:4108
-#: src/lists/tribes.ts:2736 src/lists/tribes.ts:2933
-#: src/services/AuthService.ts:840 src/services/ModalService.ts:191
-#: src/services/ModalService.ts:246 src/services/ModalService.ts:259
+#: src/components/views/ProfileView.ts:1424
+#: src/helpers/datePickerModal.ts:188
+#: src/helpers/datePickerModal.ts:329
+#: src/helpers/datePickerModal.ts:90
+#: src/lists/bookmarks.ts:3932
+#: src/lists/bookmarks.ts:4108
+#: src/lists/tribes.ts:2736
+#: src/lists/tribes.ts:2933
+#: src/services/AuthService.ts:840
+#: src/services/ModalService.ts:191
+#: src/services/ModalService.ts:246
+#: src/services/ModalService.ts:259
 msgid "Cancel"
 msgstr "Abbrechen"
 
 #: src/components/views/ProfileBookingView.ts:320
-#: src/helpers/datePickerModal.ts:71 src/services/ModalService.ts:190
+#: src/helpers/datePickerModal.ts:71
+#: src/services/ModalService.ts:190
 msgid "Confirm"
 msgstr "Bestätigen"
 
@@ -385,7 +406,8 @@ msgid "Download"
 msgstr "Download"
 
 #: src/components/modals/EditFolderModal.ts:56
-#: src/components/modals/NewFolderModal.ts:53 src/lists/bookmarks.ts:3924
+#: src/components/modals/NewFolderModal.ts:53
+#: src/lists/bookmarks.ts:3924
 msgid "Enter folder name..."
 msgstr "Ordnernamen eingeben…"
 
@@ -429,8 +451,9 @@ msgstr "Ordner umbenennen"
 #: src/addons/note-taking/NoteEditorModal.ts:93
 #: src/components/modals/EditFolderModal.ts:65
 #: src/components/settings/NotificationPrioritySection.ts:163
-#: src/lists/bookmarks.ts:3935 src/lists/bookmarks.ts:4111
-#: src/shell/focusStage.ts:3879
+#: src/lists/bookmarks.ts:3935
+#: src/lists/bookmarks.ts:4111
+#: src/shell/focusStage.ts:3882
 msgid "Save"
 msgstr "Speichern"
 
@@ -459,11 +482,10 @@ msgid "Update Available"
 msgstr "Update verfügbar"
 
 #: src/components/modals/UnlockNoorSignerModal.ts:55
-msgid ""
-"Your 24-hour trust session has expired. Enter your password to continue."
+msgid "Your 24-hour trust session has expired. Enter your password to continue."
 msgstr ""
-"Deine 24-Stunden-Vertrauenssitzung ist abgelaufen. Gib dein Passwort ein, um"
-" fortzufahren."
+"Deine 24-Stunden-Vertrauenssitzung ist abgelaufen. Gib dein Passwort ein, "
+"um fortzufahren."
 
 #: src/components/views/NewMessageView.ts:174
 #: src/components/views/NewMessageView.ts:177
@@ -528,8 +550,9 @@ msgid ""
 "NoorSigner will securely store your private key with password encryption. "
 "You'll use this password to unlock your account."
 msgstr ""
-"NoorSigner speichert deinen privaten Schlüssel sicher mit Passwort-"
-"Verschlüsselung. Dieses Passwort verwendest du, um dein Konto zu entsperren."
+"NoorSigner speichert deinen privaten Schlüssel sicher mit "
+"Passwort-Verschlüsselung. Dieses Passwort verwendest du, um dein Konto zu "
+"entsperren."
 
 #: src/components/modals/ImportToNoorSignerModal.ts:80
 msgid "Password (min. 8 characters)"
@@ -543,7 +566,8 @@ msgstr "Das Passwort muss mindestens 8 Zeichen lang sein"
 msgid "Passwords do not match"
 msgstr "Passwörter stimmen nicht überein"
 
-#: src/components/modals/ZapModal.ts:69 src/services/ZapService.ts:216
+#: src/components/modals/ZapModal.ts:69
+#: src/services/ZapService.ts:216
 msgid "Please connect Lightning Wallet"
 msgstr "Bitte verbinde eine Lightning-Wallet"
 
@@ -610,7 +634,8 @@ msgstr "An"
 msgid "Write your message..."
 msgstr "Schreibe deine Nachricht…"
 
-#: src/components/modals/ZapModal.ts:163 src/components/modals/ZapModal.ts:76
+#: src/components/modals/ZapModal.ts:163
+#: src/components/modals/ZapModal.ts:76
 #: src/components/ui/InteractionStatusLine.ts:369
 msgid "Zap"
 msgstr "Zap"
@@ -705,7 +730,8 @@ msgstr "Lade Mitglieder…"
 #: src/components/ui/AccountSwitcher.ts:101
 #: src/components/ui/AccountSwitcher.ts:195
 #: src/components/ui/note-features/PollRenderer.ts:73
-#: src/components/ui/ReplyIndicator.ts:49 src/components/ui/UserStatus.ts:42
+#: src/components/ui/ReplyIndicator.ts:49
+#: src/components/ui/UserStatus.ts:42
 #: src/components/views/ListingReadView.ts:130
 #: src/components/views/ProfileView.ts:574
 msgid "Loading..."
@@ -844,9 +870,12 @@ msgstr "Buchung bestätigen"
 #: src/components/views/ArticleView.ts:162
 #: src/components/views/MessagesView.ts:797
 #: src/components/views/MessagesView.ts:842
-#: src/components/views/MessagesView.ts:903 src/lists/bookmarks.ts:3631
-#: src/lists/tribes.ts:2737 src/lists/tribes.ts:3714
-#: src/services/ModalService.ts:245 src/shell/focusStage.ts:3944
+#: src/components/views/MessagesView.ts:903
+#: src/lists/bookmarks.ts:3631
+#: src/lists/tribes.ts:2737
+#: src/lists/tribes.ts:3714
+#: src/services/ModalService.ts:245
+#: src/shell/focusStage.ts:3947
 msgid "Delete"
 msgstr "Löschen"
 
@@ -906,8 +935,8 @@ msgstr "den Gastgeber"
 
 #: src/components/views/ProfileBookingView.ts:609
 msgid ""
-"The host received your booking as a private message. Add it to your calendar"
-" so you don't forget:"
+"The host received your booking as a private message. Add it to your "
+"calendar so you don't forget:"
 msgstr ""
 "Der Gastgeber hat deine Buchung als private Nachricht erhalten. Füge sie "
 "deinem Kalender hinzu, damit du sie nicht vergisst:"
@@ -930,8 +959,10 @@ msgid_plural "%s hours"
 msgstr[0] "%s Stunde"
 msgstr[1] "%s Stunden"
 
-#: src/services/dm/DMExpiration.ts:100 src/services/dm/DMExpiration.ts:101
-#: src/services/dm/DMExpiration.ts:98 src/services/dm/DMExpiration.ts:99
+#: src/services/dm/DMExpiration.ts:100
+#: src/services/dm/DMExpiration.ts:101
+#: src/services/dm/DMExpiration.ts:98
+#: src/services/dm/DMExpiration.ts:99
 msgid "%s left"
 msgstr "noch %s"
 
@@ -1038,7 +1069,8 @@ msgstr "Beschreibe deine Medien…"
 #: src/addons/feedback-board/FeedbackBoardView.ts:573
 #: src/addons/follow-packs/FollowPackManager.ts:638
 #: src/addons/nostr-majlis/DhikrModal.ts:71
-#: src/components/views/VideoEditorView.ts:186 src/lists/bookmarks.ts:3902
+#: src/components/views/VideoEditorView.ts:186
+#: src/lists/bookmarks.ts:3902
 #: src/lists/bookmarks.ts:4094
 msgid "Description"
 msgstr "Beschreibung"
@@ -1087,7 +1119,8 @@ msgid "Failed to load messages"
 msgstr "Nachrichten konnten nicht geladen werden"
 
 #: src/components/ui/NoteMenu.ts:674
-#: src/components/views/ConversationView.ts:1142 src/lists/mutes.ts:2375
+#: src/components/views/ConversationView.ts:1142
+#: src/lists/mutes.ts:2375
 msgid "Failed to mute user"
 msgstr "Nutzer konnte nicht stummgeschaltet werden"
 
@@ -1136,7 +1169,8 @@ msgid "Mark all unread"
 msgstr "Alle als ungelesen markieren"
 
 #: src/addons/follow-packs/FollowPackManager.ts:684
-#: src/components/views/VideoEditorView.ts:426 src/helpers/mediaUpload.ts:36
+#: src/components/views/VideoEditorView.ts:426
+#: src/helpers/mediaUpload.ts:36
 msgid "Media module not available"
 msgstr "Medien-Modul nicht verfügbar"
 
@@ -1147,13 +1181,13 @@ msgstr "Nachrichten-Optionen"
 
 #: src/components/search/GlobalSearchView.ts:398
 #: src/components/views/MessagesView.ts:1124
-#: src/components/views/MessagesView.ts:202 src/shell/focusDomains.ts:438
+#: src/components/views/MessagesView.ts:202
+#: src/shell/focusDomains.ts:438
 msgid "Messages"
 msgstr "Nachrichten"
 
 #: src/components/views/ConversationView.ts:759
-msgid ""
-"Messages will disappear after this time. Minimum: 1 minute, maximum: 1 year."
+msgid "Messages will disappear after this time. Minimum: 1 minute, maximum: 1 year."
 msgstr ""
 "Nachrichten verschwinden nach dieser Zeit. Minimum: 1 Minute, Maximum: 1 "
 "Jahr."
@@ -1173,7 +1207,7 @@ msgstr "Nutzer privat stummschalten"
 msgid "Mute user publicly"
 msgstr "Nutzer öffentlich stummschalten"
 
-#: src/components/relays/RelayRedundancyModal.ts:373
+#: src/components/relays/RelayRedundancyModal.ts:434
 #: src/components/views/ConversationView.ts:942
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
@@ -1212,8 +1246,8 @@ msgstr "Veröffentlichen"
 #: src/addons/follow-packs/FollowPackManager.ts:910
 #: src/addons/marketplace/ListingEditorView.ts:724
 #: src/components/onboarding/AccountSetupWizard.ts:3418
-#: src/components/relays/RelayRedundancyModal.ts:188
-#: src/components/relays/RelayRedundancyModal.ts:378
+#: src/components/relays/RelayRedundancyModal.ts:193
+#: src/components/relays/RelayRedundancyModal.ts:439
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/components/views/VideoEditorView.ts:635
 msgid "Publishing..."
@@ -1341,8 +1375,9 @@ msgstr "Artikeltitel…"
 msgid "auto-generated, change only if you know what you're doing"
 msgstr "automatisch generiert, nur ändern, wenn du weißt, was du tust"
 
-#: src/shell/focusStage.ts:1931 src/shell/focusStage.ts:2102
-#: src/shell/focusStage.ts:3520
+#: src/shell/focusStage.ts:1932
+#: src/shell/focusStage.ts:2103
+#: src/shell/focusStage.ts:3521
 msgid "Back"
 msgstr "Zurück"
 
@@ -1395,7 +1430,8 @@ msgstr "Ablenkungsfreies Schreiben (Esc zum Verlassen)"
 #: src/addons/marketplace/ListingEditorView.ts:214
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:564
 #: src/components/ui/note-rendering/EmojiPackRenderer.ts:97
-#: src/components/views/ArticleEditorView.ts:360 src/lists/bookmarks.ts:3372
+#: src/components/views/ArticleEditorView.ts:360
+#: src/lists/bookmarks.ts:3372
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -1471,8 +1507,10 @@ msgid "Save Draft"
 msgstr "Entwurf speichern"
 
 #: src/components/profile/ProfileEditor.ts:122
-#: src/components/views/ArticleEditorView.ts:1229 src/lists/bookmarks.ts:5541
-#: src/lists/follows.ts:1912 src/lists/mutes.ts:2008
+#: src/components/views/ArticleEditorView.ts:1229
+#: src/lists/bookmarks.ts:5541
+#: src/lists/follows.ts:1912
+#: src/lists/mutes.ts:2008
 msgid "Saving..."
 msgstr "Speichern…"
 
@@ -1508,8 +1546,8 @@ msgstr "Zusammenfassung"
 
 #: src/components/views/ArticleEditorView.ts:537
 msgid ""
-"Unique identifier for this article. Changing this after publishing creates a"
-" new article instead of updating."
+"Unique identifier for this article. Changing this after publishing creates "
+"a new article instead of updating."
 msgstr ""
 "Eindeutiger Bezeichner für diesen Artikel. Eine Änderung nach der "
 "Veröffentlichung erzeugt einen neuen Artikel statt zu aktualisieren."
@@ -1537,10 +1575,11 @@ msgstr "Schreibe deinen Artikel in Markdown…"
 msgid "You have unsaved changes. Discard them?"
 msgstr "Du hast ungespeicherte Änderungen. Verwerfen?"
 
-#: src/components/views/ProfileView.ts:1523 src/lists/follows.ts:2379
+#: src/components/views/ProfileView.ts:1523
+#: src/lists/follows.ts:2379
 msgid ""
-"⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads your"
-" follow list can see it."
+"⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads "
+"your follow list can see it."
 msgstr ""
 "⚠️ Öffentliches Label, in deiner Kontaktliste gespeichert (NIP-02). Jeder, "
 "der deine Folgeliste liest, kann es sehen."
@@ -1554,9 +1593,11 @@ msgstr "Artikel-Alarme"
 msgid "Award Badge"
 msgstr "Abzeichen verleihen"
 
-#: src/addons/addonI18n.ts:44 src/addons/badges/BadgesView.ts:41
+#: src/addons/addonI18n.ts:44
+#: src/addons/badges/BadgesView.ts:41
 #: src/components/views/ProfileView.ts:2426
-#: src/components/views/ProfileView.ts:768 src/shell/focusDomains.ts:761
+#: src/components/views/ProfileView.ts:768
+#: src/shell/focusDomains.ts:761
 msgid "Badges"
 msgstr "Abzeichen"
 
@@ -1564,10 +1605,12 @@ msgstr "Abzeichen"
 msgid "by"
 msgstr "von"
 
-#: src/addons/addonI18n.ts:58 src/addons/calendar/CalendarAddonView.ts:53
+#: src/addons/addonI18n.ts:58
+#: src/addons/calendar/CalendarAddonView.ts:53
 #: src/components/ui/note-rendering/CalendarEventCardRenderer.ts:206
 #: src/components/views/ProfileView.ts:2361
-#: src/components/views/ProfileView.ts:767 src/shell/focusDomains.ts:695
+#: src/components/views/ProfileView.ts:767
+#: src/shell/focusDomains.ts:695
 msgid "Calendar"
 msgstr "Kalender"
 
@@ -1584,11 +1627,13 @@ msgstr "Kopiert!"
 msgid "Copy npub"
 msgstr "npub kopieren"
 
-#: src/components/views/ProfileView.ts:1527 src/lists/follows.ts:2383
+#: src/components/views/ProfileView.ts:1527
+#: src/lists/follows.ts:2383
 msgid "e.g. Bob from work"
 msgstr "z. B. Bob aus der Arbeit"
 
-#: src/components/views/ProfileView.ts:1567 src/lists/follows.ts:2339
+#: src/components/views/ProfileView.ts:1567
+#: src/lists/follows.ts:2339
 #: src/lists/follows.ts:2421
 msgid "Edit private note"
 msgstr "Private Notiz bearbeiten"
@@ -1618,8 +1663,7 @@ msgstr "Folgt dir"
 
 #: src/components/views/ProfileView.ts:995
 msgid "Get notified when this user posts a new article"
-msgstr ""
-"Benachrichtigen, wenn dieser Benutzer einen neuen Artikel veröffentlicht"
+msgstr "Benachrichtigen, wenn dieser Benutzer einen neuen Artikel veröffentlicht"
 
 #: src/components/qrcode/QRCodeModal.ts:152
 #: src/components/qrcode/QRCodeModal.ts:181
@@ -1646,13 +1690,11 @@ msgstr "Lade Websites…"
 
 #: src/components/views/ProfileView.ts:1400
 msgid "No badges created yet. Create one in Addons → Badges."
-msgstr ""
-"Noch keine Abzeichen erstellt. Erstelle eines unter Addons → Abzeichen."
+msgstr "Noch keine Abzeichen erstellt. Erstelle eines unter Addons → Abzeichen."
 
 #: src/components/views/ProfileView.ts:1730
 msgid "No tribes found. Create a tribe first in the Tribe view."
-msgstr ""
-"Keine Tribes gefunden. Erstelle zuerst einen Tribe in der Tribe-Ansicht."
+msgstr "Keine Tribes gefunden. Erstelle zuerst einen Tribe in der Tribe-Ansicht."
 
 #: src/components/views/ProfileView.ts:761
 #: src/components/views/ProfileView.ts:780
@@ -1660,8 +1702,7 @@ msgid "Notes"
 msgstr "Notizen"
 
 #: src/components/views/ProfileView.ts:1026
-msgid ""
-"Only suppresses notifications from this user's interactions with your notes"
+msgid "Only suppresses notifications from this user's interactions with your notes"
 msgstr ""
 "Unterdrückt nur Benachrichtigungen über Interaktionen dieses Users mit "
 "deinen Notizen"
@@ -1683,7 +1724,8 @@ msgstr "Suche fehlgeschlagen: %s"
 msgid "Send message"
 msgstr "Nachricht senden"
 
-#: src/components/views/ProfileView.ts:1522 src/lists/follows.ts:2378
+#: src/components/views/ProfileView.ts:1522
+#: src/lists/follows.ts:2378
 msgid "Set Petname"
 msgstr "Petname festlegen"
 
@@ -1691,14 +1733,14 @@ msgstr "Petname festlegen"
 msgid "Set status…"
 msgstr "Status setzen…"
 
-#: src/components/views/ProfileView.ts:1004 src/shell/focusSettings.ts:173
+#: src/components/views/ProfileView.ts:1004
+#: src/shell/focusSettings.ts:173
 msgid "Show reactions"
 msgstr "Reaktionen anzeigen"
 
 #: src/components/views/ProfileView.ts:1002
 msgid "Show this user's reactions (likes) as entries in your timeline"
-msgstr ""
-"Reaktionen (Likes) dieses Users als Einträge in deiner Timeline anzeigen"
+msgstr "Reaktionen (Likes) dieses Users als Einträge in deiner Timeline anzeigen"
 
 #: src/components/views/ProfileView.ts:1025
 #: src/components/views/ProfileView.ts:1196
@@ -1727,7 +1769,8 @@ msgstr "Zu Lesezeichen hinzugefügt"
 msgid "Added to private bookmarks"
 msgstr "Zu privaten Lesezeichen hinzugefügt"
 
-#: src/addons/addonI18n.ts:54 src/addons/analytics/AnalyticsAddonView.ts:305
+#: src/addons/addonI18n.ts:54
+#: src/addons/analytics/AnalyticsAddonView.ts:305
 #: src/components/analytics/AnalyticsModal.ts:50
 #: src/components/ui/InteractionStatusLine.ts:331
 #: src/shell/focusDomains.ts:781
@@ -1739,7 +1782,8 @@ msgid "Article notifications disabled"
 msgstr "Artikel-Benachrichtigungen deaktiviert"
 
 #: src/components/ui/InteractionStatusLine.ts:338
-#: src/components/ui/NoteMenu.ts:179 src/lists/bookmarks.ts:4660
+#: src/components/ui/NoteMenu.ts:179
+#: src/lists/bookmarks.ts:4660
 msgid "Bookmark"
 msgstr "Lesezeichen"
 
@@ -1752,10 +1796,13 @@ msgstr "Lesezeichen"
 #: src/components/post/PostEditorToolbar.ts:56
 #: src/components/qrcode/QRCodeModal.ts:35
 #: src/components/raw-event/RawEventModal.ts:72
-#: src/components/ui/ImageViewer.ts:228 src/components/ui/NoteMenu.ts:547
-#: src/components/views/ProfileView.ts:2471 src/lists/follows-extended.ts:498
-#: src/services/ToastService.ts:218 src/shell/focusStage.ts:3133
-#: src/shell/focusStage.ts:3557
+#: src/components/ui/ImageViewer.ts:228
+#: src/components/ui/NoteMenu.ts:547
+#: src/components/views/ProfileView.ts:2471
+#: src/lists/follows-extended.ts:498
+#: src/services/ToastService.ts:218
+#: src/shell/focusStage.ts:3134
+#: src/shell/focusStage.ts:3558
 msgid "Close"
 msgstr "Schließen"
 
@@ -1764,7 +1811,8 @@ msgstr "Schließen"
 msgid "Copy event ID"
 msgstr "Event-ID kopieren"
 
-#: src/addons/calendar/BookingManager.ts:344 src/components/ui/NoteMenu.ts:540
+#: src/addons/calendar/BookingManager.ts:344
+#: src/components/ui/NoteMenu.ts:540
 msgid "Copy link"
 msgstr "Link kopieren"
 
@@ -1786,7 +1834,8 @@ msgstr "Editor konnte nicht geöffnet werden"
 
 #: src/addons/marketplace/ListingView.ts:318
 #: src/components/ui/InteractionStatusLine.ts:632
-#: src/components/ui/NoteMenu.ts:802 src/lists/bookmarks.ts:5028
+#: src/components/ui/NoteMenu.ts:802
+#: src/lists/bookmarks.ts:5028
 msgid "Failed to update bookmark"
 msgstr "Lesezeichen konnte nicht aktualisiert werden"
 
@@ -1874,7 +1923,8 @@ msgstr "Aus privaten Lesezeichen entfernt"
 #: src/components/ui/InteractionStatusLine.ts:364
 #: src/components/views/ConversationView.ts:1304
 #: src/components/views/NewNoteView.ts:1267
-#: src/components/views/NewNoteView.ts:1283 src/services/PostService.ts:540
+#: src/components/views/NewNoteView.ts:1283
+#: src/services/PostService.ts:540
 msgid "Reply"
 msgstr "Antworten"
 
@@ -1896,11 +1946,13 @@ msgstr "Repost"
 msgid "Select a tribe to add this author to:"
 msgstr "Wähle einen Tribe, zu dem dieser Autor hinzugefügt werden soll:"
 
-#: src/components/ui/NoteMenu.ts:269 src/components/ui/NoteMenu.ts:526
+#: src/components/ui/NoteMenu.ts:269
+#: src/components/ui/NoteMenu.ts:526
 msgid "Share article"
 msgstr "Artikel teilen"
 
-#: src/components/ui/NoteMenu.ts:269 src/components/ui/NoteMenu.ts:526
+#: src/components/ui/NoteMenu.ts:269
+#: src/components/ui/NoteMenu.ts:526
 msgid "Share Note"
 msgstr "Notiz teilen"
 
@@ -1917,7 +1969,8 @@ msgstr "Dieser Nutzer hat kein Lightning-Wallet konfiguriert"
 msgid "Thread muted"
 msgstr "Thread stummgeschaltet"
 
-#: src/components/ui/NoteMenu.ts:697 src/lists/mutes.ts:1715
+#: src/components/ui/NoteMenu.ts:697
+#: src/lists/mutes.ts:1715
 #: src/lists/mutes.ts:2229
 msgid "Thread unmuted"
 msgstr "Thread-Stummschaltung aufgehoben"
@@ -1987,8 +2040,10 @@ msgstr "Zu deinem Kalender hinzugefügt"
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:127
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:44
 #: src/components/ui/ThreadContextIndicator.ts:176
-#: src/components/ui/UserStatus.ts:104 src/components/ui/UserStatus.ts:92
-#: src/components/user-search/userSearchRows.ts:17 src/lists/bookmarks.ts:3265
+#: src/components/ui/UserStatus.ts:104
+#: src/components/ui/UserStatus.ts:92
+#: src/components/user-search/userSearchRows.ts:17
+#: src/lists/bookmarks.ts:3265
 #: src/lists/bookmarks.ts:3464
 msgid "Anonymous"
 msgstr "Anonym"
@@ -2135,7 +2190,8 @@ msgstr "Schriftgröße vergrößern"
 msgid "Invalid repost (no event reference)"
 msgstr "Ungültiger Repost (keine Event-Referenz)"
 
-#: src/components/ui/ThreadContextIndicator.ts:230 src/lists/bookmarks.ts:3327
+#: src/components/ui/ThreadContextIndicator.ts:230
+#: src/lists/bookmarks.ts:3327
 msgid "Listing"
 msgstr "Listing"
 
@@ -2153,7 +2209,8 @@ msgstr "Repostete Notiz wird geladen…"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:277
 #: src/addons/analytics/AnalyticsAddonView.ts:378
-#: src/addons/badges/BadgesView.ts:323 src/addons/badges/BadgesView.ts:71
+#: src/addons/badges/BadgesView.ts:323
+#: src/addons/badges/BadgesView.ts:71
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1110
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:830
 #: src/components/settings/RelaySettingsSection.ts:474
@@ -2166,7 +2223,8 @@ msgstr "Lädt…"
 #: src/addons/marketplace/MarketplaceTimelineInjector.ts:212
 #: src/components/ui/note-rendering/ListingRenderer.ts:62
 #: src/components/ui/note-rendering/QuotedNoteRenderer.ts:1588
-#: src/shell/focusDomains.ts:392 src/shell/focusMarketplaceSurface.ts:37
+#: src/shell/focusDomains.ts:392
+#: src/shell/focusMarketplaceSurface.ts:37
 msgid "Marketplace"
 msgstr "Marktplatz"
 
@@ -2551,8 +2609,7 @@ msgid "Armada"
 msgstr "Armada"
 
 #: src/components/settings/KeySignerSection.ts:62
-msgid ""
-"Automatically start NoorSigner key signer when you log in to your computer."
+msgid "Automatically start NoorSigner key signer when you log in to your computer."
 msgstr ""
 "Startet den NoorSigner-Key-Signer automatisch, wenn du dich an deinem "
 "Computer anmeldest."
@@ -2612,8 +2669,7 @@ msgstr "Tabellen leeren"
 
 #: src/components/settings/CacheSettingsSection.ts:157
 msgid "Configure NDK cache sizes. Changes require app reload to take effect."
-msgstr ""
-"NDK-Cache-Größen konfigurieren. Änderungen erfordern einen App-Neustart."
+msgstr "NDK-Cache-Größen konfigurieren. Änderungen erfordern einen App-Neustart."
 
 #: src/components/settings/NWCSettingsSection.ts:179
 #: src/components/settings/NWCSettingsSection.ts:326
@@ -2621,8 +2677,7 @@ msgid "Connect Wallet"
 msgstr "Wallet verbinden"
 
 #: src/components/settings/NWCSettingsSection.ts:176
-msgid ""
-"Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps."
+msgid "Connect your Lightning wallet via Nostr Wallet Connect (NWC) to send zaps."
 msgstr ""
 "Verbinde deine Lightning-Wallet über Nostr Wallet Connect (NWC), um Zaps zu "
 "senden."
@@ -2645,8 +2700,8 @@ msgstr "Alle Lesezeichen-Daten löschen (Einträge und Ordner)."
 
 #: src/components/settings/ListSettingsSection.ts:163
 msgid ""
-"Delete all tribe data (folders and members). Use if tribe tabs are broken or"
-" you can't delete a tribe."
+"Delete all tribe data (folders and members). Use if tribe tabs are broken "
+"or you can't delete a tribe."
 msgstr ""
 "Alle Tribe-Daten löschen (Ordner und Mitglieder). Nutzen, falls Tribe-Tabs "
 "kaputt sind oder du einen Tribe nicht löschen kannst."
@@ -2709,7 +2764,8 @@ msgstr "Events"
 
 #: src/components/settings/MarketplaceSettingsSection.ts:100
 #: src/components/settings/MarketplaceSettingsSection.ts:152
-#: src/shell/focusSettings.ts:732 src/shell/focusSettings.ts:803
+#: src/shell/focusSettings.ts:732
+#: src/shell/focusSettings.ts:803
 msgid "Every 60 seconds"
 msgstr "Alle 60 Sekunden"
 
@@ -2792,8 +2848,8 @@ msgid ""
 "If you synced to relays before: Go to List Settings → Manual Mode → \"Sync "
 "from relays\""
 msgstr ""
-"Falls du schon zu Relays synchronisiert hast: Gehe zu Listen-Einstellungen →"
-" Manueller Modus → „Von Relays synchronisieren“"
+"Falls du schon zu Relays synchronisiert hast: Gehe zu Listen-Einstellungen "
+"→ Manueller Modus → „Von Relays synchronisieren“"
 
 #: src/components/settings/CacheSettingsSection.ts:248
 msgid "Invalid notifications cache size (10-1000)"
@@ -2938,8 +2994,10 @@ msgid "NIP-05 Cache Size"
 msgstr "NIP-05-Cache-Größe"
 
 #: src/components/settings/RelaySettingsSection.ts:347
-#: src/services/LiveChatService.ts:67 src/services/ReactionService.ts:186
-#: src/services/ReportService.ts:152 src/services/RepostService.ts:142
+#: src/services/LiveChatService.ts:67
+#: src/services/ReactionService.ts:186
+#: src/services/ReportService.ts:152
+#: src/services/RepostService.ts:142
 #: src/services/RepostService.ts:256
 msgid "No relays configured"
 msgstr "Keine Relays konfiguriert"
@@ -2947,8 +3005,8 @@ msgstr "Keine Relays konfiguriert"
 #: src/components/settings/ListSettingsSection.ts:145
 msgid ""
 "NoorNote syncs automatically: changes are saved to a local backup "
-"immediately, then published to relays. On startup it restores from backup or"
-" relays if needed."
+"immediately, then published to relays. On startup it restores from backup "
+"or relays if needed."
 msgstr ""
 "NoorNote synchronisiert automatisch: Änderungen werden sofort in einem "
 "lokalen Backup gespeichert und dann zu Relays veröffentlicht. Beim Start "
@@ -3037,12 +3095,12 @@ msgstr "Private %s aktiviert"
 #: src/shell/focusSettings.ts:548
 msgid ""
 "Private bookmarks (NIP-51) allow you to bookmark notes without publicly "
-"revealing what you bookmarked. Your bookmarks are encrypted and only you can"
-" see them."
+"revealing what you bookmarked. Your bookmarks are encrypted and only you "
+"can see them."
 msgstr ""
-"Private Bookmarks (NIP-51) erlauben dir, Notes zu markieren, ohne öffentlich"
-" preiszugeben, was du markierst. Deine Bookmarks sind verschlüsselt und nur "
-"für dich sichtbar."
+"Private Bookmarks (NIP-51) erlauben dir, Notes zu markieren, ohne "
+"öffentlich preiszugeben, was du markierst. Deine Bookmarks sind "
+"verschlüsselt und nur für dich sichtbar."
 
 #: src/components/settings/MarketplaceSettingsSection.ts:69
 #: src/shell/focusSettings.ts:773
@@ -3234,9 +3292,9 @@ msgstr "Signaturen im Cache speichern (erhöht den Speicherbedarf)."
 
 #: src/components/settings/ListSettingsSection.ts:79
 msgid ""
-"Switch between Easy Mode (automatic sync) and Manual Mode (action buttons in"
-" every list to control sync from/to relays and local backups). Also unlocks "
-"the Danger Zone for resetting corrupted list data."
+"Switch between Easy Mode (automatic sync) and Manual Mode (action buttons "
+"in every list to control sync from/to relays and local backups). Also "
+"unlocks the Danger Zone for resetting corrupted list data."
 msgstr ""
 "Zwischen dem Einfachen Modus (automatische Synchronisation) und dem "
 "Manuellen Modus wechseln (Aktions-Buttons in jeder Liste zur Steuerung von "
@@ -3253,8 +3311,8 @@ msgstr "Komme dann zurück und setze zurück"
 
 #: src/components/settings/ListSettingsSection.ts:156
 msgid ""
-"These actions are irreversible and will result in data loss. Only use if you"
-" have corrupted data that prevents normal operation."
+"These actions are irreversible and will result in data loss. Only use if "
+"you have corrupted data that prevents normal operation."
 msgstr ""
 "Diese Aktionen sind unwiderruflich und führen zu Datenverlust. Nur "
 "verwenden, wenn beschädigte Daten den Normalbetrieb verhindern."
@@ -3282,13 +3340,11 @@ msgstr "Dies leert alle sicheren Cache-Tabellen und lädt die App neu."
 
 #: src/components/settings/ListSettingsSection.ts:265
 msgid "This will delete <strong>all your bookmark data</strong> including:"
-msgstr ""
-"Dies löscht <strong>alle deine Lesezeichen-Daten</strong>, einschließlich:"
+msgstr "Dies löscht <strong>alle deine Lesezeichen-Daten</strong>, einschließlich:"
 
 #: src/components/settings/ListSettingsSection.ts:314
 msgid "This will delete <strong>all your follows</strong> from local storage."
-msgstr ""
-"Dies löscht <strong>alle deine Folger</strong> aus dem lokalen Speicher."
+msgstr "Dies löscht <strong>alle deine Folger</strong> aus dem lokalen Speicher."
 
 #: src/components/settings/ListSettingsSection.ts:246
 msgid "This will delete <strong>all your tribe data</strong> including:"
@@ -3296,8 +3352,7 @@ msgstr "Dies löscht <strong>alle deine Tribe-Daten</strong>, einschließlich:"
 
 #: src/components/settings/ListSettingsSection.ts:284
 msgid "This will delete <strong>your entire mute list</strong> including:"
-msgstr ""
-"Dies löscht <strong>deine gesamte Stummschaltliste</strong>, einschließlich:"
+msgstr "Dies löscht <strong>deine gesamte Stummschaltliste</strong>, einschließlich:"
 
 #: src/components/settings/NotificationPrioritySection.ts:77
 msgid "Thread Replies"
@@ -3351,8 +3406,7 @@ msgstr "Schreiben"
 
 #: src/components/settings/RelaySettingsSection.ts:727
 msgid "You need at least one read-relay and one write-relay configured."
-msgstr ""
-"Mindestens ein Lese-Relay und ein Schreib-Relay müssen konfiguriert sein."
+msgstr "Mindestens ein Lese-Relay und ein Schreib-Relay müssen konfiguriert sein."
 
 #: src/components/settings/ListSettingsSection.ts:304
 msgid "Your follow list is critical!"
@@ -3376,23 +3430,22 @@ msgid "Zapper Cache Size"
 msgstr "Zapper-Cache-Größe"
 
 #: src/components/onboarding/OnboardingComponent.ts:199
-msgid ""
-"<strong>Censorship-resistant</strong>, no central authority can silence you"
+msgid "<strong>Censorship-resistant</strong>, no central authority can silence you"
 msgstr ""
 "<strong>Zensurresistent</strong> - keine zentrale Stelle kann dich zum "
 "Schweigen bringen"
 
 #: src/components/onboarding/WelcomeInterstitials.ts:64
 msgid ""
-"<strong>NoorNote</strong> is built on <em>Nostr</em>, an open protocol where"
-" your account is a cryptographic key that you own. Your posts are "
-"distributed across independent servers worldwide. No company runs it. No one"
-" can shut it down."
+"<strong>NoorNote</strong> is built on <em>Nostr</em>, an open protocol "
+"where your account is a cryptographic key that you own. Your posts are "
+"distributed across independent servers worldwide. No company runs it. No "
+"one can shut it down."
 msgstr ""
 "<strong>NoorNote</strong> baut auf <em>Nostr</em> auf, einem offenen "
 "Protokoll, bei dem dein Konto ein kryptografischer Schlüssel ist, der dir "
-"gehört. Deine Beiträge sind auf unabhängigen Servern weltweit verteilt. Kein"
-" Unternehmen betreibt es. Niemand kann es abschalten."
+"gehört. Deine Beiträge sind auf unabhängigen Servern weltweit verteilt. "
+"Kein Unternehmen betreibt es. Niemand kann es abschalten."
 
 #: src/components/onboarding/OnboardingComponent.ts:180
 msgid ""
@@ -3406,18 +3459,15 @@ msgstr ""
 
 #: src/components/onboarding/OnboardingComponent.ts:200
 msgid "<strong>Portable identity</strong>, take your followers anywhere"
-msgstr ""
-"<strong>Tragbare Identität</strong>, nimm deine Follower überall mit hin"
+msgstr "<strong>Tragbare Identität</strong>, nimm deine Follower überall mit hin"
 
 #: src/components/onboarding/OnboardingComponent.ts:192
 msgid "<strong>Private key (nsec)</strong>, your password, never share this!"
 msgstr "<strong>Private Key (nsec)</strong>, dein Passwort, niemals teilen!"
 
 #: src/components/onboarding/OnboardingComponent.ts:191
-msgid ""
-"<strong>Public key (npub)</strong>, your username, shareable with anyone"
-msgstr ""
-"<strong>Public Key (npub)</strong>, dein Benutzername, mit jedem teilbar"
+msgid "<strong>Public key (npub)</strong>, your username, shareable with anyone"
+msgstr "<strong>Public Key (npub)</strong>, dein Benutzername, mit jedem teilbar"
 
 #: src/components/onboarding/OnboardingComponent.ts:202
 msgid "<strong>Simple</strong>, built on proven cryptography"
@@ -3548,8 +3598,7 @@ msgid "Ready in 2 minutes. No email. No phone number."
 msgstr "In 2 Minuten bereit. Keine E-Mail. Keine Telefonnummer."
 
 #: src/components/onboarding/OnboardingComponent.ts:72
-msgid ""
-"Receive Bitcoin tips (Zaps) directly. No platform cut, no payout threshold."
+msgid "Receive Bitcoin tips (Zaps) directly. No platform cut, no payout threshold."
 msgstr ""
 "Bitcoin-Trinkgelder (Zaps) direkt erhalten. Keine Plattformgebühr, keine "
 "Auszahlungsschwelle."
@@ -3579,11 +3628,10 @@ msgid "They own your audience"
 msgstr "Sie besitzen dein Publikum"
 
 #: src/components/onboarding/WelcomeInterstitials.ts:56
-msgid ""
-"They promise freedom.<br>We made it <em>impossible</em><br>to take it away."
+msgid "They promise freedom.<br>We made it <em>impossible</em><br>to take it away."
 msgstr ""
-"Sie versprechen Freiheit.<br>Wir haben es <em>unmöglich</em> gemacht,<br>sie"
-" zu nehmen."
+"Sie versprechen Freiheit.<br>Wir haben es <em>unmöglich</em> "
+"gemacht,<br>sie zu nehmen."
 
 #: src/components/onboarding/PublicTimelineComponent.ts:90
 msgid "Timeline coming soon."
@@ -3636,11 +3684,10 @@ msgstr ""
 "Schlüsselpaar</strong>"
 
 #: src/components/onboarding/OnboardingComponent.ts:60
-msgid ""
-"Your posts live on decentralized relays. No single entity can remove them."
+msgid "Your posts live on decentralized relays. No single entity can remove them."
 msgstr ""
-"Deine Beiträge liegen auf dezentralen Relays. Keine einzelne Stelle kann sie"
-" entfernen."
+"Deine Beiträge liegen auf dezentralen Relays. Keine einzelne Stelle kann "
+"sie entfernen."
 
 #: src/components/onboarding/WelcomeInterstitials.ts:39
 msgid "Zero tracking, zero data collection"
@@ -3666,10 +3713,8 @@ msgid_plural "%s users"
 msgstr[0] "%s Benutzer"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2937
-msgid ""
-"<em>This is just a start, you'll discover more accounts over time.</em>"
-msgstr ""
-"<em>Das ist erst der Anfang - mit der Zeit entdeckst du weitere Konten.</em>"
+msgid "<em>This is just a start, you'll discover more accounts over time.</em>"
+msgstr "<em>Das ist erst der Anfang - mit der Zeit entdeckst du weitere Konten.</em>"
 
 #: src/components/onboarding/AccountSetupWizard.ts:1934
 msgid ""
@@ -3677,13 +3722,13 @@ msgid ""
 "anytime later in Settings, but we recommend starting with a working wallet "
 "so you can zap right away."
 msgstr ""
-"Ein Lightning-Wallet erlaubt dir, Zaps zu senden und zu empfangen. Du kannst"
-" es jederzeit später in den Einstellungen einrichten, aber wir empfehlen, "
-"mit einem funktionierenden Wallet zu starten, damit du sofort zappen kannst."
+"Ein Lightning-Wallet erlaubt dir, Zaps zu senden und zu empfangen. Du "
+"kannst es jederzeit später in den Einstellungen einrichten, aber wir "
+"empfehlen, mit einem funktionierenden Wallet zu starten, damit du sofort "
+"zappen kannst."
 
 #: src/components/onboarding/AccountSetupWizard.ts:2834
-msgid ""
-"A short bio helps others get to know you. You can always change this later."
+msgid "A short bio helps others get to know you. You can always change this later."
 msgstr ""
 "Eine kurze Bio hilft anderen, dich kennenzulernen. Du kannst sie jederzeit "
 "ändern."
@@ -3694,8 +3739,7 @@ msgstr "Sidecar zu Chrome hinzufügen"
 
 #: src/components/onboarding/AccountSetupWizard.ts:1948
 msgid "Are you sure? All your inputs and your keypair will be discarded."
-msgstr ""
-"Bist du sicher? Alle deine Eingaben und dein Schlüsselpaar werden verworfen."
+msgstr "Bist du sicher? Alle deine Eingaben und dein Schlüsselpaar werden verworfen."
 
 #: src/components/onboarding/AccountSetupWizard.ts:2731
 #: src/components/onboarding/AccountSetupWizard.ts:2805
@@ -3745,8 +3789,8 @@ msgstr "Klicke auf <strong>„nsec importieren“</strong>"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2475
 msgid ""
-"Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), then"
-" <strong>\"Create keystore\"</strong>"
+"Click it, set a <strong>PIN or passphrase</strong> (min. 4 characters), "
+"then <strong>\"Create keystore\"</strong>"
 msgstr ""
 "Klicke darauf, lege eine <strong>PIN oder Passphrase</strong> fest (min. 4 "
 "Zeichen), dann <strong>„Keystore erstellen“</strong>"
@@ -3790,8 +3834,7 @@ msgstr "Anzeigename"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2499
 msgid "Done. Your identity is in Sidecar, now log in to NoorNote"
-msgstr ""
-"Fertig. Deine Identität ist in Sidecar - melde dich jetzt bei NoorNote an"
+msgstr "Fertig. Deine Identität ist in Sidecar - melde dich jetzt bei NoorNote an"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2196
 msgid ""
@@ -3817,8 +3860,7 @@ msgstr "Verschlüsselt mit AES-256"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2560
 msgid "Everything is set up! Click below to log in with your new account."
-msgstr ""
-"Alles eingerichtet! Klicke unten, um dich mit deinem neuen Konto anzumelden."
+msgstr "Alles eingerichtet! Klicke unten, um dich mit deinem neuen Konto anzumelden."
 
 #: src/components/onboarding/AccountSetupWizard.ts:2323
 msgid "Failed to save backup"
@@ -3836,7 +3878,8 @@ msgstr "Finde Leute zum Folgen"
 #: src/components/follow-packs/renderFollowPackMembers.ts:100
 #: src/components/follow-packs/renderFollowPackMembers.ts:79
 #: src/components/onboarding/AccountSetupWizard.ts:2892
-#: src/lists/follows.ts:3160 src/lists/follows.ts:3234
+#: src/lists/follows.ts:3160
+#: src/lists/follows.ts:3234
 msgid "Follow"
 msgstr "Folgen"
 
@@ -4022,8 +4065,7 @@ msgid "Paste one-time code"
 msgstr "Einmalcode einfügen"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2491
-msgid ""
-"Paste your <strong>nsec</strong>, copied in step 1 or from your backup file"
+msgid "Paste your <strong>nsec</strong>, copied in step 1 or from your backup file"
 msgstr ""
 "Füge deinen <strong>nsec</strong> ein - kopiert aus Schritt 1 oder aus "
 "deiner Backup-Datei"
@@ -4118,14 +4160,13 @@ msgid ""
 "Sidecar is a browser extension that keeps your key encrypted on this device "
 "and signs events for you, so no website ever sees your nsec."
 msgstr ""
-"Sidecar ist eine Browser-Erweiterung, die deinen Schlüssel verschlüsselt auf"
-" diesem Gerät hält und Events für dich signiert - keine Webseite sieht "
+"Sidecar ist eine Browser-Erweiterung, die deinen Schlüssel verschlüsselt "
+"auf diesem Gerät hält und Events für dich signiert - keine Webseite sieht "
 "jemals deinen nsec."
 
 #: src/components/onboarding/AccountSetupWizard.ts:2495
 msgid "Sidecar loads your profile, click <strong>\"Import account\"</strong>"
-msgstr ""
-"Sidecar lädt dein Profil - klicke auf <strong>„Konto importieren“</strong>"
+msgstr "Sidecar lädt dein Profil - klicke auf <strong>„Konto importieren“</strong>"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2471
 msgid "Sidecar now stays in your toolbar"
@@ -4204,8 +4245,7 @@ msgstr "Benutzername"
 msgid ""
 "Verification identifier(s), comma-separated (user@domain.com, "
 "user@other.com)"
-msgstr ""
-"Verifizierungs-Identifier, kommagetrennt (user@domain.com, user@other.com)"
+msgstr "Verifizierungs-Identifier, kommagetrennt (user@domain.com, user@other.com)"
 
 #: src/components/onboarding/AccountSetupWizard.ts:3231
 msgid "Wallet"
@@ -4360,7 +4400,8 @@ msgstr "Internetverbindung wiederhergestellt"
 msgid "Internet connection lost"
 msgstr "Internetverbindung verloren"
 
-#: src/services/ReactionService.ts:177 src/services/RepostService.ts:133
+#: src/services/ReactionService.ts:177
+#: src/services/RepostService.ts:133
 msgid "Invalid note data"
 msgstr "Ungültige Notiz-Daten"
 
@@ -4415,7 +4456,8 @@ msgstr "Zahlung gesendet"
 
 #: src/addons/marketplace/ListingService.ts:87
 #: src/addons/scheduled-posts/scheduleArticle.ts:73
-#: src/services/ArticleService.ts:132 src/services/VideoService.ts:115
+#: src/services/ArticleService.ts:132
+#: src/services/VideoService.ts:115
 #: src/services/VideoService.ts:229
 msgid "Please select at least one relay"
 msgstr "Bitte wähle mindestens ein Relay aus"
@@ -4456,16 +4498,21 @@ msgstr "Repost erfolgreich veröffentlicht"
 msgid "Request timed out. Please try again."
 msgstr "Zeitüberschreitung der Anfrage. Bitte versuche es erneut."
 
-#: src/addons/badges/BadgeService.ts:130 src/addons/badges/BadgeService.ts:194
-#: src/addons/badges/BadgeService.ts:84 src/services/LiveChatService.ts:88
+#: src/addons/badges/BadgeService.ts:130
+#: src/addons/badges/BadgeService.ts:194
+#: src/addons/badges/BadgeService.ts:84
+#: src/services/LiveChatService.ts:88
 #: src/services/Nip78EncryptedListService.ts:127
-#: src/services/ReactionService.ts:222 src/services/ReportService.ts:143
-#: src/services/RepostService.ts:194 src/services/RepostService.ts:295
+#: src/services/ReactionService.ts:222
+#: src/services/ReportService.ts:143
+#: src/services/RepostService.ts:194
+#: src/services/RepostService.ts:295
 #: src/services/UserStatusService.ts:113
 msgid "Signing failed"
 msgstr "Signierung fehlgeschlagen"
 
-#: src/App.ts:1452 src/services/managers/KeySignerConnectionManager.ts:413
+#: src/App.ts:1452
+#: src/services/managers/KeySignerConnectionManager.ts:413
 msgid "Stop NoorSigner Daemon?"
 msgstr "NoorSigner-Daemon stoppen?"
 
@@ -4554,7 +4601,8 @@ msgstr "Keine Internetverbindung"
 msgid "Note"
 msgstr "Notiz"
 
-#: src/components/views/NotificationsView.ts:151 src/shell/focusDomains.ts:427
+#: src/components/views/NotificationsView.ts:151
+#: src/shell/focusDomains.ts:427
 msgid "Notifications"
 msgstr "Mitteilungen"
 
@@ -4562,11 +4610,13 @@ msgstr "Mitteilungen"
 msgid "Please check your network connection and try again."
 msgstr "Bitte prüfe deine Netzwerkverbindung und versuche es erneut."
 
-#: src/components/bookmarks/FolderCard.ts:73 src/shell/focusDomains.ts:323
+#: src/components/bookmarks/FolderCard.ts:73
+#: src/shell/focusDomains.ts:323
 msgid "Profile"
 msgstr "Profil"
 
-#: src/shell/focusDomains.ts:415 src/shell/focusRecipesSurface.ts:27
+#: src/shell/focusDomains.ts:415
+#: src/shell/focusRecipesSurface.ts:27
 msgid "Recipes"
 msgstr "Rezepte"
 
@@ -4574,14 +4624,17 @@ msgstr "Rezepte"
 msgid "Reload"
 msgstr "Neu laden"
 
-#: src/shell/focusStage.ts:1936 src/shell/focusStage.ts:2103
-#: src/shell/focusStage.ts:633 src/shell/focusStage.ts:640
+#: src/shell/focusStage.ts:1937
+#: src/shell/focusStage.ts:2104
+#: src/shell/focusStage.ts:634
+#: src/shell/focusStage.ts:641
 msgid "Scroll to top"
 msgstr "Nach oben scrollen"
 
 #: src/addons/bulk-delete/BulkDeleteView.ts:820
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:82
-#: src/shell/focusDomains.ts:520 src/shell/focusSearchSurface.ts:42
+#: src/shell/focusDomains.ts:520
+#: src/shell/focusSearchSurface.ts:42
 msgid "Search"
 msgstr "Suche"
 
@@ -4790,7 +4843,8 @@ msgstr "+ Neuer Ereigniskalender"
 msgid "+%s more"
 msgstr "+%s weitere"
 
-#: src/shell/focusSettings.ts:141 src/shell/focusSettings.ts:262
+#: src/shell/focusSettings.ts:141
+#: src/shell/focusSettings.ts:262
 msgid "1 week"
 msgstr "1 Woche"
 
@@ -5007,7 +5061,8 @@ msgstr "Lesestatus-Sync für Bookmarks deaktiviert"
 msgid "Bookmark read-state sync enabled"
 msgstr "Lesestatus-Sync für Bookmarks aktiviert"
 
-#: src/addons/marketplace/ListingView.ts:299 src/lists/bookmarks.ts:4937
+#: src/addons/marketplace/ListingView.ts:299
+#: src/lists/bookmarks.ts:4937
 msgid "Bookmark removed"
 msgstr "Bookmark entfernt"
 
@@ -5023,7 +5078,8 @@ msgstr "Bookmarks aktiviert"
 msgid "Both calendars side-by-side"
 msgstr "Beide Kalender nebeneinander"
 
-#: src/addons/addonI18n.ts:56 src/addons/btc-price/BtcPriceAddonView.ts:44
+#: src/addons/addonI18n.ts:56
+#: src/addons/btc-price/BtcPriceAddonView.ts:44
 #: src/shell/focusDomains.ts:952
 msgid "BTC Price"
 msgstr "BTC-Kurs"
@@ -5041,7 +5097,8 @@ msgstr "Deine Engagement-Kurve wird aufgebaut …"
 msgid "Building…"
 msgstr "Wird aufgebaut …"
 
-#: src/addons/addonI18n.ts:48 src/addons/bulk-delete/BulkDeleteView.ts:127
+#: src/addons/addonI18n.ts:48
+#: src/addons/bulk-delete/BulkDeleteView.ts:127
 msgid "Bulk delete"
 msgstr "Sammellöschung"
 
@@ -5290,7 +5347,8 @@ msgid "Dashboard"
 msgstr "Übersicht"
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
-#: src/helpers/datePickerModal.ts:319 src/helpers/datePickerModal.ts:84
+#: src/helpers/datePickerModal.ts:319
+#: src/helpers/datePickerModal.ts:84
 #: src/lists/follows.ts:2173
 msgid "Date"
 msgstr "Datum"
@@ -5582,8 +5640,7 @@ msgid "Exclude"
 msgstr "Ausschließen"
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:655
-msgid ""
-"Exclude %s? Their dhikrs disappear and all their submissions stop counting."
+msgid "Exclude %s? Their dhikrs disappear and all their submissions stop counting."
 msgstr ""
 "%s ausschließen? Dessen Dhikrs verschwinden und alle Übermittlungen zählen "
 "nicht mehr."
@@ -5712,7 +5769,8 @@ msgstr "Follow-Pack in deine Timeline geteilt"
 msgid "Follow Pack updated"
 msgstr "Follow-Pack aktualisiert"
 
-#: src/addons/addonI18n.ts:28 src/addons/follow-packs/FollowPacksView.ts:31
+#: src/addons/addonI18n.ts:28
+#: src/addons/follow-packs/FollowPacksView.ts:31
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:147
 #: src/shell/focusDomains.ts:554
 msgid "Follow Packs"
@@ -5746,8 +5804,8 @@ msgstr "Werde benachrichtigt, wenn dir jemand folgt oder nicht mehr folgt."
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:86
 msgid ""
 "Get notified when someone new follows you. Checks every 3 hours in the "
-"background; each new follower is verified against their own contact list, so"
-" there are no false alarms."
+"background; each new follower is verified against their own contact list, "
+"so there are no false alarms."
 msgstr ""
 "Werde benachrichtigt, wenn dir jemand Neues folgt. Prüft alle 3 Stunden im "
 "Hintergrund; jeder neue Folgende wird gegen seine eigene Kontaktliste "
@@ -5758,7 +5816,8 @@ msgstr ""
 msgid "going"
 msgstr "dabei"
 
-#: src/addons/addonI18n.ts:52 src/addons/group-chats/GroupChatsAddonView.ts:25
+#: src/addons/addonI18n.ts:52
+#: src/addons/group-chats/GroupChatsAddonView.ts:25
 #: src/shell/focusDomains.ts:911
 msgid "Group Chats"
 msgstr "Gruppen-Chats"
@@ -5813,8 +5872,8 @@ msgstr "Kennung ist erforderlich"
 
 #: src/addons/profile-recognition/ProfileRecognitionSettings.ts:157
 msgid ""
-"If they change their profile within your selected window, their picture will"
-" blink between old and new"
+"If they change their profile within your selected window, their picture "
+"will blink between old and new"
 msgstr ""
 "Ändert sich das Profil innerhalb deines gewählten Zeitfensters, blinkt das "
 "Bild zwischen alt und neu"
@@ -5946,7 +6005,8 @@ msgstr "Lade Medien …"
 msgid "Loading more notifications..."
 msgstr "Lade weitere Mitteilungen …"
 
-#: src/components/ui/InfiniteScroll.ts:35 src/lists/follows.ts:2989
+#: src/components/ui/InfiniteScroll.ts:35
+#: src/lists/follows.ts:2989
 msgid "Loading more..."
 msgstr "Lade mehr …"
 
@@ -6041,7 +6101,8 @@ msgstr "Meine Emojis"
 msgid "My Listings"
 msgstr "Meine Listings"
 
-#: src/addons/badges/BadgesView.ts:49 src/shell/focusStage.ts:3874
+#: src/addons/badges/BadgesView.ts:49
+#: src/shell/focusStage.ts:3877
 msgid "Name"
 msgstr "Name"
 
@@ -6073,8 +6134,7 @@ msgstr "Nächstes Jahr"
 
 #: src/addons/addonI18n.ts:116
 msgid "NIP-52 calendar events with RSVPs, reminders and private events."
-msgstr ""
-"NIP-52-Kalenderereignisse mit RSVPs, Erinnerungen und privaten Ereignissen."
+msgstr "NIP-52-Kalenderereignisse mit RSVPs, Erinnerungen und privaten Ereignissen."
 
 #: src/addons/note-taking/NoteTakingView.ts:200
 msgid "No archived notes"
@@ -6210,7 +6270,8 @@ msgstr "Notiz-Erinnerung"
 msgid "Note saved"
 msgstr "Notiz gespeichert"
 
-#: src/addons/addonI18n.ts:46 src/addons/note-taking/NoteTakingAddonView.ts:38
+#: src/addons/addonI18n.ts:46
+#: src/addons/note-taking/NoteTakingAddonView.ts:38
 #: src/shell/focusDomains.ts:718
 msgid "Note taking"
 msgstr "Notizen"
@@ -6240,8 +6301,8 @@ msgid ""
 "Notifies you ahead of each holiday, through the same channels as the prayer "
 "reminders."
 msgstr ""
-"Benachrichtigt dich vor jedem Feiertag über dieselben Kanäle wie die Gebets-"
-"Erinnerungen."
+"Benachrichtigt dich vor jedem Feiertag über dieselben Kanäle wie die "
+"Gebets-Erinnerungen."
 
 #: src/addons/group-chats/GroupChatsSettings.ts:187
 msgid "Notify me about my own posts"
@@ -6265,8 +6326,7 @@ msgstr "npub oder Hex-Pubkey, kommagetrennt"
 
 #: src/addons/profile-recognition/ProfileRecognitionSettings.ts:159
 msgid "Only applies to people you follow (not everyone you see)"
-msgstr ""
-"Gilt nur für Personen, denen du folgst (nicht für alle, die du siehst)"
+msgstr "Gilt nur für Personen, denen du folgst (nicht für alle, die du siehst)"
 
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:181
 msgid "Only searching for #%s"
@@ -6332,8 +6392,8 @@ msgstr "Wähle ein anderes Label oder „%s“."
 
 #: src/addons/calendar/CalendarCollectionsModal.ts:153
 msgid ""
-"Pick from the events currently in your grid. Subscribers get all of them and"
-" any future changes."
+"Pick from the events currently in your grid. Subscribers get all of them "
+"and any future changes."
 msgstr ""
 "Wähle aus den Ereignissen, die gerade in deinem Raster sind. Abonnenten "
 "erhalten alle und künftige Änderungen."
@@ -6367,8 +6427,7 @@ msgstr "Umfrage"
 
 #: src/shell/focusSettings.ts:344
 msgid "Post truncation disabled - all posts will be shown in full"
-msgstr ""
-"Beitrags-Kürzung deaktiviert - alle Beiträge werden vollständig angezeigt"
+msgstr "Beitrags-Kürzung deaktiviert - alle Beiträge werden vollständig angezeigt"
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1092
 msgid "Prayer times updated"
@@ -6404,8 +6463,8 @@ msgid ""
 "Private event: NIP-44-encrypted, only readable by you. Syncs across your "
 "devices via your relays."
 msgstr ""
-"Privates Ereignis: NIP-44-verschlüsselt, nur für dich lesbar. Synchronisiert"
-" geräteübergreifend über deine Relays."
+"Privates Ereignis: NIP-44-verschlüsselt, nur für dich lesbar. "
+"Synchronisiert geräteübergreifend über deine Relays."
 
 #: src/addons/marketplace/ListingEditorView.ts:258
 msgid "Product name..."
@@ -6547,13 +6606,14 @@ msgstr "Region"
 
 #: src/addons/note-taking/NoteTakingView.ts:211
 msgid ""
-"Relay sync is only a <strong>backup</strong> and keeps your NoorNote devices"
-" in sync. Every note is encrypted with <strong>NIP-44 using your own "
+"Relay sync is only a <strong>backup</strong> and keeps your NoorNote "
+"devices in sync. Every note is encrypted with <strong>NIP-44 using your own "
 "key</strong>, so only ciphertext ever leaves this device."
 msgstr ""
-"Relay-Sync ist nur ein <strong>Backup</strong> und hält deine NoorNote-"
-"Geräte synchron. Jede Notiz wird mit <strong>NIP-44 und deinem eigenen "
-"Schlüssel</strong> verschlüsselt - nur Chiffretext verlässt dieses Gerät."
+"Relay-Sync ist nur ein <strong>Backup</strong> und hält deine "
+"NoorNote-Geräte synchron. Jede Notiz wird mit <strong>NIP-44 und deinem "
+"eigenen Schlüssel</strong> verschlüsselt - nur Chiffretext verlässt dieses "
+"Gerät."
 
 #: src/addons/calendar/CalendarEventEditor.ts:144
 msgid "Remind me"
@@ -6577,7 +6637,8 @@ msgid "Reminder: %s"
 msgstr "Erinnerung: %s"
 
 #: src/addons/marketplace/ListingView.ts:131
-#: src/addons/marketplace/ListingView.ts:304 src/lists/bookmarks.ts:3286
+#: src/addons/marketplace/ListingView.ts:304
+#: src/lists/bookmarks.ts:3286
 #: src/lists/bookmarks.ts:3377
 msgid "Remove bookmark"
 msgstr "Bookmark entfernen"
@@ -6691,11 +6752,10 @@ msgid "Save changes"
 msgstr "Änderungen speichern"
 
 #: src/addons/bookmarks/BookmarksAddonView.ts:128
-msgid ""
-"Save notes and links to bookmark folders with drag-and-drop organization."
+msgid "Save notes and links to bookmark folders with drag-and-drop organization."
 msgstr ""
-"Speichere Notizen und Links in Bookmark-Ordnern mit Drag-and-drop-"
-"Organisation."
+"Speichere Notizen und Links in Bookmark-Ordnern mit "
+"Drag-and-drop-Organisation."
 
 #: src/addons/badges/BadgesView.ts:66
 msgid "Save to Badge Gallery"
@@ -6894,7 +6954,8 @@ msgid "Show Notes"
 msgstr "Beiträge anzeigen"
 
 #: src/components/analytics/AnalyticsModal.ts:577
-#: src/components/ui/LikesList.ts:193 src/helpers/reactionThreadView.ts:326
+#: src/components/ui/LikesList.ts:193
+#: src/helpers/reactionThreadView.ts:326
 msgid "Show reactions to this reaction"
 msgstr "Reaktionen auf diese Reaktion anzeigen"
 
@@ -6907,8 +6968,8 @@ msgid ""
 "Show the custom emojis of another user and import any of them into your "
 "personal pack."
 msgstr ""
-"Zeige die eigenen Emojis eines anderen Benutzers und importiere beliebige in"
-" dein persönliches Pack."
+"Zeige die eigenen Emojis eines anderen Benutzers und importiere beliebige "
+"in dein persönliches Pack."
 
 #: src/addons/addonI18n.ts:76
 msgid "Show your NIP-60 Lightning wallet balance in the sidebar."
@@ -6989,15 +7050,13 @@ msgstr ""
 
 #: src/addons/calendar/BookingService.ts:872
 msgid "The cancellation was not accepted by any relay. Try again."
-msgstr ""
-"Die Stornierung wurde von keinem Relay akzeptiert. Versuche es erneut."
+msgstr "Die Stornierung wurde von keinem Relay akzeptiert. Versuche es erneut."
 
 #: src/addons/calendar/CalendarEventModal.ts:511
 msgid ""
 "The guest and all participants will be informed about the cancellation by "
 "DM."
-msgstr ""
-"Gast und alle Teilnehmer werden per DM über die Stornierung informiert."
+msgstr "Gast und alle Teilnehmer werden per DM über die Stornierung informiert."
 
 #: src/addons/calendar/BookingManager.ts:405
 msgid "The guest and all participants will be informed by DM."
@@ -7129,7 +7188,8 @@ msgstr "Listing aktualisieren"
 msgid "Updating..."
 msgstr "Wird aktualisiert …"
 
-#: src/helpers/mediaUpload.ts:47 src/helpers/mediaUpload.ts:50
+#: src/helpers/mediaUpload.ts:47
+#: src/helpers/mediaUpload.ts:50
 #: src/services/MediaUploadService.ts:918
 msgid "Upload failed"
 msgstr "Upload fehlgeschlagen"
@@ -7275,13 +7335,15 @@ msgstr "+ %s weitere …"
 msgid "<strong>Interoperable</strong>, use any client you like"
 msgstr "<strong>Interoperabel</strong> - nutze jeden Client, der dir gefällt"
 
-#: src/components/views/ProfileView.ts:1588 src/lists/follows.ts:2408
+#: src/components/views/ProfileView.ts:1588
+#: src/lists/follows.ts:2408
 msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr ""
-"🔒 Verschlüsselte Notiz über diesen Benutzer. Nur du kannst sie entschlüsseln"
-" und lesen."
+"🔒 Verschlüsselte Notiz über diesen Benutzer. Nur du kannst sie "
+"entschlüsseln und lesen."
 
-#: src/shell/focusSettings.ts:143 src/shell/focusSettings.ts:264
+#: src/shell/focusSettings.ts:143
+#: src/shell/focusSettings.ts:264
 msgid "1 year"
 msgstr "1 Jahr"
 
@@ -7289,11 +7351,13 @@ msgstr "1 Jahr"
 msgid "1080p (Full HD)"
 msgstr "1080p (Full HD)"
 
-#: src/shell/focusSettings.ts:140 src/shell/focusSettings.ts:261
+#: src/shell/focusSettings.ts:140
+#: src/shell/focusSettings.ts:261
 msgid "3 days"
 msgstr "3 Tage"
 
-#: src/shell/focusSettings.ts:142 src/shell/focusSettings.ts:263
+#: src/shell/focusSettings.ts:142
+#: src/shell/focusSettings.ts:263
 msgid "3 months"
 msgstr "3 Monate"
 
@@ -7313,7 +7377,8 @@ msgstr "aktiv (nur Control Plane)"
 msgid "Add a Profile Picture"
 msgstr "Profilbild hinzufügen"
 
-#: src/components/ui/NoteMenu.ts:254 src/components/ui/NoteMenu.ts:833
+#: src/components/ui/NoteMenu.ts:254
+#: src/components/ui/NoteMenu.ts:833
 msgid "Add author to Tribe"
 msgstr "Autor zum Tribe hinzufügen"
 
@@ -7345,7 +7410,8 @@ msgstr "Zum Tribe „%s“ hinzugefügt"
 msgid "All"
 msgstr "Alle"
 
-#: src/components/views/AboutView.ts:178 src/components/views/AboutView.ts:209
+#: src/components/views/AboutView.ts:178
+#: src/components/views/AboutView.ts:209
 msgid "All data remains on your device."
 msgstr "Alle Daten bleiben auf deinem Gerät."
 
@@ -7371,8 +7437,8 @@ msgstr "und %s weitere"
 
 #: src/components/views/AboutView.ts:147
 msgid ""
-"And finally, thanks to every user who actively shapes NoorNote with feedback"
-" and support."
+"And finally, thanks to every user who actively shapes NoorNote with "
+"feedback and support."
 msgstr ""
 "Und schließlich danken wir jedem Benutzer, der NoorNote mit Feedback und "
 "Unterstützung aktiv mitgestaltet."
@@ -7456,8 +7522,8 @@ msgid ""
 "third-party endpoints to render content correctly. Each request unavoidably "
 "exposes your IP address to the receiving service:"
 msgstr ""
-"Über die Nostr-Relays hinaus stellt NoorNote Netzwerkanfragen an eine kleine"
-" Anzahl von Endpunkten Dritter, um Inhalte korrekt darzustellen. Jede "
+"Über die Nostr-Relays hinaus stellt NoorNote Netzwerkanfragen an eine "
+"kleine Anzahl von Endpunkten Dritter, um Inhalte korrekt darzustellen. Jede "
 "Anfrage legt deine IP-Adresse unvermeidlich gegenüber dem empfangenden "
 "Dienst offen:"
 
@@ -7520,7 +7586,8 @@ msgstr "Ältere Nachrichten konnten nicht geladen werden"
 msgid "Create your first product listing"
 msgstr "Erstelle dein erstes Produkt-Listing"
 
-#: src/addons/addonI18n.ts:36 src/addons/custom-emojis/CustomEmojisView.ts:27
+#: src/addons/addonI18n.ts:36
+#: src/addons/custom-emojis/CustomEmojisView.ts:27
 #: src/shell/focusDomains.ts:533
 msgid "Custom Emojis"
 msgstr "Eigene Emojis"
@@ -7572,8 +7639,7 @@ msgstr "Dhikr löschen"
 
 #: src/components/views/MessagesView.ts:793
 msgid "Delete this conversation with %s? It's removed only from this device."
-msgstr ""
-"Diese Unterhaltung mit %s löschen? Sie wird nur von diesem Gerät entfernt."
+msgstr "Diese Unterhaltung mit %s löschen? Sie wird nur von diesem Gerät entfernt."
 
 #: src/components/settings/ListSettingsSection.ts:187
 msgid "Delete your follow list. <strong>Make a backup first!</strong>"
@@ -7661,20 +7727,17 @@ msgstr "Eigene Reposts ausblenden"
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:642
 msgid "Hide this dhikr from everyone? You can un-hide it later."
-msgstr ""
-"Diesen Dhikr für alle ausblenden? Du kannst ihn später wieder einblenden."
+msgstr "Diesen Dhikr für alle ausblenden? Du kannst ihn später wieder einblenden."
 
 #: src/components/views/ProfileView.ts:1009
-msgid ""
-"Hide this user's website highlights and reposts of them from your timelines"
+msgid "Hide this user's website highlights and reposts of them from your timelines"
 msgstr ""
-"Blendet die Website-Highlights dieses Benutzers und Reposts davon aus deinen"
-" Timelines aus"
+"Blendet die Website-Highlights dieses Benutzers und Reposts davon aus "
+"deinen Timelines aus"
 
 #: src/addons/addonI18n.ts:96
 msgid "Hide timeline notes containing words on your filter list."
-msgstr ""
-"Blendet Timeline-Notes aus, die Wörter aus deiner Filterliste enthalten."
+msgstr "Blendet Timeline-Notes aus, die Wörter aus deiner Filterliste enthalten."
 
 #: src/shell/focusSettings.ts:277
 msgid "Hiding all self-reposts"
@@ -7717,8 +7780,9 @@ msgid ""
 "If you synced your %s to relays before: Go to List Settings → Switch to "
 "Manual Mode → \"Sync from relays\""
 msgstr ""
-"Falls du deine %s schon zu Relays synchronisiert hast: Gehe zu Listen-"
-"Einstellungen → Wechsle zu Manueller Modus → „Von Relays synchronisieren“"
+"Falls du deine %s schon zu Relays synchronisiert hast: Gehe zu "
+"Listen-Einstellungen → Wechsle zu Manueller Modus → „Von Relays "
+"synchronisieren“"
 
 #: src/components/settings/ListSettingsSection.ts:320
 msgid "If you used follows.nostr.com: Visit the site again to restore"
@@ -7790,12 +7854,12 @@ msgstr "Zuletzt aktualisiert: %s"
 #: src/addons/calendar/BookingManager.ts:343
 msgid ""
 "Let people book appointments in your free time. Your availability is public "
-"(the slots are regular NIP-52 calendar events); bookings arrive as a private"
-" message. Page:"
+"(the slots are regular NIP-52 calendar events); bookings arrive as a "
+"private message. Page:"
 msgstr ""
 "Erlaubt anderen, Termine in deiner freien Zeit zu buchen. Deine "
-"Verfügbarkeit ist öffentlich (die Slots sind normale NIP-52-Kalender-"
-"Events); Buchungen kommen als private Nachricht. Seite:"
+"Verfügbarkeit ist öffentlich (die Slots sind normale "
+"NIP-52-Kalender-Events); Buchungen kommen als private Nachricht. Seite:"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:627
 msgid "likes"
@@ -7973,8 +8037,7 @@ msgstr ""
 
 #: src/components/views/AboutView.ts:186
 msgid "NoorNote is a web application. All data stays in your browser:"
-msgstr ""
-"NoorNote ist eine Web-Anwendung. Alle Daten bleiben in deinem Browser:"
+msgstr "NoorNote ist eine Web-Anwendung. Alle Daten bleiben in deinem Browser:"
 
 #: src/addons/addonI18n.ts:50
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:169
@@ -8068,8 +8131,8 @@ msgstr "Gebetszeiten nicht gesetzt"
 #: src/shell/focusSettings.ts:688
 msgid ""
 "Private Follows (NIP-51) allow you to follow users without publicly "
-"revealing who you follow. Your follow list is encrypted and only you can see"
-" it."
+"revealing who you follow. Your follow list is encrypted and only you can "
+"see it."
 msgstr ""
 "Private Follows (NIP-51) erlauben dir, Benutzern zu folgen, ohne öffentlich "
 "preiszugeben, wem du folgst. Deine Folgeliste ist verschlüsselt und nur für "
@@ -8084,7 +8147,8 @@ msgstr ""
 "öffentlich preiszugeben, wen du stummschalten. Deine Mute-Liste ist "
 "verschlüsselt und nur für dich sichtbar."
 
-#: src/components/views/ProfileView.ts:1587 src/lists/follows.ts:2407
+#: src/components/views/ProfileView.ts:1587
+#: src/lists/follows.ts:2407
 msgid "Private Note"
 msgstr "Private Notiz"
 
@@ -8189,8 +8253,8 @@ msgid ""
 "Send a deletion request for %s? This broadcasts a NIP-09 request to relays "
 "and cannot be undone. Relays may or may not honor it."
 msgstr ""
-"Löschanfrage für %s senden? Das sendet eine NIP-09-Anfrage an die Relays und"
-" kann nicht rückgängig gemacht werden. Relays honorieren sie - oder auch "
+"Löschanfrage für %s senden? Das sendet eine NIP-09-Anfrage an die Relays "
+"und kann nicht rückgängig gemacht werden. Relays honorieren sie - oder auch "
 "nicht."
 
 #: src/components/settings/MediaServerSection.ts:862
@@ -8277,8 +8341,8 @@ msgstr "Jemand hat in %s gepostet"
 
 #: src/components/views/AboutView.ts:144
 msgid ""
-"Special thanks to %s for inventing the Nostr protocol, and to all %s authors"
-" and other Nostr devs for the inspiration."
+"Special thanks to %s for inventing the Nostr protocol, and to all %s "
+"authors and other Nostr devs for the inspiration."
 msgstr ""
 "Besonderer Dank an %s für die Erfindung des Nostr-Protokolls sowie an alle "
 "%s-Autoren und weitere Nostr-Entwickler für die Inspiration."
@@ -8331,8 +8395,7 @@ msgstr "Absenden"
 
 #: src/components/views/ProfileView.ts:725
 msgid "Switch to NoorSigner or browser extension to send messages"
-msgstr ""
-"Wechsle zu NoorSigner oder Browser-Extension, um Nachrichten zu senden"
+msgstr "Wechsle zu NoorSigner oder Browser-Extension, um Nachrichten zu senden"
 
 #: src/components/shared/SyncStatusBadge.ts:99
 msgid "Sync failed%s"
@@ -8374,8 +8437,7 @@ msgstr "Die Web-Version von NoorNote (%s) wird von %s (%s) gehostet."
 
 #: src/addons/calendar/CalendarEventEditor.ts:137
 msgid "They receive an encrypted invitation containing the event's view key."
-msgstr ""
-"Sie erhalten eine verschlüsselte Einladung mit dem View-Key des Ereignisses."
+msgstr "Sie erhalten eine verschlüsselte Einladung mit dem View-Key des Ereignisses."
 
 #: src/components/onboarding/WelcomeInterstitials.ts:29
 msgid "They sell your data"
@@ -8391,16 +8453,14 @@ msgstr "Die Highlights dieses Benutzers werden wieder angezeigt"
 
 #: src/components/views/ProfileView.ts:1170
 msgid "This user's reactions are hidden from your timeline again"
-msgstr ""
-"Die Reaktionen dieses Benutzers sind wieder aus deiner Timeline ausgeblendet"
+msgstr "Die Reaktionen dieses Benutzers sind wieder aus deiner Timeline ausgeblendet"
 
 #: src/components/views/ProfileView.ts:1169
 msgid "This user's reactions now appear in your timeline"
 msgstr "Die Reaktionen dieses Benutzers erscheinen jetzt in deiner Timeline"
 
 #: src/services/ModalService.ts:242
-msgid ""
-"This will send a deletion request to all relays. This cannot be undone."
+msgid "This will send a deletion request to all relays. This cannot be undone."
 msgstr ""
 "Dies sendet eine Löschanfrage an alle Relays. Dies kann nicht rückgängig "
 "gemacht werden."
@@ -8478,8 +8538,7 @@ msgstr "hat in deiner Umfrage abgestimmt"
 
 #: src/components/onboarding/AccountSetupWizard.ts:3262
 msgid "Wait for the confirmation email and click \"Verify your account\" in it"
-msgstr ""
-"Warte auf die Bestätigungs-E-Mail und klicke darin auf „Verify your account“"
+msgstr "Warte auf die Bestätigungs-E-Mail und klicke darin auf „Verify your account“"
 
 #: src/addons/addonI18n.ts:22
 #: src/addons/wallet-balance/WalletBalanceAddonView.ts:27
@@ -8505,14 +8564,15 @@ msgstr ""
 msgid ""
 "When uploading JPEG images, removes: DateTime, DateTimeOriginal, "
 "DateTimeDigitized, OffsetTime / OffsetTimeOriginal / OffsetTimeDigitized "
-"(timezone), SubSecTime / SubSecTimeOriginal / SubSecTimeDigitized; MakerNote"
-" (vendor-specific binary blob, may contain serials or internal IDs)."
+"(timezone), SubSecTime / SubSecTimeOriginal / SubSecTimeDigitized; "
+"MakerNote (vendor-specific binary blob, may contain serials or internal "
+"IDs)."
 msgstr ""
-"Beim Hochladen von JPEG-Bildern werden entfernt: DateTime, DateTimeOriginal,"
-" DateTimeDigitized, OffsetTime / OffsetTimeOriginal / OffsetTimeDigitized "
-"(Zeitzone), SubSecTime / SubSecTimeOriginal / SubSecTimeDigitized; MakerNote"
-" (herstellerspezifischer Binär-Blob, kann Seriennummern oder interne IDs "
-"enthalten)."
+"Beim Hochladen von JPEG-Bildern werden entfernt: DateTime, "
+"DateTimeOriginal, DateTimeDigitized, OffsetTime / OffsetTimeOriginal / "
+"OffsetTimeDigitized (Zeitzone), SubSecTime / SubSecTimeOriginal / "
+"SubSecTimeDigitized; MakerNote (herstellerspezifischer Binär-Blob, kann "
+"Seriennummern oder interne IDs enthalten)."
 
 #: src/components/settings/MediaServerSection.ts:231
 msgid ""
@@ -8523,8 +8583,8 @@ msgid ""
 msgstr ""
 "Beim Hochladen von JPEG-Bildern werden entfernt: GPS-Koordinaten, GPS-Höhe, "
 "GPS-Zeitstempel, GPS-Richtung, GPS-Ziel; Artist, Copyright, OwnerName, "
-"CameraOwnerName, BodySerialNumber, LensSerialNumber, ImageUniqueID; Windows-"
-"XP-Tags (Title, Author, Comment, Keywords, Subject)."
+"CameraOwnerName, BodySerialNumber, LensSerialNumber, ImageUniqueID; "
+"Windows-XP-Tags (Title, Author, Comment, Keywords, Subject)."
 
 #: src/components/settings/MediaServerSection.ts:259
 msgid ""
@@ -8556,7 +8616,8 @@ msgstr ""
 msgid "Word Filter"
 msgstr "Wortfilter"
 
-#: src/components/views/ProfileView.ts:1592 src/lists/follows.ts:2412
+#: src/components/views/ProfileView.ts:1592
+#: src/lists/follows.ts:2412
 msgid "Write anything you want to remember about this user…"
 msgstr "Schreibe alles, was du dir über diesen Benutzer merken willst …"
 
@@ -8586,8 +8647,8 @@ msgstr "Dein nsec wird sicher von NoorSigner gespeichert:"
 
 #: src/components/views/AboutView.ts:204
 msgid ""
-"Your private key (nsec) is stored in your operating system's keychain (macOS"
-" Keychain, Linux Secret Service)."
+"Your private key (nsec) is stored in your operating system's keychain "
+"(macOS Keychain, Linux Secret Service)."
 msgstr ""
 "Dein privater Schlüssel (nsec) wird im Schlüsselbund deines Betriebssystems "
 "gespeichert (macOS Keychain, Linux Secret Service)."
@@ -8597,8 +8658,8 @@ msgid ""
 "Your private key is managed by Amber (NIP-55 signer) and never shared with "
 "NoorNote."
 msgstr ""
-"Dein privater Schlüssel wird von Amber (NIP-55-Signer) verwaltet und niemals"
-" mit NoorNote geteilt."
+"Dein privater Schlüssel wird von Amber (NIP-55-Signer) verwaltet und "
+"niemals mit NoorNote geteilt."
 
 #: src/components/views/AboutView.ts:189
 msgid ""
@@ -8617,8 +8678,8 @@ msgid ""
 "Your username is how others will find and mention you. Pick one of these or "
 "type your own."
 msgstr ""
-"Dein Benutzername ist, wie andere dich finden und erwähnen. Wähle einen oder"
-" tippe deinen eigenen."
+"Dein Benutzername ist, wie andere dich finden und erwähnen. Wähle einen "
+"oder tippe deinen eigenen."
 
 #: src/components/onboarding/OnboardingComponent.ts:52
 msgid "Your voice.<br><em>Unstoppable.</em>"
@@ -8637,7 +8698,8 @@ msgstr "Zaps"
 #: src/addons/analytics/AnalyticsAddonView.ts:243
 #: src/addons/analytics/AnalyticsAddonView.ts:561
 #: src/components/settings/NotificationPrioritySection.ts:79
-#: src/components/views/NotificationsView.ts:127 src/lists/follows.ts:2175
+#: src/components/views/NotificationsView.ts:127
+#: src/lists/follows.ts:2175
 #: src/shell/focusSettings.ts:901
 msgid "Zaps"
 msgstr "Zaps"
@@ -8656,7 +8718,8 @@ msgid "@alice, @bob, @charlie..."
 msgstr "@alice, @bob, @charlie …"
 
 #: src/components/bookmarks/FolderCard.ts:180
-#: src/components/bookmarks/FolderCard.ts:66 src/lists/bookmarks.ts:5256
+#: src/components/bookmarks/FolderCard.ts:66
+#: src/lists/bookmarks.ts:5256
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s Element"
@@ -8678,7 +8741,8 @@ msgid_plural "<strong>%s</strong> follows %s users"
 msgstr[0] "<strong>%s</strong> folgt %s Benutzer"
 msgstr[1] "<strong>%s</strong> folgt %s Benutzern"
 
-#: src/lists/follows.ts:2340 src/lists/mutes.ts:2116
+#: src/lists/follows.ts:2340
+#: src/lists/mutes.ts:2116
 msgid "🔒 Private"
 msgstr "🔒 Privat"
 
@@ -8690,7 +8754,8 @@ msgstr "Mitglieder hinzufügen"
 msgid "Add Members to Tribe"
 msgstr "Mitglieder zum Tribe hinzufügen"
 
-#: src/lists/follows.ts:2339 src/lists/follows.ts:2421
+#: src/lists/follows.ts:2339
+#: src/lists/follows.ts:2421
 msgid "Add private note"
 msgstr "Private Notiz hinzufügen"
 
@@ -8809,8 +8874,11 @@ msgstr "Bookmark konnte nicht verschoben werden"
 msgid "Failed to move member"
 msgstr "Mitglied konnte nicht verschoben werden"
 
-#: src/lists/bookmarks.ts:5535 src/lists/follows.ts:1903
-#: src/lists/mutes.ts:1592 src/lists/mutes.ts:2002 src/lists/tribes.ts:3269
+#: src/lists/bookmarks.ts:5535
+#: src/lists/follows.ts:1903
+#: src/lists/mutes.ts:1592
+#: src/lists/mutes.ts:2002
+#: src/lists/tribes.ts:3269
 msgid "Failed to publish to relays"
 msgstr "Veröffentlichen zu Relays fehlgeschlagen"
 
@@ -8826,21 +8894,27 @@ msgstr "Mitglied konnte nicht entfernt werden"
 msgid "Failed to rename folder"
 msgstr "Ordner konnte nicht umbenannt werden"
 
-#: src/lists/follows.ts:2017 src/lists/mutes.ts:2092
+#: src/lists/follows.ts:2017
+#: src/lists/mutes.ts:2092
 msgid "Failed to restore: %s"
 msgstr "Wiederherstellung fehlgeschlagen: %s"
 
-#: src/lists/follows.ts:1923 src/lists/mutes.ts:2018
+#: src/lists/follows.ts:1923
+#: src/lists/mutes.ts:2018
 msgid "Failed to save"
 msgstr "Speichern fehlgeschlagen"
 
-#: src/lists/bookmarks.ts:5550 src/lists/mutes.ts:1607
+#: src/lists/bookmarks.ts:5550
+#: src/lists/mutes.ts:1607
 #: src/lists/tribes.ts:3287
 msgid "Failed to save to file"
 msgstr "Speichern in Datei fehlgeschlagen"
 
-#: src/lists/bookmarks.ts:5517 src/lists/follows.ts:1888
-#: src/lists/mutes.ts:1582 src/lists/mutes.ts:1991 src/lists/tribes.ts:3255
+#: src/lists/bookmarks.ts:5517
+#: src/lists/follows.ts:1888
+#: src/lists/mutes.ts:1582
+#: src/lists/mutes.ts:1991
+#: src/lists/tribes.ts:3255
 msgid "Failed to sync from relays"
 msgstr "Sync von Relays fehlgeschlagen"
 
@@ -8848,20 +8922,27 @@ msgstr "Sync von Relays fehlgeschlagen"
 msgid "Failed to unfollow"
 msgstr "Entfolgen fehlgeschlagen"
 
-#: src/lists/follows.ts:1491 src/lists/follows.ts:2500
+#: src/lists/follows.ts:1491
+#: src/lists/follows.ts:2500
 msgid "Failed to unfollow user"
 msgstr "Entfolgen fehlgeschlagen"
 
-#: src/lists/mutes.ts:1723 src/lists/mutes.ts:2238
+#: src/lists/mutes.ts:1723
+#: src/lists/mutes.ts:2238
 msgid "Failed to unmute thread"
 msgstr "Thread-Stummschaltung konnte nicht aufgehoben werden"
 
-#: src/lists/mutes.ts:1708 src/lists/mutes.ts:2219 src/lists/mutes.ts:2424
+#: src/lists/mutes.ts:1708
+#: src/lists/mutes.ts:2219
+#: src/lists/mutes.ts:2424
 msgid "Failed to unmute user"
 msgstr "Stummschaltung konnte nicht aufgehoben werden"
 
-#: src/lists/bookmarks.ts:5436 src/lists/follows.ts:1817
-#: src/lists/mutes.ts:1535 src/lists/mutes.ts:1944 src/lists/tribes.ts:3144
+#: src/lists/bookmarks.ts:5436
+#: src/lists/follows.ts:1817
+#: src/lists/mutes.ts:1535
+#: src/lists/mutes.ts:1944
+#: src/lists/tribes.ts:3144
 msgid "Fetching from relays..."
 msgstr "Wird von Relays abgerufen …"
 
@@ -8877,12 +8958,16 @@ msgstr ""
 "Datei ist leer. Nutze „Von Relays synchronisieren“, um deine Tribes "
 "wiederherzustellen."
 
-#: src/lists/bookmarks.ts:5670 src/lists/follows.ts:2013
-#: src/lists/mutes.ts:1678 src/lists/mutes.ts:2088 src/lists/tribes.ts:3406
+#: src/lists/bookmarks.ts:5670
+#: src/lists/follows.ts:2013
+#: src/lists/mutes.ts:1678
+#: src/lists/mutes.ts:2088
+#: src/lists/tribes.ts:3406
 msgid "File is identical to current list"
 msgstr "Datei ist identisch zur aktuellen Liste"
 
-#: src/lists/follows.ts:2182 src/lists/follows.ts:2871
+#: src/lists/follows.ts:2182
+#: src/lists/follows.ts:2871
 msgid "Filter by name..."
 msgstr "Nach Name filtern …"
 
@@ -8898,11 +8983,13 @@ msgstr "Ordner gelöscht, Bookmarks nach Hauptebene verschoben"
 msgid "Folder renamed"
 msgstr "Ordner umbenannt"
 
-#: src/lists/follows-extended.ts:322 src/lists/follows.ts:2163
+#: src/lists/follows-extended.ts:322
+#: src/lists/follows.ts:2163
 msgid "Following: %s"
 msgstr "Folgt: %s"
 
-#: src/lists/follows.ts:1386 src/lists/follows.ts:3201
+#: src/lists/follows.ts:1386
+#: src/lists/follows.ts:3201
 msgid "Following..."
 msgstr "Folge …"
 
@@ -8922,7 +9009,8 @@ msgstr "Highlight"
 msgid "Highlight: %s"
 msgstr "Highlight: %s"
 
-#: src/lists/bookmarks.ts:3896 src/lists/bookmarks.ts:4087
+#: src/lists/bookmarks.ts:3896
+#: src/lists/bookmarks.ts:4087
 msgid "https://..."
 msgstr "https:// …"
 
@@ -8942,11 +9030,13 @@ msgstr "Lade Bookmarks …"
 msgid "Loading followers..."
 msgstr "Lade Folgende …"
 
-#: src/lists/follows.ts:2138 src/lists/follows.ts:2745
+#: src/lists/follows.ts:2138
+#: src/lists/follows.ts:2745
 msgid "Loading follows..."
 msgstr "Lade Follows …"
 
-#: src/lists/mutes.ts:1331 src/lists/mutes.ts:1847
+#: src/lists/mutes.ts:1331
+#: src/lists/mutes.ts:1847
 msgid "Loading mute list..."
 msgstr "Lade Mute-Liste …"
 
@@ -8954,20 +9044,25 @@ msgstr "Lade Mute-Liste …"
 msgid "Loading tribes..."
 msgstr "Lade Tribes …"
 
-#: src/lists/bookmarks.ts:5502 src/lists/bookmarks.ts:5655
+#: src/lists/bookmarks.ts:5502
+#: src/lists/bookmarks.ts:5655
 msgid "Local bookmarks pushed to relays"
 msgstr "Lokale Bookmarks zu Relays übertragen"
 
-#: src/lists/follows.ts:1865 src/lists/follows.ts:1996
+#: src/lists/follows.ts:1865
+#: src/lists/follows.ts:1996
 msgid "Local follows pushed to relays"
 msgstr "Lokale Folgelist zu Relays übertragen"
 
-#: src/lists/mutes.ts:1568 src/lists/mutes.ts:1665 src/lists/mutes.ts:1976
+#: src/lists/mutes.ts:1568
+#: src/lists/mutes.ts:1665
+#: src/lists/mutes.ts:1976
 #: src/lists/mutes.ts:2075
 msgid "Local mutes pushed to relays"
 msgstr "Lokale Mutes zu Relays übertragen"
 
-#: src/lists/tribes.ts:3220 src/lists/tribes.ts:3384
+#: src/lists/tribes.ts:3220
+#: src/lists/tribes.ts:3384
 msgid "Local tribes pushed to relays"
 msgstr "Lokale Tribes zu Relays übertragen"
 
@@ -9031,7 +9126,8 @@ msgstr "Bookmarks zusammengeführt und zu Relays synchronisiert"
 msgid "Move bookmark"
 msgstr "Bookmark verschieben"
 
-#: src/lists/bookmarks.ts:5240 src/lists/tribes.ts:2880
+#: src/lists/bookmarks.ts:5240
+#: src/lists/tribes.ts:2880
 msgid "Moved to %s"
 msgstr "Verschoben nach %s"
 
@@ -9043,11 +9139,13 @@ msgstr "Mute-Liste veröffentlicht"
 msgid "Mute List published successfully"
 msgstr "Mute-Liste veröffentlicht"
 
-#: src/lists/mutes.ts:1492 src/lists/mutes.ts:1883
+#: src/lists/mutes.ts:1492
+#: src/lists/mutes.ts:1883
 msgid "Muted Threads"
 msgstr "Stummgeschaltete Threads"
 
-#: src/lists/mutes.ts:1452 src/lists/mutes.ts:1871
+#: src/lists/mutes.ts:1452
+#: src/lists/mutes.ts:1871
 msgid "Muted Users"
 msgstr "Stummgeschaltete Benutzer"
 
@@ -9115,7 +9213,8 @@ msgstr "NoorNote hat Tribes gelöscht"
 msgid "Open"
 msgstr "Offen"
 
-#: src/lists/bookmarks.ts:3907 src/lists/bookmarks.ts:4099
+#: src/lists/bookmarks.ts:3907
+#: src/lists/bookmarks.ts:4099
 msgid "Optional description..."
 msgstr "Optionale Beschreibung …"
 
@@ -9127,7 +9226,9 @@ msgstr "Bild"
 msgid "Please enter members and select a tribe"
 msgstr "Bitte Mitglieder eingeben und Tribe wählen"
 
-#: src/lists/tribes.ts:3139 src/services/relayRedundancy/index.ts:173
+#: src/lists/tribes.ts:3139
+#: src/services/relayRedundancy/index.ts:173
+#: src/services/relayRedundancy/index.ts:370
 msgid "Please log in first"
 msgstr "Bitte zuerst anmelden"
 
@@ -9151,13 +9252,19 @@ msgstr "Profil eines stummgeschalteten Benutzers"
 msgid "Published to relays"
 msgstr "Zu Relays veröffentlicht"
 
-#: src/lists/bookmarks.ts:5524 src/lists/follows.ts:1897
-#: src/lists/mutes.ts:1588 src/lists/mutes.ts:1997 src/lists/tribes.ts:3264
+#: src/lists/bookmarks.ts:5524
+#: src/lists/follows.ts:1897
+#: src/lists/mutes.ts:1588
+#: src/lists/mutes.ts:1997
+#: src/lists/tribes.ts:3264
 msgid "Publishing to relays..."
 msgstr "Wird zu Relays veröffentlicht …"
 
-#: src/lists/bookmarks.ts:5575 src/lists/follows.ts:1955
-#: src/lists/mutes.ts:1631 src/lists/mutes.ts:2042 src/lists/tribes.ts:3319
+#: src/lists/bookmarks.ts:5575
+#: src/lists/follows.ts:1955
+#: src/lists/mutes.ts:1631
+#: src/lists/mutes.ts:2042
+#: src/lists/tribes.ts:3319
 msgid "Reading from file..."
 msgstr "Wird aus Datei gelesen …"
 
@@ -9169,7 +9276,8 @@ msgstr "Mitglied entfernen"
 msgid "Repo"
 msgstr "Repo"
 
-#: src/helpers/ListSyncMode.ts:112 src/lists/mutes.ts:1325
+#: src/helpers/ListSyncMode.ts:112
+#: src/lists/mutes.ts:1325
 msgid "Restore from File"
 msgstr "Aus Datei wiederherstellen"
 
@@ -9183,7 +9291,8 @@ msgstr[1] "%s Elemente aus Datei wiederhergestellt"
 msgid "Restored from file (added %s, removed %s)"
 msgstr "Aus Datei wiederhergestellt (%s hinzugefügt, %s entfernt)"
 
-#: src/lists/bookmarks.ts:3023 src/lists/bookmarks.ts:4772
+#: src/lists/bookmarks.ts:3023
+#: src/lists/bookmarks.ts:4772
 msgid "Root"
 msgstr "Hauptebene"
 
@@ -9195,12 +9304,15 @@ msgstr "Hauptebene"
 msgid "Save to"
 msgstr "Speichern unter"
 
-#: src/helpers/ListSyncMode.ts:111 src/lists/mutes.ts:1324
+#: src/helpers/ListSyncMode.ts:111
+#: src/lists/mutes.ts:1324
 msgid "Save to File"
 msgstr "In Datei speichern"
 
-#: src/helpers/downloadMedia.ts:21 src/helpers/downloadMedia.ts:39
-#: src/lists/bookmarks.ts:5547 src/lists/follows.ts:1920
+#: src/helpers/downloadMedia.ts:21
+#: src/helpers/downloadMedia.ts:39
+#: src/lists/bookmarks.ts:5547
+#: src/lists/follows.ts:1920
 #: src/lists/mutes.ts:2015
 msgid "Saved successfully"
 msgstr "Erfolgreich gespeichert"
@@ -9213,7 +9325,8 @@ msgstr "In Datei gespeichert"
 msgid "Saved to local file"
 msgstr "In lokale Datei gespeichert"
 
-#: src/lists/mutes.ts:1598 src/lists/tribes.ts:3278
+#: src/lists/mutes.ts:1598
+#: src/lists/tribes.ts:3278
 msgid "Saving to file..."
 msgstr "Wird in Datei gespeichert …"
 
@@ -9221,7 +9334,8 @@ msgstr "Wird in Datei gespeichert …"
 msgid "Sort by:"
 msgstr "Sortieren nach:"
 
-#: src/lists/follows.ts:1366 src/lists/follows.ts:1447
+#: src/lists/follows.ts:1366
+#: src/lists/follows.ts:1447
 msgid "Still syncing follow list. Please wait."
 msgstr "Folgelist wird noch synchronisiert. Bitte warten."
 
@@ -9233,11 +9347,13 @@ msgstr "Zum manuellen Modus wechseln"
 msgid "Sync"
 msgstr "Sync"
 
-#: src/helpers/ListSyncMode.ts:109 src/lists/mutes.ts:1319
+#: src/helpers/ListSyncMode.ts:109
+#: src/lists/mutes.ts:1319
 msgid "Sync from Relays"
 msgstr "Von Relays synchronisieren"
 
-#: src/components/profile/ProfileEditor.ts:121 src/helpers/ListSyncMode.ts:110
+#: src/components/profile/ProfileEditor.ts:121
+#: src/helpers/ListSyncMode.ts:110
 #: src/lists/mutes.ts:1320
 msgid "Sync to Relays"
 msgstr "Zu Relays synchronisieren"
@@ -9248,11 +9364,13 @@ msgid_plural "Synced %s new follows from relays"
 msgstr[0] "%s neue Folgung von Relays synchronisiert"
 msgstr[1] "%s neue Folgungen von Relays synchronisiert"
 
-#: src/lists/bookmarks.ts:5496 src/lists/bookmarks.ts:5511
+#: src/lists/bookmarks.ts:5496
+#: src/lists/bookmarks.ts:5511
 msgid "Synced from relays"
 msgstr "Von Relays synchronisiert"
 
-#: src/lists/follows.ts:1854 src/lists/tribes.ts:3207
+#: src/lists/follows.ts:1854
+#: src/lists/tribes.ts:3207
 msgid "Synced from relays (added %s, removed %s)"
 msgstr "Von Relays synchronisiert (%s hinzugefügt, %s entfernt)"
 
@@ -9274,7 +9392,8 @@ msgstr ""
 "Threads, die du stummgeschaltet hast, um Mitteilungen zu Antworten zu "
 "stoppen."
 
-#: src/lists/tribes.ts:2378 src/lists/tribes.ts:2927
+#: src/lists/tribes.ts:2378
+#: src/lists/tribes.ts:2927
 msgid "Tribe"
 msgstr "Tribe"
 
@@ -9296,24 +9415,32 @@ msgstr "Tippe @, um deine Folgungen zu durchsuchen"
 
 #: src/components/follow-packs/renderFollowPackMembers.ts:106
 #: src/components/follow-packs/renderFollowPackMembers.ts:79
-#: src/lists/follows.ts:1494 src/lists/follows.ts:2350
-#: src/lists/follows.ts:3179 src/lists/follows.ts:3282
+#: src/lists/follows.ts:1494
+#: src/lists/follows.ts:2350
+#: src/lists/follows.ts:3179
+#: src/lists/follows.ts:3282
 msgid "Unfollow"
 msgstr "Entfolgen"
 
-#: src/lists/follows.ts:1468 src/lists/follows.ts:2477
+#: src/lists/follows.ts:1468
+#: src/lists/follows.ts:2477
 msgid "Unfollowed successfully"
 msgstr "Erfolgreich entfolgt"
 
-#: src/lists/follows.ts:1460 src/lists/follows.ts:3250
+#: src/lists/follows.ts:1460
+#: src/lists/follows.ts:3250
 msgid "Unfollowing..."
 msgstr "Entfolge …"
 
-#: src/lists/mutes.ts:1440 src/lists/mutes.ts:1480 src/lists/mutes.ts:2399
+#: src/lists/mutes.ts:1440
+#: src/lists/mutes.ts:1480
+#: src/lists/mutes.ts:2399
 msgid "Unmute"
 msgstr "Unmute"
 
-#: src/lists/mutes.ts:1691 src/lists/mutes.ts:2199 src/lists/mutes.ts:2420
+#: src/lists/mutes.ts:1691
+#: src/lists/mutes.ts:2199
+#: src/lists/mutes.ts:2420
 msgid "User unmuted"
 msgstr "Stummschaltung aufgehoben"
 
@@ -9369,8 +9496,8 @@ msgstr "vor %s Min."
 msgid "%s s ago"
 msgstr "vor %s Sek."
 
-#: src/components/relays/RelayRedundancyModal.ts:250
-#: src/components/relays/RelayRedundancyModal.ts:430
+#: src/components/relays/RelayRedundancyModal.ts:262
+#: src/components/relays/RelayRedundancyModal.ts:491
 #: src/lists/follows-extended.ts:255
 msgid "checking…"
 msgstr "prüfe …"
@@ -9645,7 +9772,8 @@ msgstr "%s Konten"
 msgid "+ New Event"
 msgstr "+ Neues Event"
 
-#: src/shell/focusDomains.ts:1007 src/shell/focusStage.ts:4373
+#: src/shell/focusDomains.ts:1007
+#: src/shell/focusStage.ts:4422
 msgid "About"
 msgstr "Über"
 
@@ -9686,7 +9814,8 @@ msgstr "Bunker-Verbindung fehlgeschlagen"
 msgid "Calendars"
 msgstr "Kalender"
 
-#: src/lists/follows-extended.ts:364 src/services/UpdateCheckService.ts:109
+#: src/lists/follows-extended.ts:364
+#: src/services/UpdateCheckService.ts:109
 msgid "Checking..."
 msgstr "Prüfe..."
 
@@ -9698,7 +9827,8 @@ msgstr "Zum Lesen klicken · EPUB"
 msgid "Client tag"
 msgstr "Client-Tag"
 
-#: src/components/ui/ImageViewer.ts:228 src/services/ModalService.ts:99
+#: src/components/ui/ImageViewer.ts:228
+#: src/services/ModalService.ts:99
 msgid "Close (ESC)"
 msgstr "Schließen (ESC)"
 
@@ -9718,7 +9848,8 @@ msgstr "Site-Hash kopieren"
 msgid "Could not connect to relay"
 msgstr "Verbindung zum Relay fehlgeschlagen"
 
-#: src/components/emoji/EmojiPicker.ts:573 src/shell/focusStage.ts:3832
+#: src/components/emoji/EmojiPicker.ts:573
+#: src/shell/focusStage.ts:3835
 msgid "Custom"
 msgstr "Eigene"
 
@@ -9751,11 +9882,13 @@ msgid "Direct messages are not available with Bunker URL login"
 msgstr "Private Mitteilungen sind mit Bunker-URL-Login nicht verfügbar"
 
 #: src/addons/calendar/CalendarGridView.ts:303
-#: src/shell/WhatsNewSidebarWidget.ts:42 src/shell/WhatsNewSidebarWidget.ts:43
+#: src/shell/WhatsNewSidebarWidget.ts:42
+#: src/shell/WhatsNewSidebarWidget.ts:43
 msgid "Dismiss"
 msgstr "Ablehnen"
 
-#: src/helpers/renderMediaContent.ts:113 src/helpers/renderMediaContent.ts:114
+#: src/helpers/renderMediaContent.ts:113
+#: src/helpers/renderMediaContent.ts:114
 msgid "Download Epub File"
 msgstr "EPUB-Datei herunterladen"
 
@@ -10139,7 +10272,8 @@ msgstr "Upload fehlgeschlagen. Bitte erneut versuchen."
 msgid "Usually not needed - uses your default relays"
 msgstr "Meist nicht nötig - nutzt deine Standard-Relays"
 
-#: src/helpers/renderMediaContent.ts:152 src/helpers/renderMediaContent.ts:256
+#: src/helpers/renderMediaContent.ts:152
+#: src/helpers/renderMediaContent.ts:256
 msgid "Watch on YouTube"
 msgstr "Auf YouTube ansehen"
 
@@ -10161,10 +10295,11 @@ msgid ""
 "messages. Use a browser extension or NoorSigner for full DM access."
 msgstr ""
 "Dein Remote-Signer unterstützt die für private Mitteilungen nötige "
-"NIP-44-Verschlüsselung nicht. Nutze eine Browser-Erweiterung oder NoorSigner"
-" für vollen DM-Zugriff."
+"NIP-44-Verschlüsselung nicht. Nutze eine Browser-Erweiterung oder "
+"NoorSigner für vollen DM-Zugriff."
 
-#: src/helpers/renderMediaContent.ts:152 src/helpers/renderMediaContent.ts:256
+#: src/helpers/renderMediaContent.ts:152
+#: src/helpers/renderMediaContent.ts:256
 msgid "YouTube video player"
 msgstr "YouTube-Video-Player"
 
@@ -10177,8 +10312,7 @@ msgid "Zoom Out"
 msgstr "Verkleinern"
 
 #: src/helpers/LoggedOutModals.ts:119
-msgid ""
-"Got something to say? We're all ears - right after you create an account."
+msgid "Got something to say? We're all ears - right after you create an account."
 msgstr ""
 "Du willst etwas loswerden? Wir sind ganz Ohr - sobald du ein Konto erstellt "
 "hast."
@@ -10200,8 +10334,8 @@ msgstr ""
 #: src/helpers/LoggedOutModals.ts:122
 msgid "Want to save this for later? Create an account and it's yours forever."
 msgstr ""
-"Willst du das für später sichern? Erstelle ein Konto und es bleibt für immer"
-" dein."
+"Willst du das für später sichern? Erstelle ein Konto und es bleibt für "
+"immer dein."
 
 #: src/helpers/LoggedOutModals.ts:112
 msgid ""
@@ -10411,8 +10545,8 @@ msgid ""
 "language until you remove it."
 msgstr ""
 "Lade eine .po-Datei, um deine Übersetzungen in der laufenden App zu sehen. "
-"Die Vorschau gilt für diese App-Sitzung (überlebt Neuladen) und überschreibt"
-" deine gespeicherte Sprache, bis du sie entfernst."
+"Die Vorschau gilt für diese App-Sitzung (überlebt Neuladen) und "
+"überschreibt deine gespeicherte Sprache, bis du sie entfernst."
 
 #: src/components/modals/TranslationPreviewModal.ts:44
 msgid "Remove loaded .po file"
@@ -10471,8 +10605,7 @@ msgstr "Ticket archivieren"
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:499
 msgid "Archived tickets stay visible to you only. Archive \"%s\"?"
-msgstr ""
-"Archivierte Tickets sind nur noch für dich sichtbar. „%s“ archivieren?"
+msgstr "Archivierte Tickets sind nur noch für dich sichtbar. „%s“ archivieren?"
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:221
 msgid "Bug"
@@ -10624,8 +10757,8 @@ msgid ""
 "Silences alerts for new messages from unknown senders. Stays on for 24 h, "
 "then turns off automatically."
 msgstr ""
-"Unterdrückt Hinweise auf neue Nachrichten von unbekannten Sendern. Bleibt 24"
-" h aktiv und schaltet sich dann automatisch aus."
+"Unterdrückt Hinweise auf neue Nachrichten von unbekannten Sendern. Bleibt "
+"24 h aktiv und schaltet sich dann automatisch aus."
 
 #: src/services/dm/DMToastNotifier.ts:223
 msgid "%s new messages from known senders"
@@ -10667,9 +10800,9 @@ msgstr "Addon startet noch, versuche es gleich noch einmal"
 
 #: src/addons/group-chats/GroupChatsSettings.ts:189
 msgid ""
-"Also get the heads-up when you post to a group yourself, a handy cross-"
-"device confirmation that your message went through. Turn off to only hear "
-"about others. Applies to every enabled provider."
+"Also get the heads-up when you post to a group yourself, a handy "
+"cross-device confirmation that your message went through. Turn off to only "
+"hear about others. Applies to every enabled provider."
 msgstr ""
 "Du bekommst auch den Hinweis, wenn du selbst in eine Gruppe postest, eine "
 "praktische geräteübergreifende Bestätigung, dass deine Nachricht "
@@ -10679,8 +10812,8 @@ msgstr ""
 #: src/addons/group-chats/GroupChatsSettings.ts:86
 msgid ""
 "Armada communities are end-to-end encrypted (Concord protocol). Unlike "
-"Nostrord, there is no public membership list, you need to add each community"
-" manually by pasting its invite link below."
+"Nostrord, there is no public membership list, you need to add each "
+"community manually by pasting its invite link below."
 msgstr ""
 "Armada-Communities sind Ende-zu-Ende-verschlüsselt (Concord-Protokoll). "
 "Anders als bei Nostrord gibt es keine öffentliche Mitgliederliste, du musst "
@@ -10797,17 +10930,17 @@ msgstr "Ungültiges Format, muss mit nsec1 beginnen"
 
 #: src/components/views/AboutView.ts:222
 msgid ""
-"Like any web host, MyNymbox processes standard server log data when you load"
-" the application, typically your IP address, request timestamp, the URL/file"
-" requested, browser type, and referrer, for operational and security "
-"purposes (e.g. DDoS mitigation, server stability). NoorNote itself does not "
-"access or use these logs."
+"Like any web host, MyNymbox processes standard server log data when you "
+"load the application, typically your IP address, request timestamp, the "
+"URL/file requested, browser type, and referrer, for operational and "
+"security purposes (e.g. DDoS mitigation, server stability). NoorNote itself "
+"does not access or use these logs."
 msgstr ""
 "Wie jeder Webhost verarbeitet MyNymbox bei Aufruf der Anwendung übliche "
 "Server-Logdaten, typischerweise deine IP-Adresse, den Anfrage-Zeitstempel, "
 "die angeforderte URL/Datei, den Browsertyp und den Referrer, für Betriebs- "
-"und Sicherheitszwecke (z. B. DDoS-Abwehr, Serverstabilität). NoorNote selbst"
-" greift nicht auf diese Logs zu und nutzt sie nicht."
+"und Sicherheitszwecke (z. B. DDoS-Abwehr, Serverstabilität). NoorNote "
+"selbst greift nicht auf diese Logs zu und nutzt sie nicht."
 
 #: src/addons/follower-notification/FollowerNotificationSettings.ts:68
 msgid "No baseline yet, the first check runs a few minutes after start."
@@ -10832,8 +10965,8 @@ msgstr ""
 #: src/components/views/AboutView.ts:111
 msgid ""
 "NoorNote does not use any analytics services, tracking pixels, marketing "
-"cookies, or telemetry. We do not collect, log, or transmit any usage data to"
-" ourselves. The third-party connections described above are inherent to "
+"cookies, or telemetry. We do not collect, log, or transmit any usage data "
+"to ourselves. The third-party connections described above are inherent to "
 "rendering content and providing the service, they are not telemetry, and no "
 "identifier beyond a standard HTTP request (IP, User-Agent) is sent."
 msgstr ""
@@ -10854,8 +10987,8 @@ msgstr "NoorNote, Notiz-Erinnerung"
 
 #: src/components/views/ProfileBookingView.ts:493
 msgid ""
-"Nostr users taking part in the meeting, they receive a private message about"
-" this booking."
+"Nostr users taking part in the meeting, they receive a private message "
+"about this booking."
 msgstr ""
 "Nostr-Benutzer, die am Termin teilnehmen, sie erhalten eine private "
 "Nachricht zu dieser Buchung."
@@ -10908,14 +11041,13 @@ msgid ""
 "combined, same components as the Top Posts ranking. Hover a bar for the "
 "breakdown."
 msgstr ""
-"Erhaltenes Engagement pro Bucket, Antworten, Zaps, Reposts, Zitate und Likes"
-" kombiniert, dieselben Komponenten wie das Top-Beiträge-Ranking. Für die "
-"Aufschlüsselung über eine Leiste fahren."
+"Erhaltenes Engagement pro Bucket, Antworten, Zaps, Reposts, Zitate und "
+"Likes kombiniert, dieselben Komponenten wie das Top-Beiträge-Ranking. Für "
+"die Aufschlüsselung über eine Leiste fahren."
 
 #: src/components/views/ArticleEditorView.ts:948
 msgid "Recipe hint: add a cover image, recipe clients expect one."
-msgstr ""
-"Rezept-Hinweis: füge ein Titelbild hinzu, Rezept-Clients erwarten eines."
+msgstr "Rezept-Hinweis: füge ein Titelbild hinzu, Rezept-Clients erwarten eines."
 
 #: src/components/ui/interaction-managers/RepostManager.ts:190
 msgid "Repost failed, display reverted"
@@ -10923,8 +11055,8 @@ msgstr "Repost fehlgeschlagen, Anzeige zurückgesetzt"
 
 #: src/addons/analytics/AnalyticsAddonView.ts:416
 msgid ""
-"Sats received per month, last 12 months, older receipts rarely survive relay"
-" retention. Hover a bar for details."
+"Sats received per month, last 12 months, older receipts rarely survive "
+"relay retention. Hover a bar for details."
 msgstr ""
 "Sats pro Monat empfangen, letzte 12 Monate, ältere Belege überleben die "
 "Relay-Aufbewahrung selten. Für Details über einen Balken fahren."
@@ -10941,8 +11073,7 @@ msgstr ""
 msgid ""
 "Shared with Zaps and the Wallet Balance addon, changing it updates "
 "everywhere."
-msgstr ""
-"Geteilt mit Zaps und dem Wallet-Guthaben-Addon, eine Änderung wirkt überall."
+msgstr "Geteilt mit Zaps und dem Wallet-Guthaben-Addon, eine Änderung wirkt überall."
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:465
 msgid ""
@@ -10952,9 +11083,9 @@ msgid ""
 "device."
 msgstr ""
 "Zeigt täglich einen Ayah im Sidebar-Widget, arabischer Uthmani-Text, die "
-"englische Übersetzung (The Clear Quran) und den englischen Tafsir Al-"
-"Mukhtasar. Texte laden einmal täglich von öffentlichen statischen CDNs und "
-"werden auf deinem Gerät gespeichert."
+"englische Übersetzung (The Clear Quran) und den englischen Tafsir "
+"Al-Mukhtasar. Texte laden einmal täglich von öffentlichen statischen CDNs "
+"und werden auf deinem Gerät gespeichert."
 
 #: src/components/views/ConversationView.ts:1388
 msgid "Signer did not respond, message not sent"
@@ -10962,8 +11093,7 @@ msgstr "Signer hat nicht geantwortet, Nachricht nicht gesendet"
 
 #: src/components/views/ProfileView.ts:1199
 msgid "Soft muted, their interactions no longer notify you"
-msgstr ""
-"Soft-Mute aktiv, Interaktionen dieses Users benachrichtigen dich nicht mehr"
+msgstr "Soft-Mute aktiv, Interaktionen dieses Users benachrichtigen dich nicht mehr"
 
 #: src/components/views/MessagesView.ts:286
 msgid "Spam mode enabled, alerts off for 24 h"
@@ -10993,8 +11123,8 @@ msgstr ""
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:575
 msgid ""
-"Tickets are public Nostr events, visible in every Nostr client (kanbanstr-"
-"compatible), not only in NoorNote. Do not include private data."
+"Tickets are public Nostr events, visible in every Nostr client "
+"(kanbanstr-compatible), not only in NoorNote. Do not include private data."
 msgstr ""
 "Tickets sind öffentliche Nostr-Events, in jedem Nostr-Client sichtbar "
 "(kanbanstr-kompatibel), nicht nur in NoorNote. Keine privaten Daten "
@@ -11005,8 +11135,8 @@ msgid ""
 "Tickets are public, visible in every Nostr client (kanbanstr-compatible), "
 "not only in NoorNote."
 msgstr ""
-"Tickets sind öffentlich, in jedem Nostr-Client sichtbar (kanbanstr-"
-"kompatibel), nicht nur in NoorNote."
+"Tickets sind öffentlich, in jedem Nostr-Client sichtbar "
+"(kanbanstr-kompatibel), nicht nur in NoorNote."
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:360
 msgid "Zap the developer"
@@ -11024,8 +11154,8 @@ msgid_plural ""
 "%s imported events are on this device only, they appear in your calendar "
 "locally, but your relays don't have them yet."
 msgstr[0] ""
-"%s importiertes Event ist nur auf diesem Gerät, es erscheint lokal in deinem"
-" Kalender, aber deine Relays haben es noch nicht."
+"%s importiertes Event ist nur auf diesem Gerät, es erscheint lokal in "
+"deinem Kalender, aber deine Relays haben es noch nicht."
 
 #: src/components/views/ProfileBookingView.ts:449
 msgid "%s, %s DMs failed"
@@ -11038,8 +11168,8 @@ msgstr "%s, 1 DM fehlgeschlagen"
 #: src/shell/focusSettings.ts:827
 msgid ""
 "Adds a note icon next to each profile where you can store an encrypted, "
-"private note about that user (NIP-78). Notes are NIP-44 self-encrypted, only"
-" you can read them, and they are never published unencrypted. This is "
+"private note about that user (NIP-78). Notes are NIP-44 self-encrypted, "
+"only you can read them, and they are never published unencrypted. This is "
 "separate from public petnames, which live in your contact list and are "
 "visible to everyone."
 msgstr ""
@@ -11069,8 +11199,8 @@ msgstr "Buchungsseite aktualisiert, %s Slots veröffentlicht, %s entfernt"
 
 #: src/components/settings/RelaySettingsSection.ts:290
 msgid ""
-"Browsers share a limit of about %s simultaneous connections across all tabs,"
-" each connected relay uses one per tab. NoorNote connects your %s most "
+"Browsers share a limit of about %s simultaneous connections across all "
+"tabs, each connected relay uses one per tab. NoorNote connects your %s most "
 "important relays first (your own before fallback relays)."
 msgstr ""
 "Browser teilen sich ein Limit von etwa %s gleichzeitigen Verbindungen über "
@@ -11102,15 +11232,14 @@ msgstr "NIP-99-Kleinanzeigen, stöbern, veröffentlichen und eigene verwalten."
 
 #: src/addons/calendar/CalendarGridView.ts:343
 msgid ""
-"No events yet. Create one, or find a public event calendar and hit Subscribe"
-" to fill your grid."
+"No events yet. Create one, or find a public event calendar and hit "
+"Subscribe to fill your grid."
 msgstr ""
-"Noch keine Ereignisse. Erstelle eins, oder finde einen öffentlichen Kalender"
-" und abonniere ihn, um dein Raster zu füllen."
+"Noch keine Ereignisse. Erstelle eins, oder finde einen öffentlichen "
+"Kalender und abonniere ihn, um dein Raster zu füllen."
 
 #: src/addons/addonI18n.ts:68
-msgid ""
-"Organize notes, articles and links in bookmark folders, private or public."
+msgid "Organize notes, articles and links in bookmark folders, private or public."
 msgstr ""
 "Organisiere Notizen, Artikel und Links in Bookmark-Ordnern, privat oder "
 "öffentlich."
@@ -11126,11 +11255,11 @@ msgstr ""
 
 #: src/addons/analytics/AnalyticsAddonView.ts:254
 msgid ""
-"Sent zaps are best effort, zaps from wallets that omit the P tag on receipts"
-" may be missing."
+"Sent zaps are best effort, zaps from wallets that omit the P tag on "
+"receipts may be missing."
 msgstr ""
-"Gesendete Zaps sind best effort, Zaps von Wallets ohne P-Tag auf den Belegen"
-" können fehlen."
+"Gesendete Zaps sind best effort, Zaps von Wallets ohne P-Tag auf den "
+"Belegen können fehlen."
 
 #: src/addons/calendar/BookingService.ts:540
 msgid ""
@@ -11150,15 +11279,15 @@ msgstr ""
 
 #: src/addons/calendar/CalendarImportExport.ts:217
 msgid ""
-"This clears your whole calendar on this device: events, booking slots, saved"
-" and private events. Nothing is deleted on your relays yet, click \"Publish "
-"deletions\" afterwards to make the wipe permanent, or reload the page to "
-"bring everything back."
+"This clears your whole calendar on this device: events, booking slots, "
+"saved and private events. Nothing is deleted on your relays yet, click "
+"\"Publish deletions\" afterwards to make the wipe permanent, or reload the "
+"page to bring everything back."
 msgstr ""
-"Dies leert deinen gesamten Kalender auf diesem Gerät: Ereignisse, Buchungs-"
-"Slots, gespeicherte und private Ereignisse. Auf deinen Relays wird noch "
-"nichts gelöscht, klicke danach auf „Löschungen veröffentlichen“, um die "
-"Leerung dauerhaft zu machen, oder lade die Seite neu, um alles "
+"Dies leert deinen gesamten Kalender auf diesem Gerät: Ereignisse, "
+"Buchungs-Slots, gespeicherte und private Ereignisse. Auf deinen Relays wird "
+"noch nichts gelöscht, klicke danach auf „Löschungen veröffentlichen“, um "
+"die Leerung dauerhaft zu machen, oder lade die Seite neu, um alles "
 "zurückzubekommen."
 
 #: src/addons/marketplace/MyListingsView.ts:235
@@ -11174,8 +11303,9 @@ msgid ""
 "Videos are compressed locally using your device's hardware encoder "
 "(WebCodecs) before upload, your video never leaves your device until upload."
 msgstr ""
-"Videos werden vor dem Hochladen lokal mit dem Hardware-Encoder deines Geräts"
-" komprimiert (WebCodecs), dein Video verlässt dein Gerät erst beim Upload."
+"Videos werden vor dem Hochladen lokal mit dem Hardware-Encoder deines "
+"Geräts komprimiert (WebCodecs), dein Video verlässt dein Gerät erst beim "
+"Upload."
 
 #: src/addons/calendar/CalendarImportExport.ts:120
 msgid ""
@@ -11183,8 +11313,8 @@ msgid ""
 "publishing the deletions makes the wipe permanent. Until then, reloading "
 "this page brings everything back."
 msgstr ""
-"Dein Kalender wurde auf diesem Gerät geleert. %s noch auf deinen Relays, das"
-" Veröffentlichen der Löschungen macht die Leerung dauerhaft. Bis dahin "
+"Dein Kalender wurde auf diesem Gerät geleert. %s noch auf deinen Relays, "
+"das Veröffentlichen der Löschungen macht die Leerung dauerhaft. Bis dahin "
 "bringt ein Neuladen der Seite alles zurück."
 
 #: src/components/views/AboutView.ts:84
@@ -11259,7 +11389,7 @@ msgstr "Livestreams konnten nicht geladen werden"
 msgid "Failed to update pin"
 msgstr "Pin konnte nicht aktualisiert werden"
 
-#: src/components/views/WhatsNewView.ts:73
+#: src/components/views/WhatsNewView.ts:72
 msgid "Highlight of v%s"
 msgstr "Highlight von v%s"
 
@@ -11369,7 +11499,8 @@ msgstr "Unterstützte NIPs"
 msgid "Unpin from profile"
 msgstr "Vom Profil lösen"
 
-#: src/components/views/WhatsNewView.ts:70 src/shell/focusDomains.ts:993
+#: src/components/views/WhatsNewView.ts:69
+#: src/shell/focusDomains.ts:993
 msgid "What's New"
 msgstr "Was ist neu"
 
@@ -11386,8 +11517,8 @@ msgid ""
 "Not available: this relay publishes no NIP-11 info document (or CORS blocks "
 "it from the browser)."
 msgstr ""
-"Nicht verfügbar: Dieses Relay veröffentlicht kein NIP-11-Info-Dokument (oder"
-" CORS blockiert es im Browser)."
+"Nicht verfügbar: Dieses Relay veröffentlicht kein NIP-11-Info-Dokument "
+"(oder CORS blockiert es im Browser)."
 
 #: src/shell/focusShell.ts:124
 msgid "Bottom panel"
@@ -11397,7 +11528,8 @@ msgstr "Untere Fläche"
 msgid "Nostr Majlis"
 msgstr "Nostr Majlis"
 
-#: src/components/views/TimelineView.ts:200 src/shell/focusDomains.ts:299
+#: src/components/views/TimelineView.ts:200
+#: src/shell/focusDomains.ts:299
 msgid "Social Media"
 msgstr "Social Media"
 
@@ -11415,18 +11547,18 @@ msgstr "Antwort abbrechen"
 
 #: src/shell/focusSettings.ts:186
 msgid ""
-"Hides other users' highlight posts that quote an external website, including"
-" pure reposts of them."
+"Hides other users' highlight posts that quote an external website, "
+"including pure reposts of them."
 msgstr ""
 "Blendet Highlight-Posts anderer aus, die eine externe Website zitieren, "
 "inklusive reiner Reposts davon."
 
 #: src/shell/focusSettings.ts:153
 msgid "Hides reposts of users' own notes from your timeline."
-msgstr ""
-"Blendet Reposts von eigenen Notes anderer Benutzer aus deiner Timeline aus."
+msgstr "Blendet Reposts von eigenen Notes anderer Benutzer aus deiner Timeline aus."
 
-#: src/shell/focusStage.ts:1921 src/shell/focusStage.ts:2101
+#: src/shell/focusStage.ts:1922
+#: src/shell/focusStage.ts:2102
 msgid "Reorder"
 msgstr "Neu anordnen"
 
@@ -11434,12 +11566,10 @@ msgstr "Neu anordnen"
 msgid ""
 "Shows a \"Post expires on …\" line under notes with an expiration time "
 "(NIP-40)."
-msgstr ""
-"Zeigt eine \"Post läuft ab am …\"-Zeile unter Notes mit Ablaufzeit (NIP-40)."
+msgstr "Zeigt eine \"Post läuft ab am …\"-Zeile unter Notes mit Ablaufzeit (NIP-40)."
 
 #: src/shell/focusSettings.ts:176
-msgid ""
-"Shows reactions (likes) from people you follow as entries in your timeline."
+msgid "Shows reactions (likes) from people you follow as entries in your timeline."
 msgstr ""
 "Zeigt Reactions (Likes) von Benutzern, denen du folgst, als Einträge in "
 "deiner Timeline."
@@ -11481,8 +11611,8 @@ msgid ""
 "Public petname — click to set one. Stored in your contact list (NIP-02), "
 "visible to everyone."
 msgstr ""
-"Öffentlicher Petname — hier klicken zum Setzen. Liegt in deiner Kontaktliste"
-" (NIP-02) und ist für alle sichtbar."
+"Öffentlicher Petname — hier klicken zum Setzen. Liegt in deiner "
+"Kontaktliste (NIP-02) und ist für alle sichtbar."
 
 #: src/components/views/ProfileView.ts:1499
 msgid ""
@@ -11492,7 +11622,8 @@ msgstr ""
 "Öffentlicher Petname — liegt in deiner Kontaktliste (NIP-02) und ist für "
 "alle sichtbar. Zum Bearbeiten klicken."
 
-#: src/components/views/VideoEditorView.ts:128 src/shell/focusDomains.ts:365
+#: src/components/views/VideoEditorView.ts:128
+#: src/shell/focusDomains.ts:365
 msgid "Post Media"
 msgstr "Medien posten"
 
@@ -11502,11 +11633,12 @@ msgstr "Anzeige posten"
 
 #: src/components/ui/note-rendering/LiveStreamRenderer.ts:64
 msgid ""
-"Activate the <a class=\"live-stream-card__hint-link\" href=\"/live-"
-"streams\">Live Streams</a> addon to see this live stream."
+"Activate the <a class=\"live-stream-card__hint-link\" "
+"href=\"/live-streams\">Live Streams</a> addon to see this live stream."
 msgstr ""
-"Aktiviere das <a class=\"live-stream-card__hint-link\" href=\"/live-"
-"streams\">Live Streams</a> Add-on, um diesen Livestream zu sehen."
+"Aktiviere das <a class=\"live-stream-card__hint-link\" "
+"href=\"/live-streams\">Live Streams</a> Add-on, um diesen Livestream zu "
+"sehen."
 
 #: src/shell/focusBookmarksSurface.ts:38
 msgid "Enable Bookmarks in Settings."
@@ -11516,7 +11648,7 @@ msgstr "Lesezeichen in den Einstellungen aktivieren."
 msgid "Search notes, users and hashtags…"
 msgstr "Notizen, Nutzer und Hashtags suchen…"
 
-#: src/shell/focusStage.ts:1924
+#: src/shell/focusStage.ts:1925
 msgid "Hide"
 msgstr "Ausblenden"
 
@@ -11536,7 +11668,8 @@ msgstr "Wieder einblenden"
 msgid "Unhide all"
 msgstr "Alle einblenden"
 
-#: src/shell/focusStage.ts:3997 src/shell/focusStage.ts:4006
+#: src/shell/focusStage.ts:4000
+#: src/shell/focusStage.ts:4009
 msgid "Load Resource Monitor"
 msgstr "Ressourcen-Monitor öffnen"
 
@@ -11544,7 +11677,7 @@ msgstr "Ressourcen-Monitor öffnen"
 msgid "Social min."
 msgstr "Social min."
 
-#: src/shell/focusStage.ts:3795
+#: src/shell/focusStage.ts:3798
 msgid "Workspace"
 msgstr "Arbeitsfläche"
 
@@ -11552,11 +11685,11 @@ msgstr "Arbeitsfläche"
 msgid "Everything"
 msgstr "Alles"
 
-#: src/shell/focusStage.ts:2135
+#: src/shell/focusStage.ts:2136
 msgid ""
 "Hide feature, it will be hidden and unloaded from the app memory. All "
-"background requests are stopped. You can unhide it in the Edge Drawer at the"
-" bottom."
+"background requests are stopped. You can unhide it in the Edge Drawer at "
+"the bottom."
 msgstr ""
 "Funktion ausblenden, sie wird ausgeblendet und aus dem App-Speicher "
 "entladen. Alle Hintergrund-Anfragen werden gestoppt. Im Edge-Drawer unten "
@@ -11584,20 +11717,22 @@ msgstr ""
 msgid "See what's happening on NoorNote"
 msgstr "Sieh, was auf NoorNote passiert"
 
-#: src/shell/focusStage.ts:599
+#: src/shell/focusStage.ts:600
 msgid "Restore default order"
 msgstr "Standardreihenfolge wiederherstellen"
 
-#: src/shell/focusStage.ts:3210
+#: src/shell/focusStage.ts:3211
 msgid "Close navigation"
 msgstr "Navigation schließen"
 
-#: src/shell/focusStage.ts:3210 src/shell/focusStage.ts:4053
+#: src/shell/focusStage.ts:3211
+#: src/shell/focusStage.ts:4094
 msgid "Open navigation"
 msgstr "Navigation öffnen"
 
-#: src/shell/focusStage.ts:4027 src/shell/focusStage.ts:4152
-#: src/shell/focusStage.ts:4413
+#: src/shell/focusStage.ts:4068
+#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:4462
 msgid "Open UI settings"
 msgstr "UI-Einstellungen öffnen"
 
@@ -11613,15 +11748,15 @@ msgstr "Follower-Alarme"
 msgid "Hashtag Alerts"
 msgstr "Hashtag-Alarme"
 
-#: src/shell/focusStage.ts:4109
+#: src/shell/focusStage.ts:4157
 msgid "Left"
 msgstr "Links"
 
-#: src/shell/focusStage.ts:4108
+#: src/shell/focusStage.ts:4156
 msgid "Right"
 msgstr "Rechts"
 
-#: src/shell/focusStage.ts:4130
+#: src/shell/focusStage.ts:4178
 msgid "Sidebar side"
 msgstr "Position der Seitenleiste"
 
@@ -11629,11 +11764,11 @@ msgstr "Position der Seitenleiste"
 msgid "Account"
 msgstr "Konto"
 
-#: src/shell/focusStage.ts:4092
+#: src/shell/focusStage.ts:4133
 msgid "Activate LoadMon"
 msgstr "LoadMon aktivieren"
 
-#: src/shell/focusStage.ts:4368
+#: src/shell/focusStage.ts:4417
 msgid "Download NoorNote"
 msgstr "NoorNote herunterladen"
 
@@ -11668,27 +11803,29 @@ msgstr "Beitrag-Kürzung aktivieren"
 
 #: src/shell/focusSettings.ts:206
 msgid "Long posts are collapsed behind a \"Show More\" button."
-msgstr ""
-"Lange Beiträge werden hinter einem „Mehr anzeigen“-Button eingeklappt."
+msgstr "Lange Beiträge werden hinter einem „Mehr anzeigen“-Button eingeklappt."
 
-#: src/shell/focusStage.ts:1449 src/shell/focusStage.ts:1515
+#: src/shell/focusStage.ts:1450
+#: src/shell/focusStage.ts:1516
 msgid "%s unloaded from memory"
 msgstr "%s aus dem Speicher entladen"
 
-#: src/shell/focusStage.ts:1522 src/shell/hiddenFeaturesPanel.ts:151
+#: src/shell/focusStage.ts:1523
+#: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
 msgstr "%s in den Speicher geladen"
 
-#: src/shell/focusStage.ts:1514
+#: src/shell/focusStage.ts:1515
 msgid "%s objects unloaded from memory"
 msgstr "%s Objekte aus dem Speicher entladen"
 
-#: src/shell/focusStage.ts:1521 src/shell/hiddenFeaturesPanel.ts:86
+#: src/shell/focusStage.ts:1522
+#: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr "%s Objekte in den Speicher geladen"
 
-#: src/shell/focusStage.ts:1504
+#: src/shell/focusStage.ts:1505
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr "%s Objekte aus dem Speicher entladen, %s in den Speicher geladen"
 
@@ -11702,8 +11839,7 @@ msgstr "Anderes Zeugs"
 
 #: src/components/settings/RelaySettingsSection.ts:506
 msgid "Unhide DM object on start page to activate inbox relays"
-msgstr ""
-"DM-Objekt auf der Startseite wieder laden, um Inbox-Relays zu aktivieren"
+msgstr "DM-Objekt auf der Startseite wieder laden, um Inbox-Relays zu aktivieren"
 
 #: src/shell/focusShell.ts:255
 msgid "Open drawer"
@@ -11736,11 +11872,12 @@ msgstr ""
 "About-Text — und markiert sie in deinen Timelines. Wähle, wie lange eine "
 "Änderung markiert bleibt."
 
-#: src/shell/focusStage.ts:4152 src/shell/focusStage.ts:4413
+#: src/shell/focusStage.ts:4201
+#: src/shell/focusStage.ts:4462
 msgid "Close UI settings"
 msgstr "UI-Einstellungen schließen"
 
-#: src/shell/focusStage.ts:4026
+#: src/shell/focusStage.ts:4067
 msgid "UI settings"
 msgstr "UI-Einstellungen"
 
@@ -11751,8 +11888,8 @@ msgstr "Client-Tag hinzufügen"
 #: src/shell/focusSettings.ts:216
 msgid "Marks notes you publish with a \"via NoorNote\" tag. Off by default."
 msgstr ""
-"Markiert veröffentlichte Notes mit einem \"via NoorNote\"-Tag. Standardmäßig"
-" aus."
+"Markiert veröffentlichte Notes mit einem \"via NoorNote\"-Tag. "
+"Standardmäßig aus."
 
 #: src/components/delete/DeleteNoteModal.ts:125
 msgid "Deletion request is being sent"
@@ -11767,13 +11904,12 @@ msgid "replied to your reaction"
 msgstr "hat auf deine Reaction geantwortet"
 
 #: src/addons/wallet-balance/WalletTransactionList.ts:97
-msgid ""
-"Connect your Lightning wallet to see your balance and transactions here."
+msgid "Connect your Lightning wallet to see your balance and transactions here."
 msgstr ""
 "Verbinde deine Lightning-Wallet, um hier dein Guthaben und deine "
 "Transaktionen zu sehen."
 
-#: src/shell/focusStage.ts:3148
+#: src/shell/focusStage.ts:3149
 msgid "Don't show again"
 msgstr "Nicht mehr anzeigen"
 
@@ -11785,7 +11921,7 @@ msgstr "Läuft ab in %s"
 msgid "Expires on %s"
 msgstr "Läuft ab am %s"
 
-#: src/shell/focusStage.ts:3132
+#: src/shell/focusStage.ts:3133
 msgid "Hint"
 msgstr "Hinweis"
 
@@ -11793,7 +11929,7 @@ msgstr "Hinweis"
 msgid "Open Zap Settings"
 msgstr "Zap-Einstellungen öffnen"
 
-#: src/shell/focusStage.ts:3142
+#: src/shell/focusStage.ts:3143
 msgid ""
 "To move a circle to another position or unload it from memory, hover over "
 "the circle. The hide and move buttons appear."
@@ -11801,15 +11937,15 @@ msgstr ""
 "Um eine Kachel zu verschieben oder aus dem Speicher zu entladen, fahre mit "
 "der Maus über sie. Die Buttons Ausblenden und Neu anordnen erscheinen."
 
-#: src/shell/focusStage.ts:3139
+#: src/shell/focusStage.ts:3140
 msgid ""
 "To move a circle to another position or unload it from memory, long-press "
 "the circle. The hide and move buttons will appear."
 msgstr ""
-"Um eine Kachel zu verschieben oder aus dem Speicher zu entladen, tippe lange"
-" auf sie. Die Buttons Ausblenden und Neu anordnen erscheinen."
+"Um eine Kachel zu verschieben oder aus dem Speicher zu entladen, tippe "
+"lange auf sie. Die Buttons Ausblenden und Neu anordnen erscheinen."
 
-#: src/shell/focusStage.ts:2149
+#: src/shell/focusStage.ts:2150
 msgid ""
 "%s can’t be hidden, because %s depends on it. If you want to hide it, hide "
 "%s first."
@@ -11830,18 +11966,17 @@ msgstr "Allgemein"
 msgid "Non-mutuals"
 msgstr "Ohne Gegenfolge"
 
-#: src/shell/focusStage.ts:2143
+#: src/shell/focusStage.ts:2144
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 "Die rechtlichen Hinweise müssen erreichbar bleiben, sie können nicht "
 "ausgeblendet werden."
 
-#: src/shell/focusStage.ts:2141
+#: src/shell/focusStage.ts:2142
 msgid "The profile belongs to every login — it can’t be hidden."
-msgstr ""
-"Das Profil gehört zu jeder Anmeldung, es kann nicht ausgeblendet werden."
+msgstr "Das Profil gehört zu jeder Anmeldung, es kann nicht ausgeblendet werden."
 
-#: src/shell/focusStage.ts:2144
+#: src/shell/focusStage.ts:2145
 msgid "This object can’t be hidden."
 msgstr "Dieses Objekt kann nicht ausgeblendet werden."
 
@@ -11876,12 +12011,12 @@ msgstr "Alle löschen & stummschalten"
 #: src/helpers/ListSyncMode.ts:100
 msgid ""
 "This list is stored in 3 places: on your hard drive - in the NoorNote app - "
-"on the relays. Use these buttons to control how the list stays synced across"
-" those three."
+"on the relays. Use these buttons to control how the list stays synced "
+"across those three."
 msgstr ""
 "Diese Liste ist an 3 Orten gespeichert: auf deiner Festplatte - in der "
-"NoorNote-App - auf den Relays. Mit diesen Buttons steuerst du, wie die Liste"
-" über alle drei synchron bleibt."
+"NoorNote-App - auf den Relays. Mit diesen Buttons steuerst du, wie die "
+"Liste über alle drei synchron bleibt."
 
 #: src/helpers/ListSyncMode.ts:103
 msgid ""
@@ -11892,12 +12027,15 @@ msgstr ""
 "synchronisiert. Wechsle in den manuellen Modus, um die Sync-Aktionen zu "
 "steuern."
 
-#: src/lists/follows-extended.ts:312 src/lists/follows-extended.ts:406
+#: src/lists/follows-extended.ts:312
+#: src/lists/follows-extended.ts:406
 msgid "Mutual changes"
 msgstr "Mutual-Änderungen"
 
-#: src/lists/follows-extended.ts:269 src/lists/follows-extended.ts:275
-#: src/lists/follows-extended.ts:291 src/lists/follows-extended.ts:297
+#: src/lists/follows-extended.ts:269
+#: src/lists/follows-extended.ts:275
+#: src/lists/follows-extended.ts:291
+#: src/lists/follows-extended.ts:297
 msgid "⚡ In %s | Out %s"
 msgstr "⚡ In %s | Out %s"
 
@@ -11909,23 +12047,23 @@ msgstr "⚡ Lädt..."
 msgid "Mark all bookmarks as read"
 msgstr "Alle Lesezeichen als gelesen markieren"
 
-#: src/components/relays/RelayConsentModal.ts:88
+#: src/components/relays/RelayConsentModal.ts:78
 msgid "Relay list changed"
 msgstr "Relay-Liste geändert"
 
-#: src/components/relays/RelayConsentModal.ts:99
+#: src/components/relays/RelayConsentModal.ts:89
 msgid "From relays"
 msgstr "Von den Relays"
 
-#: src/components/relays/RelayConsentModal.ts:176
+#: src/components/relays/RelayConsentModal.ts:166
 msgid "New relays applied"
 msgstr "Neue Relays übernommen"
 
-#: src/components/relays/RelayConsentModal.ts:94
+#: src/components/relays/RelayConsentModal.ts:84
 msgid "This device"
 msgstr "Dieses Gerät"
 
-#: src/components/relays/RelayConsentModal.ts:91
+#: src/components/relays/RelayConsentModal.ts:81
 msgid "Two different relay lists. Click the one you want to keep."
 msgstr "Zwei unterschiedliche Relay-Listen. Klicke die an, die gelten soll."
 
@@ -11935,8 +12073,7 @@ msgstr "Objekt-Animationen"
 
 #: src/components/settings/GeneralSettingsSection.ts:176
 msgid "Object animations are off — objects hide and unhide instantly"
-msgstr ""
-"Objekt-Animationen sind aus — Objekte werden sofort versteckt und geholt"
+msgstr "Objekt-Animationen sind aus — Objekte werden sofort versteckt und geholt"
 
 #: src/components/settings/GeneralSettingsSection.ts:175
 msgid "Object animations are on again"
@@ -11973,8 +12110,8 @@ msgid ""
 "Mute every sender in this tab and delete their conversations? The mute list "
 "is published to your relays."
 msgstr ""
-"Alle Sender in diesem Tab stummschalten und ihre Unterhaltungen löschen? Die"
-" Mute-Liste wird zu deinen Relays veröffentlicht."
+"Alle Sender in diesem Tab stummschalten und ihre Unterhaltungen löschen? "
+"Die Mute-Liste wird zu deinen Relays veröffentlicht."
 
 #: src/components/views/MessagesView.ts:683
 msgid "Spam"
@@ -11988,8 +12125,7 @@ msgstr "Unterhaltungen gelöscht"
 msgid "Delete %s conversation? It's removed only from this device."
 msgid_plural "Delete %s conversations? They're removed only from this device."
 msgstr[0] "%s Unterhaltung löschen? Sie wird nur von diesem Gerät entfernt."
-msgstr[1] ""
-"%s Unterhaltungen löschen? Sie werden nur von diesem Gerät entfernt."
+msgstr[1] "%s Unterhaltungen löschen? Sie werden nur von diesem Gerät entfernt."
 
 #: src/components/views/MessagesView.ts:899
 msgid "Delete & mute all suspected spam"
@@ -12056,11 +12192,12 @@ msgstr "blossom.primal.net (gratis: 20 MiB)"
 msgid "nostr.build (free: 20 MiB)"
 msgstr "nostr.build (gratis: 20 MiB)"
 
-#: src/shell/focusStage.ts:3885
+#: src/shell/focusStage.ts:3888
 msgid "All workspace slots are in use"
 msgstr "Alle Workspace-Plätze sind belegt"
 
-#: src/shell/focusStage.ts:3875 src/shell/focusStage.ts:3917
+#: src/shell/focusStage.ts:3878
+#: src/shell/focusStage.ts:3920
 msgid "Workspace name"
 msgstr "Workspace-Name"
 
@@ -12112,62 +12249,64 @@ msgstr "Status-Update für %s: %s"
 msgid "the ticket \"%s\""
 msgstr "Ticket „%s“"
 
-#: src/components/relays/RelayRedundancyModal.ts:149
+#: src/components/relays/RelayRedundancyModal.ts:150
 msgid "Add & publish"
 msgstr "Hinzufügen & veröffentlichen"
 
-#: src/components/relays/RelayRedundancyModal.ts:183
+#: src/components/relays/RelayRedundancyModal.ts:188
 msgid "Decline (at your own risk)"
 msgstr "Ablehnen (auf eigenes Risiko)"
 
-#: src/components/relays/RelayRedundancyModal.ts:148
+#: src/components/relays/RelayRedundancyModal.ts:149
 msgid "Modify & publish"
 msgstr "Anpassen & veröffentlichen"
 
-#: src/components/relays/RelayRedundancyModal.ts:222
+#: src/components/relays/RelayRedundancyModal.ts:234
 msgid "No suggestion available — please add relays manually in Settings."
 msgstr ""
 "Kein Vorschlag verfügbar — bitte füge Relays manuell in den Einstellungen "
 "hinzu."
 
-#: src/components/relays/RelayRedundancyModal.ts:280
-#: src/components/relays/RelayRedundancyModal.ts:413
-#: src/components/relays/RelayRedundancyModal.ts:458
+#: src/components/relays/RelayRedundancyModal.ts:292
+#: src/components/relays/RelayRedundancyModal.ts:474
+#: src/components/relays/RelayRedundancyModal.ts:519
 msgid ""
 "None of the suggested relays is reachable right now — please add relays "
 "manually in Settings."
 msgstr ""
-"Keiner der vorgeschlagenen Relays ist derzeit erreichbar — bitte füge Relays"
-" manuell in den Einstellungen hinzu."
+"Keiner der vorgeschlagenen Relays ist derzeit erreichbar — bitte füge "
+"Relays manuell in den Einstellungen hinzu."
 
-#: src/components/relays/RelayRedundancyModal.ts:126
+#: src/components/relays/RelayRedundancyModal.ts:124
 msgid "Only %s write relay(s) active"
 msgstr "Nur %s Write-Relay(s) aktiv"
 
-#: src/components/relays/RelayRedundancyModal.ts:132
+#: src/components/relays/RelayRedundancyModal.ts:130
 msgid "Published DM inbox list has only %s relay(s)"
 msgstr "Publizierte DM-Inbox-Liste hat nur %s Relay(s)"
 
-#: src/components/relays/RelayRedundancyModal.ts:315
-#: src/components/relays/RelayRedundancyModal.ts:505
+#: src/components/relays/RelayRedundancyModal.ts:325
+#: src/components/relays/RelayRedundancyModal.ts:352
+#: src/components/relays/RelayRedundancyModal.ts:564
+#: src/services/relayRedundancy/index.ts:377
 msgid "Publishing the relay lists failed"
 msgstr "Veröffentlichen der Relay-Listen fehlgeschlagen"
 
-#: src/components/relays/RelayRedundancyModal.ts:270
-#: src/components/relays/RelayRedundancyModal.ts:449
+#: src/components/relays/RelayRedundancyModal.ts:282
+#: src/components/relays/RelayRedundancyModal.ts:510
 msgid "reachable ✓"
 msgstr "erreichbar ✓"
 
-#: src/components/relays/RelayRedundancyModal.ts:327
-#: src/components/relays/RelayRedundancyModal.ts:393
+#: src/components/relays/RelayRedundancyModal.ts:364
+#: src/components/relays/RelayRedundancyModal.ts:454
 msgid "Relay suggestion declined"
 msgstr "Relay-Vorschlag abgelehnt"
 
-#: src/services/relayRedundancy/index.ts:331
+#: src/services/relayRedundancy/index.ts:287
 msgid "Relays added and published"
 msgstr "Relays hinzugefügt und veröffentlicht"
 
-#: src/components/relays/RelayRedundancyModal.ts:163
+#: src/components/relays/RelayRedundancyModal.ts:168
 msgid ""
 "Reliable functionality needs at least 2 write relays and a published DM "
 "inbox of at least 2 relays. Otherwise your content can become invisible and "
@@ -12177,26 +12316,25 @@ msgstr ""
 "publizierte DM-Inbox mit mindestens 2 Relays. Sonst können deine Inhalte "
 "unsichtbar werden und DMs dich nicht erreichen."
 
-#: src/components/relays/RelayRedundancyModal.ts:153
+#: src/components/relays/RelayRedundancyModal.ts:158
 msgid "Suggested changes to your existing relays (checked for availability):"
 msgstr ""
 "Vorgeschlagene Änderungen an deinen vorhandenen Relays (auf Erreichbarkeit "
 "geprüft):"
 
-#: src/components/relays/RelayRedundancyModal.ts:156
+#: src/components/relays/RelayRedundancyModal.ts:161
 msgid "Suggested free relays (checked for availability):"
 msgstr "Vorgeschlagene kostenlose Relays (auf Erreichbarkeit geprüft):"
 
-#: src/components/relays/RelayRedundancyModal.ts:159
+#: src/components/relays/RelayRedundancyModal.ts:164
 msgid "Thin relay setup detected"
 msgstr "Dünnes Relay-Setup erkannt"
 
-#: src/components/relays/RelayRedundancyModal.ts:173
+#: src/components/relays/RelayRedundancyModal.ts:178
 msgid "Relay publishing didn't succeed — the change was rolled back."
-msgstr ""
-"Relay-Publishing hat nicht geklappt — die Änderung wurde zurückgenommen."
+msgstr "Relay-Publishing hat nicht geklappt — die Änderung wurde zurückgenommen."
 
-#: src/components/relays/RelayRedundancyModal.ts:136
+#: src/components/relays/RelayRedundancyModal.ts:134
 msgid "Only %s DM inbox relay(s) configured"
 msgstr "Nur %s DM-Inbox-Relay(s) konfiguriert"
 
@@ -12206,8 +12344,8 @@ msgstr "Auto-Lock-Optionen"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2479
 msgid ""
-"Choose a time when auto-lock applies. This means, you have to enter your pin"
-" again after that period."
+"Choose a time when auto-lock applies. This means, you have to enter your "
+"pin again after that period."
 msgstr ""
 "Wähle, nach welcher Zeit die Auto-Sperre greift. Danach musst du deine PIN "
 "erneut eingeben."
@@ -12218,8 +12356,8 @@ msgstr "Auto-Lock-Zeitraum wählen"
 
 #: src/components/onboarding/AccountSetupWizard.ts:2483
 msgid ""
-"If only you have access to your computer, you can also choose <strong>\"When"
-" browser closes\"</strong>"
+"If only you have access to your computer, you can also choose "
+"<strong>\"When browser closes\"</strong>"
 msgstr ""
 "Wenn nur du Zugang zu deinem Computer hast, kannst du auch <strong>\"Wenn "
 "der Browser geschlossen wird\"</strong> wählen"
@@ -12248,7 +12386,7 @@ msgstr ""
 "Einige Relays konnten nicht verifiziert werden. Du kannst sie jederzeit "
 "unter Startseite → Einstellungen ändern."
 
-#: src/components/relays/RelayRedundancyModal.ts:356
+#: src/components/relays/RelayRedundancyModal.ts:393
 msgid ""
 "%s has been unreachable for %s days. I suggest removing it permanently and "
 "using the following relay instead:"
@@ -12258,21 +12396,21 @@ msgstr ""
 
 #: src/components/settings/RelaySettingsSection.ts:331
 msgid ""
-"NoorNote checks every 30 minutes that your relays are reachable. If only one"
-" of your write or DM inbox relays stays reachable, it suggests an additional"
-" relay; if one relay stays unreachable for 7 days in a row, it suggests "
-"replacing it."
+"NoorNote checks every 30 minutes that your relays are reachable. If only "
+"one of your write or DM inbox relays stays reachable, it suggests an "
+"additional relay; if one relay stays unreachable for 7 days in a row, it "
+"suggests replacing it."
 msgstr ""
 "NoorNote prüft alle 30 Minuten, ob deine Relays erreichbar sind. Bleibt nur "
 "noch eines deiner Write- oder DM-Inbox-Relays erreichbar, schlägt es ein "
 "zusätzliches Relay vor; war ein Relay 7 Tage in Folge nicht erreichbar, "
 "schlägt es einen Ersatz vor."
 
-#: src/components/relays/RelayRedundancyModal.ts:376
+#: src/components/relays/RelayRedundancyModal.ts:437
 msgid "Ok"
 msgstr "Ok"
 
-#: src/components/relays/RelayRedundancyModal.ts:353
+#: src/components/relays/RelayRedundancyModal.ts:390
 msgid ""
 "One of your relays is currently unreachable. I suggest adding the following "
 "relay to your configuration:"
@@ -12284,13 +12422,50 @@ msgstr ""
 msgid "Relay live check (every 30 minutes)"
 msgstr "Relay-Live-Check (alle 30 Minuten)"
 
-#: src/components/relays/RelayRedundancyModal.ts:365
+#: src/components/relays/RelayRedundancyModal.ts:425
 msgid "Relay not reachable"
 msgstr "Relay nicht erreichbar"
 
-#: src/components/relays/RelayRedundancyModal.ts:366
+#: src/components/relays/RelayRedundancyModal.ts:426
 msgid "Replace unreachable relay"
 msgstr "Nicht erreichbares Relay ersetzen"
+
+#: src/shell/focusStage.ts:4023
+#: src/shell/focusStage.ts:4140
+msgid "Listen to NoorNote"
+msgstr "Hör NoorNote zu"
+
+#: src/shell/focusStage.ts:4045
+msgid ""
+"Ocean waves: relay subscriptions\n"
+"HDD crackle: localStorage access\n"
+"Beep: relay fetch\n"
+"Click: relay publish\n"
+"Force field: notifications & messages"
+msgstr ""
+"Meeresrauschen: Relay-Subscriptions\n"
+"HD-Knistern: localStorage-Zugriff\n"
+"Fiepsen: Relay-Fetch\n"
+"Klick: Relay-Publish\n"
+"Kraftfeld: Notifications & DMs"
+
+#: src/components/relays/RelayRedundancyModal.ts:405
+msgid "Currently unreachable:"
+msgstr "Derzeit nicht erreichbar:"
+
+#: src/services/relayRedundancy/index.ts:391
+msgid "Relay lists republished"
+msgstr "Relay-Listen erneut veröffentlicht"
+
+#: src/components/relays/RelayRedundancyModal.ts:145
+msgid "Republish"
+msgstr "Erneut veröffentlichen"
+
+#: src/components/relays/RelayRedundancyModal.ts:152
+msgid ""
+"Your local relay list already meets the minimum. The published copy is "
+"thin, republish it so other clients see your full list."
+msgstr "Deine lokale Relayliste erfüllt das Minimum bereits. Die veröffentlichte Kopie ist nicht aktuell, veröffentliche sie erneut, damit andere Clients deine vollständige Liste sehen."
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"

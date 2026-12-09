@@ -16,6 +16,13 @@ const isDev = !app.isPackaged;
 // Disable GPU process — saves 50-150 MB for a text-heavy app
 app.disableHardwareAcceleration();
 
+// Sound events (docs/todos/sound-events.md): the renderer loads the
+// one-shot/drone buffers from public/sounds/ via XHR on the packaged app
+// (the page loads via file://, and Chromium blocks file:// subresources
+// from a file:// origin without this switch — dev mode is unaffected, it
+// runs on http://localhost:3000).
+app.commandLine.appendSwitch('allow-file-access-from-files');
+
 let mainWindow = null;
 let forceQuit = false;
 

@@ -403,6 +403,10 @@ export class ZapService {
 
     // Show success immediately (don't wait for receipt)
     ToastService.show(_('%s sats zapped', request.amount), 'success');
+    // Sound-events layer 6 (docs/todos/sound-events.md): the thunder
+    // plays in sync with the success toast — fire-and-forget signal for
+    // the sound service (no listeners = no-op).
+    this.eventBus.emit('zap:paid', { amount: request.amount });
 
     // Background receipt watch — purely cosmetic: upgrades the local zap row
     // with sender metadata once the zapper publishes the receipt. Receipts are

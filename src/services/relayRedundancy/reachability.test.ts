@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyReachabilityResult,
+  collectUnreachableGuarded,
   computeLiveAddSuggestions,
   computeReplaceSuggestion,
   dayStringOf,
@@ -180,5 +181,31 @@ describe('reachability — day helpers', () => {
   it('daysBetween measures calendar days', () => {
     expect(daysBetween('2026-12-01', '2026-12-09')).toBe(8);
     expect(daysBetween('2026-12-09', '2026-12-09')).toBe(0);
+  });
+});
+
+describe('collectUnreachableGuarded (ADD modal names the dead relays)', () => {
+  it('lists unreachable relays with their guarded roles only', () => {
+    const result = collectUnreachableGuarded(
+      [
+        { url: 'wss://dead-write', types: ['read', 'write'] },
+        { url: 'wss://dead-inbox', types: ['read', 'inbox'] },
+        { url: 'wss://alive', types: ['read', 'write', 'inbox'] },
+        { url: 'wss://dead-read', types: ['read'] },
+      ],
+      new Set(['wss://alive'])
+    );
+    expect(result).toEqual([
+      { url: 'wss://dead-write', roles: ['write'] },
+      { url: 'wss://dead-inbox', roles: ['inbox'] },
+    ]);
+  });
+
+  it('empty when everything answered', () => {
+    const result = collectUnreachableGuarded(
+      [{ url: 'wss://a', types: ['read', 'write'] }],
+      new Set(['wss://a'])
+    );
+    expect(result).toEqual([]);
   });
 });
