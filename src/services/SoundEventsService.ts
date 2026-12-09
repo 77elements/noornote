@@ -18,7 +18,7 @@ import { TypedEventBus } from '../core/TypedEventBus';
  * no fetch. Everything is built lazily on the first enable (the sidebar
  * click doubles as the user gesture that unlocks WebAudio).
  *
- * Pure logic for tests: droneTarget(), writeTickDue().
+ * Pure logic for tests: droneTarget(), oneShotDue().
  */
 
 const STORAGE_KEY = 'noornote_sound_events';
@@ -45,6 +45,15 @@ const WRITE_MIN_GAP_MS = 1000;
  * audible above the drone without masking it. */
 const WRITE_GAIN = 0.5;
 
+/** One-shot per one-shot relay fetch (Kenney sci-fi door close,
+ * RMS-normalized — single sound, deliberate). */
+const FETCH_FILES = ['sounds/relay-fetch.ogg'];
+/** Minimum gap between fetch blips — a view open fans out into several
+ * relay fetches; one blip per burst is enough. */
+const FETCH_MIN_GAP_MS = 900;
+/** Fetch blips stay quieter than the write crackle. */
+const FETCH_GAIN = 0.15;
+
 /**
  * The pure decision core: should the drone play right now?
  * ON only when the feature is enabled AND at least one live relay
@@ -55,10 +64,11 @@ export function droneTarget(enabled: boolean, subCount: number): boolean {
 }
 
 /**
- * Pure rate-limit decision for the write one-shot: a tick is due when the
- * previous one is at least gapMs in the past.
+ * Pure rate-limit decision for the punctual one-shots (write crackle,
+ * fetch blip): a tick is due when the previous one is at least gapMs in
+ * the past.
  */
-export function writeTickDue(
+export function oneShotDue(
   lastWriteSound: number,
   now: number,
   gapMs: number
@@ -75,12 +85,16 @@ export class SoundEventsService {
   private droneGain: GainNode | null = null;
   private droneBuffer: AudioBuffer | null = null;
   private droneLoading: Promise<AudioBuffer> | null = null;
-  private writeBuffers: AudioBuffer[] | null = null;
-  private writeLoading: Promise<AudioBuffer[]> | null = null;
+  /** Lazy one-shot buffer pools per sound layer ('write' / 'fetch'). */
+  private bufferSets: Map<string, AudioBuffer[]> = new Map();
+  private bufferSetLoading: Map<string, Promise<AudioBuffer[]>> = new Map();
   private oneShotGain: GainNode | null = null;
   private lastWriteSound = 0;
+  private lastFetchSound = 0;
   /** TypedEventBus subscription id for storage:written (while enabled). */
   private storageSubId: string | null = null;
+  /** TypedEventBus subscription id for relay:fetch (while enabled). */
+  private fetchSubId: string | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
   private resumeListener: (() => void) | null = null;
@@ -142,63 +156,87 @@ export class SoundEventsService {
   public storageWrite(): void {
     if (!this.enabled) return;
     const now = Date.now();
-    if (!writeTickDue(this.lastWriteSound, now, WRITE_MIN_GAP_MS)) return;
+    if (!oneShotDue(this.lastWriteSound, now, WRITE_MIN_GAP_MS)) return;
     this.lastWriteSound = now;
-    void this.playWriteOneShot();
+    void this.playLayerOneShot('write', WRITE_FILES, WRITE_GAIN);
   }
 
-  private async playWriteOneShot(): Promise<void> {
+  /**
+   * Layer 3 entry: fired by the 'relay:fetch' event for every one-shot
+   * relay fetch. Same shape as the write tick — own rate limit and gain.
+   */
+  public relayFetch(): void {
+    if (!this.enabled) return;
+    const now = Date.now();
+    if (!oneShotDue(this.lastFetchSound, now, FETCH_MIN_GAP_MS)) return;
+    this.lastFetchSound = now;
+    void this.playLayerOneShot('fetch', FETCH_FILES, FETCH_GAIN);
+  }
+
+  /**
+   * Shared one-shot play path for the punctual layers: pick a random file
+   * of the layer's pool (rotation) and run it through its own source +
+   * gain chain so overlapping shots stay independent.
+   */
+  private async playLayerOneShot(
+    layer: string,
+    files: string[],
+    gain: number
+  ): Promise<void> {
     try {
-      const buffers = await this.getWriteBuffers();
+      const buffers = await this.getBufferSet(layer, files);
       if (!this.enabled) return; // toggled off while loading
-      // Random rotation — repeated writes must not sound mechanical.
       const buffer = buffers[Math.floor(Math.random() * buffers.length)];
       if (!buffer) return;
       this.ensureAudioGraph();
       if (!this.audioCtx || !this.oneShotGain) return;
       if (this.audioCtx.state === 'suspended') this.armAudioUnlock();
       const ctxTime = this.audioCtx.currentTime;
-      // Own per-shot chain so overlapping one-shots stay independent.
       const source = this.audioCtx.createBufferSource();
       source.buffer = buffer;
-      const gain = this.audioCtx.createGain();
-      gain.gain.value = WRITE_GAIN;
-      source.connect(gain);
-      gain.connect(this.oneShotGain);
+      const gainNode = this.audioCtx.createGain();
+      gainNode.gain.value = gain;
+      source.connect(gainNode);
+      gainNode.connect(this.oneShotGain);
       source.onended = () => {
         source.disconnect();
-        gain.disconnect();
+        gainNode.disconnect();
       };
       source.start(ctxTime);
     } catch (error) {
       // Non-essential flourish — never surface as an error UI.
-      diagLog('system', 'SoundEvents write one-shot failed', {
+      diagLog('system', 'SoundEvents one-shot failed', {
+        layer,
         error: errMessage(error),
       });
     }
   }
 
-  private getWriteBuffers(): Promise<AudioBuffer[]> {
-    if (this.writeBuffers) return Promise.resolve(this.writeBuffers);
-    if (!this.writeLoading) {
+  /** Lazy-load a layer's buffer pool (decoded once, cached per layer). */
+  private getBufferSet(layer: string, files: string[]): Promise<AudioBuffer[]> {
+    const cached = this.bufferSets.get(layer);
+    if (cached) return Promise.resolve(cached);
+    let loading = this.bufferSetLoading.get(layer);
+    if (!loading) {
       this.ensureAudioGraph();
-      if (!this.audioCtx)
-        return Promise.reject(new Error('audio graph missing'));
-      this.writeLoading = Promise.all(
-        WRITE_FILES.map(url =>
+      const ctx = this.audioCtx;
+      if (!ctx) return Promise.reject(new Error('audio graph missing'));
+      loading = Promise.all(
+        files.map(url =>
           fetch(url)
             .then(res => {
-              if (!res.ok) throw new Error(`write file ${res.status}`);
+              if (!res.ok) throw new Error(`sound file ${res.status}`);
               return res.arrayBuffer();
             })
-            .then(data => this.audioCtx!.decodeAudioData(data))
+            .then(data => ctx.decodeAudioData(data))
         )
       ).then(buffers => {
-        this.writeBuffers = buffers;
+        this.bufferSets.set(layer, buffers);
         return buffers;
       });
+      this.bufferSetLoading.set(layer, loading);
     }
-    return this.writeLoading;
+    return loading;
   }
 
   /**
@@ -216,8 +254,13 @@ export class SoundEventsService {
     // Layer 2 source: per-account storage writes (decoupled via the event
     // bus — the storage service must not import this file: it would close
     // the NostrTransport → RelayConfig → PerAccountLocalStorage cycle).
+    // Layer 3 source: relay fetch starts (same decoupling — the transport
+    // must not import this file either).
     this.storageSubId = TypedEventBus.getInstance().on('storage:written', () =>
       this.storageWrite()
+    );
+    this.fetchSubId = TypedEventBus.getInstance().on('relay:fetch', () =>
+      this.relayFetch()
     );
     // Arms only — the first drone evaluation rides the first poll tick
     // (boot path) or the setEnabled caller (user gesture). No transport
@@ -229,6 +272,10 @@ export class SoundEventsService {
     if (this.storageSubId !== null) {
       TypedEventBus.getInstance().off(this.storageSubId);
       this.storageSubId = null;
+    }
+    if (this.fetchSubId !== null) {
+      TypedEventBus.getInstance().off(this.fetchSubId);
+      this.fetchSubId = null;
     }
     if (this.pollTimer !== null) {
       clearInterval(this.pollTimer);
@@ -392,8 +439,8 @@ export class SoundEventsService {
     this.droneLoading = null;
     this.oneShotGain?.disconnect();
     this.oneShotGain = null;
-    this.writeBuffers = null;
-    this.writeLoading = null;
+    this.bufferSets.clear();
+    this.bufferSetLoading.clear();
     // Close the context itself — nothing may keep the audio thread alive.
     void this.audioCtx?.close();
     this.audioCtx = null;

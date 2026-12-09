@@ -580,6 +580,12 @@ export interface AppEvents {
    * set/remove) — sound-events layer 2 (docs/todos/sound-events.md).
    * Fired AFTER the write; the sound service rate-limits the tick. */
   'storage:written': { key: string };
+  /** A one-shot relay fetch started (NostrTransport.trackFetchStart —
+   * fetch/fetchWithMeta/fetchDirect/fetchDirectPaged) — sound-events
+   * layer 3 (docs/todos/sound-events.md). Payload: the transport's
+   * caller label ("FeedOrch", "ProfileView", …). The sound service
+   * rate-limits the blip. */
+  'relay:fetch': { caller: string };
   /** Back-Bar switch flipped — payload: { enabled: boolean }. */
   'settings:back-bar-changed': BackBarChangedPayload;
   /** Focus-UI switch flipped — payload: { enabled: boolean }. */

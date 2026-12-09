@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { droneTarget, writeTickDue } from './SoundEventsService';
+import { droneTarget, oneShotDue } from './SoundEventsService';
 
 /**
  * Pure decision core of the sound-events drone (docs/todos/sound-events.md):
@@ -27,17 +27,17 @@ describe('droneTarget', () => {
  * Layer 2 rate limit (localStorage-write crackle): one tick per second —
  * a write burst ticks once instead of machine-gunning the slice.
  */
-describe('writeTickDue', () => {
+describe('oneShotDue', () => {
   it('is due when nothing played yet', () => {
-    expect(writeTickDue(0, 1000, 1000)).toBe(true);
+    expect(oneShotDue(0, 1000, 1000)).toBe(true);
   });
 
   it('is due after the gap has elapsed', () => {
-    expect(writeTickDue(10_000, 11_000, 1000)).toBe(true);
+    expect(oneShotDue(10_000, 11_000, 1000)).toBe(true);
   });
 
   it('suppresses ticks within the gap (write bursts)', () => {
-    expect(writeTickDue(10_000, 10_500, 1000)).toBe(false);
-    expect(writeTickDue(10_000, 10_999, 1000)).toBe(false);
+    expect(oneShotDue(10_000, 10_500, 1000)).toBe(false);
+    expect(oneShotDue(10_000, 10_999, 1000)).toBe(false);
   });
 });

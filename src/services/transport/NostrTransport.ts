@@ -2006,6 +2006,10 @@ export class NostrTransport {
 
   /** Mark a one-shot fetch as in-flight (DevLoadMonitor accounting). */
   private trackFetchStart(caller: string): void {
+    // Sound-events layer 3 (docs/todos/sound-events.md): every one-shot
+    // relay fetch funnels through here — fire-and-forget signal for the
+    // fetch blip (the sound service rate-limits; no listeners = no-op).
+    this.eventBus.emit('relay:fetch', { caller: caller || 'unlabeled' });
     this.fetchActivity.active += 1;
     if (this.fetchActivity.active > this.fetchActivity.peak)
       this.fetchActivity.peak = this.fetchActivity.active;
