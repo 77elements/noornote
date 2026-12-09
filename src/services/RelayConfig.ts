@@ -20,7 +20,12 @@ import { RelayRateLimitGuard } from './transport/RelayRateLimitGuard';
 import { PlatformService } from './PlatformService';
 import { diagLog } from './DiagnosticLogger';
 import { BROWSER_MAX_READ_RELAYS, capReadRelays } from './relayReadCap';
-import { relayKindDiffers, unionRelayKind } from './relayListDiff';
+import {
+  dedupeRelaysByNormalizedUrl,
+  relayKindDiffers,
+  unionRelayKind,
+} from './relayListDiff';
+import { normalizeRelayUrl } from '../helpers/normalizeRelayUrl';
 import type { RelayConsentPayload } from '../core/events';
 
 export type RelayType = 'read' | 'write' | 'inbox';
@@ -251,24 +256,30 @@ export class RelayConfig {
   public addRelay(
     relayInfo: Omit<RelayInfo, 'errorCount' | 'lastConnected'>
   ): void {
-    const existing = this.relays.get(relayInfo.url);
+    // Canonical form (no trailing slash) — the map is keyed by exact url,
+    // so an un-normalized url would become a SECOND entry for the same
+    // relay (2026-12-09 split-entry lesson).
+    const url = normalizeRelayUrl(relayInfo.url);
+    const existing = this.relays.get(url);
     const relay: RelayInfo = {
       ...relayInfo,
+      url,
       errorCount: existing?.errorCount || 0,
     };
     if (existing?.lastConnected) {
       relay.lastConnected = existing.lastConnected;
     }
 
-    this.relays.set(relayInfo.url, relay);
+    this.relays.set(url, relay);
     this.saveToCache();
   }
 
   /**
    * Remove a relay
    */
-  public removeRelay(url: string): void {
-    this.relays.delete(url);
+  public removeRelay(rawUrl: string): void {
+    // Same key convention as addRelay — slash variants are one relay.
+    this.relays.delete(normalizeRelayUrl(rawUrl));
     this.saveToCache();
   }
 
@@ -405,9 +416,23 @@ export class RelayConfig {
       );
       if (cached.length > 0) {
         this.relays.clear();
-        cached.forEach(relay => {
+        // Repair pass (2026-12-09): lists that grew slash-variant
+        // duplicates before the normalization convention (e.g.
+        // bitcoinmajlis as a (r/w) no-slash entry AND a (i) slashed one)
+        // merge into one canonical entry on load. Persisted directly —
+        // NOT via saveToCache, which advances the consent timestamps and
+        // would silently swallow a pending consent decision.
+        const { merged, changed } = dedupeRelaysByNormalizedUrl(cached);
+        merged.forEach(relay => {
           this.relays.set(relay.url, relay);
         });
+        if (changed) {
+          this.perAccountStorage.set(StorageKeys.RELAY_LIST, merged);
+          this.systemLogger.info(
+            'RelayConfig',
+            `Relay list repaired: merged duplicate slash variants (${cached.length} → ${merged.length})`
+          );
+        }
         return true;
       }
     } catch (error) {
@@ -585,13 +610,14 @@ export class RelayConfig {
     const replaceSet = new Set(typesToReplace);
     const parts: string[] = [];
 
-    // Compute old URLs that have any of the types being replaced
+    // Compute old URLs that have any of the types being replaced (keys
+    // normalized — slash variants are the same relay, 2026-12-09).
     const oldUrls = new Set(
       [...this.relays.values()]
         .filter(r => r.types.some(t => replaceSet.has(t)))
-        .map(r => r.url)
+        .map(r => normalizeRelayUrl(r.url))
     );
-    const newUrls = new Set(result.relays.map(r => r.url));
+    const newUrls = new Set(result.relays.map(r => normalizeRelayUrl(r.url)));
 
     const added = [...newUrls].filter(url => !oldUrls.has(url)).length;
     const removed = [...oldUrls].filter(url => !newUrls.has(url)).length;
@@ -604,11 +630,12 @@ export class RelayConfig {
 
     // Merge new relays, preserving existing types from other kinds
     for (const relay of result.relays) {
-      const existing = this.relays.get(relay.url);
+      const url = normalizeRelayUrl(relay.url);
+      const existing = this.relays.get(url);
       if (existing) {
         existing.types = [...new Set([...existing.types, ...relay.types])];
       } else {
-        this.relays.set(relay.url, { ...relay });
+        this.relays.set(url, { ...relay, url });
       }
     }
 

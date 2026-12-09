@@ -234,6 +234,9 @@ class RelayRedundancyFacade {
     };
     const signed10002 = await auth.signEvent(unsigned10002);
 
+    // Same convention as src/helpers/normalizeRelayUrl (canonical form,
+    // no trailing slash) — but as a local const: relayRedundancy is
+    // infrastructure-free at module level and this is inside a function.
     const normalize = (url: string) => url.replace(/\/+$/, '');
 
     // ACK-based feedback (optimistic rollback): publishEverywhere

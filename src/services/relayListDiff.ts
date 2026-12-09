@@ -9,6 +9,7 @@
  */
 
 import type { RelayInfo, RelayType } from './RelayConfig';
+import { normalizeRelayUrl } from '../helpers/normalizeRelayUrl';
 
 /** Marker a published event tag carries for a url within one list-kind. */
 function kindMarker(
@@ -26,6 +27,11 @@ function kindMarker(
  * Normalized url → marker map for one list-kind: only relays carrying at
  * least one of the kind's types, marker computed the way the publish tags
  * would encode it. Comparison basis for "did the list really change".
+ *
+ * Keys use normalizeRelayUrl: the same relay circulates as
+ * `wss://host` and `wss://host/` (2026-12-09 lesson — the exact-URL
+ * comparison made the consent modal fire for semantically identical lists,
+ * while the modal display strips slashes and showed two identical columns).
  */
 export function relayKindEntries(
   relays: readonly RelayInfo[],
@@ -34,7 +40,10 @@ export function relayKindEntries(
   const entries = new Map<string, string>();
   for (const relay of relays) {
     if (!relay.types.some(t => kindTypes.includes(t))) continue;
-    entries.set(relay.url, kindMarker(relay.types, kindTypes));
+    entries.set(
+      normalizeRelayUrl(relay.url),
+      kindMarker(relay.types, kindTypes)
+    );
   }
   return entries;
 }
@@ -85,36 +94,123 @@ export function unionRelayKind(
 
   // Local relays keep their full type set, but a remote marker for the
   // same url NARROWS the kind types to what the remote event says.
+  // Output is always the canonical url form (no trailing slash).
   for (const relay of local) {
+    const canonical = { ...relay, url: normalizeRelayUrl(relay.url) };
     const localTypes = relay.types.filter(t => kindTypes.includes(t));
     if (localTypes.length === 0) {
-      result.push(relay);
+      result.push(canonical);
       continue;
     }
-    const remoteMarker = remoteByUrl.get(relay.url);
+    const remoteMarker = remoteByUrl.get(normalizeRelayUrl(relay.url));
     if (remoteMarker === undefined) {
-      result.push(relay);
+      result.push(canonical);
       continue;
     }
     const keptTypes = relay.types.filter(t => !kindTypes.includes(t));
     if (remoteMarker === 'both' || kindTypes.length === 1) {
-      result.push({ ...relay, types: [...keptTypes, ...localTypes] });
+      result.push({ ...canonical, types: [...keptTypes, ...localTypes] });
     } else {
       result.push({
-        ...relay,
+        ...canonical,
         types: [...keptTypes, remoteMarker as RelayType],
       });
     }
   }
 
   // Remote-only relays come in with the kind types (marker → types).
+  // Store them in the canonical form (no trailing slash) so a slash
+  // variant from a foreign client never becomes a second list entry.
+  const localKeys = relayKindEntries(local, kindTypes);
   for (const relay of remote) {
-    const marker = remoteByUrl.get(relay.url);
+    const marker = remoteByUrl.get(normalizeRelayUrl(relay.url));
     if (marker === undefined) continue;
-    if (relayKindEntries(local, kindTypes).has(relay.url)) continue;
+    if (localKeys.has(normalizeRelayUrl(relay.url))) continue;
     const types: RelayType[] =
       marker === 'both' ? [...kindTypes] : [marker as RelayType];
-    result.push({ ...relay, types });
+    result.push({
+      ...relay,
+      url: normalizeRelayUrl(relay.url),
+      types,
+    });
   }
   return result;
+}
+
+/**
+ * Combined remote picture for the consent dialog: kind 10002 entries
+ * first, kind-10050-only entries appended; per url the types union so the
+ * remote column shows ONE row per relay with the full flag set. One modal
+ * rules the whole relay list (user decision 2026-12-09 — no separate
+ * inbox-only view).
+ */
+export function mergeRemoteConsentView(
+  relayList: readonly RelayInfo[] | undefined,
+  inboxList: readonly RelayInfo[] | undefined
+): RelayInfo[] {
+  const byUrl = new Map<string, RelayInfo>();
+  for (const relay of [...(relayList ?? []), ...(inboxList ?? [])]) {
+    const key = normalizeRelayUrl(relay.url);
+    const existing = byUrl.get(key);
+    if (existing) {
+      byUrl.set(key, {
+        ...existing,
+        types: [...new Set([...existing.types, ...relay.types])],
+      });
+    } else {
+      byUrl.set(key, { ...relay, url: key });
+    }
+  }
+  return Array.from(byUrl.values());
+}
+
+/**
+ * Repair pass for lists that grew slash-variant duplicates before the
+ * normalization convention (2026-12-09: e.g. bitcoinmajlis as a
+ * `(r/w)` no-slash entry AND a `(i)` slashed one). Entries with the same
+ * normalized url merge into one: types union, scalar fields OR-ed /
+ * first-defined. Returns the deduped list and whether anything changed
+ * (callers persist only on change — the cache-save advances consent
+ * timestamps and must not fire on a no-op load).
+ */
+export function dedupeRelaysByNormalizedUrl(relays: readonly RelayInfo[]): {
+  merged: RelayInfo[];
+  changed: boolean;
+} {
+  const byUrl = new Map<string, RelayInfo>();
+  let changed = false;
+  for (const relay of relays) {
+    const key = normalizeRelayUrl(relay.url);
+    const existing = byUrl.get(key);
+    if (!existing) {
+      byUrl.set(key, { ...relay, url: key });
+      continue;
+    }
+    changed = true;
+    const mergedRelay: RelayInfo = {
+      ...existing,
+      url: key,
+      types: [...new Set([...existing.types, ...relay.types])],
+      isPaid: existing.isPaid || relay.isPaid,
+      requiresAuth: existing.requiresAuth || relay.requiresAuth,
+      isActive: existing.isActive || relay.isActive,
+      errorCount: Math.max(existing.errorCount ?? 0, relay.errorCount ?? 0),
+    };
+    const lastConnected =
+      existing.lastConnected && relay.lastConnected
+        ? existing.lastConnected > relay.lastConnected
+          ? existing.lastConnected
+          : relay.lastConnected
+        : (existing.lastConnected ?? relay.lastConnected);
+    if (lastConnected) {
+      mergedRelay.lastConnected = lastConnected;
+    }
+    const name = existing.name ?? relay.name;
+    if (name) {
+      mergedRelay.name = name;
+    }
+    byUrl.set(key, mergedRelay);
+  }
+  if (byUrl.size !== relays.length) changed = true;
+  return { merged: Array.from(byUrl.values()), changed };
 }
