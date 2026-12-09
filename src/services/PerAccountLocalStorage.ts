@@ -12,6 +12,7 @@
  */
 
 import { AuthService } from './AuthService';
+import { TypedEventBus } from '../core/TypedEventBus';
 
 export const StorageKeys = {
   // Existing keys
@@ -564,6 +565,7 @@ export class PerAccountLocalStorage {
     }
     map[pubkey] = value;
     localStorage.setItem(key, JSON.stringify(map));
+    this.notifyWrite(key);
   }
 
   /**
@@ -587,9 +589,21 @@ export class PerAccountLocalStorage {
       const map = JSON.parse(mapStr) as Record<string, unknown>;
       delete map[pubkey];
       localStorage.setItem(key, JSON.stringify(map));
+      this.notifyWrite(key);
     } catch (e) {
       console.error('PerAccountLocalStorage.remove failed:', e);
     }
+  }
+
+  /**
+   * Sound-events layer 2 (docs/todos/sound-events.md): one tick per
+   * successful per-account write. Browser-only (node-env tests exercise
+   * the storage logic without a browser runtime); the listener side
+   * (SoundEventsService) owns the rate limiting and the OFF no-op.
+   */
+  private notifyWrite(key: string): void {
+    if (typeof window === 'undefined') return;
+    TypedEventBus.getInstance().emit('storage:written', { key });
   }
 
   /**

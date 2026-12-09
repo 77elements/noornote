@@ -576,6 +576,10 @@ export interface AppEvents {
   'data-saver:changed': DataSaverChangedPayload;
   /** Classic-Menu switch flipped — payload: { classic: boolean }. */
   'settings:nav-mode-changed': { classic: boolean };
+  /** A per-account localStorage write landed (PerAccountLocalStorage
+   * set/remove) — sound-events layer 2 (docs/todos/sound-events.md).
+   * Fired AFTER the write; the sound service rate-limits the tick. */
+  'storage:written': { key: string };
   /** Back-Bar switch flipped — payload: { enabled: boolean }. */
   'settings:back-bar-changed': BackBarChangedPayload;
   /** Focus-UI switch flipped — payload: { enabled: boolean }. */

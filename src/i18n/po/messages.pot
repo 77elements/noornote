@@ -97,7 +97,7 @@ msgstr ""
 msgid "%s · %s sats"
 msgstr ""
 
-#: src/shell/focusStage.ts:2149
+#: src/shell/focusStage.ts:2150
 msgid "%s can’t be hidden, because %s depends on it. If you want to hide it, hide %s first."
 msgstr ""
 
@@ -213,7 +213,7 @@ msgstr ""
 msgid "%s h ago"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:356
+#: src/components/relays/RelayRedundancyModal.ts:353
 msgid "%s has been unreachable for %s days. I suggest removing it permanently and using the following relay instead:"
 msgstr ""
 
@@ -266,7 +266,7 @@ msgstr[1] ""
 msgid "%s left"
 msgstr ""
 
-#: src/shell/focusStage.ts:1522
+#: src/shell/focusStage.ts:1523
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
@@ -317,16 +317,16 @@ msgstr ""
 msgid "%s new posts tagged #%s"
 msgstr ""
 
-#: src/shell/focusStage.ts:1521
+#: src/shell/focusStage.ts:1522
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1514
+#: src/shell/focusStage.ts:1515
 msgid "%s objects unloaded from memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1504
+#: src/shell/focusStage.ts:1505
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr ""
 
@@ -418,8 +418,8 @@ msgid_plural "%s tickets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/shell/focusStage.ts:1449
-#: src/shell/focusStage.ts:1515
+#: src/shell/focusStage.ts:1450
+#: src/shell/focusStage.ts:1516
 msgid "%s unloaded from memory"
 msgstr ""
 
@@ -663,7 +663,7 @@ msgid "A title is required."
 msgstr ""
 
 #: src/shell/focusDomains.ts:1007
-#: src/shell/focusStage.ts:4373
+#: src/shell/focusStage.ts:4421
 msgid "About"
 msgstr ""
 
@@ -701,7 +701,7 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: src/shell/focusStage.ts:4092
+#: src/shell/focusStage.ts:4132
 msgid "Activate LoadMon"
 msgstr ""
 
@@ -721,7 +721,7 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:149
+#: src/components/relays/RelayRedundancyModal.ts:146
 msgid "Add & publish"
 msgstr ""
 
@@ -967,7 +967,7 @@ msgstr ""
 msgid "All user data remains in your browser and can be cleared at any time via your browser settings."
 msgstr ""
 
-#: src/shell/focusStage.ts:3885
+#: src/shell/focusStage.ts:3888
 msgid "All workspace slots are in use"
 msgstr ""
 
@@ -1295,9 +1295,9 @@ msgstr ""
 msgid "awarded you a badge"
 msgstr ""
 
-#: src/shell/focusStage.ts:1931
-#: src/shell/focusStage.ts:2102
-#: src/shell/focusStage.ts:3520
+#: src/shell/focusStage.ts:1932
+#: src/shell/focusStage.ts:2103
+#: src/shell/focusStage.ts:3521
 msgid "Back"
 msgstr ""
 
@@ -1876,8 +1876,8 @@ msgstr ""
 msgid "Checking relays..."
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:250
-#: src/components/relays/RelayRedundancyModal.ts:430
+#: src/components/relays/RelayRedundancyModal.ts:247
+#: src/components/relays/RelayRedundancyModal.ts:427
 #: src/lists/follows-extended.ts:255
 msgid "checking…"
 msgstr ""
@@ -1999,8 +1999,8 @@ msgstr ""
 #: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:3133
-#: src/shell/focusStage.ts:3557
+#: src/shell/focusStage.ts:3134
+#: src/shell/focusStage.ts:3558
 msgid "Close"
 msgstr ""
 
@@ -2017,12 +2017,12 @@ msgstr ""
 msgid "Close hidden features"
 msgstr ""
 
-#: src/shell/focusStage.ts:3210
+#: src/shell/focusStage.ts:3211
 msgid "Close navigation"
 msgstr ""
 
-#: src/shell/focusStage.ts:4152
-#: src/shell/focusStage.ts:4413
+#: src/shell/focusStage.ts:4200
+#: src/shell/focusStage.ts:4461
 msgid "Close UI settings"
 msgstr ""
 
@@ -2495,7 +2495,7 @@ msgid "Currently live"
 msgstr ""
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3832
+#: src/shell/focusStage.ts:3835
 msgid "Custom"
 msgstr ""
 
@@ -2594,7 +2594,7 @@ msgstr ""
 msgid "Decline"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:183
+#: src/components/relays/RelayRedundancyModal.ts:180
 msgid "Decline (at your own risk)"
 msgstr ""
 
@@ -2675,7 +2675,7 @@ msgstr ""
 #: src/lists/tribes.ts:2737
 #: src/lists/tribes.ts:3714
 #: src/services/ModalService.ts:245
-#: src/shell/focusStage.ts:3944
+#: src/shell/focusStage.ts:3947
 msgid "Delete"
 msgstr ""
 
@@ -3061,7 +3061,7 @@ msgstr ""
 msgid "Do you accept the time limitation?"
 msgstr ""
 
-#: src/shell/focusStage.ts:3148
+#: src/shell/focusStage.ts:3149
 msgid "Don't show again"
 msgstr ""
 
@@ -3097,7 +3097,7 @@ msgstr ""
 msgid "Download Epub File"
 msgstr ""
 
-#: src/shell/focusStage.ts:4368
+#: src/shell/focusStage.ts:4416
 msgid "Download NoorNote"
 msgstr ""
 
@@ -4412,6 +4412,10 @@ msgstr ""
 msgid "Heading"
 msgstr ""
 
+#: src/shell/focusStage.ts:4046
+msgid "Hear NoorNote work: ocean while subscriptions are active"
+msgstr ""
+
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:139
 msgid "Here are some suggestions to get you started. Just hover your mouse over a profile pic (or tap on it) to follow a user. Find more under Addons → "
 msgstr ""
@@ -4424,11 +4428,11 @@ msgstr ""
 msgid "Hidden Features"
 msgstr ""
 
-#: src/shell/focusStage.ts:1924
+#: src/shell/focusStage.ts:1925
 msgid "Hide"
 msgstr ""
 
-#: src/shell/focusStage.ts:2135
+#: src/shell/focusStage.ts:2136
 msgid "Hide feature, it will be hidden and unloaded from the app memory. All background requests are stopped. You can unhide it in the Edge Drawer at the bottom."
 msgstr ""
 
@@ -4480,7 +4484,7 @@ msgstr ""
 msgid "Highlight"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:73
+#: src/components/views/WhatsNewView.ts:72
 msgid "Highlight of v%s"
 msgstr ""
 
@@ -4512,7 +4516,7 @@ msgstr ""
 msgid "Hijri (Islamic) calendar"
 msgstr ""
 
-#: src/shell/focusStage.ts:3132
+#: src/shell/focusStage.ts:3133
 msgid "Hint"
 msgstr ""
 
@@ -5005,7 +5009,7 @@ msgstr ""
 msgid "Launching daemon..."
 msgstr ""
 
-#: src/shell/focusStage.ts:4109
+#: src/shell/focusStage.ts:4156
 msgid "Left"
 msgstr ""
 
@@ -5165,8 +5169,8 @@ msgstr ""
 msgid "Load older messages"
 msgstr ""
 
-#: src/shell/focusStage.ts:3997
-#: src/shell/focusStage.ts:4006
+#: src/shell/focusStage.ts:4000
+#: src/shell/focusStage.ts:4009
 msgid "Load Resource Monitor"
 msgstr ""
 
@@ -5838,7 +5842,7 @@ msgstr ""
 msgid "Moderation"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:148
+#: src/components/relays/RelayRedundancyModal.ts:145
 msgid "Modify & publish"
 msgstr ""
 
@@ -5988,7 +5992,7 @@ msgid "My Listings"
 msgstr ""
 
 #: src/addons/badges/BadgesView.ts:49
-#: src/shell/focusStage.ts:3874
+#: src/shell/focusStage.ts:3877
 msgid "Name"
 msgstr ""
 
@@ -6154,7 +6158,7 @@ msgstr ""
 msgid "NIP-99 classified listings, browse, publish and manage your own."
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:373
+#: src/components/relays/RelayRedundancyModal.ts:370
 #: src/components/views/ConversationView.ts:942
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
@@ -6453,7 +6457,7 @@ msgstr ""
 msgid "No spam DMs here"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:222
+#: src/components/relays/RelayRedundancyModal.ts:219
 msgid "No suggestion available — please add relays manually in Settings."
 msgstr ""
 
@@ -6534,9 +6538,9 @@ msgstr ""
 msgid "None of the selected relays support NIP-40 (expiration), the note may be stored permanently."
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:280
-#: src/components/relays/RelayRedundancyModal.ts:413
-#: src/components/relays/RelayRedundancyModal.ts:458
+#: src/components/relays/RelayRedundancyModal.ts:277
+#: src/components/relays/RelayRedundancyModal.ts:410
+#: src/components/relays/RelayRedundancyModal.ts:455
 msgid "None of the suggested relays is reachable right now — please add relays manually in Settings."
 msgstr ""
 
@@ -6888,6 +6892,11 @@ msgstr ""
 msgid "Object animations are on again"
 msgstr ""
 
+#: src/shell/focusStage.ts:4023
+#: src/shell/focusStage.ts:4139
+msgid "Ocean drone"
+msgstr ""
+
 #: src/components/ui/UploadProgressOverlay.ts:104
 msgid "of"
 msgstr ""
@@ -6896,7 +6905,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:376
+#: src/components/relays/RelayRedundancyModal.ts:373
 msgid "Ok"
 msgstr ""
 
@@ -6904,15 +6913,15 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:353
+#: src/components/relays/RelayRedundancyModal.ts:350
 msgid "One of your relays is currently unreachable. I suggest adding the following relay to your configuration:"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:136
+#: src/components/relays/RelayRedundancyModal.ts:133
 msgid "Only %s DM inbox relay(s) configured"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:126
+#: src/components/relays/RelayRedundancyModal.ts:123
 msgid "Only %s write relay(s) active"
 msgstr ""
 
@@ -6969,8 +6978,8 @@ msgstr ""
 msgid "Open in Armada"
 msgstr ""
 
-#: src/shell/focusStage.ts:3210
-#: src/shell/focusStage.ts:4053
+#: src/shell/focusStage.ts:3211
+#: src/shell/focusStage.ts:4093
 msgid "Open navigation"
 msgstr ""
 
@@ -6994,9 +7003,9 @@ msgstr ""
 msgid "Open the <strong>puzzle-piece menu</strong> and pin Sidecar"
 msgstr ""
 
-#: src/shell/focusStage.ts:4027
-#: src/shell/focusStage.ts:4152
-#: src/shell/focusStage.ts:4413
+#: src/shell/focusStage.ts:4067
+#: src/shell/focusStage.ts:4200
+#: src/shell/focusStage.ts:4461
 msgid "Open UI settings"
 msgstr ""
 
@@ -7319,7 +7328,7 @@ msgid "Please enter your private key (nsec)"
 msgstr ""
 
 #: src/lists/tribes.ts:3139
-#: src/services/relayRedundancy/index.ts:173
+#: src/services/relayRedundancy/index.ts:172
 msgid "Please log in first"
 msgstr ""
 
@@ -7751,7 +7760,7 @@ msgstr ""
 msgid "Published by"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:132
+#: src/components/relays/RelayRedundancyModal.ts:129
 msgid "Published DM inbox list has only %s relay(s)"
 msgstr ""
 
@@ -7794,8 +7803,8 @@ msgstr ""
 msgid "Publishing the deletions failed: %s"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:315
-#: src/components/relays/RelayRedundancyModal.ts:505
+#: src/components/relays/RelayRedundancyModal.ts:312
+#: src/components/relays/RelayRedundancyModal.ts:500
 msgid "Publishing the relay lists failed"
 msgstr ""
 
@@ -7810,8 +7819,8 @@ msgstr ""
 #: src/addons/follow-packs/FollowPackManager.ts:910
 #: src/addons/marketplace/ListingEditorView.ts:724
 #: src/components/onboarding/AccountSetupWizard.ts:3418
-#: src/components/relays/RelayRedundancyModal.ts:188
-#: src/components/relays/RelayRedundancyModal.ts:378
+#: src/components/relays/RelayRedundancyModal.ts:185
+#: src/components/relays/RelayRedundancyModal.ts:375
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/components/views/VideoEditorView.ts:635
 msgid "Publishing..."
@@ -7954,8 +7963,8 @@ msgstr ""
 msgid "Re-sync messages"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:270
-#: src/components/relays/RelayRedundancyModal.ts:449
+#: src/components/relays/RelayRedundancyModal.ts:267
+#: src/components/relays/RelayRedundancyModal.ts:446
 msgid "reachable ✓"
 msgstr ""
 
@@ -8104,11 +8113,11 @@ msgstr ""
 msgid "Relay live check (every 30 minutes)"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:365
+#: src/components/relays/RelayRedundancyModal.ts:362
 msgid "Relay not reachable"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:173
+#: src/components/relays/RelayRedundancyModal.ts:170
 msgid "Relay publishing didn't succeed — the change was rolled back."
 msgstr ""
 
@@ -8120,8 +8129,8 @@ msgstr ""
 msgid "Relay Status"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:327
-#: src/components/relays/RelayRedundancyModal.ts:393
+#: src/components/relays/RelayRedundancyModal.ts:324
+#: src/components/relays/RelayRedundancyModal.ts:390
 msgid "Relay suggestion declined"
 msgstr ""
 
@@ -8141,7 +8150,7 @@ msgstr ""
 msgid "Relays"
 msgstr ""
 
-#: src/services/relayRedundancy/index.ts:331
+#: src/services/relayRedundancy/index.ts:330
 msgid "Relays added and published"
 msgstr ""
 
@@ -8159,7 +8168,7 @@ msgstr ""
 msgid "Release Date"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:163
+#: src/components/relays/RelayRedundancyModal.ts:160
 msgid "Reliable functionality needs at least 2 write relays and a published DM inbox of at least 2 relays. Otherwise your content can become invisible and DMs may not reach you."
 msgstr ""
 
@@ -8306,8 +8315,8 @@ msgstr ""
 msgid "Rename Folder"
 msgstr ""
 
-#: src/shell/focusStage.ts:1921
-#: src/shell/focusStage.ts:2101
+#: src/shell/focusStage.ts:1922
+#: src/shell/focusStage.ts:2102
 msgid "Reorder"
 msgstr ""
 
@@ -8315,7 +8324,7 @@ msgstr ""
 msgid "Repeat"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:366
+#: src/components/relays/RelayRedundancyModal.ts:363
 msgid "Replace unreachable relay"
 msgstr ""
 
@@ -8548,7 +8557,7 @@ msgstr ""
 msgid "Restart"
 msgstr ""
 
-#: src/shell/focusStage.ts:599
+#: src/shell/focusStage.ts:600
 msgid "Restore default order"
 msgstr ""
 
@@ -8593,7 +8602,7 @@ msgstr ""
 msgid "Revoke"
 msgstr ""
 
-#: src/shell/focusStage.ts:4108
+#: src/shell/focusStage.ts:4155
 msgid "Right"
 msgstr ""
 
@@ -8623,7 +8632,7 @@ msgstr ""
 #: src/components/settings/NotificationPrioritySection.ts:163
 #: src/lists/bookmarks.ts:3935
 #: src/lists/bookmarks.ts:4111
-#: src/shell/focusStage.ts:3879
+#: src/shell/focusStage.ts:3882
 msgid "Save"
 msgstr ""
 
@@ -8785,10 +8794,10 @@ msgstr ""
 msgid "Scheduling..."
 msgstr ""
 
-#: src/shell/focusStage.ts:1936
-#: src/shell/focusStage.ts:2103
-#: src/shell/focusStage.ts:633
-#: src/shell/focusStage.ts:640
+#: src/shell/focusStage.ts:1937
+#: src/shell/focusStage.ts:2104
+#: src/shell/focusStage.ts:634
+#: src/shell/focusStage.ts:641
 msgid "Scroll to top"
 msgstr ""
 
@@ -9124,10 +9133,10 @@ msgstr ""
 msgid "Setting up relays..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3725
-#: src/shell/focusStage.ts:3733
-#: src/shell/focusStage.ts:611
-#: src/shell/focusStage.ts:622
+#: src/shell/focusStage.ts:3726
+#: src/shell/focusStage.ts:3734
+#: src/shell/focusStage.ts:612
+#: src/shell/focusStage.ts:623
 msgid "Settings"
 msgstr ""
 
@@ -9302,7 +9311,7 @@ msgstr ""
 msgid "Shows the current prayer and the time left until the next one in the sidebar."
 msgstr ""
 
-#: src/shell/focusStage.ts:4130
+#: src/shell/focusStage.ts:4177
 msgid "Sidebar side"
 msgstr ""
 
@@ -9701,11 +9710,11 @@ msgstr[1] ""
 msgid "Suggest more usernames"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:153
+#: src/components/relays/RelayRedundancyModal.ts:150
 msgid "Suggested changes to your existing relays (checked for availability):"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:156
+#: src/components/relays/RelayRedundancyModal.ts:153
 msgid "Suggested free relays (checked for availability):"
 msgstr ""
 
@@ -9987,7 +9996,7 @@ msgstr ""
 msgid "The host received your booking as a private message. Add it to your calendar so you don't forget:"
 msgstr ""
 
-#: src/shell/focusStage.ts:2143
+#: src/shell/focusStage.ts:2144
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 
@@ -9995,7 +10004,7 @@ msgstr ""
 msgid "the Nostrord group \"%s\""
 msgstr ""
 
-#: src/shell/focusStage.ts:2141
+#: src/shell/focusStage.ts:2142
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr ""
 
@@ -10067,7 +10076,7 @@ msgstr ""
 msgid "They sell your data"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:159
+#: src/components/relays/RelayRedundancyModal.ts:156
 msgid "Thin relay setup detected"
 msgstr ""
 
@@ -10121,7 +10130,7 @@ msgstr ""
 msgid "This list is stored in 3 places: on your hard drive - in the NoorNote app - on the relays. Use these buttons to control how the list stays synced across those three."
 msgstr ""
 
-#: src/shell/focusStage.ts:2144
+#: src/shell/focusStage.ts:2145
 msgid "This object can’t be hidden."
 msgstr ""
 
@@ -10346,11 +10355,11 @@ msgstr ""
 msgid "To Do"
 msgstr ""
 
-#: src/shell/focusStage.ts:3142
+#: src/shell/focusStage.ts:3143
 msgid "To move a circle to another position or unload it from memory, hover over the circle. The hide and move buttons appear."
 msgstr ""
 
-#: src/shell/focusStage.ts:3139
+#: src/shell/focusStage.ts:3140
 msgid "To move a circle to another position or unload it from memory, long-press the circle. The hide and move buttons will appear."
 msgstr ""
 
@@ -10459,7 +10468,7 @@ msgstr ""
 msgid "Type a message..."
 msgstr ""
 
-#: src/shell/focusStage.ts:4026
+#: src/shell/focusStage.ts:4066
 msgid "UI settings"
 msgstr ""
 
@@ -11001,7 +11010,7 @@ msgstr ""
 msgid "What this badge represents…"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:70
+#: src/components/views/WhatsNewView.ts:69
 #: src/shell/focusDomains.ts:993
 msgid "What's New"
 msgstr ""
@@ -11082,12 +11091,12 @@ msgstr ""
 msgid "Word Filter"
 msgstr ""
 
-#: src/shell/focusStage.ts:3795
+#: src/shell/focusStage.ts:3798
 msgid "Workspace"
 msgstr ""
 
-#: src/shell/focusStage.ts:3875
-#: src/shell/focusStage.ts:3917
+#: src/shell/focusStage.ts:3878
+#: src/shell/focusStage.ts:3920
 msgid "Workspace name"
 msgstr ""
 

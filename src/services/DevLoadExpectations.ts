@@ -176,6 +176,17 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   maxIntervals: 131,
   knownIntervalOrigins: [
     {
+      pattern: 'SoundEventsService',
+      reason:
+        'Sound-events feature (docs/todos/sound-events.md): the ocean-drone ' +
+        'subscription poll (8 s) while the sidebar sound toggle is ON. ' +
+        'Armed on toggle AND at boot when stored ON (arms only — first tick ' +
+        'after 8 s, no transport access before login). When OFF no interval ' +
+        'exists. Layers: drone = live relay subs; write-crackle rides the ' +
+        'storage:written event (no timer).',
+      max: 1,
+    },
+    {
       pattern: 'main.ts',
       reason: 'App boot timers (sync list, interface switch observer)',
       max: 2,
