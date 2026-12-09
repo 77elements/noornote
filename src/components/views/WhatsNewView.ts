@@ -24,7 +24,7 @@ interface WhatsNewCategory {
 /** The big feature of the CURRENT release - promotional tone. */
 // i18n-ok (release marketing text, English only)
 const HIGHLIGHT =
-  'Relay guard: NoorNote now checks your relay set for thin spots (a real safety net for beginners), then watches your configured relays live every 30 minutes. If one goes dark, it suggests a replacement you can apply with a single click - before your notes and DMs silently fail.';
+  'You can now hear NoorNote working in the background: relay subscriptions hum with a soft ocean drone, every storage write answers with a crackle, relay fetches and logins blip, zaps land with thunder. Every operation gets its own finely tuned sound.';
 
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
@@ -32,22 +32,22 @@ const RELEASE: {
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '2.0.6',
+  version: '2.0.7',
   date: 'December 2026',
   categories: [
     {
       title: 'New', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Relay guard: first it checks your relay set for thin spots - fewer than 2 write or DM inbox relays means publishing and DM delivery have no redundancy (especially helpful for beginners). It suggests curated relays you can add with one click.',
-        'Relay live check (beta): your configured relays are probed every 30 minutes in the background. If relays become unreachable, the guard proposes fixes; a relay dead for 7 days in a row gets a replacement suggestion. (Toggle in Relay Settings, on by default.)',
+        'Sound events: a soft ocean drone for relay subscriptions, a rotating crackle on every storage write, a blip on every relay fetch, a thunder burst for zaps and a short arrival blip on login. Sound balance tuned, clearer toggle label.',
       ],
     },
     {
       title: 'Fixes', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'The onboarding wizard applies the same principle: it finishes with verified, reachable relay sets.',
-        'Steadier wizard navigation: one URL per step, labeled Back/Next buttons and corrected follow pack handling.',
-        'The relay consent dialog shows your DM inbox relays correctly.',
+        'Relays: relay URLs are normalized in one central place, so duplicate slash variants of the same relay merge and the consent dialog handles your whole list in a single pass.',
+        'The relay live guard names the unreachable relays instead of a vague hint, and it offers a direct republish when only the published copy of your relay lists is outdated.',
+        'Sounds load reliably in packaged desktop builds and one-shots wait for the audio context to unlock.',
+        'A missing Amber signer app shows a clean error instead of crashing. The brand watermark stays hidden on the Daily Ayah tab only.',
       ],
     },
   ],

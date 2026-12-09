@@ -1,8 +1,9 @@
-# Release Notes 2.0.6 (compact)
+# Release Notes 2.0.7 (compact)
 
 ## New
-- Relay guard: NoorNote now watches your relay configuration in two layers. First it checks your relay set for thin spots (fewer than 2 write or DM inbox relays), which is especially helpful for beginners running on a single default relay, and suggests curated relays you can add with one click. It also checks your configured relays live every 30 minutes (beta): unreachable relays are detected automatically, and a relay dead for 7 days in a row gets a replacement suggestion. (Toggle in Relay Settings, on by default.)
+- Sound events: NoorNote now talks back - a soft ocean drone for relay subscriptions, a crackle on every storage write, blips for relay fetches and logins, thunder for zaps. Balanced and clearly labeled.
 
 ## Fixes
-- The onboarding wizard uses the same principle: it finishes with verified, reachable relay sets. Steadier wizard navigation and corrected follow pack handling.
-- The relay consent dialog shows your DM inbox relays correctly.
+- Relays: URLs are normalized in one central place (no more duplicate slash variants or redundant consent prompts), the consent dialog handles the whole list in one pass, and the live guard names unreachable relays by name or offers a direct republish when only the published list copy is outdated.
+- Sounds work reliably in packaged desktop builds and wait for the audio context to unlock.
+- A missing Amber signer app shows a clean error instead of crashing; the brand watermark hides on the Daily Ayah tab only.
