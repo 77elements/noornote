@@ -254,6 +254,23 @@ export class Router {
   }
 
   /**
+   * Body view-class sync for the no-render history helpers (v2 seam).
+   * The focus shell writes URLs via pushUrl/replaceUrl — no handleRoute
+   * runs there, so body.tv/pv/snv… would stay stale and every view-class
+   * scoped CSS rule (e.g. the PV phone timeline header grid) would target
+   * the wrong view. Resolve the route's viewClass the same way handleRoute
+   * does; unknown paths (no matching route) leave the class untouched.
+   */
+  private syncBodyViewClass(path: string): void {
+    for (const route of this.routes) {
+      if (path.match(route.pattern)) {
+        this.updateBodyViewClass(route.viewClass);
+        return;
+      }
+    }
+  }
+
+  /**
    * Record a new history step WITHOUT re-rendering the view (no handleRoute).
    * The v2 focus shell drives its surfaces from the focus navigation seam —
    * the URL must follow along as a REAL history step (pushState + custom
@@ -263,6 +280,7 @@ export class Router {
    */
   public pushUrl(path: string): void {
     if (path === this.currentPath) return;
+    this.syncBodyViewClass(path);
 
     // Update navigation history: truncate forward entries, push (same
     // bookkeeping as navigate(), incl. the consecutive-duplicate guard).
@@ -291,6 +309,7 @@ export class Router {
    */
   public replaceUrl(path: string): void {
     if (path === this.currentPath) return;
+    this.syncBodyViewClass(path);
 
     // Preserve the secondary-pane state (?scc=) just like navigate() does.
     const scc = new URLSearchParams(window.location.search).get('scc');
