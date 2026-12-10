@@ -1,9 +1,5 @@
-# Release Notes 2.0.7 (compact)
+# NoorNote 2.0.8
 
-## New
-- Sound events: NoorNote now talks back - a soft ocean drone for relay subscriptions, a crackle on every storage write, blips for relay fetches and logins, thunder for zaps. Balanced and clearly labeled.
-
-## Fixes
-- Relays: URLs are normalized in one central place (no more duplicate slash variants or redundant consent prompts), the consent dialog handles the whole list in one pass, and the live guard names unreachable relays by name or offers a direct republish when only the published list copy is outdated.
-- Sounds work reliably in packaged desktop builds and wait for the audio context to unlock.
-- A missing Amber signer app shows a clean error instead of crashing; the brand watermark hides on the Daily Ayah tab only.
+- Fixes: Live notifications now play their arrival sound. Phone layouts tightened: profile tabs stay a dropdown, timeline header dropdown and refresh button share one row, identity rows and zap pills align cleanly, custom emojis render at full size.
+- Security: Sanitized listing preview XSS and added a CSP meta tag.
+- Sync: List edits made while a sync is in flight are stamped and pushed automatically.
