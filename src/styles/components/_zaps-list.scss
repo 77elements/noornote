@@ -133,6 +133,15 @@
   &__amount {
     font-weight: 700;
     color: var(--color-6);
+    line-height: 1;
+  }
+
+  // Zap comment in the pill. line-height: 1 on both text cells: emoji
+  // fallback fonts inflate "normal" line boxes (comment 26px vs amount
+  // 18px) and the centered rows drift apart — one shared line height
+  // keeps amount and comment on one line.
+  &__text {
+    line-height: 1;
   }
 
   // Zap-pill trigger chrome (container-scoped): the pill (badge
