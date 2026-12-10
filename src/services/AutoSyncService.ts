@@ -112,6 +112,17 @@ export class AutoSyncService {
   // Flag to prevent sync loops
   private isSyncing: Set<ListType> = new Set();
 
+  // Set while a relay state is being applied (applyOverwrite → setBrowserItems
+  // fires the list's update event SYNCHRONOUSLY while isSyncing is held). The
+  // BLOCKED branch in handleListChange must not treat those emissions as user
+  // changes — they are the loop-safety case, not a divergence risk.
+  private relayApplyState: Set<ListType> = new Set();
+
+  // A push whose debounce timer fired while a sync held the list is re-armed
+  // (bounded) instead of being silently dropped — see scheduleRelaySync.
+  private readonly MAX_PUSH_REARMS = 10;
+  private pushRearmAttempts: Map<ListType, number> = new Map();
+
   // Focus UI (v2) pause — see pauseForFocusUi.
   private focusUiPaused = false;
 
@@ -383,9 +394,35 @@ export class AutoSyncService {
     if (listType === 'bookmarks' && !isBookmarksEnabled()) return;
     if (listType === 'tribes' && !isTribesEnabled()) return;
     if (this.isSyncing.has(listType)) {
-      diagLog('lists', `handleListChange(${listType}): BLOCKED by isSyncing`, {
-        currentlySyncing: [...this.isSyncing],
-      });
+      // Apply-emitted event (relay → local apply fires the update event
+      // synchronously during applyOverwrite): loop safety — leave it alone.
+      if (this.relayApplyState.has(listType)) {
+        diagLog(
+          'lists',
+          `handleListChange(${listType}): BLOCKED by isSyncing (apply-emitted, ignored)`,
+          {
+            currentlySyncing: [...this.isSyncing],
+          }
+        );
+        return;
+      }
+      // A genuine change landed during an in-flight sync (on-open pull, a
+      // running push). Silently dropping it was THE divergence killer: with
+      // no fresh timestamp the running sync's compare reads the relay as
+      // "newer" and applyOverwrite (hard replace) destroys the change, and
+      // no push is scheduled either — the change exists only locally, until
+      // the next pull wipes it. Stamp the change NOW and schedule the
+      // full-state push for when the sync releases the list (one eventual
+      // push carries every earlier drop).
+      setListLastModified(listType as StorageListType);
+      diagLog(
+        'lists',
+        `handleListChange(${listType}): BLOCKED by isSyncing — timestamp set, push rescheduled`,
+        {
+          currentlySyncing: [...this.isSyncing],
+        }
+      );
+      this.scheduleRelaySync(listType);
       return;
     }
     diagLog('lists', `handleListChange(${listType}): proceeding`, {
@@ -462,7 +499,31 @@ export class AutoSyncService {
 
     const timer = setTimeout(async () => {
       this.relaySyncTimers.delete(listType);
-      if (this.isSyncing.has(listType)) return; // Don't push while a sync is running
+      if (this.isSyncing.has(listType)) {
+        // Don't push while a sync is running — but RE-ARM instead of
+        // dropping: a dropped push never carries its change (full-state
+        // pushes make any later push self-heal earlier drops, but only if
+        // one eventually fires). isSyncing is always released in the
+        // sync's finally, so the re-arm wins; the bound just caps the
+        // chain if a sync somehow never ends.
+        const attempts = (this.pushRearmAttempts.get(listType) ?? 0) + 1;
+        if (attempts > this.MAX_PUSH_REARMS) {
+          this.pushRearmAttempts.delete(listType);
+          diagLog(
+            'lists',
+            `scheduleRelaySync(${listType}): gave up after ${this.MAX_PUSH_REARMS} re-arms (in-flight sync never released)`
+          );
+          return;
+        }
+        this.pushRearmAttempts.set(listType, attempts);
+        diagLog(
+          'lists',
+          `scheduleRelaySync(${listType}): in-flight sync — re-arm ${attempts}/${this.MAX_PUSH_REARMS}`
+        );
+        this.scheduleRelaySync(listType);
+        return;
+      }
+      this.pushRearmAttempts.delete(listType);
       await this.syncToRelays(listType);
     }, this.RELAY_SYNC_DELAY);
 
@@ -522,6 +583,7 @@ export class AutoSyncService {
       clearTimeout(timer);
     }
     this.relaySyncTimers.clear();
+    this.pushRearmAttempts.clear();
   }
 
   /**
@@ -908,22 +970,56 @@ export class AutoSyncService {
           }
         }
 
-        this.applyOverwrite(
-          listType,
-          result.relayItems,
-          result.relayContentWasEmpty
-        );
-        if (
-          (listType === 'bookmarks' || listType === 'tribes') &&
-          result.categoryAssignments
-        ) {
-          await this.applyFolderAssignments(listType, result);
+        // ms-race hardening: a change may have landed between the timestamp
+        // compare above and here (BLOCKED changes stamp immediately, and the
+        // folder capture below is the only yield in this window). If local is
+        // now as new as the relay state, the overwrite would destroy those
+        // local-only items — push instead (LWW: local newer or equal → push).
+        const freshLocalTs = getListLastModified(listType as StorageListType);
+        if (freshLocalTs >= relayTs) {
+          diagLog(
+            'lists',
+            `syncFromRelays(${listType}): local changed during fetch — pushing instead of overwriting`,
+            {
+              localTs: freshLocalTs,
+              relayTs,
+            }
+          );
+          this.systemLogger.info(
+            'ListAutoSync',
+            `${listType}: local changed during fetch, pushing instead of overwriting`
+          );
+          await this.syncToRelays(listType);
+          setListLastModified(listType as StorageListType);
+          return;
         }
-        if (listType === 'bookmarks' && result.categories) {
-          const { applyRelayFolderOrder } = await import('../lists/bookmarks');
-          applyRelayFolderOrder(result.categories);
+
+        // The apply mutates local storage, which fires the list's update
+        // event synchronously — flag it so handleListChange's BLOCKED branch
+        // treats the emission as loop-safety, not as a user change.
+        this.relayApplyState.add(listType);
+        try {
+          this.applyOverwrite(
+            listType,
+            result.relayItems,
+            result.relayContentWasEmpty
+          );
+          if (
+            (listType === 'bookmarks' || listType === 'tribes') &&
+            result.categoryAssignments
+          ) {
+            await this.applyFolderAssignments(listType, result);
+          }
+          if (listType === 'bookmarks' && result.categories) {
+            const { applyRelayFolderOrder } = await import(
+              '../lists/bookmarks'
+            );
+            applyRelayFolderOrder(result.categories);
+          }
+          setListLastModified(listType as StorageListType, relayTs);
+        } finally {
+          this.relayApplyState.delete(listType);
         }
-        setListLastModified(listType as StorageListType, relayTs);
 
         // Compare browser folder state AFTER apply — anything new = potential resurrection
         if (

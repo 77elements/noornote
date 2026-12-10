@@ -20,7 +20,11 @@ import { InteractionStatusLine } from '../ui/InteractionStatusLine';
 import { RepliesRenderer } from '../replies/RepliesRenderer';
 import { decodeNip19, encodeNaddr } from '../../services/NostrToolsAdapter';
 import { getAddressableIdentifier } from '../../helpers/getAddressableIdentifier';
-import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
+import {
+  escapeHtml,
+  escapeHtmlAttr,
+  safeHttpUrl,
+} from '../../helpers/escapeHtml';
 import {
   renderUserMention,
   setupUserMentionHandlers,
@@ -298,11 +302,11 @@ export class ZapstoreAppView extends View {
       );
     if (app.repository)
       infoRows.push(
-        `<div class="zapstore-app__info-row"><span class="zapstore-app__info-label">${_('Source')}</span><span class="zapstore-app__info-value"><a href="${escapeHtmlAttr(app.repository)}">${escapeHtml(app.repository)}</a></span></div>`
+        `<div class="zapstore-app__info-row"><span class="zapstore-app__info-label">${_('Source')}</span><span class="zapstore-app__info-value"><a href="${escapeHtmlAttr(safeHttpUrl(app.repository))}">${escapeHtml(app.repository)}</a></span></div>`
       );
     if (app.url)
       infoRows.push(
-        `<div class="zapstore-app__info-row"><span class="zapstore-app__info-label">${_('Website')}</span><span class="zapstore-app__info-value"><a href="${escapeHtmlAttr(app.url)}">${escapeHtml(app.url)}</a></span></div>`
+        `<div class="zapstore-app__info-row"><span class="zapstore-app__info-label">${_('Website')}</span><span class="zapstore-app__info-value"><a href="${escapeHtmlAttr(safeHttpUrl(app.url))}">${escapeHtml(app.url)}</a></span></div>`
       );
     if (release?.versionCode)
       infoRows.push(

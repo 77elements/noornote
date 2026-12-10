@@ -16,7 +16,11 @@ import {
   renderUserMention,
   setupUserMentionHandlers,
 } from '../../../helpers/UserMentionHelper';
-import { escapeHtml, escapeHtmlAttr } from '../../../helpers/escapeHtml';
+import {
+  escapeHtml,
+  escapeHtmlAttr,
+  safeHttpUrl,
+} from '../../../helpers/escapeHtml';
 import { getTag, getTagValues } from '../../../helpers/tagUtils';
 import { _ } from '../../../i18n';
 
@@ -72,11 +76,12 @@ export class CommunityDefinitionRenderer {
         )}</div>`
       : '';
 
-    const websiteHtml = website
+    const websiteSafe = website ? safeHttpUrl(website) : '';
+    const websiteHtml = websiteSafe
       ? `<a class="community-card__website" href="${escapeHtmlAttr(
-          website
+          websiteSafe
         )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
-          website.replace(/^https?:\/\//, '')
+          website!.replace(/^https?:\/\//, '')
         )}</a>`
       : '';
 

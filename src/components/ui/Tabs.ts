@@ -175,7 +175,9 @@ export class Tabs {
           label: tabLabel(t),
         })),
         selectedValue: String(Math.max(0, activeIndex)),
-        width: '100%',
+        // Auto-width, like every dropdown: the collapsed pill hugs its
+        // label instead of stretching over the whole row.
+        width: 'auto',
         className: identityClass
           ? `${DROPDOWN_CLASS} ${identityClass}`
           : DROPDOWN_CLASS,

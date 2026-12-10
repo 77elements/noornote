@@ -1560,6 +1560,11 @@ export class NotificationsOrchestrator extends Orchestrator {
         }
 
         this.eventBus.emit('notifications:badge-update');
+        // Live-only arrival signal (sound-events Layer 5 + any other live
+        // consumer): onmessage is the only truly live path — initial load,
+        // cache restore and refresh-fetch process events directly, so the
+        // login backlog stays silent here.
+        this.eventBus.emit('notifications:new', { notification });
       }
     }
   }

@@ -14,6 +14,19 @@
         max-width: 120px;
       }
     }
+
+    // Ellipsis clip for narrow contexts (quotes, DM embeds): the nowrap
+    // timestamp would otherwise poke out of the card and can push a
+    // horizontal scrollbar onto the enclosing scroller. Clipping replaces
+    // the inline-block's text baseline with its box bottom edge —
+    // vertical-align: bottom puts the box back on the shared id-row line
+    // (uniform line-heights make the boxes sit flush).
+    .note-header__timestamp {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   // Wide mode adaptations

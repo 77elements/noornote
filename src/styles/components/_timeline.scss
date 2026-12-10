@@ -31,9 +31,11 @@
     padding: calc($gap / 2) 0; // Mobile-first base
 
     .timeline-view-selector {
-      // Dropdown takes full width of its grid cell
+      // Auto-width, like every dropdown: the pill hugs its label, it
+      // never stretches over the grid cell / full header row.
       .nn-dropdown {
-        width: 100%;
+        width: auto;
+        max-width: 100%;
       }
 
       // Capacitor Android: viewport is narrower than web mobile, so the
@@ -73,11 +75,6 @@
         grid-template-columns: minmax(0, auto) minmax(0, 1fr);
         grid-gap: calc($gap / 2);
         align-items: center;
-
-        .timeline-view-selector .nn-dropdown {
-          width: auto;
-          max-width: 100%;
-        }
 
         .timeline-controls {
           justify-content: end;

@@ -43,6 +43,11 @@ const relay = vi.hoisted(() => ({
   inFlight: 0,
   peakInFlight: 0,
   beforeFetch: null as null | (() => void),
+  // The list sync paths go through fetchEvents: an optional fake-timer hold
+  // (ms) keeps a pull in flight across timer advances, and the hook fires at
+  // fetch start (the classic "user changes the list mid-pull" window).
+  fetchHoldMs: 0,
+  beforeListFetch: null as null | (() => void),
 }));
 
 function resetRelay(): void {
@@ -63,6 +68,8 @@ function resetRelay(): void {
   relay.inFlight = 0;
   relay.peakInFlight = 0;
   relay.beforeFetch = null;
+  relay.fetchHoldMs = 0;
+  relay.beforeListFetch = null;
 }
 
 vi.mock('./AuthService', () => ({
@@ -126,6 +133,10 @@ vi.mock('../lists/relays', () => ({
   fetchEvents: async (
     filters: Array<{ kinds?: number[]; '#d'?: string[] }>
   ): Promise<unknown[]> => {
+    relay.beforeListFetch?.();
+    if (relay.fetchHoldMs > 0) {
+      await new Promise(resolve => setTimeout(resolve, relay.fetchHoldMs));
+    }
     const f = filters[0] ?? {};
     const dTags = f['#d'] ?? [];
     if (dTags.includes('noornote:bookmark-deletions'))
@@ -186,12 +197,14 @@ import {
   PerAccountLocalStorage,
   StorageKeys,
 } from '../services/PerAccountLocalStorage';
+import { SystemLogger } from './SystemLogger';
 
 const storage = PerAccountLocalStorage.getInstance();
 const bus = TypedEventBus.getInstance();
 
 const PK_OLD = '01'.repeat(32);
 const PK_NEW = '02'.repeat(32);
+const PK_EXTRA = '03'.repeat(32);
 const ITEM_A = 'a1'.padEnd(64, '0');
 const ITEM_B = 'b1'.padEnd(64, '0');
 
@@ -460,6 +473,62 @@ describe('AutoSyncService bookmark applyOverwrite sanity check', () => {
     ).toEqual(['A']);
     expect(getListLastModified('bookmarks')).toBe(NOW);
   });
+
+  it('the apply-emitted bookmark:updated does not schedule a redundant push (loop safety)', async () => {
+    seedBookmarkFolders();
+    setListLastModified('bookmarks', NOW - 200);
+    // A legitimate overwrite (folder B removal has kind:5 proof) — the
+    // apply's setBrowserItems emits bookmark:updated while isSyncing is
+    // held AND while the relay state is being applied. That emission is
+    // loop-safety: no timestamp flip, no scheduled push.
+    relay.bookmarkSetEvents = [bookmarkSetEvent('A', NOW, [ITEM_A])];
+    relay.bookmarkOrderEvents = [bookmarkOrderEvent(NOW, ['A'])];
+    relay.bookmarkDeletionEvents = [bookmarkDeletionEvent(NOW - 100, 'B')];
+
+    AutoSyncService.getInstance().scheduleSyncForList('bookmarks');
+    await runScheduledSync();
+    await vi.advanceTimersByTimeAsync(3000); // would fire any scheduled push
+
+    expect(readBrowserBookmarks().map(i => i.id)).toEqual([ITEM_A]);
+    expect(getListLastModified('bookmarks')).toBe(NOW); // relay stamp stands
+    expect(publishedKinds(30003)).toBe(0);
+  });
+
+  it('a change stamped between the compare and the apply → pushes instead of overwriting (ms-race hardening)', async () => {
+    seedBookmarkFolders();
+    setListLastModified('bookmarks', NOW - 200);
+    relay.bookmarkSetEvents = [bookmarkSetEvent('A', NOW, [ITEM_A])];
+    relay.bookmarkOrderEvents = [bookmarkOrderEvent(NOW, ['A'])];
+    relay.bookmarkDeletionEvents = [bookmarkDeletionEvent(NOW - 100, 'B')];
+    // A change lands in the ms-window between the timestamp compare and the
+    // apply (the folder capture's dynamic import is the only yield there).
+    // Simulate it by stamping the list from a microtask queued off the
+    // sync's own 'diff' log call — the last one before the compare — so the
+    // stamp fires exactly at that yield, before the recheck.
+    const logger = SystemLogger.getInstance();
+    const infoSpy = vi
+      .spyOn(logger, 'info')
+      .mockImplementation((...args: unknown[]) => {
+        const msg = args[1];
+        if (typeof msg === 'string' && msg.includes('diff - added')) {
+          queueMicrotask(() => setListLastModified('bookmarks', NOW));
+        }
+      });
+
+    AutoSyncService.getInstance().scheduleSyncForList('bookmarks');
+    await runScheduledSync();
+    infoSpy.mockRestore();
+    await vi.advanceTimersByTimeAsync(3000);
+
+    // NOT overwritten: both items survived; the local state was pushed.
+    expect(
+      readBrowserBookmarks()
+        .map(i => i.id)
+        .sort()
+    ).toEqual([ITEM_A, ITEM_B].sort());
+    expect(publishedKinds(30003)).toBeGreaterThanOrEqual(1);
+    expect(getListLastModified('bookmarks')).toBeGreaterThanOrEqual(NOW);
+  });
 });
 
 // ===========================================================================
@@ -561,13 +630,11 @@ describe('AutoSyncService push (change-driven)', () => {
   it('apply-emitted follow:updated during a running sync does not republish (loop safety)', async () => {
     seedFollowsSilently([follow(PK_OLD)]);
     setListLastModified('follows', NOW - 200);
-    // Relay is newer → the sync applies the relay version, whose
-    // setBrowserItems emits follow:updated while isSyncing is held.
+    // Relay is newer → the sync applies the relay version. The apply mutates
+    // local storage, whose adapter emits follow:updated synchronously while
+    // isSyncing is held — that emission is loop-safety, not a user change,
+    // and must not schedule a redundant push.
     relay.kind3Events = [kind3Event(NOW, [PK_NEW])];
-    // Also fire a change event from inside the in-flight fetch.
-    relay.beforeFetch = () => {
-      bus.emit('follow:updated');
-    };
 
     AutoSyncService.getInstance().scheduleSyncForList('follows');
     await runScheduledSync();
@@ -575,6 +642,79 @@ describe('AutoSyncService push (change-driven)', () => {
 
     expect(publishedKinds(3)).toBe(0);
     expect(getFollowItems().map(i => i.pubkey)).toEqual([PK_NEW]);
+  });
+
+  it('a change during an in-flight pull is stamped and pushed instead of silently dropped', async () => {
+    // The divergence killer (2026-12-10 audit): a change landing while a
+    // pull held the list was dropped with no timestamp and no push — the
+    // running compare then read the relay as "newer" and the next
+    // applyOverwrite destroyed the local-only change. It must be stamped
+    // immediately and pushed once the sync releases the list.
+    seedFollowsSilently([follow(PK_OLD)]);
+    setListLastModified('follows', NOW - 200);
+    relay.kind3Events = [kind3Event(NOW, [PK_NEW])];
+    relay.beforeListFetch = () => {
+      bus.emit('follow:updated');
+    };
+
+    AutoSyncService.getInstance().scheduleSyncForList('follows');
+    await runScheduledSync();
+    await vi.advanceTimersByTimeAsync(3000); // the rescheduled push fires
+
+    // The local state was never overwritten by the relay version, and the
+    // change reached the relays (in-pull push + the rescheduled push).
+    expect(getFollowItems().map(i => i.pubkey)).toEqual([PK_OLD]);
+    expect(publishedKinds(3)).toBe(2);
+    // Stamped at change time (now() ≥ the relay stamp) — the next pull
+    // reads the local list as "newer or equal" and pushes instead of wiping.
+    expect(getListLastModified('follows')).toBeGreaterThanOrEqual(NOW);
+  });
+
+  it('a push scheduled during an in-flight sync re-arms and fires after the sync releases the list', async () => {
+    relay.fetchHoldMs = 6000;
+    seedFollowsSilently([follow(PK_OLD)]);
+    setListLastModified('follows', NOW - 200);
+    relay.kind3Events = [kind3Event(NOW, [PK_NEW])];
+
+    AutoSyncService.getInstance().scheduleSyncForList('follows');
+    await vi.advanceTimersByTimeAsync(10_000); // sync starts, fetch held
+    // Change mid-fetch → stamped + debounced push scheduled.
+    seedFollowsSilently([follow(PK_OLD), follow(PK_EXTRA)]);
+    bus.emit('follow:updated');
+    await vi.advanceTimersByTimeAsync(2_500); // debounce fire → re-arm 1
+    await vi.advanceTimersByTimeAsync(2_500); // re-arm 2
+    await vi.advanceTimersByTimeAsync(1_000); // fetch completes → push branch
+    await vi.advanceTimersByTimeAsync(2_500); // re-armed timer fires, free
+
+    // The local-only change survived AND reached the relays (the in-pull
+    // push carried it; the re-armed push re-confirmed the full state).
+    expect(getFollowItems().map(i => i.pubkey)).toEqual([PK_OLD, PK_EXTRA]);
+    expect(publishedKinds(3)).toBe(2);
+    const last = relay.published.filter(p => p.kind === 3).at(-1)!;
+    expect(last.tags).toContainEqual(['p', PK_EXTRA]);
+  });
+
+  it('the push re-arm is bounded: a sync that never ends stops the chain', async () => {
+    // The hold outlasts the re-arm chain (11 × 2.5s) but is released right
+    // after, so the in-flight sync still finishes and does not leak
+    // isSyncing into later tests (logout clears timers, not the set).
+    relay.fetchHoldMs = 40_000;
+    seedFollowsSilently([follow(PK_OLD)]);
+
+    AutoSyncService.getInstance().scheduleSyncForList('follows');
+    await vi.advanceTimersByTimeAsync(10_000); // sync starts, fetch held
+    bus.emit('follow:updated'); // stamped + scheduled while isSyncing held
+    for (let i = 0; i < 11; i++) {
+      await vi.advanceTimersByTimeAsync(2_500); // 10 re-arms + the give-up
+    }
+    expect(publishedKinds(3)).toBe(0);
+
+    // Release the held fetch: the pull settles on the empty-relay safety
+    // (nothing applied, nothing published) and releases the list.
+    await vi.advanceTimersByTimeAsync(12_500);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(publishedKinds(3)).toBe(0);
+    expect(getFollowItems().map(i => i.pubkey)).toEqual([PK_OLD]);
   });
 });
 

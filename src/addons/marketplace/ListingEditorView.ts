@@ -32,6 +32,7 @@ import {
   createEditorRelaySelector,
 } from '../../components/post/editorChrome';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
+import { sanitizeArticleHtml } from '../../helpers/sanitizeUserHtml';
 import { _ } from '../../i18n';
 import { NnDropdown } from '../../components/ui/NnDropdown';
 
@@ -358,10 +359,12 @@ export class ListingEditorView extends View {
     let htmlContent = '';
     try {
       marked.setOptions({ breaks: true, gfm: true });
-      htmlContent = (marked.parse(this.content) as string).replace(
-        /<a href=/g,
-        '<a rel="noopener noreferrer" href='
-      );
+      // Edit mode loads event.content from a fetched (remote) NIP-99 listing —
+      // sanitize the marked output exactly like ArticleView before it lands in
+      // innerHTML, otherwise a stored payload in the listing executes here.
+      htmlContent = sanitizeArticleHtml(
+        marked.parse(this.content) as string
+      ).replace(/<a href=/g, '<a rel="noopener noreferrer" href=');
     } catch {
       htmlContent = `<p>${escapeHtml(this.content)}</p>`;
     }

@@ -757,7 +757,7 @@ export class ProfileView extends View {
 
       </div>
 
-      <div class="profile-tabs tabs tabs--scrollable">
+      <div class="profile-tabs tabs tabs--scrollable" data-tabs-collapse="phone">
         <button class="tab tab--active" data-tab="notes" type="button">${_('Notes')}</button>
         <button class="tab" data-tab="articles" type="button" hidden>${_('Articles')}</button>
         <button class="tab" data-tab="videos" type="button" hidden>${_('Videos')}</button>
