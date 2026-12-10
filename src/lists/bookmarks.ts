@@ -115,7 +115,7 @@ const logger = SystemLogger.getInstance();
 // SHARED UTILITIES
 // =============================================================================
 
-import { escapeHtml, escapeHtmlAttr } from '../helpers/escapeHtml';
+import { escapeHtml, escapeHtmlAttr, safeHttpUrl } from '../helpers/escapeHtml';
 import { NnDropdown } from '../components/ui/NnDropdown';
 import { ICON_TRASH_16 } from '../helpers/svgIcons';
 import { getTag } from '../helpers/tagUtils';
@@ -3308,7 +3308,7 @@ export class BookmarkCard {
         } catch {
           displayUrl = value.slice(0, 40);
         }
-        displayContent = `<a href="${escapeHtmlAttr(value)}" class="external-link">${escapeHtml(displayUrl)}</a>`;
+        displayContent = `<a href="${escapeHtmlAttr(safeHttpUrl(value))}" class="external-link">${escapeHtml(displayUrl)}</a>`;
         if (description) {
           const descText =
             description.length > 60

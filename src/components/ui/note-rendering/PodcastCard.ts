@@ -177,6 +177,7 @@ export function renderPodcastCard(event: NostrEvent): HTMLElement | null {
 
 function basicMarkup(isEpisode: boolean, url: string | null): string {
   const kicker = isEpisode ? 'Podcast Episode' : 'Podcast';
+  const openUrl = url ? safeHttpUrl(url) : '';
   const domain = url ? hostLabel(url) : '';
   const openLabel = url ? `Open on ${escapeHtml(providerName(url))} →` : '';
   return `
@@ -184,7 +185,7 @@ function basicMarkup(isEpisode: boolean, url: string | null): string {
     <div class="podcast-card__content">
       <span class="podcast-card__kicker">${kicker}</span>
       <h3 class="podcast-card__title">${domain ? escapeHtml(domain) : 'Podcast'}</h3>
-      ${url ? `<a class="btn-v2 btn-v2--filled" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">${openLabel}</a>` : ''}
+      ${openUrl ? `<a class="btn-v2 btn-v2--filled" href="${escapeHtmlAttr(openUrl)}" target="_blank" rel="noopener noreferrer">${openLabel}</a>` : ''}
     </div>
   `;
 }
@@ -223,6 +224,7 @@ export function renderRich(
 
   const image = meta.image ? safeHttpUrl(meta.image) : '';
   const audio = meta.audio ? safeHttpUrl(meta.audio) : '';
+  const openUrl = safeHttpUrl(url);
   const title = meta.title || hostLabel(url) || 'Podcast';
   const kicker = isEpisode ? 'Podcast Episode' : 'Podcast';
   const zapSats = zapSatsByCard.get(card) ?? 0;
@@ -240,7 +242,7 @@ export function renderRich(
       ${zapSats > 0 ? `<div class="meta podcast-card__zap">${formatZapSatsLine(zapSats)}</div>` : ''}
       <div class="podcast-card__actions">
         ${audio ? `<button class="btn-v2 btn-v2--filled" data-action="podcast-play" type="button">▶ Play</button>` : ''}
-        <a class="btn-v2 btn-v2--filled" href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener noreferrer">Open on ${escapeHtml(providerName(url))} →</a>
+        ${openUrl ? `<a class="btn-v2 btn-v2--filled" href="${escapeHtmlAttr(openUrl)}" target="_blank" rel="noopener noreferrer">Open on ${escapeHtml(providerName(url))} →</a>` : ''}
       </div>
     </div>
   `;

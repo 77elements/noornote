@@ -20,7 +20,11 @@ import { buildProcessedNote } from './processedNoteFactory';
 import { encodeNevent, encodeNaddr } from '../../../services/NostrToolsAdapter';
 import { hexToNpub } from '../../../helpers/nip19';
 import { npubToUsername } from '../../../helpers/npubToUsername';
-import { escapeHtml, escapeHtmlAttr } from '../../../helpers/escapeHtml';
+import {
+  escapeHtml,
+  escapeHtmlAttr,
+  safeHttpUrl,
+} from '../../../helpers/escapeHtml';
 
 interface SourceLink {
   href: string;
@@ -144,7 +148,7 @@ export class HighlightProcessor {
 
     if (sourceLink || authorMarkup) {
       const linkMarkup = sourceLink
-        ? `<a href="${escapeHtmlAttr(sourceLink.href)}" class="highlight__source-link"${
+        ? `<a href="${escapeHtmlAttr(safeHttpUrl(sourceLink.href))}" class="highlight__source-link"${
             sourceLink.external
               ? ' target="_blank" rel="noopener noreferrer"'
               : ''
