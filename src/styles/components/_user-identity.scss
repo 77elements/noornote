@@ -22,6 +22,7 @@
 }
 
 .user-identity__username {
+  @include h4; // 16px (was the .h4 class in the markup); the inline id-row overrides to 14px
   font-weight: normal;
   margin-bottom: 0;
   color: var(--color-5);
@@ -45,39 +46,32 @@
   }
 }
 
-// Inline variant — avatar + a single baseline id-row (name ✓ @handle · time · via).
+// Inline variant — avatar + a single id-row (name ✓ @handle · time · via).
 // Used by note headers (TV, PV, SNV, quotes). Stacked consumers (DMs,
 // notifications) keep the default column layout until their own redesign.
 .user-identity--inline {
   align-items: center;
   gap: calc($gap * 0.75); // avatar ↔ id-row
 
+  // One id-row: every child is the same inline-block (14px × 1.5 = 21px),
+  // so name, handle, verification, timestamp and via-client share one text
+  // line. vertical-align: bottom (not the default baseline) because the
+  // username stays ellipsis-clipped by the base rule — a clipped
+  // inline-block's baseline is its bottom edge, which would knock it off
+  // the line; with uniform box heights, bottom alignment keeps everything
+  // flush, clipped or not.
   .user-identity__info {
     display: block; // wrapping inline row: items flow and wrap naturally
 
     > * {
+      @extend %compact; // 14px, incl. html font-size scaling
       display: inline-block;
-      vertical-align: baseline;
-      margin-inline-end: calc($gap / 4);
+      vertical-align: bottom;
+      line-height: 1.5; // = 21px
+      // margin-right (LTR) / margin-left (RTL) — logical property, flips
+      // with html[dir='rtl'].
+      margin-inline-end: calc($gap / 2);
     }
-  }
-
-  .user-identity__username {
-    @include compact;
-    font-weight: 700;
-    margin-inline-end: calc($gap / 2);
-    // NO ellipsis here: a clipped inline-block's baseline is its bottom
-    // margin edge, which knocks the clipped child off the shared text line
-    // (the ss4 misalignment). Long names/handles wrap to a second line
-    // instead — the old wrapping-row behavior. The avatar centers against
-    // the whole info block via the container's align-items, so wrapped
-    // lines stay gap-free.
-    overflow: visible;
-  }
-
-  .user-identity__handle {
-    color: var(--color-3);
-    overflow: visible;
   }
 }
 

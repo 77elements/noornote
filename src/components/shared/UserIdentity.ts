@@ -128,7 +128,7 @@ export class UserIdentity {
 
       if (this.config.showUsername) {
         const username = document.createElement('h2');
-        username.className = 'user-identity__username h4';
+        username.className = 'user-identity__username';
         username.textContent = '';
         info.appendChild(username);
       }

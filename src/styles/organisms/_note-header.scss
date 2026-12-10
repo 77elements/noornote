@@ -78,14 +78,11 @@
   opacity: 0.6;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  // Shrink with ellipsis in constrained contexts (quotes, DM embeds, …).
-  // In wide headers the natural width fits, so this never clips there —
-  // but without it the nowrap text pokes out of narrow quote cards and
-  // can push a horizontal scrollbar onto the enclosing scroller.
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  // NO overflow/ellipsis here: clipping an inline-block replaces its text
+  // baseline with the box's bottom edge, which knocks the timestamp off the
+  // shared id-row line (visible "timestamp sits too high"). The clip lives
+  // in note-header-responsive's narrow container query, where it is needed
+  // (quotes, DM embeds) and vertical-align: bottom neutralizes the offset.
 }
 
 // NIP-22 comment marker
