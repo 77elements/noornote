@@ -173,8 +173,20 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // subscription, no addon; the fetch-timeout timer is transient
   // (fetchCore, self-clears after EOSE) and gone well before the ~18 s
   // measurement snapshot.
-  maxIntervals: 131,
+  maxIntervals: 132,
   knownIntervalOrigins: [
+    {
+      pattern: 'AutoSyncService',
+      reason:
+        'Easy-Mode list auto-sync (restored under v2, 2026-12-12): ' +
+        'startup sync (10 s after login, one-shot) + periodic poller ' +
+        '(5 min; 15 min under Data Saver) + back-online catch-up. ' +
+        'Multi-device divergence root cause: devices paused the pull ' +
+        'machinery, stayed stale for days, then blind-pushed their ' +
+        'full state over other devices\u2019 relay changes ' +
+        '(docs/features/lists.md 2026-12-12). One interval.',
+      max: 1,
+    },
     {
       pattern: 'SoundEventsService',
       reason:
@@ -372,11 +384,6 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
     },
   ],
   forbiddenIntervalOrigins: [
-    {
-      pattern: 'AutoSyncService',
-      reason:
-        'v1 list machinery — stopped under v2 (list storage: browser-only)',
-    },
     {
       pattern: 'ArticleNotificationService',
       reason: 'v1 article notifications — stopped under v2',

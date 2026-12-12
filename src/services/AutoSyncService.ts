@@ -112,9 +112,6 @@ export class AutoSyncService {
   // Flag to prevent sync loops
   private isSyncing: Set<ListType> = new Set();
 
-  // Focus UI (v2) pause — see pauseForFocusUi.
-  private focusUiPaused = false;
-
   // Bumped on every focus change. The transport aborts in-flight one-shot
   // fetches then and settles them with whatever arrived, so an empty answer
   // that spans a bump proves nothing (see publishListIfAbsent).
@@ -182,24 +179,6 @@ export class AutoSyncService {
       AutoSyncService.instance = new AutoSyncService();
     }
     return AutoSyncService.instance;
-  }
-
-  /**
-   * Focus UI (v2) pause: the v1 list auto-sync BACKGROUND FETCH machinery
-   * (startup fetch, 5-minute poller, back-online catch-up) is v1 machinery —
-   * a v2 user carries only the diode trio (notifications/DMs/bookmarks), not
-   * the background follows/mutes/tribes traffic. The EVENT-DRIVEN PUSH is
-   * deliberately NOT paused: user-initiated list changes must always reach
-   * the relays (they belong to the profile, 2026-12-06 first-publish lesson).
-   * Idempotent; the switch bridge (PostLoginService.syncBackgroundFetchGate)
-   * resumes it on v2→v1. Explicit "Sync to Relays"/"Save to File" actions in
-   * the list objects still work (user-triggered, not background).
-   */
-  public pauseForFocusUi(): void {
-    this.focusUiPaused = true;
-    this.clearAllTimers();
-    this.stopPeriodicSync();
-    this.cancelStartupSync();
   }
 
   /**
@@ -304,7 +283,6 @@ export class AutoSyncService {
    * Schedule startup sync (10 seconds after login)
    */
   private scheduleStartupSync(): void {
-    if (this.focusUiPaused) return;
     if (this.authService.isBunkerAuth()) return;
     this.cancelStartupSync();
     this.systemLogger.info(
@@ -354,7 +332,6 @@ export class AutoSyncService {
    * Handle back online
    */
   private handleBackOnline(): void {
-    if (this.focusUiPaused) return;
     if (isEasyMode() && this.authService.getCurrentUser()) {
       this.startPeriodicSync();
       this.systemLogger.info(
@@ -370,13 +347,11 @@ export class AutoSyncService {
    * Only acts if Easy Mode is enabled
    */
   private async handleListChange(listType: ListType): Promise<void> {
-    // Focus UI (v2): the event-driven PUSH stays ACTIVE. A list change is a
-    // consequence of a user action, and the user's lists belong to their
-    // profile — they must ALWAYS reach the relays (follows, mutes, tribes,
-    // bookmarks alike). Only the background FETCH machinery (startup sync,
-    // periodic poller, back-online catch-up) stays paused via focusUiPaused.
-    // apply-emitted events (relay → local apply) are loop-safe: the running
-    // sync holds isSyncing for the list, so the re-entry is blocked below.
+    // A list change is a consequence of a user action, and the user's lists
+    // belong to their profile — they must ALWAYS reach the relays (follows,
+    // mutes, tribes, bookmarks alike). apply-emitted events (relay → local
+    // apply) are loop-safe: the running sync holds isSyncing for the list,
+    // so the re-entry is blocked below.
     if (!isEasyMode()) return;
     if (!this.authService.getCurrentUser()) return;
     // Skip sync for disabled addons (data stays in localStorage, just no sync)
@@ -528,7 +503,6 @@ export class AutoSyncService {
    * Start periodic sync from relays (every 5 minutes)
    */
   private startPeriodicSync(): void {
-    if (this.focusUiPaused) return;
     if (!isEasyMode()) return;
     if (this.periodicSyncInterval) return; // Already running
 
@@ -558,7 +532,6 @@ export class AutoSyncService {
    * Runs with a 10-second delay (like startup sync) to avoid hammering relays.
    */
   public scheduleSyncForList(listType: ListType): void {
-    if (this.focusUiPaused) return;
     if (!isEasyMode()) return;
     if (!this.authService.getCurrentUser()) return;
 
@@ -578,8 +551,7 @@ export class AutoSyncService {
    * relay newer → apply, local newer/equal → push; isSyncing dedup,
    * offline skip, empty-relay safety and the applyOverwrite sanity-check
    * all apply unchanged). Manual Mode is a no-op — sync stays
-   * button-driven there (docs/features/lists.md). Deliberately NO
-   * focusUiPaused check: this IS the v2 path, not background machinery.
+   * button-driven there (docs/features/lists.md).
    */
   public syncListOnOpen(listType: ListType): void {
     if (!isEasyMode()) return;
@@ -591,8 +563,7 @@ export class AutoSyncService {
    * First publish of a list (v2, Easy Mode) — one-shot per session
    * (focus side tasks in shell/domainShutdown.ts).
    *
-   * The Focus UI has no event-driven list push (pauseForFocusUi) and the
-   * on-open sync never pushes onto an EMPTY relay answer (empty-relay safety
+   * The on-open sync never pushes onto an EMPTY relay answer (empty-relay safety
    * — a failed fetch looks exactly like an empty relay). Result for a fresh
    * account: list items applied locally (onboarding follow packs, automatic
    * mutes from DM spam / sus classification, bookmarks and tribes) never

@@ -1397,9 +1397,8 @@ export class ProfileFollowManager {
       );
 
       // Reliable propagation: republish follow list IMMEDIATELY, bypassing
-      // debounce — the Focus UI pauses the event-driven push (focusUiPaused),
-      // so without this a new follow stays local until the list surface is
-      // opened (mirror of the unfollow path below). Contacts belong to the
+      // debounce — a new follow must not wait for the debounced event-driven
+      // push (mirror of the unfollow path below). Contacts belong to the
       // profile and ALWAYS reach the relays.
       diagLog('lists', 'immediate publish after follow — start', {
         pubkey: this.targetPubkey.slice(0, 8),

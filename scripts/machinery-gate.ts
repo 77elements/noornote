@@ -74,7 +74,7 @@ const INTERVAL_ALLOWLIST: Readonly<Record<string, string>> = {
   "src/services/relayRedundancy/index.ts":
     "Relay guard live check (30 min: reachability of configured + pool relays, user-toggleable, logged-in only, stopped on logout/destroy)",
   "src/services/AutoSyncService.ts":
-    "v1-only list machinery — the live load guard FORBIDS it under the Focus UI",
+    "Easy-Mode list auto-sync (restored under v2, 2026-12-12): startup sync + 5-min poller + back-online catch-up — multi-device divergence fix",
   "src/services/ArticleNotificationService.ts":
     "v1-only article notifications — the live load guard FORBIDS it under the Focus UI",
   "src/shell/focusHideFlight.ts": "FLIP flight timers (transient, animation-scoped)",

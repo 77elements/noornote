@@ -92,7 +92,7 @@ function tightExpectations(): DevLoadExpectations {
       { pattern: 'fetchCore', reason: 'ndk fetch timeouts', max: 8 },
     ],
     forbiddenIntervalOrigins: [
-      { pattern: 'AutoSyncService', reason: 'v1 machinery' },
+      { pattern: 'ArticleNotificationService', reason: 'v1 machinery' },
     ],
     maxAddons: 12,
     onDemandAddonIds: ['bulk-delete'],
@@ -169,13 +169,16 @@ describe('evaluateLoadGuard', () => {
     const s = baselineSnapshot();
     s.intervals.push({
       id: 101,
-      origin: 'at AutoSyncService.syncAll (AutoSyncService.ts:66)',
+      origin:
+        'at ArticleNotificationService.poll (ArticleNotificationService.ts:66)',
       ageMin: 0,
     });
     const result = evaluateLoadGuard(s, tightExpectations());
     expect(
       result.violations.some(
-        v => v.includes('forbidden interval') && v.includes('AutoSyncService')
+        v =>
+          v.includes('forbidden interval') &&
+          v.includes('ArticleNotificationService')
       )
     ).toBe(true);
   });
