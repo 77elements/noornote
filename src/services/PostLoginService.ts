@@ -116,13 +116,7 @@ export class PostLoginService {
 
       // Initialize AutoSyncService for Easy Mode list syncing
       const { AutoSyncService } = await import('./AutoSyncService');
-      const autoSync = AutoSyncService.getInstance();
-      // Focus UI (v2): the v1 list auto-sync background FETCH machinery
-      // (startup fetch, 5-min poller, back-online catch-up) is silenced —
-      // a v2 user carries only the diode trio. The EVENT-DRIVEN PUSH stays
-      // active: user list changes must always reach the relays (they belong
-      // to the profile). Idempotent.
-      autoSync.pauseForFocusUi();
+      AutoSyncService.getInstance();
 
       // Central one-shot self-heals (silent, every platform): consumed at
       // every login / session restore, so bug-tainted caches heal on the
@@ -200,12 +194,10 @@ export class PostLoginService {
   }
 
   /**
-   * Keep the v1-only background fetches OFF under the always-on Focus
-   * UI: article-notification polling and the list auto-sync stay silent
-   * (objects fetch on open). Every step is idempotent
-   * (ArticleNotificationService.isPollingStarted, AutoSyncService's
-   * pause flag), so this is safe to call at login and on every
-   * focus-ui-changed event.
+   * Keep the v1-only article-notification polling OFF under the always-on
+   * Focus UI (objects fetch on open). Idempotent
+   * (ArticleNotificationService.isPollingStarted), so this is safe to call
+   * at login and on every focus-ui-changed event.
    */
   private syncBackgroundFetchGate(): void {
     void import('./ArticleNotificationService').then(
@@ -213,8 +205,5 @@ export class PostLoginService {
         ArticleNotificationService.getInstance().stopPolling();
       }
     );
-    void import('./AutoSyncService').then(({ AutoSyncService }) => {
-      AutoSyncService.getInstance().pauseForFocusUi();
-    });
   }
 }

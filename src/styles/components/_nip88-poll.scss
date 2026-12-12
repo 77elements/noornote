@@ -9,7 +9,7 @@
 .nip88-poll {
   margin-top: $gap;
   padding: $gap;
-  background: $alpha-light;
+  background: $alpha-lighter;
   border: 1px solid var(--color-2);
   border-radius: $radius-xl;
 
@@ -58,7 +58,7 @@
 
     &:hover:not(:disabled) {
       border-color: var(--color-4);
-      background: $alpha-light;
+      background: $alpha-lighter;
     }
 
     &:active:not(:disabled) {

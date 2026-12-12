@@ -409,7 +409,7 @@
   padding: $gap;
   border: 1px solid var(--color-3);
   border-radius: $radius-xl;
-  background: $alpha-light;
+  background: $alpha-lighter;
   margin-bottom: $gap;
   transition: border-color 0.2s ease;
 
@@ -490,6 +490,10 @@
   &__actions {
     display: grid;
     grid-auto-flow: column;
+    // Content-sized tracks, packed right: auto tracks stretch by default,
+    // which pushed the repost/quote pair apart (reported). Same icon rhythm
+    // as the .isl pill row (gap calc($gap / 2)).
+    justify-content: end;
     gap: calc($gap / 2);
     margin-top: calc($gap / 2);
 

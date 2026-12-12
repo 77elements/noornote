@@ -1839,12 +1839,11 @@ export class NotificationsOrchestrator extends Orchestrator {
     // these mutes are recyclable (manual mutes never carry the stamp).
     SusSpamService.getInstance().markMutesApplied(mutedPubkeys);
 
-    // Publish the mute list (kind 10000) DETACHED: the v2 Focus-UI pause
-    // silences the event-driven AutoSync push (focusUiPaused →
-    // handleListChange early-returns), so this explicit user action must
-    // push itself — the same call the "Sync to Relays" button uses. The
-    // relay roundtrip can take ~10s; the UI clears optimistically below
-    // instead of waiting for it.
+    // Publish the mute list (kind 10000) DETACHED: this explicit user
+    // action must not wait for the debounced event-driven AutoSync push —
+    // the same call the "Sync to Relays" button uses. The relay roundtrip
+    // can take ~10s; the UI clears optimistically below instead of waiting
+    // for it.
     void this.muteOrchestrator
       .publishToRelays()
       .then(() => {

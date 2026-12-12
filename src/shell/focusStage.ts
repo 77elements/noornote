@@ -24,7 +24,10 @@
 import { _ } from '../i18n';
 import { Tooltip } from '../components/ui/Tooltip';
 import { AuthService } from '../services/AuthService';
-import { SoundEventsService } from '../services/SoundEventsService';
+import {
+  SoundEventsService,
+  type SoundThemeId,
+} from '../services/SoundEventsService';
 import { NWCService } from '../services/NWCService';
 import type { ListOpenPayload } from '../core/events';
 import { GlobalSettingsPanel } from './focusSettings';
@@ -1218,6 +1221,8 @@ export class FocusStage {
     this.detachedPark.clear();
     this.setDropdown?.destroy();
     this.setDropdown = null;
+    this.soundThemeDropdown?.destroy();
+    this.soundThemeDropdown = null;
     if (this.widgetToggleSubId) {
       TypedEventBus.getInstance().off(this.widgetToggleSubId);
       this.widgetToggleSubId = null;
@@ -3772,8 +3777,10 @@ export class FocusStage {
    * pruning: at shell-boot time the shell root is not in the document
    * yet, so isConnected lies). */
   private loadmonBtn: HTMLElement | null = null;
-  /** The sound toggle row (ocean drone) — sits right under the loadmon row. */
+  /** Sound toggle row — sits right under the loadmon row. */
   private soundRow: HTMLElement | null = null;
+  /** Sound-theme dropdown (destroy contract: portals die with the stage). */
+  private soundThemeDropdown: NnDropdown | null = null;
   /** The inspectors' own row: the loadmon button behind its label —
    * the same form__row--oneline pattern as the ui-settings rows. The
    * shell's v1 switch joins as a guest row BEFORE it (see
@@ -4016,6 +4023,7 @@ export class FocusStage {
 
   /** Sound ON/OFF (docs/todos/sound-events.md) — outline = off, filled = on. */
   private buildSoundButton(): HTMLElement {
+    const service = SoundEventsService.getInstance();
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn-v2 btn-v2--outline btn-v2--circle';
@@ -4023,22 +4031,55 @@ export class FocusStage {
     btn.setAttribute('aria-label', _('Listen to NoorNote'));
     btn.innerHTML = '<svg aria-hidden="true"><use href="#icon-speaker"/></svg>';
 
+    // Sound-theme pick (Ocean / Sci-Fi, …) — analog to the color-theme
+    // switch. Only meaningful while the feature is ON, so the wrap hides
+    // together with the toggle state (one syncState drives both).
+    const themeDropdown = new NnDropdown({
+      options: [
+        { value: 'ocean', label: _('Ocean') },
+        { value: 'tropic', label: _('Tropic') },
+        { value: 'nature', label: _('Alps') },
+        { value: 'classic', label: _('Classic') },
+        { value: 'scifi', label: _('Sci-Fi') },
+      ],
+      selectedValue: service.getTheme(),
+      className: 'v2-sound-theme-switcher',
+      onChange: value => {
+        if (
+          value !== 'ocean' &&
+          value !== 'tropic' &&
+          value !== 'nature' &&
+          value !== 'classic' &&
+          value !== 'scifi'
+        ) {
+          themeDropdown.setValue(service.getTheme());
+          return;
+        }
+        service.setTheme(value as SoundThemeId);
+      },
+    });
+    const wrap = document.createElement('span');
+    wrap.className = 'v2-sound-theme-wrap';
+    wrap.dataset.settingsSoundTheme = '';
+    wrap.appendChild(themeDropdown.getElement());
+    this.soundThemeDropdown = themeDropdown;
+
     const syncState = () => {
-      const on = SoundEventsService.getInstance().isEnabled();
+      const on = service.isEnabled();
       btn.classList.toggle('btn-v2--outline', !on);
       btn.classList.toggle('btn-v2--filled', on);
       btn.setAttribute('aria-pressed', String(on));
+      wrap.hidden = !on;
     };
     syncState();
 
     btn.addEventListener('click', () => {
       // The click gesture unlocks WebAudio — the service builds its graph
       // lazily exactly here (RAM principle: nothing exists while OFF).
-      SoundEventsService.getInstance().setEnabled(
-        !SoundEventsService.getInstance().isEnabled()
-      );
+      service.setEnabled(!service.isEnabled());
       syncState();
     });
+
     this.tooltipDisposers.push(
       Tooltip.attach(
         btn,
@@ -4049,7 +4090,13 @@ export class FocusStage {
       )
     );
 
-    return btn;
+    // Speaker + theme pick read as ONE control cluster on the row's
+    // right edge (label left, controls right — the sidebar row system).
+    const cluster = document.createElement('span');
+    cluster.className = 'v2-sound-actions';
+    cluster.appendChild(btn);
+    cluster.appendChild(wrap);
+    return cluster;
   }
 
   /**

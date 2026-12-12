@@ -1249,6 +1249,7 @@ aside.focus-sidebar {
 aside.focus-sidebar section.ui-settings,
 aside.focus-sidebar section.inspectors {
   > .form__row--oneline,
+  > [data-settings-sets-slot] .form__row--oneline,
   > .sidebar-side-switcher,
   > .font-size-switcher {
     display: grid;
@@ -1265,7 +1266,8 @@ aside.focus-sidebar section.inspectors {
   // Workspace). Drop the template here so every row behaves like the
   // sidebar-side-switcher row: label left, control flush right at its
   // own content width.
-  > .form__row--oneline {
+  > .form__row--oneline,
+  > [data-settings-sets-slot] .form__row--oneline {
     grid-template-columns: none;
   }
 
@@ -1279,7 +1281,8 @@ aside.focus-sidebar section.inspectors {
   // Same muted label look as the switchers' own labels — the form__row
   // label style is the v1 pink. margin-bottom: 0 beats the form__row
   // label rule on specificity (it would offset the centered label).
-  > .form__row--oneline > label {
+  > .form__row--oneline > label,
+  > [data-settings-sets-slot] .form__row--oneline > label {
     @extend %small;
     color: var(--color-3);
     margin-bottom: 0;
