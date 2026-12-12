@@ -144,8 +144,9 @@ const PUBLISH_GAIN = 0.3;
  * the blip (same burst-safety idea as the rolling DM toast). */
 const ARRIVAL_MIN_GAP_MS = 2500;
 /** Arrivals are "someone reached you" — more present than the quiet
- * working layers, still well below the write crackle's punch. */
-const ARRIVAL_GAIN = 0.35;
+ * working layers, still well below the write crackle's punch; dialed
+ * down stepwise 0.35 → 0.21 → 0.15 (user ear, 2026-12-12). */
+const ARRIVAL_GAIN = 0.15;
 
 /**
  * Raw bytes for a sound URL. On the packaged Electron app the page lives
