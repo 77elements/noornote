@@ -30,19 +30,34 @@ const STORAGE_KEY = 'noornote_sound_events';
  * folder with the same slot structure, loudness-anchored to the ocean
  * files (docs/todos/sound-events.md).
  */
-export type SoundThemeId = 'ocean' | 'scifi';
+export type SoundThemeId = 'ocean' | 'tropic' | 'scifi';
 const THEME_STORAGE_KEY = 'noornote_sound_themes';
 
 /** Pure parse for the stored theme value — anything unknown = ocean. */
 export function parseSoundTheme(raw: string | null): SoundThemeId {
-  return raw === 'scifi' ? 'scifi' : 'ocean';
+  return raw === 'scifi' || raw === 'tropic' ? raw : 'ocean';
+}
+
+/**
+ * Per-theme gain dial for each layer. The files are loudness-anchored to
+ * the ocean pack, but packs differ in density/bass — each theme carries
+ * its own multipliers so a dial never moves another theme (user ear,
+ * 2026-12-12: ocean was calibrated first; tropic write/fetch sit lower).
+ */
+export interface ThemeGains {
+  drone: number;
+  write: number;
+  fetch: number;
+  publish: number;
+  arrival: number;
+  zap: number;
 }
 
 /**
  * One slot layout per theme: the relay-subscription drone plus the
  * punctual one-shot pools. Slot semantics (drone / write / fetch /
  * publish / arrival / zap) are identical across themes — the theme
- * decides only WHICH file answers a moment.
+ * decides only WHICH file answers a moment and HOW LOUD it plays.
  */
 export const SOUND_THEMES: Record<
   SoundThemeId,
@@ -53,6 +68,7 @@ export const SOUND_THEMES: Record<
     publish: string[];
     arrival: string[];
     zap: string[];
+    gains: ThemeGains;
   }
 > = {
   ocean: {
@@ -67,6 +83,41 @@ export const SOUND_THEMES: Record<
     publish: ['sounds/relay-publish.ogg'],
     arrival: ['sounds/arrival.ogg'],
     zap: ['sounds/zap.ogg'],
+    // Ocean dial (user ear, 2026-12-12) — the reference all packs anchor
+    // to: drone stepped +10% +20% +20% over 0.14; write stepped down
+    // 0.4 → … → 0.204; fetch stepped down 0.15 → … → 0.0864; arrival
+    // stepped down 0.35 → 0.21 → 0.15.
+    gains: {
+      drone: 0.222,
+      write: 0.204,
+      fetch: 0.0864,
+      publish: 0.3,
+      arrival: 0.15,
+      zap: 0.5,
+    },
+  },
+  tropic: {
+    drone: 'sounds/tropic/subs-drone.ogg',
+    write: [
+      'sounds/tropic/storage-write-1.ogg',
+      'sounds/tropic/storage-write-2.ogg',
+      'sounds/tropic/storage-write-3.ogg',
+      'sounds/tropic/storage-write-4.ogg',
+    ],
+    fetch: ['sounds/tropic/relay-fetch.ogg'],
+    publish: ['sounds/tropic/relay-publish.ogg'],
+    arrival: ['sounds/tropic/arrival.ogg'],
+    zap: ['sounds/tropic/zap.ogg'],
+    // Tropic dial: the monkey/impact material is bass-dense — write sits
+    // 30%+20% under the ocean reference, fetch 30% (user ear, 2026-12-12).
+    gains: {
+      drone: 0.222,
+      write: 0.114,
+      fetch: 0.0605,
+      publish: 0.3,
+      arrival: 0.15,
+      zap: 0.5,
+    },
   },
   scifi: {
     drone: 'sounds/scifi/subs-drone.ogg',
@@ -80,6 +131,15 @@ export const SOUND_THEMES: Record<
     publish: ['sounds/scifi/relay-publish.ogg'],
     arrival: ['sounds/scifi/arrival.ogg'],
     zap: ['sounds/scifi/zap.ogg'],
+    // Sci-Fi dial: files anchored to the ocean pack — same multipliers.
+    gains: {
+      drone: 0.222,
+      write: 0.204,
+      fetch: 0.0864,
+      publish: 0.3,
+      arrival: 0.15,
+      zap: 0.5,
+    },
   },
 };
 
@@ -113,40 +173,23 @@ const asset = (path: string): string =>
 
 /** Seconds between subscription-count polls while enabled. */
 const POLL_SECONDS = 8;
-/** Ambient target gain (the file is loudness-anchored at ~-24 LUFS).
- * Dial: +10% +20% +20% over the 0.14 base (user ear, 2026-12-12). */
-const DRONE_GAIN = 0.222;
 /** Fade time in seconds (start/stop of the drone must stay gentle). */
 const FADE_SECONDS = 2.5;
 /** Minimum gap between write one-shots — a login-sync write burst ticks
  * at most once per second instead of machine-gunning the slice. */
 const WRITE_MIN_GAP_MS = 1000;
-/** One-shot gain — the slice is RMS-normalized to ~-20 dB; dialed down
- * in steps (0.4 → 0.28 → 0.252 → 0.227 → 0.204) so the crackle stays a
- * background companion to the drone (user ear, 2026-12-12). */
-const WRITE_GAIN = 0.204;
 
 /** Minimum gap between fetch blips — a view open fans out into several
  * relay fetches; one blip per burst is enough. */
 const FETCH_MIN_GAP_MS = 900;
-/** Fetch blips stay quieter than the write crackle — dialed down in
- * steps (0.15 → 0.12 → 0.096 → 0.0864; user ear, 2026-12-12). */
-const FETCH_GAIN = 0.0864;
 
 /** Minimum gap between publish ticks (a list sync fans out into several
  * publishes). */
 const PUBLISH_MIN_GAP_MS = 1000;
-/** Passive publish tick — quiet by design (active social-action sounds
- * may later layer on top, see docs/todos/sound-events.md). */
-const PUBLISH_GAIN = 0.3;
 
 /** Minimum gap per arrival layer — a reply burst must not machine-gun
  * the blip (same burst-safety idea as the rolling DM toast). */
 const ARRIVAL_MIN_GAP_MS = 2500;
-/** Arrivals are "someone reached you" — more present than the quiet
- * working layers, still well below the write crackle's punch; dialed
- * down stepwise 0.35 → 0.21 → 0.15 (user ear, 2026-12-12). */
-const ARRIVAL_GAIN = 0.15;
 
 /**
  * Raw bytes for a sound URL. On the packaged Electron app the page lives
@@ -191,10 +234,6 @@ async function loadSoundData(url: string): Promise<ArrayBuffer> {
 /** Minimum gap between zap one-shots — mirrors ZapService's own zap
  * debounce (3 s), so rapid double-zaps can't machine-gun the sound. */
 const ZAP_MIN_GAP_MS = 3000;
-/** The strike is normalized to ~-16 dB RMS at the crack — hotter than
- * the punctual layers by design; this gain keeps it just above the
- * write crackle. */
-const ZAP_GAIN = 0.5;
 
 /**
  * The pure decision core: should the drone play right now?
@@ -372,7 +411,11 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastWriteSound, now, WRITE_MIN_GAP_MS)) return;
     this.lastWriteSound = now;
-    void this.playLayerOneShot('write', this.files('write'), WRITE_GAIN);
+    void this.playLayerOneShot(
+      'write',
+      this.files('write'),
+      this.gains().write
+    );
   }
 
   /**
@@ -384,7 +427,11 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastFetchSound, now, FETCH_MIN_GAP_MS)) return;
     this.lastFetchSound = now;
-    void this.playLayerOneShot('fetch', this.files('fetch'), FETCH_GAIN);
+    void this.playLayerOneShot(
+      'fetch',
+      this.files('fetch'),
+      this.gains().fetch
+    );
   }
 
   /**
@@ -397,7 +444,11 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastPublishSound, now, PUBLISH_MIN_GAP_MS)) return;
     this.lastPublishSound = now;
-    void this.playLayerOneShot('publish', this.files('publish'), PUBLISH_GAIN);
+    void this.playLayerOneShot(
+      'publish',
+      this.files('publish'),
+      this.gains().publish
+    );
   }
 
   /**
@@ -410,7 +461,11 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastNotifyArrival, now, ARRIVAL_MIN_GAP_MS)) return;
     this.lastNotifyArrival = now;
-    void this.playLayerOneShot('arrival', this.files('arrival'), ARRIVAL_GAIN);
+    void this.playLayerOneShot(
+      'arrival',
+      this.files('arrival'),
+      this.gains().arrival
+    );
   }
 
   /**
@@ -425,7 +480,11 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastDmArrival, now, ARRIVAL_MIN_GAP_MS)) return;
     this.lastDmArrival = now;
-    void this.playLayerOneShot('arrival', this.files('arrival'), ARRIVAL_GAIN);
+    void this.playLayerOneShot(
+      'arrival',
+      this.files('arrival'),
+      this.gains().arrival
+    );
   }
 
   /**
@@ -438,7 +497,7 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastZapSound, now, ZAP_MIN_GAP_MS)) return;
     this.lastZapSound = now;
-    void this.playLayerOneShot('zap', this.files('zap'), ZAP_GAIN);
+    void this.playLayerOneShot('zap', this.files('zap'), this.gains().zap);
   }
 
   /** Active theme's file pool for one layer ('write' | 'fetch' | …). */
@@ -446,6 +505,11 @@ export class SoundEventsService {
     layer: 'write' | 'fetch' | 'publish' | 'arrival' | 'zap'
   ): string[] {
     return SOUND_THEMES[this.theme][layer].map(asset);
+  }
+
+  /** Active theme's per-layer gain dial (ThemeGains). */
+  private gains(): ThemeGains {
+    return SOUND_THEMES[this.theme].gains;
   }
 
   /**
@@ -659,7 +723,11 @@ export class SoundEventsService {
           current > 0.0001 ? current : 0.0001,
           now
         );
-        this.droneGain.gain.setTargetAtTime(DRONE_GAIN, now, FADE_SECONDS / 3);
+        this.droneGain.gain.setTargetAtTime(
+          this.gains().drone,
+          now,
+          FADE_SECONDS / 3
+        );
       }
       this.playing = true;
       return;
@@ -680,7 +748,7 @@ export class SoundEventsService {
       // Fade in from silence to the ambient target.
       this.droneGain.gain.setValueAtTime(0.0001, ctxTime);
       this.droneGain.gain.setTargetAtTime(
-        DRONE_GAIN,
+        this.gains().drone,
         ctxTime,
         FADE_SECONDS / 3
       );
@@ -693,7 +761,7 @@ export class SoundEventsService {
         { theme: this.theme }
       );
       diagLog('system', 'SoundEvents drone started', {
-        gain: DRONE_GAIN,
+        gain: this.gains().drone,
         theme: this.theme,
       });
     } catch (error) {

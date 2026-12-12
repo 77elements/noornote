@@ -4037,12 +4037,13 @@ export class FocusStage {
     const themeDropdown = new NnDropdown({
       options: [
         { value: 'ocean', label: _('Ocean') },
+        { value: 'tropic', label: _('Tropic') },
         { value: 'scifi', label: _('Sci-Fi') },
       ],
       selectedValue: service.getTheme(),
       className: 'v2-sound-theme-switcher',
       onChange: value => {
-        if (value !== 'ocean' && value !== 'scifi') {
+        if (value !== 'ocean' && value !== 'tropic' && value !== 'scifi') {
           themeDropdown.setValue(service.getTheme());
           return;
         }

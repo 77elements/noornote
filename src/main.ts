@@ -51,6 +51,17 @@ if (import.meta.env.DEV) {
   void import('./services/DevLoadMonitor').then(m =>
     m.installDevLoadMonitorIfEnabled()
   );
+  // Dev-only sound test hooks: fire the one-shots directly (no real
+  // trigger) — a real zap costs sats, so the zap sound can't be
+  // live-tested by actually zapping. Both respect the sound toggle
+  // (silent when OFF) and their own rate limit.
+  void import('./services/SoundEventsService').then(m => {
+    const svc = m.SoundEventsService.getInstance();
+    (window as unknown as Record<string, unknown>).__soundZap = () =>
+      svc.zapPaid();
+    (window as unknown as Record<string, unknown>).__soundArrival = () =>
+      svc.notificationArrival();
+  });
 }
 
 // Suppress NDK v3 serialization errors for malformed events from other clients

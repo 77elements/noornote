@@ -12440,6 +12440,10 @@ msgid "Ocean"
 msgstr "Ozean"
 
 #: src/shell/focusStage.ts
+msgid "Tropic"
+msgstr "Tropisch"
+
+#: src/shell/focusStage.ts
 msgid "Sci-Fi"
 msgstr "Sci-Fi"
 
