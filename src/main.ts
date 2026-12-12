@@ -61,6 +61,12 @@ if (import.meta.env.DEV) {
       svc.zapPaid();
     (window as unknown as Record<string, unknown>).__soundArrival = () =>
       svc.notificationArrival();
+    (window as unknown as Record<string, unknown>).__soundWrite = () =>
+      svc.storageWrite();
+    (window as unknown as Record<string, unknown>).__soundFetch = () =>
+      svc.relayFetch();
+    (window as unknown as Record<string, unknown>).__soundPublish = () =>
+      svc.relayPublish();
   });
 }
 

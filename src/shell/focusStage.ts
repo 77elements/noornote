@@ -4038,12 +4038,18 @@ export class FocusStage {
       options: [
         { value: 'ocean', label: _('Ocean') },
         { value: 'tropic', label: _('Tropic') },
+        { value: 'nature', label: _('Alps') },
         { value: 'scifi', label: _('Sci-Fi') },
       ],
       selectedValue: service.getTheme(),
       className: 'v2-sound-theme-switcher',
       onChange: value => {
-        if (value !== 'ocean' && value !== 'tropic' && value !== 'scifi') {
+        if (
+          value !== 'ocean' &&
+          value !== 'tropic' &&
+          value !== 'nature' &&
+          value !== 'scifi'
+        ) {
           themeDropdown.setValue(service.getTheme());
           return;
         }
