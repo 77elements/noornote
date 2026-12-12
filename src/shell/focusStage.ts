@@ -4039,6 +4039,7 @@ export class FocusStage {
         { value: 'ocean', label: _('Ocean') },
         { value: 'tropic', label: _('Tropic') },
         { value: 'nature', label: _('Alps') },
+        { value: 'classic', label: _('Classic') },
         { value: 'scifi', label: _('Sci-Fi') },
       ],
       selectedValue: service.getTheme(),
@@ -4048,6 +4049,7 @@ export class FocusStage {
           value !== 'ocean' &&
           value !== 'tropic' &&
           value !== 'nature' &&
+          value !== 'classic' &&
           value !== 'scifi'
         ) {
           themeDropdown.setValue(service.getTheme());

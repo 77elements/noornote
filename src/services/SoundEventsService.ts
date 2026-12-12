@@ -30,12 +30,15 @@ const STORAGE_KEY = 'noornote_sound_events';
  * folder with the same slot structure, loudness-anchored to the ocean
  * files (docs/todos/sound-events.md).
  */
-export type SoundThemeId = 'ocean' | 'tropic' | 'scifi' | 'nature';
+export type SoundThemeId = 'ocean' | 'tropic' | 'scifi' | 'nature' | 'classic';
 const THEME_STORAGE_KEY = 'noornote_sound_themes';
 
 /** Pure parse for the stored theme value — anything unknown = ocean. */
 export function parseSoundTheme(raw: string | null): SoundThemeId {
-  return raw === 'scifi' || raw === 'tropic' || raw === 'nature'
+  return raw === 'scifi' ||
+    raw === 'tropic' ||
+    raw === 'nature' ||
+    raw === 'classic'
     ? raw
     : 'ocean';
 }
@@ -134,6 +137,27 @@ export const SOUND_THEMES: Record<
     arrival: ['sounds/nature/arrival.ogg'],
     zap: ['sounds/nature/zap.ogg'],
     // Nature dial: files anchored to the ocean pack — ocean multipliers.
+    gains: {
+      drone: 0.222,
+      write: 0.204,
+      fetch: 0.0864,
+      publish: 0.3,
+      arrival: 0.15,
+      zap: 0.5,
+    },
+  },
+  classic: {
+    drone: 'sounds/classic/subs-drone.ogg',
+    // Listen-only build (2026-12-12): slots fill in as they get picked —
+    // currently only storage-write (503064 pizzicato slice).
+    write: [
+      'sounds/classic/storage-write-1.ogg',
+      'sounds/classic/relay-write.ogg',
+    ],
+    fetch: ['sounds/classic/relay-fetch.ogg'],
+    publish: [],
+    arrival: ['sounds/classic/relay-arrival.ogg'],
+    zap: ['sounds/classic/relay-zap.ogg'],
     gains: {
       drone: 0.222,
       write: 0.204,

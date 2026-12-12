@@ -12448,6 +12448,10 @@ msgid "Alps"
 msgstr "Alpen"
 
 #: src/shell/focusStage.ts
+msgid "Classic"
+msgstr "Klassik"
+
+#: src/shell/focusStage.ts
 msgid "Sci-Fi"
 msgstr "Sci-Fi"
 
