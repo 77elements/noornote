@@ -47,14 +47,12 @@ $color-logo-end: #5ef75e;
 // ========================================
 // Alpha (Darkening - 3 levels, based on black)
 // ========================================
-$alpha-light: rgba($color-black, 0.15);
+// Inset surface tint for floating cards that sit on the app background
+// (sidebar addon widgets, timeline listing cards, poll boxes) — a whisper
+// of dark so they read as one family on every theme.
+$alpha-lighter: rgba($color-black, 0.07);
 $alpha-medium: rgba($color-black, 0.5);
 $alpha-heavy: rgba($color-black, 0.85);
-
-// Sidebar widget backdrop (addon cards floating over the sidebar column).
-// Formerly an inline rgba($color-black, 0.25) — halved to 0.125 so it
-// stops darkening aggressively on every theme.
-$sidebar-widget-bg: rgba($color-black, 0.07);
 
 // ========================================
 // Semantic Backgrounds (1 per type)
@@ -136,7 +134,7 @@ $light-theme: (
   border: $color-2,
   border-light: $color-1,
   border-focus: $color-4,
-  shadow: $alpha-light
+  shadow: $alpha-lighter
 );
 
 $dark-theme: (
@@ -387,7 +385,7 @@ $radius-full: 9999px;
 // Shadows
 // ========================================
 $box-shadow: 0 4px 12px $alpha-medium;
-$box-hover: 0 10px 15px -3px $alpha-light, 0 4px 6px -2px $alpha-light;
+$box-hover: 0 10px 15px -3px $alpha-lighter, 0 4px 6px -2px $alpha-lighter;
 $text-glow: 0 0 10px rgba($color-white, 0.15), 0 0 20px rgba($color-white, 0.1);
 
 // ========================================
