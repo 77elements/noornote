@@ -24,6 +24,66 @@ import { TypedEventBus } from '../core/TypedEventBus';
 const STORAGE_KEY = 'noornote_sound_events';
 
 /**
+ * Sound pack theme (global, like the feature toggle itself — follows the
+ * machine, not the identity). 'ocean' is the default and the original
+ * file set; every other pack lives in its own public/sounds/<id>/
+ * folder with the same slot structure, loudness-anchored to the ocean
+ * files (docs/todos/sound-events.md).
+ */
+export type SoundThemeId = 'ocean' | 'scifi';
+const THEME_STORAGE_KEY = 'noornote_sound_themes';
+
+/** Pure parse for the stored theme value — anything unknown = ocean. */
+export function parseSoundTheme(raw: string | null): SoundThemeId {
+  return raw === 'scifi' ? 'scifi' : 'ocean';
+}
+
+/**
+ * One slot layout per theme: the relay-subscription drone plus the
+ * punctual one-shot pools. Slot semantics (drone / write / fetch /
+ * publish / arrival / zap) are identical across themes — the theme
+ * decides only WHICH file answers a moment.
+ */
+export const SOUND_THEMES: Record<
+  SoundThemeId,
+  {
+    drone: string;
+    write: string[];
+    fetch: string[];
+    publish: string[];
+    arrival: string[];
+    zap: string[];
+  }
+> = {
+  ocean: {
+    drone: 'sounds/subs-drone.ogg',
+    write: [
+      'sounds/storage-write-1.ogg',
+      'sounds/storage-write-2.ogg',
+      'sounds/storage-write-3.ogg',
+      'sounds/storage-write-4.ogg',
+    ],
+    fetch: ['sounds/relay-fetch.ogg'],
+    publish: ['sounds/relay-publish.ogg'],
+    arrival: ['sounds/arrival.ogg'],
+    zap: ['sounds/zap.ogg'],
+  },
+  scifi: {
+    drone: 'sounds/scifi/subs-drone.ogg',
+    write: [
+      'sounds/scifi/storage-write-1.ogg',
+      'sounds/scifi/storage-write-2.ogg',
+      'sounds/scifi/storage-write-3.ogg',
+      'sounds/scifi/storage-write-4.ogg',
+    ],
+    fetch: ['sounds/scifi/relay-fetch.ogg'],
+    publish: ['sounds/scifi/relay-publish.ogg'],
+    arrival: ['sounds/scifi/arrival.ogg'],
+    zap: ['sounds/scifi/zap.ogg'],
+  },
+};
+
+/**
  * Public-asset URLs must be absolute — a relative 'sounds/…' resolves
  * against the CURRENT route (/note/<id>/…), where Vite's SPA fallback
  * serves index.html with status 200 and decodeAudioData chokes on it.
@@ -53,39 +113,26 @@ const asset = (path: string): string =>
 
 /** Seconds between subscription-count polls while enabled. */
 const POLL_SECONDS = 8;
-/** Ambient target gain (the file is loudness-anchored at ~-24 LUFS). */
-const DRONE_GAIN = 0.14;
+/** Ambient target gain (the file is loudness-anchored at ~-24 LUFS).
+ * Dial: +10% +20% +20% over the 0.14 base (user ear, 2026-12-12). */
+const DRONE_GAIN = 0.222;
 /** Fade time in seconds (start/stop of the drone must stay gentle). */
 const FADE_SECONDS = 2.5;
-/** One-shots per per-account localStorage write (250 ms crackle slices,
- * 4 cuts from one take — rotated randomly so write bursts don't sound
- * mechanical). */
-const WRITE_FILES = [
-  'sounds/storage-write-1.ogg',
-  'sounds/storage-write-2.ogg',
-  'sounds/storage-write-3.ogg',
-  'sounds/storage-write-4.ogg',
-].map(asset);
 /** Minimum gap between write one-shots — a login-sync write burst ticks
  * at most once per second instead of machine-gunning the slice. */
 const WRITE_MIN_GAP_MS = 1000;
 /** One-shot gain — the slice is RMS-normalized to ~-20 dB; dialed down
- * ~15% so the crackle stays a background companion to the drone. */
-const WRITE_GAIN = 0.4;
+ * in steps (0.4 → 0.28 → 0.252 → 0.227 → 0.204) so the crackle stays a
+ * background companion to the drone (user ear, 2026-12-12). */
+const WRITE_GAIN = 0.204;
 
-/** One-shot per one-shot relay fetch (Kenney sci-fi door close,
- * RMS-normalized — single sound, deliberate). */
-const FETCH_FILES = ['sounds/relay-fetch.ogg'].map(asset);
 /** Minimum gap between fetch blips — a view open fans out into several
  * relay fetches; one blip per burst is enough. */
 const FETCH_MIN_GAP_MS = 900;
-/** Fetch blips stay quieter than the write crackle. */
-const FETCH_GAIN = 0.15;
+/** Fetch blips stay quieter than the write crackle — dialed down in
+ * steps (0.15 → 0.12 → 0.096 → 0.0864; user ear, 2026-12-12). */
+const FETCH_GAIN = 0.0864;
 
-/** One-shot per relay publish (Kenney confirmation — RMS-normalized;
- * deliberately quiet: the passive tick must not drown the fetch/write
- * layers). */
-const PUBLISH_FILES = ['sounds/relay-publish.ogg'].map(asset);
 /** Minimum gap between publish ticks (a list sync fans out into several
  * publishes). */
 const PUBLISH_MIN_GAP_MS = 1000;
@@ -93,14 +140,6 @@ const PUBLISH_MIN_GAP_MS = 1000;
  * may later layer on top, see docs/todos/sound-events.md). */
 const PUBLISH_GAIN = 0.3;
 
-/**
- * One-shot when something arrives FOR the user: a new notification
- * (mention/reaction/repost/…) or an unread live DM — the moments the
- * sidebar diodes spring up or increment. One shared Kenney sci-fi
- * force-field blip for both (the layer identifies the *kind* of moment,
- * not which diode). RMS-normalized.
- */
-const ARRIVAL_FILES = ['sounds/arrival.ogg'].map(asset);
 /** Minimum gap per arrival layer — a reply burst must not machine-gun
  * the blip (same burst-safety idea as the rolling DM toast). */
 const ARRIVAL_MIN_GAP_MS = 2500;
@@ -148,9 +187,8 @@ async function loadSoundData(url: string): Promise<ArrayBuffer> {
  * lightning makes the Lightning joke land (Lightning strikes → thunder
  * follows). The sound rides the success toast, not the payment state.
  */
-const ZAP_FILES = ['sounds/zap.ogg'].map(asset);
-/** Minimum gap between zap thunders — mirrors ZapService's own zap
- * debounce (3 s), so rapid double-zaps can't machine-gun the strike. */
+/** Minimum gap between zap one-shots — mirrors ZapService's own zap
+ * debounce (3 s), so rapid double-zaps can't machine-gun the sound. */
 const ZAP_MIN_GAP_MS = 3000;
 /** The strike is normalized to ~-16 dB RMS at the crack — hotter than
  * the punctual layers by design; this gain keeps it just above the
@@ -183,6 +221,10 @@ export class SoundEventsService {
   private static instance: SoundEventsService;
 
   private enabled = localStorage.getItem(STORAGE_KEY) === '1';
+  /** Active sound pack (global machine preference, default ocean). */
+  private theme: SoundThemeId = parseSoundTheme(
+    localStorage.getItem(THEME_STORAGE_KEY)
+  );
   private audioCtx: AudioContext | null = null;
   private droneSource: AudioBufferSourceNode | null = null;
   private droneGain: GainNode | null = null;
@@ -212,6 +254,11 @@ export class SoundEventsService {
   private zapSubId: string | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Pending drone restart after a theme handover (fade-out done). */
+  private themeSwapTimer: ReturnType<typeof setTimeout> | null = null;
+  /** A theme handover is in flight — polls must not start a second
+   * source while the old one is still fading (double-drone race). */
+  private swapping = false;
   private resumeListener: (() => void) | null = null;
   private playing = false;
 
@@ -238,6 +285,57 @@ export class SoundEventsService {
 
   public isEnabled(): boolean {
     return this.enabled;
+  }
+
+  /** Active sound pack (global). */
+  public getTheme(): SoundThemeId {
+    return this.theme;
+  }
+
+  /**
+   * Sidebar theme pick. Hot-swaps the pack: all decoded buffers are
+   * dropped so the next one-shot and the next drone load answer with the
+   * new theme's files. A playing drone fades out gently and restarts
+   * with the new pack once the fade is done — no hard cut mid-breath.
+   */
+  public setTheme(id: SoundThemeId): void {
+    if (this.theme === id) return;
+    this.theme = id;
+    localStorage.setItem(THEME_STORAGE_KEY, id);
+    this.bufferSets.clear();
+    this.bufferSetLoading.clear();
+    this.droneBuffer = null;
+    this.droneLoading = null;
+    // Handover already in flight? The pending swap reads this.theme at
+    // restart time — the fade simply leads into the latest pick.
+    if (this.swapping) return;
+    if (this.playing) {
+      // Own handover, deliberately NOT stopDrone(): the stop fade must
+      // not be cancellable by startDrone's resume-guard — a poll firing
+      // inside the fade window would otherwise cancel the stop, leave
+      // the old source playing into silence and swallow the swap.
+      this.swapping = true;
+      const ctx = this.audioCtx;
+      const source = this.droneSource;
+      const gain = this.droneGain;
+      if (ctx && source && gain) {
+        gain.gain.setTargetAtTime(0.0001, ctx.currentTime, FADE_SECONDS / 3);
+      }
+      if (this.themeSwapTimer !== null) clearTimeout(this.themeSwapTimer);
+      this.themeSwapTimer = setTimeout(() => {
+        this.themeSwapTimer = null;
+        this.swapping = false;
+        try {
+          source?.stop();
+          source?.disconnect();
+        } catch {
+          /* already stopped */
+        }
+        if (this.droneSource === source) this.droneSource = null;
+        this.playing = false;
+        if (this.enabled) void this.evaluateDrone();
+      }, FADE_SECONDS * 1000);
+    }
   }
 
   /**
@@ -273,7 +371,7 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastWriteSound, now, WRITE_MIN_GAP_MS)) return;
     this.lastWriteSound = now;
-    void this.playLayerOneShot('write', WRITE_FILES, WRITE_GAIN);
+    void this.playLayerOneShot('write', this.files('write'), WRITE_GAIN);
   }
 
   /**
@@ -285,7 +383,7 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastFetchSound, now, FETCH_MIN_GAP_MS)) return;
     this.lastFetchSound = now;
-    void this.playLayerOneShot('fetch', FETCH_FILES, FETCH_GAIN);
+    void this.playLayerOneShot('fetch', this.files('fetch'), FETCH_GAIN);
   }
 
   /**
@@ -298,7 +396,7 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastPublishSound, now, PUBLISH_MIN_GAP_MS)) return;
     this.lastPublishSound = now;
-    void this.playLayerOneShot('publish', PUBLISH_FILES, PUBLISH_GAIN);
+    void this.playLayerOneShot('publish', this.files('publish'), PUBLISH_GAIN);
   }
 
   /**
@@ -311,7 +409,7 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastNotifyArrival, now, ARRIVAL_MIN_GAP_MS)) return;
     this.lastNotifyArrival = now;
-    void this.playLayerOneShot('arrival', ARRIVAL_FILES, ARRIVAL_GAIN);
+    void this.playLayerOneShot('arrival', this.files('arrival'), ARRIVAL_GAIN);
   }
 
   /**
@@ -326,7 +424,7 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastDmArrival, now, ARRIVAL_MIN_GAP_MS)) return;
     this.lastDmArrival = now;
-    void this.playLayerOneShot('arrival', ARRIVAL_FILES, ARRIVAL_GAIN);
+    void this.playLayerOneShot('arrival', this.files('arrival'), ARRIVAL_GAIN);
   }
 
   /**
@@ -339,7 +437,14 @@ export class SoundEventsService {
     const now = Date.now();
     if (!oneShotDue(this.lastZapSound, now, ZAP_MIN_GAP_MS)) return;
     this.lastZapSound = now;
-    void this.playLayerOneShot('zap', ZAP_FILES, ZAP_GAIN);
+    void this.playLayerOneShot('zap', this.files('zap'), ZAP_GAIN);
+  }
+
+  /** Active theme's file pool for one layer ('write' | 'fetch' | …). */
+  private files(
+    layer: 'write' | 'fetch' | 'publish' | 'arrival' | 'zap'
+  ): string[] {
+    return SOUND_THEMES[this.theme][layer].map(asset);
   }
 
   /**
@@ -519,12 +624,17 @@ export class SoundEventsService {
       clearInterval(this.pollTimer);
       this.pollTimer = null;
     }
+    if (this.themeSwapTimer !== null) {
+      clearTimeout(this.themeSwapTimer);
+      this.themeSwapTimer = null;
+      this.swapping = false;
+    }
     this.stopDrone();
     this.dropAudioGraph();
   }
 
   private evaluateDrone(): Promise<void> {
-    if (!this.enabled) return Promise.resolve();
+    if (!this.enabled || this.swapping) return Promise.resolve();
     const subCount =
       NostrTransport.getInstance().getLiveSubscriptionSnapshot().length;
     const target = droneTarget(this.enabled, subCount);
@@ -535,16 +645,29 @@ export class SoundEventsService {
 
   private async startDrone(): Promise<void> {
     if (this.stopTimer !== null) {
-      // A stop fade is still pending — cancel it, the same node keeps
-      // playing (avoids a stopped source carrying a half-open gain).
+      // A stop fade is still pending — cancel it: the SAME (still
+      // playing) source survives. But the stop's gain ramp is already
+      // decaying toward silence — restore the ambient target on it,
+      // otherwise the "playing" drone stays muted forever.
       clearTimeout(this.stopTimer);
       this.stopTimer = null;
+      if (this.audioCtx && this.droneGain) {
+        const now = this.audioCtx.currentTime;
+        const current = this.droneGain.gain.value;
+        this.droneGain.gain.setValueAtTime(
+          current > 0.0001 ? current : 0.0001,
+          now
+        );
+        this.droneGain.gain.setTargetAtTime(DRONE_GAIN, now, FADE_SECONDS / 3);
+      }
       this.playing = true;
       return;
     }
     try {
+      const requestedTheme = this.theme;
       const buffer = await this.getDroneBuffer();
       if (!this.enabled) return; // toggled off while loading
+      if (this.theme !== requestedTheme) return; // theme swapped while loading
       this.ensureAudioGraph();
       if (!this.audioCtx || !this.droneGain) return;
       if (this.audioCtx.state === 'suspended') this.armAudioUnlock();
@@ -565,9 +688,13 @@ export class SoundEventsService {
       this.playing = true;
       SystemLogger.getInstance().info(
         'SoundEvents',
-        'Ocean drone started — relays are listening'
+        'Drone started — relays are listening',
+        { theme: this.theme }
       );
-      diagLog('system', 'SoundEvents drone started', { gain: DRONE_GAIN });
+      diagLog('system', 'SoundEvents drone started', {
+        gain: DRONE_GAIN,
+        theme: this.theme,
+      });
     } catch (error) {
       // Audio is a non-essential flourish — never surface as an error UI.
       diagLog('system', 'SoundEvents drone failed to start', {
@@ -584,7 +711,8 @@ export class SoundEventsService {
     this.playing = false;
     SystemLogger.getInstance().info(
       'SoundEvents',
-      'Ocean drone stopped — no subscriptions'
+      'Drone stopped — no subscriptions',
+      { theme: this.theme }
     );
     if (!ctx || !source || !gain) {
       this.droneSource = null;
@@ -643,7 +771,7 @@ export class SoundEventsService {
       const ctx = this.audioCtx;
       if (!ctx) throw new Error('audio graph missing');
       this.droneLoading = this.contextReady(ctx)
-        .then(() => loadSoundData(asset('sounds/subs-drone.ogg')))
+        .then(() => loadSoundData(asset(SOUND_THEMES[this.theme].drone)))
         .then(data => ctx.decodeAudioData(data))
         .then(
           decoded => {

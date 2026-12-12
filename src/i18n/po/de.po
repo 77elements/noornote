@@ -12435,6 +12435,14 @@ msgstr "Nicht erreichbares Relay ersetzen"
 msgid "Listen to NoorNote"
 msgstr "Hör NoorNote zu"
 
+#: src/shell/focusStage.ts
+msgid "Ocean"
+msgstr "Ozean"
+
+#: src/shell/focusStage.ts
+msgid "Sci-Fi"
+msgstr "Sci-Fi"
+
 #: src/shell/focusStage.ts:4045
 msgid ""
 "Ocean waves: relay subscriptions\n"
