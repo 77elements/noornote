@@ -21,24 +21,40 @@ interface WhatsNewCategory {
   items: string[];
 }
 
+/** The big feature of the CURRENT release - promotional tone. */
+// i18n-ok (release marketing text, English only)
+const HIGHLIGHT =
+  'NoorNote now sounds as good as it looks: five complete sound theme packs, from ocean waves to a string orchestra. The first Nostr client you can listen to.';
+
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
   version: string;
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '2.0.8',
+  version: '2.1.0',
   date: 'December 2026',
   categories: [
     {
-      title: 'Fixes', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      title: 'Sound', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Live notifications now play their arrival sound the moment a reply, reaction or repost lands.',
-        'Phone layouts tightened: the profile view keeps its tabs as a dropdown, the timeline header dropdown and refresh button share one row and every dropdown sits at its natural width.',
-        'Inline user identity rows and zap pills align uniformly.',
-        'Custom emojis in notes render at their original size, matching the composer preview.',
-        'List edits made while a sync is already running are stamped and pushed automatically.',
-        'Fixed a listing preview XSS: remote links are sanitized and the app ships a CSP meta tag.',
+        'Five complete sound themes: Ocean, Tropic, Alps, Classic and Sci-Fi. Each pack carries its own drone, fetch and write ticks, arrival chime and zap thunder, tuned file by file.',
+        'The new Classic pack performs a string orchestra drone with a pizzicato bass that harmonizes with its chord, gong write ticks and a string quartet for arrivals and zaps.',
+        'Volume dials are now per theme and per layer, so every pack keeps its own balance.',
+      ],
+    },
+    {
+      title: 'UI', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      items: [
+        'Marketplace listings, polls and floating cards share one unified background tint for a consistent family look.',
+        'Listing card footers: the repost and quote buttons sit close together and right-aligned.',
+        'The Workspace label in the settings column matches the muted style of the other labels.',
+      ],
+    },
+    {
+      title: 'Sync', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      items: [
+        'AutoSync runs its full machinery under the new UI again: startup sync, the 5-minute poller and back-online retries.',
       ],
     },
   ],
@@ -58,6 +74,11 @@ export class WhatsNewView extends View {
     this.container.innerHTML = `
       <div class="back-padder focus-flow-root">
         <h1 class="about-title">${_("What's New")}</h1>
+
+        <div class="whats-new-highlight">
+          <h2>${_('Highlight of v%s', RELEASE.version)}</h2>
+          <p>${HIGHLIGHT}</p>
+        </div>
 
         <section class="about-section">
           <h2>
