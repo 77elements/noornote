@@ -1,6 +1,6 @@
 /**
  * UserIdentity Component
- * Displays avatar + username + optional NIP-05 handle for a pubkey
+ * Displays avatar + username for a pubkey
  * Reusable molecule for notes, DMs, and anywhere user info is shown
  *
  * Fetch strategy (in order):
@@ -10,7 +10,7 @@
  * 4. FALLBACK: User's outbound relays (NIP-65) - slow, only if all else fails
  *
  * Usage:
- * const identity = new UserIdentity({ pubkey, size: 'medium', showHandle: true, clickable: true });
+ * const identity = new UserIdentity({ pubkey, size: 'medium', clickable: true });
  * container.appendChild(identity.getElement());
  */
 
@@ -36,8 +36,7 @@ export interface UserIdentityConfig {
   size?: 'small' | 'medium' | 'large'; // Avatar size
   showAvatar?: boolean; // Default: true
   showUsername?: boolean; // Default: true
-  showHandle?: boolean; // Default: false - show NIP-05 handle
-  inline?: boolean; // Default: false - lay avatar + name/handle on one baseline row (note headers)
+  inline?: boolean; // Default: false - lay avatar + name on one baseline row (note headers)
   relayHints?: string[]; // Default: [] - relays to try first for this profile (e.g. the reposter's write relays)
   enableHoverCard?: boolean; // Default: true - show user hover card on hover
   clickable?: boolean; // Default: false - click navigates to profile
@@ -63,7 +62,6 @@ export class UserIdentity {
       size: 'medium',
       showAvatar: true,
       showUsername: true,
-      showHandle: false,
       inline: false,
       relayHints: [],
       enableHoverCard: true,
@@ -121,8 +119,8 @@ export class UserIdentity {
       container.appendChild(avatar);
     }
 
-    // Info container for username + handle
-    if (this.config.showUsername || this.config.showHandle) {
+    // Info container for username
+    if (this.config.showUsername) {
       const info = document.createElement('div');
       info.className = 'user-identity__info';
 
@@ -131,13 +129,6 @@ export class UserIdentity {
         username.className = 'user-identity__username';
         username.textContent = '';
         info.appendChild(username);
-      }
-
-      if (this.config.showHandle) {
-        const handle = document.createElement('span');
-        handle.className = 'user-identity__handle';
-        handle.textContent = '';
-        info.appendChild(handle);
       }
 
       container.appendChild(info);
@@ -166,27 +157,18 @@ export class UserIdentity {
           this.config.pubkey
         );
 
-        // Get NIP-05 handle(s)
-        const nip05s =
-          profile.nip05s && profile.nip05s.length > 0
-            ? profile.nip05s
-            : profile.nip05
-              ? [profile.nip05]
-              : [];
-        const handle = nip05s.length > 0 ? nip05s.join(', ') : '';
-
         // Show element and update UI
         this.element.style.display = '';
-        this.updateUI(username, picture, handle);
+        this.updateUI(username, picture);
       },
       this.config.relayHints
     );
   }
 
   /**
-   * Update UI with username, picture, and handle
+   * Update UI with username and picture
    */
-  private updateUI(username: string, picture: string, handle: string): void {
+  private updateUI(username: string, picture: string): void {
     // Profile Recognition: check if name/picture changed and should blink
     const rt = this.getRecognitionRuntime();
     const shouldBlink = rt?.service?.checkRecognition(
@@ -256,21 +238,6 @@ export class UserIdentity {
         }
 
         avatarEl.alt = username;
-      }
-    }
-
-    // Update handle
-    if (this.config.showHandle) {
-      const handleEl = this.element.querySelector(
-        '.user-identity__handle'
-      ) as HTMLElement;
-      if (handleEl) {
-        if (handle) {
-          handleEl.textContent = handle;
-          handleEl.style.display = '';
-        } else {
-          handleEl.style.display = 'none';
-        }
       }
     }
   }

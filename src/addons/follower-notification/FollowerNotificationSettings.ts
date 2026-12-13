@@ -160,7 +160,6 @@ export class FollowerNotificationSettings extends SettingsSection {
     const identity = new UserIdentity({
       pubkey: change.pubkey,
       size: 'medium',
-      showHandle: true,
       clickable: true,
     });
     this.identities.push(identity);
