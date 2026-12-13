@@ -18,6 +18,15 @@ const PK = 'aa'.repeat(32);
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn<() => { pubkey: string } | null>(),
   getForPubkey: vi.fn<() => boolean>(),
+  /** Configurable RelayConfig fixture (defaults set in beforeEach). */
+  relays: [] as {
+    url: string;
+    types: string[];
+    isPaid: boolean;
+    requiresAuth: boolean;
+    isActive: boolean;
+  }[],
+  publishedCounts: {} as { write?: number; inbox?: number },
 }));
 
 vi.mock('../AuthService', () => ({
@@ -45,20 +54,15 @@ vi.mock('../PerAccountLocalStorage', () => ({
 vi.mock('../RelayConfig', () => ({
   RelayConfig: {
     getInstance: () => ({
-      // Thin set: one write relay → writeIssue (min is 2).
-      getAllRelays: () => [
-        {
-          url: 'wss://thin.relay',
-          types: ['write'],
-          isPaid: false,
-          requiresAuth: false,
-          isActive: true,
-        },
-      ],
-      getWriteRelays: () => ['wss://thin.relay'],
-      getRelaysByType: () => [],
+      getAllRelays: () => mocks.relays,
+      getWriteRelays: () =>
+        mocks.relays
+          .filter(relay => relay.types.includes('write'))
+          .map(relay => relay.url),
+      getRelaysByType: (type: string) =>
+        mocks.relays.filter(relay => relay.types.includes(type)),
       loadLocalRelaySettings: () => ({ enabled: false }),
-      getPublishedRelayCounts: () => ({}),
+      getPublishedRelayCounts: () => mocks.publishedCounts,
       getPendingRelayConsent: () => null,
     }),
   },
@@ -81,6 +85,17 @@ describe('Relay-Redundancy Guard — wizard suspension', () => {
     subIds = [];
     subIds.push(TypedEventBus.getInstance().on('relays:redundancy-issue', spy));
     mocks.getCurrentUser.mockReturnValue({ pubkey: PK });
+    // Default fixture: thin set — one write relay → writeIssue (min is 2).
+    mocks.relays = [
+      {
+        url: 'wss://thin.relay',
+        types: ['write'],
+        isPaid: false,
+        requiresAuth: false,
+        isActive: true,
+      },
+    ];
+    mocks.publishedCounts = {};
     initRelayRedundancy();
   });
 
@@ -149,6 +164,41 @@ describe('Relay-Redundancy Guard — wizard suspension', () => {
 
   it('logged out → guard is inert regardless of the wizard flag', () => {
     mocks.getCurrentUser.mockReturnValue(null);
+    mocks.getForPubkey.mockReturnValue(false);
+
+    TypedEventBus.getInstance().emit('relays:sync-settled');
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('published copy thin but config meets the minimum → silent repair, NO prompt', () => {
+    // Local list is the source of truth (user decision 2026-12-13): with
+    // 2 write + 2 inbox configured, a stale published write count of 1
+    // is drift, never a user prompt — the guard republishes quietly.
+    mocks.relays = [
+      {
+        url: 'wss://one.relay',
+        types: ['read', 'write'],
+        isPaid: false,
+        requiresAuth: false,
+        isActive: true,
+      },
+      {
+        url: 'wss://two.relay',
+        types: ['read', 'write', 'inbox'],
+        isPaid: false,
+        requiresAuth: false,
+        isActive: true,
+      },
+      {
+        url: 'wss://inbox.relay',
+        types: ['inbox'],
+        isPaid: false,
+        requiresAuth: false,
+        isActive: true,
+      },
+    ];
+    mocks.publishedCounts = { write: 1, inbox: 2 };
     mocks.getForPubkey.mockReturnValue(false);
 
     TypedEventBus.getInstance().emit('relays:sync-settled');

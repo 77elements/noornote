@@ -336,7 +336,7 @@ msgid_plural "%s users"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2765
+#: src/lists/follows.ts:2764
 msgid "%s user follows <strong>%s</strong>"
 msgid_plural "%s users follow <strong>%s</strong>"
 msgstr[0] ""
@@ -391,7 +391,7 @@ msgstr ""
 msgid "<p class=\"auth-hint\">QR code unavailable</p>"
 msgstr ""
 
-#: src/lists/follows.ts:2748
+#: src/lists/follows.ts:2747
 msgid "<strong>%s</strong> follows %s user"
 msgid_plural "<strong>%s</strong> follows %s users"
 msgstr[0] ""
@@ -449,7 +449,7 @@ msgid "⏳ Waiting for password..."
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1523
-#: src/lists/follows.ts:2379
+#: src/lists/follows.ts:2378
 msgid ""
 "⚠️ Public label, stored in your contact list (NIP-02). Anyone who reads "
 "your follow list can see it."
@@ -464,11 +464,11 @@ msgid "🔑 Use NoorSigner"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1588
-#: src/lists/follows.ts:2408
+#: src/lists/follows.ts:2407
 msgid "🔒 Encrypted note about this user. Only you can decrypt and read it."
 msgstr ""
 
-#: src/lists/follows.ts:2340
+#: src/lists/follows.ts:2339
 #: src/lists/mutes.ts:2116
 msgid "🔒 Private"
 msgstr ""
@@ -535,7 +535,7 @@ msgid "A short bio helps others get to know you. You can always change this late
 msgstr ""
 
 #: src/shell/focusDomains.ts:1007
-#: src/shell/focusStage.ts:4422
+#: src/shell/focusStage.ts:4469
 msgid "About"
 msgstr ""
 
@@ -607,8 +607,8 @@ msgstr ""
 msgid "Add Members to Tribe"
 msgstr ""
 
-#: src/lists/follows.ts:2339
-#: src/lists/follows.ts:2421
+#: src/lists/follows.ts:2338
+#: src/lists/follows.ts:2420
 msgid "Add private note"
 msgstr ""
 
@@ -645,7 +645,7 @@ msgstr ""
 msgid "Add to Tribe"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:289
+#: src/addons/marketplace/ListingEditorView.ts:290
 msgid "Add URL"
 msgstr ""
 
@@ -883,15 +883,15 @@ msgstr ""
 msgid "App"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:289
+#: src/components/views/ZapstoreAppView.ts:293
 msgid "App ID"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:385
+#: src/components/views/ZapstoreAppView.ts:389
 msgid "App Info"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:112
+#: src/components/views/ZapstoreAppView.ts:116
 msgid "App not found"
 msgstr ""
 
@@ -900,7 +900,7 @@ msgid "App updated."
 msgstr ""
 
 #: src/components/post/composerShared.ts:1347
-#: src/components/views/ConversationView.ts:775
+#: src/components/views/ConversationView.ts:774
 msgid "Apply"
 msgstr ""
 
@@ -1033,7 +1033,7 @@ msgstr ""
 msgid "Author excluded"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:343
+#: src/addons/marketplace/ListingEditorView.ts:344
 msgid "auto-generated"
 msgstr ""
 
@@ -1041,7 +1041,7 @@ msgstr ""
 msgid "auto-generated, change only if you know what you're doing"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:343
+#: src/addons/marketplace/ListingEditorView.ts:344
 msgid "auto-generated, do not change"
 msgstr ""
 
@@ -1090,9 +1090,9 @@ msgstr ""
 msgid "awarded you a badge"
 msgstr ""
 
-#: src/shell/focusStage.ts:1932
-#: src/shell/focusStage.ts:2103
-#: src/shell/focusStage.ts:3521
+#: src/shell/focusStage.ts:1937
+#: src/shell/focusStage.ts:2108
+#: src/shell/focusStage.ts:3526
 msgid "Back"
 msgstr ""
 
@@ -1337,7 +1337,7 @@ msgstr ""
 msgid "Both calendars side-by-side"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:317
+#: src/addons/marketplace/ListingEditorView.ts:318
 msgid "Brief description for listing cards..."
 msgstr ""
 
@@ -1391,7 +1391,7 @@ msgstr ""
 
 #: src/components/ui/note-rendering/BadgeAwardRenderer.ts:150
 #: src/components/ui/note-rendering/BadgeDefinitionRenderer.ts:106
-#: src/components/ui/note-rendering/CommunityDefinitionRenderer.ts:164
+#: src/components/ui/note-rendering/CommunityDefinitionRenderer.ts:169
 #: src/components/views/AboutView.ts:138
 msgid "by %s"
 msgstr ""
@@ -1492,7 +1492,7 @@ msgstr ""
 #: src/components/settings/ListSettingsSection.ts:367
 #: src/components/settings/RelaySettingsSection.ts:679
 #: src/components/ui/NoteMenu.ts:841
-#: src/components/views/ConversationView.ts:774
+#: src/components/views/ConversationView.ts:773
 #: src/components/views/MessagesView.ts:1229
 #: src/components/views/MessagesView.ts:798
 #: src/components/views/MessagesView.ts:843
@@ -1550,7 +1550,7 @@ msgstr ""
 msgid "celebrate"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:321
+#: src/components/views/ZapstoreAppView.ts:325
 msgid "Certificate"
 msgstr ""
 
@@ -1583,8 +1583,8 @@ msgstr ""
 msgid "Check now"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:262
-#: src/components/relays/RelayRedundancyModal.ts:491
+#: src/components/relays/RelayRedundancyModal.ts:245
+#: src/components/relays/RelayRedundancyModal.ts:451
 #: src/lists/follows-extended.ts:255
 msgid "checking…"
 msgstr ""
@@ -1594,7 +1594,7 @@ msgstr ""
 msgid "Checking..."
 msgstr ""
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:189
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:188
 msgid "Checking…"
 msgstr ""
 
@@ -1694,8 +1694,8 @@ msgstr ""
 #: src/components/views/ProfileView.ts:2471
 #: src/lists/follows-extended.ts:498
 #: src/services/ToastService.ts:218
-#: src/shell/focusStage.ts:3134
-#: src/shell/focusStage.ts:3558
+#: src/shell/focusStage.ts:3139
+#: src/shell/focusStage.ts:3563
 msgid "Close"
 msgstr ""
 
@@ -1875,7 +1875,7 @@ msgid ""
 "images and videos will be blurred."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1080
+#: src/components/views/ConversationView.ts:1079
 #: src/components/views/MessagesView.ts:819
 msgid "Conversation deleted"
 msgstr ""
@@ -1893,7 +1893,7 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:321
+#: src/components/views/ZapstoreAppView.ts:325
 msgid "Copy certificate hash"
 msgstr ""
 
@@ -1906,7 +1906,7 @@ msgstr ""
 msgid "Copy full aggregate hash"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:317
+#: src/components/views/ZapstoreAppView.ts:321
 msgid "Copy hash"
 msgstr ""
 
@@ -1932,7 +1932,7 @@ msgstr ""
 msgid "Copy user ID"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:680
+#: src/components/views/ConversationView.ts:679
 msgid "Could not accept"
 msgstr ""
 
@@ -2008,7 +2008,7 @@ msgid ""
 "page."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:718
+#: src/components/views/ConversationView.ts:717
 msgid "Could not reject"
 msgstr ""
 
@@ -2032,7 +2032,7 @@ msgstr ""
 msgid "Could not update moderation"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:655
+#: src/components/views/ConversationView.ts:654
 msgid "Could not update setting"
 msgstr ""
 
@@ -2131,11 +2131,11 @@ msgid "Current:"
 msgstr ""
 
 #: src/components/emoji/EmojiPicker.ts:573
-#: src/shell/focusStage.ts:3835
+#: src/shell/focusStage.ts:3842
 msgid "Custom"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:582
+#: src/components/views/ConversationView.ts:581
 msgid "Custom (%s)"
 msgstr ""
 
@@ -2143,7 +2143,7 @@ msgstr ""
 msgid "Custom client tag"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:883
+#: src/components/views/ConversationView.ts:882
 msgid "Custom duration"
 msgstr ""
 
@@ -2162,7 +2162,7 @@ msgid "Custom..."
 msgstr ""
 
 #: src/components/post/composerShared.ts:702
-#: src/components/views/ConversationView.ts:583
+#: src/components/views/ConversationView.ts:582
 msgid "Custom…"
 msgstr ""
 
@@ -2194,7 +2194,7 @@ msgstr ""
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:548
 #: src/helpers/datePickerModal.ts:319
 #: src/helpers/datePickerModal.ts:84
-#: src/lists/follows.ts:2173
+#: src/lists/follows.ts:2172
 msgid "Date"
 msgstr ""
 
@@ -2212,7 +2212,7 @@ msgid ""
 "Ramadan and the Eids by a day."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:767
+#: src/components/views/ConversationView.ts:766
 msgid "Days"
 msgstr ""
 
@@ -2285,7 +2285,7 @@ msgstr ""
 #: src/lists/tribes.ts:2737
 #: src/lists/tribes.ts:3714
 #: src/services/ModalService.ts:245
-#: src/shell/focusStage.ts:3947
+#: src/shell/focusStage.ts:3954
 msgid "Delete"
 msgstr ""
 
@@ -2320,8 +2320,8 @@ msgstr ""
 msgid "Delete Article"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1069
-#: src/components/views/ConversationView.ts:588
+#: src/components/views/ConversationView.ts:1068
+#: src/components/views/ConversationView.ts:587
 #: src/components/views/MessagesView.ts:686
 #: src/components/views/MessagesView.ts:787
 msgid "Delete conversation"
@@ -2404,7 +2404,7 @@ msgstr ""
 msgid "Delete this conversation with %s? It's removed only from this device."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1070
+#: src/components/views/ConversationView.ts:1069
 msgid "Delete this conversation? It is removed only from this device."
 msgstr ""
 
@@ -2465,7 +2465,7 @@ msgid_plural "Delivered to %s of %s relays"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/addons/marketplace/ListingEditorView.ts:302
+#: src/addons/marketplace/ListingEditorView.ts:303
 msgid "Describe your product..."
 msgstr ""
 
@@ -2481,7 +2481,7 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:301
+#: src/addons/marketplace/ListingEditorView.ts:302
 msgid "Description (Markdown)"
 msgstr ""
 
@@ -2489,7 +2489,7 @@ msgstr ""
 msgid "Description (optional)"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:308
+#: src/addons/marketplace/ListingEditorView.ts:309
 #: src/components/views/ArticleEditorView.ts:435
 #: src/components/views/VideoEditorView.ts:198
 msgid "Details"
@@ -2546,19 +2546,19 @@ msgstr ""
 msgid "Disable self-reposts younger than:"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:591
+#: src/components/views/ConversationView.ts:590
 msgid "Disappearing messages"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:646
+#: src/components/views/ConversationView.ts:645
 msgid "Disappearing messages enabled"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:645
+#: src/components/views/ConversationView.ts:644
 msgid "Disappearing messages off"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:936
+#: src/components/views/ConversationView.ts:935
 msgid "Disappears in ~%s"
 msgstr ""
 
@@ -2620,7 +2620,7 @@ msgstr ""
 msgid "DM me on Nostr"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:938
+#: src/components/views/ConversationView.ts:937
 msgid "Do you accept the time limitation?"
 msgstr ""
 
@@ -2686,15 +2686,15 @@ msgstr ""
 msgid "Drag to reorder"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:761
+#: src/components/views/ConversationView.ts:760
 msgid "Duration"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:862
+#: src/components/views/ConversationView.ts:861
 msgid "Duration must be at least 1 minute."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:866
+#: src/components/views/ConversationView.ts:865
 msgid "Duration must be at most 1 year."
 msgstr ""
 
@@ -2715,7 +2715,7 @@ msgid "e.g. Alhamdulillah"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1527
-#: src/lists/follows.ts:2383
+#: src/lists/follows.ts:2382
 msgid "e.g. Bob from work"
 msgstr ""
 
@@ -2752,7 +2752,7 @@ msgstr ""
 #: src/addons/badges/BadgesView.ts:326
 #: src/addons/calendar/CalendarCollectionsModal.ts:63
 #: src/addons/calendar/CalendarEventModal.ts:120
-#: src/addons/marketplace/ListingEditorView.ts:214
+#: src/addons/marketplace/ListingEditorView.ts:215
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:564
 #: src/components/ui/note-rendering/EmojiPackRenderer.ts:97
 #: src/components/views/ArticleEditorView.ts:360
@@ -2809,7 +2809,7 @@ msgstr ""
 msgid "Edit listing"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:206
+#: src/addons/marketplace/ListingEditorView.ts:207
 msgid "Edit Listing"
 msgstr ""
 
@@ -2818,8 +2818,8 @@ msgid "Edit note"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1567
-#: src/lists/follows.ts:2339
-#: src/lists/follows.ts:2421
+#: src/lists/follows.ts:2338
+#: src/lists/follows.ts:2420
 msgid "Edit private note"
 msgstr ""
 
@@ -2836,7 +2836,7 @@ msgstr ""
 msgid "Edit your profile"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:327
+#: src/addons/marketplace/ListingEditorView.ts:328
 msgid "electronics, vintage (comma separated)"
 msgstr ""
 
@@ -3199,7 +3199,7 @@ msgstr ""
 msgid "Failed to fetch invoice"
 msgstr ""
 
-#: src/lists/follows.ts:3231
+#: src/lists/follows.ts:3230
 msgid "Failed to follow"
 msgstr ""
 
@@ -3207,7 +3207,7 @@ msgstr ""
 msgid "Failed to follow pack members"
 msgstr ""
 
-#: src/lists/follows.ts:1425
+#: src/lists/follows.ts:1424
 msgid "Failed to follow user"
 msgstr ""
 
@@ -3215,7 +3215,7 @@ msgstr ""
 msgid "Failed to generate QR code"
 msgstr ""
 
-#: src/lists/follows.ts:2915
+#: src/lists/follows.ts:2914
 msgid "Failed to load"
 msgstr ""
 
@@ -3223,7 +3223,7 @@ msgstr ""
 msgid "Failed to load analytics data"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:125
+#: src/components/views/ZapstoreAppView.ts:129
 msgid "Failed to load app"
 msgstr ""
 
@@ -3241,11 +3241,11 @@ msgstr ""
 msgid "Failed to load follow pack"
 msgstr ""
 
-#: src/lists/follows.ts:2231
+#: src/lists/follows.ts:2230
 msgid "Failed to load follows"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:177
+#: src/addons/marketplace/ListingEditorView.ts:178
 #: src/addons/marketplace/ListingView.ts:365
 #: src/components/views/ListingReadView.ts:69
 msgid "Failed to load listing"
@@ -3256,7 +3256,7 @@ msgstr ""
 msgid "Failed to load listings"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1437
+#: src/components/views/ConversationView.ts:1436
 #: src/components/views/MessagesView.ts:1142
 msgid "Failed to load messages"
 msgstr ""
@@ -3322,7 +3322,7 @@ msgid "Failed to move member"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:674
-#: src/components/views/ConversationView.ts:1142
+#: src/components/views/ConversationView.ts:1141
 #: src/lists/mutes.ts:2375
 msgid "Failed to mute user"
 msgstr ""
@@ -3344,7 +3344,7 @@ msgid "Failed to publish pack"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5535
-#: src/lists/follows.ts:1903
+#: src/lists/follows.ts:1902
 #: src/lists/mutes.ts:1592
 #: src/lists/mutes.ts:2002
 #: src/lists/tribes.ts:3269
@@ -3367,7 +3367,7 @@ msgstr ""
 msgid "Failed to rename folder"
 msgstr ""
 
-#: src/lists/follows.ts:2017
+#: src/lists/follows.ts:2016
 #: src/lists/mutes.ts:2092
 msgid "Failed to restore: %s"
 msgstr ""
@@ -3376,7 +3376,7 @@ msgstr ""
 msgid "Failed to revoke badge"
 msgstr ""
 
-#: src/lists/follows.ts:1923
+#: src/lists/follows.ts:1922
 #: src/lists/mutes.ts:2018
 msgid "Failed to save"
 msgstr ""
@@ -3446,7 +3446,7 @@ msgid "Failed to stop key signer"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5517
-#: src/lists/follows.ts:1888
+#: src/lists/follows.ts:1887
 #: src/lists/mutes.ts:1582
 #: src/lists/mutes.ts:1991
 #: src/lists/tribes.ts:3255
@@ -3457,12 +3457,12 @@ msgstr ""
 msgid "Failed to toggle autostart"
 msgstr ""
 
-#: src/lists/follows.ts:3279
+#: src/lists/follows.ts:3278
 msgid "Failed to unfollow"
 msgstr ""
 
-#: src/lists/follows.ts:1491
-#: src/lists/follows.ts:2500
+#: src/lists/follows.ts:1490
+#: src/lists/follows.ts:2499
 msgid "Failed to unfollow user"
 msgstr ""
 
@@ -3510,7 +3510,7 @@ msgid "Fetching emoji packs…"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5436
-#: src/lists/follows.ts:1817
+#: src/lists/follows.ts:1816
 #: src/lists/mutes.ts:1535
 #: src/lists/mutes.ts:1944
 #: src/lists/tribes.ts:3144
@@ -3551,7 +3551,7 @@ msgid "File is empty. Use \"Sync from Relays\" to restore your tribes."
 msgstr ""
 
 #: src/lists/bookmarks.ts:5670
-#: src/lists/follows.ts:2013
+#: src/lists/follows.ts:2012
 #: src/lists/mutes.ts:1678
 #: src/lists/mutes.ts:2088
 #: src/lists/tribes.ts:3406
@@ -3572,8 +3572,8 @@ msgid_plural "Files: %s items, not stored locally"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/lists/follows.ts:2182
-#: src/lists/follows.ts:2871
+#: src/lists/follows.ts:2181
+#: src/lists/follows.ts:2870
 msgid "Filter by name..."
 msgstr ""
 
@@ -3605,8 +3605,8 @@ msgstr ""
 #: src/components/follow-packs/renderFollowPackMembers.ts:100
 #: src/components/follow-packs/renderFollowPackMembers.ts:79
 #: src/components/onboarding/AccountSetupWizard.ts:2892
-#: src/lists/follows.ts:3160
-#: src/lists/follows.ts:3234
+#: src/lists/follows.ts:3159
+#: src/lists/follows.ts:3233
 msgid "Follow"
 msgstr ""
 
@@ -3696,12 +3696,12 @@ msgid "Following All"
 msgstr ""
 
 #: src/lists/follows-extended.ts:322
-#: src/lists/follows.ts:2163
+#: src/lists/follows.ts:2162
 msgid "Following: %s"
 msgstr ""
 
 #: src/lists/follows.ts:1386
-#: src/lists/follows.ts:3201
+#: src/lists/follows.ts:3200
 msgid "Following..."
 msgstr ""
 
@@ -3710,7 +3710,7 @@ msgstr ""
 msgid "Follows"
 msgstr ""
 
-#: src/lists/follows.ts:1900
+#: src/lists/follows.ts:1899
 msgid "Follows published successfully"
 msgstr ""
 
@@ -3873,7 +3873,7 @@ msgstr ""
 msgid "Has muted you"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:317
+#: src/components/views/ZapstoreAppView.ts:321
 msgid "Hash"
 msgstr ""
 
@@ -3987,7 +3987,7 @@ msgstr ""
 msgid "Hollow badge - background notifications"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:766
+#: src/components/views/ConversationView.ts:765
 msgid "Hours"
 msgstr ""
 
@@ -4016,7 +4016,7 @@ msgstr ""
 msgid "https://..."
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:288
+#: src/addons/marketplace/ListingEditorView.ts:289
 #: src/components/views/ArticleEditorView.ts:449
 #: src/components/views/VideoEditorView.ts:211
 msgid "https://... or upload"
@@ -4101,7 +4101,7 @@ msgstr ""
 msgid "Image URL"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:271
+#: src/addons/marketplace/ListingEditorView.ts:272
 msgid "Images"
 msgstr ""
 
@@ -4182,7 +4182,7 @@ msgstr ""
 msgid "In this collection"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:280
+#: src/components/views/ZapstoreAppView.ts:284
 msgid "In Zapstore"
 msgstr ""
 
@@ -4423,7 +4423,7 @@ msgstr ""
 msgid "Latest + Replies"
 msgstr "Récents + Réponses"
 
-#: src/components/views/ZapstoreAppView.ts:349
+#: src/components/views/ZapstoreAppView.ts:353
 msgid "Latest Release"
 msgstr ""
 
@@ -4443,7 +4443,7 @@ msgid ""
 "private message. Page:"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:297
+#: src/components/views/ZapstoreAppView.ts:301
 msgid "License"
 msgstr ""
 
@@ -4552,7 +4552,7 @@ msgstr ""
 msgid "Listing frequency: %s"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:151
+#: src/addons/marketplace/ListingEditorView.ts:152
 #: src/addons/marketplace/ListingView.ts:352
 #: src/components/views/ListingReadView.ts:63
 msgid "Listing not found"
@@ -4580,7 +4580,7 @@ msgstr ""
 msgid "Loading analytics data..."
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:103
+#: src/components/views/ZapstoreAppView.ts:107
 msgid "Loading app..."
 msgstr ""
 
@@ -4631,12 +4631,12 @@ msgstr ""
 msgid "Loading Follow Packs..."
 msgstr ""
 
-#: src/lists/follows.ts:2762
+#: src/lists/follows.ts:2761
 msgid "Loading followers..."
 msgstr ""
 
-#: src/lists/follows.ts:2138
-#: src/lists/follows.ts:2745
+#: src/lists/follows.ts:2137
+#: src/lists/follows.ts:2744
 msgid "Loading follows..."
 msgstr ""
 
@@ -4644,7 +4644,7 @@ msgstr ""
 msgid "Loading items…"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:142
+#: src/addons/marketplace/ListingEditorView.ts:143
 #: src/addons/marketplace/ListingView.ts:53
 msgid "Loading listing..."
 msgstr ""
@@ -4697,7 +4697,7 @@ msgid "Loading more transactions…"
 msgstr ""
 
 #: src/components/ui/InfiniteScroll.ts:35
-#: src/lists/follows.ts:2989
+#: src/lists/follows.ts:2988
 msgid "Loading more..."
 msgstr ""
 
@@ -4832,8 +4832,8 @@ msgstr ""
 msgid "Local Data Storage"
 msgstr ""
 
-#: src/lists/follows.ts:1865
-#: src/lists/follows.ts:1996
+#: src/lists/follows.ts:1864
+#: src/lists/follows.ts:1995
 msgid "Local follows pushed to relays"
 msgstr ""
 
@@ -4874,7 +4874,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/addons/calendar/CalendarEventEditor.ts:131
-#: src/addons/marketplace/ListingEditorView.ts:321
+#: src/addons/marketplace/ListingEditorView.ts:322
 msgid "Location"
 msgstr ""
 
@@ -4899,7 +4899,7 @@ msgstr ""
 msgid "Log in to see your bookmarks"
 msgstr ""
 
-#: src/lists/follows.ts:2129
+#: src/lists/follows.ts:2128
 msgid "Log in to see your follows"
 msgstr ""
 
@@ -5116,11 +5116,11 @@ msgstr ""
 msgid "Mentions"
 msgstr ""
 
-#: src/lists/follows.ts:1974
+#: src/lists/follows.ts:1973
 msgid "Merged %s from file and synced to relays"
 msgstr ""
 
-#: src/lists/follows.ts:1839
+#: src/lists/follows.ts:1838
 msgid "Merged %s new follows and synced to relays"
 msgstr ""
 
@@ -5153,7 +5153,7 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:759
+#: src/components/views/ConversationView.ts:758
 msgid "Messages will disappear after this time. Minimum: 1 minute, maximum: 1 year."
 msgstr ""
 
@@ -5161,7 +5161,7 @@ msgstr ""
 msgid "Minimum notice"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:765
+#: src/components/views/ConversationView.ts:764
 msgid "Minutes"
 msgstr ""
 
@@ -5253,17 +5253,17 @@ msgid "Mute thread"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:230
-#: src/components/views/ConversationView.ts:1091
+#: src/components/views/ConversationView.ts:1090
 msgid "Mute user"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:220
-#: src/components/views/ConversationView.ts:1089
+#: src/components/views/ConversationView.ts:1088
 msgid "Mute user privately"
 msgstr ""
 
 #: src/components/ui/NoteMenu.ts:224
-#: src/components/views/ConversationView.ts:1091
+#: src/components/views/ConversationView.ts:1090
 msgid "Mute user publicly"
 msgstr ""
 
@@ -5316,7 +5316,7 @@ msgid "My Listings"
 msgstr ""
 
 #: src/addons/badges/BadgesView.ts:49
-#: src/shell/focusStage.ts:3877
+#: src/shell/focusStage.ts:3884
 msgid "Name"
 msgstr ""
 
@@ -5372,7 +5372,7 @@ msgstr ""
 msgid "New keypair generated"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:206
+#: src/addons/marketplace/ListingEditorView.ts:207
 msgid "New Listing"
 msgstr ""
 
@@ -5441,8 +5441,8 @@ msgstr ""
 msgid "NIP-55 Android signer"
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:434
-#: src/components/views/ConversationView.ts:942
+#: src/components/relays/RelayRedundancyModal.ts:394
+#: src/components/views/ConversationView.ts:941
 #: src/components/views/NewNoteView.ts:1107
 msgid "No"
 msgstr "Non"
@@ -5539,11 +5539,11 @@ msgstr ""
 msgid "No follow packs found. You can skip this step and find people later."
 msgstr ""
 
-#: src/lists/follows.ts:2763
+#: src/lists/follows.ts:2762
 msgid "No followers found"
 msgstr ""
 
-#: src/lists/follows.ts:2148
+#: src/lists/follows.ts:2147
 msgid "No follows yet"
 msgstr ""
 
@@ -5592,7 +5592,7 @@ msgstr ""
 msgid "No messages from unknown users"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1220
+#: src/components/views/ConversationView.ts:1219
 msgid "No messages yet"
 msgstr ""
 
@@ -6043,7 +6043,7 @@ msgstr ""
 msgid "Now also searching for \"%s\" without #"
 msgstr ""
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:172
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:171
 msgid "now follows you"
 msgstr ""
 
@@ -6360,7 +6360,7 @@ msgstr ""
 msgid "PLANNED"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:293
+#: src/components/views/ZapstoreAppView.ts:297
 msgid "Platform"
 msgstr ""
 
@@ -6424,8 +6424,7 @@ msgid "Please enter your private key (nsec)"
 msgstr ""
 
 #: src/lists/tribes.ts:3139
-#: src/services/relayRedundancy/index.ts:173
-#: src/services/relayRedundancy/index.ts:370
+#: src/services/relayRedundancy/index.ts:180
 msgid "Please log in first"
 msgstr ""
 
@@ -6591,7 +6590,7 @@ msgstr ""
 msgid "Prayer times, dhikr and holiday reminders."
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:215
+#: src/addons/marketplace/ListingEditorView.ts:216
 #: src/components/views/ArticleEditorView.ts:361
 msgid "Preview"
 msgstr ""
@@ -6616,7 +6615,7 @@ msgstr ""
 msgid "Previous year"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:262
+#: src/addons/marketplace/ListingEditorView.ts:263
 msgid "Price *"
 msgstr ""
 
@@ -6685,7 +6684,7 @@ msgid ""
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1587
-#: src/lists/follows.ts:2407
+#: src/lists/follows.ts:2406
 msgid "Private Note"
 msgstr ""
 
@@ -6693,7 +6692,7 @@ msgstr ""
 msgid "Private petnames"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:258
+#: src/addons/marketplace/ListingEditorView.ts:259
 msgid "Product name..."
 msgstr ""
 
@@ -6816,7 +6815,7 @@ msgstr ""
 msgid "Publish imports"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:226
+#: src/addons/marketplace/ListingEditorView.ts:227
 msgid "Publish Listing"
 msgstr ""
 
@@ -6825,7 +6824,7 @@ msgstr ""
 msgid "Published at"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:410
+#: src/components/views/ZapstoreAppView.ts:414
 msgid "Published by"
 msgstr ""
 
@@ -6854,7 +6853,7 @@ msgid "Publishing the deletions failed: %s"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5524
-#: src/lists/follows.ts:1897
+#: src/lists/follows.ts:1896
 #: src/lists/mutes.ts:1588
 #: src/lists/mutes.ts:1997
 #: src/lists/tribes.ts:3264
@@ -6862,10 +6861,10 @@ msgid "Publishing to relays..."
 msgstr ""
 
 #: src/addons/follow-packs/FollowPackManager.ts:910
-#: src/addons/marketplace/ListingEditorView.ts:724
+#: src/addons/marketplace/ListingEditorView.ts:727
 #: src/components/onboarding/AccountSetupWizard.ts:3418
-#: src/components/relays/RelayRedundancyModal.ts:193
-#: src/components/relays/RelayRedundancyModal.ts:439
+#: src/components/relays/RelayRedundancyModal.ts:183
+#: src/components/relays/RelayRedundancyModal.ts:399
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/components/views/VideoEditorView.ts:635
 msgid "Publishing..."
@@ -7030,7 +7029,7 @@ msgid "Read this book"
 msgstr ""
 
 #: src/lists/bookmarks.ts:5575
-#: src/lists/follows.ts:1955
+#: src/lists/follows.ts:1954
 #: src/lists/mutes.ts:1631
 #: src/lists/mutes.ts:2042
 #: src/lists/tribes.ts:3319
@@ -7148,7 +7147,7 @@ msgstr[1] ""
 msgid "Relays: The Network"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:333
+#: src/components/views/ZapstoreAppView.ts:337
 msgid "Release Date"
 msgstr ""
 
@@ -7193,8 +7192,8 @@ msgstr ""
 #: src/addons/content-word-filter/ContentWordFilterSettings.ts:42
 #: src/addons/custom-emojis/CustomEmojisSettings.ts:188
 #: src/addons/follow-packs/FollowPackManager.ts:858
-#: src/addons/marketplace/ListingEditorView.ts:279
-#: src/addons/marketplace/ListingEditorView.ts:640
+#: src/addons/marketplace/ListingEditorView.ts:280
+#: src/addons/marketplace/ListingEditorView.ts:643
 #: src/components/profile/ProfileSearchComponent.ts:308
 #: src/components/settings/RelaySettingsSection.ts:680
 #: src/components/user-search/UserSearchInput.ts:397
@@ -7331,7 +7330,7 @@ msgstr ""
 
 #: src/components/post/composerShared.ts:545
 #: src/components/ui/InteractionStatusLine.ts:364
-#: src/components/views/ConversationView.ts:1304
+#: src/components/views/ConversationView.ts:1303
 #: src/components/views/NewNoteView.ts:1267
 #: src/components/views/NewNoteView.ts:1283
 #: src/services/PostService.ts:540
@@ -7516,7 +7515,7 @@ msgstr ""
 msgid "Restore notes"
 msgstr ""
 
-#: src/lists/follows.ts:2004
+#: src/lists/follows.ts:2003
 msgid "Restored %s item from file"
 msgid_plural "Restored %s items from file"
 msgstr[0] ""
@@ -7526,7 +7525,7 @@ msgstr[1] ""
 msgid "Restored %s notes"
 msgstr ""
 
-#: src/lists/follows.ts:1985
+#: src/lists/follows.ts:1984
 msgid "Restored from file (added %s, removed %s)"
 msgstr ""
 
@@ -7535,7 +7534,7 @@ msgstr ""
 #: src/components/relay-browser/RelayBrowser.ts:308
 #: src/components/system/OfflineOverlay.ts:50
 #: src/components/timeline/timeline-ui/TimelineUIStateHandler.ts:103
-#: src/components/views/ConversationView.ts:1438
+#: src/components/views/ConversationView.ts:1437
 #: src/components/views/MessagesView.ts:1143
 msgid "Retry"
 msgstr ""
@@ -7566,7 +7565,7 @@ msgstr ""
 #: src/components/settings/NotificationPrioritySection.ts:163
 #: src/lists/bookmarks.ts:3935
 #: src/lists/bookmarks.ts:4111
-#: src/shell/focusStage.ts:3882
+#: src/shell/focusStage.ts:3889
 msgid "Save"
 msgstr ""
 
@@ -7629,7 +7628,7 @@ msgstr ""
 #: src/helpers/downloadMedia.ts:21
 #: src/helpers/downloadMedia.ts:39
 #: src/lists/bookmarks.ts:5547
-#: src/lists/follows.ts:1920
+#: src/lists/follows.ts:1919
 #: src/lists/mutes.ts:2015
 msgid "Saved successfully"
 msgstr ""
@@ -7654,7 +7653,7 @@ msgstr ""
 #: src/components/profile/ProfileEditor.ts:122
 #: src/components/views/ArticleEditorView.ts:1229
 #: src/lists/bookmarks.ts:5541
-#: src/lists/follows.ts:1912
+#: src/lists/follows.ts:1911
 #: src/lists/mutes.ts:2008
 msgid "Saving..."
 msgstr ""
@@ -7728,10 +7727,10 @@ msgstr ""
 msgid "Scheduling..."
 msgstr ""
 
-#: src/shell/focusStage.ts:1937
-#: src/shell/focusStage.ts:2104
-#: src/shell/focusStage.ts:634
-#: src/shell/focusStage.ts:641
+#: src/shell/focusStage.ts:1942
+#: src/shell/focusStage.ts:2109
+#: src/shell/focusStage.ts:637
+#: src/shell/focusStage.ts:644
 msgid "Scroll to top"
 msgstr ""
 
@@ -7934,7 +7933,7 @@ msgid ""
 "and cannot be undone. Relays may or may not honor it."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1221
+#: src/components/views/ConversationView.ts:1220
 msgid "Send a message to start the conversation"
 msgstr ""
 
@@ -8012,7 +8011,7 @@ msgid "Set Password"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1522
-#: src/lists/follows.ts:2378
+#: src/lists/follows.ts:2377
 msgid "Set Petname"
 msgstr ""
 
@@ -8047,10 +8046,10 @@ msgstr ""
 msgid "Setting up relays..."
 msgstr ""
 
-#: src/shell/focusStage.ts:3726
-#: src/shell/focusStage.ts:3734
-#: src/shell/focusStage.ts:612
-#: src/shell/focusStage.ts:623
+#: src/shell/focusStage.ts:3731
+#: src/shell/focusStage.ts:3739
+#: src/shell/focusStage.ts:615
+#: src/shell/focusStage.ts:626
 msgid "Settings"
 msgstr ""
 
@@ -8280,7 +8279,7 @@ msgstr ""
 msgid "Site hash"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:313
+#: src/components/views/ZapstoreAppView.ts:317
 msgid "Size"
 msgstr ""
 
@@ -8314,7 +8313,7 @@ msgstr ""
 msgid "Slug (unique identifier)"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:342
+#: src/addons/marketplace/ListingEditorView.ts:343
 #: src/components/views/ArticleEditorView.ts:527
 msgid "Slug / Identifier"
 msgstr ""
@@ -8372,7 +8371,7 @@ msgstr ""
 msgid "Someone posted to %s"
 msgstr ""
 
-#: src/lists/follows.ts:2172
+#: src/lists/follows.ts:2171
 msgid "Sort by:"
 msgstr ""
 
@@ -8381,7 +8380,7 @@ msgid "Sorting members by recent activity…"
 msgstr ""
 
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:756
-#: src/components/views/ZapstoreAppView.ts:301
+#: src/components/views/ZapstoreAppView.ts:305
 msgid "Source"
 msgstr ""
 
@@ -8426,7 +8425,7 @@ msgstr ""
 msgid "Starts"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:334
+#: src/addons/marketplace/ListingEditorView.ts:335
 msgid "Status"
 msgstr ""
 
@@ -8458,7 +8457,7 @@ msgid "Step 2:"
 msgstr ""
 
 #: src/lists/follows.ts:1366
-#: src/lists/follows.ts:1447
+#: src/lists/follows.ts:1446
 msgid "Still syncing follow list. Please wait."
 msgstr ""
 
@@ -8535,7 +8534,7 @@ msgstr[1] ""
 msgid "Suggest more usernames"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:316
+#: src/addons/marketplace/ListingEditorView.ts:317
 #: src/components/views/ArticleEditorView.ts:461
 msgid "Summary"
 msgstr ""
@@ -8610,7 +8609,7 @@ msgstr ""
 msgid "Sync to Relays"
 msgstr ""
 
-#: src/lists/follows.ts:1877
+#: src/lists/follows.ts:1876
 msgid "Synced %s new follow from relays"
 msgid_plural "Synced %s new follows from relays"
 msgstr[0] ""
@@ -8625,7 +8624,7 @@ msgstr ""
 msgid "Synced from relays"
 msgstr ""
 
-#: src/lists/follows.ts:1854
+#: src/lists/follows.ts:1853
 #: src/lists/tribes.ts:3207
 msgid "Synced from relays (added %s, removed %s)"
 msgstr ""
@@ -8675,7 +8674,7 @@ msgstr ""
 msgid "tagged you in an image"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:326
+#: src/addons/marketplace/ListingEditorView.ts:327
 #: src/components/views/ArticleEditorView.ts:471
 #: src/components/views/VideoEditorView.ts:223
 msgid "Tags"
@@ -8895,7 +8894,7 @@ msgstr[1] ""
 msgid "This URL is already bookmarked"
 msgstr ""
 
-#: src/lists/follows.ts:2746
+#: src/lists/follows.ts:2745
 msgid "This user doesn't follow anyone yet"
 msgstr ""
 
@@ -9000,7 +8999,7 @@ msgid ""
 "and follow the people that interest you."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:764
+#: src/components/views/ConversationView.ts:763
 msgid "Time unit"
 msgstr ""
 
@@ -9044,7 +9043,7 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:257
+#: src/addons/marketplace/ListingEditorView.ts:258
 msgid "Title *"
 msgstr ""
 
@@ -9071,7 +9070,7 @@ msgid "Toggle balance visibility"
 msgstr ""
 
 #: src/addons/feedback-board/FeedbackBoardView.ts:408
-#: src/addons/marketplace/ListingEditorView.ts:310
+#: src/addons/marketplace/ListingEditorView.ts:311
 #: src/components/settings/SettingsSection.ts:43
 #: src/components/views/ArticleEditorView.ts:437
 #: src/components/views/VideoEditorView.ts:200
@@ -9185,20 +9184,20 @@ msgstr ""
 
 #: src/components/follow-packs/renderFollowPackMembers.ts:106
 #: src/components/follow-packs/renderFollowPackMembers.ts:79
-#: src/lists/follows.ts:1494
-#: src/lists/follows.ts:2350
-#: src/lists/follows.ts:3179
-#: src/lists/follows.ts:3282
+#: src/lists/follows.ts:1493
+#: src/lists/follows.ts:2349
+#: src/lists/follows.ts:3178
+#: src/lists/follows.ts:3281
 msgid "Unfollow"
 msgstr ""
 
-#: src/lists/follows.ts:1468
-#: src/lists/follows.ts:2477
+#: src/lists/follows.ts:1467
+#: src/lists/follows.ts:2476
 msgid "Unfollowed successfully"
 msgstr ""
 
-#: src/lists/follows.ts:1460
-#: src/lists/follows.ts:3250
+#: src/lists/follows.ts:1459
+#: src/lists/follows.ts:3249
 msgid "Unfollowing..."
 msgstr ""
 
@@ -9213,7 +9212,7 @@ msgstr ""
 #: src/components/ui/note-rendering/RepostRenderer.ts:110
 #: src/components/ui/note-rendering/ZapReceiptRenderer.ts:139
 #: src/components/views/MessagesView.ts:216
-#: src/components/views/ZapstoreAppView.ts:408
+#: src/components/views/ZapstoreAppView.ts:412
 msgid "Unknown"
 msgstr ""
 
@@ -9283,7 +9282,7 @@ msgstr ""
 msgid "Unsubscribed from calendar"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:372
+#: src/addons/marketplace/ListingEditorView.ts:375
 #: src/components/article/ArticleTimeline.ts:589
 #: src/components/ui/note-rendering/CurationSetItems.ts:89
 msgid "Untitled"
@@ -9331,11 +9330,11 @@ msgstr ""
 msgid "Update Follow Pack"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:226
+#: src/addons/marketplace/ListingEditorView.ts:227
 msgid "Update Listing"
 msgstr ""
 
-#: src/addons/marketplace/ListingEditorView.ts:724
+#: src/addons/marketplace/ListingEditorView.ts:727
 msgid "Updating..."
 msgstr ""
 
@@ -9357,7 +9356,7 @@ msgid "Upload failed. Please try again."
 msgstr ""
 
 #: src/addons/follow-packs/FollowPackManager.ts:623
-#: src/addons/marketplace/ListingEditorView.ts:292
+#: src/addons/marketplace/ListingEditorView.ts:293
 #: src/components/views/ArticleEditorView.ts:453
 msgid "Upload image"
 msgstr ""
@@ -9501,7 +9500,7 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: src/components/views/ZapstoreAppView.ts:309
+#: src/components/views/ZapstoreAppView.ts:313
 msgid "Version Code"
 msgstr ""
 
@@ -9633,7 +9632,7 @@ msgid "Web Hosting"
 msgstr ""
 
 #: src/components/profile/ProfileEditor.ts:207
-#: src/components/views/ZapstoreAppView.ts:305
+#: src/components/views/ZapstoreAppView.ts:309
 #: src/helpers/profile-field-helpers.ts:56
 msgid "Website"
 msgstr ""
@@ -9651,7 +9650,7 @@ msgstr ""
 msgid "Weekly availability"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:768
+#: src/components/views/ConversationView.ts:767
 msgid "Weeks"
 msgstr ""
 
@@ -9748,7 +9747,7 @@ msgid "Write"
 msgstr ""
 
 #: src/components/views/ProfileView.ts:1592
-#: src/lists/follows.ts:2412
+#: src/lists/follows.ts:2411
 msgid "Write anything you want to remember about this user…"
 msgstr ""
 
@@ -9778,7 +9777,7 @@ msgid "Write your thoughts about this highlight (optional)…"
 msgstr ""
 
 #: src/components/onboarding/AccountSetupWizard.ts:1951
-#: src/components/views/ConversationView.ts:941
+#: src/components/views/ConversationView.ts:940
 #: src/components/views/NewNoteView.ts:1106
 msgid "Yes"
 msgstr ""
@@ -10073,7 +10072,7 @@ msgstr ""
 #: src/addons/analytics/AnalyticsAddonView.ts:561
 #: src/components/settings/NotificationPrioritySection.ts:79
 #: src/components/views/NotificationsView.ts:127
-#: src/lists/follows.ts:2175
+#: src/lists/follows.ts:2174
 #: src/shell/focusSettings.ts:901
 msgid "Zaps"
 msgstr ""
@@ -10392,7 +10391,7 @@ msgstr ""
 msgid "A preview is active, it survives reloads."
 msgstr ""
 
-#: src/addons/follower-notification/FollowerNotificationSettings.ts:182
+#: src/addons/follower-notification/FollowerNotificationSettings.ts:181
 msgid "Addon is still starting up, try again in a moment"
 msgstr ""
 
@@ -10461,7 +10460,7 @@ msgstr ""
 msgid "Copy Permalink"
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1389
+#: src/components/views/ConversationView.ts:1388
 msgid "Could not send message, please try again"
 msgstr ""
 
@@ -10635,7 +10634,7 @@ msgid ""
 "device."
 msgstr ""
 
-#: src/components/views/ConversationView.ts:1388
+#: src/components/views/ConversationView.ts:1387
 msgid "Signer did not respond, message not sent"
 msgstr ""
 
@@ -10874,7 +10873,7 @@ msgstr ""
 msgid "Failed to update pin"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:72
+#: src/components/views/WhatsNewView.ts:79
 msgid "Highlight of v%s"
 msgstr ""
 
@@ -10981,7 +10980,7 @@ msgstr ""
 msgid "Unpin from profile"
 msgstr ""
 
-#: src/components/views/WhatsNewView.ts:69
+#: src/components/views/WhatsNewView.ts:76
 #: src/shell/focusDomains.ts:993
 msgid "What's New"
 msgstr ""
@@ -11015,7 +11014,7 @@ msgstr ""
 msgid "Bulk Delete"
 msgstr ""
 
-#: src/components/ui/note-rendering/CommunityDefinitionRenderer.ts:93
+#: src/components/ui/note-rendering/CommunityDefinitionRenderer.ts:98
 msgid "Community"
 msgstr ""
 
@@ -11035,8 +11034,8 @@ msgstr ""
 msgid "Hides reposts of users' own notes from your timeline."
 msgstr "Masque les reposts des propres notes des autres utilisateurs de votre fil."
 
-#: src/shell/focusStage.ts:1922
-#: src/shell/focusStage.ts:2102
+#: src/shell/focusStage.ts:1927
+#: src/shell/focusStage.ts:2107
 msgid "Reorder"
 msgstr ""
 
@@ -11169,7 +11168,7 @@ msgstr "Activez les favoris dans les paramètres."
 msgid "Search notes, users and hashtags…"
 msgstr "Rechercher des notes, des utilisateurs et des hashtags…"
 
-#: src/shell/focusStage.ts:1925
+#: src/shell/focusStage.ts:1930
 msgid "Hide"
 msgstr "Masquer"
 
@@ -11189,8 +11188,8 @@ msgstr "Réafficher"
 msgid "Unhide all"
 msgstr ""
 
-#: src/shell/focusStage.ts:4000
-#: src/shell/focusStage.ts:4009
+#: src/shell/focusStage.ts:4007
+#: src/shell/focusStage.ts:4016
 msgid "Load Resource Monitor"
 msgstr ""
 
@@ -11198,7 +11197,7 @@ msgstr ""
 msgid "Social min."
 msgstr ""
 
-#: src/shell/focusStage.ts:3798
+#: src/shell/focusStage.ts:3805
 msgid "Workspace"
 msgstr "Espace de travail"
 
@@ -11206,7 +11205,7 @@ msgstr "Espace de travail"
 msgid "Everything"
 msgstr ""
 
-#: src/shell/focusStage.ts:2136
+#: src/shell/focusStage.ts:2141
 msgid ""
 "Hide feature, it will be hidden and unloaded from the app memory. All "
 "background requests are stopped. You can unhide it in the Edge Drawer at "
@@ -11233,22 +11232,22 @@ msgstr ""
 msgid "See what's happening on NoorNote"
 msgstr "Voyez ce qui se passe sur NoorNote"
 
-#: src/shell/focusStage.ts:600
+#: src/shell/focusStage.ts:603
 msgid "Restore default order"
 msgstr "Restaurer l’ordre par défaut"
 
-#: src/shell/focusStage.ts:3211
+#: src/shell/focusStage.ts:3216
 msgid "Close navigation"
 msgstr "Fermer la navigation"
 
-#: src/shell/focusStage.ts:3211
-#: src/shell/focusStage.ts:4094
+#: src/shell/focusStage.ts:3216
+#: src/shell/focusStage.ts:4141
 msgid "Open navigation"
 msgstr "Ouvrir la navigation"
 
-#: src/shell/focusStage.ts:4068
-#: src/shell/focusStage.ts:4201
-#: src/shell/focusStage.ts:4462
+#: src/shell/focusStage.ts:4115
+#: src/shell/focusStage.ts:4248
+#: src/shell/focusStage.ts:4509
 msgid "Open UI settings"
 msgstr "Ouvrir les réglages de l'interface"
 
@@ -11264,15 +11263,15 @@ msgstr "Alertes d'abonnés"
 msgid "Hashtag Alerts"
 msgstr "Alertes de hashtags"
 
-#: src/shell/focusStage.ts:4157
+#: src/shell/focusStage.ts:4204
 msgid "Left"
 msgstr ""
 
-#: src/shell/focusStage.ts:4156
+#: src/shell/focusStage.ts:4203
 msgid "Right"
 msgstr ""
 
-#: src/shell/focusStage.ts:4178
+#: src/shell/focusStage.ts:4225
 msgid "Sidebar side"
 msgstr ""
 
@@ -11280,11 +11279,11 @@ msgstr ""
 msgid "Account"
 msgstr ""
 
-#: src/shell/focusStage.ts:4133
+#: src/shell/focusStage.ts:4180
 msgid "Activate LoadMon"
 msgstr "Activer LoadMon"
 
-#: src/shell/focusStage.ts:4417
+#: src/shell/focusStage.ts:4464
 msgid "Download NoorNote"
 msgstr "Télécharger NoorNote"
 
@@ -11321,27 +11320,27 @@ msgstr "Activer la troncature des posts"
 msgid "Long posts are collapsed behind a \"Show More\" button."
 msgstr "Les longs posts sont repliés derrière un bouton « Afficher plus »."
 
-#: src/shell/focusStage.ts:1450
-#: src/shell/focusStage.ts:1516
+#: src/shell/focusStage.ts:1455
+#: src/shell/focusStage.ts:1521
 msgid "%s unloaded from memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1523
+#: src/shell/focusStage.ts:1528
 #: src/shell/hiddenFeaturesPanel.ts:151
 #: src/shell/hiddenFeaturesPanel.ts:87
 msgid "%s loaded into memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1515
+#: src/shell/focusStage.ts:1520
 msgid "%s objects unloaded from memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1522
+#: src/shell/focusStage.ts:1527
 #: src/shell/hiddenFeaturesPanel.ts:86
 msgid "%s objects loaded into memory"
 msgstr ""
 
-#: src/shell/focusStage.ts:1505
+#: src/shell/focusStage.ts:1510
 msgid "%s objects unloaded, %s loaded into memory"
 msgstr ""
 
@@ -11388,12 +11387,12 @@ msgstr ""
 "et bio — et les marque dans tes fils. Choisis la durée pendant laquelle un "
 "changement reste marqué."
 
-#: src/shell/focusStage.ts:4201
-#: src/shell/focusStage.ts:4462
+#: src/shell/focusStage.ts:4248
+#: src/shell/focusStage.ts:4509
 msgid "Close UI settings"
 msgstr "Fermer les réglages de l’UI"
 
-#: src/shell/focusStage.ts:4067
+#: src/shell/focusStage.ts:4114
 msgid "UI settings"
 msgstr "Réglages de l’UI"
 
@@ -11423,7 +11422,7 @@ msgstr "a répondu à ta réaction"
 msgid "Connect your Lightning wallet to see your balance and transactions here."
 msgstr ""
 
-#: src/shell/focusStage.ts:3149
+#: src/shell/focusStage.ts:3154
 msgid "Don't show again"
 msgstr ""
 
@@ -11435,7 +11434,7 @@ msgstr ""
 msgid "Expires on %s"
 msgstr ""
 
-#: src/shell/focusStage.ts:3133
+#: src/shell/focusStage.ts:3138
 msgid "Hint"
 msgstr ""
 
@@ -11443,19 +11442,19 @@ msgstr ""
 msgid "Open Zap Settings"
 msgstr ""
 
-#: src/shell/focusStage.ts:3143
+#: src/shell/focusStage.ts:3148
 msgid ""
 "To move a circle to another position or unload it from memory, hover over "
 "the circle. The hide and move buttons appear."
 msgstr ""
 
-#: src/shell/focusStage.ts:3140
+#: src/shell/focusStage.ts:3145
 msgid ""
 "To move a circle to another position or unload it from memory, long-press "
 "the circle. The hide and move buttons will appear."
 msgstr ""
 
-#: src/shell/focusStage.ts:2150
+#: src/shell/focusStage.ts:2155
 msgid ""
 "%s can’t be hidden, because %s depends on it. If you want to hide it, hide "
 "%s first."
@@ -11470,21 +11469,21 @@ msgstr "Demande de suppression envoyée à %s relais."
 msgid "General"
 msgstr "Général"
 
-#: src/lists/follows.ts:2189
+#: src/lists/follows.ts:2188
 msgid "Non-mutuals"
 msgstr "Non-mutuels"
 
-#: src/shell/focusStage.ts:2144
+#: src/shell/focusStage.ts:2149
 msgid "The legal information must stay reachable — it can’t be hidden."
 msgstr ""
 "Les informations légales doivent rester accessibles, elles ne peuvent pas "
 "être masquées."
 
-#: src/shell/focusStage.ts:2142
+#: src/shell/focusStage.ts:2147
 msgid "The profile belongs to every login — it can’t be hidden."
 msgstr "Le profil appartient à chaque connexion, il ne peut pas être masqué."
 
-#: src/shell/focusStage.ts:2145
+#: src/shell/focusStage.ts:2150
 msgid "This object can’t be hidden."
 msgstr "Cet objet ne peut pas être masqué."
 
@@ -11696,12 +11695,12 @@ msgstr ""
 msgid "nostr.build (free: 20 MiB)"
 msgstr ""
 
-#: src/shell/focusStage.ts:3888
+#: src/shell/focusStage.ts:3895
 msgid "All workspace slots are in use"
 msgstr "Tous les emplacements de workspace sont utilisés"
 
-#: src/shell/focusStage.ts:3878
-#: src/shell/focusStage.ts:3920
+#: src/shell/focusStage.ts:3885
+#: src/shell/focusStage.ts:3927
 msgid "Workspace name"
 msgstr "Nom du workspace"
 
@@ -11717,11 +11716,11 @@ msgstr "Suivi privé"
 msgid "Followed publicly"
 msgstr "Suivi publiquement"
 
-#: src/lists/follows.ts:3212
+#: src/lists/follows.ts:3211
 msgid "Followed"
 msgstr "Suivi"
 
-#: src/lists/follows.ts:3260
+#: src/lists/follows.ts:3259
 msgid "Unfollowed"
 msgstr "Suivi supprimé"
 
@@ -11753,27 +11752,27 @@ msgstr ""
 msgid "the ticket \"%s\""
 msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:150
+#: src/components/relays/RelayRedundancyModal.ts:146
 msgid "Add & publish"
 msgstr "Ajouter et publier"
 
-#: src/components/relays/RelayRedundancyModal.ts:188
+#: src/components/relays/RelayRedundancyModal.ts:178
 msgid "Decline (at your own risk)"
 msgstr "Refuser (à vos propres risques)"
 
-#: src/components/relays/RelayRedundancyModal.ts:149
+#: src/components/relays/RelayRedundancyModal.ts:145
 msgid "Modify & publish"
 msgstr "Modifier et publier"
 
-#: src/components/relays/RelayRedundancyModal.ts:234
+#: src/components/relays/RelayRedundancyModal.ts:217
 msgid "No suggestion available — please add relays manually in Settings."
 msgstr ""
 "Aucune suggestion disponible — veuillez ajouter des relais manuellement "
 "dans les paramètres."
 
-#: src/components/relays/RelayRedundancyModal.ts:292
-#: src/components/relays/RelayRedundancyModal.ts:474
-#: src/components/relays/RelayRedundancyModal.ts:519
+#: src/components/relays/RelayRedundancyModal.ts:275
+#: src/components/relays/RelayRedundancyModal.ts:434
+#: src/components/relays/RelayRedundancyModal.ts:479
 msgid ""
 "None of the suggested relays is reachable right now — please add relays "
 "manually in Settings."
@@ -11781,36 +11780,35 @@ msgstr ""
 "Aucun des relais suggérés n'est accessible actuellement — veuillez ajouter "
 "des relais manuellement dans les paramètres."
 
-#: src/components/relays/RelayRedundancyModal.ts:124
+#: src/components/relays/RelayRedundancyModal.ts:123
 msgid "Only %s write relay(s) active"
 msgstr "Seulement %s relais d'écriture actif(s)"
 
-#: src/components/relays/RelayRedundancyModal.ts:130
+#: src/components/relays/RelayRedundancyModal.ts:129
 msgid "Published DM inbox list has only %s relay(s)"
 msgstr "La liste DM publiée ne contient que %s relais"
 
-#: src/components/relays/RelayRedundancyModal.ts:325
-#: src/components/relays/RelayRedundancyModal.ts:352
-#: src/components/relays/RelayRedundancyModal.ts:564
-#: src/services/relayRedundancy/index.ts:377
+#: src/components/relays/RelayRedundancyModal.ts:312
+#: src/components/relays/RelayRedundancyModal.ts:524
+#: src/services/relayRedundancy/index.ts:400
 msgid "Publishing the relay lists failed"
 msgstr "Échec de la publication des listes de relais"
 
-#: src/components/relays/RelayRedundancyModal.ts:282
-#: src/components/relays/RelayRedundancyModal.ts:510
+#: src/components/relays/RelayRedundancyModal.ts:265
+#: src/components/relays/RelayRedundancyModal.ts:470
 msgid "reachable ✓"
 msgstr "accessible ✓"
 
-#: src/components/relays/RelayRedundancyModal.ts:364
-#: src/components/relays/RelayRedundancyModal.ts:454
+#: src/components/relays/RelayRedundancyModal.ts:324
+#: src/components/relays/RelayRedundancyModal.ts:414
 msgid "Relay suggestion declined"
 msgstr "Suggestion de relais refusée"
 
-#: src/services/relayRedundancy/index.ts:287
+#: src/services/relayRedundancy/index.ts:294
 msgid "Relays added and published"
 msgstr "Relais ajoutés et publiés"
 
-#: src/components/relays/RelayRedundancyModal.ts:168
+#: src/components/relays/RelayRedundancyModal.ts:158
 msgid ""
 "Reliable functionality needs at least 2 write relays and a published DM "
 "inbox of at least 2 relays. Otherwise your content can become invisible and "
@@ -11820,23 +11818,23 @@ msgstr ""
 "boîte de réception DM publiée d'au moins 2 relais. Sinon, votre contenu "
 "peut devenir invisible et les DM peuvent ne pas vous parvenir."
 
-#: src/components/relays/RelayRedundancyModal.ts:158
+#: src/components/relays/RelayRedundancyModal.ts:150
 msgid "Suggested changes to your existing relays (checked for availability):"
 msgstr "Changements suggérés pour vos relais existants (disponibilité vérifiée) :"
 
-#: src/components/relays/RelayRedundancyModal.ts:161
+#: src/components/relays/RelayRedundancyModal.ts:151
 msgid "Suggested free relays (checked for availability):"
 msgstr "Relais gratuits suggérés (disponibilité vérifiée) :"
 
-#: src/components/relays/RelayRedundancyModal.ts:164
+#: src/components/relays/RelayRedundancyModal.ts:154
 msgid "Thin relay setup detected"
 msgstr "Configuration de relais trop mince détectée"
 
-#: src/components/relays/RelayRedundancyModal.ts:178
+#: src/components/relays/RelayRedundancyModal.ts:168
 msgid "Relay publishing didn't succeed — the change was rolled back."
 msgstr "La publication du relais n'a pas réussi — la modification a été annulée."
 
-#: src/components/relays/RelayRedundancyModal.ts:134
+#: src/components/relays/RelayRedundancyModal.ts:133
 msgid "Only %s DM inbox relay(s) configured"
 msgstr "Seulement %s relais de boîte de réception DM configuré(s)"
 
@@ -11884,7 +11882,7 @@ msgstr ""
 "Certains relais n'ont pas pu être vérifiés. Tu peux les modifier à tout "
 "moment sous Page d'accueil → Paramètres."
 
-#: src/components/relays/RelayRedundancyModal.ts:393
+#: src/components/relays/RelayRedundancyModal.ts:353
 msgid ""
 "%s has been unreachable for %s days. I suggest removing it permanently and "
 "using the following relay instead:"
@@ -11904,11 +11902,11 @@ msgstr ""
 "joignable, il propose un relais supplémentaire ; si un relais reste "
 "injoignable 7 jours d'affilée, il propose un remplacement."
 
-#: src/components/relays/RelayRedundancyModal.ts:437
+#: src/components/relays/RelayRedundancyModal.ts:397
 msgid "Ok"
 msgstr "Ok"
 
-#: src/components/relays/RelayRedundancyModal.ts:390
+#: src/components/relays/RelayRedundancyModal.ts:350
 msgid ""
 "One of your relays is currently unreachable. I suggest adding the following "
 "relay to your configuration:"
@@ -11920,20 +11918,20 @@ msgstr ""
 msgid "Relay live check (every 30 minutes)"
 msgstr "Vérification en direct des relais (toutes les 30 minutes)"
 
-#: src/components/relays/RelayRedundancyModal.ts:425
+#: src/components/relays/RelayRedundancyModal.ts:385
 msgid "Relay not reachable"
 msgstr "Relais injoignable"
 
-#: src/components/relays/RelayRedundancyModal.ts:426
+#: src/components/relays/RelayRedundancyModal.ts:386
 msgid "Replace unreachable relay"
 msgstr "Remplacer le relais injoignable"
 
-#: src/shell/focusStage.ts:4023
-#: src/shell/focusStage.ts:4140
+#: src/shell/focusStage.ts:4031
+#: src/shell/focusStage.ts:4187
 msgid "Listen to NoorNote"
 msgstr "Écoute NoorNote"
 
-#: src/shell/focusStage.ts:4045
+#: src/shell/focusStage.ts:4086
 msgid ""
 "Ocean waves: relay subscriptions\n"
 "HDD crackle: localStorage access\n"
@@ -11947,23 +11945,29 @@ msgstr ""
 "Clic : publication relais\n"
 "Champ de force : notifications & messages"
 
-#: src/components/relays/RelayRedundancyModal.ts:405
+#: src/components/relays/RelayRedundancyModal.ts:365
 msgid "Currently unreachable:"
 msgstr "Actuellement injoignables :"
 
-#: src/services/relayRedundancy/index.ts:391
-msgid "Relay lists republished"
-msgstr "Listes de relais republiées"
+#: src/shell/focusStage.ts:4041
+msgid "Alps"
+msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:145
-msgid "Republish"
-msgstr "Republier"
+#: src/shell/focusStage.ts:4042
+msgid "Classic"
+msgstr ""
 
-#: src/components/relays/RelayRedundancyModal.ts:152
-msgid ""
-"Your local relay list already meets the minimum. The published copy is "
-"thin, republish it so other clients see your full list."
-msgstr "Ta liste locale atteint déjà le minimum. La copie publiée est en retard, republie-la pour que les autres clients voient ta liste complète."
+#: src/shell/focusStage.ts:4039
+msgid "Ocean"
+msgstr ""
+
+#: src/shell/focusStage.ts:4043
+msgid "Sci-Fi"
+msgstr ""
+
+#: src/shell/focusStage.ts:4040
+msgid "Tropic"
+msgstr ""
 
 #: src/helpers/datePickerModal.ts:182
 msgctxt "date-range"

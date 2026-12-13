@@ -70,6 +70,11 @@ const MAX_SUGGESTIONS = 3;
  *  Relay Settings, default ON; runs only logged-in, stopped on logout). */
 const LIVE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
+/** Throttle for the silent published-copy repair (quiet republish) —
+ *  evaluation re-runs every second on health events; one attempt per
+ *  ~10 min until an ACK-confirmed publish succeeds. */
+const QUIET_REPUBLISH_THROTTLE_MS = 10 * 60 * 1000;
+
 class RelayRedundancyFacade {
   private subIds: string[] = [];
 
@@ -83,6 +88,8 @@ class RelayRedundancyFacade {
   private lastFailure = false;
   /** Signature of the last emitted payload — unchanged state re-emits nothing. */
   private lastSignature: string | null = null;
+  /** Last silent published-copy repair attempt (throttle, see constant). */
+  private lastQuietRepublishAt = 0;
 
   // ── Live check (30 min reachability probe, user-toggleable) ──
   private liveIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -292,7 +299,7 @@ class RelayRedundancyFacade {
    * Build + publish the current local identity lists (kind 10002
    * read/write, kind 10050 inbox) via publishEverywhere. Shared by
    * applySuggestions (apply relay changes, then publish) and
-   * republishLocalLists (publish only) — one central implementation.
+   * republishListsCore (publish only) — one central implementation.
    * ACK sets = relays that ACCEPTED each event; publishFailed = full
    * broadcast failure (e.g. timeout).
    */
@@ -357,17 +364,33 @@ class RelayRedundancyFacade {
   }
 
   /**
-   * Republish the current local lists (10002 + 10050) WITHOUT relay
-   * changes — the formal guard's fix for a thin PUBLISHED list whose
-   * local set already meets the minimum (e.g. a stale 10050 published
-   * from another device with a smaller list; 2026-12-09 user report).
+   * Silent repair for a thin PUBLISHED copy whose local set meets the
+   * minimum (e.g. a stale 10002/10050 published from another device with
+   * a smaller list; user decision 2026-12-13: published drift is never a
+   * user prompt). Republishes the unchanged local lists and refreshes the
+   * guard's published counts. Re-evaluation runs every second on health
+   * events — the throttle keeps the automatic publish to one attempt per
+   * ~10 min until an ACK-confirmed publish succeeds.
    */
-  async republishLocalLists(): Promise<void> {
+  private async republishPublishedListsQuietly(): Promise<void> {
     if (!RELAY_REDUNDANCY_ENABLED) return;
+    const now = Date.now();
+    if (now - this.lastQuietRepublishAt < QUIET_REPUBLISH_THROTTLE_MS) return;
+    this.lastQuietRepublishAt = now;
+    try {
+      await this.republishListsCore();
+    } catch (error) {
+      console.debug('[RelayRedundancy] quiet republish failed:', error);
+    }
+  }
+
+  /** Publish the current local identity lists + refresh the guard's
+   *  published counts so the next evaluation sees the fresh numbers. */
+  private async republishListsCore(): Promise<void> {
     const cfg = RelayConfig.getInstance();
     const auth = AuthService.getInstance();
     const user = auth.getCurrentUser();
-    if (!user) throw new Error(_('Please log in first'));
+    if (!user) return;
     const { acked10002, publishFailed } = await this.publishIdentityLists(
       cfg,
       auth,
@@ -383,12 +406,9 @@ class RelayRedundancyFacade {
       cfg.getWriteRelays().length,
       cfg.getRelaysByType('inbox').length
     );
-    decline.clearDecline();
-    this.resetEmitDedup();
     diagLog('relays', 'Local relay lists republished', {
       acked10002: Array.from(acked10002),
     });
-    ToastService.show(_('Relay lists republished'), 'success');
   }
 
   private async republishEssentialsTo(
@@ -471,6 +491,21 @@ class RelayRedundancyFacade {
     // relay modals at once; the guard re-evaluates after resolution.
     if (cfg.getPendingRelayConsent()) return;
 
+    // Published-copy drift (user decision 2026-12-13): the local config is
+    // the source of truth. When it meets the minimum on BOTH guarded
+    // roles, any remaining issue can only be a thin/missing PUBLISHED
+    // copy (e.g. another device published a smaller list) — a sync-state
+    // problem, never a user problem. Repair silently: republish the local
+    // lists and refresh the published counts — no modal, no decline
+    // bookkeeping. The guard only speaks when the USER's config is thin.
+    if (
+      configWriteCount >= RELAY_REDUNDANCY_MIN &&
+      configInboxCount >= RELAY_REDUNDANCY_MIN
+    ) {
+      void this.republishPublishedListsQuietly();
+      return;
+    }
+
     // Effective current state for the decline baseline: the WORST of
     // configured and published (published-unknown falls back to config).
     const currentWrite =
@@ -516,17 +551,6 @@ class RelayRedundancyFacade {
       publishedInboxCount: currentInbox ?? 0,
       suggestions,
       ...(this.lastFailure ? { retryAfterFailure: true } : {}),
-      // Republish case: the local set already meets the minimum on BOTH
-      // guarded roles, yet computeSuggestions found nothing to change —
-      // only the PUBLISHED copy is thin (e.g. published from another
-      // device with a smaller list). The fix is republishing the
-      // unchanged local lists, never the "no suggestion" dead end
-      // (2026-12-09 user report).
-      ...(suggestions.length === 0 &&
-      ((issues.writeIssue && configWriteCount >= RELAY_REDUNDANCY_MIN) ||
-        (issues.inboxIssue && configInboxCount >= RELAY_REDUNDANCY_MIN))
-        ? { republishOnly: true }
-        : {}),
     };
     this.lastFailure = false;
 
@@ -542,7 +566,6 @@ class RelayRedundancyFacade {
       payload.publishedInboxCount,
       payload.suggestions.map(suggestion => [suggestion.url, suggestion.kind]),
       payload.retryAfterFailure === true,
-      payload.republishOnly === true,
     ]);
     if (signature === this.lastSignature) return;
     this.lastSignature = signature;
@@ -890,12 +913,6 @@ export function applySuggestions(
   suggestions: RelayRedundancySuggestion[]
 ): Promise<void> {
   return facade.applySuggestions(suggestions);
-}
-
-/** Modal "Republish" — publish the unchanged local lists (thin published
- *  copy whose local set already meets the minimum). */
-export function republishLocalLists(): Promise<void> {
-  return facade.republishLocalLists();
 }
 
 /** Wizard/Settings gates ask the facade, never the flag (§3.4). */
