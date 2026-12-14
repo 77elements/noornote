@@ -191,7 +191,7 @@ If the app misbehaves or crashes, check the diagnostic logs. **Settings → Expo
 | [NIP-29](https://github.com/nostr-protocol/nips/blob/master/29.md) | Relay-based groups (Group Chats object — activity alerts for your NIP-29 groups) | 9, 11, 39000, 10009 |
 | [NIP-30](https://github.com/nostr-protocol/nips/blob/master/30.md) | Custom emojis (incl. animated GIFs) | 30030 |
 | [NIP-31](https://github.com/nostr-protocol/nips/blob/master/31.md) | Alt text for events (fallback description on unsupported kinds) | - |
-| [NIP-32](https://github.com/nostr-protocol/nips/blob/master/32.md) | Label tags (read: `["L","rrule"]`/`["l",…]` recurrence labels on NIP-52 calendar events) | - |
+| [NIP-32](https://github.com/nostr-protocol/nips/blob/master/32.md) | Label tags (read: `["L","rrule"]`/`["l",…]` recurrence labels on NIP-52 calendar events; `["L","pub.ditto.trends"]`/`["l","#e"]` trending-post labels on the Trending object) | 1985 |
 | [NIP-33](https://github.com/nostr-protocol/nips/blob/master/33.md) | Parameterized replaceable events (addressable coordinates for articles, live streams, badges, follow packs, Zapstore apps, …) | 30023, 30030, 30311, 30009, 39089, 32267, 30617, 30402, 31922, 31923, 31924 |
 | [NIP-34](https://github.com/nostr-protocol/nips/blob/master/34.md) | Git on Nostr (lightweight cards linking to gitworkshop.dev) | 1617, 1618, 1619, 1621, 1630, 1631, 1632, 1633, 30617 |
 | [NIP-36](https://github.com/nostr-protocol/nips/blob/master/36.md) | Content warnings (NSFW) | - |
@@ -201,7 +201,7 @@ If the app misbehaves or crashes, check the diagnostic logs. **Settings → Expo
 | [NIP-44](https://github.com/nostr-protocol/nips/blob/master/44.md) | Encrypted payloads (modern encryption) | - |
 | [NIP-46](https://github.com/nostr-protocol/nips/blob/master/46.md) | Remote signing (bunker://) | 24133 |
 | [NIP-47](https://github.com/nostr-protocol/nips/blob/master/47.md) | Nostr Wallet Connect | 23194, 23195 |
-| [NIP-50](https://github.com/nostr-protocol/nips/blob/master/50.md) | Search | - |
+| [NIP-50](https://github.com/nostr-protocol/nips/blob/master/50.md) | Search (NIP-50 `sort:hot` trending query on the Trending object) | - |
 | [NIP-51](https://github.com/nostr-protocol/nips/blob/master/51.md) | Lists (bookmarks, mutes, private follows, tribes) | 10000, 30000, 30003 |
 | [NIP-52](https://github.com/nostr-protocol/nips/blob/master/52.md) | Calendar Events (Calendar object: grid views, event cards, RSVPs, ICS export) | 31922, 31923, 31924, 31925 |
 | [NIP-53](https://github.com/nostr-protocol/nips/blob/master/53.md) | Live Activities (inline HLS player for live streams + chat input) | 1311, 30311 |

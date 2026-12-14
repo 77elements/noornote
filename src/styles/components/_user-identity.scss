@@ -1,6 +1,6 @@
 /**
  * UserIdentity Component Styles
- * Avatar + Username + optional NIP-05 handle
+ * Avatar + Username
  * Reusable molecule for notes, DMs, and anywhere user info is shown
  */
 
@@ -14,7 +14,7 @@
   gap: calc($gap / 2);
 }
 
-// Info container (username + handle stacked)
+// Info container (username stacked)
 .user-identity__info {
   display: grid;
   align-content: start;
@@ -23,17 +23,8 @@
 
 .user-identity__username {
   @include h4; // 16px (was the .h4 class in the markup); the inline id-row overrides to 14px
-  font-weight: normal;
   margin-bottom: 0;
   color: var(--color-5);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.user-identity__handle {
-  @extend %small;
-  color: var(--color-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -46,7 +37,7 @@
   }
 }
 
-// Inline variant — avatar + a single id-row (name ✓ @handle · time · via).
+// Inline variant — avatar + a single id-row (name ✓ · time · via).
 // Used by note headers (TV, PV, SNV, quotes). Stacked consumers (DMs,
 // notifications) keep the default column layout until their own redesign.
 .user-identity--inline {
@@ -54,7 +45,7 @@
   gap: calc($gap * 0.75); // avatar ↔ id-row
 
   // One id-row: every child is the same inline-block (14px × 1.5 = 21px),
-  // so name, handle, verification, timestamp and via-client share one text
+  // so name, verification, timestamp and via-client share one text
   // line. vertical-align: bottom (not the default baseline) because the
   // username stays ellipsis-clipped by the base rule — a clipped
   // inline-block's baseline is its bottom edge, which would knock it off

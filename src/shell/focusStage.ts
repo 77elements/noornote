@@ -48,6 +48,10 @@ import {
   isBtcPriceEnabled,
   isBtcPriceSidebarWidget,
 } from '../addons/btc-price/index';
+import {
+  isTrendingEnabled,
+  isTrendingSidebarWidget,
+} from '../addons/trending/index';
 import { isWhatsNewDismissed, setWhatsNewDismissed } from '../helpers/whatsNew';
 import { WhatsNewSidebarWidget } from './WhatsNewSidebarWidget';
 import { WebUpdateBannerWidget } from './WebUpdateBannerWidget';
@@ -255,6 +259,8 @@ export class FocusStage {
   private majlisSettingsSubId: string | null = null;
   /** btc-price:widget-toggle subscription (btc price widget). */
   private btcWidgetSubId: string | null = null;
+  /** trending:widget-toggle subscription (trending widget). */
+  private trendingWidgetSubId: string | null = null;
   /** whats-new:widget-dismiss subscription (X button on the hint widget). */
   private whatsNewDismissSubId: string | null = null;
   /** Core whats-new widget instance (no addon runtime — cached so the
@@ -782,6 +788,11 @@ export class FocusStage {
       'btc-price:widget-toggle',
       data => this.setWidgetAvailable('btc-price', !!data?.enabled)
     );
+    // The "Show Sidebar Widget" switch flipped in the Trending object.
+    this.trendingWidgetSubId = TypedEventBus.getInstance().on(
+      'trending:widget-toggle',
+      data => this.setWidgetAvailable('trending', !!data?.enabled)
+    );
     // The wallet addon toggled: the display appears/disappears live
     // (its only enable condition — same as classic).
     this.walletSubId = TypedEventBus.getInstance().on(
@@ -1249,6 +1260,10 @@ export class FocusStage {
     if (this.btcWidgetSubId) {
       TypedEventBus.getInstance().off(this.btcWidgetSubId);
       this.btcWidgetSubId = null;
+    }
+    if (this.trendingWidgetSubId) {
+      TypedEventBus.getInstance().off(this.trendingWidgetSubId);
+      this.trendingWidgetSubId = null;
     }
     if (this.walletSubId) {
       TypedEventBus.getInstance().off(this.walletSubId);
@@ -2658,6 +2673,10 @@ export class FocusStage {
         enabled: isBtcPriceEnabled(),
         sidebarWidget: isBtcPriceSidebarWidget(),
       },
+      trending: {
+        enabled: isTrendingEnabled(),
+        sidebarWidget: isTrendingSidebarWidget(),
+      },
       walletBalance: {
         connected: NWCService.getInstance().isConnected(),
       },
@@ -2679,6 +2698,7 @@ export class FocusStage {
     }
     if (id === 'btc-price') return 'btc-price';
     if (id === 'wallet-balance') return 'wallet-balance';
+    if (id === 'trending') return 'trending';
     return 'live-streams';
   }
 

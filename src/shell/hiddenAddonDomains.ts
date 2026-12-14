@@ -46,4 +46,5 @@ export const HIDDEN_ADDON_DOMAINS: Readonly<Record<string, string>> =
     tribes: 'tribes',
     'wallet-balance': 'wallet-balance',
     'btc-price': 'btc-price',
+    trending: 'trending',
   });

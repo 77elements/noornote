@@ -27,6 +27,7 @@ const ALL_ON: WidgetGateDeps = {
   liveStreams: { enabled: true, sidebarWidget: true, backgroundPin: false },
   nostrMajlis: { sidebarWidget: true, quranDaily: true },
   btcPrice: { enabled: true, sidebarWidget: true },
+  trending: { enabled: true, sidebarWidget: true },
   walletBalance: { connected: true },
   webUpdate: { available: true },
   whatsNew: { dismissed: false },

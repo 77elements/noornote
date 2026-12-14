@@ -27,19 +27,6 @@
   }
 }
 
-// Handle + client tag on same line
-.note-header__handle-row {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: baseline;
-  gap: calc($gap / 2);
-  min-width: 0;
-
-  .user-identity__handle {
-    min-width: 0;
-  }
-}
-
 // Client tag (e.g. "via NoorNote")
 .note-header__client {
   @extend %small;
@@ -75,7 +62,6 @@
 .note-header__timestamp {
   @extend %small;
   color: var(--color-5);
-  opacity: 0.6;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   // NO overflow/ellipsis here: clipping an inline-block replaces its text
@@ -89,7 +75,6 @@
 .note-header__nip22-marker {
   @extend %small;
   color: var(--color-3);
-  opacity: 0.6;
   white-space: nowrap;
 }
 

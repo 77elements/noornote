@@ -315,13 +315,13 @@ describe('resolveExpectationsForHiddenState (Phase 6, hidden objects)', () => {
     const base = DEV_LOAD_EXPECTATIONS;
     const resolved = resolveExpectationsForHiddenState(['group-chats']);
     expect(resolved).not.toBe(base); // pure — base untouched
-    expect(resolved.maxAddons).toBe(4);
+    expect(resolved.maxAddons).toBe(5);
     expect(resolved.hiddenAddonIds).toEqual(['group-chats']);
   });
 
   it('ignores the live registry size — machinery follows the focus, not the registry', () => {
     const resolved = resolveExpectationsForHiddenState(['group-chats'], 19);
-    expect(resolved.maxAddons).toBe(4);
+    expect(resolved.maxAddons).toBe(5);
   });
 
   it('keeps the boot budget for hidden on-demand addons (never in the baseline)', () => {

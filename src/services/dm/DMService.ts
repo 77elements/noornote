@@ -2062,23 +2062,24 @@ export class DMService {
     this.tombstonedPubkeys.add(partnerPubkey);
     muteUser(partnerPubkey); // public mute — emits 'mute:updated'
     // Registry entry (NIP-78, synced): DM spam mutes join the same
-    // sus-spam pool as the reply-spam mutes, so the mute-list recycling
-    // threshold counts the TOTAL (DM + replies) and oldest spam mutes
-    // can be recycled regardless of which flow produced them. The
-    // mute-origin stamp makes THIS mute recyclable (manual mutes never
-    // carry it).
+    // sus-spam pool as the reply-spam mutes. NO mute-origin stamp though —
+    // a DM spam mute is a REAL mute (user decision, 2026-12-14): recycling
+    // (7-day sweep + 1000 threshold) touches only stamped mutes, so a
+    // spammer's DMs can never resurface for another "Delete & mute" cycle.
+    // (Reply-spam mutes keep the stamp — old Notes rarely get re-opened.)
     SusSpamService.getInstance().markSusManually(partnerPubkey);
-    SusSpamService.getInstance().markMutesApplied([partnerPubkey]);
     this.eventBus.emit('dm:badge-update');
   }
 
   /**
    * "Delete & Mute all" on the DM Sus Spam tab — mirrors the
-   * NotificationsOrchestrator flow (same registry, same recycling): mute
-   * every sus sender shown in the tab (existing mute list + incoming >=
-   * 1000 recycles the OLDEST spam mute origins first), purge their
-   * conversations, stamp the mute origin, publish the mute list detached.
-   * The classifications are pruned after 7 days (SUS_ENTRY_TTL_DAYS).
+   * NotificationsOrchestrator flow (same registry): mute every sus sender
+   * shown in the tab, purge their conversations, publish the mute list
+   * detached. The classifications are pruned after 7 days
+   * (SUS_ENTRY_TTL_DAYS) — but only when the author is no longer muted.
+   * DM mutes carry NO mute-origin stamp (user decision, 2026-12-14): they
+   * are real mutes and are never recycled — only the reply-spam flow's
+   * stamped mutes ever unmute (7-day sweep + 1000 threshold).
    * @returns number of muted senders
    */
   public async deleteAndMuteSusSpam(): Promise<number> {
@@ -2091,8 +2092,10 @@ export class DMService {
     const susConversations = await this.getConversationsFiltered('sus-spam');
     const authors = new Set<string>(susConversations.map(c => c.pubkey));
 
-    // Recycling: shared with the reply-spam flow — only entries with a
-    // mute origin are touched, so real user mutes are never recycled.
+    // Recycling below (shared with the reply-spam flow) only unmutes
+    // STAMPED mutes — DM mutes are never stamped, so they can never be
+    // recycled. The 1000 threshold therefore effectively recycles the
+    // reply-spam pool.
     const existingMutes = this.muteOrchestrator.getAllMutedUsers();
     if (existingMutes.length + authors.size >= MUTE_RECYCLE_THRESHOLD) {
       const recycled = SusSpamService.getInstance().getOldestSusMutes(
@@ -2121,14 +2124,12 @@ export class DMService {
     }
 
     let muted = 0;
-    const mutedPubkeys: string[] = [];
     for (const pubkey of authors) {
       try {
         await this.dmStore.purgeConversation(pubkey);
         this.tombstonedPubkeys.add(pubkey);
         muteUser(pubkey); // public mute — sus mutes are never private
         muted++;
-        mutedPubkeys.push(pubkey);
         diagLog('lists', 'Sus-spam DM sender muted (local)', { pubkey });
       } catch (error) {
         this.systemLogger.error(
@@ -2142,9 +2143,14 @@ export class DMService {
       }
     }
 
-    // Registry keeps the classification; stamp the mute origin so ONLY
-    // these mutes are recyclable (manual mutes never carry the stamp).
-    SusSpamService.getInstance().markMutesApplied(mutedPubkeys);
+    // Registry keeps the classification. NO mute-origin stamp: DM mutes
+    // are real mutes (user decision, 2026-12-14) — never recycled, so the
+    // spammers' DMs can never resurface for another cycle.
+    if (muted > 0) {
+      diagLog('lists', 'Sus-spam DM senders muted (unrecyclable)', {
+        muted,
+      });
+    }
 
     // Publish the mute list (kind 10000) DETACHED — same reasoning as the
     // notifications flow: the explicit user action pushes itself.

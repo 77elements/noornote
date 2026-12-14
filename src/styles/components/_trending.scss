@@ -1,0 +1,204 @@
+// Trending addon — FV sidebar widget (Top-10) + object view (Top-30).
+// Widget rows reuse the shared `.sidebar-widget` chrome (Grid only, 1rem
+// vertical rhythm); addon-specific extras live here. Widget font-size
+// matches the Daily Ayah widget (%small, base/_typography.scss — user
+// spec); the row formatting mirrors the main list (bold name, 1.5
+// line-height, avatar top).
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+@use '../base/typography' as *;
+
+// ===== FV sidebar widget =====
+.sidebar-trending {
+  display: grid;
+  gap: calc($gap / 2);
+}
+
+.sidebar-trending__header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: calc($gap / 2);
+  padding-bottom: calc($gap / 4);
+  margin-bottom: calc($gap / 4);
+  border-bottom: 1px solid var(--surface-tint);
+}
+
+// The h2.h4 title (no span — user spec); .h4's global margin collapses
+// inside the compact widget header.
+.sidebar-trending__header .h4 {
+  margin: 0;
+}
+
+.sidebar-trending__list {
+  display: grid;
+  gap: calc($gap / 2);
+}
+
+// "No GMs" pair on the header line — label + switch, right-aligned; the
+// standard Switch chrome runs a size down inside the widget (the
+// full-size toggle would dominate the compact row).
+.sidebar-trending__gm {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: calc($gap / 4);
+}
+
+.sidebar-trending__gm-label {
+  @extend %small;
+  color: var(--color-5);
+}
+
+// One trending row: profile pic LEFT, info stack RIGHT (2 columns).
+// Plain-text look (user spec): the whole row is one link, but it must
+// NOT carry the global link chrome (a:hover/a:visited underline +
+// --color-4) — normal text color, no hover effect.
+.sidebar-trending__row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: calc($gap / 2);
+  // Avatar pinned to the TOP of its grid cell (snippet wraps to 2 lines).
+  align-items: start;
+  // Same font size as the Daily Ayah widget above (user spec).
+  @extend %small;
+  color: var(--color-5);
+  text-decoration: none;
+
+  &:hover,
+  &:active,
+  &:focus,
+  &:visited {
+    color: var(--color-5);
+    text-decoration: none;
+  }
+}
+
+.sidebar-trending__info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sidebar-trending__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.sidebar-trending__time {
+  color: var(--color-5);
+}
+
+.sidebar-trending__meta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc($gap / 4);
+  line-height: 1.5;
+}
+
+// Two truncated content lines.
+.sidebar-trending__snippet {
+  color: var(--color-5);
+  line-height: 1.5;
+  @include text-truncate-lines(2);
+}
+
+.sidebar-trending__more {
+  justify-self: center;
+}
+
+// ===== Object view (Top-30) =====
+// "Filter out GM posts" row above the list — label left, switch right.
+.trending-gm {
+  // Label + switch as a right-packed pair (label sits directly left of
+  // the switch, the pair flush to the row's right edge).
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
+  align-items: center;
+  gap: calc($gap / 2);
+  padding: 0 $gap;
+  margin-bottom: $gap;
+}
+
+.trending-gm__label {
+  color: var(--color-5);
+}
+
+.trending-gm .switch-container {
+  justify-self: end;
+}
+
+.trending-list {
+  margin-top: calc($gap / 2);
+}
+
+// Source hint under the h1 — where the rankings come from (small, muted
+// info line; the relay domains are technical terms, not translatable).
+.trending-sources {
+  @extend %small;
+  color: var(--color-5);
+}
+
+.trending-list__grid {
+  display: grid;
+  gap: $gap;
+  padding: 0 $gap;
+}
+
+// Same plain-text link look as the widget rows (user spec).
+.trending-list__row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: calc($gap / 2);
+  // Avatar pinned to the TOP of its grid cell (snippet wraps to 2 lines).
+  align-items: start;
+  color: var(--color-5);
+  text-decoration: none;
+
+  &:hover,
+  &:active,
+  &:focus,
+  &:visited {
+    color: var(--color-5);
+    text-decoration: none;
+  }
+}
+
+.trending-list__info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.trending-list__meta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc($gap / 4);
+  line-height: 1.5;
+}
+
+.trending-list__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.trending-list__time {
+  color: var(--color-5);
+}
+
+.trending-list__snippet {
+  color: var(--color-5);
+  line-height: 1.5;
+  @include text-truncate-lines(2);
+}
+
+.trending-list__empty {
+  color: var(--color-3);
+  text-align: center;
+  padding: calc($gap * 2) 0;
+}

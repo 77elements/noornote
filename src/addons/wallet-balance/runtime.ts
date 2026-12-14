@@ -6,10 +6,9 @@
  * point that pulls the heavy module into its own chunk — core code no
  * longer imports WalletBalanceDisplay directly.
  *
- * Mount: classic appends the display into `.wallet-balance-container`;
- * the Focus UI has no classic sidebar — there the display mounts detached
- * and the focus stage re-parents it into a side-stack slot via
- * widget.setFocusHost() (structural FocusWidgetLike contract).
+ * Owns the sidebar balance widget; torn down by destroy() so timers, DOM
+ * nodes and the listeners never leak across logout / account-switch /
+ * toggle-off. The addon page display is owned by WalletBalanceAddonView.
  *
  * Destroy contract — must fully unwind:
  *   - WalletBalanceDisplay.destroy() removes the 3 window listeners
@@ -30,10 +29,10 @@ const runtime: AddonRuntime & { widget: WalletBalanceDisplay | null } = {
   async init(_ctx: AddonContext): Promise<void> {
     if (this.widget) return; // idempotent
     this.widget = new WalletBalanceDisplay();
-    // Classic sidebar slot — missing in the Focus UI, where the display
-    // mounts detached until the focus stage provides a side-stack host.
-    const container = document.querySelector('.wallet-balance-container');
-    if (container) container.appendChild(this.widget.getElement());
+    // Focus UI (v2) only: the display mounts detached and the focus
+    // stage re-parents it into a side-stack slot via setFocusHost()
+    // (structural FocusWidgetLike contract). The classic v1 sidebar
+    // container is gone (2.0 flip).
   },
 
   async destroy(): Promise<void> {

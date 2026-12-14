@@ -288,7 +288,6 @@ export class ConversationView extends View {
     this.userIdentity = new UserIdentity({
       pubkey: this.partnerPubkey,
       size: 'medium',
-      showHandle: true,
       clickable: true,
       enableHoverCard: true,
     });

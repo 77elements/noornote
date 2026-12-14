@@ -35,7 +35,6 @@ import {
   applySuggestions,
   checkRelayReachable,
   declineCurrentIssue,
-  republishLocalLists,
   declineLiveIssue,
   replaceRelay,
 } from '../../services/relayRedundancy';
@@ -139,22 +138,19 @@ export class RelayRedundancyModal {
     }
 
     // Promote-only payload → the fix changes roles of EXISTING relays;
-    // add-involving payload → new relays come on top. Republish-only →
-    // the local set is fine, only the published copy is thin.
-    const applyLabel = payload.republishOnly
-      ? _('Republish')
-      : payload.suggestions.some(suggestion => suggestion.kind === 'promote')
-        ? _('Modify & publish')
-        : _('Add & publish');
-    const suggestLabel = payload.republishOnly
+    // add-involving payload → new relays come on top.
+    const applyLabel = payload.suggestions.some(
+      suggestion => suggestion.kind === 'promote'
+    )
+      ? _('Modify & publish')
+      : _('Add & publish');
+    const suggestLabel = payload.suggestions.every(
+      suggestion => suggestion.kind === 'promote'
+    )
       ? _(
-          'Your local relay list already meets the minimum. The published copy is thin, republish it so other clients see your full list.'
+          'Suggested changes to your existing relays (checked for availability):'
         )
-      : payload.suggestions.every(suggestion => suggestion.kind === 'promote')
-        ? _(
-            'Suggested changes to your existing relays (checked for availability):'
-          )
-        : _('Suggested free relays (checked for availability):');
+      : _('Suggested free relays (checked for availability):');
 
     this.modalService.show({
       title: _('Thin relay setup detected'),
@@ -217,13 +213,6 @@ export class RelayRedundancyModal {
   ): Promise<void> {
     const list = document.querySelector('[data-redundancy-list]');
     if (!list || this.currentPayload !== payload) return;
-
-    // Republish-only: the explanation replaces the suggestions list; the
-    // apply button stays enabled (there is nothing to probe).
-    if (payload.republishOnly) {
-      this.updateApplyButton();
-      return;
-    }
 
     if (payload.suggestions.length === 0) {
       list.innerHTML = `<p class="relay-redundancy__empty">${escapeHtml(
@@ -298,35 +287,12 @@ export class RelayRedundancyModal {
       '[data-action="redundancy-apply"]'
     ) as HTMLButtonElement | null;
     if (applyBtn) {
-      // Republish-only needs no reachable candidate — always enabled.
-      applyBtn.disabled =
-        !this.currentPayload?.republishOnly && this.reachable.size === 0;
+      applyBtn.disabled = this.reachable.size === 0;
     }
   }
 
   private async apply(): Promise<void> {
     if (!this.currentPayload) return;
-    if (this.currentPayload.republishOnly) {
-      const applyBtn = document.querySelector(
-        '[data-action="redundancy-apply"]'
-      ) as HTMLButtonElement | null;
-      if (applyBtn) {
-        applyBtn.classList.add('btn-v2--processing');
-        applyBtn.disabled = true;
-      }
-      try {
-        await republishLocalLists();
-        this.close();
-      } catch (error) {
-        ToastService.show(_('Publishing the relay lists failed'), 'error');
-        console.error('[RelayRedundancy] republish failed:', error);
-        if (applyBtn) {
-          applyBtn.classList.remove('btn-v2--processing');
-          applyBtn.disabled = false;
-        }
-      }
-      return;
-    }
     const chosen = this.currentPayload.suggestions.filter(suggestion =>
       this.reachable.has(suggestion.url)
     );

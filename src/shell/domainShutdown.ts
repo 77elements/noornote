@@ -120,6 +120,10 @@ import {
   isBtcPriceEnabled,
   setBtcPriceEnabled,
 } from '../addons/btc-price/index';
+import {
+  isTrendingEnabled,
+  setTrendingEnabled,
+} from '../addons/trending/index';
 
 interface DomainAddon {
   /** AddonLoader registry id (differs from the domain id for majlis). */
@@ -262,6 +266,12 @@ const DOMAIN_ADDONS: Record<string, DomainAddon> = {
     storageKey: StorageKeys.BTC_PRICE_ENABLED,
     isEnabled: isBtcPriceEnabled,
     setEnabled: setBtcPriceEnabled,
+  },
+  trending: {
+    addonId: 'trending',
+    storageKey: StorageKeys.TRENDING_ENABLED,
+    isEnabled: isTrendingEnabled,
+    setEnabled: setTrendingEnabled,
   },
 };
 
@@ -529,14 +539,18 @@ async function initDmToastNotifierSideTask(): Promise<void> {
 async function visibleWidgetAddonIds(): Promise<Set<string>> {
   const out = new Set<string>();
   try {
-    const [{ isBtcPriceEnabled, isBtcPriceSidebarWidget }, lw, ws, mj] =
+    const [{ isBtcPriceEnabled, isBtcPriceSidebarWidget }, tw, lw, ws, mj] =
       await Promise.all([
         import('../addons/btc-price/index'),
+        import('../addons/trending/index'),
         import('../addons/live-streams/index'),
         import('../addons/wallet-balance/index'),
         import('../addons/nostr-majlis/index'),
       ]);
     if (isBtcPriceEnabled() && isBtcPriceSidebarWidget()) out.add('btc-price');
+    if (tw.isTrendingEnabled() && tw.isTrendingSidebarWidget()) {
+      out.add('trending');
+    }
     if (ws.isWalletBalanceEnabled()) out.add('wallet-balance');
     if (lw.isLiveStreamsEnabled() && lw.isLiveStreamsSidebarWidget()) {
       out.add('live-streams');

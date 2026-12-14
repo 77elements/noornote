@@ -419,12 +419,6 @@ export interface RelayRedundancyPayload {
   /** True when this payload follows a failed apply — the modal shows
    *  a failure note and the failed candidates are excluded below. */
   retryAfterFailure?: boolean;
-  /** True when the local set already meets the minimum and ONLY the
-   *  published copy is thin (config ≥ MIN, published < MIN): the fix is
-   *  republishing the unchanged local lists, not adding relays. The
-   *  modal offers Republish instead of the "no suggestion" dead end
-   *  (2026-12-09 user report). */
-  republishOnly?: boolean;
 }
 
 export interface RelayReachabilityAddPayload {
@@ -723,6 +717,7 @@ export interface AppEvents {
   'live-streams:widget-toggle': { enabled: boolean };
   'live-streams:background-player': { pinned: boolean };
   'btc-price:widget-toggle': { enabled: boolean };
+  'trending:widget-toggle': { enabled: boolean };
   'whats-new:widget-dismiss': Record<string, never>;
   'marketplace:addon-toggle': AddonTogglePayload;
   'note-taking:addon-toggle': AddonTogglePayload;

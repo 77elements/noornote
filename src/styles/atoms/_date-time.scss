@@ -7,6 +7,6 @@
 @use '../base/typography' as *;
 
 .date-time {
-  @extend %small;
+  @extend %compact;
   color: var(--color-3);
 }

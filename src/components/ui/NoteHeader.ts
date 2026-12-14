@@ -18,7 +18,6 @@ export interface NoteHeaderOptions {
   showVerification?: boolean;
   showTimestamp?: boolean;
   showMenu?: boolean;
-  showHandle?: boolean;
   relayHints?: string[]; // Relays to try first for the author's profile (e.g. the reposter's write relays)
   onClick?: (pubkey: string) => void;
 }
@@ -44,7 +43,6 @@ export class NoteHeader {
       showVerification: true,
       showTimestamp: true,
       showMenu: true,
-      showHandle: true,
       relayHints: [],
       ...options,
     };
@@ -54,7 +52,6 @@ export class NoteHeader {
       size: 'medium',
       showAvatar: true,
       showUsername: true,
-      showHandle: this.options.showHandle,
       inline: true,
       relayHints: this.options.relayHints,
       enableHoverCard: true,
@@ -83,13 +80,12 @@ export class NoteHeader {
     userSection.appendChild(identityEl);
 
     // Inject the note-specific bits straight into UserIdentity's __info row so
-    // name ✓ @handle · time · via all sit on one baseline (mockup order). The
+    // name ✓ · time · via all sit on one baseline (mockup order). The
     // verification/timestamp classes are unchanged, so their subscriptions and
     // queries keep working — only their position in the DOM moves.
     const infoEl = identityEl.querySelector('.user-identity__info');
     if (infoEl) {
       const usernameEl = infoEl.querySelector('.user-identity__username');
-      const handleEl = infoEl.querySelector('.user-identity__handle');
 
       // Verification ✓ — directly after the name
       if (this.options.showVerification) {
@@ -101,16 +97,15 @@ export class NoteHeader {
         else infoEl.prepend(verification);
       }
 
-      // NIP-22 comment marker — after the handle
+      // NIP-22 comment marker
       if (this.options.rawEvent?.kind === 1111) {
         const commentMarker = document.createElement('span');
         commentMarker.className = 'note-header__nip22-marker';
         commentMarker.textContent = 'Kind:1111'; // i18n-ok (technical kind marker)
-        if (handleEl) handleEl.after(commentMarker);
-        else infoEl.appendChild(commentMarker);
+        infoEl.appendChild(commentMarker);
       }
 
-      // Timestamp — after the handle (separator dot via CSS ::before)
+      // Timestamp (separator dot via CSS ::before)
       if (this.options.showTimestamp) {
         const timestamp = document.createElement('time');
         timestamp.className = 'note-header__timestamp';
