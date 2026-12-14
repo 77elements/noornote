@@ -21,8 +21,13 @@ import { UserProfileService } from '../../services/UserProfileService';
 import { formatTimeAgo } from '../../helpers/formatTimeAgo';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { _ } from '../../i18n';
-import { isTrendingSidebarWidget, setTrendingSidebarWidget } from './index';
-import type { TrendingEntry } from './trendingFusion';
+import {
+  isTrendingGmFilter,
+  isTrendingSidebarWidget,
+  setTrendingGmFilter,
+  setTrendingSidebarWidget,
+} from './index';
+import { isGmPost, type TrendingEntry } from './trendingFusion';
 
 const VIEW_LIMIT = 30;
 
@@ -30,7 +35,9 @@ export class TrendingAddonView extends View {
   private container: HTMLElement;
   private contentEl: HTMLElement | null = null;
   private widgetSwitch: Switch | null = null;
-  private lastEntries: TrendingEntry[] = [];
+  private gmSwitch: Switch | null = null;
+  /** The FULL fused list — the GM filter + the 30-limit apply at render. */
+  private fusedEntries: TrendingEntry[] = [];
 
   constructor() {
     super();
@@ -61,11 +68,16 @@ export class TrendingAddonView extends View {
           <p class="setting__desc">${_('Show the top 10 trending notes in the sidebar.')}</p>
         </div>
       </section>
+      <div class="trending-gm" data-trending-gm>
+        <span class="trending-gm__label">${_('Filter out "GM" posts')}</span>
+        <span data-trending-gm-switch-mount></span>
+      </div>
       <div class="trending-list" data-trending-list>
         <div class="trending-list__empty pulsate">${_('Loading…')}</div>
       </div>
     `;
     this.setupWidgetSwitch();
+    this.setupGmSwitch();
     await this.loadList(false);
   }
 
@@ -89,6 +101,26 @@ export class TrendingAddonView extends View {
     this.widgetSwitch.setupEventListeners(this.contentEl as HTMLElement);
   }
 
+  /** The "Filter out GM posts" switch — one row above the list, right. */
+  private setupGmSwitch(): void {
+    const mount = this.contentEl?.querySelector(
+      '[data-trending-gm-switch-mount]'
+    );
+    if (!mount) return;
+    this.gmSwitch = new Switch({
+      label: '',
+      checked: isTrendingGmFilter(),
+      onChange: checked => {
+        setTrendingGmFilter(checked);
+        // No refetch needed — the fused result in the TTL cache is
+        // untouched; only the rendered Top-30 re-filters.
+        this.renderList();
+      },
+    });
+    mount.innerHTML = this.gmSwitch.render();
+    this.gmSwitch.setupEventListeners(this.contentEl as HTMLElement);
+  }
+
   /** Load (or force-reload) the fused list and render the Top-30. */
   private async loadList(force: boolean): Promise<void> {
     if (!this.contentEl) return;
@@ -99,26 +131,35 @@ export class TrendingAddonView extends View {
         ModuleLoader.getInstance().getApi<TrendingModuleApi>('trending');
       if (!api) throw new Error('trending module unavailable');
       const result = await api.getTrending(force);
-      this.lastEntries = result.entries.slice(0, VIEW_LIMIT);
+      this.fusedEntries = result.entries;
       this.renderList();
     } catch {
       list.innerHTML = `<div class="trending-list__empty">${_('Nothing trending right now')}</div>`;
     }
   }
 
+  /** The fused list, GM-filtered per the switch, limited to the Top-30. */
+  private visibleEntries(): TrendingEntry[] {
+    const filtered = isTrendingGmFilter()
+      ? this.fusedEntries.filter(entry => !isGmPost(entry.event.content))
+      : this.fusedEntries;
+    return filtered.slice(0, VIEW_LIMIT);
+  }
+
   private renderList(): void {
     const list = this.contentEl?.querySelector('[data-trending-list]');
     if (!list) return;
-    if (this.lastEntries.length === 0) {
+    const renderEntries = this.visibleEntries();
+    if (renderEntries.length === 0) {
       list.innerHTML = `<div class="trending-list__empty">${_('Nothing trending right now')}</div>`;
       return;
     }
     const profiles = UserProfileService.getInstance();
-    void profiles.getUserProfiles(this.lastEntries.map(e => e.event.pubkey));
+    void profiles.getUserProfiles(renderEntries.map(e => e.event.pubkey));
 
     list.innerHTML = `
       <div class="trending-list__grid">
-        ${this.lastEntries
+        ${renderEntries
           .map((entry, i) => {
             const { event } = entry;
             const id = event.id ?? '';
@@ -162,9 +203,11 @@ export class TrendingAddonView extends View {
   destroy(): void {
     this.widgetSwitch?.destroy();
     this.widgetSwitch = null;
+    this.gmSwitch?.destroy();
+    this.gmSwitch = null;
     this.contentEl = null;
     this.container.innerHTML = '';
-    this.lastEntries = [];
+    this.fusedEntries = [];
   }
 
   getElement(): HTMLElement {

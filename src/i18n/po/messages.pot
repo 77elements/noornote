@@ -4085,6 +4085,10 @@ msgstr[1] ""
 msgid "Filter by name..."
 msgstr ""
 
+#: src/addons/trending/TrendingAddonView.ts:82
+msgid "Filter out \"GM\" posts"
+msgstr ""
+
 #: src/components/onboarding/AccountSetupWizard.ts:2925
 msgid "Find People to Follow"
 msgstr ""
@@ -5445,8 +5449,8 @@ msgstr ""
 #: src/addons/badges/BadgesView.ts:71
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:1110
 #: src/addons/nostr-majlis/NostrMajlisAddonView.ts:830
-#: src/addons/trending/TrendingAddonView.ts:65
-#: src/addons/trending/TrendingSidebarWidget.ts:40
+#: src/addons/trending/TrendingAddonView.ts:86
+#: src/addons/trending/TrendingSidebarWidget.ts:52
 #: src/components/settings/RelaySettingsSection.ts:474
 #: src/components/ui/note-rendering/ReactionFeedRenderer.ts:40
 msgid "Loading…"
@@ -5873,7 +5877,7 @@ msgstr ""
 msgid "Month"
 msgstr ""
 
-#: src/addons/trending/TrendingSidebarWidget.ts:42
+#: src/addons/trending/TrendingSidebarWidget.ts:54
 msgid "More"
 msgstr ""
 
@@ -6301,6 +6305,10 @@ msgstr ""
 
 #: src/lists/follows.ts:2147
 msgid "No follows yet"
+msgstr ""
+
+#: src/addons/trending/TrendingSidebarWidget.ts:47
+msgid "No GMs"
 msgstr ""
 
 #: src/addons/hashtag-subscriptions/HashtagSubscriptionsSettings.ts:126
@@ -6834,9 +6842,9 @@ msgstr ""
 msgid "Nothing to save"
 msgstr ""
 
-#: src/addons/trending/TrendingAddonView.ts:105
-#: src/addons/trending/TrendingAddonView.ts:113
-#: src/addons/trending/TrendingSidebarWidget.ts:72
+#: src/addons/trending/TrendingAddonView.ts:148
+#: src/addons/trending/TrendingAddonView.ts:165
+#: src/addons/trending/TrendingSidebarWidget.ts:120
 msgid "Nothing trending right now"
 msgstr ""
 
@@ -7962,7 +7970,7 @@ msgstr ""
 msgid "Ranking your posts…"
 msgstr ""
 
-#: src/addons/trending/TrendingAddonView.ts:44
+#: src/addons/trending/TrendingAddonView.ts:53
 msgid "Rankings aggregated from relay.ditto.pub and trending.relays.land"
 msgstr ""
 
@@ -9296,7 +9304,7 @@ msgstr ""
 msgid "Show reactions to this reaction"
 msgstr ""
 
-#: src/addons/trending/TrendingAddonView.ts:59
+#: src/addons/trending/TrendingAddonView.ts:76
 msgid "Show Sidebar Widget"
 msgstr ""
 
@@ -9320,7 +9328,7 @@ msgstr ""
 msgid "Show the custom emojis of another user and import any of them into your personal pack."
 msgstr ""
 
-#: src/addons/trending/TrendingAddonView.ts:61
+#: src/addons/trending/TrendingAddonView.ts:78
 msgid "Show the top 10 trending notes in the sidebar."
 msgstr ""
 
@@ -10458,8 +10466,8 @@ msgstr ""
 msgid "Translation Preview"
 msgstr ""
 
-#: src/addons/trending/TrendingAddonView.ts:43
-#: src/addons/trending/TrendingSidebarWidget.ts:37
+#: src/addons/trending/TrendingAddonView.ts:52
+#: src/addons/trending/TrendingSidebarWidget.ts:45
 #: src/shell/focusDomains.ts:973
 msgid "Trending"
 msgstr ""

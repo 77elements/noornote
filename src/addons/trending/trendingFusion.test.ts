@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { NostrEvent } from '@nostr-dev-kit/ndk';
-import { fuseTrendingLists, isBridgedContent } from './trendingFusion';
+import {
+  fuseTrendingLists,
+  isGmPost,
+  isBridgedContent,
+} from './trendingFusion';
 
 function ev(id: string, createdAt: number, tags: string[][] = []): NostrEvent {
   return {
@@ -61,5 +65,44 @@ describe('fuseTrendingLists', () => {
     expect(isBridgedContent(ev('a', 1, [['proxy', 'x', 'nostr']]))).toBe(true);
     expect(isBridgedContent(ev('b', 1, [['t', 'nostr']]))).toBe(false);
     expect(isBridgedContent(ev('c', 1))).toBe(false);
+  });
+});
+
+describe('isGmPost — the GM filter detector', () => {
+  it('matches GM/Good morning at the very start', () => {
+    expect(isGmPost('GM')).toBe(true);
+    expect(isGmPost('gm')).toBe(true);
+    expect(isGmPost('GM 🌞')).toBe(true);
+    expect(isGmPost('Good morning')).toBe(true);
+    expect(isGmPost('Good morning everyone')).toBe(true);
+    // Not at the start → never filtered.
+    expect(isGmPost('hey GM')).toBe(false);
+    expect(isGmPost('The GM debate is back')).toBe(false);
+  });
+
+  it('GM followed by an image URL is the classic noise post', () => {
+    expect(isGmPost('GM\nhttps://i.nostr.build/abc.jpg')).toBe(true);
+    expect(isGmPost('Good morning https://haven.dergigi.com/x')).toBe(true);
+    expect(isGmPost('GM\nhttps://a.jpg https://b.png')).toBe(true);
+  });
+
+  it('more than 2 text lines after the greeting = substance, NOT filtered', () => {
+    expect(isGmPost('GM\nline one\nline two\nline three')).toBe(false);
+    expect(
+      isGmPost(
+        'Good morning\nFirst paragraph of actual content.\nSecond paragraph with real substance.\nThird line.'
+      )
+    ).toBe(false);
+  });
+
+  it('GM + up to 2 text lines is filtered (user spec)', () => {
+    expect(isGmPost('GM\nhttps://img.jpg\nshort caption')).toBe(true);
+    expect(isGmPost('GM\none line\ntwo lines')).toBe(true);
+  });
+
+  it('empty and near-empty inputs', () => {
+    expect(isGmPost('')).toBe(false);
+    expect(isGmPost('   ')).toBe(false);
+    expect(isGmPost('GM   ')).toBe(true);
   });
 });

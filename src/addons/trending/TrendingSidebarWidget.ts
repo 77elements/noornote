@@ -15,17 +15,22 @@
  */
 
 import { ModuleLoader } from '../../core/ModuleLoader';
+import { Switch } from '../../components/ui/Switch';
 import type { TrendingModuleApi } from '../../modules/trending/contracts';
 import { Router } from '../../services/Router';
 import { UserProfileService } from '../../services/UserProfileService';
 import { formatTimeAgo } from '../../helpers/formatTimeAgo';
 import { escapeHtml, escapeHtmlAttr } from '../../helpers/escapeHtml';
 import { _ } from '../../i18n';
-import type { TrendingEntry } from './trendingFusion';
+import { isTrendingGmWidgetFilter, setTrendingGmWidgetFilter } from './index';
+import { isGmPost, type TrendingEntry } from './trendingFusion';
 
 export class TrendingSidebarWidget {
   private host: HTMLElement | null = null;
   private loading = false;
+  private gmSwitch: Switch | null = null;
+  /** The FULL fused list — the GM filter + the 10-limit apply at render. */
+  private fusedEntries: TrendingEntry[] = [];
 
   /** FocusWidgetLike (v2): render into the stage's side-stack slot. */
   setFocusHost(host: HTMLElement | null): void {
@@ -34,7 +39,11 @@ export class TrendingSidebarWidget {
     host.innerHTML = `
       <div class="sidebar-widget sidebar-trending" data-trending-widget>
         <div class="sidebar-trending__header">
-          <span class="sidebar-trending__title">${_('Trending')}</span>
+          <h2 class="h4">${_('Trending')}</h2>
+          <div class="sidebar-trending__gm" data-trending-gm>
+            <span class="sidebar-trending__gm-label">${_('No GMs')}</span>
+            <span data-trending-gm-switch-mount></span>
+          </div>
         </div>
         <div class="sidebar-trending__list" data-trending-list>
           <div class="sidebar-widget__empty pulsate">${_('Loading…')}</div>
@@ -46,7 +55,34 @@ export class TrendingSidebarWidget {
       e.preventDefault();
       Router.getInstance().navigate('/trending');
     });
+    this.setupGmSwitch();
     void this.update();
+  }
+
+  /** The "No GMs" switch — right-aligned on the h2 header line. Own flag,
+   * independent of the object view's GM filter (user decision). */
+  private setupGmSwitch(): void {
+    const mount = this.host?.querySelector('[data-trending-gm-switch-mount]');
+    if (!mount) return;
+    this.gmSwitch = new Switch({
+      label: '',
+      checked: isTrendingGmWidgetFilter(),
+      onChange: checked => {
+        setTrendingGmWidgetFilter(checked);
+        // No refetch needed — only the rendered Top-10 re-filters.
+        this.render(this.visibleEntries());
+      },
+    });
+    mount.innerHTML = this.gmSwitch.render();
+    this.gmSwitch.setupEventListeners(this.host as HTMLElement);
+  }
+
+  /** The fused list, GM-filtered per the switch, limited to the Top-10. */
+  private visibleEntries(): TrendingEntry[] {
+    const filtered = isTrendingGmWidgetFilter()
+      ? this.fusedEntries.filter(entry => !isGmPost(entry.event.content))
+      : this.fusedEntries;
+    return filtered.slice(0, 10);
   }
 
   /** One render pass — cache-first, one shared pipeline run when cold. */
@@ -58,7 +94,8 @@ export class TrendingSidebarWidget {
         ModuleLoader.getInstance().getApi<TrendingModuleApi>('trending');
       if (!api) return;
       const result = await api.getTrending();
-      this.render(result?.entries?.slice(0, 10) ?? []);
+      this.fusedEntries = result?.entries ?? [];
+      this.render(this.visibleEntries());
     } finally {
       this.loading = false;
     }
@@ -113,6 +150,9 @@ export class TrendingSidebarWidget {
 
   /** Full teardown: the markup dies with the host node (listeners included). */
   destroy(): void {
+    this.gmSwitch?.destroy();
+    this.gmSwitch = null;
+    this.fusedEntries = [];
     if (this.host) this.host.innerHTML = '';
     this.host = null;
   }
