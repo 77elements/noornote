@@ -24,7 +24,7 @@ interface WhatsNewCategory {
 /** The big feature of the CURRENT release - promotional tone. */
 // i18n-ok (release marketing text, English only)
 const HIGHLIGHT =
-  'NoorNote now sounds as good as it looks: five complete sound theme packs, from ocean waves to a string orchestra. The first Nostr client you can listen to.';
+  'Nostr Trends: NoorNote now tells you what Nostr is talking about, computed from 2 different relay-native sources. Top-30 list is shown in the object, Top-10 in the sidebar. With GM filter 😉.';
 
 /** Full release notes of the CURRENT version (replaced on every release). */
 const RELEASE: {
@@ -32,29 +32,33 @@ const RELEASE: {
   date: string;
   categories: WhatsNewCategory[];
 } = {
-  version: '2.1.0',
+  version: '2.2.0',
   date: 'December 2026',
   categories: [
     {
-      title: 'Sound', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      title: 'Trending', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Five complete sound themes: Ocean, Tropic, Alps, Classic and Sci-Fi. Each pack carries its own drone, fetch and write ticks, arrival chime and zap thunder, tuned file by file.',
-        'The new Classic pack performs a string orchestra drone with a pizzicato bass that harmonizes with its chord, gong write ticks and a string quartet for arrivals and zaps.',
-        'Volume dials are now per theme and per layer, so every pack keeps its own balance.',
+        'New Trending object: the Top-30 hottest notes on Nostr, aggregated by NoorNote itself from relay-native sources and fused into one clean ranking.',
+        'New Trending sidebar widget: the compact Top-10 with avatar, name, time and a two-line preview, plus a "More" link to the full list.',
+        'Optional GM filter: bare "GM" / "Good morning" posts are filtered out on request, separately for the list and the widget, so substantive notes move up.',
+      ],
+    },
+    {
+      title: 'DM Spam', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      items: [
+        'DM spammers are now muted permanently: "Delete & mute" on the Sus Spam tab can never be undone by the 7-day recycling, so their messages stop resurfacing.',
+      ],
+    },
+    {
+      title: 'Relays', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
+      items: [
+        'The relay redundancy guard silently republishes thin relay lists instead of prompting you first.',
       ],
     },
     {
       title: 'UI', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
       items: [
-        'Marketplace listings, polls and floating cards share one unified background tint for a consistent family look.',
-        'Listing card footers: the repost and quote buttons sit close together and right-aligned.',
-        'The Workspace label in the settings column matches the muted style of the other labels.',
-      ],
-    },
-    {
-      title: 'Sync', // i18n-ok: WhatsNewView is English-only by design (like the update modal)
-      items: [
-        'AutoSync runs its full machinery under the new UI again: startup sync, the 5-minute poller and back-online retries.',
+        'Cleaner note headers: the NIP-05 handle is gone and the date-time display aligns with the client tag style.',
       ],
     },
   ],
