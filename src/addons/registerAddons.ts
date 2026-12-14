@@ -14,6 +14,7 @@
 import { AddonLoader } from './AddonLoader';
 import { isWalletBalanceEnabled } from './wallet-balance/index';
 import { isBtcPriceEnabled } from './btc-price/index';
+import { isTrendingEnabled } from './trending/index';
 import { isProfileRecognitionEnabled } from './profile-recognition/index';
 import {
   isLiveStreamsEnabled,
@@ -58,6 +59,15 @@ export function registerCoreAddons(): void {
     id: 'btc-price',
     isEnabled: isBtcPriceEnabled,
     load: () => import('./btc-price/runtime').then(m => m.default),
+  });
+
+  loader.register({
+    id: 'trending',
+    isEnabled: isTrendingEnabled,
+    // Widget-backed, no background jobs: on-demand in the focus machinery,
+    // widget-gated at boot (BOOT_WIDGET_ADDON_IDS — the widget ensure-load
+    // is the always-on reason). The view + widget fetch TTL-cached.
+    load: () => import('./trending/runtime').then(m => m.default),
   });
 
   loader.register({

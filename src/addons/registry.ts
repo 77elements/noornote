@@ -123,7 +123,6 @@ export const ADDON_REGISTRY: AddonRegistryEntry[] = [
     route: '/addons/live-streams',
     viewId: 'addon-live-streams',
     description: 'Play NIP-53 live streams inline in the timeline.',
-    status: 'updated',
   },
   {
     id: 'scheduled-posts',
@@ -196,5 +195,14 @@ export const ADDON_REGISTRY: AddonRegistryEntry[] = [
     viewId: 'addon-feedback-board',
     description:
       'A public Kanban board between users and the developer — file wishes and bugs, follow progress.',
+  },
+  {
+    id: 'trending',
+    name: 'Trending',
+    route: '/trending',
+    viewId: 'addon-trending',
+    description:
+      'Multi-source trending notes — the top posts across known trending relays, fused into one list.',
+    status: 'new',
   },
 ];

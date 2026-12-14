@@ -967,6 +967,27 @@ export const FOCUS_DOMAINS: readonly FocusDomainDef[] = [
     }),
   },
   {
+    id: 'trending',
+    pullToRefresh: true,
+    get label() {
+      return _('Trending');
+    },
+    icon: 'icon-bar-chart',
+    addon: true,
+    route: '/trending',
+    // NOT ephemeral: the object provides the FV side-stack widget (slot
+    // 'trending', last position) — leaving the object must not unload
+    // the runtime the widget lives in (btc-price pattern).
+    createSurface: focusAddonObjectSurface({
+      load: async () => {
+        const { TrendingAddonView } = await import(
+          '../addons/trending/TrendingAddonView'
+        );
+        return new TrendingAddonView();
+      },
+    }),
+  },
+  {
     id: 'word-filter',
     get label() {
       return _('Word Filter');

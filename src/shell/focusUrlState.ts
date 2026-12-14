@@ -74,6 +74,7 @@ const ADDON_LIST_ROUTES: Record<string, string> = {
   faces: 'faces',
   'wallet-balance': 'wallet-balance',
   'btc-price': 'btc-price',
+  trending: 'trending',
   // v1 slug has no hyphen — keep it as the canonical URL.
   wordfilter: 'word-filter',
   // /addons/live-streams is a classic alias of the canonical /live-streams.

@@ -308,6 +308,8 @@ export const StorageKeys = {
   WALLET_BALANCE_ADDON_ENABLED: 'noornote_wallet_balance_addon_enabled_map',
   BTC_PRICE_ENABLED: 'noornote_btc_price_enabled_map',
   BTC_PRICE_SIDEBAR_WIDGET: 'noornote_btc_price_sidebar_widget_map',
+  TRENDING_ENABLED: 'noornote_trending_enabled_map',
+  TRENDING_SIDEBAR_WIDGET: 'noornote_trending_sidebar_widget_map',
   // Live Streams addon: new key since the 2026-11 rename; the old
   // LIVE_STREAMS_PLAYER_ENABLED key is kept as a migration fallback (see
   // src/addons/live-streams/index.ts) — never delete it.

@@ -56,7 +56,6 @@ export function registerCoreModules(): void {
     activation: 'login',
     load: () => import('../modules/relay-browser/runtime').then(m => m.default),
   });
-
   loader.register({
     id: 'settings',
     activation: 'login',
@@ -79,5 +78,13 @@ export function registerCoreModules(): void {
     id: 'single-note',
     activation: 'login',
     load: () => import('../modules/single-note/runtime').then(m => m.default),
+  });
+
+  loader.register({
+    id: 'trending',
+    activation: 'login',
+    // Cheap wiring only — the orchestrator import happens on the first
+    // getTrending() call (nothing trending-related runs at boot).
+    load: () => import('../modules/trending/runtime').then(m => m.default),
   });
 }

@@ -32,6 +32,7 @@ export const WIDGET_IDS = [
   'nostr-majlis-quran',
   'live-streams',
   'live-streams-mini-player',
+  'trending',
 ] as const;
 
 /**
@@ -46,6 +47,7 @@ export const WIDGETS_BY_DOMAIN: Readonly<Record<string, readonly string[]>> = {
   majlis: ['nostr-majlis', 'nostr-majlis-quran'],
   'btc-price': ['btc-price'],
   'wallet-balance': ['wallet-balance'],
+  trending: ['trending'],
 };
 
 /** The domain a widget id belongs to — undefined for unknown ids. */
@@ -67,6 +69,7 @@ export interface WidgetGateDeps {
   };
   nostrMajlis: { sidebarWidget: boolean; quranDaily: boolean };
   btcPrice: { enabled: boolean; sidebarWidget: boolean };
+  trending: { enabled: boolean; sidebarWidget: boolean };
   walletBalance: { connected: boolean };
   /** web-update reload card: core chrome, entitled by the service's
    * sticky detection state alone (no addon flag, no hidden domain). */
@@ -99,6 +102,8 @@ export function widgetAllowed(id: string, deps: WidgetGateDeps): boolean {
       return deps.nostrMajlis.quranDaily;
     case 'btc-price':
       return deps.btcPrice.enabled && deps.btcPrice.sidebarWidget;
+    case 'trending':
+      return deps.trending.enabled && deps.trending.sidebarWidget;
     case 'wallet-balance':
       // Exactly two criteria (user spec): a live NWC connection AND the
       // object visible in the SV (unhidden — the generic domain check at

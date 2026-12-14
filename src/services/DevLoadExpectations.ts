@@ -108,6 +108,7 @@ const BOOT_WIDGET_ADDON_IDS: readonly string[] = [
   'nostr-majlis',
   'btc-price',
   'wallet-balance',
+  'trending',
 ];
 
 /**
@@ -137,8 +138,9 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   // surface (SV) keeps its VISIBLE INVENTORY active — user decision
   // 2026-11-30 ("the widgets ARE SV content — stay active at boot").
   // Boot-entitled by VISIBILITY (never by focus):
-  // - the four sidebar-widget addon runtimes + their pollers (btc-price,
-  //   wallet-balance, live-streams, nostr-majlis reminder + sidebar),
+  // - the five sidebar-widget addon runtimes + their pollers (btc-price,
+  //   wallet-balance, live-streams, nostr-majlis reminder + sidebar,
+  //   trending — no poller, TTL-cached fetch on mount),
   //   loaded via the stage's widget ensure-load (widgetFor),
   // - the diode trio (bookmarks/messages/notifications): poller intervals
   //   (BookmarkReadStateService, DMService, NotificationsOrchestrator)
@@ -405,12 +407,12 @@ export const DEV_LOAD_EXPECTATIONS: DevLoadExpectations = {
   ],
 
   // Focus-scoped machinery (2026-11-30): ZERO non-widget addons at boot.
-  // The four sidebar-widget addons (BOOT_WIDGET_ADDON_IDS) are the ONLY
+  // The five sidebar-widget addons (BOOT_WIDGET_ADDON_IDS) are the ONLY
   // legitimate boot loads — their widgets ARE the SV content (user
   // decision). Everything else loads when its circle is entered
   // (on-demand pair) — any other boot load is a violation, so every other
   // registry id is on-demand here.
-  maxAddons: 4,
+  maxAddons: 5,
   onDemandAddonIds: Object.values(HIDDEN_ADDON_DOMAINS).filter(
     id =>
       !BOOT_WIDGET_ADDON_IDS.includes(id) &&
@@ -627,13 +629,13 @@ export function resolveExpectationsForHiddenState(
     }
     e.hiddenAddonIds?.push(addonId);
   }
-  // Focus-scoped machinery (2026-11-30): the boot budget is the FOUR
+  // Focus-scoped machinery (2026-11-30): the boot budget is the FIVE
   // widget-backed addons (visible sidebar widgets = SV content) —
   // nothing else auto-loads; machinery follows the focus. The hidden set
   // only tightens hiddenAddonIds enforcement (loaded hidden runtime =
   // leak). Focused scenes legitimately exceed the boot contract; the
   // guard's clean-boot run measures the SV.
-  e.maxAddons = 4;
+  e.maxAddons = 5;
   return e;
 }
 

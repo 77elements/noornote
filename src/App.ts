@@ -853,6 +853,20 @@ export class App {
       true
     );
     this.registerRoute(
+      '/trending',
+      'addon-trending',
+      'addon-trending',
+      'adv',
+      true
+    );
+    this.registerRoute(
+      '/addons/trending',
+      'addon-trending',
+      'addon-trending',
+      'adv',
+      true
+    );
+    this.registerRoute(
       '/addons/calendar',
       'addon-calendar',
       'addon-calendar',
