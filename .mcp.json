@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "eslint": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@eslint/mcp@latest"]
-    }
-  }
-}
